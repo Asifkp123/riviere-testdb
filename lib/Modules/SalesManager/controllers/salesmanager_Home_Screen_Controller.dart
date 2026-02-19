@@ -1,9 +1,13 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
+import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -1447,12 +1451,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   }
 
   Future<void> fetchTodayDeliveriesCount(
-    String regionId,
-    DateTime startDate,
-    DateTime endDate,
-  ) async {
-    // ---------- reset ----------
-    print("fetching today deliveries count...");
+  String regionId,
+  DateTime startDate,
+  DateTime endDate,
+) async {
+  try {
+    log("Fetching from backend...");
+
+    // RESET (same as your old code)
     totalCustomersCount = 0;
     completedCustomersCount = 0;
     cancelledCustomersCount = 0;
@@ -1462,86 +1468,190 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalPhoneOrders = 0;
     completedPhoneOrders = 0;
     cancelledPhoneOrders = 0;
+    smCurrentPercent = 0;
+    totalPetBottles = 0;
 
-    final today = DateFormat('EEEE').format(startDate);
+    final url = Uri.parse(
+      "$functionsUrl/api/today-delivery-overview"
+      "?regionId=$regionId"
+      "&startDate=${startDate.toIso8601String()}"
+      "&endDate=${endDate.toIso8601String()}",
+    );
 
-    // ---------- 1st network round ----------
-    final custSnap = await db
-        .collection('CUSTOMERS')
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('DELIVERY_DAY', isEqualTo: today)
-        .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
-        .get();
+    final response = await http.get(url);
 
-    // ---------- 2nd network round ----------
-    final billSnap = await db
-        .collection('BILLS')
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .where('REGION_ID', isEqualTo: regionId)
-        .get();
+    if (response.statusCode != 200) {
+      throw Exception("Failed to load dashboard data");
+    }
 
-    // ---------- 3rd network round ----------
-    final phoneSnap = await db
-        .collection('PHONE_ORDERS')
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        .where('REGION_ID', isEqualTo: regionId)
-        .get();
+    final body = jsonDecode(response.body);
 
-    // ---------- build helper maps ----------
-    final custById = {
-      for (final d in custSnap.docs) d.id: d.data()..['id'] = d.id,
-    };
+    if (body['success'] != true) {
+      throw Exception(body['message'] ?? "Something went wrong");
+    }
 
-    int sum(List<QueryDocumentSnapshot> docs, String field) =>
-        docs.fold<int>(0, (p, e) => p + ((e[field] as int?) ?? 0));
+    final data = body['data'];
 
-    // ---------- CUSTOMERS ----------
-    totalCustomersCount = custSnap.docs.length;
-    totalBottlesCount = custSnap.docs
-        .fold<int>(0, (p, e) => p + ((e['DSR_BOTTLES'] as int?) ?? 0))
-        .toDouble();
+    // ===============================
+    // ASSIGN EXISTING VARIABLES
+    // ===============================
 
-    // ---------- BILLS ----------
-    final completedBills =
-        billSnap.docs.where((b) => b['STATUS'] == 'COMPLETED').toList();
-    final cancelledBills =
-        billSnap.docs.where((b) => b['STATUS'] == 'CANCELLED').toList();
+    totalCustomersCount = (data['totalCustomersCount'] ?? 0);
+    completedCustomersCount = (data['completedCustomersCount'] ?? 0);
+    cancelledCustomersCount = (data['cancelledCustomersCount'] ?? 0);
 
-    final completedCustIds = completedBills
-        .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
-        .where((id) => id.isNotEmpty)
-        .toSet();
+    totalBottlesCount =
+        (data['totalBottlesCount'] ?? 0).toDouble();
 
-    final cancelledCustIds = cancelledBills
-        .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
-        .where((id) => id.isNotEmpty)
-        .toSet();
+    totalCompletedBottlesCount =
+        (data['totalCompletedBottlesCount'] ?? 0).toDouble();
 
-    completedCustomersCount =
-        custById.keys.where(completedCustIds.contains).length;
-    totalCompletedBottlesCount = sum(completedBills, 'DSR_BOTTLES').toDouble();
+    totalCancelledBottlesCount =
+        (data['totalCancelledBottlesCount'] ?? 0).toDouble();
 
-    cancelledCustomersCount =
-        custById.keys.where(cancelledCustIds.contains).length;
-    totalCancelledBottlesCount = sum(cancelledBills, 'DSR_BOTTLES').toDouble();
+    totalPhoneOrders = (data['totalPhoneOrders'] ?? 0);
+    completedPhoneOrders = (data['completedPhoneOrders'] ?? 0);
+    cancelledPhoneOrders = (data['cancelledPhoneOrders'] ?? 0);
 
-    // ---------- PHONE ORDERS ----------
-    totalPhoneOrders = phoneSnap.docs.length;
-    completedPhoneOrders = phoneSnap.docs
-        .where((p) => p['PHONE_ORDER_STATUS'] == 'COMPLETED')
-        .length;
-    cancelledPhoneOrders = phoneSnap.docs
-        .where((p) => p['PHONE_ORDER_STATUS'] == 'CANCELLED')
-        .length;
+    smCurrentPercent =
+        (data['smCurrentPercent'] ?? 0).toDouble();
 
-    // ---------- downstream ----------
-    await updatePercentage();
-    await fetchTodayOverView(regionId, startDate, endDate);
-    await fetchPetBottlesOverview(regionId, startDate);
+    totalPetBottles = (data['totalProgressItems']?[3] ?? 0);
+
+    // ===============================
+    // BUILDING OVERVIEW
+    // ===============================
+
+    final buildingData = data['buildingOverView'] ?? {};
+
+    buildingOverView = [
+      ChartData(
+        delivered: buildingData['delivered'] ?? 0,
+        pending: buildingData['pending'] ?? 0,
+        cancelled: buildingData['cancelled'] ?? 0,
+      ),
+    ];
+
+    // ===============================
+    // PROGRESS ARRAYS
+    // ===============================
+
+    totalProgressItems =
+        List<int>.from(data['totalProgressItems'] ?? []);
+
+    cancelledProgressItems =
+        List<int>.from(data['cancelledProgressItems'] ?? []);
+
+    deliveredProgressItems =
+        List<int>.from(data['deliveredProgressItems'] ?? []);
+
+    pendingProgressItems =
+        List<int>.from(data['pendingProgressItems'] ?? []);
+
     notifyListeners();
+
+    print("Dashboard loaded successfully from backend");
+  } catch (e) {
+    print("Dashboard API Error: $e");
   }
+}
+
+  // Future<void> fetchTodayDeliveriesCount(
+  //   String regionId,
+  //   DateTime startDate,
+  //   DateTime endDate,
+  // ) async {
+  //   // ---------- reset ----------
+  //   print("fetching today deliveries count...");
+  //   totalCustomersCount = 0;
+  //   completedCustomersCount = 0;
+  //   cancelledCustomersCount = 0;
+  //   totalBottlesCount = 0;
+  //   totalCompletedBottlesCount = 0;
+  //   totalCancelledBottlesCount = 0;
+  //   totalPhoneOrders = 0;
+  //   completedPhoneOrders = 0;
+  //   cancelledPhoneOrders = 0;
+
+  //   final today = DateFormat('EEEE').format(startDate);
+
+  //   // ---------- 1st network round ----------
+  //   final custSnap = await db
+  //       .collection('CUSTOMERS')
+  //       .where('REGION_ID', isEqualTo: regionId)
+  //       .where('DELIVERY_DAY', isEqualTo: today)
+  //       .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+  //       .get();
+
+  //   // ---------- 2nd network round ----------
+  //   final billSnap = await db
+  //       .collection('BILLS')
+  //       .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //       .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //       .where('REGION_ID', isEqualTo: regionId)
+  //       .get();
+
+  //   // ---------- 3rd network round ----------
+  //   final phoneSnap = await db
+  //       .collection('PHONE_ORDERS')
+  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //       .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //       .where('REGION_ID', isEqualTo: regionId)
+  //       .get();
+
+  //   // ---------- build helper maps ----------
+  //   final custById = {
+  //     for (final d in custSnap.docs) d.id: d.data()..['id'] = d.id,
+  //   };
+
+  //   int sum(List<QueryDocumentSnapshot> docs, String field) =>
+  //       docs.fold<int>(0, (p, e) => p + ((e[field] as int?) ?? 0));
+
+  //   // ---------- CUSTOMERS ----------
+  //   totalCustomersCount = custSnap.docs.length;
+  //   totalBottlesCount = custSnap.docs
+  //       .fold<int>(0, (p, e) => p + ((e['DSR_BOTTLES'] as int?) ?? 0))
+  //       .toDouble();
+
+  //   // ---------- BILLS ----------
+  //   final completedBills =
+  //       billSnap.docs.where((b) => b['STATUS'] == 'COMPLETED').toList();
+  //   final cancelledBills =
+  //       billSnap.docs.where((b) => b['STATUS'] == 'CANCELLED').toList();
+
+  //   final completedCustIds = completedBills
+  //       .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
+  //       .where((id) => id.isNotEmpty)
+  //       .toSet();
+
+  //   final cancelledCustIds = cancelledBills
+  //       .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
+  //       .where((id) => id.isNotEmpty)
+  //       .toSet();
+
+  //   completedCustomersCount =
+  //       custById.keys.where(completedCustIds.contains).length;
+  //   totalCompletedBottlesCount = sum(completedBills, 'DSR_BOTTLES').toDouble();
+
+  //   cancelledCustomersCount =
+  //       custById.keys.where(cancelledCustIds.contains).length;
+  //   totalCancelledBottlesCount = sum(cancelledBills, 'DSR_BOTTLES').toDouble();
+
+  //   // ---------- PHONE ORDERS ----------
+  //   totalPhoneOrders = phoneSnap.docs.length;
+  //   completedPhoneOrders = phoneSnap.docs
+  //       .where((p) => p['PHONE_ORDER_STATUS'] == 'COMPLETED')
+  //       .length;
+  //   cancelledPhoneOrders = phoneSnap.docs
+  //       .where((p) => p['PHONE_ORDER_STATUS'] == 'CANCELLED')
+  //       .length;
+
+  //   // ---------- downstream ----------
+  //   await updatePercentage();
+  //   await fetchTodayOverView(regionId, startDate, endDate);
+  //   await fetchPetBottlesOverview(regionId, startDate);
+  //   notifyListeners();
+  // }
 
   /// for bm...........
 
@@ -1552,7 +1662,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   )
   async {
     // ---------- reset ----------
-    print("fetching today deliveries count...");
+    log("fetching today deliveries count...");
     totalCustomersCount = 0;
     completedCustomersCount = 0;
     cancelledCustomersCount = 0;
