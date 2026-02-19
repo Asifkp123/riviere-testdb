@@ -268,6 +268,48 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                           child: RouteSelectionWidget(width: 800),
                                         ),
                                         const Spacer(),
+                                        Container(
+                                          height: 40,
+                                          width: 40,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(8),
+                                            color: whiteFFFF,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: const Color(0xFF000000).withOpacity(0.2),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1,
+                                              ),
+                                            ],
+                                          ),
+                                          child: Image.asset(
+                                            "assets/icons/excel.png",
+                                            scale: 5,
+                                          ),
+                                        ),
+                                        sizedBoxWT10,
+                                        Container(
+                                          height: 40,
+                                          width: 40,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(8),
+                                            color: whiteFFFF,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: const Color(0xFF000000).withOpacity(0.2),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1,
+                                              ),
+                                            ],
+                                          ),
+                                          child: Image.asset(
+                                            "assets/icons/pdf.png",
+                                            scale: 5,
+                                          ),
+                                        ),
+                                        sizedBoxWT10,
                                         ElevatedButton(
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor:blue3F9D,
