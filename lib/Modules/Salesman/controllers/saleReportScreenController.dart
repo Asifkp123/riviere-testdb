@@ -67,6 +67,7 @@ for(var element in filterSalesByCardList){
     notifyListeners();
   }
   double totalSalesAmount=0;
+  double saleByCouponAmount=0;
   double depositReturnedAmount=0;
   int depositReturnedCount=0;
   double totalSalesByCardAmount=0;
@@ -100,15 +101,16 @@ for(var element in filterSalesByCardList){
     notifyListeners();
   }
   Future<void> fetchDashboardReportForSalesman(
-      String userId, DateTime startDate, DateTime endDate)
-  async {
-    if (isFetchingSalesReport) return; // Prevent multiple runs
+      String userId, DateTime startDate, DateTime endDate) async {
+
+    if (isFetchingSalesReport) return;
 
     try {
       isFetchingSalesReport = true;
 
-      // Reset variables
+      /// 🔄 RESET VALUES
       totalSalesAmount = 0;
+      saleByCouponAmount = 0;
       depositReturnedAmount = 0;
       depositReturnedCount = 0;
       totalSalesByCardAmount = 0;
@@ -126,9 +128,8 @@ for(var element in filterSalesByCardList){
       creditAmount = 0;
       totalCouponBookSaleAmount = 0;
       totalCouponBookSaleCount = 0;
-      print("user id12121211121 $userId");
 
-      // Base queries
+      /// 🔎 BASE QUERY
       final billsBaseQuery = db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -139,86 +140,141 @@ for(var element in filterSalesByCardList){
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
-      // Run parallel queries
+      /// 🚀 PARALLEL AGGREGATIONS
       final results = await Future.wait([
-        // Sums from BILLS (individual)
-        billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
+
+        /// ---- BILLS SUMS ----
+        billsBaseQuery.aggregate(sum('TOTAL_BILL_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('CARD')).get(),
         billsBaseQuery.aggregate(sum('CREDIT')).get(),
         billsBaseQuery.aggregate(sum('CASH')).get(),
         billsBaseQuery.aggregate(sum('COUPON')).get(),
 
-        // Counts
+        /// ---- COUNTS ----
         billsBaseQuery.where("CARD", isGreaterThan: 0).count().get(),
-        billsBaseQuery.where("GRAND_TOTAL", isNotEqualTo: 0).where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer').count().get(),
+        billsBaseQuery.where("GRAND_TOTAL", isNotEqualTo: 0)
+            .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
+            .count().get(),
         billsBaseQuery.where("CASH", isGreaterThan: 0).count().get(),
         billsBaseQuery.where("COUPON", isGreaterThan: 0).count().get(),
 
-        // SERVICE_AGREEMENTS - LOST
-        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", isEqualTo: "LOST").aggregate(sum('TOTAL_PRICE')).get(),
-        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", isEqualTo: "LOST").count().get(),
+        /// ---- SERVICE AGREEMENTS ----
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .aggregate(sum('TOTAL_PRICE')).get(),
 
-        // SERVICE_AGREEMENTS - RETURN
-        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", isEqualTo: "RETURN").aggregate(sum('TOTAL_PRICE')).get(),
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .count().get(),
 
-        // SERVICE_AGREEMENTS - CANCEL
-        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", isEqualTo: "CANCEL").aggregate(sum('TOTAL_PRICE')).get(),
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
+            .aggregate(sum('TOTAL_PRICE')).get(),
 
-        // Corporate customers sum
-        billsBaseQuery.where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer').aggregate(sum('GRAND_TOTAL')).get(),
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+            .aggregate(sum('TOTAL_PRICE')).get(),
 
-        // Return + Cancel (deposit returned)
-        serviceAgreementsBaseQuery.
-        where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]).
-        where("RETURN_AMOUNT", isLessThan: 0).aggregate(sum('RETURN_AMOUNT')).
-        get(),
+        billsBaseQuery
+            .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
+            .aggregate(sum('GRAND_TOTAL')).get(),
 
-        // Credit customer counts
-        billsBaseQuery.where("CREDIT_CUSTOMER", isEqualTo: "YES").count().get(),
-        billsBaseQuery.where("CREDIT_CUSTOMER", isEqualTo: "YES").aggregate(sum('CREDIT')).get(),
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT')).get(),
 
-        // Negative return amounts
-        serviceAgreementsBaseQuery.where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0).count().get(),
+        billsBaseQuery
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .count().get(),
+
+        billsBaseQuery
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('CREDIT')).get(),
+
+        serviceAgreementsBaseQuery
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .count().get(),
 
         billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
         billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
-
       ]);
 
-      // Assign values
-      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
-      totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
-      creditAmount = results[2].getSum('CREDIT') ?? 0;
-      totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;
-      totalSalesCoupon = results[4].getSum('COUPON') ?? 0;
+      /// 🎟 COUPON REDEEM CALCULATION
+      final couponSaleBills = await billsBaseQuery
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .get();
+
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+
+        if (data["COUPON_DETAILS"] is List) {
+          for (var coupon in data["COUPON_DETAILS"]) {
+            final redeemed = (coupon["redeemed_count"] ?? 0).toDouble();
+            final leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
+
+            if (redeemed > 0) {
+              saleByCouponAmount += redeemed * leafPrice;
+            }
+          }
+        }
+      }
+
+      /// ✅ ASSIGN VALUES (SAFE CASTING)
+      final totalBillAmount =
+      (results[0].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
+
+      totalSalesAmount = totalBillAmount + saleByCouponAmount;
+
+      totalSalesByCardAmount =
+          (results[1].getSum('CARD') ?? 0).toDouble();
+
+      creditAmount =
+          (results[2].getSum('CREDIT') ?? 0).toDouble();
+
+      totalSalesByCashAmount =
+          (results[3].getSum('CASH') ?? 0).toDouble();
+
+      totalSalesCoupon =
+          (results[4].getSum('COUPON') ?? 0).toDouble();
 
       totalCountByCard = results[5].count ?? 0;
       totalSalesByCorporateCustomersCount = results[6].count ?? 0;
       totalSalesByCashAmountCount = results[7].count ?? 0;
       totalSalesCouponCount = results[8].count ?? 0;
 
-      totalPenalty = results[9].getSum('TOTAL_PRICE') ?? 0;
+      totalPenalty =
+          (results[9].getSum('TOTAL_PRICE') ?? 0).toDouble();
+
       totalPenaltyCount = results[10].count ?? 0;
 
-      totalReturnSalesAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
-      totalCancelledSalesAmount = results[12].getSum('TOTAL_PRICE') ?? 0;
+      totalReturnSalesAmount =
+          (results[11].getSum('TOTAL_PRICE') ?? 0).toDouble();
 
-      totalSalesByCorporateCustomers = results[13].getSum('GRAND_TOTAL') ?? 0;
-      depositReturnedAmount = results[14].getSum('RETURN_AMOUNT') ?? 0;
+      totalCancelledSalesAmount =
+          (results[12].getSum('TOTAL_PRICE') ?? 0).toDouble();
+
+      totalSalesByCorporateCustomers =
+          (results[13].getSum('GRAND_TOTAL') ?? 0).toDouble();
+
+      /// 🔴 Make Deposit Positive
+      depositReturnedAmount =
+          ((results[14].getSum('RETURN_AMOUNT') ?? 0).toDouble()).abs();
 
       creditCustomerCountNew = results[15].count ?? 0;
-      // creditAmount already assigned above
+
       depositReturnedCount = results[17].count ?? 0;
 
+      totalCouponBookSaleAmount =
+          (results[18].getSum('COUPON_AMOUNT') ?? 0).toDouble();
 
-      totalCouponBookSaleAmount = results[18].getSum('COUPON_AMOUNT') ?? 0;
       totalCouponBookSaleCount = results[19].count ?? 0;
 
-      print("✅ totalSalesByCashAmount $totalSalesByCashAmount"); // should now match real value
-
       await getShortageExcessAmountsForCashPayable();
+
       notifyListeners();
+
     } finally {
       isFetchingSalesReport = false;
     }
