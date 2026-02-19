@@ -19,7 +19,13 @@ import '../modal/damgeReportModel.dart';
 import '../modal/modalClass.dart';
 import '../modal/vendorModel.dart';
 import 'authProviderForStoreManager.dart';
-
+import 'package:excel/excel.dart' as excelLib;
+import 'package:path_provider/path_provider.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+import 'package:pdf/pdf.dart';
+import 'dart:io';
+import 'dart:html' as html;
 class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
     // fetchCurrentStockStatus();
@@ -5021,6 +5027,218 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> generateDeliveryReportExcel() async {
+  var excel = excelLib.Excel.createExcel();
+  excelLib.Sheet sheet = excel['Sheet1'];
+
+  List<String> headers = [
+    'Route','Total Load','Balance','Damage','Total Sales',
+    'Total Sales Amount','Empty','Empty Return','New Agreements',
+    'Extra Agreements','Deposit','Deposit Amount',
+    'Return Agreements','Deposit Return','Deposit Return Amount',
+    'Cancel Agreements','Lost Agreements','Missing','Excess',
+  ];
+
+  sheet.appendRow(headers);
+
+  for (var route in routeDataList) {
+  sheet.appendRow([
+  route['routeName'] ?? '',
+  route['totalLoad'] ?? 0,
+  route['balance'] ?? 0,
+  route['damage'] ?? 0,
+  route['totalSales'] ?? 0,
+  route['totalSalesAmount'] ?? 0.0,
+  route['empty'] ?? 0,
+  route['emptyUnloaded'] ?? 0,
+  route['newAgreements'] ?? 0,
+  route['extraAgreements'] ?? 0,
+  route['depositCount'] ?? 0,
+  route['depositAmount'] ?? 0.0,
+  route['returnAgreements'] ?? 0,
+  route['depositReturnCount'] ?? 0,
+  route['depositReturnAmount'] ?? 0.0,
+  route['cancelAgreements'] ?? 0,
+  route['lostAgreements'] ?? 0,
+  route['missing'] ?? 0,
+  route['excess'] ?? 0,
+  ]);
+  }
+
+  final bytes = excel.encode();
+  final blob = html.Blob([bytes]);
+  final url = html.Url.createObjectUrlFromBlob(blob);
+
+  final anchor = html.AnchorElement(href: url)
+  ..setAttribute("download",
+  "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
+  ..click();
+
+  html.Url.revokeObjectUrl(url);
+}
+
+
+  Future<void> generateDeliveryReportPdf() async {
+    final pdf = pw.Document();
+
+    List<String> headers = [
+      'Route','Total Load','Balance','Damage','Total Sales','Total Sales Amt','Empty','Empty Return',
+      'New Agreements','Extra Agreements','Deposit','Deposit Amt','Return Agreements','Deposit Return',
+      'Deposit Return Amt','Cancel Agreements','Lost Agreements','Missing','Excess',
+    ];
+
+    List<List<String>> data = [];
+
+    for (var route in routeDataList) {
+      data.add([
+        route['routeName']?.toString() ?? '',
+        route['totalLoad'].toString(),
+        route['balance'].toString(),
+        route['damage'].toString(),
+        route['totalSales'].toString(),
+        route['totalSalesAmount'].toStringAsFixed(2),
+        route['empty'].toString(),
+        route['emptyUnloaded'].toString(),
+        route['newAgreements'].toString(),
+        route['extraAgreements'].toString(),
+        route['depositCount'].toString(),
+        route['depositAmount'].toString(),
+        route['returnAgreements'].toString(),
+        route['depositReturnCount'].toString(),
+        route['depositReturnAmount'].toString(),
+        route['cancelAgreements'].toString(),
+        route['lostAgreements'].toString(),
+        route['missing'].toString(),
+        route['excess'].toString(),
+      ]);
+    }
+
+    if (totalRowData != null) {
+      data.add([
+        'Total',
+        totalRowData!['totalLoad'].toString(),
+        totalRowData!['balance'].toString(),
+        totalRowData!['damage'].toString(),
+        totalRowData!['totalSales'].toString(),
+        totalRowData!['totalSalesAmount'].toStringAsFixed(2),
+        totalRowData!['empty'].toString(),
+        totalRowData!['emptyUnloaded'].toString(),
+        totalRowData!['newAgreements'].toString(),
+        totalRowData!['extraAgreements'].toString(),
+        totalRowData!['depositCount'].toString(),
+        totalRowData!['depositAmount'].toString(),
+        totalRowData!['returnAgreements'].toString(),
+        totalRowData!['depositReturnCount'].toString(),
+        totalRowData!['depositReturnAmount'].toString(),
+        totalRowData!['cancelAgreements'].toString(),
+        totalRowData!['lostAgreements'].toString(),
+        totalRowData!['missing'].toString(),
+        totalRowData!['excess'].toString(),
+      ]);
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a3.landscape,
+        margin: const pw.EdgeInsets.all(20),
+        build: (context) => [
+
+          /// ===== HEADER SECTION =====
+          pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                'DELIVERY REPORT',
+                style: pw.TextStyle(
+                  fontSize: 20,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.Divider(thickness: 1),
+            ],
+          ),
+
+          pw.SizedBox(height: 15),
+
+          pw.Container(
+            width: double.infinity,
+            child: pw.Table(
+              border: pw.TableBorder.all(width: 0.5),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(2),
+                5: const pw.FlexColumnWidth(1.5),
+                for (int i = 1; i < headers.length; i++)
+                  if (i != 5) i: const pw.FlexColumnWidth(1),
+              },
+              children: [
+
+                pw.TableRow(
+                  decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                  children: headers.map((header) {
+                    return pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: pw.Text(
+                        header,
+                        textAlign: pw.TextAlign.center,
+                        style: pw.TextStyle(
+                          fontWeight: pw.FontWeight.bold,
+                          fontSize: 10,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+
+                ...List.generate(data.length, (index) {
+                  final row = data[index];
+                  final isTotalRow = row[0] == 'Total';
+
+                  return pw.TableRow(
+                    decoration: isTotalRow
+                        ? pw.BoxDecoration(color: PdfColors.grey400)
+                        : pw.BoxDecoration(
+                      color: index % 2 == 0
+                          ? PdfColors.white
+                          : PdfColors.grey100,
+                    ),
+                    children: row.map((cell) {
+                      return pw.Padding(
+                        padding: const pw.EdgeInsets.all(5),
+                        child: pw.Text(
+                          cell,
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(
+                            fontSize: 9,
+                            fontWeight: isTotalRow
+                                ? pw.FontWeight.bold
+                                : pw.FontWeight.normal,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  );
+                }),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final bytes = await pdf.save();
+
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download",
+          "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.pdf")
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
+  }
+
 
   String formatDate(dynamic timestamp) {
     if (timestamp is Timestamp) {
