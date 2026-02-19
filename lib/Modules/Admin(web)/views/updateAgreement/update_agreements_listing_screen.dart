@@ -8,9 +8,10 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Customer Care (Web)/Widgets/ProductStatus_ViewMore.dart';
-import '../../../Salesman/widgets/service_agreement_subscreen.dart';
+import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import '../../models/adminModels.dart';
 import '../reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Modules/Sales Executive/models/customerDetailsModel.dart';
 
 class UpdateAgreementsListingScreen extends StatelessWidget {
 
@@ -219,109 +220,129 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                   children: [
                     Consumer<AdminProvider>(
                         builder: (context, value10, child) {
-                          return InkWell(
-                              onTap: () {
-                                value10.fetchInHandProducts(
-                                    customer.customerId);
-                                showDialog(
-                                  context: context,
-                                  builder: (context) =>
-                                      AlertDialog(
-                                        backgroundColor: Colors.white,
-                                        title: Text(
-                                          'In-Hand Products - ${customer
-                                              .customerName}',
-                                          style: GoogleFonts.poppins(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 18,
-                                          ),
-                                        ),
-                                        content: SizedBox(
-                                          width: width / 2,
-                                          child: Consumer<AdminProvider>(
-                                            builder: (context, provider,
-                                                child) {
-                                              if (provider
-                                                  .isLoadingInHandProducts) {
-                                                return const Center(
-                                                  child: CircularProgressIndicator(
-                                                      color: blue3F9D),
-                                                );
-                                              }
-                                              return SingleChildScrollView(
-                                                child: ProductGridViewForAdmin(
-
-                                                  inHandProductData: provider
-                                                      .inHandProductData,
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(context),
-                                            child: Text(
-                                              'Close',
+                          return Row(
+                            children: [
+                              InkWell(
+                                  onTap: () {
+                                    value10.fetchInHandProducts(
+                                        customer.customerId);
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) =>
+                                          AlertDialog(
+                                            backgroundColor: Colors.white,
+                                            title: Text(
+                                              'In-Hand Products - ${customer
+                                                  .customerName}',
                                               style: GoogleFonts.poppins(
-                                                  color: blue3F9D),
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 18,
+                                              ),
                                             ),
+                                            content: SizedBox(
+                                              width: width / 2,
+                                              child: Consumer<AdminProvider>(
+                                                builder: (context, provider,
+                                                    child) {
+                                                  if (provider
+                                                      .isLoadingInHandProducts) {
+                                                    return const Center(
+                                                      child: CircularProgressIndicator(
+                                                          color: blue3F9D),
+                                                    );
+                                                  }
+                                                  return SingleChildScrollView(
+                                                    child: ProductGridViewForAdmin(
+
+                                                      inHandProductData: provider
+                                                          .inHandProductData,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(context),
+                                                child: Text(
+                                                  'Close',
+                                                  style: GoogleFonts.poppins(
+                                                      color: blue3F9D),
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: blue8ED0,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Image.asset('assets/icons/editbutton.png',
-                                        width: 16, height: 16, color: clFFFFFF),
-                                    // Icon(Icons.edit, size: 14, color: textColor),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'Update Agreement',
-                                      style: GoogleFonts.poppins(
-                                        color: clFFFFFF,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
-                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: blue8ED0,
+                                      borderRadius: BorderRadius.circular(6),
                                     ),
-                                  ],
-                                ),
-                              ));
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Image.asset('assets/icons/editbutton.png',
+                                            width: 16, height: 16, color: clFFFFFF),
+                                        // Icon(Icons.edit, size: 14, color: textColor),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Update Agreement',
+                                          style: GoogleFonts.poppins(
+                                            color: clFFFFFF,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )),
+                              InkWell(
+                                onTap: () {
+                                  // Convert CustomerReportModel to CustomerDetailsModel
+                                  CustomerDetailsModel customerDetails = CustomerDetailsModel.fromMap(customer.toMap(), customer.customerId);
+                                  
+                                  callNext(ServiceAgreementSubscreen(
+                                    customerData: customerDetails,
+                                    fromWhere: "Admin",
+                                    phoneOrderId: "",
+                                    fromShiftLocation: "",
+                                  ), context);
+                                },
+                                child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: blue8ED0,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child:  Row(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Image.asset('assets/icons/editbutton.png',
+                                            width: 16, height: 16, color: clFFFFFF),
+                                        // Icon(Icons.edit, size: 14, color: textColor),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Add Products',
+                                          style: GoogleFonts.poppins(
+                                            color: clFFFFFF,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    )),
+                              ),
+
+                            ],
+                          );
                         }),
-                    InkWell(
-                      onTap: () {
-                        callNext(ServiceAgreementSubscreen(), context);
-                      },
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Image.asset('assets/icons/editbutton.png',
-                              width: 16, height: 16, color: clFFFFFF),
-                          // Icon(Icons.edit, size: 14, color: textColor),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Add Products',
-                            style: GoogleFonts.poppins(
-                              color: clFFFFFF,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     const SizedBox(height: 10),
                     Container(
                       decoration: BoxDecoration(
