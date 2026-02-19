@@ -36,3 +36,11 @@ GeneratedPluginRegistrant.java
 # Other executables and scripts
 /gradlew
 /gradlew.bat
+
+# FVM Version Cache
+.fvm/
+android/app/.cxx
+android/.kotlin
+.fvmrc
+.vscode/launch.json
+.vscode/settings.json

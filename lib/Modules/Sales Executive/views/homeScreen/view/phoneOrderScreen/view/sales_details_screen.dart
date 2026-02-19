@@ -1883,7 +1883,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             salesmanPro.selectedCoupons,widget.addedById,
                                             widget.customerData.customerTaxCategory,
                                             salesmanPro,
-                                            couponsData: salesmanPro.couponPurchaseList,
 
                                           );
 
@@ -3271,10 +3270,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       List<CouponPurchaseModel> couponList,
       List<SelectedCouponModel> alreadySelected,
       String staffId,
-
   String? customerTaxCategory,
   SalesManProvider salesManProvider,
-      {required List<CouponPurchaseModel> couponsData,}
+
   ) {
     TextEditingController countController = TextEditingController();
 
