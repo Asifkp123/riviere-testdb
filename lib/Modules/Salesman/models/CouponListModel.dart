@@ -4,13 +4,14 @@ class CouponPurchaseModel {
   final String couponName;
   final double price;
   final int leafCount;
-
+  final double leafCalculationPrice;
   CouponPurchaseModel({
     required this.id,       // <-- added
     required this.couponId,
     required this.couponName,
     required this.price,
     required this.leafCount,
+    required this.leafCalculationPrice,
   });
 
   factory CouponPurchaseModel.fromDoc(
@@ -21,6 +22,7 @@ class CouponPurchaseModel {
       couponName: json['NAME'] ?? '',
       price: (json['COUPON_PRICE'] ?? 0).toDouble(),
         leafCount: (json['LEAF_COUNT'] ?? 0).toInt(),
+      leafCalculationPrice: (json['COUPON_LEAF_CALCULATION_PRICE'] ?? json['COUPON_PRICE'] ?? 0).toDouble(),
     );
   }
 

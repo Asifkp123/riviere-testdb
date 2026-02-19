@@ -1880,7 +1880,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             context,
                                             salesmanPro.couponPurchaseList,
                                             salesmanPro.selectedCoupons,widget.addedById,
+                                            widget.customerData.customerTaxCategory,
+                                            salesmanPro,
                                             couponsData: salesmanPro.couponPurchaseList,
+
                                           );
 
                                           if (coupons != null) {
@@ -3266,10 +3269,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       BuildContext context,
       List<CouponPurchaseModel> couponList,
       List<SelectedCouponModel> alreadySelected,
-      String staffId,{
-        required List<CouponPurchaseModel> couponsData,
-      }
-      ) {
+      String staffId,
+
+  String? customerTaxCategory,
+  SalesManProvider salesManProvider,
+      {required List<CouponPurchaseModel> couponsData,}
+  ) {
     TextEditingController countController = TextEditingController();
 
     CouponPurchaseModel? selectedCoupon;
@@ -3426,7 +3431,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       couponId: selectedCoupon!.id,
                                       couponName: selectedCoupon!.couponName,
                                       leafCount: selectedCoupon!.leafCount,
-                                      leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                      // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                      leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                       redeemedCount: qty,
                                     ),
                                   );
@@ -3547,7 +3553,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             couponId: selectedCoupon!.id,
                             couponName: selectedCoupon!.couponName,
                             leafCount: selectedCoupon!.leafCount,
-                            leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                            // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                            leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                             redeemedCount: qty,
                           ),
                         );

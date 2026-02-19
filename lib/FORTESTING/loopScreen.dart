@@ -1634,9 +1634,24 @@ class _LoopScreenState extends State<LoopScreen> {
                     onPressed: (){
                       print("cliked...............");
                       // resetAllStockValues();
+                      // deleteAllCoupons();
+                      // deleteAllCouponsByRegions("1757318619480000");
+                      // deleteAllCouponsStaffs("1757396838949");
+
+                      // onAbuDhabiButtonClick();
+                      // onDubaiButtonClick();
+                      // onSharjahButtonClick();
+                      // onAlAinButtonClick();
+                      // onAjmanButtonClick();
+                      // onAlbarshaButtonClick();
+                      // onTestRegionButtonClick();
+                      // onAlTestRegionButtonClick();
+                      // onAlFujairaRegionButtonClick();
+
+
                       // clearStockById("1757324775472");
-                      // syncCouponsToProducts("1756891204994000");
-                      syncCouponsToStaffProducts("1756891204994000","1770814023691");
+                      // syncCouponsToProducts("1757318619480000");
+                      syncCouponsToStaffProducts("1757318619480000","1757396838949");
                       // syncCouponsToAllStaffInRegion("1756891204994000",);
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
@@ -2599,7 +2614,7 @@ async {
       "W": 0, "G": 0, "Q": 0, "X": 0, "Y": 0
     },
   "Al Barsha": {
-      "A": 65, "B": 155, "C": 0, "J": 425, "J": 0,
+      "A": 65, "B": 155, "C": 0, "J": 425, "J": 375,
       "K": 54, "L": 76, "M": 0, "R": 3, "S": 0,
       "T": 0, "N": 250, "P": 500, "U": 0, "V": 100,
       "W": 7, "G": 4, "Q": 89, "X": 9, "Y": 0
@@ -2904,6 +2919,7 @@ async {
       "COUPON_ID": docId,
       "COUPON_IMAGE": "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/coupen_Img.png?alt=media&token=d793df20-4c5a-4ef4-9a39-9e959b398575",
       "COUPON_PRICE": price,
+      "COUPON_LEAF_CALCULATION_PRICE": (coupon["NAME"] == "J Coupon- 28+Cooler (AED 425)" || coupon["NAME"] == "J Coupon- 28+Cooler (AED 375)") ? 205.8 : price,
       "DESCRIPTION": coupon["DESCRIPTION"],
       "NAME": coupon["NAME"],
       "REGION": regionName,
@@ -2920,7 +2936,136 @@ async {
   print("🎉 All coupons added successfully to $regionName!");
 }
 
+Future<void> deleteAllCoupons() async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
+  try {
+    // 1. Get ALL documents from the "COUPONS" collection
+    final querySnapshot = await firestore.collection('COUPONS').get();
+
+    if (querySnapshot.docs.isEmpty) {
+      print("The collection is already empty.");
+      return;
+    }
+
+    // 2. Start a WriteBatch
+    WriteBatch batch = firestore.batch();
+
+    for (var doc in querySnapshot.docs) {
+      // Log the data you are about to lose (Optional)
+      print("Deleting Coupon: ${doc.get('NAME')} | ID: ${doc.get('COUPON_ID')}");
+
+      // 3. Add each document reference to the batch for deletion
+      batch.delete(doc.reference);
+    }
+
+    // 4. Commit the batch to the server
+    await batch.commit();
+    print("Successfully deleted all ${querySnapshot.docs.length} coupons.");
+
+  } catch (e) {
+    print("Error during mass deletion: $e");
+  }
+}
+Future<void> deleteAllCouponsByRegions(String regionId) async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  try {
+    // 1. Find the document in STOCKS where TYPE_ID matches
+    final stockQuery = await firestore
+        .collection('STOCKS')
+        .where('TYPE_ID', isEqualTo: regionId)
+        .where('TYPE', isEqualTo: "WAREHOUSE")
+        .get();
+
+    if (stockQuery.docs.isEmpty) {
+      print("No stock document found with TYPE_ID: $regionId");
+      return;
+    }
+
+    WriteBatch batch = firestore.batch();
+    int totalDeleted = 0;
+
+    // 2. Loop through the matching stock documents (usually just one)
+    for (var stockDoc in stockQuery.docs) {
+
+      // 3. Get the PRODUCTS sub-collection for this specific stock
+      final productsSnapshot = await stockDoc.reference
+          .collection('PRODUCTS')
+          .get();
+
+      for (var productDoc in productsSnapshot.docs) {
+        final data = productDoc.data();
+
+        // 4. Check if it is a Coupon and NOT a bottle/warehouse item
+        if (data.containsKey('COUPON_ID')) {
+          batch.delete(productDoc.reference);
+          totalDeleted++;
+        }
+      }
+    }
+
+    // 5. Commit the deletions
+    if (totalDeleted > 0) {
+      await batch.commit();
+      print("Success: Deleted $totalDeleted coupons for TYPE_ID: $regionId");
+    } else {
+      print("No coupons found to delete.");
+    }
+
+  } catch (e) {
+    print("Error during deletion: $e");
+  }
+}
+Future<void> deleteAllCouponsStaffs(String staffId) async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  try {
+    // 1. Find the document in STOCKS where TYPE_ID matches
+    final stockQuery = await firestore
+        .collection('STOCKS')
+        .where('TYPE_ID', isEqualTo: staffId)
+        .get();
+
+    if (stockQuery.docs.isEmpty) {
+      print("No stock document found with TYPE_ID: $staffId");
+      return;
+    }
+
+    WriteBatch batch = firestore.batch();
+    int totalDeleted = 0;
+
+    // 2. Loop through the matching stock documents (usually just one)
+    for (var stockDoc in stockQuery.docs) {
+
+      // 3. Get the PRODUCTS sub-collection for this specific stock
+      final productsSnapshot = await stockDoc.reference
+          .collection('PRODUCTS')
+          .get();
+
+      for (var productDoc in productsSnapshot.docs) {
+        final data = productDoc.data();
+
+        // 4. Check if it is a Coupon and NOT a bottle/warehouse item
+        if (data.containsKey('COUPON_ID')) {
+          batch.delete(productDoc.reference);
+          totalDeleted++;
+        }
+      }
+    }
+
+    // 5. Commit the deletions
+    if (totalDeleted > 0) {
+      await batch.commit();
+      print("Success: Deleted $totalDeleted coupons for TYPE_ID: $staffId");
+    } else {
+      print("No coupons found to delete.");
+    }
+
+  } catch (e) {
+    print("Error during deletion: $e");
+  }
+}
 void onAbuDhabiButtonClick() {
   addCouponsToDbLatest(
     regionName: "Abu Dhabi",
