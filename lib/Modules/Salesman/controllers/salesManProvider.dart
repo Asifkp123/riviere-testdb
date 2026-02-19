@@ -14630,6 +14630,7 @@ print("11111");
           couponName: data['NAME'] ?? '',
           price: _parsePrice(data['COUPON_PRICE']),   // 🔥 FIXED
           leafCount: (data['LEAF_COUNT'] ?? 0).toInt(),
+          leafCalculationPrice: _parsePrice(data['COUPON_LEAF_CALCULATION_PRICE'] ?? data['COUPON_PRICE']),
         );
       }).toList();
 
@@ -16223,7 +16224,39 @@ print(room);
 
 
 
+  double calculateLeafPrice(
+      CouponPurchaseModel coupon,
+      String? taxCategory,
+      ) {
+    double calcPrice = coupon.leafCalculationPrice;
 
+    print("🧮 calculateLeafPrice CALLED");
+    print("   couponName: ${coupon.couponName}");
+    print("   leafCalculationPrice: $calcPrice");
+    print("   leafCount: ${coupon.leafCount}");
+    print("   taxCategory: $taxCategory");
+
+    if (calcPrice == 0) {
+      print("   ⚠️ calcPrice is 0 — returning 0.0");
+      return 0.0;
+    }
+
+    if (taxCategory == "INCLUDING") {
+      // OLD (WRONG):  return coupon.leafCount / calcPriceAfterVat
+      // NEW (CORRECT):
+      double calcPriceAfterVat = calcPrice / 1.05;
+      double result = calcPriceAfterVat / coupon.leafCount;
+      print("   INCLUDING → calcPriceAfterVat: $calcPriceAfterVat");
+      print("   INCLUDING → leafPrice result: $result");
+      return result;
+    } else {
+      // OLD (WRONG):  return coupon.leafCount / calcPrice
+      // NEW (CORRECT):
+      double result = calcPrice / coupon.leafCount;
+      print("   EXCLUDING → leafPrice result: $result");
+      return result;
+    }
+  }
 
 
 
