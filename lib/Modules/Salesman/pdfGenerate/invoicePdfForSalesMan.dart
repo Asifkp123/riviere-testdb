@@ -5953,6 +5953,15 @@ class CombinedPdfExport {
           '0',
         ]);
       }
+      else if(item.plans=="Sale"){
+        tableData.add([
+            item.productName,
+            item.plans,
+            item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0',
+            item.salesCount.toString(),
+            item.plans == "Sale" ? (item.price * item.salesCount).toStringAsFixed(2) : '0',
+        ]);
+      }
     }
 
     if (salesmanPro.fiveGallonReturnDeposit != 0) {
