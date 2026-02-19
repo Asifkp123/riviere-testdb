@@ -159,7 +159,7 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                   horizontalMargin: 12,
                   columnSpacing: 20,
                   dividerThickness: 0.5,
-                  headingRowColor: MaterialStateProperty.all(Color(0xFFE3F2FD)),
+                  headingRowColor: MaterialStateProperty.all(const Color(0xFFE3F2FD)),
                 ),
               ),
               child: DataTable(
@@ -198,13 +198,13 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                     color: MaterialStateProperty.all(
                       rows[index][0] == 'Total'
                           ? Colors.grey.shade200
-                          : (index.isEven ? Colors.white : Color(0xFFF5F5F5)),
+                          : (index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
                     ),
                     cells: [
                       DataCell(Text(
                         rows[index][0] == 'Total' ? '' : '${index + 1}',
                         style: TextStyle(
-                          color: Color(0xFF545454),
+                          color: const Color(0xFF545454),
                           fontSize: 14,
                           fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
                         ),
@@ -212,7 +212,7 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                       ...rows[index].map((cell) => DataCell(Text(
                         cell,
                         style: TextStyle(
-                          color: Color(0xFF545454),
+                          color: const Color(0xFF545454),
                           fontSize: 14,
                           fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
                         ),
@@ -262,12 +262,72 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                           width: 200,
                                           child: _buildDateRangeFieldCurrentReport('Select Date Range', context),
                                         ),
-                                        SizedBox(width: 10),
-                                        SizedBox(
+                                        const SizedBox(width: 10),
+                                        const SizedBox(
                                           width: 300,
                                           child: RouteSelectionWidget(width: 800),
                                         ),
                                         const Spacer(),
+                                        Consumer<StoreManagerWebProvider>(
+                                          builder: (context,storeManagerPro,_) {
+                                            return InkWell(
+                                              onTap: (){
+                                                storeManagerPro.generateDeliveryReportExcel();
+                                              },
+                                              child: Container(
+                                                height: 40,
+                                                width: 40,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  color: whiteFFFF,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: const Color(0xFF000000).withOpacity(0.2),
+                                                      offset: const Offset(0, 4),
+                                                      blurRadius: 4,
+                                                      spreadRadius: -1,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Image.asset(
+                                                  "assets/icons/excel.png",
+                                                  scale: 5,
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        ),
+                                        sizedBoxWT10,
+                                        Consumer<StoreManagerWebProvider>(
+                                        builder: (context,storeManagerPro,_) {
+                                            return InkWell(
+                                              onTap: (){
+                                                storeManagerPro.generateDeliveryReportPdf();
+                                              },
+                                              child: Container(
+                                                height: 40,
+                                                width: 40,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  color: whiteFFFF,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: const Color(0xFF000000).withOpacity(0.2),
+                                                      offset: const Offset(0, 4),
+                                                      blurRadius: 4,
+                                                      spreadRadius: -1,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Image.asset(
+                                                  "assets/icons/pdf.png",
+                                                  scale: 5,
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        ),
+                                        sizedBoxWT10,
                                         ElevatedButton(
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor:blue3F9D,
@@ -285,7 +345,7 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(
-                                                builder: (context) => ProductsReportScreen(),
+                                                builder: (context) => const ProductsReportScreen(),
                                               ),
                                             );
                                           },
@@ -321,12 +381,12 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                               ),
                               if (filterProvider.hasMoreRoutes && !filterProvider.isLoadingTable)
                                 Container(
-                                  padding: EdgeInsets.all(16),
+                                  padding: const EdgeInsets.all(16),
                                   child: Center(
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: blue3F9D,
-                                        padding: EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(8),
                                         ),
@@ -337,7 +397,7 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                         filterProvider.loadMoreRoutesTable();
                                       },
                                       child: filterProvider.isLoadingMore
-                                          ? Row(
+                                          ? const Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           SizedBox(
@@ -359,7 +419,7 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                           ),
                                         ],
                                       )
-                                          : Text(
+                                          : const Text(
                                         "Load More Routes",
                                         style: TextStyle(
                                           color: Colors.white,
@@ -372,13 +432,13 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                 ),
 
                               if (filterProvider.isLoadingTable)
-                                Center(child: const CircularProgressIndicator()),
+                                const Center(child: CircularProgressIndicator()),
                             ],
                           );
                         },
                       ),
                     ),
-                    SizedBox(height: 35),
+                    const SizedBox(height: 35),
                   ],
                 ),
               ),
@@ -564,7 +624,7 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
           return StatefulBuilder(
             builder: (context, setDialogState) {
               return AlertDialog(
-                title: Text("Select Date Range"),
+                title: const Text("Select Date Range"),
                 content: SizedBox(
                   width: 300,
                   height: 350,
@@ -585,7 +645,7 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext),
-                    child: Text("Cancel"),
+                    child: const Text("Cancel"),
                   ),
                   ElevatedButton(
                     onPressed: (pickedRange != null && pickedRange!.startDate != null)
@@ -602,7 +662,7 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                       dateProvider.getDeliveryOrder(selectedStart, selectedEnd);
                     }
                         : null,
-                    child: Text("OK"),
+                    child: const Text("OK"),
                   ),
                 ],
               );
@@ -1027,12 +1087,12 @@ class ProductsReportScreen extends StatelessWidget {
                             ),
                             if (provider.hasMoreRoutes && !provider.isLoadingTable)
                               Container(
-                                padding: EdgeInsets.all(16),
+                                padding: const EdgeInsets.all(16),
                                 child: Center(
                                   child: ElevatedButton(
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: blue3F9D,
-                                      padding: EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(8),
                                       ),
@@ -1043,7 +1103,7 @@ class ProductsReportScreen extends StatelessWidget {
                                       provider.loadMoreProductsRoutes();
                                     },
                                     child: provider.isLoadingMore
-                                        ? Row(
+                                        ? const Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         SizedBox(
@@ -1065,7 +1125,7 @@ class ProductsReportScreen extends StatelessWidget {
                                         ),
                                       ],
                                     )
-                                        : Text(
+                                        : const Text(
                                       "Load More Routes",
                                       style: TextStyle(
                                         color: Colors.white,
@@ -1077,7 +1137,7 @@ class ProductsReportScreen extends StatelessWidget {
                                 ),
                               ),
                             if (provider.isLoadingTable)
-                              Center(child: const CircularProgressIndicator()),
+                              const Center(child: CircularProgressIndicator()),
                           ],
                         );
                       },

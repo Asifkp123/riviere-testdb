@@ -1902,7 +1902,9 @@ class _CustomerSalesDetailsScreenState
                                             final coupons = await showMultiCouponDialog(
                                               context,
                                               salesManPro.allCouponsList,     // All available coupons
-                                              value1.selectedCoupons,         // Already selected coupons
+                                              value1.selectedCoupons,
+                                              widget.customerData.customerTaxCategory,
+                                              salesmanPro,
                                             );
 
                                             if (coupons != null) {
@@ -2739,6 +2741,8 @@ class _CustomerSalesDetailsScreenState
       BuildContext context,
       List<CouponPurchaseModel> couponList,
       List<SelectedCouponModel> alreadySelected,
+      String? customerTaxCategory,
+      SalesManProvider salesManProvider,
       ) {
     TextEditingController countController = TextEditingController();
     CouponPurchaseModel? selectedCoupon;
