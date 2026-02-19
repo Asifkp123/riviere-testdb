@@ -1913,6 +1913,7 @@ class SalesManProvider extends ChangeNotifier {
                   .get();
 
               if (couponSnapshot.docs.isNotEmpty) {
+                
                 Map<String, dynamic> couponsMap = {};
                 for (var doc in couponSnapshot.docs) {
                   couponsMap[doc.id] = CouponModel.fromJson(doc.data());
