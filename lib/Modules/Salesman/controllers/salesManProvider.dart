@@ -11569,6 +11569,11 @@ print("11111");
         break; // Optional: remove if multiple coupons can have same ID
       }
     }
+    if (selectedCoupons.isNotEmpty) {
+      selectedCoupons.clear();  // Remove all selected coupons
+      paymentControllers["Coupon"]?.clear();  // Clear coupon field
+      numberOfCoupons = 0;  // reset internal count if used
+    }
     notifyListeners();
   }
 
