@@ -11791,6 +11791,11 @@ class SalesManProvider extends ChangeNotifier {
         break; // Optional: remove if multiple coupons can have same ID
       }
     }
+    if (selectedCoupons.isNotEmpty) {
+      selectedCoupons.clear();  // Remove all selected coupons
+      paymentControllers["Coupon"]?.clear();  // Clear coupon field
+      numberOfCoupons = 0;  // reset internal count if used
+    }
     notifyListeners();
   }
 
@@ -11883,8 +11888,7 @@ class SalesManProvider extends ChangeNotifier {
     return dsrSaleCount > 0 ||
         getSelectedProductsItems().isNotEmpty ||
         couponsDataList.any((item) => item.isSelected) ||
-        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale");
-    // ||fiveGallonLostFacility>0;
+        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale")||fiveGallonLostFacility>0;
   }
 
   bool shouldShowInvoiceForSaleCompleted(
