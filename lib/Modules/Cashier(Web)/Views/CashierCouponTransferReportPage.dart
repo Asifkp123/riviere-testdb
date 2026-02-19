@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/casher_controller.dart';
 
 class CashierCouponTransferReportPage extends StatefulWidget {
@@ -42,6 +44,75 @@ class _CashierCouponTransferReportPageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      children: [
+
+                        /// PDF BUTTON
+                        InkWell(
+                          onTap: () async {
+                            await provider.generateCouponDistributionPDF(widget.regionId);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: blue3F9D, width: 0.8),
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/pdf_Img.png",
+                                  scale: 2.3,
+                                ),
+                                const SizedBox(width: 6),
+                                Text_Widget(
+                                  text: "Download PDF",
+                                  fontSize: 15,
+                                  color: blue3F9D,
+                                  fontweight: wt500,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 15),
+
+                        /// EXCEL BUTTON
+                        InkWell(
+                          onTap: () async {
+                            await provider.exportCouponTransferExcel(widget.regionId);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.green, width: 0.8),
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Row(
+                              children: [
+                                Image.asset(
+                                  'assets/icons/excel.png',
+                                  scale: 2.3,
+                                ),
+                                const SizedBox(width: 6),
+                                Text_Widget(
+                                  text: "Download Excel",
+                                  fontSize: 15,
+                                  color: Colors.green,
+                                  fontweight: wt500,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                      ],
+                    ),
+                    SizedBox(height: 20),
+
                     _buildDatePicker(provider),
 
                     SizedBox(height: 20),

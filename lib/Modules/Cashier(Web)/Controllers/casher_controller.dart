@@ -14355,6 +14355,367 @@ print("couponbokcountandamountttttttttttttttt");
 
     notifyListeners();
   }
+///coupon transfer pdf and excel
+    Future<List<Map<String, dynamic>>> fetchCouponTransferRawData(
+      String regionId) async {
+
+    DateTime targetDate = selectedReportDate ?? DateTime.now();
+    DateTime startDate =
+    DateTime(targetDate.year, targetDate.month, targetDate.day);
+    DateTime endDate =
+    startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('ADDED_BY_TYPE', isEqualTo: 'Cashier')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE', descending: true)
+        .get();
+
+    List<Map<String, dynamic>> result = [];
+
+    for (var doc in snapshot.docs) {
+      result.add(doc.data() as Map<String, dynamic>);
+    }
+
+    return result;
+  }
+  Future<Map<String, dynamic>> processCouponReport(String regionId) async {
+
+    List<Map<String, dynamic>> rawData =
+    await fetchCouponTransferRawData(regionId);
+
+    Map<String, Map<String, int>> routeData = {};
+    Map<String, Map<String, int>> executiveData = {};
+    Set<String> couponTypes = {};
+
+    for (var data in rawData) {
+
+      /// ===== SAFE ROUTE =====
+      dynamic routeRaw = data['TRANSFER_TO_STAFF_ROUTE'];
+      String route = '';
+
+      if (routeRaw is String) {
+        route = routeRaw;
+      } else if (routeRaw is List && routeRaw.isNotEmpty) {
+        route = routeRaw.first.toString();
+      } else if (routeRaw != null) {
+        route = routeRaw.toString();
+      }
+
+      /// ===== SAFE STAFF TYPE =====
+      String staffType =
+      (data['TRANSFER_TO_STAFF_TYPE'] ?? '').toString();
+
+      /// ===== SAFE STAFF NAME =====
+      String staffName =
+      (data['TRANSFER_TO_STAFF_NAME'] ?? '').toString();
+
+      /// ===== SAFE COUPON LIST =====
+      List<dynamic> coupons =
+          (data['COUPONS'] as List?) ?? [];
+
+      for (var coupon in coupons) {
+
+        if (coupon is! Map) continue;
+
+        String couponName =
+        (coupon['couponName'] ?? '').toString();
+
+        int qty = 0;
+
+        if (coupon['quantity'] is int) {
+          qty = coupon['quantity'];
+        } else {
+          qty = int.tryParse(
+              coupon['quantity'].toString()) ??
+              0;
+        }
+
+        couponTypes.add(couponName);
+
+        /// ROUTE DATA
+        if (staffType == "Driver" ||
+            staffType == "Salesman") {
+
+          routeData.putIfAbsent(route, () => {});
+          routeData[route]![couponName] =
+              (routeData[route]![couponName] ?? 0) + qty;
+
+        }
+
+        /// EXECUTIVE DATA
+        else if (staffType == "Sales Executive") {
+
+          executiveData.putIfAbsent(staffName, () => {});
+          executiveData[staffName]![couponName] =
+              (executiveData[staffName]![couponName] ?? 0) + qty;
+        }
+      }
+    }
+
+
+    return {
+      "routes": routeData,
+      "executives": executiveData,
+      "couponTypes": couponTypes.toList()
+    };
+  }
+
+
+  Future<void> exportCouponTransferExcel(String regionId) async {
+
+    final processed = await processCouponReport(regionId);
+
+    Map<String, Map<String, int>> routes =
+    Map<String, Map<String, int>>.from(processed['routes']);
+
+    Map<String, Map<String, int>> executives =
+    Map<String, Map<String, int>>.from(processed['executives']);
+
+    List<String> couponTypes =
+    List<String>.from(processed['couponTypes']);
+
+    var excel = Excel.createExcel();
+    Sheet sheet = excel['Coupon Report'];
+
+    List<String> header = ["ROUTE"];
+    header.addAll(couponTypes);
+    sheet.appendRow(header);
+
+    routes.forEach((route, coupons) {
+      List<dynamic> row = [route];
+      for (String type in couponTypes) {
+        row.add(coupons[type] ?? 0);
+      }
+      sheet.appendRow(row);
+    });
+
+    sheet.appendRow([]);
+
+    sheet.appendRow(["EXECUTIVE"]);
+    sheet.appendRow(header);
+
+    executives.forEach((exe, coupons) {
+      List<dynamic> row = [exe];
+      for (String type in couponTypes) {
+        row.add(coupons[type] ?? 0);
+      }
+      sheet.appendRow(row);
+    });
+
+    final bytes = excel.encode();
+
+    final blob = html.Blob([Uint8List.fromList(bytes!)]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download", "CouponTransferReport.xlsx")
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
+  }
+
+
+
+  Future<void> generateCouponDistributionPDF(String regionId) async {
+
+    final processed = await processCouponReport(regionId);
+
+    Map<String, Map<String, int>> routes =
+    Map<String, Map<String, int>>.from(processed["routes"]);
+
+    Map<String, Map<String, int>> executives =
+    Map<String, Map<String, int>>.from(processed["executives"]);
+
+    List<String> couponTypes =
+    List<String>.from(processed["couponTypes"]);
+
+    couponTypes.sort(); // optional sorting
+
+    final pdf = pw.Document();
+
+    final boldFont = await PdfGoogleFonts.notoSansBold();
+    final normalFont = await PdfGoogleFonts.notoSansRegular();
+
+    /// ===== CALCULATE TOTALS =====
+    Map<String, int> routeTotals = {};
+    Map<String, int> exeTotals = {};
+
+    for (var type in couponTypes) {
+      routeTotals[type] = 0;
+      exeTotals[type] = 0;
+    }
+
+    routes.forEach((route, data) {
+      for (var type in couponTypes) {
+        routeTotals[type] =
+            routeTotals[type]! + (data[type] ?? 0);
+      }
+    });
+
+    executives.forEach((exe, data) {
+      for (var type in couponTypes) {
+        exeTotals[type] =
+            exeTotals[type]! + (data[type] ?? 0);
+      }
+    });
+
+    pdf.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4.landscape, // ✅ Landscape
+
+        margin: const pw.EdgeInsets.all(20),
+        build: (context) {
+
+          return pw.Column(
+            children: [
+
+              /// TITLE
+              pw.Center(
+                child: pw.Text(
+                  "COUPON DISTRIBUTION DETAILS",
+                  style: pw.TextStyle(
+                      font: boldFont, fontSize: 18),
+                ),
+              ),
+
+              pw.SizedBox(height: 20),
+
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+
+                  /// ================= ROUTE TABLE =================
+                  pw.Expanded(
+                    child: pw.Table(
+                      border: pw.TableBorder.all(),
+                      columnWidths: {
+                        0: const pw.FlexColumnWidth(2),
+                      },
+                      children: [
+
+                        /// HEADER
+                        pw.TableRow(
+                          children: [
+                            tableCell("ROUTE", boldFont),
+                            ...couponTypes.map(
+                                  (e) => tableCell(
+                                  e.substring(0, 1), // first letter only
+                                  boldFont),
+                            )
+                          ],
+                        ),
+
+                        /// DATA ROWS
+                        ...routes.entries.map((entry) {
+                          return pw.TableRow(
+                            children: [
+                              tableCell(entry.key, normalFont),
+                              ...couponTypes.map(
+                                    (type) => tableCell(
+                                    "${entry.value[type] ?? 0}",
+                                    normalFont),
+                              )
+                            ],
+                          );
+                        }),
+
+                        /// TOTAL ROW
+                        pw.TableRow(
+                          children: [
+                            tableCell("TOTAL", boldFont),
+                            ...couponTypes.map(
+                                  (type) => tableCell(
+                                  "${routeTotals[type]}",
+                                  boldFont),
+                            )
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  pw.SizedBox(width: 15),
+
+                  /// ================= EXECUTIVE TABLE =================
+                  pw.Expanded(
+                    child: pw.Table(
+                      border: pw.TableBorder.all(),
+                      columnWidths: {
+                        0: const pw.FlexColumnWidth(2),
+                      },
+                      children: [
+
+                        pw.TableRow(
+                          children: [
+                            tableCell("EXE", boldFont),
+                            ...couponTypes.map(
+                                  (e) => tableCell(
+                                  e.substring(0, 1),
+                                  boldFont),
+                            )
+                          ],
+                        ),
+
+                        ...executives.entries.map((entry) {
+                          return pw.TableRow(
+                            children: [
+                              tableCell(entry.key, normalFont),
+                              ...couponTypes.map(
+                                    (type) => tableCell(
+                                    "${entry.value[type] ?? 0}",
+                                    normalFont),
+                              )
+                            ],
+                          );
+                        }),
+
+                        pw.TableRow(
+                          children: [
+                            tableCell("TOTAL", boldFont),
+                            ...couponTypes.map(
+                                  (type) => tableCell(
+                                  "${exeTotals[type]}",
+                                  boldFont),
+                            )
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    await Printing.layoutPdf(
+      onLayout: (format) async => pdf.save(),
+    );
+  }
+
+
+  /// ===== TABLE CELL FUNCTION =====
+  pw.Widget tableCell(String text, pw.Font font) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(4),
+      alignment: pw.Alignment.center,
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(font: font, fontSize: 10),
+      ),
+    );
+  }
+
+
+
 
   bool _isDownloadingPdf = false;
 
