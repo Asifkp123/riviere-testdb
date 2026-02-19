@@ -516,11 +516,26 @@ class CustomerDetailsModel {
       }
     });
 
-    // Deep copy of coupons - keep as raw Maps to preserve all database fields
+    // Deep copy of coupons
     final Map<String, dynamic> clonedCoupons = {};
     coupons.forEach((key, value) {
-      if (value is Map<String, dynamic>) {
-        clonedCoupons[key] = Map<String, dynamic>.from(value);
+      if (value is CouponModel) {
+        clonedCoupons[key] = CouponModel(
+          qty: value.qty,
+          couponId: value.couponId,
+          name: value.name,
+          price: value.price,
+          symbol: value.symbol,
+          offerPrice: value.offerPrice,
+          offer: value.offer,
+          region: value.region,
+          offerPercentage: value.offerPercentage,
+          isSelected: value.isSelected,
+          couponVatAmountTotal: value.couponVatAmountTotal,
+          imageUrl: value.imageUrl,
+          leafCount: value.leafCount,
+          usedLeafCount: value.usedLeafCount,
+        );
       }
     });
 
@@ -715,20 +730,8 @@ class CustomerDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
-    // Keep coupons as raw Map data to preserve all fields from database
-    // CouponModel.fromJson() has incorrect field mappings (expects QUANTITY instead of LEAF_COUNT)
-    Map<String, dynamic> coupons = {};
-    if (map['COUPONS'] != null) {
-      try {
-        final couponMap = map['COUPONS'] as Map<String, dynamic>;
-        couponMap.forEach((key, value) {
-          // Store the raw map data to preserve all database fields
-          coupons[key] = value as Map<String, dynamic>;
-        });
-      } catch (e) {
-        print('Error parsing COUPONS: $e');
-      }
-    }
+    // Coupons are now fetched from the COUPONS subcollection, not from the customer doc
+    Map<String, CouponModel> coupons = {};
     return CustomerDetailsModel(
       agreementID: map["AGREEMENT_ID"] ??
           "${DateTime.now().millisecondsSinceEpoch.toString()}",
@@ -905,7 +908,7 @@ class CustomerDetailsModel {
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
-      'COUPONS': coupons,
+      // 'COUPONS': coupons, // Coupons are now stored in subcollection
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
       'APPROVED_FOC_BOTTLES': approvedFocBottles,

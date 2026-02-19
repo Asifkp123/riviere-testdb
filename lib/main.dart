@@ -400,14 +400,14 @@ class _MyAppState extends State<MyApp> {
             theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple), useMaterial3: true,),
             //storeoperator
             //salesexecutive
-            //salesmanl
+            //salesmanl;
             //salesmanager
             //servicetechnician
             //Driver
             //Riviere
             //
             // home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
+            home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),

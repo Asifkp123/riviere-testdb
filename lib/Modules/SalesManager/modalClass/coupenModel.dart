@@ -9,7 +9,10 @@ class CouponModel {
   final String region;
   final String offerPercentage;
   final double couponVatAmountTotal;
-   bool? isSelected;
+  final String imageUrl;
+  final int leafCount;
+  final int usedLeafCount;
+  bool? isSelected;
 
   CouponModel({
     required this.couponId,
@@ -22,38 +25,52 @@ class CouponModel {
     required this.region,
     required this.offerPercentage,
     required this.couponVatAmountTotal,
-     this.isSelected,
+    this.imageUrl = '',
+    this.leafCount = 0,
+    this.usedLeafCount = 0,
+    this.isSelected,
   });
 
   factory CouponModel.fromJson(Map<String, dynamic> json) {
     return CouponModel(
-      couponId: json['COUPON_ID']??"-",
-      name: json['NAME']??"-",
-      price: (json['PRICE']??0).toDouble(),
-      qty: (json['QUANTITY']??0).toInt(),
-      symbol: json['SYMBOL']??"-",
-      offerPrice: (json['OFFER_PRICE']??0).toDouble(),
-      offer: (json['OFFER']??0).toDouble(),
-      region: json['REGION']??"-",
+      couponId: json['COUPON_ID'] ?? "-",
+      name: json['NAME'] ?? "-",
+      price: (json['PRICE'] ?? 0).toDouble(),
+      qty: (json['QUANTITY'] ?? 0).toInt(),
+      symbol: json['SYMBOL'] ?? "-",
+      offerPrice: (json['OFFER_PRICE'] ?? 0).toDouble(),
+      offer: (json['OFFER'] ?? 0).toDouble(),
+      region: json['REGION'] ?? "-",
       offerPercentage: json['OFFER_PERCENTAGE']?.toString() ?? "-",
-      couponVatAmountTotal: (json['COUPON_VAT_AMOUNT_TOTAL']??0).toDouble(),
-
-
+      couponVatAmountTotal: (json['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble(),
+      imageUrl: json['IMAGE_URL']?.toString() ?? '',
+      leafCount: (json['LEAF_COUNT'] ?? 0) is int
+          ? json['LEAF_COUNT'] ?? 0
+          : int.tryParse(json['LEAF_COUNT'].toString()) ?? 0,
+      usedLeafCount: (json['USED_LEAF_COUNT'] ?? 0) is int
+          ? json['USED_LEAF_COUNT'] ?? 0
+          : int.tryParse(json['USED_LEAF_COUNT'].toString()) ?? 0,
     );
   }
   factory CouponModel.fromMap(Map<String, dynamic> map) {
     return CouponModel(
-      couponId: map['COUPON_ID']   as String?  ?? '',
-      name: map['NAME'] as String?  ?? '',
-      qty: (map['QUANTITY']??0).toInt(),
-
-      price: (map['PRICE']as num? ?? 0).toDouble(),
-      symbol: map['SYMBOL']as String?  ?? '',
-      offerPrice: (map['OFFER_PRICE']as num? ?? 0).toDouble(),
-      offer: (map['OFFER']as num? ?? 0).toDouble(),
-      region: map['REGION']as String?  ?? '',
-      offerPercentage: map['OFFER_PERCENTAGE']as String?  ?? '',
-      couponVatAmountTotal: (map['COUPON_VAT_AMOUNT_TOTAL']??0).toDouble(),
+      couponId: map['COUPON_ID'] as String? ?? '',
+      name: map['NAME'] as String? ?? '',
+      qty: (map['QUANTITY'] ?? 0).toInt(),
+      price: (map['PRICE'] as num? ?? 0).toDouble(),
+      symbol: map['SYMBOL'] as String? ?? '',
+      offerPrice: (map['OFFER_PRICE'] as num? ?? 0).toDouble(),
+      offer: (map['OFFER'] as num? ?? 0).toDouble(),
+      region: map['REGION'] as String? ?? '',
+      offerPercentage: map['OFFER_PERCENTAGE'] as String? ?? '',
+      couponVatAmountTotal: (map['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble(),
+      imageUrl: map['IMAGE_URL']?.toString() ?? '',
+      leafCount: (map['LEAF_COUNT'] ?? 0) is int
+          ? map['LEAF_COUNT'] ?? 0
+          : int.tryParse(map['LEAF_COUNT'].toString()) ?? 0,
+      usedLeafCount: (map['USED_LEAF_COUNT'] ?? 0) is int
+          ? map['USED_LEAF_COUNT'] ?? 0
+          : int.tryParse(map['USED_LEAF_COUNT'].toString()) ?? 0,
     );
   }
 
@@ -67,11 +84,9 @@ class CouponModel {
       'OFFER_PRICE': offerPrice,
       'OFFER': offer,
       'REGION': region,
-
     };
   }
 }
-
 
 class SimpleCouponModel {
   final int bottleCount;
