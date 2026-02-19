@@ -677,6 +677,8 @@ class CustomerProvider extends ChangeNotifier {
           map["BOTTLE_COUNT"] ?? 0,
           map["LEAF_COUNT"] ?? 0,
           map["STOCK"] ?? 0,
+          map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+              map["SERIAL_NUMBER"] ?? '',
         );
 
         couponsDataList.add(coupon);
@@ -722,6 +724,8 @@ class CustomerProvider extends ChangeNotifier {
           map["COUPON_OFFER_PRICE"] ?? 0,
           map["BOTTLE_COUNT"] ?? 0,
           map["LEAF_COUNT"] ?? 0,  map["STOCK"] ?? 0,
+          map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+              map["SERIAL_NUMBER"] ?? '',
         ));
       }
       similarCouponLoader = false;

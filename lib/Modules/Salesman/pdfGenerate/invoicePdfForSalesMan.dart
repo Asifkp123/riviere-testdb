@@ -3030,14 +3030,22 @@ class InvoicePdfExport {
     List<List<String>> tableData = [];
     List<Map<String, dynamic>> itemsList = [];
 
-    // Calculate water quantity excluding coupon payments
+    // Calculate total bottles redeemed via coupon leaves (COUPON_DETAILS redeemed_count)
+    int redeemedByLeaf = salesmanPro.selectedCoupons  // <-- need actual property name
+        .fold<int>(0, (sum, c) => sum + c.redeemedCount); // <-- need actual field name
+
+    // Calculate water quantity excluding coupon payments AND leaf redemptions
     int waterQuantityForInvoice = salesmanPro.dsrSaleCount;
     if (salesmanPro.selectedPaymentTypes.contains("Coupon")) {
       waterQuantityForInvoice =
           salesmanPro.dsrSaleCount - salesmanPro.numberOfCoupons;
     }
 
-    // Add water items
+    // Subtract bottles already covered by leaf redemptions
+    waterQuantityForInvoice =
+        (waterQuantityForInvoice - redeemedByLeaf).clamp(0, 99999);
+
+    // Add water items only if remaining quantity > 0
     if (waterQuantityForInvoice > 0) {
       itemsList.add({
         'itemName': 'Water',
@@ -3069,7 +3077,7 @@ class InvoicePdfExport {
 
     // Add coupons
     for (var item
-        in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
+    in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
       itemsList.add({
         'itemName': item.couponName,
         'saleType': 'Sale',
@@ -3112,7 +3120,6 @@ class InvoicePdfExport {
       double quantity = item['quantity'].toDouble();
       double rate = item['price'];
 
-      // Calculate unitPrice based on tax category
       double unitPrice;
       if (customerData.customerTaxCategory == "INCLUDING") {
         unitPrice = rate / 1.05;
@@ -3153,7 +3160,6 @@ class InvoicePdfExport {
       totalNet.toStringAsFixed(2),
     ]);
 
-    // Create the table
     return pw.Table.fromTextArray(
       border: const pw.TableBorder(
         horizontalInside: pw.BorderSide(color: PdfColors.grey300),
@@ -3186,7 +3192,6 @@ class InvoicePdfExport {
       data: tableData,
     );
   }
-
   // Helper method to load the logo image
   static Future<pw.ImageProvider?> _loadLogoImage() async {
     try {

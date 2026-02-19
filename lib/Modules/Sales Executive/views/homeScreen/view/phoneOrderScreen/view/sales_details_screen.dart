@@ -1879,7 +1879,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           final coupons = await showMultiCouponDialog(
                                             context,
                                             salesmanPro.couponPurchaseList,
-                                            salesmanPro.selectedCoupons,widget.addedById
+                                            salesmanPro.selectedCoupons,widget.addedById,
+                                            couponsData: salesmanPro.couponPurchaseList,
                                           );
 
                                           if (coupons != null) {
@@ -1896,7 +1897,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               widget.fromWhere,
                                             );
 
-                                            salesmanPro.notifyListeners();
+                                            // salesmanPro.notifyListeners();
                                           }
 
                                         },
@@ -3265,7 +3266,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       BuildContext context,
       List<CouponPurchaseModel> couponList,
       List<SelectedCouponModel> alreadySelected,
-      String staffId,
+      String staffId,{
+        required List<CouponPurchaseModel> couponsData,
+      }
       ) {
     TextEditingController countController = TextEditingController();
 
