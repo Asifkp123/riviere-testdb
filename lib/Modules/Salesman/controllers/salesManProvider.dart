@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' hide log;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
@@ -11650,30 +11651,77 @@ class SalesManProvider extends ChangeNotifier {
         .collection("COUPONS")
         .where("REGION_ID", isEqualTo: regionId)
         .get();
+
     if (query.docs.isNotEmpty) {
       couponsDataList.clear();
+
+      // Load Asset Manifest to check for existence of coupon images
+      final manifestContent = await rootBundle.loadString('AssetManifest.json');
+      final Map<String, dynamic> manifestMap = json.decode(manifestContent);
+      final assetKeys = manifestMap.keys.toList();
+
       for (var element in query.docs) {
         Map<dynamic, dynamic> map = element.data();
-        couponsDataList.add(CouponDetailsModel(
-          map["COUPON_ID"] ?? "",
-          map["COUPON_IMAGE"] ?? "",
-          map["NAME"] ?? "",
-          map["SYMBOL"] ?? "",
-          map["REGION"] ?? "",
-          map["REGION_ID"] ?? "",
-          map["DESCRIPTION"] ?? "",
-          false,
-          map["COUPON_PRICE"] ?? 0,
-          map["COUPON_OFFER_PRICE"] ?? 0,
-          map["BOTTLE_COUNT"] ?? 0,
-          map["LEAF_COUNT"] ?? 0,
-          map["STOCK"] ?? 0,
-          map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
-          map["SERIAL_NUMBER"] ?? '',
-        ));
+        String couponName = map["NAME"] ?? "";
+        String regionName = map["REGION"] ?? "";
+
+        // Check if asset exists for this coupon
+        bool exists = false;
+        String region = regionName.toLowerCase();
+        String folder = '';
+
+        if (region.contains('abu dhabi')) {
+          folder = 'abudhabi';
+        } else if (region.contains('ajman')) {
+          folder = 'ajman';
+        } else if (region.contains('al ain')) {
+          folder = 'al ain';
+        } else if (region.contains('dubai') || region.contains('sharjah') || region.contains('dxb') || region.contains('srj')) {
+          folder = 'dxb and srj';
+        } else if (region.contains('fujairah')) {
+          folder = 'Fujairah';
+        } else if (region.contains('al barsha')) {
+          folder = 'al_barsha';
+        }
+
+        if (folder.isNotEmpty) {
+          String normalizedName = couponName.toLowerCase();
+          String? type;
+          RegExp couponPattern = RegExp(r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)', caseSensitive: false);
+          Match? match = couponPattern.firstMatch(normalizedName);
+          type = (match?.group(1) ?? match?.group(2))?.toLowerCase();
+
+          if (type != null) {
+            String expectedFilePrefix = "${type.toUpperCase()}-COUPON-";
+            exists = assetKeys.any((key) {
+               bool folderMatch = key.toLowerCase().contains("/${folder.toLowerCase()}/");
+               if (!folderMatch) return false;
+               String fileName = key.split('/').last;
+               return fileName.toUpperCase().startsWith(expectedFilePrefix);
+            });
+          }
+        }
+
+        if (exists) {
+          couponsDataList.add(CouponDetailsModel(
+            map["COUPON_ID"] ?? "",
+            map["COUPON_IMAGE"] ?? "",
+            map["NAME"] ?? "",
+            map["SYMBOL"] ?? "",
+            map["REGION"] ?? "",
+            map["REGION_ID"] ?? "",
+            map["DESCRIPTION"] ?? "",
+            false,
+            map["COUPON_PRICE"] ?? 0,
+            map["COUPON_OFFER_PRICE"] ?? 0,
+            map["BOTTLE_COUNT"] ?? 0,
+            map["LEAF_COUNT"] ?? 0,
+            map["STOCK"] ?? 0,
+            map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+            map["SERIAL_NUMBER"] ?? '',
+          ));
+        }
       }
-      // print(couponsDataList.length);
-      // print("djbhfhdgf");
       notifyListeners();
     }
   }

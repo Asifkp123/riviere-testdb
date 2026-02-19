@@ -763,7 +763,11 @@ class CustomerDetailsModel {
       floor: map['FLOOR'] ?? '',
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
-          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          ? (map['FOLLOW_UP_DATE'] is Timestamp
+              ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+              : map['FOLLOW_UP_DATE'] is DateTime
+                  ? map['FOLLOW_UP_DATE'] as DateTime
+                  : null)
           : null,
       whatsappNumber: map['WHATSAPP_NUMBER'] ?? '',
       email: map['EMAIL_ID'] ?? '',
@@ -794,17 +798,33 @@ class CustomerDetailsModel {
       paymentType: map['PAYMENT_TYPE'] ?? [],
       customerStatus: map['CUSTOMER_STATUS'] ?? '',
       vacationFrom: map['VACATION_FROM'] != null
-          ? (map['VACATION_FROM'] as Timestamp).toDate()
+          ? (map['VACATION_FROM'] is Timestamp
+              ? (map['VACATION_FROM'] as Timestamp).toDate()
+              : map['VACATION_FROM'] is DateTime
+                  ? map['VACATION_FROM'] as DateTime
+                  : null)
           : null,
       vacationTo: map['VACATION_TO'] != null
-          ? (map['VACATION_TO'] as Timestamp).toDate()
+          ? (map['VACATION_TO'] is Timestamp
+              ? (map['VACATION_TO'] as Timestamp).toDate()
+              : map['VACATION_TO'] is DateTime
+                  ? map['VACATION_TO'] as DateTime
+                  : null)
           : null,
       vacationRemarks: map['VACATION_REMARKS'] ?? '',
       createdAt: map['ADDED_DATE'] != null
-          ? (map['ADDED_DATE'] as Timestamp).toDate()
+          ? (map['ADDED_DATE'] is Timestamp
+              ? (map['ADDED_DATE'] as Timestamp).toDate()
+              : map['ADDED_DATE'] is DateTime
+                  ? map['ADDED_DATE'] as DateTime
+                  : null)
           : null,
       updatedAt: map['FOLLOW_UP_DATE'] != null
-          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          ? (map['FOLLOW_UP_DATE'] is Timestamp
+              ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+              : map['FOLLOW_UP_DATE'] is DateTime
+                  ? map['FOLLOW_UP_DATE'] as DateTime
+                  : null)
           : null,
       followUpHistoryList: followUpHistory ?? [],
       fiveGallonBottle: fiveGallonBottle,
@@ -816,10 +836,18 @@ class CustomerDetailsModel {
       approvedFocBottles: _toIntSafe(map["APPROVED_FOC_BOTTLES"]),
       regionId: map['REGION_ID'] ?? '',
       lastServiceDate: map['LAST_SERVICE_DATE'] != null
-          ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate()
+          ? (map['LAST_SERVICE_DATE'] is Timestamp
+              ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate()
+              : map['LAST_SERVICE_DATE'] is DateTime
+                  ? map['LAST_SERVICE_DATE'] as DateTime
+                  : null)
           : null,
       inActiveDate: map['INACTIVE_DATE'] != null
-          ? (map['INACTIVE_DATE'] as Timestamp).toDate()
+          ? (map['INACTIVE_DATE'] is Timestamp
+              ? (map['INACTIVE_DATE'] as Timestamp).toDate()
+              : map['INACTIVE_DATE'] is DateTime
+                  ? map['INACTIVE_DATE'] as DateTime
+                  : null)
           : null,
       section: map["SECTION"] ?? "",
       focBottlesCount: map["NUMBER_OF_FOC_BOTTLES"] ?? 0,
