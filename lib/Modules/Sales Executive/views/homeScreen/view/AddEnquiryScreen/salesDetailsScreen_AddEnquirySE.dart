@@ -2193,7 +2193,7 @@ print("salesman and executive enqueryscreen.................");
                                           salesManPro.allCouponsList,     // All available coupons
                                           value1.selectedCoupons,
                                             widget.customerTaxCategory,
-                                          salesmanPro,// Already selected coupons
+                                          salesmanPro,
                                         );
 
                                         if (coupons != null) {
