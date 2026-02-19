@@ -4308,6 +4308,23 @@ class CombinedPdfExport {
     final font = await PdfGoogleFonts.interRegular();
     final fontBold = await PdfGoogleFonts.interBold();
     final fontMedium = await PdfGoogleFonts.interMedium();
+    String getAgreementTitle(String agreementType) {
+      switch (agreementType.toUpperCase()) {
+        case "CANCEL":
+          return "Cl";
+        case "LOST":
+          return "Ll";
+        case "NEW":
+          return "Nw";
+        case "RETURN":
+          return "Rt";
+        case "EXTRA":
+          return "Ex";
+        default:
+          return "$agreementType";
+      }
+    }
+
 
     if (showDeliveryNote) {
       mergedPdf.addPage(
@@ -4945,7 +4962,7 @@ class CombinedPdfExport {
                             ),
                           ),
                           pw.Text(
-                            "Rt$billId",
+                            getAgreementTitle(agreementType)+"$billId",
                             style: pw.TextStyle(
                               fontSize: 11,
                               color: PdfColors.black,
@@ -5351,6 +5368,32 @@ class CombinedPdfExport {
       }
     }
 
+    for (var item in salesmanPro.getSelectedLostAgreementItems()) {
+      itemsList.add({
+        'name': item.productName,
+        'type': item.plans,
+        'quantity': item.salesCount,
+      });
+    }
+
+    if (salesmanPro.fiveGallonLostFacility != 0) {
+        itemsList.add({
+          'name': 'Five Gallon',
+          'type': 'Facility',
+          'quantity':  salesmanPro.fiveGallonLostFacility,
+        });
+    }
+
+    for (var item in salesmanPro.getSelectedLostAgreementItems()) {
+      if (item.plans == "Sale") {
+        itemsList.add({
+          'name': item.productName,
+          'type': item.plans,
+          'quantity': item.salesCount,
+        });
+      }
+    }
+
     // Build table rows
     final rows = <pw.TableRow>[];
     for (int i = 0; i < itemsList.length; i++) {
@@ -5539,7 +5582,37 @@ class CombinedPdfExport {
       }
     }
 
-    // Compute subtotals
+    // if (salesmanPro.fiveGallonLostDeposit != 0) {
+    //   tableItems.add({
+    //     'itemName': 'Five Gallon ',
+    //     'saleType':'Deposit',
+    //     'price':0.0,
+    //     'quantity': salesmanPro.fiveGallonLostDeposit,
+    //   });
+    // }
+
+    if (salesmanPro.fiveGallonLostFacility != 0) {
+      tableItems.add({
+        'itemName': 'Five Gallon ',
+        'saleType': 'Facility',
+        'price': customerData.fiveGallonBottle.depositPrice,
+        'quantity': salesmanPro.fiveGallonLostFacility,
+        // (customerData.fiveGallonBottle.depositPrice *
+        //     salesmanPro.fiveGallonLostFacility)
+        //     .toStringAsFixed(2),
+      });
+    }
+
+    for (var item in salesmanPro.getSelectedLostAgreementItems()) {
+      tableItems.add({
+        'itemName': '${item.productName} ',
+        'saleType': item.plans,
+        'price': item.price,
+        'quantity': item.salesCount.toString(),
+        // (item.salesCount * item.price).toStringAsFixed(2),
+      });
+    }
+
     double subtotalGross = 0.0;
     double subtotalVat = 0.0;
     double subtotalNet = 0.0;
@@ -5962,6 +6035,7 @@ class CombinedPdfExport {
           '0',
         ]);
       }
+
       for (var item in salesmanPro.cancelledAccessoriesList) {
         tableData.add([
           '${item.productName} ',
@@ -12024,6 +12098,34 @@ class ServiceAgreementsPdfExportInDb {
       print('No coupons found in couponDataList');
     }
 
+    // Add Five Gallon Facility
+    if (summaryData.fiveGallonBottle.facility != 0) {
+      double rate = summaryData.agreementType == "LOST"
+          ? summaryData.fiveGallonBottle.depositPrice
+          : 0.0;
+      int quantity = summaryData.fiveGallonBottle.facility;
+      double unitPrice = calculateUnitPrice(rate, taxCategory);
+      double grossAmount = calculateGrossAmount(unitPrice, quantity);
+      double vatAmount = calculateVATAmount(grossAmount);
+      double netAmount = calculateNetAmount(grossAmount, vatAmount);
+
+      rows.add(
+        pw.TableRow(
+          children: [
+            _buildTableDataCell(slNo.toString(), font: font),
+            _buildTableDataCell('Five Gallon (Facility)', font: font),
+            _buildTableDataCell(quantity.toString(), font: font),
+            _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
+            _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
+            _buildTableDataCell('5%', font: font),
+            _buildTableDataCell(vatAmount.toStringAsFixed(2), font: font),
+            _buildTableDataCell(netAmount.toStringAsFixed(2), font: font),
+          ],
+        ),
+      );
+      slNo++;
+    }
+
     // Calculate totals
     double totalAmount =
         _calculateTotalAmountForCompleteSale(summaryData, customerData);
@@ -12219,7 +12321,14 @@ class ServiceAgreementsPdfExportInDb {
         print("Added coupon to total (not used as payment): ${coupon.name}, price: ${coupon.price}");
       }
     }
-
+    if (summaryData.fiveGallonBottle.facility != 0 &&
+        summaryData.agreementType == "LOST") {
+      double rate = summaryData.fiveGallonBottle.depositPrice;
+      int quantity = summaryData.fiveGallonBottle.facility;
+      double facilityTotal = calculateNetAmount(rate, quantity);
+      total += facilityTotal;
+      print("Added Five Gallon Facility to total: $facilityTotal");
+    }
     return total;
   }
 }
