@@ -833,7 +833,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                               GestureDetector(
                                                 onTap: () {
-                                                  value.toggleItemExpansion("cupholder",sectionType: "loaded");
+                                                  value.toggleItemExpansion("cup",sectionType: "loaded");
                                                 },
                                                 child: Container(
                                                   height: 33,
@@ -852,10 +852,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       );
                                                     },
                                                     child: Icon(
-                                                      value.isItemExpanded("cupholder",sectionType: "loaded")
+                                                      value.isItemExpanded("cup",sectionType: "loaded")
                                                           ? Icons.keyboard_arrow_up
                                                           : Icons.keyboard_arrow_down,
-                                                      key: ValueKey(value.isItemExpanded("cupholder",sectionType: "loaded")),
+                                                      key: ValueKey(value.isItemExpanded("cup",sectionType: "loaded")),
                                                       color: black1111,
                                                       size: 20,
                                                     ),
@@ -864,7 +864,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                          if (value.isItemExpanded("cupholder",sectionType: "loaded"))
+                                          if (value.isItemExpanded("cup",sectionType: "loaded"))
                                             Padding(
                                               padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                               child: ListView.builder(
@@ -1062,6 +1062,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       .where((item) => item.productName == "Serviced Hot and Cool Dispenser")
                                                       .toList();
                                                   final item = servicedLoadingList[index];
+                                                  final focusIndex = value.getFocusIndexForSection("Serviced Hot and Cool Dispenser", index);
                                                   return Padding(
                                                     padding: EdgeInsets.only(bottom: 10),
                                                     child: ProductsWidget(
@@ -1073,6 +1074,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       bottleText: item.productName,
                                                       packageImagePath: 'assets/icons/package-received.png',
                                                       productId: item.productId,
+                                                      focusNode: value.getFocusNode(focusIndex),
+                                                      fieldIndex: focusIndex,
+                                                      onSubmitted: (_) =>
+                                                          value.handleEnterKey(fieldIndex: focusIndex),
                                                     ),
                                                   );
                                                 },
@@ -2178,6 +2183,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       .where((item) => item.productName == "Serviced Hot and Cool Dispenser")
                                                       .toList();
                                                   final item = servicedUnloadingList[index];
+                                                  final focusIndex = value.getFocusIndexForSectionUnloading("Serviced Hot and Cool Dispenser", index);
                                                   return Padding(
                                                     padding: EdgeInsets.only(bottom: 10),
                                                     child: ProductsWidget(
@@ -2189,6 +2195,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                       bottleText: item.productName,
                                                       packageImagePath: 'assets/icons/package-received.png',
                                                       productId: item.productId,
+
+                                                      focusNode: value.getFocusNodeUnloading(focusIndex),
+                                                      fieldIndex: focusIndex,
+                                                      onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
                                                     ),
                                                   );
                                                 },

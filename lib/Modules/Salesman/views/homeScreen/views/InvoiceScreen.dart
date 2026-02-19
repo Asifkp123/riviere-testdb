@@ -467,6 +467,39 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       ),
                                     );
                                   }
+                                  // if (salesManPro.fiveGallonLostDeposit != 0) {
+                                  //   tableItems.add(
+                                  //     SalesTableItem(
+                                  //       itemName: 'Five Gallon',
+                                  //       saleType: 'Deposit',
+                                  //       price: 0,
+                                  //       quantity: salesManPro.fiveGallonLostDeposit,
+                                  //       amount: 0.0,
+                                  //     ),
+                                  //   );
+                                  // }
+                                  if (salesManPro.fiveGallonLostFacility != 0) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: 'Five Gallon',
+                                        saleType: 'Facility',
+                                        price: widget.customerData.fiveGallonBottle.depositPrice,
+                                        quantity: salesManPro.fiveGallonLostFacility,
+                                        amount: salesManPro.fiveGallonLostFacility*widget.customerData.fiveGallonBottle.depositPrice,
+                                      ),
+                                    );
+                                  }
+                                  for (var item in salesManPro.getSelectedLostAgreementItems()) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: item.productName,
+                                        saleType: 'Facility',
+                                        price: item.price,
+                                        quantity: item.salesCount,
+                                        amount: item.price*item.salesCount,
+                                      ),
+                                    );
+                                  }
                                   for (var item in salesManPro.getSelectedExtraAgreementItems()) {
                                     if(item.plans=="Sale"){
                                       tableItems.add(

@@ -13806,7 +13806,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     final miniDispensers = loadingList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
     final manualPumps = loadingList.where((item) => item.subCategoryName == "ManualPump").toList();
     final bottleRacks = loadingList.where((item) => item.subCategoryName == "BottleRack").toList();
-    final tissues = loadingList.where((item) => item.subCategoryName ==  "cupholder",).toList();
+    final tissues = loadingList.where((item) => item.subCategoryName ==  "Cup holder",).toList();
+    final others = loadingList.where((item) => item.subCategoryName == "Others").toList();
+    final serviced = loadingList.where((item) => item.subCategoryName == "Serviced Hot and Cool Dispenser").toList();
 
     if (section == "PetBottles") {
       return baseIndex + index;
@@ -13828,13 +13830,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       return baseIndex + index;
     }
     baseIndex += bottleRacks.length;
-    if (section == "cupholder") {
+    if (section == "Cup holder") {
       return baseIndex + index;
     }
     baseIndex += tissues.length;
-    if (section == "Others") {
-      return baseIndex + index;
-    }
+    if (section == "Others") return baseIndex + index;
+    baseIndex += others.length;
+
+    if (section == "Serviced Hot and Cool Dispenser") return baseIndex + index;
+    baseIndex += serviced.length;
     return -1; // Invalid section
   }
   int getFocusIndexForSectionUnloading(String section, int index) {
@@ -13845,8 +13849,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     final miniDispensers = unloadedList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
     final manualPumps = unloadedList.where((item) => item.subCategoryName == "ManualPump").toList();
     final bottleRacks = unloadedList.where((item) => item.subCategoryName == "BottleRack").toList();
-    final tissues = unloadedList.where((item) => item.subCategoryName ==  "cupholder").toList();
+    final tissues = unloadedList.where((item) => item.subCategoryName ==  "Cup holder").toList();
     final others = unloadedList.where((item) => item.subCategoryName == "Others").toList();
+    final serviced = loadingList.where((item) => item.subCategoryName ==  "Serviced Hot and Cool Dispenser",).toList();
 
     if (section == "Five Gallon Filled Damage Bottle") {
       return baseIndex + index;
@@ -13872,13 +13877,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       return baseIndex + index;
     }
     baseIndex += bottleRacks.length;
-    if (section == "cupholder") {
+    if (section == "Cup holder") {
       return baseIndex + index;
     }
     baseIndex += tissues.length;
-    if (section == "Others") {
-      return baseIndex + index;
-    }
+    if (section == "Others") return baseIndex + index;
+    baseIndex += others.length;
+
+    if (section == "Serviced Hot and Cool Dispenser") return baseIndex + index;
+    baseIndex += serviced.length;
     return -1; // Invalid section
   }
   void handleEnterKeyUnloading({required int fieldIndex}) {
