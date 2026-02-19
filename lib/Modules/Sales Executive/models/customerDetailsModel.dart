@@ -730,17 +730,8 @@ class CustomerDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
+    // Coupons are now fetched from the COUPONS subcollection, not from the customer doc
     Map<String, CouponModel> coupons = {};
-    if (map['COUPONS'] != null) {
-      try {
-        final couponMap = map['COUPONS'] as Map<String, dynamic>;
-        couponMap.forEach((key, value) {
-          coupons[key] = CouponModel.fromJson(value as Map<String, dynamic>);
-        });
-      } catch (e) {
-        print('Error parsing COUPONS: $e');
-      }
-    }
     return CustomerDetailsModel(
       agreementID: map["AGREEMENT_ID"] ??
           "${DateTime.now().millisecondsSinceEpoch.toString()}",
@@ -917,7 +908,7 @@ class CustomerDetailsModel {
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
-      'COUPONS': coupons,
+      // 'COUPONS': coupons, // Coupons are now stored in subcollection
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
       'APPROVED_FOC_BOTTLES': approvedFocBottles,
