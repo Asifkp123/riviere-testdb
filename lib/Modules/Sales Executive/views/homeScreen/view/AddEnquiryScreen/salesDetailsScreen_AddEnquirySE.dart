@@ -2324,6 +2324,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                   // ----------------------------------------------------
                                   // ⭐ OTHER PAYMENT FIELDS (Cash, Card)
                                   // ----------------------------------------------------
+                                  if(value1.salesPaymentType.length > 1)
                                   ...value1.salesPaymentType
                                       .where((payment) => payment != "Coupon")
                                       .map((payment) {
