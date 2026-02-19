@@ -13841,7 +13841,8 @@ print("couponbokcountandamountttttttttttttttt");
     String enteredQuantity,
     BuildContext context,
     String cashierId,
-  ) async {
+  )
+  async {
     try {
       String warningKey = "${couponId}_$enteredQuantity";
       if (couponStockWarnings[warningKey] == true) return;
@@ -13917,7 +13918,8 @@ print("couponbokcountandamountttttttttttttttt");
   Future<bool> validateCouponStockBeforeSubmit(
     BuildContext context,
     String cashierId,
-  ) async {
+  )
+  async {
     try {
       isValidatingCouponStock = true;
       notifyListeners();

@@ -2904,7 +2904,8 @@ class _CustomerSalesDetailsScreenState
                                       couponId: selectedCoupon!.id,
                                       couponName: selectedCoupon!.couponName,
                                       leafCount: selectedCoupon!.leafCount,
-                                      leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                      // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                      leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                       redeemedCount: qty,
                                     ),
                                   );
@@ -3022,7 +3023,8 @@ class _CustomerSalesDetailsScreenState
                                 couponId: selectedCoupon!.id,
                                 couponName: selectedCoupon!.couponName,
                                 leafCount: selectedCoupon!.leafCount,
-                                leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                 redeemedCount: qty,
                               ),
                             );
