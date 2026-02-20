@@ -1,25 +1,18 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:core';
-import 'dart:io';
-import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart' as realtime;
-
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
@@ -27,12 +20,10 @@ import '../../../Models/productModel.dart';
 import '../../../Services/PrefsHelper.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../main.dart';
 import '../../Branch Manager (web)/views/sales/Sales Executives/models/BranchExecutiveModel.dart';
 import '../../Driver/Provider/Driver_provider.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
-import '../../SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
 import '../../Salesman/models/selectedCoupon_model.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
@@ -746,7 +737,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         } else {
           waterPrice = 0.0;
         }
-        print(waterPrice.toString() + ' FK RFRKFRnnFNR ' + from);
+        print('$waterPrice FK RFRKFRnnFNR $from');
         notifyListeners();
       } else {
         // Document not found — set default value
@@ -834,7 +825,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<int> getStockCount(String stockId, String productId) async {
-    print('${productId} Product ID $stockId');
+    print('$productId Product ID $stockId');
     try {
       final docRef = FirebaseFirestore.instance
           .collection('STOCKS')
@@ -1047,7 +1038,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     numberOfCoupons = 0;
     salesPaymentType = [];
 
-    print(stockId + ' FKRMFRF ' + productId);
+    print('$stockId FKRMFRF $productId');
     final int stockCount = await getStockCount(stockId, productId);
 
     final int totalUsed = depositQuantity + facilityQuantity;
@@ -1326,8 +1317,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     // final stockId = await getUnifiedRouteId(context);
     final selectedId = await PrefsHelper.getSelectedId();
 
-    if (selectedId == null) return;
-
     // ✅ Step 3: Fetch available stock count
     final int stockCount =
         await getStockCount(selectedId, currentItem.productId);
@@ -1480,10 +1469,10 @@ class SalesExecutiveProvider with ChangeNotifier {
           );
         }).toList();
 
-        existingAccessoriesList.forEach((element) {
+        for (var element in existingAccessoriesList) {
           debugPrint(
               "fdgkshdjfgsdgf productList  category: ${element.productCategory}   productname:${element.productName} ");
-        });
+        }
         notifyListeners();
       } else {
         petBottleList.clear();
@@ -1893,9 +1882,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     errorText3 = '';
     checkGrandAmountEqual = false;
 
-    print(totalEntered.toString() +
-        ' JR FRFJRFR ' +
-        saleGrandTotalAmount.toString());
+    print('$totalEntered JR FRFJRFR $saleGrandTotalAmount');
     if (couponCount > (depositQuantity + facilityQuantity)) {
       errorText3 =
           "Coupon count cannot exceed ${(depositQuantity + facilityQuantity)}";
@@ -2301,10 +2288,10 @@ class SalesExecutiveProvider with ChangeNotifier {
           double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
       if (isFromTask && fromWhere != "NEW_CONNECTION") {
         enquiryMap["ADDED_DATE"] = now;
-        enquiryMap["ADDED_BY_ID"] = loginUserId!;
-        enquiryMap["ADDED_BY_NAME"] = loginUserName!;
-        enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
-        enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole!.toLowerCase();
+        enquiryMap["ADDED_BY_ID"] = loginUserId;
+        enquiryMap["ADDED_BY_NAME"] = loginUserName;
+        enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+        enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
       }
 
       if (currentPrice == regionWaterPrice) {
@@ -2359,11 +2346,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["ADDED_DATE"] = DateTime.now();
       print("🟢 [7] ADDED_DATE set");
 
-      customerMap["ADDED_BY_ID"] = loginUserId!;
+      customerMap["ADDED_BY_ID"] = loginUserId;
       print("🟢 [8] ADDED_BY_ID => $loginUserId");
 
-      customerMap["ADDED_BY_NAME"] = loginUserName!;
-      customerMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
+      customerMap["ADDED_BY_NAME"] = loginUserName;
+      customerMap["ADDED_BY_PHONE"] = loginPhoneNumber;
       customerMap["ADDED_ADMIN_TYPE"] = loginJobRole;
       customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
       customerMap["ADDED_BY_DATE_MILLIS"] =
@@ -2497,10 +2484,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (!floorExists) {
         HashMap<String, Object> addMap = HashMap();
         String floorId = DateTime.now().microsecondsSinceEpoch.toString();
-        addMap["ADDED_BY"] = loginUserName!;
+        addMap["ADDED_BY"] = loginUserName;
         addMap["ADDED_BY_NAME"] = loginUserName;
-        addMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
-        addMap["ADDED_BY_ID"] = loginUserId!;
+        addMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+        addMap["ADDED_BY_ID"] = loginUserId;
         addMap["ADDED_BY_TYPE"] = loginJobRole;
         addMap["ADDED_DATE"] = DateTime.now();
         addMap["ADDED_DATE_MILLI"] = DateTime.now().microsecondsSinceEpoch;
@@ -2527,10 +2514,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (!roomExists) {
         HashMap<String, Object> addMap = HashMap();
         String roomId = DateTime.now().microsecondsSinceEpoch.toString();
-        addMap["ADDED_BY"] = loginUserName!;
-        addMap["ADDED_BY_NAME"] = loginUserName!;
-        addMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
-        addMap["ADDED_BY_ID"] = loginUserId!;
+        addMap["ADDED_BY"] = loginUserName;
+        addMap["ADDED_BY_NAME"] = loginUserName;
+        addMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+        addMap["ADDED_BY_ID"] = loginUserId;
         addMap["ADDED_BY_TYPE"] = loginJobRole;
         addMap["ADDED_DATE"] = DateTime.now();
         addMap["ADDED_DATE_MILLI"] = DateTime.now().microsecondsSinceEpoch;
@@ -2628,7 +2615,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         '',
         0,
         0,
-        loginJobRole!,
+        loginJobRole,
         region,
         enquiryCustomerLandmarkCt.text,
         '',
@@ -3673,7 +3660,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? loginRegionId = prefs.getString('regionId');
     String? loginUserJobRole = prefs.getString('job_role');
     List<String>? staffRouteId = prefs.getStringList('routeId');
-    print("sssssssregionId " + loginRegionId!);
+    print("sssssssregionId ${loginRegionId!}");
     Map<String, dynamic> productsMap = {};
     Map<String, dynamic> couponMap = {};
 
@@ -3707,7 +3694,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "PRODUCT_ID":
           fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
     };
-    print("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee " + loginRegionId!);
+    print("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee $loginRegionId");
 
     for (var petBottle in petBottleList
         .where((product) => product.isSelected)
@@ -3722,7 +3709,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         'CATEGORY': petBottle.productCategory,
       };
     }
-    print("rhfffffffffff " + loginRegionId!);
+    print("rhfffffffffff $loginRegionId");
 
     for (var accessories in accessoriesList
         .where((product) => product.isSelected)
@@ -3738,33 +3725,31 @@ class SalesExecutiveProvider with ChangeNotifier {
         'RETURN_PRODUCT_ID': accessories.returnProductId,
       };
     }
-    print("likuyjthgrfsdfghjkjhgf " + loginRegionId!);
+    print("likuyjthgrfsdfghjkjhgf $loginRegionId");
 
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
       couponMap[coupon.couponId] = {
         'BOTTLE_COUNT': coupon.numberOfBottles,
         'COUPON_ID': coupon.couponId,
         'COUPON_IMAGE': coupon.couponImage,
-        'COUPON_LEAF_CALCULATION_PRICE':coupon.couponOfferPrice,
+        'COUPON_LEAF_CALCULATION_PRICE': coupon.couponOfferPrice,
         'COUPON_PRICE': coupon.couponPrice,
-        'DESCRIPTION':coupon.description,
+        'DESCRIPTION': coupon.description,
         'LEAF_COUNT': coupon.leafCount,
         'NAME': coupon.couponName,
         'REGION': coupon.region,
         'REGION_ID': coupon.regionId,
         'SERIAL_NUMBER': coupon.serialNumber,
         'SYMBOL': coupon.symbol,
-
         'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
         'OFFER': coupon.couponOfferPrice,
         'PRICE': coupon.couponPrice,
         'OFFER_PRICE': coupon.couponOfferPrice,
         'IMAGE_URL': coupon.couponImage,
-        
         'USED_LEAF_COUNT': 0,
       };
     }
-    print("trewdfrgthyjujhtgfedfghjj " + loginRegionId!);
+    print("trewdfrgthyjujhtgfedfghjj $loginRegionId");
 
     double couponsTotal = salesmanPro
         .getSelectedCouponItems()
@@ -3779,7 +3764,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
 
-    print("trewdfrgthyjujhtgfedfghjj " + customerId!);
+    print("trewdfrgthyjujhtgfedfghjj $customerId");
     await db
         .collection("ENQUIRIES")
         .doc(key)
@@ -3850,9 +3835,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     filterEnquiriesList.removeWhere((element) => element.enquiryId == key);
 
-    print("wertyuiuytreweth " + loginRegionId!);
+    print("wertyuiuytreweth $loginRegionId");
     salesmanPro.categorySelection("Enquiries");
-    print("sssssssssssssssssssssfeegegggg " + loginRegionId!);
+    print("sssssssssssssssssssssfeegegggg $loginRegionId");
     notifyListeners();
   }
 
@@ -4214,7 +4199,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     });
 
     print(
-        'Total Bottles ${(depositQuantity + facilityQuantity)} With Coupons $totalCouponUnits Coupon Price ${customerData.customerPrice} Amount : ${totalCouponDiscount}');
+        'Total Bottles ${(depositQuantity + facilityQuantity)} With Coupons $totalCouponUnits Coupon Price ${customerData.customerPrice} Amount : $totalCouponDiscount');
     if (couponMap.isNotEmpty) {
       salesMap["COUPON_BOOK"] = "YES";
     } else {
@@ -5743,11 +5728,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         // orElse: () => null,
       );
 
-      if (matchedBuilding != null) {
-        enquiryCustomerLocationCt.text = matchedBuilding.location;
-      } else {
-        // enquiryCustomerLocationCt.clear();
-      }
+      enquiryCustomerLocationCt.text = matchedBuilding.location;
     } else {
       // New building → no existing location
       // enquiryCustomerLocationCt.clear();
@@ -5764,7 +5745,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   setSelectedLocation() {
-    debugPrint("dddddddddddddd " + enquiryCustomerLocationCt.text);
+    debugPrint("dddddddddddddd ${enquiryCustomerLocationCt.text}");
     filteredLocationList = locationList
         .where((location) => location.locationName
             .toLowerCase()
@@ -6327,8 +6308,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         // 1️⃣ NOT_VIEWED follow-ups and VIEWED outside date range
         filterEnquiriesList = enquiriesList.where((element) {
           if (element.followUpStatus == "NOT_VIEWED") return true;
-          if (element.followUpStatus == "VIEWED" &&
-              element.followedUpDate != null) {
+          if (element.followUpStatus == "VIEWED") {
             return element.followedUpDate.isBefore(startDate) ||
                 element.followedUpDate.isAfter(endDate);
           }
@@ -6337,8 +6317,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         // 2️⃣ VIEWED within date range
         followedUpEnquiriesList = enquiriesList.where((element) {
-          if (element.followUpStatus == "VIEWED" &&
-              element.followedUpDate != null) {
+          if (element.followUpStatus == "VIEWED") {
             return element.followedUpDate.compareTo(startDate) >= 0 &&
                 element.followedUpDate.compareTo(endDate) <= 0;
           }
@@ -6487,10 +6466,36 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (docSnapshot.exists) {
         debugPrint('Customer with phone $enquiryId exist');
         try {
-          return CustomerDetailsModel.fromMap(
-              docSnapshot.data()!, docSnapshot.id);
+          CustomerDetailsModel customerModel =
+              CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+
+          // Fetch coupons from COUPONS subcollection
+          try {
+            final customerId = customerModel.customerId;
+            if (customerId.isNotEmpty) {
+              final couponSnapshot = await db
+                  .collection('CUSTOMERS')
+                  .doc(customerId)
+                  .collection('COUPONS')
+                  .get();
+
+              if (couponSnapshot.docs.isNotEmpty) {
+                Map<String, dynamic> couponsMap = {};
+                for (var doc in couponSnapshot.docs) {
+                  couponsMap[doc.id] = CouponModel.fromJson(doc.data());
+                }
+                customerModel = customerModel.copyWith(coupons: couponsMap);
+                debugPrint(
+                    'Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+              }
+            }
+          } catch (e) {
+            debugPrint('Error fetching coupons subcollection: $e');
+          }
+
+          return customerModel;
         } catch (e) {
-          debugPrint(e.toString() + "wwwwwwwwwwwwwwwwwwwww");
+          debugPrint("${e}wwwwwwwwwwwwwwwwwwwww");
         }
       } else {
         debugPrint('Customer with phone $enquiryId does not exist');
@@ -6522,10 +6527,36 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (docSnapshot.exists) {
         debugPrint('Customer with phone $enquiryId exist');
         try {
-          return CustomerDetailsModel.fromMap(
-              docSnapshot.data()!, docSnapshot.id);
+          CustomerDetailsModel customerModel =
+              CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+
+          // Fetch coupons from COUPONS subcollection
+          try {
+            final customerId = customerModel.customerId;
+            if (customerId.isNotEmpty) {
+              final couponSnapshot = await db
+                  .collection('CUSTOMERS')
+                  .doc(customerId)
+                  .collection('COUPONS')
+                  .get();
+
+              if (couponSnapshot.docs.isNotEmpty) {
+                Map<String, dynamic> couponsMap = {};
+                for (var doc in couponSnapshot.docs) {
+                  couponsMap[doc.id] = CouponModel.fromJson(doc.data());
+                }
+                customerModel = customerModel.copyWith(coupons: couponsMap);
+                debugPrint(
+                    'Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+              }
+            }
+          } catch (e) {
+            debugPrint('Error fetching coupons subcollection: $e');
+          }
+
+          return customerModel;
         } catch (e) {
-          debugPrint(e.toString() + "wwwwwwwwwwwwwwwwwwwww");
+          debugPrint("${e}wwwwwwwwwwwwwwwwwwwww");
         }
       } else {
         debugPrint('Customer with phone $enquiryId does not exist');
@@ -6550,7 +6581,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           return CustomerDetailsModel.fromMap(
               docSnapshot.data()!, docSnapshot.id);
         } catch (e) {
-          debugPrint(e.toString() + "wwwwwwwwwwwwwwwwwwwww");
+          debugPrint("${e}wwwwwwwwwwwwwwwwwwwww");
         }
       } else {
         debugPrint('Customer with phone $customerId does not exist');
@@ -6796,7 +6827,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool isNotFollowUp = false;
   setFollowupNotRequired(bool value) {
     isNotFollowUp = value;
-    print("vagagggggdggdgdg : " + value.toString());
+    print("vagagggggdggdgdg : $value");
     notifyListeners();
   }
 
@@ -6982,7 +7013,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
   bool isTextFieldIsActivated = false;
   void showSearchFilters() {
     isTextFieldIsActivated = true;
@@ -7163,7 +7194,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
 
     // Debounce the actual search
-    _debounceTimer = Timer(Duration(milliseconds: 300), () {
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
       _performSearch(fromWhere, userId, regionId, route, query.trim());
     });
   }
@@ -7601,8 +7632,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
-      print("count" + totalCountByCorporate.toString());
-      print("amount" + totalSalesByCorporateAmount.toString());
+      print("count$totalCountByCorporate");
+      print("amount$totalSalesByCorporateAmount");
       await getShortageExcessAmountsForCashPayable();
       notifyListeners();
     } finally {
@@ -7649,7 +7680,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     salesReportListForSe.clear();
-    print("userId.................." + userId);
+    print("userId..................$userId");
     await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
@@ -7918,8 +7949,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         aggregateCouponsForCash(filterSalesReportListForSe);
 
     aggregatedProductsList = [
-      ...aggregatedProducts.values.toList(),
-      ...aggregateCoupons.values.toList(),
+      ...aggregatedProducts.values,
+      ...aggregateCoupons.values,
     ];
     aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
 
@@ -9246,7 +9277,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     isRejected = false;
     notifyListeners();
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Center(child: Text("Rejected Successfully")),
         backgroundColor: Colors.red,
       ),
@@ -9394,34 +9425,34 @@ class SalesExecutiveProvider with ChangeNotifier {
       isLoadingStock = true;
       notifyListeners();
 
-      String targetRoute = this.selectedRoute;
+      String targetRoute = selectedRoute;
       String LdocumentId = DateTime.now()
-          .add(Duration(milliseconds: 5))
+          .add(const Duration(milliseconds: 5))
           .millisecondsSinceEpoch
           .toString();
       String UdocumentId = DateTime.now()
-          .add(Duration(milliseconds: 6))
+          .add(const Duration(milliseconds: 6))
           .millisecondsSinceEpoch
           .toString();
       String loadedTransferId = DateTime.now()
-          .add(Duration(milliseconds: 1))
+          .add(const Duration(milliseconds: 1))
           .millisecondsSinceEpoch
           .toString();
       String unloadedTransferId = DateTime.now()
-          .add(Duration(milliseconds: 2))
+          .add(const Duration(milliseconds: 2))
           .millisecondsSinceEpoch
           .toString();
       String commonId = DateTime.now()
-          .add(Duration(milliseconds: 3))
+          .add(const Duration(milliseconds: 3))
           .millisecondsSinceEpoch
           .toString();
 
       List<Map<String, dynamic>> loadedProducts = [];
       List<Map<String, dynamic>> unloadedProducts = [];
 
-      if (stockTransferData?.otherProducts != null) {
+      if (stockTransferData.otherProducts != null) {
         Map<String, dynamic> otherProducts =
-            stockTransferData!.otherProducts as Map<String, dynamic>;
+            stockTransferData.otherProducts as Map<String, dynamic>;
 
         if (otherProducts.containsKey('LOADED')) {
           List<dynamic> loadedOthersFromUI =
@@ -9472,11 +9503,11 @@ class SalesExecutiveProvider with ChangeNotifier {
                       ? emptyFiveGallonList.first.productId
                       : null) ||
               (product.productName
-                      ?.toLowerCase()
+                      .toLowerCase()
                       .contains("Filled Five Gallon Bottle") ??
                   false) ||
               (product.productName
-                      ?.toLowerCase()
+                      .toLowerCase()
                       .contains("Empty Five Gallon Bottle") ??
                   false);
 
@@ -9490,10 +9521,10 @@ class SalesExecutiveProvider with ChangeNotifier {
           .where((product) =>
               product.controller.text.isNotEmpty &&
               int.parse(product.controller.text) > 0 &&
-              !(product.productCategory?.toLowerCase() == "others" ||
-                  product.subCategoryName?.toLowerCase() == "others" ||
-                  (product.productCategory?.toLowerCase() == "accessories" &&
-                      product.subCategoryName?.toLowerCase() == "others")))
+              !(product.productCategory.toLowerCase() == "others" ||
+                  product.subCategoryName.toLowerCase() == "others" ||
+                  (product.productCategory.toLowerCase() == "accessories" &&
+                      product.subCategoryName.toLowerCase() == "others")))
           .toList();
 
       for (var product in loadedProductsWithQuantity) {
@@ -10251,9 +10282,13 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void clearControllers() {
-    loadingList.forEach((product) => product.controller.clear());
-    unloadedList.forEach((product) => product.controller.clear());
-    routeController?.clear();
+    for (var product in loadingList) {
+      product.controller.clear();
+    }
+    for (var product in unloadedList) {
+      product.controller.clear();
+    }
+    routeController.clear();
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
@@ -10628,16 +10663,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<UnloadedClass> unloadedList = [];
 
   void calculateAndUpdateRemainingStock() {
-    if (stockTransferData == null) return;
-
     List<Map<String, dynamic>> loadedPetBottles = [];
     List<Map<String, dynamic>> loadedAccessories = [];
     List<Map<String, dynamic>> unloadedPetBottles = [];
     List<Map<String, dynamic>> unloadedAccessories = [];
 
-    if (stockTransferData?.otherProducts != null) {
+    if (stockTransferData.otherProducts != null) {
       Map<String, dynamic> otherProducts =
-          stockTransferData!.otherProducts as Map<String, dynamic>;
+          stockTransferData.otherProducts as Map<String, dynamic>;
 
       if (otherProducts.containsKey('LOADED')) {
         List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
@@ -11189,10 +11222,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   /// Qr code and generate serialNumber code .......
   int _currentQRIndex = 0;
-  List<ProductModel> _selectedProductsForQR = [];
+  final List<ProductModel> _selectedProductsForQR = [];
   bool _isShowingQRDialog = false;
   TextEditingController serialNumberController = TextEditingController();
-  List<SerialNumberModel> _localSerialNumbers = [];
+  final List<SerialNumberModel> _localSerialNumbers = [];
   List<SerialNumberModel> get localSerialNumbers => _localSerialNumbers;
   int get currentQRIndex => _currentQRIndex;
   List<ProductModel> get selectedProductsForQR => _selectedProductsForQR;
@@ -11215,8 +11248,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void decrementProductQuantity(ProductModel product) {
-    if (product.salesCount != null && product.salesCount! > 0) {
-      product.salesCount = product.salesCount! - 1;
+    if (product.salesCount > 0) {
+      product.salesCount = product.salesCount - 1;
       print(
           "Decremented: ${product.productName}, new salesCount: ${product.salesCount}");
       notifyListeners();
@@ -11609,7 +11642,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                         ? (_currentQRIndex + 1) / _selectedProductsForQR.length
                         : 0.0,
                     backgroundColor: Colors.grey.shade300,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Colors.blue),
                   ),
 
                   const SizedBox(height: 15),
@@ -11673,7 +11707,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                               side: const BorderSide(color: blue3F9D),
                             ),
                           ),
-                          child: Text(
+                          child: const Text(
                             'Cancel',
                             style: TextStyle(
                               fontSize: 14,
@@ -11970,13 +12004,13 @@ class SalesExecutiveProvider with ChangeNotifier {
   CouponDetailsModel? _singleQRProduct;
   int _singleQRQuantity = 0;
   int _singleQRIndex = 0;
-  List<String> _singleQRSerials = [];
-  List<SerialNumberModel> _singleQRSerialData = [];
+  final List<String> _singleQRSerials = [];
+  final List<SerialNumberModel> _singleQRSerialData = [];
   bool _isShowingSingleQRDialog = false;
 
   // Variables for multi-coupon scanning
-  List<CouponDetailsModel> _selectedCouponForQR = [];
-  List<SerialNumberModel> _multiQRSerialData = [];
+  final List<CouponDetailsModel> _selectedCouponForQR = [];
+  final List<SerialNumberModel> _multiQRSerialData = [];
 
   // Getters
   CouponDetailsModel? get singleQRProduct => _singleQRProduct;
@@ -12048,8 +12082,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               product.leafCount,
               product.stock,
               product.couponLeafCalculationPrice,
-              product.serialNumber
-              ));
+              product.serialNumber));
         }
       }
     }
@@ -12200,7 +12233,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                         ? (_singleQRIndex + 1) / _singleQRQuantity
                         : 0.0,
                     backgroundColor: Colors.grey.shade300,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Colors.blue),
                   ),
 
                   const SizedBox(height: 15),
@@ -12523,7 +12557,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       List<CouponDetailsModel> productsList,
       CustomerDetailsModel? customerData) {
     // Add empty/null serial for skipped item
-    _singleQRSerials.add("SKIPPED_${_singleQRIndex}");
+    _singleQRSerials.add("SKIPPED_$_singleQRIndex");
     _singleQRIndex++;
 
     bool hasMoreItems = _singleQRIndex < _singleQRQuantity;
@@ -12814,7 +12848,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<DriverStock?> getExecutiveStock(String executiveId) async {
-    print("user id .... " + executiveId);
+    print("user id .... $executiveId");
 
     try {
       QuerySnapshot stockSnapshot = await db
@@ -13086,7 +13120,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     return approvingItems[itemId] == true;
   }
 
-  Map<String, bool> _itemLoadingStatus = {};
+  final Map<String, bool> _itemLoadingStatus = {};
   bool isItemLoading(String itemId) {
     return _itemLoadingStatus[itemId] ?? false;
   }
@@ -13227,7 +13261,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           loadedStock[currentFilledBottleId] =
               (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          filledBottleId ??= currentFilledBottleId;
         }
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId =
@@ -13235,7 +13269,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           loadedStock[currentEmptyBottleId] =
               (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          emptyBottleId ??= currentEmptyBottleId;
         }
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (other != null) {
@@ -13262,7 +13296,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           unloadedStock[currentFilledBottleId] =
               (unloadedStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          filledBottleId ??= currentFilledBottleId;
         }
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId =
@@ -13270,7 +13304,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           unloadedStock[currentEmptyBottleId] =
               (unloadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          emptyBottleId ??= currentEmptyBottleId;
         }
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (other != null) {
@@ -13321,7 +13355,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           sentStock[currentFilledBottleId] =
               (sentStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          filledBottleId ??= currentFilledBottleId;
         }
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId =
@@ -13329,7 +13363,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           sentStock[currentEmptyBottleId] =
               (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          emptyBottleId ??= currentEmptyBottleId;
         }
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (other != null) {
@@ -13703,7 +13737,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           loadedStock[currentFilledBottleId] =
               (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          filledBottleId ??= currentFilledBottleId;
         }
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId =
@@ -13711,7 +13745,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           loadedStock[currentEmptyBottleId] =
               (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          emptyBottleId ??= currentEmptyBottleId;
         }
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (other != null) {
@@ -13735,7 +13769,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           unloadedStock[currentFilledBottleId] =
               (unloadedStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          filledBottleId ??= currentFilledBottleId;
         }
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId =
@@ -13743,7 +13777,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           unloadedStock[currentEmptyBottleId] =
               (unloadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          emptyBottleId ??= currentEmptyBottleId;
         }
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (other != null) {
@@ -13767,7 +13801,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           sentStock[currentFilledBottleId] =
               (sentStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          filledBottleId ??= currentFilledBottleId;
         }
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId =
@@ -13775,7 +13809,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           sentStock[currentEmptyBottleId] =
               (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          emptyBottleId ??= currentEmptyBottleId;
         }
         final other = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (other != null) {
@@ -14153,7 +14187,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           loadedStock[currentFilledBottleId] =
               (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          filledBottleId ??= currentFilledBottleId;
         }
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId =
@@ -14161,7 +14195,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           loadedStock[currentEmptyBottleId] =
               (loadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          emptyBottleId ??= currentEmptyBottleId;
         }
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -14185,7 +14219,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           unloadedStock[currentFilledBottleId] =
               (unloadedStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          filledBottleId ??= currentFilledBottleId;
         }
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId =
@@ -14193,7 +14227,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           unloadedStock[currentEmptyBottleId] =
               (unloadedStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          emptyBottleId ??= currentEmptyBottleId;
         }
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -14218,7 +14252,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentFilledBottleId.isNotEmpty) {
           sentStock[currentFilledBottleId] =
               (sentStock[currentFilledBottleId] ?? 0) + filledQty;
-          if (filledBottleId == null) filledBottleId = currentFilledBottleId;
+          filledBottleId ??= currentFilledBottleId;
         }
         final emptyQty = (data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentEmptyBottleId =
@@ -14226,7 +14260,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (currentEmptyBottleId.isNotEmpty) {
           sentStock[currentEmptyBottleId] =
               (sentStock[currentEmptyBottleId] ?? 0) + emptyQty;
-          if (emptyBottleId == null) emptyBottleId = currentEmptyBottleId;
+          emptyBottleId ??= currentEmptyBottleId;
         }
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -15718,11 +15752,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   void updateProductSelection(
       AllProductDetailsModel product, String userId, String regionId) {
     selectedProduct = product;
-    if (stockTransferFromDateTime != null && stockTransferToDateTime != null) {
+    if (stockTransferToDateTime != null) {
       fetchStockTransferReport(
         regionId,
         userId,
-        stockTransferFromDateTime!,
+        stockTransferFromDateTime,
         stockTransferToDateTime!,
         selectedProduct,
       );
@@ -16759,17 +16793,17 @@ class SalesExecutiveProvider with ChangeNotifier {
       };
 
       await db.collection("SHORTAGE_OR_EXCESS").doc(id).set(orderData);
-      this.shortageItems = [];
+      shortageItems = [];
 
       if (filledBottleQuantity > 0) {
-        this.shortageItems.add({
+        shortageItems.add({
           'label': 'Filled Five Gallon Bottle',
           'count': filledBottleQuantity
         });
       }
 
       if (emptyBottleQuantity > 0) {
-        this.shortageItems.add({
+        shortageItems.add({
           'label': 'Empty Five Gallon Bottle',
           'count': emptyBottleQuantity
         });
@@ -16777,7 +16811,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       for (var product in loadedProducts) {
         if (product['productCategory'] != 'Five Gallon Bottle') {
-          this.shortageItems.add(
+          shortageItems.add(
               {'label': product['productName'], 'count': product['quantity']});
         }
       }
@@ -16940,7 +16974,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       DateTime now = DateTime.now();
       DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      DateTime startOfTomorrow = startOfToday.add(Duration(days: 1));
+      DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
       Timestamp startDate = Timestamp.fromDate(startOfToday);
       Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
@@ -17122,7 +17156,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       DateTime now = DateTime.now();
       DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      DateTime startOfTomorrow = startOfToday.add(Duration(days: 1));
+      DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
       Timestamp startDate = Timestamp.fromDate(startOfToday);
       Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
@@ -18335,7 +18369,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         return;
       }
 
-      print(currentTab + ' KFRKFRKJFRJF ');
+      print('$currentTab KFRKFRKJFRJF ');
       // ✅ Fetch data for the full range
       await fetchEnquiries(
         bmSalesExcecutiveData.id,
@@ -18586,69 +18620,66 @@ class SalesExecutiveProvider with ChangeNotifier {
                 ),
               ),
               const SizedBox(height: 15),
-              ...errors
-                  .map((error) => Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.red.shade50,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.red.shade200),
+              ...errors.map((error) => Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.red.shade200),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          error['name'],
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              error['name'],
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text('Available:',
-                                    style: TextStyle(
-                                        fontSize: 13, color: Colors.black54)),
-                                Text('${error['available']}',
-                                    style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600)),
-                              ],
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text('Entered:',
-                                    style: TextStyle(
-                                        fontSize: 13, color: Colors.black54)),
-                                Text('${error['entered']}',
-                                    style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.red)),
-                              ],
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text('Shortage:',
-                                    style: TextStyle(
-                                        fontSize: 13, color: Colors.black54)),
-                                Text('${error['shortage']}',
-                                    style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.red.shade700)),
-                              ],
-                            ),
+                            const Text('Available:',
+                                style: TextStyle(
+                                    fontSize: 13, color: Colors.black54)),
+                            Text('${error['available']}',
+                                style: const TextStyle(
+                                    fontSize: 13, fontWeight: FontWeight.w600)),
                           ],
                         ),
-                      ))
-                  .toList(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text('Entered:',
+                                style: TextStyle(
+                                    fontSize: 13, color: Colors.black54)),
+                            Text('${error['entered']}',
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.red)),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text('Shortage:',
+                                style: TextStyle(
+                                    fontSize: 13, color: Colors.black54)),
+                            Text('${error['shortage']}',
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.red.shade700)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  )),
             ],
           ),
         ),
@@ -18674,7 +18705,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> checkBottleStockRealTime(
       String bottleType, String enteredQuantity, BuildContext context) async {
     try {
-      String warningKey = "${bottleType}_${enteredQuantity}";
+      String warningKey = "${bottleType}_$enteredQuantity";
 
       if (hasShownStockWarning[warningKey] == true) {
         return;
@@ -18726,7 +18757,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (currentStock < requestedQuantity) {
         hasShownStockWarning[warningKey] = true;
 
-        Timer(Duration(seconds: 5), () {
+        Timer(const Duration(seconds: 5), () {
           hasShownStockWarning.remove(warningKey);
         });
 
@@ -18738,10 +18769,10 @@ class SalesExecutiveProvider with ChangeNotifier {
                 "Item: $bottleName\n"
                 "Current Stock: $currentStock\n"
                 "Requested Quantity: $requestedQuantity\n",
-                style: TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: 14),
               ),
               backgroundColor: Colors.orange,
-              duration: Duration(seconds: 4),
+              duration: const Duration(seconds: 4),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -18758,7 +18789,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> checkProductStockRealTime(String productId, String productName,
       String enteredQuantity, BuildContext context) async {
     try {
-      String warningKey = "${productId}_${enteredQuantity}";
+      String warningKey = "${productId}_$enteredQuantity";
       if (hasShownStockWarning[warningKey] == true) {
         return;
       }
@@ -18800,7 +18831,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         if (currentStock < requestedQuantity) {
           hasShownStockWarning[warningKey] = true;
-          Timer(Duration(seconds: 5), () {
+          Timer(const Duration(seconds: 5), () {
             hasShownStockWarning.remove(warningKey);
           });
 
@@ -18812,10 +18843,10 @@ class SalesExecutiveProvider with ChangeNotifier {
                   "Product: $productName\n"
                   "Current Stock: $currentStock\n"
                   "Requested Quantity: $requestedQuantity\n",
-                  style: TextStyle(fontSize: 14),
+                  style: const TextStyle(fontSize: 14),
                 ),
                 backgroundColor: Colors.orange,
-                duration: Duration(seconds: 4),
+                duration: const Duration(seconds: 4),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -18845,7 +18876,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<String> getJobRole() async {
     final prefs = await SharedPreferences.getInstance();
     String? jobRole = prefs.getString('job_role');
-    print(jobRole.toString() + ' FKRJ FR ');
+    print('$jobRole FKRJ FR ');
     return jobRole.toString().toUpperCase();
   }
 
@@ -18967,11 +18998,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           SnackBar(
             content: Text(
               'Price automatically set to region price: $regionWaterPrice AED\n'
-              'Price cannot be less than ${regionWaterPrice} AED',
+              'Price cannot be less than $regionWaterPrice AED',
             ),
             backgroundColor: Colors.orange,
             behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 3),
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -19782,17 +19813,17 @@ class SalesExecutiveProvider with ChangeNotifier {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Confirm Approval'),
-          content:
-              Text('Are you sure you want to approve this coupon transfer?'),
+          title: const Text('Confirm Approval'),
+          content: const Text(
+              'Are you sure you want to approve this coupon transfer?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text('Cancel'),
+              child: const Text('Cancel'),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text('OK'),
+              child: const Text('OK'),
             ),
           ],
         );
@@ -19871,7 +19902,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Coupon transfer approved successfully'),
           backgroundColor: Colors.green,
         ),
@@ -19894,17 +19925,17 @@ class SalesExecutiveProvider with ChangeNotifier {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Confirm Rejection'),
-          content:
-              Text('Are you sure you want to reject this coupon transfer?'),
+          title: const Text('Confirm Rejection'),
+          content: const Text(
+              'Are you sure you want to reject this coupon transfer?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text('Cancel'),
+              child: const Text('Cancel'),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text('OK'),
+              child: const Text('OK'),
             ),
           ],
         );
@@ -19965,7 +19996,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Coupon transfer rejected'),
           backgroundColor: Colors.red,
         ),
@@ -20153,7 +20184,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       DateTime startDate =
           DateTime(targetDate.year, targetDate.month, targetDate.day);
       DateTime endDate =
-          startDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')

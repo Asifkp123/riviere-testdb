@@ -66,7 +66,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
   }
   @override
   Widget build(BuildContext context) {
-
+print("salesman and executive enqueryscreen.................");
     final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context);
     SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: true);
 
@@ -2191,7 +2191,9 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                         final coupons = await showMultiCouponDialog(
                                           context,
                                           salesManPro.allCouponsList,     // All available coupons
-                                          value1.selectedCoupons,    // Already selected coupons
+                                          value1.selectedCoupons,
+                                            widget.customerTaxCategory,
+                                          salesmanPro,
                                         );
 
                                         if (coupons != null) {
@@ -2324,6 +2326,7 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                   // ----------------------------------------------------
                                   // ⭐ OTHER PAYMENT FIELDS (Cash, Card)
                                   // ----------------------------------------------------
+                                  if(value1.salesPaymentType.length > 1)
                                   ...value1.salesPaymentType
                                       .where((payment) => payment != "Coupon")
                                       .map((payment) {
@@ -2923,6 +2926,8 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
       BuildContext context,
       List<CouponPurchaseModel> couponList,
       List<SelectedCouponModel> alreadySelected,
+      String? customerTaxCategory,
+      SalesManProvider salesManProvider,
       ) {
     TextEditingController countController = TextEditingController();
     CouponPurchaseModel? selectedCoupon;
@@ -3084,7 +3089,8 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                     couponId: selectedCoupon!.id,
                                     couponName: selectedCoupon!.couponName,
                                     leafCount: selectedCoupon!.leafCount,
-                                    leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                    // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                    leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                     redeemedCount: qty,
                                   ),
                                 );
@@ -3204,7 +3210,8 @@ class _SalesDetailsScreen_AddEnquirySEState extends State<SalesDetailsScreen_Add
                                 couponId: selectedCoupon!.id,
                                 couponName: selectedCoupon!.couponName,
                                 leafCount: selectedCoupon!.leafCount,
-                                leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                 redeemedCount: qty,
                               ),
                             );

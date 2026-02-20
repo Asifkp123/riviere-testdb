@@ -12485,7 +12485,8 @@ print("couponbokcountandamountttttttttttttttt");
     String regionId,
     DateTime startOfDay,
     DateTime endOfDay,
-  ) async {
+  )
+  async {
     try {
       couponLeafWiseReportMap.clear();
       totalCouponQuantity = 0;
@@ -14239,7 +14240,8 @@ print("couponbokcountandamountttttttttttttttt");
   }
 
   Future<void> fetchCouponTransferReport(
-      String cashierId, String regionId) async {
+      String cashierId, String regionId)
+  async {
     if (isLoadingReport) return;
 
     isLoadingReport = true;
