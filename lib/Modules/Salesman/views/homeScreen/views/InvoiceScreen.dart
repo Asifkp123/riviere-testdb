@@ -3509,7 +3509,6 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                             ),
                           );
                         }
-
                         return Expanded(
                           child: SecondaryButton_Widget(
                             text: "Share",

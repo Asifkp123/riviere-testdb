@@ -12244,6 +12244,7 @@ class ServiceAgreementsPdfExportInDb {
   //   return total;
   // }
 
+
   static double _calculateTotalAmountForCompleteSale(
     SummaryDetailsModel summaryData,
     CustomerDetailsModel customerData,
