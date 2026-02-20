@@ -5522,13 +5522,13 @@ class CombinedPdfExport {
     List<Map<String, dynamic>> tableItems = [];
 
     // Calculate number of coupons
-    int numberOfCoupons =
-        salesmanPro.couponsDataList.where((item) => item.isSelected).length;
-
-    // Calculate water quantity excluding coupon payments
     int waterQuantityForInvoice = salesmanPro.dsrSaleCount;
     if (salesmanPro.selectedPaymentTypes.contains("Coupon")) {
-      waterQuantityForInvoice = salesmanPro.dsrSaleCount - numberOfCoupons;
+      int totalCouponUnits = salesmanPro.selectedCoupons.fold(
+        0, (sum, c) => sum + c.redeemedCount,
+      );
+      waterQuantityForInvoice = salesmanPro.dsrSaleCount - totalCouponUnits;
+      if (waterQuantityForInvoice < 0) waterQuantityForInvoice = 0;
     }
 
     if (waterQuantityForInvoice > 0) {

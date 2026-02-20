@@ -6586,8 +6586,31 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (docSnapshot.exists) {
         debugPrint('Customer with phone $customerId exist');
         try {
-          return CustomerDetailsModel.fromMap(
-              docSnapshot.data()!, docSnapshot.id);
+          CustomerDetailsModel customerModel =
+              CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+
+          // Fetch coupons from COUPONS subcollection
+          try {
+            final couponSnapshot = await db
+                .collection('CUSTOMERS')
+                .doc(customerId)
+                .collection('COUPONS')
+                .get();
+
+            if (couponSnapshot.docs.isNotEmpty) {
+              Map<String, dynamic> couponsMap = {};
+              for (var doc in couponSnapshot.docs) {
+                couponsMap[doc.id] = CouponModel.fromJson(doc.data());
+              }
+              customerModel = customerModel.copyWith(coupons: couponsMap);
+              debugPrint(
+                  'Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+            }
+          } catch (e) {
+            debugPrint('Error fetching coupons subcollection: $e');
+          }
+
+          return customerModel;
         } catch (e) {
           debugPrint("${e}wwwwwwwwwwwwwwwwwwwww");
         }
