@@ -44,70 +44,64 @@ class _CashierCouponTransferReportPageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Row(crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
 
-                        /// PDF BUTTON
                         InkWell(
                           onTap: () async {
-                            await provider.generateCouponDistributionPDF(widget.regionId);
+                            await provider.generateCouponDistributionPDF(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
                           },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 8),
+                          child:Container(
+                            width: 44,
+                            height: 44,
                             decoration: BoxDecoration(
-                              border: Border.all(color: blue3F9D, width: 0.8),
-                              borderRadius: BorderRadius.circular(11),
-                            ),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/images/pdf_Img.png",
-                                  scale: 2.3,
-                                ),
-                                const SizedBox(width: 6),
-                                Text_Widget(
-                                  text: "Download PDF",
-                                  fontSize: 15,
-                                  color: blue3F9D,
-                                  fontweight: wt500,
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 8,
+                                  spreadRadius: 0,
                                 ),
                               ],
                             ),
+                            child: Center(
+                                child: Image.asset(
+                                  "assets/images/vscode-icons_file-type-pdf2.png",
+                                  scale: 4,
+                                )),
                           ),
                         ),
 
                         const SizedBox(width: 15),
 
-                        /// EXCEL BUTTON
                         InkWell(
                           onTap: () async {
-                            await provider.exportCouponTransferExcel(widget.regionId);
+                            await provider.generateCouponDistributionExcel(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
                           },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 8),
+                          child:Container(
+                            width: 44,
+                            height: 44,
                             decoration: BoxDecoration(
-                              border: Border.all(color: Colors.green, width: 0.8),
-                              borderRadius: BorderRadius.circular(11),
-                            ),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  'assets/icons/excel.png',
-                                  scale: 2.3,
-                                ),
-                                const SizedBox(width: 6),
-                                Text_Widget(
-                                  text: "Download Excel",
-                                  fontSize: 15,
-                                  color: Colors.green,
-                                  fontweight: wt500,
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 8,
+                                  spreadRadius: 0,
                                 ),
                               ],
                             ),
-                          ),
-                        ),
+                            child: Center(
+                                child: Image.asset(
+                                  "assets/images/vscode-icons_file-type-excel.png",
+                                  scale: 4,
+                                )
+                        ))),
 
                       ],
                     ),
