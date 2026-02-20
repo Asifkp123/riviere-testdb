@@ -114,7 +114,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
 
   @override
   Widget build(BuildContext context) {
-    print(widget.from+' FRKMFRKFRF ');
+    print(widget.from+' '+widget.fromWhere+' FRKMFRKFRF ');
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -766,20 +766,18 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                                       width: 18,
                                                       child: CircularProgressIndicator(color: blue2C3F))
                                                       : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                    mainAxisAlignment: MainAxisAlignment.center,
                                                     children: [
                                                       Image.asset(
                                                         "assets/images/export.png",
                                                         scale: 3,
                                                       ),
                                                       const SizedBox(width: 7),
-                                                      Expanded(
-                                                        child: Text_Widget(
-                                                          text: shareLabel,
-                                                          fontSize: 13,
-                                                          fontweight: wt500,
-                                                          textOverflow: TextOverflow.ellipsis,
-                                                        ),
+                                                      Text_Widget(
+                                                        text: shareLabel,
+                                                        fontSize: 13,
+                                                        fontweight: wt500,
+                                                        textOverflow: TextOverflow.ellipsis,
                                                       )
                                                     ],
                                                   ),
@@ -837,17 +835,15 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                                       width: 18,
                                                       child: CircularProgressIndicator(color: blue2C3F))
                                                       : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                    mainAxisAlignment: MainAxisAlignment.center,
                                                     children: [
                                                       Icon(Icons.remove_red_eye,color: blue3F9D,),
                                                       const SizedBox(width: 7),
-                                                      Expanded(
-                                                        child: Text_Widget(
-                                                          text: viewLabel,
-                                                          fontSize: 13,
-                                                          fontweight: wt500,
-                                                          textOverflow: TextOverflow.ellipsis,
-                                                        ),
+                                                      Text_Widget(
+                                                        text: viewLabel,
+                                                        fontSize: 13,
+                                                        fontweight: wt500,
+                                                        textOverflow: TextOverflow.ellipsis,
                                                       )
                                                     ],
                                                   ),
