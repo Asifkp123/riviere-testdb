@@ -404,6 +404,7 @@ String regionId="";
         final data = doc.data();
 
         String routeNo = data["ROUTE_NO"] ?? "";
+
         String region = data["REGION_NAME"] ?? "";
         DateTime addedDate = data['ADDED_DATE'] is Timestamp
             ? (data['ADDED_DATE'] as Timestamp).toDate()
