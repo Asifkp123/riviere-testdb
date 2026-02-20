@@ -3672,7 +3672,7 @@ class AgreementPdfExport {
     }
     if (salesmanPro.fiveGallonLostFacility != 0) {
       tableData.add([
-        'Five Gallon',
+        'Five Gallon(Lost)',
         '--',
         'Facility',
         salesmanPro.fiveGallonLostFacility.toString(),
@@ -5383,7 +5383,7 @@ class CombinedPdfExport {
 
     if (salesmanPro.fiveGallonLostFacility != 0) {
         itemsList.add({
-          'name': 'Five Gallon',
+          'name': 'Five Gallon(Lost)',
           'type': 'Facility',
           'quantity':  salesmanPro.fiveGallonLostFacility,
         });
@@ -5598,7 +5598,7 @@ class CombinedPdfExport {
 
     if (salesmanPro.fiveGallonLostFacility != 0) {
       tableItems.add({
-        'itemName': 'Five Gallon ',
+        'itemName': 'Five Gallon(Lost)',
         'saleType': 'Facility',
         'price': customerData.fiveGallonBottle.depositPrice,
         'quantity': salesmanPro.fiveGallonLostFacility,
@@ -6008,7 +6008,7 @@ class CombinedPdfExport {
 
     if (salesmanPro.fiveGallonLostFacility != 0) {
       tableData.add([
-        'Five Gallon ',
+        'Five Gallon(Lost)',
         'Facility',
         customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
         salesmanPro.fiveGallonLostFacility.toString(),
@@ -8533,7 +8533,8 @@ class ServiceAgreementsPdfExportInDb {
     }
     if (agreementData.fiveGallonBottle.facility != 0) {
       tableData.add([
-        'Five Gallon',
+        agreementType == "Lost"
+            ?'Five Gallon(Lost)':'Five Gallon',
         'Facility',
         agreementType == "Lost"
             ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
@@ -12127,7 +12128,8 @@ class ServiceAgreementsPdfExportInDb {
         pw.TableRow(
           children: [
             _buildTableDataCell(slNo.toString(), font: font),
-            _buildTableDataCell('Five Gallon (Facility)', font: font),
+            _buildTableDataCell(summaryData.agreementType == "LOST"
+                ?'Five Gallon (Lost)(Facility)':'Five Gallon (Facility)', font: font),
             _buildTableDataCell(quantity.toString(), font: font),
             _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
             _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
