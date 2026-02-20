@@ -25,7 +25,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:pdf/pdf.dart';
 import 'dart:io';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
     // fetchCurrentStockStatus();
@@ -5029,114 +5029,242 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   Future<void> generateDeliveryReportExcel() async {
-  var excel = excelLib.Excel.createExcel();
-  excelLib.Sheet sheet = excel['Sheet1'];
+    var excel = excelLib.Excel.createExcel();
+    excelLib.Sheet sheet = excel['Sheet1'];
 
-  List<String> headers = [
-    'Route','Total Load','Balance','Damage','Total Sales',
-    'Total Sales Amount','Empty','Empty Return','New Agreements',
-    'Extra Agreements','Deposit','Deposit Amount',
-    'Return Agreements','Deposit Return','Deposit Return Amount',
-    'Cancel Agreements','Lost Agreements','Missing','Excess',
-  ];
+    List<String> headers = [
+      'Route',
+      'Total Load',
+      'Balance',
+      'Damage',
+      'Total Sales',
+      'Total Sales Amount',
+      'Empty',
+      'Empty Return',
+      'New Agreements',
+      'Extra Agreements',
+      'Deposit',
+      'Deposit Amount',
+      'Return Agreements',
+      'Deposit Return',
+      'Deposit Return Amount',
+      'Cancel Agreements',
+      'Lost Agreements',
+      'Missing',
+      'Excess',
+    ];
 
-  sheet.appendRow(headers);
 
-  for (var route in routeDataList) {
-  sheet.appendRow([
-  route['routeName'] ?? '',
-  route['totalLoad'] ?? 0,
-  route['balance'] ?? 0,
-  route['damage'] ?? 0,
-  route['totalSales'] ?? 0,
-  route['totalSalesAmount'] ?? 0.0,
-  route['empty'] ?? 0,
-  route['emptyUnloaded'] ?? 0,
-  route['newAgreements'] ?? 0,
-  route['extraAgreements'] ?? 0,
-  route['depositCount'] ?? 0,
-  route['depositAmount'] ?? 0.0,
-  route['returnAgreements'] ?? 0,
-  route['depositReturnCount'] ?? 0,
-  route['depositReturnAmount'] ?? 0.0,
-  route['cancelAgreements'] ?? 0,
-  route['lostAgreements'] ?? 0,
-  route['missing'] ?? 0,
-  route['excess'] ?? 0,
-  ]);
+    sheet.appendRow(headers);
+
+    for (int i = 0; i < headers.length; i++) {
+      var cell = sheet
+          .cell(excelLib.CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+      cell.cellStyle = excelLib.CellStyle(
+        bold: true,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+      );
+    }
+
+
+    for (var route in routeDataList) {
+      sheet.appendRow([
+        route['routeName'] ?? '',
+        route['totalLoad'] ?? 0,
+        route['balance'] ?? 0,
+        route['damage'] ?? 0,
+        route['totalSales'] ?? 0,
+        route['totalSalesAmount'] ?? 0.0,
+        route['empty'] ?? 0,
+        route['emptyUnloaded'] ?? 0,
+        route['newAgreements'] ?? 0,
+        route['extraAgreements'] ?? 0,
+        route['depositCount'] ?? 0,
+        route['depositAmount'] ?? 0.0,
+        route['returnAgreements'] ?? 0,
+        route['depositReturnCount'] ?? 0,
+        route['depositReturnAmount'] ?? 0.0,
+        route['cancelAgreements'] ?? 0,
+        route['lostAgreements'] ?? 0,
+        route['missing'] ?? 0,
+        route['excess'] ?? 0,
+      ]);
+    }
+
+
+    if (routeDataList.isNotEmpty) {
+      final calculatedTotal = {
+        'totalLoad': routeDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
+        'balance': routeDataList.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
+        'damage': routeDataList.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
+        'totalSales': routeDataList.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+        'totalSalesAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
+        'empty': routeDataList.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
+        'emptyUnloaded': routeDataList.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
+        'newAgreements': routeDataList.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
+        'extraAgreements': routeDataList.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+        'depositCount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
+        'depositAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
+        'returnAgreements': routeDataList.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+        'depositReturnCount': routeDataList.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
+        'depositReturnAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
+        'cancelAgreements': routeDataList.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
+        'lostAgreements': routeDataList.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
+        'missing': routeDataList.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
+        'excess': routeDataList.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+      };
+      int totalRowIndex = sheet.maxRows;
+
+      sheet.appendRow([
+        'Total',
+        calculatedTotal['totalLoad'],
+        calculatedTotal['balance'],
+        calculatedTotal['damage'],
+        calculatedTotal['totalSales'],
+        calculatedTotal['totalSalesAmount'],
+        calculatedTotal['empty'],
+        calculatedTotal['emptyUnloaded'],
+        calculatedTotal['newAgreements'],
+        calculatedTotal['extraAgreements'],
+        calculatedTotal['depositCount'],
+        calculatedTotal['depositAmount'],
+        calculatedTotal['returnAgreements'],
+        calculatedTotal['depositReturnCount'],
+        calculatedTotal['depositReturnAmount'],
+        calculatedTotal['cancelAgreements'],
+        calculatedTotal['lostAgreements'],
+        calculatedTotal['missing'],
+        calculatedTotal['excess'],
+      ]);
+
+      for (int i = 0; i < headers.length; i++) {
+        var cell = sheet.cell(
+          excelLib.CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: totalRowIndex,
+          ),
+        );
+
+        cell.cellStyle = excelLib.CellStyle(
+          bold: true,
+          horizontalAlign: excelLib.HorizontalAlign.Center,
+        );
+      }
+    }
+
+
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColWidth(i, 18);
+    }
+
+    //
+    // final bytes = excel.encode();
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // html.AnchorElement(href: url)
+    //   ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
+    //   ..click(); html.Url.revokeObjectUrl(url);
   }
-
-  final bytes = excel.encode();
-  final blob = html.Blob([bytes]);
-  final url = html.Url.createObjectUrlFromBlob(blob);
-
-  final anchor = html.AnchorElement(href: url)
-  ..setAttribute("download",
-  "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
-  ..click();
-
-  html.Url.revokeObjectUrl(url);
-}
 
 
   Future<void> generateDeliveryReportPdf() async {
     final pdf = pw.Document();
 
     List<String> headers = [
-      'Route','Total Load','Balance','Damage','Total Sales','Total Sales Amt','Empty','Empty Return',
-      'New Agreements','Extra Agreements','Deposit','Deposit Amt','Return Agreements','Deposit Return',
-      'Deposit Return Amt','Cancel Agreements','Lost Agreements','Missing','Excess',
+      'Route',
+      'Total Load',
+      'Balance',
+      'Damage',
+      'Total Sales',
+      'Total Sales Amt',
+      'Empty',
+      'Empty Return',
+      'New Agreements',
+      'Extra Agreements',
+      'Deposit',
+      'Deposit Amt',
+      'Return Agreements',
+      'Deposit Return',
+      'Deposit Return Amt',
+      'Cancel Agreements',
+      'Lost Agreements',
+      'Missing',
+      'Excess',
     ];
 
     List<List<String>> data = [];
 
+
     for (var route in routeDataList) {
       data.add([
         route['routeName']?.toString() ?? '',
-        route['totalLoad'].toString(),
-        route['balance'].toString(),
-        route['damage'].toString(),
-        route['totalSales'].toString(),
-        route['totalSalesAmount'].toStringAsFixed(2),
-        route['empty'].toString(),
-        route['emptyUnloaded'].toString(),
-        route['newAgreements'].toString(),
-        route['extraAgreements'].toString(),
-        route['depositCount'].toString(),
-        route['depositAmount'].toString(),
-        route['returnAgreements'].toString(),
-        route['depositReturnCount'].toString(),
-        route['depositReturnAmount'].toString(),
-        route['cancelAgreements'].toString(),
-        route['lostAgreements'].toString(),
-        route['missing'].toString(),
-        route['excess'].toString(),
+        (route['totalLoad'] as int? ?? 0).toString(),
+        (route['balance'] as int? ?? 0).toString(),
+        (route['damage'] as int? ?? 0).toString(),
+        (route['totalSales'] as int? ?? 0).toString(),
+        (route['totalSalesAmount'] as double? ?? 0.0).toStringAsFixed(2),
+        (route['empty'] as int? ?? 0).toString(),
+        (route['emptyUnloaded'] as int? ?? 0).toString(),
+        (route['newAgreements'] as int? ?? 0).toString(),
+        (route['extraAgreements'] as int? ?? 0).toString(),
+        (route['depositCount'] as double? ?? 0.0).toString(),
+        (route['depositAmount'] as double? ?? 0.0).toStringAsFixed(2),
+        (route['returnAgreements'] as int? ?? 0).toString(),
+        (route['depositReturnCount'] as int? ?? 0).toString(),
+        (route['depositReturnAmount'] as double? ?? 0.0).toStringAsFixed(2),
+        (route['cancelAgreements'] as int? ?? 0).toString(),
+        (route['lostAgreements'] as int? ?? 0).toString(),
+        (route['missing'] as int? ?? 0).toString(),
+        (route['excess'] as int? ?? 0).toString(),
       ]);
     }
 
-    if (totalRowData != null) {
+
+    if (routeDataList.isNotEmpty) {
+      final calculatedTotal = {
+        'totalLoad': routeDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
+        'balance': routeDataList.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
+        'damage': routeDataList.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
+        'totalSales': routeDataList.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+        'totalSalesAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
+        'empty': routeDataList.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
+        'emptyUnloaded': routeDataList.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
+        'newAgreements': routeDataList.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
+        'extraAgreements': routeDataList.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+        'depositCount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
+        'depositAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
+        'returnAgreements': routeDataList.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+        'depositReturnCount': routeDataList.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
+        'depositReturnAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
+        'cancelAgreements': routeDataList.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
+        'lostAgreements': routeDataList.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
+        'missing': routeDataList.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
+        'excess': routeDataList.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+      };
+
       data.add([
         'Total',
-        totalRowData!['totalLoad'].toString(),
-        totalRowData!['balance'].toString(),
-        totalRowData!['damage'].toString(),
-        totalRowData!['totalSales'].toString(),
-        totalRowData!['totalSalesAmount'].toStringAsFixed(2),
-        totalRowData!['empty'].toString(),
-        totalRowData!['emptyUnloaded'].toString(),
-        totalRowData!['newAgreements'].toString(),
-        totalRowData!['extraAgreements'].toString(),
-        totalRowData!['depositCount'].toString(),
-        totalRowData!['depositAmount'].toString(),
-        totalRowData!['returnAgreements'].toString(),
-        totalRowData!['depositReturnCount'].toString(),
-        totalRowData!['depositReturnAmount'].toString(),
-        totalRowData!['cancelAgreements'].toString(),
-        totalRowData!['lostAgreements'].toString(),
-        totalRowData!['missing'].toString(),
-        totalRowData!['excess'].toString(),
+        calculatedTotal['totalLoad'].toString(),
+        calculatedTotal['balance'].toString(),
+        calculatedTotal['damage'].toString(),
+        calculatedTotal['totalSales'].toString(),
+        (calculatedTotal['totalSalesAmount'] as double).toStringAsFixed(2),
+        calculatedTotal['empty'].toString(),
+        calculatedTotal['emptyUnloaded'].toString(),
+        calculatedTotal['newAgreements'].toString(),
+        calculatedTotal['extraAgreements'].toString(),
+        calculatedTotal['depositCount'].toString(),
+        (calculatedTotal['depositAmount'] as double).toStringAsFixed(2),
+        calculatedTotal['returnAgreements'].toString(),
+        calculatedTotal['depositReturnCount'].toString(),
+        (calculatedTotal['depositReturnAmount'] as double).toStringAsFixed(2),
+        calculatedTotal['cancelAgreements'].toString(),
+        calculatedTotal['lostAgreements'].toString(),
+        calculatedTotal['missing'].toString(),
+        calculatedTotal['excess'].toString(),
       ]);
     }
+
 
     pdf.addPage(
       pw.MultiPage(
@@ -5144,83 +5272,71 @@ class StoreManagerWebProvider with ChangeNotifier {
         margin: const pw.EdgeInsets.all(20),
         build: (context) => [
 
-          /// ===== HEADER SECTION =====
-          pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Text(
-                'DELIVERY REPORT',
-                style: pw.TextStyle(
-                  fontSize: 20,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-              pw.Divider(thickness: 1),
-            ],
+          pw.Text(
+            'DELIVERY REPORT',
+            style: pw.TextStyle(
+              fontSize: 20,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
-
           pw.SizedBox(height: 15),
 
-          pw.Container(
-            width: double.infinity,
-            child: pw.Table(
-              border: pw.TableBorder.all(width: 0.5),
-              columnWidths: {
-                0: const pw.FlexColumnWidth(2),
-                5: const pw.FlexColumnWidth(1.5),
-                for (int i = 1; i < headers.length; i++)
-                  if (i != 5) i: const pw.FlexColumnWidth(1),
-              },
-              children: [
+          pw.Table(
+            border: pw.TableBorder.all(width: 0.5),
+            columnWidths: {
+              0: const pw.FlexColumnWidth(2),
+              for (int i = 1; i < headers.length; i++)
+                i: const pw.FlexColumnWidth(1),
+            },
+            children: [
 
-                pw.TableRow(
-                  decoration: pw.BoxDecoration(color: PdfColors.grey300),
-                  children: headers.map((header) {
+              pw.TableRow(
+                decoration: pw.BoxDecoration(color: PdfColors.grey300),
+                children: headers.map((header) {
+                  return pw.Padding(
+                    padding: const pw.EdgeInsets.all(6),
+                    child: pw.Text(
+                      header,
+                      textAlign: pw.TextAlign.center,
+                      style: pw.TextStyle(
+                        fontWeight: pw.FontWeight.bold,
+                        fontSize: 9,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+
+              ...List.generate(data.length, (index) {
+                final row = data[index];
+                final isTotalRow = row[0] == 'Total';
+
+                return pw.TableRow(
+                  decoration: isTotalRow
+                      ? pw.BoxDecoration(color: PdfColors.grey400)
+                      : pw.BoxDecoration(
+                    color: index % 2 == 0
+                        ? PdfColors.white
+                        : PdfColors.grey100,
+                  ),
+                  children: row.map((cell) {
                     return pw.Padding(
-                      padding: const pw.EdgeInsets.all(6),
+                      padding: const pw.EdgeInsets.all(5),
                       child: pw.Text(
-                        header,
+                        cell,
                         textAlign: pw.TextAlign.center,
                         style: pw.TextStyle(
-                          fontWeight: pw.FontWeight.bold,
-                          fontSize: 10,
+                          fontSize: 8,
+                          fontWeight: isTotalRow
+                              ? pw.FontWeight.bold
+                              : pw.FontWeight.normal,
                         ),
                       ),
                     );
                   }).toList(),
-                ),
-
-                ...List.generate(data.length, (index) {
-                  final row = data[index];
-                  final isTotalRow = row[0] == 'Total';
-
-                  return pw.TableRow(
-                    decoration: isTotalRow
-                        ? pw.BoxDecoration(color: PdfColors.grey400)
-                        : pw.BoxDecoration(
-                      color: index % 2 == 0
-                          ? PdfColors.white
-                          : PdfColors.grey100,
-                    ),
-                    children: row.map((cell) {
-                      return pw.Padding(
-                        padding: const pw.EdgeInsets.all(5),
-                        child: pw.Text(
-                          cell,
-                          textAlign: pw.TextAlign.center,
-                          style: pw.TextStyle(
-                            fontSize: 9,
-                            fontWeight: isTotalRow
-                                ? pw.FontWeight.bold
-                                : pw.FontWeight.normal,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  );
-                }),
-              ],
-            ),
+                );
+              }),
+            ],
           ),
         ],
       ),
@@ -5228,15 +5344,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     final bytes = await pdf.save();
 
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute("download",
-          "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.pdf")
-      ..click();
-
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute("download",
+    //       "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.pdf")
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
   }
 
 
