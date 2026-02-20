@@ -4067,7 +4067,7 @@ print("couponbokcountandamountttttttttttttttt");
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
-      totalDepositReturnAmount = 0;
+      totalDepositReturnCount = 0;
       // totalDepositReturnCount = snapshot.docs.length;
 
       for (var doc in snapshot.docs) {
@@ -4139,7 +4139,7 @@ print("couponbokcountandamountttttttttttttttt");
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
-      totalDepositReturnAmount = 0;
+      totalDepositReturnCount = 0;
       // totalDepositReturnCount = snapshot.docs.length;
 
       for (var doc in snapshot.docs) {
