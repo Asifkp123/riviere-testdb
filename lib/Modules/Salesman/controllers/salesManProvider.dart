@@ -11796,7 +11796,8 @@ class SalesManProvider extends ChangeNotifier {
 
   num totalSold = 0;
   Future<void> fetchDashboardData(
-      String regionId, String routeNumber, String staffId) async {
+      String regionId, String routeNumber, String staffId)
+  async {
     totalSold = 0;
     notifyListeners();
 

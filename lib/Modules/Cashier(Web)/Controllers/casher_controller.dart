@@ -3685,6 +3685,14 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
+
+        db.collection("BILLS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TOTAL_BILL_AMOUNT'))
+            .get(),
       ]);
 
       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
@@ -3786,6 +3794,7 @@ class CashierProvider with ChangeNotifier {
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
+      double lostBillsTotal = (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkref ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -3924,7 +3933,7 @@ print("couponbokcountandamountttttttttttttttt");
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
-          totalSalesAmount + saleByCouponAmount, // index 0 totel sale amount
+          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) -
@@ -3959,7 +3968,7 @@ print("couponbokcountandamountttttttttttttttt");
         print("asif 112121122222222  : $excessAmount");
 
         cashierSalesReportAmountList = [
-          totalSalesAmount + saleByCouponAmount, // index 0
+          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0
           (totalSalesByCashAmount + totalSalesByCardAmount) -
               depositReturnedAmount.abs(), // index 1 total received amount
           totalSalesByCashAmount, // index 2
@@ -9145,7 +9154,18 @@ print("couponbokcountandamountttttttttttttttt");
                 'imageUrl': "",
               });
             }
-          } else if (agreementType == "NEW" || agreementType == "EXTRA") {
+            if (facilityCount > 0) {
+              productsList.add({
+                'productName': "Five Gallon Bottle(Lost)",
+                'category': "Five Gallon Bottle(Lost)",
+                'price': 20.0,
+                'qty': facilityCount.toDouble(),
+                'agreementType': agreementType,
+                'plan': "", 'productId': "", 'returnProductId': "", 'imageUrl': "",
+              });
+            }
+          }
+          else if (agreementType == "NEW" || agreementType == "EXTRA") {
             if (depositCount > 0) {
               productsList.add({
                 'productName': "Five Gallon Deposit",
@@ -9159,7 +9179,8 @@ print("couponbokcountandamountttttttttttttttt");
                 'imageUrl': "",
               });
             }
-          } else if (agreementType == "RETURN") {
+          }
+          else if (agreementType == "RETURN") {
             print("rfgf");
             if (depositCount > 0) {
               productsList.add({
@@ -9174,7 +9195,8 @@ print("couponbokcountandamountttttttttttttttt");
                 'imageUrl': "",
               });
             }
-          } else {
+          }
+          else {
             if (depositCount > 0) {
               productsList.add({
                 'productName': "Five Gallon Deposit",
@@ -9191,20 +9213,20 @@ print("couponbokcountandamountttttttttttttttt");
           }
 
           // ---------------- MAIN WATER PRODUCT ----------------
-          if (mainQty > 0 && agreementType == "LOST") {
-            final name = "Five Gallon Bottle(Lost)";
-            productsList.add({
-              'productName': name,
-              'category': name,
-              'price': price,
-              'qty': totalQty.toDouble(),
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
+          // if (mainQty > 0 && agreementType == "LOST") {
+          //   final name = "Five Gallon Bottle(Lost)";
+          //   productsList.add({
+          //     'productName': name,
+          //     'category': name,
+          //     'price': price,
+          //     'qty': totalQty.toDouble(),
+          //     'agreementType': agreementType,
+          //     'plan': "",
+          //     'productId': "",
+          //     'returnProductId': "",
+          //     'imageUrl': "",
+          //   });
+          // }
 
           // ---------------- FILLED WATER ----------------
           final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
@@ -9890,7 +9912,8 @@ print("couponbokcountandamountttttttttttttttt");
       regionId,
       DateTime startDate,
       DateTime endDate,
-      ) async {
+      )
+  async {
     customersByCashReceivedList.clear();
     try {
       final billsSnapshot = await db
@@ -10016,6 +10039,17 @@ print("couponbokcountandamountttttttttttttttt");
                 'imageUrl': "",
               });
             }
+            /// new sreerag added ............
+            if (facilityCount > 0) {
+              productsList.add({
+                'productName': "Five Gallon Bottle(Lost)",
+                'category': "Five Gallon Bottle(Lost)",
+                'price': 20.0,
+                'qty': facilityCount.toDouble(),
+                'agreementType': agreementType,
+                'plan': "", 'productId': "", 'returnProductId': "", 'imageUrl': "",
+              });
+            }
           } else if (agreementType == "NEW" || agreementType == "EXTRA") {
             if (depositCount > 0) {
               productsList.add({
@@ -10030,7 +10064,8 @@ print("couponbokcountandamountttttttttttttttt");
                 'imageUrl': "",
               });
             }
-          } else if (agreementType == "RETURN") {
+          }
+          else if (agreementType == "RETURN") {
             if (depositCount > 0) {
               productsList.add({
                 'productName': "Five Gallon Deposit",
@@ -10061,22 +10096,22 @@ print("couponbokcountandamountttttttttttttttt");
           }
 
           // ---------------- MAIN WATER PRODUCT ----------------
-          if (mainQty > 0 && agreementType == "LOST") {
-            final name = agreementType == "LOST"
-                ? "Five Gallon Bottle(Lost)"
-                : "Water";
-            productsList.add({
-              'productName': name,
-              'category': name,
-              'price': price,
-              'qty': totalQty.toDouble(),
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
+          // if (mainQty > 0 && agreementType == "LOST") {
+          //   final name = agreementType == "LOST"
+          //       ? "Five Gallon Bottle(Lost)"
+          //       : "Water";
+          //   productsList.add({
+          //     'productName': name,
+          //     'category': name,
+          //     'price': price,
+          //     'qty': totalQty.toDouble(),
+          //     'agreementType': agreementType,
+          //     'plan': "",
+          //     'productId': "",
+          //     'returnProductId': "",
+          //     'imageUrl': "",
+          //   });
+          // }
 
           // ---------------- FILLED WATER ----------------
           final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
@@ -12827,6 +12862,15 @@ print("couponbokcountandamountttttttttttttttt");
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+        // .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TOTAL_BILL_AMOUNT'))
+            .get(),
       ]);
 
       saleByCouponAmount = 0.0;
@@ -12931,6 +12975,7 @@ print("couponbokcountandamountttttttttttttttt");
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
+      double lostBillsTotal = (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -13077,7 +13122,7 @@ print("couponbokcountandamountttttttttttttttt");
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $totalPenalty");
         cashierSalesReportAmountList = [
-          totalSalesAmount + saleByCouponAmount, // index 0 totel sale amount
+          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal,// index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) -
@@ -13112,7 +13157,7 @@ print("couponbokcountandamountttttttttttttttt");
         print("asif 112121122222222  : $excessAmount");
 
         cashierSalesReportAmountList = [
-          totalSalesAmount + saleByCouponAmount, // index 0
+          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0
           (totalSalesByCashAmount + totalSalesByCardAmount) -
               depositReturnedAmount.abs(), // index 1 total received amount
           totalSalesByCashAmount, // index 2

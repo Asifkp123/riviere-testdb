@@ -409,6 +409,126 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     );
   }
 
+  // Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+  //   List<Map<String, dynamic>> productList = [];
+  //   if (row['products'] != null && row['products'] is List) {
+  //     productList = List<Map<String, dynamic>>.from(row['products']);
+  //   }
+  //   if (productList.isEmpty) {
+  //     productList.add({'productName': '', 'price': 0.0, 'qty': 0, 'category': ''});
+  //   }
+  //
+  //   final flexMap = {
+  //     'SL No.': 0.7, 'Customer Name': 2.0, 'Mobile number': 1.6,
+  //     'Customer Id': 1.5, 'Product': 2.8, 'Price': 1.0, 'Qty': 0.9,
+  //     'Cash': 1.1, 'Card': 1.1, 'Coupon': 1.1, 'Total': 1.2, 'Time': 1.2,
+  //   };
+  //
+  //   final double totalCash = ((row['by cash'] ?? 0) as num).toDouble();
+  //   final double totalCard = ((row['by card'] ?? 0) as num).toDouble();
+  //   final double byCoupon = ((row['by coupon'] ?? 0) as num).toDouble();
+  //
+  //   // ✅ Step 1: Sum all CouponBook product totals
+  //   final double couponBookTotal = productList.fold(0.0, (sum, p) {
+  //     final cat = (p['category'] ?? '').toString().toLowerCase();
+  //     if (cat != 'couponbook') return sum;
+  //     return sum +
+  //         ((p['price'] ?? 0) as num).toDouble() *
+  //             ((p['qty'] ?? 0) as num).toDouble();
+  //   });
+  //
+  //   // ✅ Step 2: Figure out how much of coupon book was covered by cash vs card
+  //   // Cash covers coupon book first, card covers the rest
+  //   final double couponBookCashCovered =
+  //   couponBookTotal <= totalCash ? couponBookTotal : totalCash;
+  //   final double couponBookCardCovered =
+  //       couponBookTotal - couponBookCashCovered;
+  //
+  //   // ✅ Step 3: Remaining cash/card for regular products
+  //   final double remainingCash = totalCash - couponBookCashCovered;
+  //   final double remainingCard = totalCard - couponBookCardCovered;
+  //
+  //   // ✅ Step 4: Total of regular products for proportioning
+  //   final double otherProductsTotal = productList.fold(0.0, (sum, p) {
+  //     final cat = (p['category'] ?? '').toString().toLowerCase();
+  //     if (cat == 'coupon' || cat == 'couponbook') return sum;
+  //     return sum +
+  //         ((p['price'] ?? 0) as num).toDouble() *
+  //             ((p['qty'] ?? 0) as num).toDouble();
+  //   });
+  //
+  //   final bool hasCouponProductRows = productList.any(
+  //         (p) => (p['category'] ?? '').toString().toLowerCase() == 'coupon',
+  //   );
+  //
+  //   return Column(
+  //     children: List.generate(productList.length, (i) {
+  //       final product = productList[i];
+  //       final cat = (product['category'] ?? '').toString().toLowerCase();
+  //
+  //       final bool isCouponRow = cat == 'coupon';
+  //       final bool isCouponBookRow = cat == 'couponbook';
+  //
+  //       final double productTotal =
+  //           ((product['price'] ?? 0) as num).toDouble() *
+  //               ((product['qty'] ?? 0) as num).toDouble();
+  //
+  //       double cashShare;
+  //       double cardShare;
+  //
+  //       if (isCouponBookRow) {
+  //         // ✅ CouponBook always displays as cash (full price), card = 0
+  //         cashShare = productTotal;
+  //         cardShare = 0.0;
+  //       } else if (isCouponRow) {
+  //         cashShare = 0.0;
+  //         cardShare = 0.0;
+  //       } else {
+  //         // ✅ Regular products: proportion from REMAINING cash/card
+  //         cashShare = otherProductsTotal > 0
+  //             ? remainingCash * (productTotal / otherProductsTotal)
+  //             : 0.0;
+  //         cardShare = otherProductsTotal > 0
+  //             ? remainingCard * (productTotal / otherProductsTotal)
+  //             : 0.0;
+  //       }
+  //
+  //       double couponColValue;
+  //       if (isCouponBookRow) {
+  //         couponColValue = 0.0;
+  //       } else if (isCouponRow) {
+  //         couponColValue = productTotal;
+  //       } else if (!hasCouponProductRows && i == 0 && byCoupon > 0) {
+  //         couponColValue = byCoupon;
+  //       } else {
+  //         couponColValue = 0.0;
+  //       }
+  //
+  //       return Container(
+  //         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+  //         decoration: const BoxDecoration(
+  //           border: Border(bottom: BorderSide(color: Color(0xFFE0E0E0))),
+  //         ),
+  //         child: Row(
+  //           children: [
+  //             _buildCell('${i == 0 ? index + 1 : ''}', flexMap['SL No.']!),
+  //             _buildCell(i == 0 ? (row['customer name'] ?? '') : '', flexMap['Customer Name']!, alignLeft: true),
+  //             _buildCell(i == 0 ? (row['customer phone'] ?? '') : '', flexMap['Mobile number']!),
+  //             _buildCell(i == 0 ? (row['customer id'] ?? '') : '', flexMap['Customer Id']!),
+  //             _buildCell(product['productName'] ?? '', flexMap['Product']!, alignLeft: true),
+  //             _buildCell(((product['price'] ?? 0) as num).toDouble().toStringAsFixed(2), flexMap['Price']!),
+  //             _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
+  //             _buildCell(cashShare > 0 ? '${cashShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Cash']!),
+  //             _buildCell(cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Card']!),
+  //             _buildCell(couponColValue > 0 ? '${couponColValue.toStringAsFixed(2)} AED' : '0.00', flexMap['Coupon']!),
+  //             _buildCell(i == 0 ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED' : '', flexMap['Total']!),
+  //             _buildCell(i == 0 ? outputTimeFormat.format(row['time']) : '', flexMap['Time']!),
+  //           ],
+  //         ),
+  //       );
+  //     }),
+  //   );
+  // }
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
     List<Map<String, dynamic>> productList = [];
     if (row['products'] != null && row['products'] is List) {
@@ -438,20 +558,36 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     });
 
     // ✅ Step 2: Figure out how much of coupon book was covered by cash vs card
-    // Cash covers coupon book first, card covers the rest
     final double couponBookCashCovered =
     couponBookTotal <= totalCash ? couponBookTotal : totalCash;
-    final double couponBookCardCovered =
-        couponBookTotal - couponBookCashCovered;
+    final double couponBookCardCovered = couponBookTotal - couponBookCashCovered;
 
-    // ✅ Step 3: Remaining cash/card for regular products
+    // ✅ Step 3: Remaining cash/card after coupon book
     final double remainingCash = totalCash - couponBookCashCovered;
     final double remainingCard = totalCard - couponBookCardCovered;
 
-    // ✅ Step 4: Total of regular products for proportioning
+    // ✅ NEW: Calculate total of Deposit rows to reserve from cash
+    final double depositTotal = productList.fold(0.0, (sum, p) {
+      final cat = (p['category'] ?? '').toString().toLowerCase();
+      if (cat != 'five gallon deposit' &&
+          cat != 'five gallon bottle(lost)' &&
+          cat != 'five gallon deposit(lost)') return sum;
+      return sum +
+          ((p['price'] ?? 0) as num).toDouble().abs() *
+              ((p['qty'] ?? 0) as num).toDouble();
+    });
+
+    // ✅ NEW: Cash reserved for deposit (deposit is always paid by cash)
+    final double depositCashReserved = depositTotal <= remainingCash ? depositTotal : remainingCash;
+
+    // ✅ NEW: Remaining cash/card after deposit is reserved
+    final double cashAfterDeposit = remainingCash - depositCashReserved;
+    final double cardAfterDeposit = remainingCard;
+
+    // ✅ Step 4: Total of regular products (Water, etc.) excluding deposit, coupon, couponbook
     final double otherProductsTotal = productList.fold(0.0, (sum, p) {
       final cat = (p['category'] ?? '').toString().toLowerCase();
-      if (cat == 'coupon' || cat == 'couponbook') return sum;
+      if (cat == 'coupon' || cat == 'couponbook' || cat == 'five gallon deposit') return sum;
       return sum +
           ((p['price'] ?? 0) as num).toDouble() *
               ((p['qty'] ?? 0) as num).toDouble();
@@ -468,29 +604,46 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
 
         final bool isCouponRow = cat == 'coupon';
         final bool isCouponBookRow = cat == 'couponbook';
+        final bool isDepositRow = cat == 'five gallon deposit' ||
+            cat == 'five gallon bottle(lost)' ||
+            cat == 'five gallon deposit(lost)';
 
         final double productTotal =
-            ((product['price'] ?? 0) as num).toDouble() *
+            ((product['price'] ?? 0) as num).toDouble().abs() *
                 ((product['qty'] ?? 0) as num).toDouble();
 
         double cashShare;
         double cardShare;
 
         if (isCouponBookRow) {
-          // ✅ CouponBook always displays as cash (full price), card = 0
+          // CouponBook: always full price as cash
+          cashShare = productTotal;
+          cardShare = 0.0;
+        } else if (isDepositRow) {
+          // ✅ NEW: Deposit always paid by cash, never by coupon
           cashShare = productTotal;
           cardShare = 0.0;
         } else if (isCouponRow) {
           cashShare = 0.0;
           cardShare = 0.0;
         } else {
-          // ✅ Regular products: proportion from REMAINING cash/card
+          // Regular products (Water etc.): use remaining cash/card AFTER deposit reserved
+          // ✅ NEW: Coupon covers water first, then remaining from cash/card
+          final double couponCoveredForThis = byCoupon > 0 && !hasCouponProductRows
+              ? byCoupon.clamp(0.0, productTotal)
+              : 0.0;
+          final double remainingForProduct = productTotal - couponCoveredForThis;
+
           cashShare = otherProductsTotal > 0
-              ? remainingCash * (productTotal / otherProductsTotal)
+              ? cashAfterDeposit * (remainingForProduct / (otherProductsTotal - (byCoupon > 0 && !hasCouponProductRows ? byCoupon.clamp(0.0, otherProductsTotal) : 0.0)).clamp(1.0, double.infinity))
               : 0.0;
           cardShare = otherProductsTotal > 0
-              ? remainingCard * (productTotal / otherProductsTotal)
+              ? cardAfterDeposit * (remainingForProduct / (otherProductsTotal - (byCoupon > 0 && !hasCouponProductRows ? byCoupon.clamp(0.0, otherProductsTotal) : 0.0)).clamp(1.0, double.infinity))
               : 0.0;
+
+          // Clamp to avoid overflow
+          cashShare = cashShare.clamp(0.0, remainingForProduct);
+          cardShare = cardShare.clamp(0.0, remainingForProduct - cashShare);
         }
 
         double couponColValue;
@@ -498,8 +651,12 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           couponColValue = 0.0;
         } else if (isCouponRow) {
           couponColValue = productTotal;
-        } else if (!hasCouponProductRows && i == 0 && byCoupon > 0) {
-          couponColValue = byCoupon;
+        } else if (isDepositRow) {
+          // ✅ NEW: Deposit never shows coupon
+          couponColValue = 0.0;
+        } else if (!hasCouponProductRows && byCoupon > 0) {
+          // ✅ NEW: Show coupon amount on Water row (not deposit row)
+          couponColValue = byCoupon.clamp(0.0, productTotal);
         } else {
           couponColValue = 0.0;
         }
