@@ -29,6 +29,7 @@ import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../Store Operator/modals/class.dart';
 import '../Services/cashier_homescreen_excel_service.dart';
 import '../Services/regionsalesreport/region_sales_report_excel_service.dart';
+import '../Services/regionsalesreport/region_sales_report_pdf_service.dart';
 import '../models/CouponReportModel.dart';
 import '../models/cashSettleMentModel.dart';
 import '../models/searchRoute_Model.dart';
@@ -37,8 +38,6 @@ import '../models/search_tabs_Model.dart';
 
 import '../Services/cashier_homescreen_pdf_service.dart';
 import 'package:flutter/services.dart';
-import '../Services/regionsalesreport/region_sales_report_pdf_service.dart';
-
 class CashierProvider with ChangeNotifier {
   CashierProvider() {
     startNotificationListener();
@@ -10506,7 +10505,7 @@ bool isExcelLoading =false;
           // ---------------- MAIN WATER PRODUCT ----------------
           // if (mainQty > 0 && agreementType == "LOST") {
           //  final name =
-                agreementType == "LOST"// ? "Five Gallon Bottle(Lost)"//       : "Water";
+          //       agreementType == "LOST"// ? "Five Gallon Bottle(Lost)"//       : "Water";
           //   productsList.add({
           //     'productName': name,
           //     'category': name,
