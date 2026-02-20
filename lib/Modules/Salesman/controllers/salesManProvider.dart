@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' hide log;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
@@ -1899,7 +1900,35 @@ class SalesManProvider extends ChangeNotifier {
           final data = phoneSnapshot.docs.first.data();
           final id = phoneSnapshot.docs.first.id;
           // debugPrint('Document data: $data'); // Log the document data for debugging
-          return CustomerDetailsModel.fromMap(data, id);
+          CustomerDetailsModel customerModel =
+              CustomerDetailsModel.fromMap(data, id);
+
+          // Fetch coupons from COUPONS subcollection
+          try {
+            final customerId = customerModel.customerId;
+            if (customerId.isNotEmpty) {
+              final couponSnapshot = await db
+                  .collection('CUSTOMERS')
+                  .doc(customerId)
+                  .collection('COUPONS')
+                  .get();
+
+              if (couponSnapshot.docs.isNotEmpty) {
+                
+                Map<String, dynamic> couponsMap = {};
+                for (var doc in couponSnapshot.docs) {
+                  couponsMap[doc.id] = CouponModel.fromJson(doc.data());
+                }
+                customerModel = customerModel.copyWith(coupons: couponsMap);
+                debugPrint(
+                    'Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+              }
+            }
+          } catch (e) {
+            debugPrint('Error fetching coupons subcollection: $e');
+          }
+
+          return customerModel;
         } catch (e, stackTrace) {
           debugPrint(
               'Error parsing customer data: $e, StackTrace: $stackTrace');
@@ -3101,8 +3130,7 @@ class SalesManProvider extends ChangeNotifier {
                 couponsMap[doc.id] = CouponModel.fromJson(doc.data());
               }
               customerModel = customerModel.copyWith(coupons: couponsMap);
-              log(
-                  'Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+              log('Fetched ${couponSnapshot.docs.length} coupons from subcollection');
             }
           } catch (e) {
             debugPrint('Error fetching coupons subcollection: $e');
@@ -11623,30 +11651,77 @@ class SalesManProvider extends ChangeNotifier {
         .collection("COUPONS")
         .where("REGION_ID", isEqualTo: regionId)
         .get();
+
     if (query.docs.isNotEmpty) {
       couponsDataList.clear();
+
+      // Load Asset Manifest to check for existence of coupon images
+      final manifestContent = await rootBundle.loadString('AssetManifest.json');
+      final Map<String, dynamic> manifestMap = json.decode(manifestContent);
+      final assetKeys = manifestMap.keys.toList();
+
       for (var element in query.docs) {
         Map<dynamic, dynamic> map = element.data();
-        couponsDataList.add(CouponDetailsModel(
-          map["COUPON_ID"] ?? "",
-          map["COUPON_IMAGE"] ?? "",
-          map["NAME"] ?? "",
-          map["SYMBOL"] ?? "",
-          map["REGION"] ?? "",
-          map["REGION_ID"] ?? "",
-          map["DESCRIPTION"] ?? "",
-          false,
-          map["COUPON_PRICE"] ?? 0,
-          map["COUPON_OFFER_PRICE"] ?? 0,
-          map["BOTTLE_COUNT"] ?? 0,
-          map["LEAF_COUNT"] ?? 0,
-          map["STOCK"] ?? 0,
-          map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
-          map["SERIAL_NUMBER"] ?? '',
-        ));
+        String couponName = map["NAME"] ?? "";
+        String regionName = map["REGION"] ?? "";
+
+        // Check if asset exists for this coupon
+        bool exists = false;
+        String region = regionName.toLowerCase();
+        String folder = '';
+
+        if (region.contains('abu dhabi')) {
+          folder = 'abudhabi';
+        } else if (region.contains('ajman')) {
+          folder = 'ajman';
+        } else if (region.contains('al ain')) {
+          folder = 'al ain';
+        } else if (region.contains('dubai') || region.contains('sharjah') || region.contains('dxb') || region.contains('srj')) {
+          folder = 'dxb and srj';
+        } else if (region.contains('fujairah')) {
+          folder = 'Fujairah';
+        } else if (region.contains('al barsha')) {
+          folder = 'al_barsha';
+        }
+
+        if (folder.isNotEmpty) {
+          String normalizedName = couponName.toLowerCase();
+          String? type;
+          RegExp couponPattern = RegExp(r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)', caseSensitive: false);
+          Match? match = couponPattern.firstMatch(normalizedName);
+          type = (match?.group(1) ?? match?.group(2))?.toLowerCase();
+
+          if (type != null) {
+            String expectedFilePrefix = "${type.toUpperCase()}-COUPON-";
+            exists = assetKeys.any((key) {
+               bool folderMatch = key.toLowerCase().contains("/${folder.toLowerCase()}/");
+               if (!folderMatch) return false;
+               String fileName = key.split('/').last;
+               return fileName.toUpperCase().startsWith(expectedFilePrefix);
+            });
+          }
+        }
+
+        if (exists) {
+          couponsDataList.add(CouponDetailsModel(
+            map["COUPON_ID"] ?? "",
+            map["COUPON_IMAGE"] ?? "",
+            map["NAME"] ?? "",
+            map["SYMBOL"] ?? "",
+            map["REGION"] ?? "",
+            map["REGION_ID"] ?? "",
+            map["DESCRIPTION"] ?? "",
+            false,
+            map["COUPON_PRICE"] ?? 0,
+            map["COUPON_OFFER_PRICE"] ?? 0,
+            map["BOTTLE_COUNT"] ?? 0,
+            map["LEAF_COUNT"] ?? 0,
+            map["STOCK"] ?? 0,
+            map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+            map["SERIAL_NUMBER"] ?? '',
+          ));
+        }
       }
-      // print(couponsDataList.length);
-      // print("djbhfhdgf");
       notifyListeners();
     }
   }
@@ -11792,9 +11867,9 @@ class SalesManProvider extends ChangeNotifier {
       }
     }
     if (selectedCoupons.isNotEmpty) {
-      selectedCoupons.clear();  // Remove all selected coupons
-      paymentControllers["Coupon"]?.clear();  // Clear coupon field
-      numberOfCoupons = 0;  // reset internal count if used
+      selectedCoupons.clear(); // Remove all selected coupons
+      paymentControllers["Coupon"]?.clear(); // Clear coupon field
+      numberOfCoupons = 0; // reset internal count if used
     }
     notifyListeners();
   }
@@ -11888,7 +11963,8 @@ class SalesManProvider extends ChangeNotifier {
     return dsrSaleCount > 0 ||
         getSelectedProductsItems().isNotEmpty ||
         couponsDataList.any((item) => item.isSelected) ||
-        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale")||fiveGallonLostFacility>0;
+        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
+        fiveGallonLostFacility > 0;
   }
 
   bool shouldShowInvoiceForSaleCompleted(
@@ -14861,7 +14937,8 @@ class SalesManProvider extends ChangeNotifier {
           couponName: data['NAME'] ?? '',
           price: _parsePrice(data['COUPON_PRICE']), // 🔥 FIXED
           leafCount: (data['LEAF_COUNT'] ?? 0).toInt(),
-          leafCalculationPrice: _parsePrice(data['COUPON_LEAF_CALCULATION_PRICE'] ?? data['COUPON_PRICE']),
+          leafCalculationPrice: _parsePrice(
+              data['COUPON_LEAF_CALCULATION_PRICE'] ?? data['COUPON_PRICE']),
         );
       }).toList();
 
@@ -16462,12 +16539,10 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
-
   double calculateLeafPrice(
-      CouponPurchaseModel coupon,
-      String? taxCategory,
-      ) {
+    CouponPurchaseModel coupon,
+    String? taxCategory,
+  ) {
     double calcPrice = coupon.leafCalculationPrice;
 
     print("🧮 calculateLeafPrice CALLED");
@@ -16497,13 +16572,4 @@ class SalesManProvider extends ChangeNotifier {
       return result;
     }
   }
-
-
-
-
-
-
-
-
-
 }

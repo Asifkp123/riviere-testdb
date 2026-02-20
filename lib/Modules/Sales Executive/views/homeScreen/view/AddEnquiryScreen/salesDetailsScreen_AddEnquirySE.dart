@@ -2326,6 +2326,7 @@ print("salesman and executive enqueryscreen.................");
                                   // ----------------------------------------------------
                                   // ⭐ OTHER PAYMENT FIELDS (Cash, Card)
                                   // ----------------------------------------------------
+                                  if(value1.salesPaymentType.length > 1)
                                   ...value1.salesPaymentType
                                       .where((payment) => payment != "Coupon")
                                       .map((payment) {
