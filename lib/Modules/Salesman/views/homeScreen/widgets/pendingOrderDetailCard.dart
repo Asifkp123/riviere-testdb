@@ -1,4 +1,3 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -9,20 +8,18 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsForShareToDriver.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
-import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../../controllers/salesmanHomeScreenController.dart';
 import '../../../models/SalesManPhoneOrderModel.dart';
-import '../../../widgets/completedSalesDetails.dart';
 
 class PendingOrderDetailCard extends StatefulWidget {
   EnquiryModel items;
@@ -35,9 +32,19 @@ class PendingOrderDetailCard extends StatefulWidget {
   String userJobRole;
   String from;
   dynamic building;
-   PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,
-     required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole
-     ,required this.from,this.building,});
+  PendingOrderDetailCard({
+    super.key,
+    this.ordersCount,
+    this.customerName,
+    this.isFromSalesmanRoute = false,
+    required this.items,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.userJobRole,
+    required this.from,
+    this.building,
+  });
 
   @override
   State<PendingOrderDetailCard> createState() => _PendingOrderDetailCardState();
@@ -53,12 +60,12 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
         onWillPop: () async => false,
         child: Center(
           child: Container(
-            padding: EdgeInsets.all(20),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Column(
+            child: const Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircularProgressIndicator(
@@ -90,13 +97,15 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-    return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-      builder: (context12,salesmanPro,salesmanHomePro,child) {
-        return InkWell(
-            onTap: () => runOnce(() async {
-print('**********in pending order detail carwwwwwwwwwwwwwwd **********');
-print(widget.addedById);
+    SalesExecutiveProvider salesExecutivePro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    return Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+        builder: (context12, salesmanPro, salesmanHomePro, child) {
+      return InkWell(
+        onTap: () => runOnce(() async {
+          print(
+              '**********in pending order detail carwwwwwwwwwwwwwwd **********');
+          print(widget.addedById);
           if (salesmanPro.customerDetailsLoading) {
             showCustomLoader(context);
             return;
@@ -110,7 +119,6 @@ print(widget.addedById);
 
           try {
             switch (salesmanHomePro.selectedStatusCategory) {
-
               case "Pending":
                 final prefs = await SharedPreferences.getInstance();
                 final region = prefs.getString('regionId');
@@ -119,7 +127,7 @@ print(widget.addedById);
                 //   salesmanPro.fetchCoupons(region);
                 // }
 
-                if (widget.addedById != null && widget.addedById.isNotEmpty) {
+                if (widget.addedById.isNotEmpty) {
                   salesmanPro.fetchCouponsStaff(widget.addedById);
                 }
 
@@ -132,12 +140,12 @@ print(widget.addedById);
                 salesmanPro.clearCancelAgreement();
                 salesmanPro.notifyAgreementPdf(false);
                 salesmanPro.resetAllProductPrices();
-                var customerDetailsModel =
-                await salesmanPro.getCustomerDetails(widget.items.customerId);
+                var customerDetailsModel = await salesmanPro
+                    .getCustomerDetails(widget.items.customerId);
 
                 if (customerDetailsModel != null) {
-                  bool isDeliveryToday =
-                  salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
+                  bool isDeliveryToday = salesmanPro
+                      .isDeliveryToday(salesmanPro.dateController.text);
 
                   if (isDeliveryToday) {
                     salesExecutivePro.clearQrControllers();
@@ -150,11 +158,12 @@ print(widget.addedById);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
 
                     await salesmanPro.getFiveGallonProductId();
-                    salesmanPro.getCustomerCoupons(widget.items.region);
+                    salesmanPro.getCustomerCoupons(widget.items.region,
+                        customerId: customerDetailsModel.customerId);
 
                     if (widget.from != 'salesman' && widget.from != 'driver') {
                       hideCustomLoader(context);
-                      await Future.delayed(Duration(milliseconds: 200));
+                      await Future.delayed(const Duration(milliseconds: 200));
 
                       callNext(
                         SalesDetailsScreen(
@@ -172,12 +181,12 @@ print(widget.addedById);
                     }
                   } else {
                     hideCustomLoader(context);
-                    await Future.delayed(Duration(milliseconds: 200));
+                    await Future.delayed(const Duration(milliseconds: 200));
                     showSnackbar(savedContext, "Sales not allowed today");
                   }
                 } else {
                   hideCustomLoader(context);
-                  await Future.delayed(Duration(milliseconds: 200));
+                  await Future.delayed(const Duration(milliseconds: 200));
                   ScaffoldMessenger.of(savedContext).showSnackBar(
                     const SnackBar(content: Text('Customer details not found')),
                   );
@@ -186,7 +195,7 @@ print(widget.addedById);
 
               case "Completed":
                 hideCustomLoader(context);
-                await Future.delayed(Duration(milliseconds: 200));
+                await Future.delayed(const Duration(milliseconds: 200));
                 await salesmanPro.fetchSalesCompletedDetails(
                   savedContext,
                   widget.items.customerId,
@@ -200,7 +209,7 @@ print(widget.addedById);
 
               case "Cancelled":
                 hideCustomLoader(context);
-                await Future.delayed(Duration(milliseconds: 200));
+                await Future.delayed(const Duration(milliseconds: 200));
                 await salesmanPro.fetchCustomerAndCancelledDetails(
                   savedContext,
                   widget.items.customerId,
@@ -214,195 +223,190 @@ print(widget.addedById);
             }
           } finally {
             salesmanPro.customerDetailsLoader(false);
-
-          }}),
-
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              color: whiteFFFF,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Left Section: Customer Category
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            CupertinoIcons.person,
-                            color: blue3F9D,
-                            size: 13,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                            child: Text_Widget(
-                              text: widget.items.customerCategory,
-                              fontSize: font11,
-                              color: blue3F9D,
-                            ),
-                          ),
-                        ],
-                      ),
+          }
+        }),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            color: whiteFFFF,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Left Section: Customer Category
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(16),
                     ),
-
-                    // Right Section: Icons Row
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-
-                          if (widget.items.recentlyAdded == "YES")
-                            const Icon(
-                              Icons.circle,
-                              size: 13.5,
-                              color: greenCF08,
-                            ),
-                          if (widget.items.dndStatus == "YES")
-                            const Icon(
-                              Icons.remove_circle,
-                              size: 13.5,
-                              color: red30000,
-                            ),
-
-                          if (widget.items.vacationStatus == "YES")
-                            CircleAvatar(
-                              radius: 6,
-                              backgroundColor: yellowD200,
-                              child: Center(
-                                child: Image.asset(
-                                  'assets/icons/markVacation_Img.png',
-                                  color: whiteFFFF,
-                                  fit: BoxFit.cover,
-                                  scale: 6,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
+                    child: Row(
                       children: [
                         const Icon(
-                          Icons.corporate_fare_outlined,
-                          color: black0000,
-                          size: 24,
+                          CupertinoIcons.person,
+                          color: blue3F9D,
+                          size: 13,
                         ),
                         Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: SizedBox(
-                            width: width*.74,
-                            child: Text_Widget(
-                              text: widget.items.buildingName,
-                              fontSize: font14,
-                              fontweight: wt500,
-                            ),
+                          padding:
+                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          child: Text_Widget(
+                            text: widget.items.customerCategory,
+                            fontSize: font11,
+                            color: blue3F9D,
                           ),
-                        )
+                        ),
                       ],
                     ),
+                  ),
 
-                  ],
-                ),
-                CustomerCardWidget(items: widget.items,
-                ),
-                SizedBox(height: 5,),
-                Align(
-                    alignment: Alignment.bottomRight,
-                    child: shareToDriver(context))
-
-              ],
-            ),
+                  // Right Section: Icons Row
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (widget.items.recentlyAdded == "YES")
+                          const Icon(
+                            Icons.circle,
+                            size: 13.5,
+                            color: greenCF08,
+                          ),
+                        if (widget.items.dndStatus == "YES")
+                          const Icon(
+                            Icons.remove_circle,
+                            size: 13.5,
+                            color: red30000,
+                          ),
+                        if (widget.items.vacationStatus == "YES")
+                          CircleAvatar(
+                            radius: 6,
+                            backgroundColor: yellowD200,
+                            child: Center(
+                              child: Image.asset(
+                                'assets/icons/markVacation_Img.png',
+                                color: whiteFFFF,
+                                fit: BoxFit.cover,
+                                scale: 6,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.corporate_fare_outlined,
+                        color: black0000,
+                        size: 24,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: SizedBox(
+                          width: width * .74,
+                          child: Text_Widget(
+                            text: widget.items.buildingName,
+                            fontSize: font14,
+                            fontweight: wt500,
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+                ],
+              ),
+              CustomerCardWidget(
+                items: widget.items,
+              ),
+              const SizedBox(
+                height: 5,
+              ),
+              Align(
+                  alignment: Alignment.bottomRight,
+                  child: shareToDriver(context))
+            ],
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
 
   Widget shareToDriver(BuildContext context) {
-    final isShared = widget.building.selectedCustomerIds.contains(widget.items.customerId);
+    final isShared =
+        widget.building.selectedCustomerIds.contains(widget.items.customerId);
 
     return InkWell(
       onTap: isShared
           ? null
           : () {
-        print(
-            "Building: ${widget.building.name} (${widget.building.buildingId}) | "
-                "ShareType: ${widget.building.shareType} | "
-                "Selected IDs: ${widget.building.selectedCustomerIds}"
-        );
+              print(
+                  "Building: ${widget.building.name} (${widget.building.buildingId}) | "
+                  "ShareType: ${widget.building.shareType} | "
+                  "Selected IDs: ${widget.building.selectedCustomerIds}");
 
-        showAssignCustomerConfirmAlert(
-          context: context,
-          buildingId: widget.items.buildingId,
-          buildingName: widget.items.buildingName,
-          customerId: widget.items.customerId,
-          section: widget.items.section,
-          onSuccess: () {
-            setState(() {
-              widget.building.selectedCustomerIds.add(widget.items.customerId);
-            });
+              showAssignCustomerConfirmAlert(
+                context: context,
+                buildingId: widget.items.buildingId,
+                buildingName: widget.items.buildingName,
+                customerId: widget.items.customerId,
+                section: widget.items.section,
+                onSuccess: () {
+                  setState(() {
+                    widget.building.selectedCustomerIds
+                        .add(widget.items.customerId);
+                  });
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                backgroundColor: Colors.green,
-                content: Center(child: Text("Shared Successfully")),
-              ),
-            );
-          },
-        );
-      },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: isShared ? Colors.green.shade600 : Colors.blue.shade600,
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              )
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isShared ? Icons.check_circle : Icons.send,
-                size: 16,
-                color: Colors.white,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                isShared ? "Shared" : "Share",
-                style: const TextStyle(color: Colors.white, fontSize: 13),
-              ),
-            ],
-          ),
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      backgroundColor: Colors.green,
+                      content: Center(child: Text("Shared Successfully")),
+                    ),
+                  );
+                },
+              );
+            },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isShared ? Colors.green.shade600 : Colors.blue.shade600,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            )
+          ],
         ),
-
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isShared ? Icons.check_circle : Icons.send,
+              size: 16,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              isShared ? "Shared" : "Share",
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
     );
   }
-
 }
 
 class PendingOrderDetailForDriver extends StatelessWidget {
@@ -415,428 +419,460 @@ class PendingOrderDetailForDriver extends StatelessWidget {
   String addedByPhone;
   String userJobRole;
   String userDesignation;
-  PendingOrderDetailForDriver({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,
-    required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole,required this.userDesignation});
+  PendingOrderDetailForDriver(
+      {super.key,
+      this.ordersCount,
+      this.customerName,
+      this.isFromSalesmanRoute = false,
+      required this.items,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone,
+      required this.userJobRole,
+      required this.userDesignation});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-    return Consumer<SalesManProvider>(
-      builder: (context12,salesmanPro,child) {
-        return InkWell(
-          onTap: () async {
+    SalesExecutiveProvider salesExecutivePro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    return Consumer<SalesManProvider>(builder: (context12, salesmanPro, child) {
+      return InkWell(
+        onTap: () async {
+          SalesmenHomescreenProvider salesmanHomePro =
+              Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+          DriverProvider driverPro =
+              Provider.of<DriverProvider>(context, listen: false);
+          if (salesmanPro.customerDetailsLoading) {
+            showCustomSnackBar(context);
+            return;
+          }
+          salesmanPro.customerDetailsLoader(true);
+          salesmanPro.toggleDismiss();
 
-            SalesmenHomescreenProvider salesmanHomePro=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
-    DriverProvider driverPro=Provider.of<DriverProvider>(context,listen: false);
-            if (salesmanPro.customerDetailsLoading) {
-              showCustomSnackBar(context);
-              return;
-            }
-            salesmanPro.customerDetailsLoader(true);
-            salesmanPro.toggleDismiss();
-
-            try {
-              switch (driverPro.currentTabAssigned) {
-                case "Pending":
-                  final prefs = await SharedPreferences.getInstance();
-                  final region = prefs.getString('regionId');
-                  if (addedById != null && addedById.isNotEmpty) {
-                    salesmanPro.fetchCouponsStaff(addedById);
-                  }
-
-                  salesmanPro.toggleDismiss();
-                  // List<String>? staffRouteId = prefs.getStringList('routeId');
-                  salesmanPro.clearSaleDetailsControllers();
-                  salesmanPro.clearExtraAgreementControllers();
-                  salesmanPro.clearReturnControllers();
-                  salesmanPro.clearLostControllers();
-                  salesmanPro.clearCancelAgreement();
-                  salesmanPro.notifyAgreementPdf(false);
-
-                  var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
-                  if (customerDetailsModel != null) {
-
-                    salesmanPro.getCustomerCoupons(customerDetailsModel!.region);
-                    // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
-                    salesExecutivePro.clearCouponQRVariables();
-                    salesExecutivePro.clearQrControllers();
-                    salesmanPro.showOtherProducts(customerDetailsModel);
-                    salesmanPro.fetchPetBottlesAndTissue();
-                    await salesmanPro.getFiveGallonProductId();
-                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                    salesmanPro.notifySalesShowCount(customerDetailsModel);
-                    if(prefs.getString('job_role')!='Sales Manager'){
-                      print('**********in driver pending **********');
-                      callNext(
-                        SalesDetailsScreen(
-                          customerData: customerDetailsModel,
-                          addedByPhone: addedByPhone,
-                          addedById: addedById,
-                          addedByName: addedByName, fromWhere: 'DRIVER', phoneOrderId: '', userDesignation: userDesignation, fromShiftLocation: '',
-                        ),
-                        context,
-                      );
-                    }
-
-                  }
-                  else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Customer details not found')),
-                    );
-                  }
-                  break;
-                case "Completed":
-                  await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE',"");
-                  break;
-                case "Cancelled":
-                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole,"");
-                  break;
-                default:
-                  break;
-              }
-            } catch (error) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Error: ${error.toString()}')),
-              );
-            } finally {
-              salesmanPro.customerDetailsLoader(false); // Ensure loader resets
-            }
-          },
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15),
-              color: whiteFFFF,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Left Section: Customer Category
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            CupertinoIcons.person,
-                            color: blue3F9D,
-                            size: 13,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                            child: Text_Widget(
-                              text: items.customerCategory,
-                              fontSize: font11,
-                              color: blue3F9D,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Right Section: Icons Row
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          if (items.recentlyAdded == "YES")
-                            const Icon(
-                              Icons.circle,
-                              size: 13.5,
-                              color: greenCF08,
-                            ),
-                          if (items.dndStatus == "YES")
-                            const Icon(
-                              Icons.remove_circle,
-                              size: 13.5,
-                              color: red30000,
-                            ),
-                          if (items.vacationStatus == "YES")
-                            CircleAvatar(
-                              radius: 6,
-                              backgroundColor: yellowD200,
-                              child: Center(
-                                child: Image.asset(
-                                  'assets/icons/markVacation_Img.png',
-                                  color: whiteFFFF,
-                                  fit: BoxFit.cover,
-                                  scale: 6,
-                                ),
-                              ),
-                            ),
-
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.corporate_fare_outlined,
-                          color: black0000,
-                          size: 24,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: SizedBox(
-                            width: width*.76,
-                            child: Text_Widget(
-                              text: items.buildingName,
-                              fontSize: font14,
-                              fontweight: wt500,
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-
-                  ],
-                ),
-                CustomerCardWidget(items: items,
-                )
-              ],
-            ),
-          ),
-        );
-      }
-    );
-  }
-}
-
-// pending list for phone order
-  class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
-    String addedById;
-    String addedByName;
-    String addedByPhone;
-    String userDesignation;
-    SalesManPhoneOrderModel customerData;
-    String fromWhere;
-     PendingOrderDetailCard_PhoneOrder(
-        {super.key,
-          this.ordersCount,
-          this.customerName,
-          this.isFromSalesmanRoute = false,
-          required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation,required this.customerData,required this.fromWhere
-        });
-    final List<String>? ordersCount;
-    final String? customerName;
-    final bool isFromSalesmanRoute;
-
-    @override
-    Widget build(BuildContext context) {
-      var height = MediaQuery.of(context).size.height;
-      var width = MediaQuery.of(context).size.width;
-      SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-      return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-          builder: (context12,salesmanPro,salesmanHomePro,child) {
-          return InkWell(
-            onTap: () async {
-
-              if(fromWhere!='BRANCH_MANAGER') {
-                if (salesmanPro.customerDetailsLoading) {
-                  showCustomSnackBar(context);
-                  return;
+          try {
+            switch (driverPro.currentTabAssigned) {
+              case "Pending":
+                final prefs = await SharedPreferences.getInstance();
+                final region = prefs.getString('regionId');
+                if (addedById.isNotEmpty) {
+                  salesmanPro.fetchCouponsStaff(addedById);
                 }
+
                 salesmanPro.toggleDismiss();
+                // List<String>? staffRouteId = prefs.getStringList('routeId');
                 salesmanPro.clearSaleDetailsControllers();
                 salesmanPro.clearExtraAgreementControllers();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
                 salesmanPro.notifyAgreementPdf(false);
-                var customerDetailsModel = await salesmanPro.getCustomerDetails(
-                  customerData.customerId,);
-                salesmanPro.getCustomerCoupons(customerDetailsModel!.region);
+
+                var customerDetailsModel =
+                    await salesmanPro.getCustomerDetails(items.customerId);
                 if (customerDetailsModel != null) {
-                  final prefs = await SharedPreferences.getInstance();
-                  List<String>? staffRouteId = prefs.getStringList('routeId');
-                  // salesmanPro.checkStockAvailable(staffRouteId!.first);
+                  salesmanPro.getCustomerCoupons(customerDetailsModel.region,
+                      customerId: customerDetailsModel.customerId);
+                  // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
                   salesExecutivePro.clearCouponQRVariables();
                   salesExecutivePro.clearQrControllers();
+                  salesmanPro.showOtherProducts(customerDetailsModel);
                   salesmanPro.fetchPetBottlesAndTissue();
                   await salesmanPro.getFiveGallonProductId();
-                  await salesmanPro.fetchPhoneOrderProducts(
-                      customerData.phoneOrderId);
-                  salesmanPro.showOtherProducts(customerDetailsModel);
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
-                  callNext(SalesDetailsScreen(
-                    newfrom: fromWhere,
-                    customerData: customerDetailsModel,
-                    addedByPhone: addedByPhone,
-                    addedById: addedById,
-                    addedByName: addedByName,
-                    fromWhere: 'PHONE_ORDER',
-                    phoneOrderId: customerData.phoneOrderId,
-                    userDesignation: userDesignation,
-                    fromShiftLocation: '',), context,
-                  );
-                }
-                else {
+                  if (prefs.getString('job_role') != 'Sales Manager') {
+                    print('**********in driver pending **********');
+                    callNext(
+                      SalesDetailsScreen(
+                        customerData: customerDetailsModel,
+                        addedByPhone: addedByPhone,
+                        addedById: addedById,
+                        addedByName: addedByName,
+                        fromWhere: 'DRIVER',
+                        phoneOrderId: '',
+                        userDesignation: userDesignation,
+                        fromShiftLocation: '',
+                      ),
+                      context,
+                    );
+                  }
+                } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Customer details not found')),
                   );
                 }
-              }
-              },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: whiteFFFF,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+                break;
+              case "Completed":
+                await salesmanPro.fetchSalesCompletedDetails(
+                    context,
+                    items.customerId,
+                    addedByPhone,
+                    addedById,
+                    addedByName,
+                    'SALE',
+                    "");
+                break;
+              case "Cancelled":
+                await salesmanPro.fetchCustomerAndCancelledDetails(
+                    context,
+                    items.customerId,
+                    addedByPhone,
+                    addedById,
+                    addedByName,
+                    userJobRole,
+                    "");
+                break;
+              default:
+                break;
+            }
+          } catch (error) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Error: ${error.toString()}')),
+            );
+          } finally {
+            salesmanPro.customerDetailsLoader(false); // Ensure loader resets
+          }
+        },
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            color: whiteFFFF,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(16),
+                  // Left Section: Customer Category
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          CupertinoIcons.person,
+                          color: blue3F9D,
+                          size: 13,
                         ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              CupertinoIcons.person,
-                              color: blue3F9D,
-                              size: 12,
-                            ),
-                            Padding(
-                              padding:
+                        Padding(
+                          padding:
                               const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                              child: Text_Widget(
-                                text: customerData.customerCategory,
-                                fontSize: font10,
-                                color: blue3F9D,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      Spacer(),
-                      fromWhere=='BRANCH_MANAGER'?SizedBox():
-                      customerData.deliveryTime.isNotEmpty?
-                      EditDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId,)
-                          :
-                      UpdateDeliveryTimeButton(deliveryTime: customerData.deliveryTime, customerId: customerData.customerId, phoneOrderId: customerData.phoneOrderId)
-
-                      // else
-                        // EditDeliveryTimeButton()
-                        //     : UpdateDeliveryTimeButton()
-
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.corporate_fare_outlined,
-                            color: black0000,
-                            size: 24,
+                          child: Text_Widget(
+                            text: items.customerCategory,
+                            fontSize: font11,
+                            color: blue3F9D,
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: SizedBox(
-                              width: width*.65,
-                              child: Text_Widget(
-                                text: customerData.buildingName,
-                                fontSize: font14,
-                                fontweight: wt500,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Right Section: Icons Row
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (items.recentlyAdded == "YES")
+                          const Icon(
+                            Icons.circle,
+                            size: 13.5,
+                            color: greenCF08,
+                          ),
+                        if (items.dndStatus == "YES")
+                          const Icon(
+                            Icons.remove_circle,
+                            size: 13.5,
+                            color: red30000,
+                          ),
+                        if (items.vacationStatus == "YES")
+                          CircleAvatar(
+                            radius: 6,
+                            backgroundColor: yellowD200,
+                            child: Center(
+                              child: Image.asset(
+                                'assets/icons/markVacation_Img.png',
+                                color: whiteFFFF,
+                                fit: BoxFit.cover,
+                                scale: 6,
                               ),
                             ),
-                          )
-                        ],
-                      ),
-                   Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            if (customerData.dndStatus == "YES")
-                              const Icon(
-                                Icons.remove_circle,
-                                size: 13.5,
-                                color: red30000,
-                              ),
-
-                            if (customerData.customerStatus == "VACATION")
-                              CircleAvatar(
-                                radius: 6,
-                                backgroundColor: yellowD200,
-                                child: Center(
-                                  child: Image.asset(
-                                    'assets/icons/markVacation_Img.png',
-                                    color: whiteFFFF,
-                                    fit: BoxFit.cover,
-                                    scale: 6,
-                                  ),
-                                ),
-                              ),
-
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  CustomerCardWidget(
-                    items: EnquiryModel.fromSalesManPhoneOrder(customerData),
-                    // customereName: customerName,
-                  ),
-                 sizedBoxHT5,
-                  Align(
-                    alignment:Alignment.topLeft,child:
-                  customerData.urgentOrder == "Yes"?
-                    Text_Widget(
-                    text: "Very urgent",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: Colors.red,
-                  ):const SizedBox.shrink()
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-          );
-        }
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.corporate_fare_outlined,
+                        color: black0000,
+                        size: 24,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: SizedBox(
+                          width: width * .76,
+                          child: Text_Widget(
+                            text: items.buildingName,
+                            fontSize: font14,
+                            fontweight: wt500,
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+                ],
+              ),
+              CustomerCardWidget(
+                items: items,
+              )
+            ],
+          ),
+        ),
       );
-    }
+    });
   }
+}
 
- // another 2 list ..........
+// pending list for phone order
+class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String userDesignation;
+  SalesManPhoneOrderModel customerData;
+  String fromWhere;
+  PendingOrderDetailCard_PhoneOrder(
+      {super.key,
+      this.ordersCount,
+      this.customerName,
+      this.isFromSalesmanRoute = false,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone,
+      required this.userDesignation,
+      required this.customerData,
+      required this.fromWhere});
+  final List<String>? ordersCount;
+  final String? customerName;
+  final bool isFromSalesmanRoute;
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    SalesExecutiveProvider salesExecutivePro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    return Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+        builder: (context12, salesmanPro, salesmanHomePro, child) {
+      return InkWell(
+        onTap: () async {
+          if (fromWhere != 'BRANCH_MANAGER') {
+            if (salesmanPro.customerDetailsLoading) {
+              showCustomSnackBar(context);
+              return;
+            }
+            salesmanPro.toggleDismiss();
+            salesmanPro.clearSaleDetailsControllers();
+            salesmanPro.clearExtraAgreementControllers();
+            salesmanPro.clearReturnControllers();
+            salesmanPro.clearLostControllers();
+            salesmanPro.clearCancelAgreement();
+            salesmanPro.notifyAgreementPdf(false);
+            var customerDetailsModel = await salesmanPro.getCustomerDetails(
+              customerData.customerId,
+            );
+            salesmanPro.getCustomerCoupons(customerDetailsModel!.region,
+                customerId: customerDetailsModel.customerId);
+            final prefs = await SharedPreferences.getInstance();
+            List<String>? staffRouteId = prefs.getStringList('routeId');
+            // salesmanPro.checkStockAvailable(staffRouteId!.first);
+            salesExecutivePro.clearCouponQRVariables();
+            salesExecutivePro.clearQrControllers();
+            salesmanPro.fetchPetBottlesAndTissue();
+            await salesmanPro.getFiveGallonProductId();
+            await salesmanPro
+                .fetchPhoneOrderProducts(customerData.phoneOrderId);
+            salesmanPro.showOtherProducts(customerDetailsModel);
+            salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+            salesmanPro.notifySalesShowCount(customerDetailsModel);
+            callNext(
+              SalesDetailsScreen(
+                newfrom: fromWhere,
+                customerData: customerDetailsModel,
+                addedByPhone: addedByPhone,
+                addedById: addedById,
+                addedByName: addedByName,
+                fromWhere: 'PHONE_ORDER',
+                phoneOrderId: customerData.phoneOrderId,
+                userDesignation: userDesignation,
+                fromShiftLocation: '',
+              ),
+              context,
+            );
+          }
+        },
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            color: whiteFFFF,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                    decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          CupertinoIcons.person,
+                          color: blue3F9D,
+                          size: 12,
+                        ),
+                        Padding(
+                          padding:
+                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          child: Text_Widget(
+                            text: customerData.customerCategory,
+                            fontSize: font10,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const Spacer(),
+                  fromWhere == 'BRANCH_MANAGER'
+                      ? const SizedBox()
+                      : customerData.deliveryTime.isNotEmpty
+                          ? EditDeliveryTimeButton(
+                              deliveryTime: customerData.deliveryTime,
+                              customerId: customerData.customerId,
+                              phoneOrderId: customerData.phoneOrderId,
+                            )
+                          : UpdateDeliveryTimeButton(
+                              deliveryTime: customerData.deliveryTime,
+                              customerId: customerData.customerId,
+                              phoneOrderId: customerData.phoneOrderId)
+
+                  // else
+                  // EditDeliveryTimeButton()
+                  //     : UpdateDeliveryTimeButton()
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.corporate_fare_outlined,
+                        color: black0000,
+                        size: 24,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: SizedBox(
+                          width: width * .65,
+                          child: Text_Widget(
+                            text: customerData.buildingName,
+                            fontSize: font14,
+                            fontweight: wt500,
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (customerData.dndStatus == "YES")
+                          const Icon(
+                            Icons.remove_circle,
+                            size: 13.5,
+                            color: red30000,
+                          ),
+                        if (customerData.customerStatus == "VACATION")
+                          CircleAvatar(
+                            radius: 6,
+                            backgroundColor: yellowD200,
+                            child: Center(
+                              child: Image.asset(
+                                'assets/icons/markVacation_Img.png',
+                                color: whiteFFFF,
+                                fit: BoxFit.cover,
+                                scale: 6,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              CustomerCardWidget(
+                items: EnquiryModel.fromSalesManPhoneOrder(customerData),
+                // customereName: customerName,
+              ),
+              sizedBoxHT5,
+              Align(
+                  alignment: Alignment.topLeft,
+                  child: customerData.urgentOrder == "Yes"
+                      ? Text_Widget(
+                          text: "Very urgent",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.red,
+                        )
+                      : const SizedBox.shrink()),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
+
+// another 2 list ..........
 
 class CompleteOrderDetailCard extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   CompleteOrderDetailCard(
+  CompleteOrderDetailCard(
       {super.key,
-        this.ordersCount,
-        this.customerName,
-        this.isFromSalesmanRoute = false,required this.addedById,required this.addedByName,required this.addedByPhone});
+      this.ordersCount,
+      this.customerName,
+      this.isFromSalesmanRoute = false,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
   final List<String>? ordersCount;
   final String? customerName;
   final bool isFromSalesmanRoute;
@@ -869,14 +905,14 @@ class CompleteOrderDetailCard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       CupertinoIcons.person,
                       color: blue3F9D,
                       size: 13,
                     ),
                     Padding(
                       padding:
-                      const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
                         text: 'Residence Customer',
                         fontSize: font11,
@@ -886,7 +922,7 @@ class CompleteOrderDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Expanded(
+              const Expanded(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -913,7 +949,6 @@ class CompleteOrderDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
-
             ],
           ),
           Row(
@@ -936,28 +971,29 @@ class CompleteOrderDetailCard extends StatelessWidget {
                   )
                 ],
               ),
-
             ],
           ),
           CustomerCardWidget(
-            // customereName: customerName,
-          )
+              // customereName: customerName,
+              )
         ],
       ),
     );
   }
 }
 
-
 class CancelOrderDetailCard extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   CancelOrderDetailCard(
+  CancelOrderDetailCard(
       {super.key,
-        this.ordersCount,
-        this.customerName,
-        this.isFromSalesmanRoute = false,required this.addedById,required this.addedByName,required this.addedByPhone});
+      this.ordersCount,
+      this.customerName,
+      this.isFromSalesmanRoute = false,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
   final List<String>? ordersCount;
   final String? customerName;
   final bool isFromSalesmanRoute;
@@ -982,9 +1018,7 @@ class CancelOrderDetailCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               InkWell(
-                onTap: () {
-
-                },
+                onTap: () {},
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   //  constraints: BoxConstraints(maxWidth: width/1.8,),
@@ -994,14 +1028,14 @@ class CancelOrderDetailCard extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(
+                      const Icon(
                         CupertinoIcons.person,
                         color: blue3F9D,
                         size: 13,
                       ),
                       Padding(
                         padding:
-                        const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
                           text: 'Residence Customer',
                           fontSize: font11,
@@ -1012,7 +1046,7 @@ class CancelOrderDetailCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(
+              const Expanded(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -1091,18 +1125,16 @@ class CancelOrderDetailCard extends StatelessWidget {
                   )
                 ],
               ),
-
             ],
           ),
           CustomerCardWidget(
-            // customereName: customerName,
-          )
+              // customereName: customerName,
+              )
         ],
       ),
     );
   }
 }
-
 
 class PendingOrderDetailCardAdmin extends StatelessWidget {
   CustomerModel items;
@@ -1114,191 +1146,218 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
   String addedByPhone;
   String userJobRole;
   String from;
-  PendingOrderDetailCardAdmin({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,
-    required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole,required this.from});
+  PendingOrderDetailCardAdmin(
+      {super.key,
+      this.ordersCount,
+      this.customerName,
+      this.isFromSalesmanRoute = false,
+      required this.items,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone,
+      required this.userJobRole,
+      required this.from});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-    return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-        builder: (context12,salesmanPro,salesmanHomePro,child) {
-          return InkWell(
-            onTap: () async {
+    SalesExecutiveProvider salesExecutivePro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    return Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+        builder: (context12, salesmanPro, salesmanHomePro, child) {
+      return InkWell(
+        onTap: () async {
+          if (salesmanPro.customerDetailsLoading) {
+            showCustomSnackBar(context);
+            return;
+          }
+          salesmanPro.customerDetailsLoader(true);
+          salesmanPro.toggleDismiss();
 
-              if (salesmanPro.customerDetailsLoading) {
-                showCustomSnackBar(context);
-                return;
-              }
-              salesmanPro.customerDetailsLoader(true);
-              salesmanPro.toggleDismiss();
-
-              try {
-                switch (salesmanHomePro.selectedStatusCategory) {
-                  case "Pending":
-                    salesmanPro.toggleDismiss();
-                    salesmanPro.clearSaleDetailsControllers();
-                    salesmanPro.clearExtraAgreementControllers();
-                    salesmanPro.clearReturnControllers();
-                    salesmanPro.clearLostControllers();
-                    salesmanPro.clearCancelAgreement();
-                    salesmanPro.notifyAgreementPdf(false);
-                    var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
-                    if (customerDetailsModel != null) {
-                      // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
-                      salesExecutivePro.clearCouponQRVariables();
-                      salesExecutivePro.clearQrControllers();
-                      salesmanPro.showOtherProducts(customerDetailsModel);
-                      salesmanPro.fetchPetBottlesAndTissue();
-                      await salesmanPro.getFiveGallonProductId();
-                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                      salesmanPro.notifySalesShowCount(customerDetailsModel);
-                      print('**********in admin pending **********');
-                      if(from!='salesman'&&from!='driver')  {
-                        callNext(
-                          SalesDetailsScreen(
-                            customerData: customerDetailsModel,
-                            addedByPhone: addedByPhone,
-                            addedById: addedById,
-                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: userJobRole, fromShiftLocation: '',
-                          ),
-                          context,
-                        );
-                      }}
-                    else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Customer details not found')),
-                      );
-                    }
-                    break;
-                  case "Completed":
-                    await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE',"");
-                    break;
-                  case "Cancelled":
-                    await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole,"");
-                    break;
-                  default:
-                    break;
+          try {
+            switch (salesmanHomePro.selectedStatusCategory) {
+              case "Pending":
+                salesmanPro.toggleDismiss();
+                salesmanPro.clearSaleDetailsControllers();
+                salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.clearReturnControllers();
+                salesmanPro.clearLostControllers();
+                salesmanPro.clearCancelAgreement();
+                salesmanPro.notifyAgreementPdf(false);
+                var customerDetailsModel =
+                    await salesmanPro.getCustomerDetails(items.customerId);
+                if (customerDetailsModel != null) {
+                  // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
+                  salesExecutivePro.clearCouponQRVariables();
+                  salesExecutivePro.clearQrControllers();
+                  salesmanPro.showOtherProducts(customerDetailsModel);
+                  salesmanPro.fetchPetBottlesAndTissue();
+                  await salesmanPro.getFiveGallonProductId();
+                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                  salesmanPro.notifySalesShowCount(customerDetailsModel);
+                  print('**********in admin pending **********');
+                  if (from != 'salesman' && from != 'driver') {
+                    callNext(
+                      SalesDetailsScreen(
+                        customerData: customerDetailsModel,
+                        addedByPhone: addedByPhone,
+                        addedById: addedById,
+                        addedByName: addedByName,
+                        fromWhere: 'SALES',
+                        phoneOrderId: '',
+                        userDesignation: userJobRole,
+                        fromShiftLocation: '',
+                      ),
+                      context,
+                    );
+                  }
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Customer details not found')),
+                  );
                 }
-              } finally {
-                salesmanPro.customerDetailsLoader(false); // Ensure loader resets
-              }
-            },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: whiteFFFF,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+                break;
+              case "Completed":
+                await salesmanPro.fetchSalesCompletedDetails(
+                    context,
+                    items.customerId,
+                    addedByPhone,
+                    addedById,
+                    addedByName,
+                    'SALE',
+                    "");
+                break;
+              case "Cancelled":
+                await salesmanPro.fetchCustomerAndCancelledDetails(
+                    context,
+                    items.customerId,
+                    addedByPhone,
+                    addedById,
+                    addedByName,
+                    userJobRole,
+                    "");
+                break;
+              default:
+                break;
+            }
+          } finally {
+            salesmanPro.customerDetailsLoader(false); // Ensure loader resets
+          }
+        },
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            color: whiteFFFF,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Left Section: Customer Category
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(16),
+                  // Left Section: Customer Category
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          CupertinoIcons.person,
+                          color: blue3F9D,
+                          size: 13,
                         ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              CupertinoIcons.person,
-                              color: blue3F9D,
-                              size: 13,
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                              child: Text_Widget(
-                                text: items.customerCategory,
-                                fontSize: font11,
-                                color: blue3F9D,
-                              ),
-                            ),
-                          ],
+                        Padding(
+                          padding:
+                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          child: Text_Widget(
+                            text: items.customerCategory,
+                            fontSize: font11,
+                            color: blue3F9D,
+                          ),
                         ),
-                      ),
-
-                      // Right Section: Icons Row
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-
-                            if (items.recentlyAdded == "YES")
-                              const Icon(
-                                Icons.circle,
-                                size: 13.5,
-                                color: greenCF08,
-                              ),
-                            if (items.dndStatus == "YES")
-                              const Icon(
-                                Icons.remove_circle,
-                                size: 13.5,
-                                color: red30000,
-                              ),
-
-                            // if (items.s == "YES")
-                            //   CircleAvatar(
-                            //     radius: 6,
-                            //     backgroundColor: yellowD200,
-                            //     child: Center(
-                            //       child: Image.asset(
-                            //         'assets/icons/markVacation_Img.png',
-                            //         color: whiteFFFF,
-                            //         fit: BoxFit.cover,
-                            //         scale: 6,
-                            //       ),
-                            //     ),
-                            //   ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
+                  // Right Section: Icons Row
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (items.recentlyAdded == "YES")
                           const Icon(
-                            Icons.corporate_fare_outlined,
-                            color: black0000,
-                            size: 24,
+                            Icons.circle,
+                            size: 13.5,
+                            color: greenCF08,
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8,right: 10),
-                            child: SizedBox(
-                              width: width * 0.35,
-                              child: Text_Widget(
-                                text: items.buildingName,
-                                fontSize: font14,
-                                fontweight: wt500,
-                              ),
-                            ),
+                        if (items.dndStatus == "YES")
+                          const Icon(
+                            Icons.remove_circle,
+                            size: 13.5,
+                            color: red30000,
                           ),
-                        ],
-                      ),
-                    ],
+
+                        // if (items.s == "YES")
+                        //   CircleAvatar(
+                        //     radius: 6,
+                        //     backgroundColor: yellowD200,
+                        //     child: Center(
+                        //       child: Image.asset(
+                        //         'assets/icons/markVacation_Img.png',
+                        //         color: whiteFFFF,
+                        //         fit: BoxFit.cover,
+                        //         scale: 6,
+                        //       ),
+                        //     ),
+                        //   ),
+                      ],
+                    ),
                   ),
-                  CustomerCardWidgetAdmin(items: items,
-                  )
                 ],
               ),
-            ),
-          );
-        }
-    );
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.corporate_fare_outlined,
+                        color: black0000,
+                        size: 24,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8, right: 10),
+                        child: SizedBox(
+                          width: width * 0.35,
+                          child: Text_Widget(
+                            text: items.buildingName,
+                            fontSize: font14,
+                            fontweight: wt500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              CustomerCardWidgetAdmin(
+                items: items,
+              )
+            ],
+          ),
+        ),
+      );
+    });
   }
 }
+
 Future<void> showAssignCustomerConfirmAlert({
   required BuildContext context,
   required String buildingId,
@@ -1307,7 +1366,8 @@ Future<void> showAssignCustomerConfirmAlert({
   required String customerId,
   required Function onSuccess,
 }) async {
-  SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+  SalesManProvider salesManProvider =
+      Provider.of<SalesManProvider>(context, listen: false);
 
   return showDialog(
     context: context,
@@ -1319,9 +1379,9 @@ Future<void> showAssignCustomerConfirmAlert({
           "Confirm",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        content: Text(
+        content: const Text(
           "Do you want to assign this customer to the driver?",
-          style: const TextStyle(fontSize: 15),
+          style: TextStyle(fontSize: 15),
         ),
         actions: [
           TextButton(
@@ -1337,7 +1397,6 @@ Future<void> showAssignCustomerConfirmAlert({
             ),
             child: const Text("Assign"),
             onPressed: () async {
-
               Navigator.pop(context); // close alert
 
               // Call your single-customer assignment function

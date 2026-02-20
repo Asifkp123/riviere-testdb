@@ -24,6 +24,8 @@ import 'package:printing/printing.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../Store Operator/modals/class.dart';
+import '../Services/cashier_homescreen_excel_service.dart';
+import '../Services/regionsalesreport/region_sales_report_excel_service.dart';
 import '../models/CouponReportModel.dart';
 import '../models/cashSettleMentModel.dart';
 import '../models/searchRoute_Model.dart';
@@ -31,7 +33,7 @@ import '../models/credit_settlement_model.dart';
 import '../models/search_tabs_Model.dart';
 
 import '../Services/cashier_homescreen_pdf_service.dart';
-import '../Services/cashier_homescreen_excel_service.dart';
+import '../Services/regionsalesreport/region_sales_report_pdf_service.dart';
 
 class CashierProvider with ChangeNotifier {
   CashierProvider() {
@@ -39,7 +41,6 @@ class CashierProvider with ChangeNotifier {
   }
 
   bool isLoading = false;
-  bool isExcelLoading = false;
 
   /// for headCash total fetch home page
   // Future<void> fetchTotalProductsFromTotalSalesForHC(String regionId,BuildContext context) async {
@@ -3434,8 +3435,7 @@ class CashierProvider with ChangeNotifier {
   double saleByCouponAmount = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false})
-  async {
+      {bool isSalesmenRequired = false}) async {
     print(
         "fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -3870,7 +3870,7 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .get();
-print("couponbokcountandamountttttttttttttttt");
+      print("couponbokcountandamountttttttttttttttt");
       print(totalCouponBookSaleAmount);
       print(totalCouponBookSaleCount);
       totalCouponBookSaleCount = 0;
@@ -4048,8 +4048,7 @@ print("couponbokcountandamountttttttttttttttt");
   double totalDepositReturnAmount = 0.0;
   int totalDepositReturnCount = 0;
   Future<void> fetchDepositReturnsByRoute(
-      String routeId, regionId, String fromWhere)
-  async {
+      String routeId, regionId, String fromWhere) async {
     depositReturnList.clear();
     DateTime startDate = DateTime(
       selectedCashierDateTime.year,
@@ -4083,13 +4082,14 @@ print("couponbokcountandamountttttttttttttttt");
       for (var doc in snapshot.docs) {
         final data = doc.data();
         int depositCount = 0;
-        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
           depositCount = depositValue is int
               ? depositValue
               : (depositValue is double
-              ? depositValue.toInt()
-              : int.tryParse(depositValue.toString()) ?? 0);
+                  ? depositValue.toInt()
+                  : int.tryParse(depositValue.toString()) ?? 0);
         }
 
         if (depositCount <= 0) continue;
@@ -4155,13 +4155,14 @@ print("couponbokcountandamountttttttttttttttt");
       for (var doc in snapshot.docs) {
         final data = doc.data();
         int depositCount = 0;
-        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
           depositCount = depositValue is int
               ? depositValue
               : (depositValue is double
-              ? depositValue.toInt()
-              : int.tryParse(depositValue.toString()) ?? 0);
+                  ? depositValue.toInt()
+                  : int.tryParse(depositValue.toString()) ?? 0);
         }
 
         if (depositCount <= 0) continue;
@@ -4885,7 +4886,7 @@ print("couponbokcountandamountttttttttttttttt");
       notifyListeners();
     }
   }
-
+bool isExcelLoading =false;
   Future<void> downloadCashierHomeExcel() async {
     try {
       if (selectedCashierDateTime == null) return;
@@ -5502,7 +5503,411 @@ print("couponbokcountandamountttttttttttttttt");
     notifyListeners();
   }
 
-// Add these variables at class level
+  /// region sale report pdf & excel
+
+  Future<void> downloadRegionSalesReportPDF(BuildContext context,
+      {required String regionId, String? selectedRoute}) async {
+    isLoading = true;
+    notifyListeners();
+    try {
+      final data =
+          await _prepareRegionSalesReportData(context, regionId, selectedRoute);
+      if (data != null) {
+        await RegionSalesReportPdfService().generateRegionSalesReportPDF(
+          dateText: data['dateText'],
+          priceHeaders: data['priceHeaders'],
+          couponHeaders: data['couponHeaders'],
+          couponBookHeaders: data['couponBookHeaders'],
+          focHeaders: data['focHeaders'],
+          dataRows: data['dataRows'],
+          columnTotals: data['columnTotals'],
+        );
+      }
+    } catch (e) {
+      print('Error downloading Region Sales PDF: $e');
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadRegionSalesReportExcel(BuildContext context,
+      {required String regionId, String? selectedRoute}) async {
+    isLoading = true;
+    notifyListeners();
+    try {
+      final data =
+      await _prepareRegionSalesReportData(context, regionId, selectedRoute);
+      if (data != null) {
+        await RegionSalesReportExcelService().generateRegionSalesReportExcel(
+          dateText: data['dateText'],
+          priceHeaders: data['priceHeaders'],
+          couponHeaders: data['couponHeaders'],
+          couponBookHeaders: data['couponBookHeaders'],
+          focHeaders: data['focHeaders'],
+          dataRows: data['dataRows'],
+          columnTotals: data['columnTotals'],
+        );
+      }
+    } catch (e) {
+      print('Error downloading Region Sales PDF: $e');
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<Map<String, dynamic>?> _prepareRegionSalesReportData(
+      BuildContext context, String regionId, String? selectedRoute) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? cashierId = prefs.getString("userId");
+
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      DateTime start =
+          headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+      DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+
+      // Ensure range is full day
+      start = DateTime(start.year, start.month, start.day, 0, 0, 0);
+      end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+
+      final dateText =
+          "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
+
+      // 1. Query Data
+      var billsQuery = db
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("SETTLED_BY", isEqualTo: cashierId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+
+      var lostQuery = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("SETTLED_BY", isEqualTo: cashierId)
+          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+
+      if (selectedRoute != null && selectedRoute.isNotEmpty) {
+        billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+        lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+      }
+
+      final results = await Future.wait([
+        billsQuery.get(),
+        lostQuery.get(),
+      ]);
+
+      QuerySnapshot<Map<String, dynamic>> billsSnapshot =
+          results[0] as QuerySnapshot<Map<String, dynamic>>;
+      QuerySnapshot<Map<String, dynamic>> lostSnapshot =
+          results[1] as QuerySnapshot<Map<String, dynamic>>;
+
+      Map<String, Map<String, dynamic>> routeData = {};
+      Set<String> allPrices = {};
+      Set<String> allCoupons = {};
+      Set<String> allCouponBookHeaders = {};
+
+      void ensureRoute(String route) {
+        if (!routeData.containsKey(route)) {
+          routeData[route] = {
+            'routeNumber': route,
+            'prices': <String, double>{},
+            'total': 0.0,
+            'lossChargesQty': 0.0,
+            'lossChargesAmnt': 0.0,
+            'coolerQty': 0.0,
+            'coolerAmnt': 0.0,
+            'pumpAmnt': 0.0,
+            'dispenserAmnt': 0.0,
+            'petBottleTissueAmnt': 0.0,
+            'totalSalesAmount': 0.0,
+            'depositQty': 0.0,
+            'depositAmount': 0.0,
+            'coupons': <String, double>{},
+            'couponBooks': <String, double>{},
+            'foc': {
+              'OTHER FOC': 0.0,
+              'M-FOC': 0.0,
+            },
+          };
+        }
+      }
+
+      // Pre-populate routes
+      if (selectedRoute == null || selectedRoute.isEmpty) {
+        for (var route in headDashPro.routeList) {
+          ensureRoute(route);
+        }
+      } else {
+        ensureRoute(selectedRoute);
+      }
+
+      // 2. Process Lost Agreements
+      for (var doc in lostSnapshot.docs) {
+        final data = doc.data();
+        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString();
+        ensureRoute(route);
+
+        double depositCount = 0;
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          depositCount = (fg["DEPOSIT"] ?? 0).toDouble();
+        }
+        double amount = (data["TOTAL_PRICE"] ?? 0).toDouble();
+
+        var entry = routeData[route]!;
+        entry['lossChargesQty'] += depositCount;
+        entry['lossChargesAmnt'] += amount;
+        entry['totalSalesAmount'] += amount;
+      }
+
+      // 3. Process Bills
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
+        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString();
+        ensureRoute(route);
+        var entry = routeData[route]!;
+
+        double filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+        double coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
+        double netFilled = filled - coupon;
+
+        if (netFilled > 0) {
+          final double price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+          String priceKey =
+              price % 1 == 0 ? price.toInt().toString() : price.toString();
+          allPrices.add(priceKey);
+          var prices = entry['prices'] as Map<String, double>;
+          prices[priceKey] = (prices[priceKey] ?? 0) + netFilled;
+          entry['total'] += netFilled;
+          entry['totalSalesAmount'] += (netFilled * price);
+        }
+
+        if (data.containsKey("COUPON_DETAILS") &&
+            data["COUPON_DETAILS"] is List) {
+          final List details = data["COUPON_DETAILS"];
+          for (var cDoc in details) {
+            if (cDoc is! Map) continue;
+            final name = (cDoc["coupon_name"] ?? "").toString().trim();
+            final qty = (cDoc["redeemed_count"] ?? 0).toDouble();
+            if (name.isNotEmpty && qty > 0) {
+              allCoupons.add(name);
+              var coupons = entry['coupons'] as Map<String, double>;
+              coupons[name] = (coupons[name] ?? 0) + qty;
+            }
+          }
+        } else if (data.containsKey("COUPON_DATA") &&
+            data["COUPON_DATA"] is Map) {
+          final cMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+          for (var cEntry in cMap.entries) {
+            final cData = Map<String, dynamic>.from(cEntry.value);
+            final name = (cData["NAME"] ?? "").toString().trim();
+            final qty = (cData["QUANTITY"] ?? 0).toDouble();
+            if (name.isNotEmpty && qty > 0) {
+              allCoupons.add(name);
+              var coupons = entry['coupons'] as Map<String, double>;
+              coupons[name] = (coupons[name] ?? 0) + qty;
+            }
+          }
+        } else if (coupon > 0) {
+          String name = (data["COUPON_NAME"] ?? "Coupon").toString().trim();
+          allCoupons.add(name);
+          var coupons = entry['coupons'] as Map<String, double>;
+          coupons[name] = (coupons[name] ?? 0) + coupon;
+        }
+
+        if (data['COUPON_DATA'] != null && data['COUPON_DATA'] is Map) {
+          final cbMap = data['COUPON_DATA'] as Map<String, dynamic>;
+          for (var cbEntry in cbMap.entries) {
+            final cbItem = cbEntry.value;
+            if (cbItem is Map<String, dynamic>) {
+              String name = (cbItem['NAME'] ?? "").toString().trim();
+              double price = ((cbItem['PRICE'] ??
+                      cbItem['OFFER_PRICE'] ??
+                      cbItem['OFFER'] ??
+                      0) as num)
+                  .toDouble();
+              if (name.isNotEmpty && price > 0) {
+                String header = "${name[0].toUpperCase()} - ${price.toInt()}";
+                allCouponBookHeaders.add(header);
+                var cbs = entry['couponBooks'] as Map<String, double>;
+                cbs[header] = (cbs[header] ?? 0) + 1;
+              }
+            }
+          }
+        }
+
+        double foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+        double mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (foc > 0 || mFoc > 0) {
+          var focMap = entry['foc'] as Map<String, double>;
+          focMap['OTHER FOC'] = (focMap['OTHER FOC'] ?? 0) + foc;
+          focMap['M-FOC'] = (focMap['M-FOC'] ?? 0) + mFoc;
+        }
+
+        if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+          final bData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final agType = (data["AGREEMENT_TYPE"] ?? "").toString();
+          if (agType == "NEW" || agType == "EXTRA") {
+            double dep = (bData["DEPOSIT"] ?? 0).toDouble();
+            double dPrice = (bData["DEPOSIT_PRICE"] ?? 0).toDouble();
+            if (dep > 0) {
+              entry['depositQty'] += dep;
+              entry['depositAmount'] += (dep * dPrice);
+            }
+          }
+        }
+
+        if (data.containsKey("PRODUCTS") && data['PRODUCTS'] is Map) {
+          final pMap = Map<String, dynamic>.from(data['PRODUCTS']);
+          pMap.forEach((k, v) {
+            if (v is Map) {
+              final prod = Map<String, dynamic>.from(v);
+              final ag = prod["AGREEMENT_TYPE"].toString().toUpperCase();
+              if (ag == "NEW" || ag == "EXTRA" || ag == "NIL") {
+                final name = prod["NAME"].toString().toUpperCase();
+                final cat = prod["CATEGORY"].toString().toUpperCase();
+                double q = (prod["QUANTITY"] ?? 0).toDouble();
+                double vat = (prod["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                entry['totalSalesAmount'] += vat;
+
+                if (name.contains("MANUAL PUMP")) {
+                  entry['pumpAmnt'] += vat;
+                } else if (name.contains("MINI WATER DISPENSER")) {
+                  entry['dispenserAmnt'] += vat;
+                } else if (cat.contains("PET BOTTLE") ||
+                    cat.contains("TISSUE")) {
+                  entry['petBottleTissueAmnt'] += vat;
+                } else if (name.contains("HOT & COOL DISPENSER")) {
+                  entry['coolerQty'] += q;
+                  entry['coolerAmnt'] += vat;
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // 4. Final Aggregation
+      List<String> sortedPrices = allPrices.toList()
+        ..sort((a, b) => double.parse(b).compareTo(double.parse(a)));
+      List<String> sortedCoupons = allCoupons.toList()..sort();
+      List<String> sortedCouponBooks = allCouponBookHeaders.toList()..sort();
+      List<String> focHeaders = ['OTHER FOC', 'M-FOC'];
+
+      List<Map<String, dynamic>> finalRows = [];
+      Map<String, double> colTotals = {
+        'total': 0,
+        'DEPOSIT_QTY': 0,
+        'DEPOSIT_AMNT': 0,
+        'LOSS_QTY': 0,
+        'LOSS_AMNT': 0,
+        'COOLER_QTY': 0,
+        'COOLER_AMNT': 0,
+        'PUMP_AMNT': 0,
+        'DISPENSER_AMNT': 0,
+        'PET_TISSUE_AMNT': 0,
+        'TOTAL_SALES': 0
+      };
+      for (var p in sortedPrices) colTotals[p] = 0;
+      for (var c in sortedCoupons) colTotals[c] = 0;
+      for (var cb in sortedCouponBooks) colTotals[cb] = 0;
+      for (var f in focHeaders) colTotals[f] = 0;
+
+      List<String> sortedRoutes = routeData.keys.toList()..sort();
+
+      for (var route in sortedRoutes) {
+        var entry = routeData[route]!;
+        Map<String, dynamic> row = {
+          'routeNumber': route,
+          'total': entry['total']
+        };
+        colTotals['total'] = (colTotals['total']!) + entry['total'];
+
+        for (var p in sortedPrices) {
+          double val = entry['prices'][p] ?? 0;
+          row[p] = val;
+          colTotals[p] = (colTotals[p]!) + val;
+        }
+        for (var c in sortedCoupons) {
+          double val = entry['coupons'][c] ?? 0;
+          row[c] = val;
+          colTotals[c] = (colTotals[c]!) + val;
+        }
+        double cbAmt = 0;
+        for (var cb in sortedCouponBooks) {
+          double val = entry['couponBooks'][cb] ?? 0;
+          row[cb] = val;
+          colTotals[cb] = (colTotals[cb]!) + val;
+          try {
+            var parts = cb.split(' - ');
+            if (parts.length > 1) cbAmt += (val * double.parse(parts.last));
+          } catch (_) {}
+        }
+        for (var f in focHeaders) {
+          double val = entry['foc'][f] ?? 0;
+          row[f] = val;
+          colTotals[f] = (colTotals[f]!) + val;
+        }
+
+        row['DEPOSIT_QTY'] = entry['depositQty'];
+        row['DEPOSIT_AMNT'] = entry['depositAmount'];
+        row['LOSS_QTY'] = entry['lossChargesQty'];
+        row['LOSS_AMNT'] = entry['lossChargesAmnt'];
+        row['COOLER_QTY'] = entry['coolerQty'];
+        row['COOLER_AMNT'] = entry['coolerAmnt'];
+        row['PUMP_AMNT'] = entry['pumpAmnt'];
+        row['DISPENSER_AMNT'] = entry['dispenserAmnt'];
+        row['PET_TISSUE_AMNT'] = entry['petBottleTissueAmnt'];
+
+        colTotals['DEPOSIT_QTY'] =
+            (colTotals['DEPOSIT_QTY']!) + entry['depositQty'];
+        colTotals['DEPOSIT_AMNT'] =
+            (colTotals['DEPOSIT_AMNT']!) + entry['depositAmount'];
+        colTotals['LOSS_QTY'] =
+            (colTotals['LOSS_QTY']!) + entry['lossChargesQty'];
+        colTotals['LOSS_AMNT'] =
+            (colTotals['LOSS_AMNT']!) + entry['lossChargesAmnt'];
+        colTotals['COOLER_QTY'] =
+            (colTotals['COOLER_QTY']!) + entry['coolerQty'];
+        colTotals['COOLER_AMNT'] =
+            (colTotals['COOLER_AMNT']!) + entry['coolerAmnt'];
+        colTotals['PUMP_AMNT'] = (colTotals['PUMP_AMNT']!) + entry['pumpAmnt'];
+        colTotals['DISPENSER_AMNT'] =
+            (colTotals['DISPENSER_AMNT']!) + entry['dispenserAmnt'];
+        colTotals['PET_TISSUE_AMNT'] =
+            (colTotals['PET_TISSUE_AMNT']!) + entry['petBottleTissueAmnt'];
+
+        double finalTotal =
+            entry['totalSalesAmount'] + entry['depositAmount'] + cbAmt;
+        row['TOTAL_SALES'] = finalTotal;
+        colTotals['TOTAL_SALES'] = (colTotals['TOTAL_SALES']!) + finalTotal;
+
+        finalRows.add(row);
+      }
+
+      return {
+        'dateText': dateText,
+        'priceHeaders': sortedPrices,
+        'couponHeaders': sortedCoupons,
+        'couponBookHeaders': sortedCouponBooks,
+        'focHeaders': focHeaders,
+        'dataRows': finalRows,
+        'columnTotals': colTotals,
+      };
+    } catch (e) {
+      print('Error preparing region sales data: $e');
+      return null;
+    }
+  }
+
+
   List<Map<String, dynamic>> salesmanList = [];
   bool isLoadingSalesmen = false;
 
@@ -7283,7 +7688,7 @@ print("couponbokcountandamountttttttttttttttt");
       final data = doc.data();
       final billId = doc.id;
 
-          // ✅ REMOVED fiveGallonVatAmount — no longer used for water
+      // ✅ REMOVED fiveGallonVatAmount — no longer used for water
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
@@ -7312,8 +7717,7 @@ print("couponbokcountandamountttttttttttttttt");
 
       // ---- Add WATER details ----
       productMap["Water"]!['count'] += netFilled;
-      productMap["Water"]!['totalAmount'] +=
-          waterLineAmount; // ✅ fixed
+      productMap["Water"]!['totalAmount'] += waterLineAmount; // ✅ fixed
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
@@ -7379,14 +7783,14 @@ print("couponbokcountandamountttttttttttttttt");
 
         for (var couponEntry in couponDetailsList) {
           final Map<String, dynamic> couponMap =
-          couponEntry as Map<String, dynamic>;
+              couponEntry as Map<String, dynamic>;
 
           final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
           final double unitPrice = (couponMap["leaf_price"] ?? 0).toDouble();
           final double totalAmount =
-          (couponMap["total_amount"] ?? 0).toDouble();
+              (couponMap["total_amount"] ?? 0).toDouble();
           String couponName =
-          (couponMap["coupon_name"] ?? "").toString().trim();
+              (couponMap["coupon_name"] ?? "").toString().trim();
 
           if (couponName.isEmpty) couponName = "Coupon";
 
@@ -7435,7 +7839,7 @@ print("couponbokcountandamountttttttttttttttt");
           final agreement = (productData["AGREEMENT_TYPE"] ?? "").toString();
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount =
-          (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+              (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
 
           print("DEBUG_ROUTE PRODUCT: name=$name, qty=$quantity, "
               "category=$category, agreement=$agreement, plan=$plan, vat=$productVatAmount");
@@ -7447,8 +7851,8 @@ print("couponbokcountandamountttttttttttttttt");
               agreement == "NIL")) continue;
 
           final bool isFacilityProduct =
-          (category.toLowerCase() == "facility" ||
-              plan.toLowerCase() == "facility");
+              (category.toLowerCase() == "facility" ||
+                  plan.toLowerCase() == "facility");
 
           double lineAmount = isFacilityProduct ? 0 : productVatAmount;
 
@@ -7482,13 +7886,12 @@ print("couponbokcountandamountttttttttttttttt");
       // ----------------------------------------------------------
       if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
         final bottleData =
-        Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
         final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
 
         if (agreementType == "NEW" || agreementType == "EXTRA") {
           double deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
-          double depositPrice =
-          (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+          double depositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
           final depositName = "Five Gallon Bottle Deposit";
 
           if (!productMap.containsKey(depositName)) {
@@ -7517,8 +7920,7 @@ print("couponbokcountandamountttttttttttttttt");
       // COUPON DATA (coupon card sales)
       // ----------------------------------------------------------
       if (data["COUPON_DATA"] is Map<String, dynamic>) {
-        final couponDataMap =
-        Map<String, dynamic>.from(data["COUPON_DATA"]);
+        final couponDataMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
 
         for (var entry in couponDataMap.entries) {
           final couponData = Map<String, dynamic>.from(entry.value);
@@ -7575,7 +7977,7 @@ print("couponbokcountandamountttttttttttttttt");
     // Convert map to list (hide zeros)
     totalSalesProductsHistory = productMap.values
         .where((item) =>
-    (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
+            (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
         .toList();
 
     // ✅ Add summary row AFTER recalculation
@@ -7590,7 +7992,9 @@ print("couponbokcountandamountttttttttttttttt");
     });
 
     notifyListeners();
-  }  List<Map<String, dynamic>> customersByPaymentTypeList = [];
+  }
+
+  List<Map<String, dynamic>> customersByPaymentTypeList = [];
   Future<void> fetchCustomersByPaymentType(
       String staffId, String fromWhere) async {
     customersByPaymentTypeList.clear();
@@ -9908,11 +10312,11 @@ print("couponbokcountandamountttttttttttttttt");
   }
 
   Future<void> fetchCustomersByRouteCashReceived(
-      String routeId,
-      regionId,
-      DateTime startDate,
-      DateTime endDate,
-      )
+    String routeId,
+    regionId,
+    DateTime startDate,
+    DateTime endDate,
+  )
   async {
     customersByCashReceivedList.clear();
     try {
@@ -9924,11 +10328,11 @@ print("couponbokcountandamountttttttttttttttt");
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .where("CUSTOMER_CATEGORY", whereIn: [
-        "Residence Customer",
-        "Watchman",
-        "Corporate Customer",
-        "Shop"
-      ])
+            "Residence Customer",
+            "Watchman",
+            "Corporate Customer",
+            "Shop"
+          ])
           .get();
 
       print(billsSnapshot.size);
@@ -9973,9 +10377,9 @@ print("couponbokcountandamountttttttttttttttt");
         }
 
         final Map<String, dynamic> productsMap =
-        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-            ? Map<String, dynamic>.from(data["PRODUCTS"])
-            : {};
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
         List<Map<String, dynamic>> productsList = [];
 
@@ -10162,11 +10566,11 @@ print("couponbokcountandamountttttttttttttttt");
               'category': product["CATEGORY"] ?? "",
               'price': data["AGREEMENT_TYPE"] == "LOST"
                   ? ((product["PLAN"] == "Deposit"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()))
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()))
                   : (product["PLAN"] == "Facility"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()),
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -10270,9 +10674,9 @@ print("couponbokcountandamountttttttttttttttt");
           }
 
           final productsMap =
-          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-              ? Map<String, dynamic>.from(data["PRODUCTS"])
-              : {};
+              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                  ? Map<String, dynamic>.from(data["PRODUCTS"])
+                  : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -10347,9 +10751,9 @@ print("couponbokcountandamountttttttttttttttt");
           }
 
           final productsMap =
-          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-              ? Map<String, dynamic>.from(data["PRODUCTS"])
-              : {};
+              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                  ? Map<String, dynamic>.from(data["PRODUCTS"])
+                  : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -10422,9 +10826,9 @@ print("couponbokcountandamountttttttttttttttt");
           }
 
           final productsMap =
-          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-              ? Map<String, dynamic>.from(data["PRODUCTS"])
-              : {};
+              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                  ? Map<String, dynamic>.from(data["PRODUCTS"])
+                  : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -10598,9 +11002,9 @@ print("couponbokcountandamountttttttttttttttt");
         }
 
         final productsMap =
-        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-            ? Map<String, dynamic>.from(data["PRODUCTS"])
-            : {};
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -10613,11 +11017,11 @@ print("couponbokcountandamountttttttttttttttt");
               'category': product["CATEGORY"] ?? "",
               'price': agreementType == "LOST"
                   ? (plan == "Deposit"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble())
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble())
                   : (plan == "Facility"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()),
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -10653,6 +11057,7 @@ print("couponbokcountandamountttttttttttttttt");
       print(stack);
     }
   }
+
   double totalSalesByCreditAmount = 0;
   int totalCreditCount = 0;
   List<Map<String, dynamic>> customersCreditList = [];
@@ -11493,8 +11898,7 @@ print("couponbokcountandamountttttttttttttttt");
 
   Future<void> fetchCouponBookSales(
       String userOrRouteId, DateTime startDate, DateTime endDate,
-      {bool isRoute = false})
-  async {
+      {bool isRoute = false}) async {
     isLoadingCouponBookSales = true;
     notifyListeners();
     print(
@@ -13657,8 +14061,7 @@ print("couponbokcountandamountttttttttttttttt");
     String regionId,
     DateTime startOfDay,
     DateTime endOfDay,
-  )
-  async {
+  ) async {
     try {
       couponLeafWiseReportMap.clear();
       totalCouponQuantity = 0;
@@ -15013,8 +15416,7 @@ print("couponbokcountandamountttttttttttttttt");
     String enteredQuantity,
     BuildContext context,
     String cashierId,
-  )
-  async {
+  ) async {
     try {
       String warningKey = "${couponId}_$enteredQuantity";
       if (couponStockWarnings[warningKey] == true) return;
@@ -15090,8 +15492,7 @@ print("couponbokcountandamountttttttttttttttt");
   Future<bool> validateCouponStockBeforeSubmit(
     BuildContext context,
     String cashierId,
-  )
-  async {
+  ) async {
     try {
       isValidatingCouponStock = true;
       notifyListeners();
@@ -15414,8 +15815,7 @@ print("couponbokcountandamountttttttttttttttt");
   }
 
   Future<void> fetchCouponTransferReport(
-      String cashierId, String regionId)
-  async {
+      String cashierId, String regionId) async {
     if (isLoadingReport) return;
 
     isLoadingReport = true;

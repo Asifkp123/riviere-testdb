@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -17,6 +18,7 @@ import '../../../Store Operator/Provider/StoreOperator_provider.dart';
 import '../../../Store Operator/Provider/authProviderForStoreOperator.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../../Store Operator/native_date_monitor.dart';
+import '../../Controllers/authProviderForStoreManager.dart';
 import '../../Controllers/dbProviderForStoreManager.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
@@ -605,6 +607,7 @@ class _RouteStorewebState extends State<RouteStoreweb> {
   Widget build(BuildContext context) {
     final provider =
     Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final authProvider = Provider.of<AuthProviderForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -619,7 +622,13 @@ class _RouteStorewebState extends State<RouteStoreweb> {
             color: whiteFFFF,
             border: Border.all(color: greyEBEB),
           ),
-          child: Column(
+          child: authProvider.routeListLoader?Center(
+            child:Image.asset(
+              'assets/loading.gif',
+              scale: 3,
+            ),
+          ):
+          Column(
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
