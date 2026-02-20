@@ -3,26 +3,29 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' hide log;
+
+import 'package:algolia_client_search/algolia_client_search.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart' hide Transaction;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../Constants/NewAgreementOtpScreenForSales_screen.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
-import '../../../Models/newProductModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Admin(web)/models/adminModels.dart';
-import '../../Customer App/Models/mergedProductModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
@@ -32,22 +35,15 @@ import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
-import '../models/selectedCoupon_model.dart';
-import '../models/ticketPendingModel.dart';
-import '../../../Services/updateCustomerFromShiftedData.dart';
 import '../models/buildingDataModel.dart';
-import '../models/multiAgreement_Model.dart';
 import '../models/salesDetailsModel.dart';
+import '../models/selectedCoupon_model.dart';
 import '../models/ticketPendingModel.dart';
 import '../views/homeScreen/views/InvoiceScreen.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/saleCancelPage.dart';
 import '../views/serviceAgreementScreen/views/otpPageStandBySecond.dart';
 import '../widgets/completedSalesDetails.dart';
-import 'authProviderForSalesMan.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_database/firebase_database.dart' hide Transaction;
-import 'package:algolia_client_search/algolia_client_search.dart';
 
 enum AgreementType { extra, returnAgreement, lost }
 
@@ -78,8 +74,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   // Bill details for invoice
-  Map<String, Map<String, dynamic>?> _billDataMap = {};
-  Map<String, bool> _billDataLoadingMap = {};
+  final Map<String, Map<String, dynamic>?> _billDataMap = {};
+  final Map<String, bool> _billDataLoadingMap = {};
 
   Map<String, Map<String, dynamic>?> get billDataMap => _billDataMap;
   Map<String, bool> get billDataLoadingMap => _billDataLoadingMap;
@@ -128,7 +124,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> fetchBillDetailsForEx(String billIdd, String route) async {
-    String billId = route + "_" + billIdd;
+    String billId = "${route}_$billIdd";
     if (billId.isEmpty) {
       print('Bill ID is empty, cannot fetch bill details');
       return;
@@ -429,7 +425,7 @@ class SalesManProvider extends ChangeNotifier {
 
   TextEditingController searchPhoneOrderCt = TextEditingController();
   void searchCustomerOrBuildings(String searchQuery) {
-    print(searchQuery + ' FKJNRFRF ');
+    print('$searchQuery FKJNRFRF ');
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () {
       print(' RFJRIF ');
@@ -1219,7 +1215,7 @@ class SalesManProvider extends ChangeNotifier {
       List<String> buildingIdsWithYesStatus = [];
 
       for (var dsDoc in driverSalesSnapshot.docs) {
-        final data = dsDoc.data() as Map<String, dynamic>;
+        final data = dsDoc.data();
         final dsId = dsDoc.id;
         final shareType = data["SHARE_TYPE"]?.toString() ?? "FULL";
         final buildingId = (data["BUILDING_ID"] ?? "").toString();
@@ -1914,7 +1910,6 @@ class SalesManProvider extends ChangeNotifier {
                   .get();
 
               if (couponSnapshot.docs.isNotEmpty) {
-                
                 Map<String, dynamic> couponsMap = {};
                 for (var doc in couponSnapshot.docs) {
                   couponsMap[doc.id] = CouponModel.fromJson(doc.data());
@@ -1950,7 +1945,7 @@ class SalesManProvider extends ChangeNotifier {
       String roomNumber, String buildingName) async {
     try {
       advancedSearchList.clear();
-      final querySnapshot;
+      final QuerySnapshot<Map<String, dynamic>> querySnapshot;
       if (roomNumber.isEmpty) {
         querySnapshot = await db
             .collection('CUSTOMERS')
@@ -1973,7 +1968,7 @@ class SalesManProvider extends ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         advancedSearchList.clear();
         for (var element in querySnapshot.docs) {
-          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> map = element.data();
           DateTime enquiryDate = DateTime.now();
           DateTime followUpDate = DateTime.now();
           DateTime followedUpDate = DateTime.now();
@@ -2497,7 +2492,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<int> getStockCount(String stockId, String productId) async {
-    print('$stockId ${productId} Product ID');
+    print('$stockId $productId Product ID');
     try {
       final docRef = FirebaseFirestore.instance
           .collection('STOCKS')
@@ -3461,7 +3456,7 @@ class SalesManProvider extends ChangeNotifier {
             customerData: customerDetailsModel,
             cancelledData: cancelledDetails,
             loginJobRole: jobRole!,
-            viewFrom: viewFrom!,
+            viewFrom: viewFrom,
           ),
           context,
         );
@@ -4304,15 +4299,8 @@ class SalesManProvider extends ChangeNotifier {
     saleManPhoneOrdersList.clear();
     filterSaleManPhoneOrdersList.clear();
 
-    print(regionId +
-        ' ' +
-        jobRole +
-        '  ' +
-        routeNumber +
-        ' KFRLKFRF ' +
-        orderStatus +
-        ' FRNRJKFR ' +
-        firstDate.toString());
+    print(
+        '$regionId $jobRole  $routeNumber KFRLKFRF $orderStatus FRNRJKFR $firstDate');
 
     // Keep everything as a List<QueryDocumentSnapshot>
     List<QueryDocumentSnapshot<Map<String, dynamic>>> queryDocs = [];
@@ -4506,7 +4494,7 @@ class SalesManProvider extends ChangeNotifier {
 
       for (int i = 0; i < snapshot.docs.length; i++) {
         var doc = snapshot.docs[i];
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> data = doc.data();
         List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
 
         bool foundCurrentUser = false;
@@ -4547,7 +4535,7 @@ class SalesManProvider extends ChangeNotifier {
 
       for (int i = 0; i < snapshot.docs.length; i++) {
         var doc = snapshot.docs[i];
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> data = doc.data();
         List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
 
         bool foundCurrentUser = false;
@@ -4753,10 +4741,8 @@ class SalesManProvider extends ChangeNotifier {
 
   void saveEditedPrices() {
     for (var item in petBottlesWithTissueList) {
-      if (item.editedPrice != null) {
-        item.price = item.editedPrice;
-        // item.editedPrice = null;
-      }
+      item.price = item.editedPrice;
+      // item.editedPrice = null;
     }
     notifyListeners();
   }
@@ -6059,7 +6045,7 @@ class SalesManProvider extends ChangeNotifier {
               cancelAgreementDepositReturnAmount < 0) {
             double normalAmount = cancelAgreementDepositReturnAmount;
             double adjustedAmount = -(cancelledDepositFiveGallon *
-                customerData.fiveGallonBottle!.depositPrice);
+                customerData.fiveGallonBottle.depositPrice);
             finalAmountForDB = adjustedAmount;
 
             print(" LostAdjustment detected:");
@@ -6148,18 +6134,16 @@ class SalesManProvider extends ChangeNotifier {
         );
       }
 
-      print("${customerData.route}_$key" + '  KFKRFRFRJFRF ');
+      print("${customerData.route}_$key" '  KFKRFRFRJFRF ');
 
       String routeNumberForBill = customerData.route;
       String regionIdForBill = customerData.regionId;
       String regionNameForBill = customerData.region;
 
       if (callType == "PRODUCT RETURN" && ticketData != null) {
-        if (ticketData.assignedRoute != null) {
-          routeNumberForBill = ticketData.assignedRoute!;
-          print(
-              "Using PRODUCT RETURN assigned route for bill: $routeNumberForBill");
-        }
+        routeNumberForBill = ticketData.assignedRoute;
+        print(
+            "Using PRODUCT RETURN assigned route for bill: $routeNumberForBill");
         if (ticketData.assignedRegionId != null) {
           regionIdForBill = ticketData.assignedRegionId!;
           print("Using PRODUCT RETURN assigned region ID: $regionIdForBill");
@@ -6186,18 +6170,12 @@ class SalesManProvider extends ChangeNotifier {
                 "Using SHIFT_LOCATION shifted region name: $regionNameForBill");
           }
         } else if (ticketData.callType == "NEW_CONNECTION") {
-          if (ticketData.routeNumber != null) {
-            routeNumberForBill = ticketData.routeNumber!;
-            print("Using NEW_CONNECTION route for bill: $routeNumberForBill");
-          }
-          if (ticketData.regionId != null) {
-            regionIdForBill = ticketData.regionId!;
-            print("Using NEW_CONNECTION region ID: $regionIdForBill");
-          }
-          if (ticketData.region != null) {
-            regionNameForBill = ticketData.region!;
-            print("Using NEW_CONNECTION region name: $regionNameForBill");
-          }
+          routeNumberForBill = ticketData.routeNumber;
+          print("Using NEW_CONNECTION route for bill: $routeNumberForBill");
+          regionIdForBill = ticketData.regionId;
+          print("Using NEW_CONNECTION region ID: $regionIdForBill");
+          regionNameForBill = ticketData.region;
+          print("Using NEW_CONNECTION region name: $regionNameForBill");
         }
       }
 
@@ -6227,6 +6205,23 @@ class SalesManProvider extends ChangeNotifier {
           .collection("TRANSACTIONS")
           .doc("${customerData.route}_$key")
           .set(salesMap, SetOptions(merge: true));
+
+      //if payment type contains coupon and only for customer coupon selected
+      if (selectedPaymentTypes.contains("Coupon") &&
+          selectedCoupons.any((c) => c.isCustomerCoupon)) {
+        log("leaf count increasing");
+        for (final c in selectedCoupons.where((c) => c.isCustomerCoupon)) {
+          log("Coupon payment detected - Updating USED_LEAF_COUNT in COUPONS subcollection for customer ${customerData.customerId} and coupon ${c.couponName} with redeemed count ${c.redeemedCount}");
+          await db
+              .collection("CUSTOMERS")
+              .doc(customerData.customerId)
+              .collection("COUPONS")
+              .doc(c.couponId)
+              .update({
+            'USED_LEAF_COUNT': FieldValue.increment(c.redeemedCount),
+          });
+        }
+      }
 
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
         final couponData = createCouponMap(
@@ -6301,9 +6296,7 @@ class SalesManProvider extends ChangeNotifier {
       String routeForStockCalculation = customerData.route;
 
       if (callType == "PRODUCT RETURN" && ticketData != null) {
-        if (ticketData.assignedRoute != null) {
-          routeForStockCalculation = ticketData.assignedRoute!;
-        }
+        routeForStockCalculation = ticketData.assignedRoute;
       }
       if (ticketData != null) {
         if (ticketData.callType == "SHIFT_LOCATION") {
@@ -6314,12 +6307,10 @@ class SalesManProvider extends ChangeNotifier {
             routeForStockCalculation = ticketData.shiftedRoute!;
           }
         } else if (ticketData.callType == "NEW_CONNECTION") {
-          if (ticketData.routeNumber != null) {
-            print("2222222222");
-            print(ticketData.routeNumber);
-            print(ticketData.callType);
-            routeForStockCalculation = ticketData.routeNumber!;
-          }
+          print("2222222222");
+          print(ticketData.routeNumber);
+          print(ticketData.callType);
+          routeForStockCalculation = ticketData.routeNumber;
         }
       }
 
@@ -6345,7 +6336,7 @@ class SalesManProvider extends ChangeNotifier {
             .doc("${customerData.route}_$key")
             .set(salesMap);
         print(
-            '$routeIdString --- ${userData["regionId"]} ---gggggggllllll-- ${routeForStockCalculation} ${customerData.route}_$key');
+            '$routeIdString --- ${userData["regionId"]} ---gggggggllllll-- $routeForStockCalculation ${customerData.route}_$key');
         print(
           userData["userId"] ?? "",
         );
@@ -6677,7 +6668,7 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
       print("return agreement called");
-      print("return agreement called FROM" + fromWhere);
+      print("return agreement called FROM$fromWhere");
       salesMap["SERVICE_PICK_UP"] = "NO";
       returnAgreementMap["SERVICE_PICK_UP"] = "NO";
       salesMap["AGREEMENTS"] = ["RETURN"];
@@ -6912,10 +6903,8 @@ class SalesManProvider extends ChangeNotifier {
       productsMapToBills.addAll(activeProductsMap);
       print("dfjfnifudnuivndiun $productsMapToBills");
       print("cancelfocccccccccccc $cancelledFocBottles");
-      print("return bottles minus part = " +
-          ((customerData.dsrBottles - lostDepositQuantity) +
-                  cancelledFocBottles)
-              .toString());
+      print(
+          "return bottles minus part = ${(customerData.dsrBottles - lostDepositQuantity) + cancelledFocBottles}");
 
       Map<String, dynamic> fiveGallonData = {
         "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
@@ -7247,7 +7236,7 @@ class SalesManProvider extends ChangeNotifier {
   Map<String, dynamic> createProductMap(String agreementType, dynamic item,
       String route, String key, String taxCategory,
       {bool isReturn = false, bool isCancel = false}) {
-    print("isCancel : ${isCancel}");
+    print("isCancel : $isCancel");
     print("item.productId,,,,,,,,,,,,,,,, : ${item.returnProductId}");
     return {
       'AGREEMENT_TYPE': agreementType,
@@ -7640,9 +7629,7 @@ class SalesManProvider extends ChangeNotifier {
     String regionId = customerData.regionId;
 
     if (callType == "PRODUCT RETURN" && ticketData != null) {
-      if (ticketData.assignedRoute != null) {
-        routeNumber = ticketData.assignedRoute!;
-      }
+      routeNumber = ticketData.assignedRoute;
       if (ticketData.assignedRegion != null) {
         region = ticketData.assignedRegion!;
       }
@@ -8042,8 +8029,6 @@ class SalesManProvider extends ChangeNotifier {
 
   void lostDecrementAccessoriesSale(String productId,
       CustomerDetailsModel customerData, String agreementType) {
-    if (lostAccessoriesList == null) return;
-
     int index =
         lostAccessoriesList.indexWhere((item) => item.productId == productId);
     if (index != -1 && lostAccessoriesList[index].salesCount > 0) {
@@ -8071,8 +8056,6 @@ class SalesManProvider extends ChangeNotifier {
 
   List<ProductsModel> getFacilityAccessories(
       CustomerDetailsModel customerData) {
-    if (customerData == null || customerData.products == null) return [];
-
     return customerData.products.values
         .cast<ProductsModel>()
         .where((e) =>
@@ -9289,7 +9272,7 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation,
     String callType,
   ) {
-    print("calltypepased" + callType);
+    print("calltypepased$callType");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
@@ -9461,7 +9444,7 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation,
     String callType,
   ) {
-    print("calltypepased" + callType);
+    print("calltypepased$callType");
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
@@ -9789,14 +9772,14 @@ class SalesManProvider extends ChangeNotifier {
   void filterBuildingNumbers(
     String buildingId,
   ) {
-    print("wwwwwwwwwwwwwww " + buildingId);
+    print("wwwwwwwwwwwwwww $buildingId");
 
     buildingNumberSearchCt.clear();
     filterRouteBuildingNumberList = routeBuildingNumberList
         .where((e) => e.buildingId == buildingId)
         .toList();
-    print("ddddddbbbbbbbbbbbbbbbbbeeeee " +
-        filterRouteBuildingNumberList.length.toString());
+    print(
+        "ddddddbbbbbbbbbbbbbbbbbeeeee ${filterRouteBuildingNumberList.length}");
 
     notifyListeners();
   }
@@ -9806,7 +9789,7 @@ class SalesManProvider extends ChangeNotifier {
     floorSearchCt.clear();
     roomSearchCt.clear();
     filterRouteRoomNumbersList.clear();
-    print("hdhbsbcysby : " + buildingId);
+    print("hdhbsbcysby : $buildingId");
     filterRouteFloorNumbersList =
         routeFloorNumbersList.where((e) => e.buildingId == buildingId).toList();
     print("Filtered Floors Count: ${filterRouteFloorNumbersList.length}");
@@ -9814,14 +9797,14 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   void filterBuildingRooms(String buildingId, String floor) {
-    print("jnhdnhbsuhbue " + buildingId);
-    print("jnhdnhbsuhbue floor " + floor);
+    print("jnhdnhbsuhbue $buildingId");
+    print("jnhdnhbsuhbue floor $floor");
     roomSearchCt.clear();
     filterRouteRoomNumbersList = routeRoomNumbersList
         .where((e) => e.buildingId == buildingId && e.floor == floor)
         .toList();
-    print("filterRouteRoomNumbersList floor " +
-        filterRouteRoomNumbersList.length.toString());
+    print(
+        "filterRouteRoomNumbersList floor ${filterRouteRoomNumbersList.length}");
 
     notifyListeners();
   }
@@ -10472,8 +10455,8 @@ class SalesManProvider extends ChangeNotifier {
             (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
         totalEmptyGallonStock +=
             (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        print("filled.................." + totalEmptyGallonStock.toString());
-        print("empty.................." + totalEmptyGallonStock.toString());
+        print("filled..................$totalEmptyGallonStock");
+        print("empty..................$totalEmptyGallonStock");
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
           for (var productData in otherProducts) {
@@ -10510,10 +10493,9 @@ class SalesManProvider extends ChangeNotifier {
             (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
         totalUnloadedEmptyGallonStock +=
             (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-        print("unloaded filled.................." +
-            totalUnloadedFilledGallonStock.toString());
-        print("unloaded empty.................." +
-            totalUnloadedEmptyGallonStock.toString());
+        print(
+            "unloaded filled..................$totalUnloadedFilledGallonStock");
+        print("unloaded empty..................$totalUnloadedEmptyGallonStock");
 
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
         if (otherProducts != null) {
@@ -11164,8 +11146,7 @@ class SalesManProvider extends ChangeNotifier {
               allBillProducts[salesExecutiveProvider.freshCoolerProductId] =
                   "NIL";
               couponPlusCoolerQuantity += quantity;
-              print("bjcubcuuceb enteredddddd " +
-                  couponPlusCoolerQuantity.toString());
+              print("bjcubcuuceb enteredddddd $couponPlusCoolerQuantity");
             }
           }
         }
@@ -11509,7 +11490,7 @@ class SalesManProvider extends ChangeNotifier {
       await decrementInStocks(routeId, regionId, routeNumber, billId, '');
       print("Decrement operation completed successfully");
 
-      await Future.delayed(Duration(milliseconds: 500));
+      await Future.delayed(const Duration(milliseconds: 500));
 
       await incrementInStocks(billId, routeId, regionId, routeNumber);
       print("Increment operation completed successfully");
@@ -11568,8 +11549,7 @@ class SalesManProvider extends ChangeNotifier {
         .get();
 
     if (query.docs.isNotEmpty) {
-      Map<String, dynamic> map =
-          query.docs.first.data() as Map<String, dynamic>;
+      Map<String, dynamic> map = query.docs.first.data();
       return map["STAFF_PHONE_NUMBER"];
     }
 
@@ -11676,7 +11656,10 @@ class SalesManProvider extends ChangeNotifier {
           folder = 'ajman';
         } else if (region.contains('al ain')) {
           folder = 'al ain';
-        } else if (region.contains('dubai') || region.contains('sharjah') || region.contains('dxb') || region.contains('srj')) {
+        } else if (region.contains('dubai') ||
+            region.contains('sharjah') ||
+            region.contains('dxb') ||
+            region.contains('srj')) {
           folder = 'dxb and srj';
         } else if (region.contains('fujairah')) {
           folder = 'Fujairah';
@@ -11687,17 +11670,20 @@ class SalesManProvider extends ChangeNotifier {
         if (folder.isNotEmpty) {
           String normalizedName = couponName.toLowerCase();
           String? type;
-          RegExp couponPattern = RegExp(r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)', caseSensitive: false);
+          RegExp couponPattern = RegExp(
+              r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)',
+              caseSensitive: false);
           Match? match = couponPattern.firstMatch(normalizedName);
           type = (match?.group(1) ?? match?.group(2))?.toLowerCase();
 
           if (type != null) {
             String expectedFilePrefix = "${type.toUpperCase()}-COUPON-";
             exists = assetKeys.any((key) {
-               bool folderMatch = key.toLowerCase().contains("/${folder.toLowerCase()}/");
-               if (!folderMatch) return false;
-               String fileName = key.split('/').last;
-               return fileName.toUpperCase().startsWith(expectedFilePrefix);
+              bool folderMatch =
+                  key.toLowerCase().contains("/${folder.toLowerCase()}/");
+              if (!folderMatch) return false;
+              String fileName = key.split('/').last;
+              return fileName.toUpperCase().startsWith(expectedFilePrefix);
             });
           }
         }
@@ -12149,7 +12135,7 @@ class SalesManProvider extends ChangeNotifier {
                         borderRadius: BorderRadius.circular(14),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: blue3F9D),
+                        borderSide: const BorderSide(color: blue3F9D),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       hintText: 'Enter remarks...',
@@ -13185,8 +13171,8 @@ class SalesManProvider extends ChangeNotifier {
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      print(selectedFromDateSalesMenBM.toString() + ' START DATE ');
-      print(endDate.toString() + ' END DATE ' + selectedType.toLowerCase());
+      print('$selectedFromDateSalesMenBM START DATE ');
+      print('$endDate END DATE ${selectedType.toLowerCase()}');
 
       fetchSaleBuildingsFromToDatesFilter(
           context,
@@ -14380,7 +14366,7 @@ class SalesManProvider extends ChangeNotifier {
       if (productsMap.isEmpty) {
         if (customerDataSalesMan.customerStatus == "Cancel" ||
             salesmanPro.serviceAgreementCategory == "Cancel") {
-          cancelledAccessoriesList.forEach((item) {
+          for (var item in cancelledAccessoriesList) {
             if (item.salesCount > 0) {
               productsMap[item.productId] = {
                 "PRODUCT_ID": item.productId,
@@ -14388,7 +14374,7 @@ class SalesManProvider extends ChangeNotifier {
                 "QUANTITY": item.salesCount,
               };
             }
-          });
+          }
 
           if (fiveGallonCancelQuantity > 0) {
             productsMap["FIVE_GALLON_BOTTLE"] = {
@@ -14424,7 +14410,7 @@ class SalesManProvider extends ChangeNotifier {
 
         customerDataSalesMan.products.forEach((key, value) {
           if (value is ProductsModel && value.quantity > 0) {
-            String productKey = "${baseTime}_${productIndex}";
+            String productKey = "${baseTime}_$productIndex";
 
             customerProductsMap[productKey] = {
               "AGREEMENT_TYPE": value.agreementType.isNotEmpty
@@ -14883,23 +14869,36 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   List<CouponPurchaseModel> couponPurchaseList = [];
-  Future<void> getCustomerCoupons(String region) async {
-    print(region);
-    print("region12121");
+  List<CouponPurchaseModel> customerCouponList = [];
+  List<CouponPurchaseModel> combinedFullCoupon = [];
+  Future<void> getCustomerCoupons(String region,
+      {required String customerId}) async {
+    log("Fetching coupons for customerId: $customerId");
     try {
       final snapshot = await FirebaseFirestore.instance
+          .collection("COUPONS")
+          .where("REGION", isEqualTo: region)
+          .get();
+      final snapshot1 = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .collection('COUPONS')
           // .collection('COUPON_PURCHASE_DETAILS')
           // .where('CUSTOMER_ID', isEqualTo: customerId)
           ///asif commented for meeeting chagnge januvary 1 2026
-          .collection("COUPONS")
-          .where("REGION", isEqualTo: region)
+          // .collection("COUPONS")
+          // .where("REGION", isEqualTo: region)
           .get();
 
       couponPurchaseList = snapshot.docs.map((doc) {
         return CouponPurchaseModel.fromDoc(doc.id, doc.data());
       }).toList();
-
-      print("Coupons Loaded: ${couponPurchaseList.length}");
+      customerCouponList = snapshot1.docs.map((doc) {
+        return CouponPurchaseModel.fromDoc(doc.id, doc.data(),
+            isCustomerCoupon: true);
+      }).toList();
+      combinedFullCoupon = [...couponPurchaseList, ...customerCouponList];
+      log("Coupons Loaded: ${couponPurchaseList.length} and Customer Coupons Loaded: ${customerCouponList.length}");
     } catch (e) {
       print("Error fetching coupons: $e");
     }
@@ -14939,6 +14938,9 @@ class SalesManProvider extends ChangeNotifier {
           leafCount: (data['LEAF_COUNT'] ?? 0).toInt(),
           leafCalculationPrice: _parsePrice(
               data['COUPON_LEAF_CALCULATION_PRICE'] ?? data['COUPON_PRICE']),
+          usedLeafCount: data['USED_LEAF_COUNT'] != null
+              ? (data['USED_LEAF_COUNT'] as num).toInt()
+              : 0,
         );
       }).toList();
 
@@ -15151,7 +15153,7 @@ class SalesManProvider extends ChangeNotifier {
         });
         print("ifsectionnnnnnnnnnnnnnnnnnnnnnn1");
         if (inHandFiveGallonQty > 0) {
-          print("inHandFiveGallonQty...." + inHandFiveGallonQty.toString());
+          print("inHandFiveGallonQty....$inHandFiveGallonQty");
           String fiveGallonId =
               fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '';
 
@@ -15165,7 +15167,7 @@ class SalesManProvider extends ChangeNotifier {
         if (productsMap.isEmpty) {
           if (customerData.customerStatus == "Cancel" ||
               salesmanPro.serviceAgreementCategory == "Cancel") {
-            cancelledAccessoriesList.forEach((item) {
+            for (var item in cancelledAccessoriesList) {
               if (item.salesCount > 0) {
                 productsMap[item.productId] = {
                   "PRODUCT_ID": item.productId,
@@ -15174,7 +15176,7 @@ class SalesManProvider extends ChangeNotifier {
                   "PRICE": item.price,
                 };
               }
-            });
+            }
             print("ifsectionnnnnnnnnnnnnnnnnnnnnnn2");
             if (fiveGallonCancelQuantity > 0) {
               String fiveGallonId = fiveGallonList.isNotEmpty
@@ -15468,9 +15470,9 @@ class SalesManProvider extends ChangeNotifier {
           if (cancelledAccessoriesFromAgreement.isEmpty) {
             print("   → Empty (Customer lost everything or no return)");
           } else {
-            cancelledAccessoriesFromAgreement.forEach((item) {
+            for (var item in cancelledAccessoriesFromAgreement) {
               print("   → ${item.productName} × ${item.salesCount}");
-            });
+            }
           }
         }
       }
@@ -16077,17 +16079,17 @@ class SalesManProvider extends ChangeNotifier {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Confirm Approval'),
-          content:
-              Text('Are you sure you want to approve this coupon transfer?'),
+          title: const Text('Confirm Approval'),
+          content: const Text(
+              'Are you sure you want to approve this coupon transfer?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text('Cancel'),
+              child: const Text('Cancel'),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text('OK'),
+              child: const Text('OK'),
             ),
           ],
         );
@@ -16167,7 +16169,7 @@ class SalesManProvider extends ChangeNotifier {
       notifyListeners();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Coupon transfer approved successfully'),
           backgroundColor: Colors.green,
         ),
@@ -16190,17 +16192,17 @@ class SalesManProvider extends ChangeNotifier {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Confirm Rejection'),
-          content:
-              Text('Are you sure you want to reject this coupon transfer?'),
+          title: const Text('Confirm Rejection'),
+          content: const Text(
+              'Are you sure you want to reject this coupon transfer?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text('Cancel'),
+              child: const Text('Cancel'),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text('OK'),
+              child: const Text('OK'),
             ),
           ],
         );
@@ -16261,7 +16263,7 @@ class SalesManProvider extends ChangeNotifier {
       notifyListeners();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Coupon transfer rejected'),
           backgroundColor: Colors.red,
         ),
@@ -16462,7 +16464,7 @@ class SalesManProvider extends ChangeNotifier {
       DateTime startDate =
           DateTime(targetDate.year, targetDate.month, targetDate.day);
       DateTime endDate =
-          startDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')

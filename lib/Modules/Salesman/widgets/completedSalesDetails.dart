@@ -1,9 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -15,7 +15,8 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Constants/my_functions.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
-import '../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart' show SalesDetailsScreen;
+import '../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart'
+    show SalesDetailsScreen;
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../controllers/salesManProvider.dart';
 import '../controllers/serviceAgreementController.dart';
@@ -29,19 +30,30 @@ class CompletedSalesDetailsScreen extends StatefulWidget {
   String addedByName;
   String addedByPhone;
   final CustomerDetailsModel customerData;
-  List <SummaryDetailsModel> summaryData;
+  List<SummaryDetailsModel> summaryData;
   String from;
   String fromWhere;
   String viewFrom;
-  CompletedSalesDetailsScreen({super.key, required this.customerData,required this.addedById,
-    required this.addedByName,required this.addedByPhone,required this.summaryData,required this.from,required this.fromWhere,required this.viewFrom});
+  CompletedSalesDetailsScreen(
+      {super.key,
+      required this.customerData,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone,
+      required this.summaryData,
+      required this.from,
+      required this.fromWhere,
+      required this.viewFrom});
 
   @override
-  State<CompletedSalesDetailsScreen> createState() => _CompletedSalesDetailsScreenState();
+  State<CompletedSalesDetailsScreen> createState() =>
+      _CompletedSalesDetailsScreenState();
 }
 
-class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScreen> {
-  final ValueNotifier<CustomerDetailsModel?> customerNotifier = ValueNotifier(null);
+class _CompletedSalesDetailsScreenState
+    extends State<CompletedSalesDetailsScreen> {
+  final ValueNotifier<CustomerDetailsModel?> customerNotifier =
+      ValueNotifier(null);
   void showCustomLoader(BuildContext context) {
     showDialog(
       context: context,
@@ -51,12 +63,12 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
         onWillPop: () async => false,
         child: Center(
           child: Container(
-            padding: EdgeInsets.all(20),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Column(
+            child: const Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircularProgressIndicator(
@@ -70,7 +82,6 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                     color: Colors.black87,
                     decoration: TextDecoration.none,
                   ),
-
                 ),
               ],
             ),
@@ -85,6 +96,7 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
       Navigator.pop(context);
     }
   }
+
   // Helper method to get credit customer status from bill data
   String getCreditCustomerStatus(SalesManProvider salesmanPro, String billId) {
     // Only return bill data after it's loaded (don't use customer data while loading)
@@ -102,9 +114,11 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
     // Fetch bill details when screen loads for all summary items
     if (widget.summaryData.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
-        SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+        SalesManProvider salesmanPro =
+            Provider.of<SalesManProvider>(context, listen: false);
         // Fetch bill details for each unique billId in summaryData
-        Set<String> uniqueBillIds = widget.summaryData.map((summary) => summary.billId).toSet();
+        Set<String> uniqueBillIds =
+            widget.summaryData.map((summary) => summary.billId).toSet();
         for (String billId in uniqueBillIds) {
           await salesmanPro.fetchBillDetails(billId);
         }
@@ -114,14 +128,15 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
 
   @override
   Widget build(BuildContext context) {
-    print(widget.from+' FRKMFRKFRF ');
+    print('${widget.from} FRKMFRKFRF ');
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-    bool shouldHideFab =
-        widget.customerData.customerStatus == "CANCEL" ||
-            widget.fromWhere == "PENDING_TASK" ||
-            widget.from == "Sales Manager"||widget.from == "Branch Manager";
+    SalesExecutiveProvider salesExecutivePro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    bool shouldHideFab = widget.customerData.customerStatus == "CANCEL" ||
+        widget.fromWhere == "PENDING_TASK" ||
+        widget.from == "Sales Manager" ||
+        widget.from == "Branch Manager";
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -138,7 +153,13 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Column(
               children: [
-                SalesDetailsContainer_Widget(customerData: widget.customerData,addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName, viewFrom: widget.viewFrom,),
+                SalesDetailsContainer_Widget(
+                  customerData: widget.customerData,
+                  addedByPhone: widget.addedByPhone,
+                  addedById: widget.addedById,
+                  addedByName: widget.addedByName,
+                  viewFrom: widget.viewFrom,
+                ),
                 sizedBoxHT10,
                 // Consumer<SalesManProvider>(
                 //   builder: (context32,salesmanPro,child) {
@@ -467,584 +488,812 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                 //     ],
                 //   ),
                 // ),
-        
+
                 Consumer<SalesManProvider>(
                     builder: (context32, salesmanPro, child) {
-                      return ListView.builder(
-                        itemCount: widget.summaryData.length,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context55, index) {
-                          SummaryDetailsModel summary = widget.summaryData[index];
-                          
-                          return Column(
-                            children: [
-                              // Agreement Section
-                              summary.agreementType.isNotEmpty
-                                  ? Container(
-                                margin: const EdgeInsets.only(top: 15),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 11, vertical: 18),
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(24)),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text_Widget(
-                                      text: summary.agreementType.isNotEmpty
-                                          ? "${summary.agreementType[0] + summary.agreementType.substring(1).toLowerCase()} Agreement"
-                                          : "",
-                                      fontSize: 15,
-                                      color: blue3F9D,
-                                      fontweight: wt500,
-                                    ),
-                                    sizedBoxHT10,
-                                    Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
-                                        builder: (context23, salesManPro, serviceProvider, child) {
-                                          return Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              InkWell(
-                                                onTap:(salesManPro.agreementLoadingStates[index]??false)
-                                                    ? null
-                                                    : () async {
-                                                  salesManPro.agreementLoaderAt(index,true);
-                                                  await ServiceAgreementsPdfExportInDb
-                                                      .shareServiceAgreementForCompletedSale(
-                                                    agreementType: summary.agreementType.isNotEmpty
-                                                        ? summary.agreementType[0] +
-                                                        summary.agreementType
-                                                            .substring(1)
-                                                            .toLowerCase()
-                                                        : "",
-                                                    customerData:
-                                                    ServiceAgreementModelForSalesman.fromCustomerModel(widget.customerData,summary.agreementType,summary.agreementId),
-                                                    serviceProvider: serviceProvider,
-                                                    totalAmount: summary.agreementPrice,
-                                                    userPhone: widget.addedByPhone,
-                                                    context: context,
-                                                    summaryData: summary, agreementId: summary.agreementId,
-                                                  );
-                                                  salesManPro.agreementLoaderAt(index,false);
-                                                },
-                                                child: Container(
-                                                  height: height / 19,
-                                                  width: width/2.5,
-                                                  alignment: Alignment.center,
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white,
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    border: Border.all(
-                                                        color: Colors.black, width: 0.5),
-                                                  ),
-                                                  child:(salesManPro.agreementLoadingStates[index]??false)
-                                                      ? const SizedBox(
-                                                      height: 18,
-                                                      width: 18,
-                                                      child: CircularProgressIndicator(
-                                                          color: blue2C3F))
-                                                      : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.start,
-                                                    children: [
-                                                      Image.asset(
-                                                        "assets/images/export.png",
-                                                        scale: 3,
-                                                      ),
-                                                      const SizedBox(width: 7),
-                                                      Expanded(
-                                                        child: Text_Widget(
-                                                          text: "Share Agreement",
-                                                          fontSize: 13,
-                                                          fontweight: wt500,
-                                                          textOverflow: TextOverflow.ellipsis,
-                                                        ),
-                                                      )
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                              InkWell(
-                                                onTap:(salesManPro.view_AgreementLoadingStates[index]??false)
-                                                    ? null
-                                                    : () async {
-                                                  salesManPro.viewAgreementLoaderAt(index,true);
-                                                  final pdfBytes = await ServiceAgreementsPdfExportInDb
-                                                      .previewServiceAgreementForCompletedSale(
-                                                    agreementType: summary.agreementType.isNotEmpty
-                                                        ? summary.agreementType[0] +
-                                                        summary.agreementType
-                                                            .substring(1)
-                                                            .toLowerCase()
-                                                        : "",
-                                                    customerData:
-                                                    ServiceAgreementModelForSalesman.fromCustomerModel(widget.customerData,summary.agreementType,summary.agreementId),
-                                                    serviceProvider: serviceProvider,
-                                                    totalAmount: summary.agreementPrice,
-                                                    userPhone: widget.addedByPhone,
-                                                    context: context,
-                                                    summaryData: summary,
-                                                    agreementId: summary.agreementId,
-                                                  );
-                                                  Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Agreement',)),
-                                                  );
-                                                  salesManPro.viewAgreementLoaderAt(index,false);
-                                                },
-                                                child: Container(
-                                                  height: height / 19,
-                                                  width: width/2.5,
-                                                  alignment: Alignment.center,
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white,
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    border: Border.all(
-                                                        color: Colors.black, width: 0.5),
-                                                  ),
-                                                  child:(salesManPro.view_AgreementLoadingStates[index]??false)
-                                                      ? const SizedBox(
-                                                      height: 18,
-                                                      width: 18,
-                                                      child: CircularProgressIndicator(
-                                                          color: blue2C3F))
-                                                      : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    children: [
-                                                      const Icon(Icons.remove_red_eye,color: blue3F9D,),
-                                                      const SizedBox(width: 7),
-                                                      Text_Widget(
-                                                        text: "View Agreement",
-                                                        fontSize: 13,
-                                                        fontweight: wt500,
-                                                      )
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        })
-                                  ],
-                                ),
-                              ): const SizedBox.shrink(),
-                              // Container(
-                              //   height: 160,
-                              //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-                              //   decoration: BoxDecoration(
-                              //     color: whiteFFFF,
-                              //     borderRadius: BorderRadius.circular(24),
-                              //   ),
-                              //   child: Column(
-                              //     mainAxisAlignment: MainAxisAlignment.start,
-                              //     children: [
-                              //       sizedBoxHT8,
-                              //       Row(
-                              //         children: [
-                              //           Text_Widget(
-                              //             text: 'Orders',
-                              //             fontSize: font16,
-                              //             fontweight: wt500,
-                              //             color: Colors.black,
-                              //           )
-                              //         ],
-                              //       ),
-                              //       SizedBox(height: 8), // Add some spacing
-                              //       Expanded( // This is the key fix
-                              //         child: ListView.builder(
-                              //           padding: EdgeInsets.zero,
-                              //           shrinkWrap: false, // Remove shrinkWrap when using Expanded
-                              //           physics: const BouncingScrollPhysics(), // Add const for performance
-                              //           itemCount: salesmanPro.phoneOrderProductsList.length,
-                              //           itemBuilder: (context, index) {
-                              //             final product = salesmanPro.phoneOrderProductsList[index];
-                              //             return Padding(
-                              //               padding: const EdgeInsets.symmetric(vertical: 4.0), // Reduced padding
-                              //               child: Row(
-                              //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              //                 children: [
-                              //                   Expanded( // Prevent overflow
-                              //                     flex: 2,
-                              //                     child: Text_Widget(
-                              //                       text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
-                              //                       fontSize: font13,
-                              //                       fontweight: wt500,
-                              //                       color: Colors.black,
-                              //                     ),
-                              //                   ),
-                              //                   Text_Widget(
-                              //                     text: '${product.totalPrice.toStringAsFixed(2)} AED',
-                              //                     fontSize: font13,
-                              //                     fontweight: wt500,
-                              //                     color: Colors.black,
-                              //                     textAlign: TextAlign.right,
-                              //                   ),
-                              //                 ],
-                              //               ),
-                              //             );
-                              //           },
-                              //         ),
-                              //       ),
-                              //     ],
-                              //   ),
-                              // ),
-                              // Invoice Section
-                              // shouldShowInvoiceForSaleCompleted(summaryData)
+                  return ListView.builder(
+                    itemCount: widget.summaryData.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context55, index) {
+                      SummaryDetailsModel summary = widget.summaryData[index];
 
-                              Consumer2<SalesManProvider, ServiceAgreementProviderForSalesMan>(
-                                  builder: (context23, salesManPro, serviceProvider, child) {
-                                    // print(summary.filledfivegallonbottle );
-                                    // print( summary.billId);
-                                    //
-                                    // print("summary.filledfivegallonbottle ");
-                                    // print(summary.billId);
-                                    final bool showDeliveryNote = getCreditCustomerStatus(salesmanPro, summary.billId) == "YES";
-                                    // print( summary.billId);
-                                    // print( showDeliveryNote );
-                                    // print(" showDeliveryNote ");
-                                    // print("1111111111");
-                                    final String documentTitle = showDeliveryNote ? "Delivery Note" : "Tax Invoice";
-                                    final String shareLabel = showDeliveryNote ? "Share Delivery Note" : "Share Invoice";
-                                    final String viewLabel = showDeliveryNote ? "View Delivery Note" : "View Invoice";
-                                    final String formattedAgreement = summary.agreementType.isNotEmpty
-                                        ? summary.agreementType[0] + summary.agreementType.substring(1).toLowerCase()
-                                        : '';
-                                    
-                                    // Check if payment type is ONLY "Coupon" (case-insensitive check)
-                                    final List<dynamic> paymentTypes = summary.paymentsTypes ?? [];
-                                    final bool isOnlyCouponPayment = paymentTypes.length == 1 && 
-                                        paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
-
-                                    return !isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData)?
-                                    Container(
-                                      margin: const EdgeInsets.only(top: 15,bottom: 10),
-                                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                            text: documentTitle,
-                                            fontSize: 15,
-                                            color: blue3F9D,
-                                            fontweight: wt500,
-                                          ),
-                                          sizedBoxHT10,
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              InkWell(
-                                                onTap: (salesManPro.invoiceLoadingStates [index]??false)
-                                                    ? null
-                                                    : () async {
-                                                  salesManPro.invoiceLoaderAt(index,true);
-                                                  await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
-                                                    agreementType: formattedAgreement,
-                                                    customerData: widget.customerData,
-                                                    totalAmount: summary.grandTotal,
-                                                    context: context,
-                                                    billId: summary.billId,
-                                                    summaryData: summary,
-                                                    showDeliveryNote: showDeliveryNote,
-                                                  );
-                                                  salesManPro.invoiceLoaderAt(index,false);
-                                                },
-                                                child: Container(
-                                                  height: height / 19,
-                                                  width: width/2.5,
-                                                  alignment: Alignment.center,
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white,
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    border: Border.all(color: Colors.black, width: 0.5),
-                                                  ),
-                                                  child:(salesManPro.invoiceLoadingStates [index]??false)
-                                                  // salesManPro.isLoadingInvoice
-                                                      ? const SizedBox(
-                                                      height: 18,
-                                                      width: 18,
-                                                      child: CircularProgressIndicator(color: blue2C3F))
-                                                      : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.start,
-                                                    children: [
-                                                      Image.asset(
-                                                        "assets/images/export.png",
-                                                        scale: 3,
-                                                      ),
-                                                      const SizedBox(width: 7),
-                                                      Expanded(
-                                                        child: Text_Widget(
-                                                          text: shareLabel,
-                                                          fontSize: 13,
-                                                          fontweight: wt500,
-                                                          textOverflow: TextOverflow.ellipsis,
-                                                        ),
-                                                      )
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                              if(widget.viewFrom == "")
-                                                InkWell(
-                                                onTap: (salesManPro.view_InvoiceLoadingStates [index]??false)
-                                                    ? null
-                                                    : () async {
-                                                  salesManPro.viewInvoiceLoaderAt(index,true);
-                                                  final pdfBytes = await ServiceAgreementsPdfExportInDb.generateInvoicePdfBytes(
-                                                    agreementType: formattedAgreement,
-                                                    customerData: widget.customerData,
-                                                    totalAmount: summary.grandTotal,
-                                                    context: context,
-                                                    billId: summary.billId,
-                                                    summaryData: summary,
-                                                    showDeliveryNote: showDeliveryNote,
-                                                  );
-
-                                                  Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                      builder: (_) => InvoicePreviewScreen(
-                                                        pdfBytes: pdfBytes,
-                                                        fromWhere: documentTitle,
-                                                        meta: {
-                                                          'title': documentTitle,
-                                                          'customer': 'Customer: ${widget.customerData.customerName}',
-                                                          'billId': '${showDeliveryNote ? 'Delivery Note #' : 'Invoice #'}: ${summary.billId}',
-                                                          if (showDeliveryNote)
-                                                            'deliveryType': 'Delivery Type: Standard Delivery'
-                                                          else if (formattedAgreement.isNotEmpty)
-                                                            'agreement': 'Agreement: $formattedAgreement',
-                                                        },
-                                                      ),
-                                                    ),
-                                                  );
-                                                  salesManPro.viewInvoiceLoaderAt(index,false);
-                                                },
-                                                child: Container(
-                                                  height: height / 19,
-                                                  width: width/2.5,
-                                                  alignment: Alignment.center,
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white,
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    border: Border.all(color: Colors.black, width: 0.5),
-                                                  ),
-                                                  child:(salesManPro.view_InvoiceLoadingStates [index]??false)
-                                                  // salesManPro.isLoadingInvoice
-                                                      ? const SizedBox(
-                                                      height: 18,
-                                                      width: 18,
-                                                      child: CircularProgressIndicator(color: blue2C3F))
-                                                      : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.start,
-                                                    children: [
-                                                      Icon(Icons.remove_red_eye,color: blue3F9D,),
-                                                      const SizedBox(width: 7),
-                                                      Expanded(
-                                                        child: Text_Widget(
-                                                          text: viewLabel,
-                                                          fontSize: 13,
-                                                          fontweight: wt500,
-                                                          textOverflow: TextOverflow.ellipsis,
-                                                        ),
-                                                      )
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          )
-                                        ],
+                      return Column(
+                        children: [
+                          // Agreement Section
+                          summary.agreementType.isNotEmpty
+                              ? Container(
+                                  margin: const EdgeInsets.only(top: 15),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 11, vertical: 18),
+                                  decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(24)),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: summary.agreementType.isNotEmpty
+                                            ? "${summary.agreementType[0] + summary.agreementType.substring(1).toLowerCase()} Agreement"
+                                            : "",
+                                        fontSize: 15,
+                                        color: blue3F9D,
+                                        fontweight: wt500,
                                       ),
-                                    ):const SizedBox.shrink();
-                                  }
-                              ),
-        
-        
-        
-                              // Order Summary Section
-                              Container(
-                                margin: const EdgeInsets.only(top: 16),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                child: Column(
-                                  children: [
-                                    sizedBoxHT3,
-                                    Row(
+                                      sizedBoxHT10,
+                                      Consumer2<SalesManProvider,
+                                              ServiceAgreementProviderForSalesMan>(
+                                          builder: (context23, salesManPro,
+                                              serviceProvider, child) {
+                                        return Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            InkWell(
+                                              onTap: (salesManPro
+                                                              .agreementLoadingStates[
+                                                          index] ??
+                                                      false)
+                                                  ? null
+                                                  : () async {
+                                                      salesManPro
+                                                          .agreementLoaderAt(
+                                                              index, true);
+                                                      await ServiceAgreementsPdfExportInDb
+                                                          .shareServiceAgreementForCompletedSale(
+                                                        agreementType: summary
+                                                                .agreementType
+                                                                .isNotEmpty
+                                                            ? summary.agreementType[
+                                                                    0] +
+                                                                summary
+                                                                    .agreementType
+                                                                    .substring(
+                                                                        1)
+                                                                    .toLowerCase()
+                                                            : "",
+                                                        customerData: ServiceAgreementModelForSalesman
+                                                            .fromCustomerModel(
+                                                                widget
+                                                                    .customerData,
+                                                                summary
+                                                                    .agreementType,
+                                                                summary
+                                                                    .agreementId),
+                                                        serviceProvider:
+                                                            serviceProvider,
+                                                        totalAmount: summary
+                                                            .agreementPrice,
+                                                        userPhone:
+                                                            widget.addedByPhone,
+                                                        context: context,
+                                                        summaryData: summary,
+                                                        agreementId:
+                                                            summary.agreementId,
+                                                      );
+                                                      salesManPro
+                                                          .agreementLoaderAt(
+                                                              index, false);
+                                                    },
+                                              child: Container(
+                                                height: height / 19,
+                                                width: width / 2.5,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                      color: Colors.black,
+                                                      width: 0.5),
+                                                ),
+                                                child: (salesManPro
+                                                                .agreementLoadingStates[
+                                                            index] ??
+                                                        false)
+                                                    ? const SizedBox(
+                                                        height: 18,
+                                                        width: 18,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                                color:
+                                                                    blue2C3F))
+                                                    : Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Image.asset(
+                                                            "assets/images/export.png",
+                                                            scale: 3,
+                                                          ),
+                                                          const SizedBox(
+                                                              width: 7),
+                                                          Expanded(
+                                                            child: Text_Widget(
+                                                              text:
+                                                                  "Share Agreement",
+                                                              fontSize: 13,
+                                                              fontweight: wt500,
+                                                              textOverflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                            ),
+                                                          )
+                                                        ],
+                                                      ),
+                                              ),
+                                            ),
+                                            InkWell(
+                                              onTap: (salesManPro
+                                                              .view_AgreementLoadingStates[
+                                                          index] ??
+                                                      false)
+                                                  ? null
+                                                  : () async {
+                                                      salesManPro
+                                                          .viewAgreementLoaderAt(
+                                                              index, true);
+                                                      final pdfBytes =
+                                                          await ServiceAgreementsPdfExportInDb
+                                                              .previewServiceAgreementForCompletedSale(
+                                                        agreementType: summary
+                                                                .agreementType
+                                                                .isNotEmpty
+                                                            ? summary.agreementType[
+                                                                    0] +
+                                                                summary
+                                                                    .agreementType
+                                                                    .substring(
+                                                                        1)
+                                                                    .toLowerCase()
+                                                            : "",
+                                                        customerData: ServiceAgreementModelForSalesman
+                                                            .fromCustomerModel(
+                                                                widget
+                                                                    .customerData,
+                                                                summary
+                                                                    .agreementType,
+                                                                summary
+                                                                    .agreementId),
+                                                        serviceProvider:
+                                                            serviceProvider,
+                                                        totalAmount: summary
+                                                            .agreementPrice,
+                                                        userPhone:
+                                                            widget.addedByPhone,
+                                                        context: context,
+                                                        summaryData: summary,
+                                                        agreementId:
+                                                            summary.agreementId,
+                                                      );
+                                                      Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                            builder: (_) =>
+                                                                InvoicePreviewScreen(
+                                                                  pdfBytes:
+                                                                      pdfBytes,
+                                                                  fromWhere:
+                                                                      'Agreement',
+                                                                )),
+                                                      );
+                                                      salesManPro
+                                                          .viewAgreementLoaderAt(
+                                                              index, false);
+                                                    },
+                                              child: Container(
+                                                height: height / 19,
+                                                width: width / 2.5,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                      color: Colors.black,
+                                                      width: 0.5),
+                                                ),
+                                                child: (salesManPro
+                                                                .view_AgreementLoadingStates[
+                                                            index] ??
+                                                        false)
+                                                    ? const SizedBox(
+                                                        height: 18,
+                                                        width: 18,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                                color:
+                                                                    blue2C3F))
+                                                    : Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .center,
+                                                        children: [
+                                                          const Icon(
+                                                            Icons
+                                                                .remove_red_eye,
+                                                            color: blue3F9D,
+                                                          ),
+                                                          const SizedBox(
+                                                              width: 7),
+                                                          Text_Widget(
+                                                            text:
+                                                                "View Agreement",
+                                                            fontSize: 13,
+                                                            fontweight: wt500,
+                                                          )
+                                                        ],
+                                                      ),
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      })
+                                    ],
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                          // Container(
+                          //   height: 160,
+                          //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                          //   decoration: BoxDecoration(
+                          //     color: whiteFFFF,
+                          //     borderRadius: BorderRadius.circular(24),
+                          //   ),
+                          //   child: Column(
+                          //     mainAxisAlignment: MainAxisAlignment.start,
+                          //     children: [
+                          //       sizedBoxHT8,
+                          //       Row(
+                          //         children: [
+                          //           Text_Widget(
+                          //             text: 'Orders',
+                          //             fontSize: font16,
+                          //             fontweight: wt500,
+                          //             color: Colors.black,
+                          //           )
+                          //         ],
+                          //       ),
+                          //       SizedBox(height: 8), // Add some spacing
+                          //       Expanded( // This is the key fix
+                          //         child: ListView.builder(
+                          //           padding: EdgeInsets.zero,
+                          //           shrinkWrap: false, // Remove shrinkWrap when using Expanded
+                          //           physics: const BouncingScrollPhysics(), // Add const for performance
+                          //           itemCount: salesmanPro.phoneOrderProductsList.length,
+                          //           itemBuilder: (context, index) {
+                          //             final product = salesmanPro.phoneOrderProductsList[index];
+                          //             return Padding(
+                          //               padding: const EdgeInsets.symmetric(vertical: 4.0), // Reduced padding
+                          //               child: Row(
+                          //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //                 children: [
+                          //                   Expanded( // Prevent overflow
+                          //                     flex: 2,
+                          //                     child: Text_Widget(
+                          //                       text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
+                          //                       fontSize: font13,
+                          //                       fontweight: wt500,
+                          //                       color: Colors.black,
+                          //                     ),
+                          //                   ),
+                          //                   Text_Widget(
+                          //                     text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                          //                     fontSize: font13,
+                          //                     fontweight: wt500,
+                          //                     color: Colors.black,
+                          //                     textAlign: TextAlign.right,
+                          //                   ),
+                          //                 ],
+                          //               ),
+                          //             );
+                          //           },
+                          //         ),
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
+                          // Invoice Section
+                          // shouldShowInvoiceForSaleCompleted(summaryData)
+
+                          Consumer2<SalesManProvider,
+                                  ServiceAgreementProviderForSalesMan>(
+                              builder: (context23, salesManPro, serviceProvider,
+                                  child) {
+                            // print(summary.filledfivegallonbottle );
+                            // print( summary.billId);
+                            //
+                            // print("summary.filledfivegallonbottle ");
+                            // print(summary.billId);
+                            final bool showDeliveryNote =
+                                getCreditCustomerStatus(
+                                        salesmanPro, summary.billId) ==
+                                    "YES";
+                            // print( summary.billId);
+                            // print( showDeliveryNote );
+                            // print(" showDeliveryNote ");
+                            // print("1111111111");
+                            final String documentTitle = showDeliveryNote
+                                ? "Delivery Note"
+                                : "Tax Invoice";
+                            final String shareLabel = showDeliveryNote
+                                ? "Share Delivery Note"
+                                : "Share Invoice";
+                            final String viewLabel = showDeliveryNote
+                                ? "View Delivery Note"
+                                : "View Invoice";
+                            final String formattedAgreement =
+                                summary.agreementType.isNotEmpty
+                                    ? summary.agreementType[0] +
+                                        summary.agreementType
+                                            .substring(1)
+                                            .toLowerCase()
+                                    : '';
+
+                            // Check if payment type is ONLY "Coupon" (case-insensitive check)
+                            final List<dynamic> paymentTypes =
+                                summary.paymentsTypes ?? [];
+                            final bool isOnlyCouponPayment = paymentTypes
+                                        .length ==
+                                    1 &&
+                                paymentTypes.any((type) =>
+                                    type.toString().toUpperCase() == "COUPON");
+
+                            return !isOnlyCouponPayment &&
+                                    salesManPro
+                                        .shouldShowInvoiceForSaleCompleted(
+                                            widget.summaryData)
+                                ? Container(
+                                    margin: const EdgeInsets.only(
+                                        top: 15, bottom: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 11, vertical: 18),
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius:
+                                            BorderRadius.circular(24)),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
-                                          text: 'Order Summary ',
-                                          fontSize: font14,
+                                          text: documentTitle,
+                                          fontSize: 15,
+                                          color: blue3F9D,
                                           fontweight: wt500,
                                         ),
+                                        sizedBoxHT10,
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            InkWell(
+                                              onTap: (salesManPro
+                                                              .invoiceLoadingStates[
+                                                          index] ??
+                                                      false)
+                                                  ? null
+                                                  : () async {
+                                                      salesManPro
+                                                          .invoiceLoaderAt(
+                                                              index, true);
+                                                      await ServiceAgreementsPdfExportInDb
+                                                          .downloadInvoiceForCompleteSale(
+                                                        agreementType:
+                                                            formattedAgreement,
+                                                        customerData:
+                                                            widget.customerData,
+                                                        totalAmount:
+                                                            summary.grandTotal,
+                                                        context: context,
+                                                        billId: summary.billId,
+                                                        summaryData: summary,
+                                                        showDeliveryNote:
+                                                            showDeliveryNote,
+                                                      );
+                                                      salesManPro
+                                                          .invoiceLoaderAt(
+                                                              index, false);
+                                                    },
+                                              child: Container(
+                                                height: height / 19,
+                                                width: width / 2.5,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                      color: Colors.black,
+                                                      width: 0.5),
+                                                ),
+                                                child: (salesManPro
+                                                                .invoiceLoadingStates[
+                                                            index] ??
+                                                        false)
+                                                    // salesManPro.isLoadingInvoice
+                                                    ? const SizedBox(
+                                                        height: 18,
+                                                        width: 18,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                                color:
+                                                                    blue2C3F))
+                                                    : Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Image.asset(
+                                                            "assets/images/export.png",
+                                                            scale: 3,
+                                                          ),
+                                                          const SizedBox(
+                                                              width: 7),
+                                                          Expanded(
+                                                            child: Text_Widget(
+                                                              text: shareLabel,
+                                                              fontSize: 13,
+                                                              fontweight: wt500,
+                                                              textOverflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                            ),
+                                                          )
+                                                        ],
+                                                      ),
+                                              ),
+                                            ),
+                                            if (widget.viewFrom == "")
+                                              InkWell(
+                                                onTap: (salesManPro
+                                                                .view_InvoiceLoadingStates[
+                                                            index] ??
+                                                        false)
+                                                    ? null
+                                                    : () async {
+                                                        salesManPro
+                                                            .viewInvoiceLoaderAt(
+                                                                index, true);
+                                                        final pdfBytes =
+                                                            await ServiceAgreementsPdfExportInDb
+                                                                .generateInvoicePdfBytes(
+                                                          agreementType:
+                                                              formattedAgreement,
+                                                          customerData: widget
+                                                              .customerData,
+                                                          totalAmount: summary
+                                                              .grandTotal,
+                                                          context: context,
+                                                          billId:
+                                                              summary.billId,
+                                                          summaryData: summary,
+                                                          showDeliveryNote:
+                                                              showDeliveryNote,
+                                                        );
+
+                                                        Navigator.push(
+                                                          context,
+                                                          MaterialPageRoute(
+                                                            builder: (_) =>
+                                                                InvoicePreviewScreen(
+                                                              pdfBytes:
+                                                                  pdfBytes,
+                                                              fromWhere:
+                                                                  documentTitle,
+                                                              meta: {
+                                                                'title':
+                                                                    documentTitle,
+                                                                'customer':
+                                                                    'Customer: ${widget.customerData.customerName}',
+                                                                'billId':
+                                                                    '${showDeliveryNote ? 'Delivery Note #' : 'Invoice #'}: ${summary.billId}',
+                                                                if (showDeliveryNote)
+                                                                  'deliveryType':
+                                                                      'Delivery Type: Standard Delivery'
+                                                                else if (formattedAgreement
+                                                                    .isNotEmpty)
+                                                                  'agreement':
+                                                                      'Agreement: $formattedAgreement',
+                                                              },
+                                                            ),
+                                                          ),
+                                                        );
+                                                        salesManPro
+                                                            .viewInvoiceLoaderAt(
+                                                                index, false);
+                                                      },
+                                                child: Container(
+                                                  height: height / 19,
+                                                  width: width / 2.5,
+                                                  alignment: Alignment.center,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                    border: Border.all(
+                                                        color: Colors.black,
+                                                        width: 0.5),
+                                                  ),
+                                                  child: (salesManPro
+                                                                  .view_InvoiceLoadingStates[
+                                                              index] ??
+                                                          false)
+                                                      // salesManPro.isLoadingInvoice
+                                                      ? const SizedBox(
+                                                          height: 18,
+                                                          width: 18,
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                                  color:
+                                                                      blue2C3F))
+                                                      : Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .start,
+                                                          children: [
+                                                            const Icon(
+                                                              Icons
+                                                                  .remove_red_eye,
+                                                              color: blue3F9D,
+                                                            ),
+                                                            const SizedBox(
+                                                                width: 7),
+                                                            Expanded(
+                                                              child:
+                                                                  Text_Widget(
+                                                                text: viewLabel,
+                                                                fontSize: 13,
+                                                                fontweight:
+                                                                    wt500,
+                                                                textOverflow:
+                                                                    TextOverflow
+                                                                        .ellipsis,
+                                                              ),
+                                                            )
+                                                          ],
+                                                        ),
+                                                ),
+                                              ),
+                                          ],
+                                        )
                                       ],
                                     ),
-                                    sizedBoxHT5,
-        
-                                    // Water Section - Differentiate between coupon and other payment methods
-                                    if (summary.filledfivegallonbottle > 0) ...[
-                                      // Calculate total coupon quantity
-                                      Builder(
-                                        builder: (context) {
-                                          // Use COUPON_COUNT from summary data (water bottles purchased with coupon)
-                                          final int totalCouponQuantity = summary.couponCount;
+                                  )
+                                : const SizedBox.shrink();
+                          }),
 
-                                          // Calculate water bottles by payment type
-                                          final int waterByCoupon = totalCouponQuantity;
-                                          final int waterByOtherPayment = summary.filledfivegallonbottle - totalCouponQuantity;
-                                          
-                                          // If coupons were used, show separately
-                                          if (waterByCoupon > 0) {
-                                            return Column(
+                          // Order Summary Section
+                          Container(
+                            margin: const EdgeInsets.only(top: 16),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 13),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Column(
+                              children: [
+                                sizedBoxHT3,
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Order Summary ',
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+
+                                // Water Section - Differentiate between coupon and other payment methods
+                                if (summary.filledfivegallonbottle > 0) ...[
+                                  // Calculate total coupon quantity
+                                  Builder(
+                                    builder: (context) {
+                                      // Use COUPON_COUNT from summary data (water bottles purchased with coupon)
+                                      final int totalCouponQuantity =
+                                          summary.couponCount;
+
+                                      // Calculate water bottles by payment type
+                                      final int waterByCoupon =
+                                          totalCouponQuantity;
+                                      final int waterByOtherPayment =
+                                          summary.filledfivegallonbottle -
+                                              totalCouponQuantity;
+
+                                      // If coupons were used, show separately
+                                      if (waterByCoupon > 0) {
+                                        return Column(
+                                          children: [
+                                            // Show water bottles purchased with coupon
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
-                                                // Show water bottles purchased with coupon
-                                                Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                Text_Widget(
+                                                  text:
+                                                      'Water ($waterByCoupon) ',
+                                                  fontSize: font14,
+                                                ),
+                                                Text_Widget(
+                                                  text: "By Coupon",
+                                                  fontSize: font14,
+                                                ),
+                                              ],
+                                            ),
+                                            // Show water bottles purchased with other payment methods (if any)
+                                            if (waterByOtherPayment > 0)
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
                                                   children: [
                                                     Text_Widget(
-                                                      text: 'Water (${waterByCoupon}) ',
+                                                      text:
+                                                          'Water ($waterByOtherPayment)',
                                                       fontSize: font14,
                                                     ),
                                                     Text_Widget(
-                                                      text: "By Coupon",
+                                                      text:
+                                                          "${summary.customerPrice * waterByOtherPayment} AED",
                                                       fontSize: font14,
                                                     ),
                                                   ],
                                                 ),
-                                                // Show water bottles purchased with other payment methods (if any)
-                                                if (waterByOtherPayment > 0)
-                                                  Padding(
-                                                    padding: const EdgeInsets.only(top: 5),
-                                                    child: Row(
-                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                      children: [
-                                                        Text_Widget(
-                                                          text: 'Water (${waterByOtherPayment})',
-                                                          fontSize: font14,
-                                                        ),
-                                                        Text_Widget(
-                                                          text: "${summary.customerPrice * waterByOtherPayment} AED",
-                                                          fontSize: font14,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                              ],
-                                            );
-                                          } else {
-                                            // No coupons used, show total water (backward compatibility)
-                                            return Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text_Widget(
-                                                  text: 'Water (${summary.filledfivegallonbottle ?? 0})',
-                                                  fontSize: font14,
-                                                ),
-                                                Text_Widget(
-                                                  text: "${summary.customerPrice * summary.filledfivegallonbottle} AED",
-                                                  fontSize: font14,
-                                                ),
-                                              ],
-                                            );
-                                          }
-                                        },
-                                      ),
-                                    ],
-        
-                                    // FOC Water Section
-                                    if (summary.focBottles > 0)
-                                      Padding(
-                                        padding: const EdgeInsets.only(bottom: 4),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              ),
+                                          ],
+                                        );
+                                      } else {
+                                        // No coupons used, show total water (backward compatibility)
+                                        return Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text_Widget(
-                                              text: 'FOC Water (${summary.focBottles})',
+                                              text:
+                                                  'Water (${summary.filledfivegallonbottle ?? 0})',
                                               fontSize: font14,
                                             ),
                                             Text_Widget(
-                                              text: "0.0 AED",
+                                              text:
+                                                  "${summary.customerPrice * summary.filledfivegallonbottle} AED",
                                               fontSize: font14,
                                             ),
                                           ],
+                                        );
+                                      }
+                                    },
+                                  ),
+                                ],
+
+                                // FOC Water Section
+                                if (summary.focBottles > 0)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text:
+                                              'FOC Water (${summary.focBottles})',
+                                          fontSize: font14,
                                         ),
-                                      ),
-        
-                                    // Pet Bottles Section
-                                    summary.products.values
-                                        .where((e) => e.productCategory == "Pet Bottles")
-                                        .toList()
-                                        .isNotEmpty||summary.couponDataList.values.toList()
-                                        .isNotEmpty
-                                        ? Padding(
-                                      padding: const EdgeInsets.only(top: 5),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                                            decoration: BoxDecoration(
-                                                color: blueF3FF,
-                                                borderRadius: BorderRadius.circular(26)),
-                                            child: Text_Widget(
-                                              text: 'Other Items',
-                                              fontSize: font10,
-                                              color: blue3F9D,
+                                        Text_Widget(
+                                          text: "0.0 AED",
+                                          fontSize: font14,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                // Pet Bottles Section
+                                summary.products.values
+                                            .where((e) =>
+                                                e.productCategory ==
+                                                "Pet Bottles")
+                                            .toList()
+                                            .isNotEmpty ||
+                                        summary.couponDataList.values
+                                            .toList()
+                                            .isNotEmpty
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 4),
+                                              decoration: BoxDecoration(
+                                                  color: blueF3FF,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          26)),
+                                              child: Text_Widget(
+                                                text: 'Other Items',
+                                                fontSize: font10,
+                                                color: blue3F9D,
+                                              ),
                                             ),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                        : const SizedBox.shrink(),
-        
-                                    summary.products.values
-                                        .where((e) => e.productCategory == "Pet Bottles")
+                                          ],
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+
+                                summary.products.values
+                                        .where((e) =>
+                                            e.productCategory == "Pet Bottles")
                                         .toList()
                                         .isNotEmpty
-                                        ? Padding(
-                                      padding: const EdgeInsets.only(top: 8),
-                                      child: ListView.builder(
-                                          itemCount: summary.products.values
-                                              .where((e) => e.productCategory == "Pet Bottles")
-                                              .length,
-                                          physics: const NeverScrollableScrollPhysics(),
-                                          shrinkWrap: true,
-                                          itemBuilder: (BuildContext context5, int index) {
-                                            var item = summary.products.values
-                                                .where((e) => e.productCategory == "Pet Bottles")
-                                                .toSet()
-                                                .toList()[index];
-                                            return Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text_Widget(
-                                                  text: '${item.productName}(${item.quantity})',
-                                                  fontSize: font13,
-                                                ),
-                                                Text_Widget(
-                                                  text: '${item.price * item.quantity} AED',
-                                                  fontSize: font13,
-                                                )
-                                              ],
-                                            );
-                                          }),
-                                    )
-                                        : const SizedBox.shrink(),
-                                    summary.couponDataList.values.toList()
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(top: 8),
+                                        child: ListView.builder(
+                                            itemCount: summary.products.values
+                                                .where((e) =>
+                                                    e.productCategory ==
+                                                    "Pet Bottles")
+                                                .length,
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            shrinkWrap: true,
+                                            itemBuilder: (BuildContext context5,
+                                                int index) {
+                                              var item = summary.products.values
+                                                  .where((e) =>
+                                                      e.productCategory ==
+                                                      "Pet Bottles")
+                                                  .toSet()
+                                                  .toList()[index];
+                                              return Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text:
+                                                        '${item.productName}(${item.quantity})',
+                                                    fontSize: font13,
+                                                  ),
+                                                  Text_Widget(
+                                                    text:
+                                                        '${item.price * item.quantity} AED',
+                                                    fontSize: font13,
+                                                  )
+                                                ],
+                                              );
+                                            }),
+                                      )
+                                    : const SizedBox.shrink(),
+                                summary.couponDataList.values
+                                        .toList()
                                         .isNotEmpty
-                                        ? ListView.builder(
-                                        itemCount: summary.couponDataList.values.length,
-                                        physics: const NeverScrollableScrollPhysics(),
+                                    ? ListView.builder(
+                                        itemCount: summary
+                                            .couponDataList.values.length,
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
                                         shrinkWrap: true,
-                                        itemBuilder: (BuildContext context5, int index) {
-                                          var item = summary.couponDataList.values.toList()[index];
+                                        itemBuilder:
+                                            (BuildContext context5, int index) {
+                                          var item = summary
+                                              .couponDataList.values
+                                              .toList()[index];
                                           return Padding(
-                                            padding: const EdgeInsets.only(top: 5),
+                                            padding:
+                                                const EdgeInsets.only(top: 5),
                                             child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 Text_Widget(
                                                   text: '${item.name}',
@@ -1058,561 +1307,705 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                             ),
                                           );
                                         })
-                                        : const SizedBox.shrink(),
-        
-                                    // Agreement Type Section
-                                    summary.agreementType.isNotEmpty
-                                        ? Padding(
-                                      padding: const EdgeInsets.only(top: 8),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                                            decoration: BoxDecoration(
-                                                color: blueF3FF,
-                                                borderRadius: BorderRadius.circular(26)),
-                                            child: Text_Widget(
-                                              text: '${capitalizeFirstLetter(summary.agreementType)} Agreement',
-                                              fontSize: font10,
-                                              color: blue3F9D,
+                                    : const SizedBox.shrink(),
+
+                                // Agreement Type Section
+                                summary.agreementType.isNotEmpty
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(top: 8),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 4),
+                                              decoration: BoxDecoration(
+                                                  color: blueF3FF,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          26)),
+                                              child: Text_Widget(
+                                                text:
+                                                    '${capitalizeFirstLetter(summary.agreementType)} Agreement',
+                                                fontSize: font10,
+                                                color: blue3F9D,
+                                              ),
                                             ),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                        : const SizedBox.shrink(),
-        
-                                    // Five Gallon Deposit
-                                    summary.fiveGallonBottle.deposit != 0
-                                        ? Padding(
-                                      padding: const EdgeInsets.only(top: 5),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text_Widget(
-                                            text: 'Five Gallon - Deposit (${summary.fiveGallonBottle.deposit})',
-                                            fontSize: font13,
-                                          ),
-                                          Text_Widget(
-                                            text: summary.agreementType != "LOST"
-                                                ? (summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice).toStringAsFixed(2)
-                                                : "0 AED",
-                                            // '${summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice} AED',
-                                            fontSize: font13,
-                                          )
-                                        ],
-                                      ),
-                                    )
-                                        : const SizedBox.shrink(),
-        
-                                    // Five Gallon Facility
-                                    summary.fiveGallonBottle.facility != 0
-                                        ? Padding(
-                                      padding: const EdgeInsets.only(top: 5),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text_Widget(
-                                            text: 'Five Gallon - Facility (${summary.fiveGallonBottle.facility})',
-                                            fontSize: font13,
-                                          ),
-                                          Text_Widget(
-                                            text: summary.agreementType == "LOST"
-                                                ? (summary.fiveGallonBottle.depositPrice*summary.fiveGallonBottle.facility).toString()
-                                                : "0 AED",
-                                            fontSize: font13,
-                                          )
-                                        ],
-                                      ),
-                                    )
-                                        : const SizedBox.shrink(),
-        
-                                    // Accessories Section - Show all Accessories (including tissue)
-                                    Builder(
-                                      builder: (context) {
+                                          ],
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
 
+                                // Five Gallon Deposit
+                                summary.fiveGallonBottle.deposit != 0
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text:
+                                                  'Five Gallon - Deposit (${summary.fiveGallonBottle.deposit})',
+                                              fontSize: font13,
+                                            ),
+                                            Text_Widget(
+                                              text: summary.agreementType !=
+                                                      "LOST"
+                                                  ? (summary.fiveGallonBottle
+                                                              .deposit *
+                                                          summary
+                                                              .fiveGallonBottle
+                                                              .depositPrice)
+                                                      .toStringAsFixed(2)
+                                                  : "0 AED",
+                                              // '${summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice} AED',
+                                              fontSize: font13,
+                                            )
+                                          ],
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
 
-                                        return summary.products.values
-                                            .where((e) => e.productCategory == "Accessories")
+                                // Five Gallon Facility
+                                summary.fiveGallonBottle.facility != 0
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text:
+                                                  'Five Gallon - Facility (${summary.fiveGallonBottle.facility})',
+                                              fontSize: font13,
+                                            ),
+                                            Text_Widget(
+                                              text: summary.agreementType ==
+                                                      "LOST"
+                                                  ? (summary.fiveGallonBottle
+                                                              .depositPrice *
+                                                          summary
+                                                              .fiveGallonBottle
+                                                              .facility)
+                                                      .toString()
+                                                  : "0 AED",
+                                              fontSize: font13,
+                                            )
+                                          ],
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+
+                                // Accessories Section - Show all Accessories (including tissue)
+                                Builder(
+                                  builder: (context) {
+                                    return summary.products.values
+                                            .where((e) =>
+                                                e.productCategory ==
+                                                "Accessories")
                                             .toList()
                                             .isNotEmpty
                                         ? ListView.builder(
-                                        itemCount: summary.products.values
-                                            .where((e) => e.productCategory == "Accessories")
-                                            .length,
-                                        physics: const NeverScrollableScrollPhysics(),
-                                        shrinkWrap: true,
-                                        itemBuilder: (BuildContext context5, int index) {
-                                          var item = summary.products.values
-                                              .where((e) => e.productCategory == "Accessories")
-                                              .toSet()
-                                              .toList()[index];
-                                          
-                                          // Check if it's tissue (case-insensitive)
-                                          bool isTissue = item.productName.toLowerCase().contains("tissue");
-                                          
-                                          // Calculate price: Show price for Sale plan, tissue, or Facility (for LOST agreements)
-                                          double displayPrice = 0.0;
-                                          if (summary.agreementType == "LOST") {
-                                            displayPrice = item.plans == "Facility" ? item.price * item.quantity : 0.0;
-                                          } else {
-                                            // For non-LOST: Show price for Sale plan or tissue
-                                            displayPrice = (item.plans == "Sale" || isTissue) ? item.price * item.quantity : 0.0;
-                                          }
-                                          
-                                          return Padding(
-                                            padding: const EdgeInsets.only(top: 5),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text_Widget(
-                                                  text: '${item.productName}(${item.quantity})',
-                                                  fontSize: font13,
+                                            itemCount: summary.products.values
+                                                .where((e) =>
+                                                    e.productCategory ==
+                                                    "Accessories")
+                                                .length,
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            shrinkWrap: true,
+                                            itemBuilder: (BuildContext context5,
+                                                int index) {
+                                              var item = summary.products.values
+                                                  .where((e) =>
+                                                      e.productCategory ==
+                                                      "Accessories")
+                                                  .toSet()
+                                                  .toList()[index];
+
+                                              // Check if it's tissue (case-insensitive)
+                                              bool isTissue = item.productName
+                                                  .toLowerCase()
+                                                  .contains("tissue");
+
+                                              // Calculate price: Show price for Sale plan, tissue, or Facility (for LOST agreements)
+                                              double displayPrice = 0.0;
+                                              if (summary.agreementType ==
+                                                  "LOST") {
+                                                displayPrice = item.plans ==
+                                                        "Facility"
+                                                    ? item.price * item.quantity
+                                                    : 0.0;
+                                              } else {
+                                                // For non-LOST: Show price for Sale plan or tissue
+                                                displayPrice = (item.plans ==
+                                                            "Sale" ||
+                                                        isTissue)
+                                                    ? item.price * item.quantity
+                                                    : 0.0;
+                                              }
+
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text:
+                                                          '${item.productName}(${item.quantity})',
+                                                      fontSize: font13,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: displayPrice > 0
+                                                          ? '${displayPrice.toStringAsFixed(2)} AED'
+                                                          : "0 AED",
+                                                      fontSize: font13,
+                                                    )
+                                                  ],
                                                 ),
-                                                Text_Widget(
-                                                  text: displayPrice > 0 
-                                                      ? '${displayPrice.toStringAsFixed(2)} AED'
-                                                      : "0 AED",
-                                                  fontSize: font13,
-                                                )
-                                              ],
-                                            ),
-                                          );
-                                        })
+                                              );
+                                            })
                                         : const SizedBox.shrink();
-                                      },
-                                    ),
-        
-                                    // Others Category Section (includes tissue)
-                                    summary.products.values
-                                        .where((e) => e.productCategory == "Others" || 
-                                            (e.productCategory != "Accessories" && 
-                                             e.productCategory != "Pet Bottles" &&
-                                             e.productName.toLowerCase().contains("tissue")))
+                                  },
+                                ),
+
+                                // Others Category Section (includes tissue)
+                                summary.products.values
+                                        .where((e) =>
+                                            e.productCategory == "Others" ||
+                                            (e.productCategory !=
+                                                    "Accessories" &&
+                                                e.productCategory !=
+                                                    "Pet Bottles" &&
+                                                e.productName
+                                                    .toLowerCase()
+                                                    .contains("tissue")))
                                         .toList()
                                         .isNotEmpty
-                                        ? ListView.builder(
+                                    ? ListView.builder(
                                         itemCount: summary.products.values
-                                            .where((e) => e.productCategory == "Others" || 
-                                                (e.productCategory != "Accessories" && 
-                                                 e.productCategory != "Pet Bottles" &&
-                                                 e.productName.toLowerCase().contains("tissue")))
+                                            .where((e) =>
+                                                e.productCategory == "Others" ||
+                                                (e.productCategory !=
+                                                        "Accessories" &&
+                                                    e.productCategory !=
+                                                        "Pet Bottles" &&
+                                                    e.productName
+                                                        .toLowerCase()
+                                                        .contains("tissue")))
                                             .length,
-                                        physics: const NeverScrollableScrollPhysics(),
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
                                         shrinkWrap: true,
-                                        itemBuilder: (BuildContext context5, int index) {
+                                        itemBuilder:
+                                            (BuildContext context5, int index) {
                                           var item = summary.products.values
-                                              .where((e) => e.productCategory == "Others" || 
-                                                  (e.productCategory != "Accessories" && 
-                                                   e.productCategory != "Pet Bottles" &&
-                                                   e.productName.toLowerCase().contains("tissue")))
+                                              .where((e) =>
+                                                  e
+                                                          .productCategory ==
+                                                      "Others" ||
+                                                  (e.productCategory !=
+                                                          "Accessories" &&
+                                                      e.productCategory !=
+                                                          "Pet Bottles" &&
+                                                      e.productName
+                                                          .toLowerCase()
+                                                          .contains("tissue")))
                                               .toSet()
                                               .toList()[index];
-                                          
+
                                           return Padding(
-                                            padding: const EdgeInsets.only(top: 5),
+                                            padding:
+                                                const EdgeInsets.only(top: 5),
                                             child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 Text_Widget(
-                                                  text: '${item.productName}(${item.quantity})',
+                                                  text:
+                                                      '${item.productName}(${item.quantity})',
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${item.price * item.quantity} AED',
+                                                  text:
+                                                      '${item.price * item.quantity} AED',
                                                   fontSize: font13,
                                                 )
                                               ],
                                             ),
                                           );
                                         })
-                                        : const SizedBox.shrink(),
-        
-                                    const Divider(
-                                      color: grey9B9B,
-                                      thickness: 1,
-                                    ),
-                                    sizedBoxHT3,
-                                    // // Total Section with VAT Calculation
-                                    // Consumer<SalesManProvider>(
-                                    //   builder: (context90, salesManPro, child) {
-                                    //     // Calculate total deposit amount (NO VAT on deposits)
-                                    //     // 1. Five Gallon deposits from agreement
-                                    //     double fiveGallonDepositAmount = summary.fiveGallonBottle.deposit *
-                                    //         summary.fiveGallonBottle.depositPrice;
-                                    //     final int waterByCoupon = summary.couponCount;
-                                    //     final int waterByOtherPayment = summary.filledfivegallonbottle - waterByCoupon;
-                                    //
-                                    //     // 2. Accessories with Deposit plan
-                                    //     double accessoriesDepositAmount = summary.products.values
-                                    //         .where((item) => item.plans == "Deposit")
-                                    //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-                                    //
-                                    //     // Total deposit amount (excluded from VAT)
-                                    //     double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
-                                    //
-                                    //     // Get the base total
-                                    //     double baseTotal = summary.agreementType == "CANCEL"
-                                    //         ? summary.agreementPrice
-                                    //         : summary.totalBillAmount;
-                                    //
-                                    //     // Exclude coupon-purchased water from payable amount (already prepaid)
-                                    //     // Calculate amount for water purchased with OTHER payment methods
-                                    //
-                                    //     double waterAmountByOtherPayment = summary.customerPrice * waterByOtherPayment;
-                                    //     print(waterAmountByOtherPayment);
-                                    //     print("waterAmountByOtherPayment11");
-                                    //     // Calculate products amount (pet bottles and accessories sold)
-                                    //     double petBottlesAmount = summary.products.values
-                                    //         .where((e) => e.productCategory == "Pet Bottles")
-                                    //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-                                    //
-                                    //     double accessoriesSaleAmount = summary.products.values
-                                    //         .where((e) => e.productCategory == "Accessories" && e.plans == "Sale")
-                                    //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-                                    //
-                                    //     // ========== COUPON PRICE CALCULATION - ADDED ==========
-                                    //     // Calculate total coupon price from couponDataList
-                                    //     double totalCouponPrice = 0.0;
-                                    //     if (summary.couponDataList.isNotEmpty) {
-                                    //       try {
-                                    //         summary.couponDataList.values.forEach((coupon) {
-                                    //           if (coupon is CouponModel) {
-                                    //             totalCouponPrice += (coupon.price * coupon.qty);
-                                    //           } else {
-                                    //             // Fallback: try to access as dynamic map
-                                    //             try {
-                                    //               final price = (coupon as dynamic).price ?? 0.0;
-                                    //               final qty = (coupon as dynamic).qty ?? 0;
-                                    //               totalCouponPrice += (price * qty);
-                                    //             } catch (e) {
-                                    //               print("Error calculating coupon price: $e");
-                                    //             }
-                                    //           }
-                                    //         });
-                                    //       } catch (e) {
-                                    //         print("Error processing couponDataList: $e");
-                                    //       }
-                                    //     }
-                                    //     print("totalCouponPrice: $totalCouponPrice");
-                                    //     print("couponDataList length: ${summary.couponDataList.length}");
-                                    //
-                                    //     // Calculate subtotal including coupon prices
-                                    //     double subtotalIncludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount + totalCouponPrice;
-                                    //
-                                    //     // Taxable amount = Subtotal (including coupon) - All deposits
-                                    //     double taxableAmount = subtotalIncludingCoupon - totalDepositAmount;
-                                    //
-                                    //     double vatAmount = 0.0;
-                                    //     double finalTotal = subtotalIncludingCoupon; // Default: no VAT
-                                    //
-                                    //     // Calculate VAT ONLY on taxable items (excluding deposits)
-                                    //     // Only for EXCLUDING customers (or empty/null tax category)
-                                    //     if ((customerData.customerTaxCategory == "EXCLUDING" ||
-                                    //         (customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                    //         taxableAmount > 0) {
-                                    //       vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
-                                    //       finalTotal = taxableAmount + vatAmount + totalDepositAmount;
-                                    //     } else {
-                                    //       // If no VAT, finalTotal is subtotal + deposits
-                                    //       finalTotal = subtotalIncludingCoupon + totalDepositAmount;
-                                    //     }
-                                    //
-                                    //     return Column(
-                                    //       children: [
-                                    //         // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                                    //         if ((customerData.customerTaxCategory == "EXCLUDING" ||
-                                    //             (customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                    //             taxableAmount > 0) ...[
-                                    //           Row(
-                                    //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //             children: [
-                                    //               Text_Widget(
-                                    //                 text: 'Subtotal',
-                                    //                 fontSize: font14,
-                                    //                 fontweight: wt500,
-                                    //               ),
-                                    //               Text_Widget(
-                                    //                 text: '${subtotalIncludingCoupon.toStringAsFixed(2)} AED',
-                                    //                 fontSize: font14,
-                                    //                 fontweight: wt500,
-                                    //               ),
-                                    //             ],
-                                    //           ),
-                                    //           sizedBoxHT5,
-                                    //           Row(
-                                    //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //             children: [
-                                    //               Text_Widget(
-                                    //                 text: 'VAT (5%)',
-                                    //                 fontSize: font14,
-                                    //                 fontweight: wt500,
-                                    //               ),
-                                    //               Text_Widget(
-                                    //                 text: '${summary.totalVatAmount.toStringAsFixed(2)} AED',
-                                    //                 fontSize: font14,
-                                    //                 fontweight: wt500,
-                                    //               ),
-                                    //             ],
-                                    //           ),
-                                    //           if (totalDepositAmount > 0) ...[
-                                    //             sizedBoxHT5,
-                                    //             Row(
-                                    //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //               children: [
-                                    //                 Text_Widget(
-                                    //                   text: 'Deposit (No VAT)',
-                                    //                   fontSize: font14,
-                                    //                   fontweight: wt500,
-                                    //                 ),
-                                    //                 Text_Widget(
-                                    //                   text: '${totalDepositAmount.toStringAsFixed(2)} AED',
-                                    //                   fontSize: font14,
-                                    //                   fontweight: wt500,
-                                    //                 ),
-                                    //               ],
-                                    //             ),
-                                    //           ],
-                                    //           sizedBoxHT5,
-                                    //         ],
-                                    //         // Total - always shown
-                                    //         Row(
-                                    //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    //           children: [
-                                    //             Text_Widget(
-                                    //               text: 'Total ',
-                                    //               fontSize: font14,
-                                    //               fontweight: wt600,
-                                    //             ),
-                                    //             Text_Widget(
-                                    //               text: '${finalTotal.toStringAsFixed(2)} AED',
-                                    //               fontSize: font14,
-                                    //               fontweight: wt600,
-                                    //             ),
-                                    //           ],
-                                    //         ),
-                                    //       ],
-                                    //     );
-                                    //   },
-                                    // ),
-                                    // Total Section with VAT Calculation
-                                    Consumer<SalesManProvider>(
-                                      builder: (context90, salesManPro, child) {
-                                        // Calculate total deposit amount (NO VAT on deposits)
-                                        // 1. Five Gallon deposits from agreement
+                                    : const SizedBox.shrink(),
 
-                                        double fiveGallonDepositAmount = summary.fiveGallonBottle.deposit *
-                                            summary.fiveGallonBottle.depositPrice;
+                                const Divider(
+                                  color: grey9B9B,
+                                  thickness: 1,
+                                ),
+                                sizedBoxHT3,
+                                // // Total Section with VAT Calculation
+                                // Consumer<SalesManProvider>(
+                                //   builder: (context90, salesManPro, child) {
+                                //     // Calculate total deposit amount (NO VAT on deposits)
+                                //     // 1. Five Gallon deposits from agreement
+                                //     double fiveGallonDepositAmount = summary.fiveGallonBottle.deposit *
+                                //         summary.fiveGallonBottle.depositPrice;
+                                //     final int waterByCoupon = summary.couponCount;
+                                //     final int waterByOtherPayment = summary.filledfivegallonbottle - waterByCoupon;
+                                //
+                                //     // 2. Accessories with Deposit plan
+                                //     double accessoriesDepositAmount = summary.products.values
+                                //         .where((item) => item.plans == "Deposit")
+                                //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                //
+                                //     // Total deposit amount (excluded from VAT)
+                                //     double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
+                                //
+                                //     // Get the base total
+                                //     double baseTotal = summary.agreementType == "CANCEL"
+                                //         ? summary.agreementPrice
+                                //         : summary.totalBillAmount;
+                                //
+                                //     // Exclude coupon-purchased water from payable amount (already prepaid)
+                                //     // Calculate amount for water purchased with OTHER payment methods
+                                //
+                                //     double waterAmountByOtherPayment = summary.customerPrice * waterByOtherPayment;
+                                //     print(waterAmountByOtherPayment);
+                                //     print("waterAmountByOtherPayment11");
+                                //     // Calculate products amount (pet bottles and accessories sold)
+                                //     double petBottlesAmount = summary.products.values
+                                //         .where((e) => e.productCategory == "Pet Bottles")
+                                //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                //
+                                //     double accessoriesSaleAmount = summary.products.values
+                                //         .where((e) => e.productCategory == "Accessories" && e.plans == "Sale")
+                                //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                //
+                                //     // ========== COUPON PRICE CALCULATION - ADDED ==========
+                                //     // Calculate total coupon price from couponDataList
+                                //     double totalCouponPrice = 0.0;
+                                //     if (summary.couponDataList.isNotEmpty) {
+                                //       try {
+                                //         summary.couponDataList.values.forEach((coupon) {
+                                //           if (coupon is CouponModel) {
+                                //             totalCouponPrice += (coupon.price * coupon.qty);
+                                //           } else {
+                                //             // Fallback: try to access as dynamic map
+                                //             try {
+                                //               final price = (coupon as dynamic).price ?? 0.0;
+                                //               final qty = (coupon as dynamic).qty ?? 0;
+                                //               totalCouponPrice += (price * qty);
+                                //             } catch (e) {
+                                //               print("Error calculating coupon price: $e");
+                                //             }
+                                //           }
+                                //         });
+                                //       } catch (e) {
+                                //         print("Error processing couponDataList: $e");
+                                //       }
+                                //     }
+                                //     print("totalCouponPrice: $totalCouponPrice");
+                                //     print("couponDataList length: ${summary.couponDataList.length}");
+                                //
+                                //     // Calculate subtotal including coupon prices
+                                //     double subtotalIncludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount + totalCouponPrice;
+                                //
+                                //     // Taxable amount = Subtotal (including coupon) - All deposits
+                                //     double taxableAmount = subtotalIncludingCoupon - totalDepositAmount;
+                                //
+                                //     double vatAmount = 0.0;
+                                //     double finalTotal = subtotalIncludingCoupon; // Default: no VAT
+                                //
+                                //     // Calculate VAT ONLY on taxable items (excluding deposits)
+                                //     // Only for EXCLUDING customers (or empty/null tax category)
+                                //     if ((customerData.customerTaxCategory == "EXCLUDING" ||
+                                //         (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                                //         taxableAmount > 0) {
+                                //       vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
+                                //       finalTotal = taxableAmount + vatAmount + totalDepositAmount;
+                                //     } else {
+                                //       // If no VAT, finalTotal is subtotal + deposits
+                                //       finalTotal = subtotalIncludingCoupon + totalDepositAmount;
+                                //     }
+                                //
+                                //     return Column(
+                                //       children: [
+                                //         // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
+                                //         if ((customerData.customerTaxCategory == "EXCLUDING" ||
+                                //             (customerData.customerTaxCategory?.isEmpty ?? true)) &&
+                                //             taxableAmount > 0) ...[
+                                //           Row(
+                                //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                //             children: [
+                                //               Text_Widget(
+                                //                 text: 'Subtotal',
+                                //                 fontSize: font14,
+                                //                 fontweight: wt500,
+                                //               ),
+                                //               Text_Widget(
+                                //                 text: '${subtotalIncludingCoupon.toStringAsFixed(2)} AED',
+                                //                 fontSize: font14,
+                                //                 fontweight: wt500,
+                                //               ),
+                                //             ],
+                                //           ),
+                                //           sizedBoxHT5,
+                                //           Row(
+                                //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                //             children: [
+                                //               Text_Widget(
+                                //                 text: 'VAT (5%)',
+                                //                 fontSize: font14,
+                                //                 fontweight: wt500,
+                                //               ),
+                                //               Text_Widget(
+                                //                 text: '${summary.totalVatAmount.toStringAsFixed(2)} AED',
+                                //                 fontSize: font14,
+                                //                 fontweight: wt500,
+                                //               ),
+                                //             ],
+                                //           ),
+                                //           if (totalDepositAmount > 0) ...[
+                                //             sizedBoxHT5,
+                                //             Row(
+                                //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                //               children: [
+                                //                 Text_Widget(
+                                //                   text: 'Deposit (No VAT)',
+                                //                   fontSize: font14,
+                                //                   fontweight: wt500,
+                                //                 ),
+                                //                 Text_Widget(
+                                //                   text: '${totalDepositAmount.toStringAsFixed(2)} AED',
+                                //                   fontSize: font14,
+                                //                   fontweight: wt500,
+                                //                 ),
+                                //               ],
+                                //             ),
+                                //           ],
+                                //           sizedBoxHT5,
+                                //         ],
+                                //         // Total - always shown
+                                //         Row(
+                                //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                //           children: [
+                                //             Text_Widget(
+                                //               text: 'Total ',
+                                //               fontSize: font14,
+                                //               fontweight: wt600,
+                                //             ),
+                                //             Text_Widget(
+                                //               text: '${finalTotal.toStringAsFixed(2)} AED',
+                                //               fontSize: font14,
+                                //               fontweight: wt600,
+                                //             ),
+                                //           ],
+                                //         ),
+                                //       ],
+                                //     );
+                                //   },
+                                // ),
+                                // Total Section with VAT Calculation
+                                Consumer<SalesManProvider>(
+                                  builder: (context90, salesManPro, child) {
+                                    // Calculate total deposit amount (NO VAT on deposits)
+                                    // 1. Five Gallon deposits from agreement
 
-                                        final int waterByCoupon = summary.couponCount;
-                                        final int waterByOtherPayment = summary.filledfivegallonbottle - waterByCoupon;
+                                    double fiveGallonDepositAmount = summary
+                                            .fiveGallonBottle.deposit *
+                                        summary.fiveGallonBottle.depositPrice;
 
-                                        // 2. Accessories with Deposit plan
-                                        double accessoriesDepositAmount = summary.products.values
-                                            .where((item) => item.plans == "Deposit")
-                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    final int waterByCoupon =
+                                        summary.couponCount;
+                                    final int waterByOtherPayment =
+                                        summary.filledfivegallonbottle -
+                                            waterByCoupon;
 
-                                        // Total deposit amount (excluded from VAT)
-                                        double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
+                                    // 2. Accessories with Deposit plan
+                                    double accessoriesDepositAmount = summary
+                                        .products.values
+                                        .where(
+                                            (item) => item.plans == "Deposit")
+                                        .fold(
+                                            0.0,
+                                            (sum, item) =>
+                                                sum +
+                                                (item.price * item.quantity));
 
-                                        // Get the base total
-                                        double baseTotal = summary.agreementType == "CANCEL"
+                                    // Total deposit amount (excluded from VAT)
+                                    double totalDepositAmount =
+                                        fiveGallonDepositAmount +
+                                            accessoriesDepositAmount;
+
+                                    // Get the base total
+                                    double baseTotal =
+                                        summary.agreementType == "CANCEL"
                                             ? summary.agreementPrice
                                             : summary.totalBillAmount;
 
-                                        // Exclude coupon-purchased water from payable amount (already prepaid)
-                                        // Calculate amount for water purchased with OTHER payment methods
+                                    // Exclude coupon-purchased water from payable amount (already prepaid)
+                                    // Calculate amount for water purchased with OTHER payment methods
 
-                                        double waterAmountByOtherPayment = summary.customerPrice * waterByOtherPayment;
+                                    double waterAmountByOtherPayment =
+                                        summary.customerPrice *
+                                            waterByOtherPayment;
 
-                                        // Calculate products amount (pet bottles, accessories, and others sold)
-                                        // Include all Pet Bottles
-                                        double petBottlesAmount = summary.products.values
-                                            .where((e) => e.productCategory == "Pet Bottles")
-                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    // Calculate products amount (pet bottles, accessories, and others sold)
+                                    // Include all Pet Bottles
+                                    double petBottlesAmount = summary
+                                        .products.values
+                                        .where((e) =>
+                                            e.productCategory == "Pet Bottles")
+                                        .fold(
+                                            0.0,
+                                            (sum, item) =>
+                                                sum +
+                                                (item.price * item.quantity));
 
-                                        // Include Accessories with Sale plan OR Tissue (case-insensitive check)
-                                        double accessoriesSaleAmount = summary.products.values
-                                            .where((e) => e.productCategory == "Accessories" && 
-                                                (e.plans == "Sale" || e.productName.toLowerCase().contains("tissue")))
-                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    // Include Accessories with Sale plan OR Tissue (case-insensitive check)
+                                    double accessoriesSaleAmount = summary
+                                        .products.values
+                                        .where((e) =>
+                                            e.productCategory ==
+                                                "Accessories" &&
+                                            (e.plans == "Sale" ||
+                                                e.productName
+                                                    .toLowerCase()
+                                                    .contains("tissue")))
+                                        .fold(
+                                            0.0,
+                                            (sum, item) =>
+                                                sum +
+                                                (item.price * item.quantity));
 
-                                        // Include Others category products (includes tissue)
-                                        double othersAmount = summary.products.values
-                                            .where((e) => e.productCategory == "Others" || 
-                                                (e.productCategory != "Accessories" && 
-                                                 e.productCategory != "Pet Bottles" &&
-                                                 e.productName.toLowerCase().contains("tissue")))
-                                            .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+                                    // Include Others category products (includes tissue)
+                                    double othersAmount = summary
+                                        .products.values
+                                        .where((e) =>
+                                            e.productCategory == "Others" ||
+                                            (e.productCategory !=
+                                                    "Accessories" &&
+                                                e.productCategory !=
+                                                    "Pet Bottles" &&
+                                                e.productName
+                                                    .toLowerCase()
+                                                    .contains("tissue")))
+                                        .fold(
+                                            0.0,
+                                            (sum, item) =>
+                                                sum +
+                                                (item.price * item.quantity));
 
-                                        // ========== COUPON PRICE CALCULATION - ADDED ==========
-                                        // Calculate total coupon price from couponDataList
-                                        double totalCouponPrice = 0.0;
-                                        if (summary.couponDataList.isNotEmpty) {
-                                          try {
-                                            summary.couponDataList.values.forEach((coupon) {
-                                              if (coupon is CouponModel) {
-                                                totalCouponPrice += (coupon.price * coupon.qty);
-                                              } else {
-                                                // Fallback: try to access as dynamic map
-                                                try {
-                                                  final price = (coupon as dynamic).price ?? 0.0;
-                                                  final qty = (coupon as dynamic).qty ?? 0;
-                                                  totalCouponPrice += (price * qty);
-                                                } catch (e) {
-                                                  print("Error calculating coupon price: $e");
-                                                }
-                                              }
-                                            });
-                                          } catch (e) {
-                                            print("Error processing couponDataList: $e");
-                                          }
-                                        }
-                                        // print("totalCouponPrice: $totalCouponPrice");
-                                        // print("couponDataList length: ${summary.couponDataList.length}");
-
-                                        // Calculate subtotal including coupon prices and others category
-                                        double subtotalIncludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount + othersAmount + totalCouponPrice;
-
-                                        // Taxable amount = Subtotal (including coupon) - All deposits
-                                        double taxableAmount = subtotalIncludingCoupon - totalDepositAmount;
-
-                                        double vatAmount = 0.0;
-                                        double finalTotal = subtotalIncludingCoupon; // Default: no VAT
-
-                                        // Calculate VAT ONLY on taxable items (excluding deposits)
-                                        // Only for EXCLUDING customers (or empty/null tax category)
-                                        if ((widget.customerData.customerTaxCategory == "EXCLUDING" ||
-                                            (widget.customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                            taxableAmount > 0) {
-                                          vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
-                                          // Final total = taxable amount + VAT
-                                          // Deposits are already excluded from taxable amount
-                                          finalTotal = taxableAmount + vatAmount;
-
-                                          // Handle deposits based on agreement type
-                                          if (summary.agreementType == "NEW" || summary.agreementType == "LOST") {
-
-                                            // Customers pay deposits for NEW and LOST agreements
-                                            finalTotal = finalTotal + totalDepositAmount;
-                                            finalTotal = subtotalIncludingCoupon + totalDepositAmount;
-
-                                          } else if (summary.agreementType == "RETURN") {
-                                            // Customers get deposits back for RETURN agreements (refund)
-                                            finalTotal = finalTotal - totalDepositAmount;
-
-                                          }
-                                          // For other agreement types, deposits stay excluded (no change to finalTotal)
-                                        } else {
-                                          // If no VAT, handle deposits based on agreement type
-                                          if (summary.agreementType == "NEW" || summary.agreementType == "LOST") {
-                                            // Customers pay deposits for NEW and LOST agreements
-                                            finalTotal = subtotalIncludingCoupon + totalDepositAmount;
-
-
-                                          } else if (summary.agreementType == "RETURN") {
-
-                                            // Customers get deposits back for RETURN agreements (refund)
-                                            finalTotal = subtotalIncludingCoupon - totalDepositAmount;
-                                            finalTotal = subtotalIncludingCoupon + totalDepositAmount;
-
+                                    // ========== COUPON PRICE CALCULATION - ADDED ==========
+                                    // Calculate total coupon price from couponDataList
+                                    double totalCouponPrice = 0.0;
+                                    if (summary.couponDataList.isNotEmpty) {
+                                      try {
+                                        for (var coupon
+                                            in summary.couponDataList.values) {
+                                          if (coupon is CouponModel) {
+                                            totalCouponPrice +=
+                                                (coupon.price * coupon.qty);
                                           } else {
-                                            // For other agreement types, deposits stay excluded
-                                            finalTotal = subtotalIncludingCoupon;
-
+                                            // Fallback: try to access as dynamic map
+                                            try {
+                                              final price =
+                                                  (coupon as dynamic).price ??
+                                                      0.0;
+                                              final qty =
+                                                  (coupon as dynamic).qty ?? 0;
+                                              totalCouponPrice += (price * qty);
+                                            } catch (e) {
+                                              print(
+                                                  "Error calculating coupon price: $e");
+                                            }
                                           }
                                         }
+                                      } catch (e) {
+                                        print(
+                                            "Error processing couponDataList: $e");
+                                      }
+                                    }
+                                    // print("totalCouponPrice: $totalCouponPrice");
+                                    // print("couponDataList length: ${summary.couponDataList.length}");
 
-                                        return Column(
-                                          children: [
-                                            // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                                            if ((widget.customerData.customerTaxCategory == "EXCLUDING" ||
-                                                (widget.customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                                taxableAmount > 0) ...[
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: 'Subtotal',
-                                                    fontSize: font14,
-                                                    fontweight: wt500,
-                                                  ),
-                                                  Text_Widget(
-                                                    text: '${subtotalIncludingCoupon.toStringAsFixed(2)} AED',
-                                                    fontSize: font14,
-                                                    fontweight: wt500,
-                                                  ),
-                                                ],
+                                    // Calculate subtotal including coupon prices and others category
+                                    double subtotalIncludingCoupon =
+                                        waterAmountByOtherPayment +
+                                            petBottlesAmount +
+                                            accessoriesSaleAmount +
+                                            othersAmount +
+                                            totalCouponPrice;
+
+                                    // Taxable amount = Subtotal (including coupon) - All deposits
+                                    double taxableAmount =
+                                        subtotalIncludingCoupon -
+                                            totalDepositAmount;
+
+                                    double vatAmount = 0.0;
+                                    double finalTotal =
+                                        subtotalIncludingCoupon; // Default: no VAT
+
+                                    // Calculate VAT ONLY on taxable items (excluding deposits)
+                                    // Only for EXCLUDING customers (or empty/null tax category)
+                                    if ((widget.customerData
+                                                    .customerTaxCategory ==
+                                                "EXCLUDING" ||
+                                            (widget
+                                                    .customerData
+                                                    .customerTaxCategory
+                                                    ?.isEmpty ??
+                                                true)) &&
+                                        taxableAmount > 0) {
+                                      vatAmount = taxableAmount *
+                                          0.05; // 5% VAT on non-deposit items only
+                                      // Final total = taxable amount + VAT
+                                      // Deposits are already excluded from taxable amount
+                                      finalTotal = taxableAmount + vatAmount;
+
+                                      // Handle deposits based on agreement type
+                                      if (summary.agreementType == "NEW" ||
+                                          summary.agreementType == "LOST") {
+                                        // Customers pay deposits for NEW and LOST agreements
+                                        finalTotal =
+                                            finalTotal + totalDepositAmount;
+                                        finalTotal = subtotalIncludingCoupon +
+                                            totalDepositAmount;
+                                      } else if (summary.agreementType ==
+                                          "RETURN") {
+                                        // Customers get deposits back for RETURN agreements (refund)
+                                        finalTotal =
+                                            finalTotal - totalDepositAmount;
+                                      }
+                                      // For other agreement types, deposits stay excluded (no change to finalTotal)
+                                    } else {
+                                      // If no VAT, handle deposits based on agreement type
+                                      if (summary.agreementType == "NEW" ||
+                                          summary.agreementType == "LOST") {
+                                        // Customers pay deposits for NEW and LOST agreements
+                                        finalTotal = subtotalIncludingCoupon +
+                                            totalDepositAmount;
+                                      } else if (summary.agreementType ==
+                                          "RETURN") {
+                                        // Customers get deposits back for RETURN agreements (refund)
+                                        finalTotal = subtotalIncludingCoupon -
+                                            totalDepositAmount;
+                                        finalTotal = subtotalIncludingCoupon +
+                                            totalDepositAmount;
+                                      } else {
+                                        // For other agreement types, deposits stay excluded
+                                        finalTotal = subtotalIncludingCoupon;
+                                      }
+                                    }
+
+                                    return Column(
+                                      children: [
+                                        // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
+                                        if ((widget.customerData
+                                                        .customerTaxCategory ==
+                                                    "EXCLUDING" ||
+                                                (widget
+                                                        .customerData
+                                                        .customerTaxCategory
+                                                        ?.isEmpty ??
+                                                    true)) &&
+                                            taxableAmount > 0) ...[
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: 'Subtotal',
+                                                fontSize: font14,
+                                                fontweight: wt500,
                                               ),
-                                              sizedBoxHT5,
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: 'VAT (5%)',
-                                                    fontSize: font14,
-                                                    fontweight: wt500,
-                                                  ),
-                                                  Text_Widget(
-                                                    text: '${summary.totalVatAmount.toStringAsFixed(2)} AED',
-                                                    fontSize: font14,
-                                                    fontweight: wt500,
-                                                  ),
-                                                ],
+                                              Text_Widget(
+                                                text:
+                                                    '${subtotalIncludingCoupon.toStringAsFixed(2)} AED',
+                                                fontSize: font14,
+                                                fontweight: wt500,
                                               ),
-                                              if (totalDepositAmount > 0) ...[
-                                                sizedBoxHT5,
-                                                Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  children: [
-                                                    Text_Widget(
-                                                      text: 'Deposit (No VAT)',
-                                                      fontSize: font14,
-                                                      fontweight: wt500,
-                                                    ),
-                                                    Text_Widget(
-                                                      text: '${summary.agreementType == "RETURN" ? "-" : "+"}${totalDepositAmount.toStringAsFixed(2)} AED',
-                                                      fontSize: font14,
-                                                      fontweight: wt500,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                              sizedBoxHT5,
                                             ],
-                                            // Total - always shown
+                                          ),
+                                          sizedBoxHT5,
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: 'VAT (5%)',
+                                                fontSize: font14,
+                                                fontweight: wt500,
+                                              ),
+                                              Text_Widget(
+                                                text:
+                                                    '${summary.totalVatAmount.toStringAsFixed(2)} AED',
+                                                fontSize: font14,
+                                                fontweight: wt500,
+                                              ),
+                                            ],
+                                          ),
+                                          if (totalDepositAmount > 0) ...[
+                                            sizedBoxHT5,
                                             Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 Text_Widget(
-                                                  text: 'Total ',
+                                                  text: 'Deposit (No VAT)',
                                                   fontSize: font14,
-                                                  fontweight: wt600,
+                                                  fontweight: wt500,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${summary.totalBillAmount.toStringAsFixed(2)} AED',
+                                                  text:
+                                                      '${summary.agreementType == "RETURN" ? "-" : "+"}${totalDepositAmount.toStringAsFixed(2)} AED',
                                                   fontSize: font14,
-                                                  fontweight: wt600,
+                                                  fontweight: wt500,
                                                 ),
                                               ],
                                             ),
                                           ],
-                                        );
-                                      },
-                                    ),
-                                  ],
+                                          sizedBoxHT5,
+                                        ],
+                                        // Total - always shown
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: 'Total ',
+                                              fontSize: font14,
+                                              fontweight: wt600,
+                                            ),
+                                            Text_Widget(
+                                              text:
+                                                  '${summary.totalBillAmount.toStringAsFixed(2)} AED',
+                                              fontSize: font14,
+                                              fontweight: wt600,
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  },
                                 ),
-                              ),
+                              ],
+                            ),
+                          ),
 
-        
-                              // Add some spacing between each summary item
-                              if (index < widget.summaryData.length - 1) const SizedBox(height: 20),
-                            ],
-                          );
-                        },
+                          // Add some spacing between each summary item
+                          if (index < widget.summaryData.length - 1)
+                            const SizedBox(height: 20),
+                        ],
                       );
-                    }
-                ),
+                    },
+                  );
+                }),
                 sizedBoxHT50,
                 // sizedBoxHT20,
                 // PrimaryButtonWithIcon_Widget(
@@ -1645,207 +2038,225 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton:AnimatedSwitcher(
+      floatingActionButton: AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
-          child:
-          shouldHideFab?const SizedBox.shrink()
-              : Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
-              builder: (context12,salesmanPro,salesmanHomePro,child) {
-                return Container(
-                  height: 45,
-                  width: width,
-                  margin: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                  decoration: BoxDecoration(
-                    borderRadius:BorderRadius.circular(25),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        spreadRadius: 1,
-                        blurRadius: 3,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: ElevatedButton(
-                    // onPressed: () async {
-                    //   salesmanPro.toggleDismiss();
-                    //   salesmanPro.clearExtraAgreementControllers();
-                    //   salesmanPro.clearReturnControllers();
-                    //   salesmanPro.clearLostControllers();
-                    //   salesmanPro.clearCancelAgreement();
-                    //   salesmanPro.clearSaleDetailsControllers();
-                    //   salesmanPro.notifyAgreementPdf(false);
-                    //
-                    //   var fetchedCustomerDetails = await salesmanPro.getCustomerDetails(widget.customerData.customerId);
-                    //
-                    //   if (fetchedCustomerDetails != null) {
-                    //     final prefs = await SharedPreferences.getInstance();
-                    //     List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
-                    //
-                    //     final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
-                    //       staffRouteId.first,
-                    //       fetchedCustomerDetails.customerId,
-                    //     );
-                    //
-                    //     int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
-                    //     balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
-                    //
-                    //
-                    //     final totalFocBottle = await salesmanPro.todayBalanceFocBottles(
-                    //       staffRouteId.first,
-                    //       fetchedCustomerDetails.customerId,
-                    //     );
-                    //
-                    //     int balanceFoc = fetchedCustomerDetails.focBottlesCount! - totalFocBottle;
-                    //
-                    //
-                    //     balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
-                    //
-                    //     final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
-                    //       dsrBottles: balanceDsr, approvedFocBottles: balanceFoc,
-                    //     );
-                    //
-                    //
-                    //     salesExecutivePro.clearQrControllers();
-                    //     salesExecutivePro.checkStockAvailable(staffRouteId.first);
-                    //     salesmanPro.dismissSaleBool();
-                    //     salesmanPro.showOtherProducts(updatedCustomerDetails);
-                    //     salesmanPro.fetchPetBottlesAndTissue();
-                    //     salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
-                    //     salesmanPro.notifySalesShowCount(updatedCustomerDetails);
-                    //     salesmanPro.getCustomerCoupons(updatedCustomerDetails.region);
-                    //
-                    //     if (widget.from != 'salesman' && widget.from != 'driver') {
-                    //       callNext(
-                    //         SalesDetailsScreen(
-                    //           customerData: updatedCustomerDetails, // Pass the updated model here
-                    //           addedByPhone: widget.addedByPhone,
-                    //           addedById: widget.addedById,
-                    //           addedByName: widget.addedByName,
-                    //           fromWhere: 'SALES',
-                    //           phoneOrderId: '',
-                    //           userDesignation: '',
-                    //           fromShiftLocation: 'No',
-                    //         ),
-                    //         context,
-                    //       );
-                    //     }
-                    //   } else {
-                    //     ScaffoldMessenger.of(context).showSnackBar(
-                    //       const SnackBar(content: Text('Customer details not found')),
-                    //     );
-                    //   }
-                    // },
-                    onPressed: () => runOnce(() async {
-                      if (salesmanPro.customerDetailsLoading) {
+          child: shouldHideFab
+              ? const SizedBox.shrink()
+              : Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
+                  builder: (context12, salesmanPro, salesmanHomePro, child) {
+                  return Container(
+                    height: 45,
+                    width: width,
+                    margin: const EdgeInsets.symmetric(
+                        horizontal: 15, vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 3,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton(
+                      // onPressed: () async {
+                      //   salesmanPro.toggleDismiss();
+                      //   salesmanPro.clearExtraAgreementControllers();
+                      //   salesmanPro.clearReturnControllers();
+                      //   salesmanPro.clearLostControllers();
+                      //   salesmanPro.clearCancelAgreement();
+                      //   salesmanPro.clearSaleDetailsControllers();
+                      //   salesmanPro.notifyAgreementPdf(false);
+                      //
+                      //   var fetchedCustomerDetails = await salesmanPro.getCustomerDetails(widget.customerData.customerId);
+                      //
+                      //   if (fetchedCustomerDetails != null) {
+                      //     final prefs = await SharedPreferences.getInstance();
+                      //     List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
+                      //
+                      //     final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
+                      //       staffRouteId.first,
+                      //       fetchedCustomerDetails.customerId,
+                      //     );
+                      //
+                      //     int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
+                      //     balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
+                      //
+                      //
+                      //     final totalFocBottle = await salesmanPro.todayBalanceFocBottles(
+                      //       staffRouteId.first,
+                      //       fetchedCustomerDetails.customerId,
+                      //     );
+                      //
+                      //     int balanceFoc = fetchedCustomerDetails.focBottlesCount! - totalFocBottle;
+                      //
+                      //
+                      //     balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
+                      //
+                      //     final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
+                      //       dsrBottles: balanceDsr, approvedFocBottles: balanceFoc,
+                      //     );
+                      //
+                      //
+                      //     salesExecutivePro.clearQrControllers();
+                      //     salesExecutivePro.checkStockAvailable(staffRouteId.first);
+                      //     salesmanPro.dismissSaleBool();
+                      //     salesmanPro.showOtherProducts(updatedCustomerDetails);
+                      //     salesmanPro.fetchPetBottlesAndTissue();
+                      //     salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
+                      //     salesmanPro.notifySalesShowCount(updatedCustomerDetails);
+                      //     salesmanPro.getCustomerCoupons(updatedCustomerDetails.region);
+                      //
+                      //     if (widget.from != 'salesman' && widget.from != 'driver') {
+                      //       callNext(
+                      //         SalesDetailsScreen(
+                      //           customerData: updatedCustomerDetails, // Pass the updated model here
+                      //           addedByPhone: widget.addedByPhone,
+                      //           addedById: widget.addedById,
+                      //           addedByName: widget.addedByName,
+                      //           fromWhere: 'SALES',
+                      //           phoneOrderId: '',
+                      //           userDesignation: '',
+                      //           fromShiftLocation: 'No',
+                      //         ),
+                      //         context,
+                      //       );
+                      //     }
+                      //   } else {
+                      //     ScaffoldMessenger.of(context).showSnackBar(
+                      //       const SnackBar(content: Text('Customer details not found')),
+                      //     );
+                      //   }
+                      // },
+                      onPressed: () => runOnce(() async {
+                        if (salesmanPro.customerDetailsLoading) {
+                          showCustomLoader(context);
+                          return;
+                        }
+
+                        final BuildContext savedContext = context;
+
+                        salesmanPro.customerDetailsLoader(true);
                         showCustomLoader(context);
-                        return;
-                      }
 
-                      final BuildContext savedContext = context;
+                        try {
+                          salesmanPro.toggleDismiss();
+                          salesmanPro.clearExtraAgreementControllers();
+                          salesmanPro.clearReturnControllers();
+                          salesmanPro.clearLostControllers();
+                          salesmanPro.clearCancelAgreement();
+                          salesmanPro.clearSaleDetailsControllers();
+                          salesmanPro.notifyAgreementPdf(false);
 
-                      salesmanPro.customerDetailsLoader(true);
-                      showCustomLoader(context);
+                          var fetchedCustomerDetails =
+                              await salesmanPro.getCustomerDetails(
+                                  widget.customerData.customerId);
 
-                      try {
-                        salesmanPro.toggleDismiss();
-                        salesmanPro.clearExtraAgreementControllers();
-                        salesmanPro.clearReturnControllers();
-                        salesmanPro.clearLostControllers();
-                        salesmanPro.clearCancelAgreement();
-                        salesmanPro.clearSaleDetailsControllers();
-                        salesmanPro.notifyAgreementPdf(false);
+                          if (fetchedCustomerDetails != null) {
+                            final prefs = await SharedPreferences.getInstance();
+                            List<String>? staffRouteId =
+                                prefs.getStringList('routeId') ?? [];
 
-                        var fetchedCustomerDetails = await salesmanPro.getCustomerDetails(widget.customerData.customerId);
+                            final totalDsrBottle =
+                                await salesmanPro.todayBalanceDsrBottles(
+                              staffRouteId.first,
+                              fetchedCustomerDetails.customerId,
+                            );
 
-                        if (fetchedCustomerDetails != null) {
-                          final prefs = await SharedPreferences.getInstance();
-                          List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
+                            int balanceDsr = fetchedCustomerDetails.dsrBottles -
+                                totalDsrBottle;
+                            balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
 
-                          final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
-                            staffRouteId.first,
-                            fetchedCustomerDetails.customerId,
-                          );
+                            final totalFocBottle =
+                                await salesmanPro.todayBalanceFocBottles(
+                              staffRouteId.first,
+                              fetchedCustomerDetails.customerId,
+                            );
 
-                          int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
-                          balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
+                            int balanceFoc =
+                                fetchedCustomerDetails.focBottlesCount! -
+                                    totalFocBottle;
+                            balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
 
-                          final totalFocBottle = await salesmanPro.todayBalanceFocBottles(
-                            staffRouteId.first,
-                            fetchedCustomerDetails.customerId,
-                          );
+                            final updatedCustomerDetails =
+                                fetchedCustomerDetails.copyWith(
+                              dsrBottles: balanceDsr,
+                              approvedFocBottles: balanceFoc,
+                            );
 
-                          int balanceFoc = fetchedCustomerDetails.focBottlesCount! - totalFocBottle;
-                          balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
+                            salesExecutivePro.clearQrControllers();
+                            salesExecutivePro
+                                .checkStockAvailable(staffRouteId.first);
+                            salesmanPro.dismissSaleBool();
+                            salesmanPro
+                                .showOtherProducts(updatedCustomerDetails);
+                            salesmanPro.fetchPetBottlesAndTissue();
+                            salesmanPro.salesDetailsGrandTotalSum(
+                                updatedCustomerDetails);
+                            salesmanPro
+                                .notifySalesShowCount(updatedCustomerDetails);
+                            salesmanPro.getCustomerCoupons(
+                                updatedCustomerDetails.region,
+                                customerId: updatedCustomerDetails.customerId);
+                            await salesmanPro.getFiveGallonProductId();
+                            hideCustomLoader(context);
+                            await Future.delayed(
+                                const Duration(milliseconds: 200));
 
-                          final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
-                            dsrBottles: balanceDsr,
-                            approvedFocBottles: balanceFoc,
-                          );
+                            if (widget.from != 'salesman' &&
+                                widget.from != 'driver') {
+                              callNext(
+                                SalesDetailsScreen(
+                                  customerData: updatedCustomerDetails,
+                                  addedByPhone: widget.addedByPhone,
+                                  addedById: widget.addedById,
+                                  addedByName: widget.addedByName,
+                                  fromWhere: 'SALES',
+                                  phoneOrderId: '',
+                                  userDesignation: '',
+                                  fromShiftLocation: 'No',
+                                ),
+                                savedContext,
+                              );
+                            }
+                          } else {
+                            hideCustomLoader(context);
+                            await Future.delayed(
+                                const Duration(milliseconds: 200));
 
-                          salesExecutivePro.clearQrControllers();
-                          salesExecutivePro.checkStockAvailable(staffRouteId.first);
-                          salesmanPro.dismissSaleBool();
-                          salesmanPro.showOtherProducts(updatedCustomerDetails);
-                          salesmanPro.fetchPetBottlesAndTissue();
-                          salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
-                          salesmanPro.notifySalesShowCount(updatedCustomerDetails);
-                          salesmanPro.getCustomerCoupons(updatedCustomerDetails.region);
-                          await salesmanPro.getFiveGallonProductId();
-                          hideCustomLoader(context);
-                          await Future.delayed(Duration(milliseconds: 200));
-
-                          if (widget.from != 'salesman' && widget.from != 'driver') {
-                            callNext(
-                              SalesDetailsScreen(
-                                customerData: updatedCustomerDetails,
-                                addedByPhone: widget.addedByPhone,
-                                addedById: widget.addedById,
-                                addedByName: widget.addedByName,
-                                fromWhere: 'SALES',
-                                phoneOrderId: '',
-                                userDesignation: '',
-                                fromShiftLocation: 'No',
-                              ),
-                              savedContext,
+                            ScaffoldMessenger.of(savedContext).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Customer details not found')),
                             );
                           }
-                        } else {
-                          hideCustomLoader(context);
-                          await Future.delayed(Duration(milliseconds: 200));
-
-                          ScaffoldMessenger.of(savedContext).showSnackBar(
-                            const SnackBar(content: Text('Customer details not found')),
-                          );
+                        } finally {
+                          salesmanPro.customerDetailsLoader(false);
                         }
-                      } finally {
-                        salesmanPro.customerDetailsLoader(false);
-                      }
-                    }),
-                    style: ElevatedButton.styleFrom(
-                      side: const BorderSide(color: violet3F9D),
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                      }),
+                      style: ElevatedButton.styleFrom(
+                        side: const BorderSide(color: violet3F9D),
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        elevation: 0,
                       ),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      'Sale Again',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: violet3F9D,
-                        fontFamily: "Poppins",
-                        fontWeight: FontWeight.w600,
+                      child: const Text(
+                        'Sale Again',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: violet3F9D,
+                          fontFamily: "Poppins",
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                );
-              }
-          )
-      ),
+                  );
+                })),
     );
   }
 
@@ -1853,17 +2264,17 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
     showDialog(
       context: context,
       barrierDismissible:
-      false, // Prevents closing the dialog by tapping outside
+          false, // Prevents closing the dialog by tapping outside
       builder: (BuildContext context) {
         return AlertDialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 10),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
           content: Container(
             color: whiteF7F7,
             width: 400,
-            padding: EdgeInsets.symmetric(vertical: 1),
+            padding: const EdgeInsets.symmetric(vertical: 1),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1871,30 +2282,30 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                   "assets/images/Comfirm_Successfull.gif",
                   scale: 7,
                 ),
-                Text(
+                const Text(
                   'Successfully Delivered ',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                   ),
                 ),
-                SizedBox(height: 10),
-                Text_Widget(
+                const SizedBox(height: 10),
+                const Text_Widget(
                   text: 'Please Confirm Payment Received',
                   fontSize: 11,
                   fontweight: FontWeight.w400,
                   color: grey5454,
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(height: 10),
-                Text(
+                const SizedBox(height: 10),
+                const Text(
                   '196.5 AED',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 29,
                   ),
                 ),
-                SizedBox(height: 7),
+                const SizedBox(height: 7),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1927,12 +2338,16 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CompletedSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  CompletedSalesDetailsScreenForBuilding(
+      {super.key,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
-    Provider.of<SalesmenHomescreenProvider>(context);
+        Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -1950,11 +2365,18 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
+              SalesDetailsContainer_Widget(
+                customerData: CustomerDetailsModel.dummy(),
+                addedByPhone: addedByPhone,
+                addedById: addedById,
+                addedByName: addedByName,
+                viewFrom: '',
+              ),
               sizedBoxHT10,
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -2043,7 +2465,7 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT5,
-                    Divider(
+                    const Divider(
                       color: grey9B9B,
                       thickness: 1,
                     ),
@@ -2102,17 +2524,17 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible:
-      false, // Prevents closing the dialog by tapping outside
+          false, // Prevents closing the dialog by tapping outside
       builder: (BuildContext context) {
         return AlertDialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 10),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
           content: Container(
             color: whiteF7F7,
             width: 400,
-            padding: EdgeInsets.symmetric(vertical: 1),
+            padding: const EdgeInsets.symmetric(vertical: 1),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -2120,30 +2542,30 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
                   "assets/images/Comfirm_Successfull.gif",
                   scale: 7,
                 ),
-                Text(
+                const Text(
                   'Successfully Delivered ',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                   ),
                 ),
-                SizedBox(height: 10),
-                Text_Widget(
+                const SizedBox(height: 10),
+                const Text_Widget(
                   text: 'Please Confirm Payment Received ',
                   fontSize: 11,
                   fontweight: FontWeight.w400,
                   color: grey5454,
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(height: 10),
-                Text(
+                const SizedBox(height: 10),
+                const Text(
                   '196.5 AED',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 29,
                   ),
                 ),
-                SizedBox(height: 7),
+                const SizedBox(height: 7),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
