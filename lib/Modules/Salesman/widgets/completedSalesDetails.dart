@@ -712,8 +712,11 @@ class _CompletedSalesDetailsScreenState extends State<CompletedSalesDetailsScree
                                     
                                     // Check if payment type is ONLY "Coupon" (case-insensitive check)
                                     final List<dynamic> paymentTypes = summary.paymentsTypes ?? [];
-                                    final bool isOnlyCouponPayment = paymentTypes.length == 1 && 
-                                        paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
+                                    final bool isOnlyCouponPayment =( paymentTypes.length == 1 &&
+                                        paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON"))||((summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice)==summary.totalBillAmount);
+
+                                    print('$isOnlyCouponPayment JDEJFNEJFENJF ${summary.totalBillAmount} '
+                                        '${(summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice)}');
 
                                     return !isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData)?
                                     Container(
