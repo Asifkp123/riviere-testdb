@@ -69,7 +69,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                             return InkWell(
 
                               onTap: () async {
-
+                                salesmanPro.clearCoupon();
                                 // print('\nPRODUCT CLICKED: ${item.productId}');
                                 // print('   Product Name: ${item.productName}');
 
