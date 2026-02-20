@@ -472,7 +472,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                   if (salesManPro.fiveGallonLostFacility != 0) {
                                     tableItems.add(
                                       SalesTableItem(
-                                        itemName: 'Five Gallon',
+                                        itemName: 'Five Gallon (Lost)',
                                         saleType: 'Facility',
                                         price: widget.customerData.fiveGallonBottle.depositPrice,
                                         quantity: salesManPro.fiveGallonLostFacility,
@@ -3509,7 +3509,6 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                             ),
                           );
                         }
-
                         return Expanded(
                           child: SecondaryButton_Widget(
                             text: "Share",
@@ -3987,7 +3986,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if (salesManPro.fiveGallonLostFacility != 0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'Five Gallon',
+                          itemName: 'Five Gallon(Lost)',
                           saleType: 'Facility',
                           price: customerData.fiveGallonBottle.depositPrice,
                           quantity: salesManPro.fiveGallonLostFacility,

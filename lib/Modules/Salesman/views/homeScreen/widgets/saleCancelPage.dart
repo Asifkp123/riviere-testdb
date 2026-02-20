@@ -1,35 +1,38 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../controllers/salesManProvider.dart';
-import '../../../models/SalesManPhoneOrderModel.dart';
 import '../../../models/salesDetailsModel.dart';
 
 class CancelSalesDetailsScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CancelSalesDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  CancelSalesDetailsScreen(
+      {super.key,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
         Provider.of<SalesmenHomescreenProvider>(context);
-    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    SalesExecutiveProvider salesExecutivePro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -47,11 +50,18 @@ class CancelSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
+              SalesDetailsContainer_Widget(
+                customerData: CustomerDetailsModel.dummy(),
+                addedByPhone: addedByPhone,
+                addedById: addedById,
+                addedByName: addedByName,
+                viewFrom: '',
+              ),
               sizedBoxHT5,
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(20),
@@ -81,8 +91,9 @@ class CancelSalesDetailsScreen extends StatelessWidget {
               ),
               // sizedBoxHT5,
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(20),
@@ -99,7 +110,7 @@ class CancelSalesDetailsScreen extends StatelessWidget {
                           fontSize: font13,
                           fontweight: wt500,
                         ),
-                        Spacer(),
+                        const Spacer(),
                         Text_Widget(
                           text: '10:00 Am',
                           color: Colors.black,
@@ -165,10 +176,12 @@ class CancelSalesDetailsScreenForBuilding extends StatefulWidget {
   });
 
   @override
-  State<CancelSalesDetailsScreenForBuilding> createState() => _CancelSalesDetailsScreenForBuildingState();
+  State<CancelSalesDetailsScreenForBuilding> createState() =>
+      _CancelSalesDetailsScreenForBuildingState();
 }
 
-class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetailsScreenForBuilding> {
+class _CancelSalesDetailsScreenForBuildingState
+    extends State<CancelSalesDetailsScreenForBuilding> {
   void showCustomLoader(BuildContext context) {
     showDialog(
       context: context,
@@ -183,9 +196,9 @@ class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetails
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Column(
+            child: const Column(
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 CircularProgressIndicator(
                   valueColor: AlwaysStoppedAnimation<Color>(blue3F9D),
                 ),
@@ -218,11 +231,11 @@ class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetails
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    
+
     // Determine if FAB should be hidden based on role or viewFrom
-    bool shouldHideFab = widget.loginJobRole == "Sales Manager" || 
-                         widget.loginJobRole == "Branch Manager" || 
-                         widget.viewFrom == "PENDING_TASK";
+    bool shouldHideFab = widget.loginJobRole == "Sales Manager" ||
+        widget.loginJobRole == "Branch Manager" ||
+        widget.viewFrom == "PENDING_TASK";
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -249,7 +262,8 @@ class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetails
               sizedBoxHT5,
               Container(
                 margin: const EdgeInsets.only(top: 16),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(20),
@@ -278,7 +292,8 @@ class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetails
                     Align(
                       alignment: FractionalOffset.centerRight,
                       child: Text_Widget(
-                        text: outputDateTimeFormat.format(widget.cancelledData.cancelDate),
+                        text: outputDateTimeFormat
+                            .format(widget.cancelledData.cancelDate),
                         color: Colors.black87,
                         fontSize: font12,
                         fontweight: wt400,
@@ -302,8 +317,8 @@ class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetails
                   return Container(
                     height: 45,
                     width: width,
-                    margin:
-                        const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                    margin: const EdgeInsets.symmetric(
+                        horizontal: 15, vertical: 10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(25),
                       boxShadow: [
@@ -336,8 +351,9 @@ class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetails
                           salesmanPro.clearSaleDetailsControllers();
                           salesmanPro.notifyAgreementPdf(false);
 
-                          var fetchedCustomerDetails = await salesmanPro
-                              .getCustomerDetails(widget.customerData.customerId);
+                          var fetchedCustomerDetails =
+                              await salesmanPro.getCustomerDetails(
+                                  widget.customerData.customerId);
 
                           if (fetchedCustomerDetails != null) {
                             final prefs = await SharedPreferences.getInstance();
@@ -350,8 +366,8 @@ class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetails
                               fetchedCustomerDetails.customerId,
                             );
 
-                            int balanceDsr =
-                                fetchedCustomerDetails.dsrBottles - totalDsrBottle;
+                            int balanceDsr = fetchedCustomerDetails.dsrBottles -
+                                totalDsrBottle;
                             balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
 
                             final totalFocBottle =
@@ -375,14 +391,15 @@ class _CancelSalesDetailsScreenForBuildingState extends State<CancelSalesDetails
                             salesExecutivePro
                                 .checkStockAvailable(staffRouteId.first);
                             salesmanPro.dismissSaleBool();
-                            salesmanPro.showOtherProducts(updatedCustomerDetails);
-                            salesmanPro.fetchPetBottlesAndTissue();
                             salesmanPro
-                                .salesDetailsGrandTotalSum(updatedCustomerDetails);
+                                .showOtherProducts(updatedCustomerDetails);
+                            salesmanPro.fetchPetBottlesAndTissue();
+                            salesmanPro.salesDetailsGrandTotalSum(
+                                updatedCustomerDetails);
                             salesmanPro
                                 .notifySalesShowCount(updatedCustomerDetails);
-                            salesmanPro.getCustomerCoupons(
-                                updatedCustomerDetails.region);
+                            salesmanPro.getCustomerCoupons( updatedCustomerDetails.region,
+                                customerId: updatedCustomerDetails.customerId);
                             await salesmanPro.getFiveGallonProductId();
                             hideCustomLoader(context);
                             await Future.delayed(
@@ -448,7 +465,15 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
   CustomerDetailsModel customerData;
   String cancelReason;
   DateTime addedDate;
-  CancelSalesDetailsScreenForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.customerData,required this.cancelReason,required this.addedDate,});
+  CancelSalesDetailsScreenForPhoneOrder({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.customerData,
+    required this.cancelReason,
+    required this.addedDate,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -471,11 +496,17 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-
-              SalesDetailsContainer_Widget(customerData:customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
+              SalesDetailsContainer_Widget(
+                customerData: customerData,
+                addedByPhone: addedByPhone,
+                addedById: addedById,
+                addedByName: addedByName,
+                viewFrom: '',
+              ),
               sizedBoxHT5,
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -496,48 +527,52 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Consumer<SalesManProvider>(
-                        builder: (context34,salesmanPro,child) {
-                        return ListView.builder(
-                          padding: EdgeInsets.zero,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: salesmanPro.phoneOrderProductsList.length,
-                          itemBuilder: (context, index) {
-                            final product = salesmanPro.phoneOrderProductsList[index];
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4.0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded( // Prevent overflow
-                                    flex: 2,
-                                    child: Text_Widget(
-                                      text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
-                                      fontSize: font13,
-                                      fontweight: wt500,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  Text_Widget(
-                                    text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                        builder: (context34, salesmanPro, child) {
+                      return ListView.builder(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: salesmanPro.phoneOrderProductsList.length,
+                        itemBuilder: (context, index) {
+                          final product =
+                              salesmanPro.phoneOrderProductsList[index];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  // Prevent overflow
+                                  flex: 2,
+                                  child: Text_Widget(
+                                    text:
+                                        '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
                                     fontSize: font13,
                                     fontweight: wt500,
                                     color: Colors.black,
-                                    textAlign: TextAlign.right,
                                   ),
-                                ],
-                              ),
-                            );
-                          },
-                        );
-                      }
-                    ),
+                                ),
+                                Text_Widget(
+                                  text:
+                                      '${product.totalPrice.toStringAsFixed(2)} AED',
+                                  fontSize: font13,
+                                  fontweight: wt500,
+                                  color: Colors.black,
+                                  textAlign: TextAlign.right,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    }),
                   ],
                 ),
               ),
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(20),
@@ -567,8 +602,9 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
               ),
               // sizedBoxHT5,
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(20),
@@ -637,8 +673,15 @@ class RescheduledSalesDetailsForPhoneOrder extends StatelessWidget {
   CustomerDetailsModel customerData;
   String phoneOrderId;
   DateTime addedDate;
-  RescheduledSalesDetailsForPhoneOrder({super.key,required this.addedById,
-    required this.addedByName,required this.addedByPhone,required this.customerData,required this.phoneOrderId,required this.addedDate,});
+  RescheduledSalesDetailsForPhoneOrder({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.customerData,
+    required this.phoneOrderId,
+    required this.addedDate,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -662,11 +705,17 @@ class RescheduledSalesDetailsForPhoneOrder extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Column(
               children: [
-        
-                SalesDetailsContainer_Widget(customerData:customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, viewFrom: '',),
+                SalesDetailsContainer_Widget(
+                  customerData: customerData,
+                  addedByPhone: addedByPhone,
+                  addedById: addedById,
+                  addedByName: addedByName,
+                  viewFrom: '',
+                ),
                 sizedBoxHT15,
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(24),
@@ -687,47 +736,51 @@ class RescheduledSalesDetailsForPhoneOrder extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Consumer<SalesManProvider>(
-                          builder: (context34,salesmanPro,child) {
-                          return ListView.builder(
-                            padding: EdgeInsets.zero,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: salesmanPro.phoneOrderProductsList.length,
-                            itemBuilder: (context, index) {
-                              final product = salesmanPro.phoneOrderProductsList[index];
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded( // Prevent overflow
-                                      flex: 2,
-                                      child: Text_Widget(
-                                        text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
-                                        fontSize: font13,
-                                        fontweight: wt500,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                          builder: (context34, salesmanPro, child) {
+                        return ListView.builder(
+                          padding: EdgeInsets.zero,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: salesmanPro.phoneOrderProductsList.length,
+                          itemBuilder: (context, index) {
+                            final product =
+                                salesmanPro.phoneOrderProductsList[index];
+                            return Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 4.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    // Prevent overflow
+                                    flex: 2,
+                                    child: Text_Widget(
+                                      text:
+                                          '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
                                       fontSize: font13,
                                       fontweight: wt500,
                                       color: Colors.black,
-                                      textAlign: TextAlign.right,
                                     ),
-                                  ],
-                                ),
-                              );
-                            },
-                          );
-                        }
-                      ),
+                                  ),
+                                  Text_Widget(
+                                    text:
+                                        '${product.totalPrice.toStringAsFixed(2)} AED',
+                                    fontSize: font13,
+                                    fontweight: wt500,
+                                    color: Colors.black,
+                                    textAlign: TextAlign.right,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      }),
                     ],
                   ),
                 ),
                 sizedBoxHT20,
-        
               ],
             ),
           ),
