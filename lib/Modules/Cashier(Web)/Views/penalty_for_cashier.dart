@@ -16,7 +16,7 @@ import '../Controllers/casher_controller.dart';
 
 class BottleLossForCashier extends StatelessWidget {
   String fromWhere;
-   BottleLossForCashier({super.key,required this.fromWhere});
+    BottleLossForCashier({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
