@@ -3180,6 +3180,17 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       provider.checkGrandTotalAmount(context, paymentType, widget.customerData,fromWhere,);
                     }
                     if(paymentType=='Coupon'){
+
+                      provider.removeFullSelectedCoupon();
+                      provider.salesDetailsGrandTotalSum(widget.customerData);
+
+                      // Then validate payments
+                      // provider.checkGrandTotalAmount(
+                      //   context,
+                      //   "COUPON_UPDATE",
+                      //   widget.customerData,
+                      //   widget.fromWhere,
+                      // );
                       provider.checkGrandTotalAmount(
                           context,
                           paymentType,
