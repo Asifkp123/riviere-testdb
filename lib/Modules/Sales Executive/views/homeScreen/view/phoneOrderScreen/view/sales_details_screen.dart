@@ -774,17 +774,15 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           final int recheckNewCount =
                                               recheckCount + 1;
 
-                                          // 🔹 Stock-based restriction
-                                          if (recheckNewCount > stockCount) {
-                                            showWarningSnackBar(context,
-                                                '⚠️ Only $stockCount items available in stock');
-                                            salesManPro
-                                                .resetSaleAndReturnCounts();
-                                            salesManPro.isIncrementSaleLoading =
-                                                false;
-                                            salesManPro.notifyListeners();
-                                            return;
-                                          }
+                                // 🔹 Stock-based restriction
+                                // if (recheckNewCount > stockCount) {
+                                  if (recheckNewCount > (stockCount + recheckCount)) {
+                                  showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                salesManPro.resetSaleAndReturnCounts();
+                                salesManPro.isIncrementSaleLoading = false;
+                                salesManPro.notifyListeners();
+                                return;
+                                }
 
                                           // 🔹 Logical restriction based on bottles count
                                           if (maxPossible >= recheckNewCount) {
@@ -807,15 +805,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               return;
                                             }
 
-                                            if (finalNewCount > stockCount) {
-                                              showWarningSnackBar(context,
-                                                  '⚠️ Only $stockCount items available in stock');
-                                              salesManPro
-                                                      .isIncrementSaleLoading =
-                                                  false;
-                                              salesManPro.notifyListeners();
-                                              return;
-                                            }
+                                // if (finalNewCount > stockCount) {
+                                if (finalNewCount > (stockCount + finalCheckCount)) {
+                                  showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                  salesManPro.isIncrementSaleLoading = false;
+                                  salesManPro.notifyListeners();
+                                  return;
+                                }
 
                                             // 🔓 Clear flag right before calling incrementSale
                                             // (incrementSale checks this flag and returns if true)
@@ -1391,225 +1387,193 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   List<String> staffRouteId =
                                                       [];
 
-                                                  if (widget.newfrom ==
-                                                      'SALES_EXECUTIVE') {
-                                                    // It returns a String → convert to List<String>
-                                                    final selectedId =
-                                                        await PrefsHelper
-                                                            .getSelectedId(); // String
-                                                    staffRouteId = [selectedId];
-                                                  } else {
-                                                    final prefs =
-                                                        await SharedPreferences
-                                                            .getInstance();
-                                                    staffRouteId =
-                                                        prefs.getStringList(
-                                                                'routeId') ??
-                                                            [];
-                                                  }
-                                                  await salesmanPro
-                                                      .incrementProduct(context,
-                                                          item, staffRouteId);
-                                                  salesmanPro
-                                                      .salesDetailsGrandTotalSum(
-                                                          widget.customerData);
-                                                  salesmanPro
-                                                      .clearPaymentSelections();
-                                                  salesmanPro
-                                                      .revalidatePaymentAmounts(
-                                                          context,
-                                                          widget.customerData,
-                                                          widget.fromWhere);
-                                                },
-                                                child: const CircleAvatar(
-                                                  radius: 15,
-                                                  backgroundColor: blueF3FF,
-                                                  child: Icon(
-                                                    CupertinoIcons.plus,
-                                                    color: blue3F9D,
-                                                    size: 18,
+                                                              if (widget.newfrom == 'SALES_EXECUTIVE') {
+                                                                // It returns a String → convert to List<String>
+                                                                final selectedId = await PrefsHelper.getSelectedId(); // String
+                                                                staffRouteId = selectedId != null ? [selectedId] : [];
+                                                              } else {
+                                                                final prefs = await SharedPreferences.getInstance();
+                                                                staffRouteId = prefs.getStringList('routeId') ?? [];
+                                                              }
+                                                              await salesmanPro.incrementProduct(context, item, staffRouteId!);
+                                                              salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                              salesmanPro.clearPaymentSelections();
+                                                              salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
+                                                            },
+                                                            child: const CircleAvatar(
+                                                              radius: 15,
+                                                              backgroundColor: blueF3FF,
+                                                              child: Icon(
+                                                                CupertinoIcons.plus,
+                                                                color: blue3F9D,
+                                                                size: 18,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          sizedBoxHT20,
+                                          const Divider(
+                                            color: grey9B9B,
+                                            thickness: 1,
+                                          ),
+                                          Consumer<SalesManProvider>(
+                                              builder: (context58, salesmanPro, child) {
+                                            return Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                              children: <Widget>[
+                                                Transform.scale(
+                                                  scale: 1.25,
+                                                  child: Radio<String>(
+                                                    value: 'One Time',
+                                                    activeColor: blue3F9D,
+                                                    groupValue: item.plans,
+                                                    onChanged: (value){
+                                                      salesmanPro.selectedPlanType(value!,item);
+                                                    }
                                                   ),
                                                 ),
-                                              );
-                                            }),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  sizedBoxHT20,
-                                  const Divider(
-                                    color: grey9B9B,
-                                    thickness: 1,
-                                  ),
-                                  Consumer<SalesManProvider>(
-                                      builder: (context58, salesmanPro, child) {
-                                    return Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: <Widget>[
-                                        Transform.scale(
-                                          scale: 1.25,
-                                          child: Radio<String>(
-                                              value: 'One Time',
-                                              activeColor: blue3F9D,
-                                              groupValue: item.plans,
-                                              onChanged: (value) {
-                                                salesmanPro.selectedPlanType(
-                                                    value!, item);
-                                              }),
-                                        ),
-                                        Text_Widget(
-                                          text: 'One Time',
-                                          fontSize: font13,
-                                          fontweight: wt600,
-                                        ),
-                                        Transform.scale(
-                                          scale: 1.25,
-                                          child: Radio<String>(
-                                              value: 'Weekly',
-                                              activeColor: blue3F9D,
-                                              groupValue: item.plans,
-                                              onChanged: (value) {
-                                                salesmanPro.selectedPlanType(
-                                                    value!, item);
-                                              }),
-                                        ),
-                                        Text_Widget(
-                                          text: 'Weekly',
-                                          fontSize: font13,
-                                          fontweight: wt600,
-                                        ),
-                                        Transform.scale(
-                                          scale: 1.25,
-                                          child: Radio<String>(
-                                              value: 'Monthly',
-                                              activeColor: blue3F9D,
-                                              groupValue: item.plans,
-                                              onChanged: (value) {
-                                                salesmanPro.selectedPlanType(
-                                                    value!, item);
-                                              }),
-                                        ),
-                                        Text_Widget(
-                                          text: 'Monthly',
-                                          fontSize: font13,
-                                          fontweight: wt600,
-                                        ),
-                                      ],
-                                    );
-                                  }),
-                                  const Divider(
-                                    color: grey9B9B,
-                                    thickness: 1,
-                                  ),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: 'Total Price',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Text_Widget(
-                                        text:
-                                            "${item.price * item.salesCount} AED",
-                                        fontSize: font16,
-                                        fontweight: wt600,
-                                        color: blue3F9D,
-                                      ),
-                                    ],
-                                  )
-                                ],
-                              ),
-                            ),
-                          );
-                        });
-                  }),
-                  SizedBox(
-                    height: 45,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: PrimaryButton_Widget(
-                              text: 'Add other product +',
-                              backgroundColor: blueF3FF,
-                              textColor: blue3F9D,
-                              width: width / 2.15,
-                              height: 50,
-                              fontweight: wt400,
-                              fontSize: font13,
-                              onPressed: () {
-                                showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (BuildContext context5) {
-                                      return Dialog(
-                                          insetPadding:
-                                              const EdgeInsets.symmetric(
-                                                  horizontal: 15, vertical: 10),
-                                          // backgroundColor: whiteF7F7,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(20.0),
+                                                Text_Widget(
+                                                  text: 'One Time',
+                                                  fontSize: font13,
+                                                  fontweight: wt600,
+                                                ),
+                                                Transform.scale(
+                                                  scale: 1.25,
+                                                  child: Radio<String>(
+                                                    value: 'Weekly',
+                                                    activeColor: blue3F9D,
+                                                    groupValue: item.plans,
+                                                      onChanged: (value){
+                                                        salesmanPro.selectedPlanType(value!,item);
+                                                      }
+                                                  ),
+                                                ),
+                                                Text_Widget(
+                                                  text: 'Weekly',
+                                                  fontSize: font13,
+                                                  fontweight: wt600,
+                                                ),
+                                                Transform.scale(
+                                                  scale: 1.25,
+                                                  child: Radio<String>(
+                                                    value: 'Monthly',
+                                                    activeColor: blue3F9D,
+                                                      groupValue: item.plans,
+                                                      onChanged: (value){
+                                                        salesmanPro.selectedPlanType(value!,item);
+                                                      }
+                                                  ),
+                                                ),
+                                                Text_Widget(
+                                                  text: 'Monthly',
+                                                  fontSize: font13,
+                                                  fontweight: wt600,
+                                                ),
+                                              ],
+                                            );
+                                          }),
+                                          const Divider(
+                                            color: grey9B9B,
+                                            thickness: 1,
                                           ),
-                                          child: ShowAddOtherProductDialoge(
-                                            customerData: widget.customerData,
-                                            newFrom: widget.newfrom.toString(),
-                                          ));
-                                    });
-                              }),
-                        ),
-                        sizedBoxWT5,
-                        Expanded(
-                          child: Consumer<SalesManProvider>(
-                              builder: (context23, salesmanPro, child) {
-                            return InkWell(
-                              onTap: () => runOnce(() {
-                                ServiceAgreementProviderForSalesMan
-                                    agreementPro = Provider.of<
-                                            ServiceAgreementProviderForSalesMan>(
-                                        context,
-                                        listen: false);
-                                salesExecutivePro.clearQrControllers();
-                                agreementPro.onCategorySelected("Extra");
-                                salesmanPro.clearExtraAgreementControllers();
-                                salesmanPro.clearReturnControllers();
-                                salesmanPro.clearLostControllers();
-                                salesmanPro.clearCancelAgreement();
-                                salesmanPro.clearAgreements();
-                                salesmanPro.clearInHandControllers();
-                                salesmanPro.clearCouponSelection();
-                                salesmanPro.salesDetailsGrandTotalSum(
-                                    widget.customerData);
-                                callNext(
-                                    ServiceAgreementSubscreen(
-                                      customerData: widget.customerData,
-                                      fromWhere: widget.fromWhere,
-                                      phoneOrderId: widget.phoneOrderId,
-                                      fromShiftLocation:
-                                          widget.fromShiftLocation,
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: 'Total Price',
+                                                fontSize: font14,
+                                                fontweight: wt600,
+                                              ),
+                                              Text_Widget(
+                                                text:"${item.price*item.salesCount} AED",
+                                                fontSize: font16,
+                                                fontweight: wt600,
+                                                color: blue3F9D,
+                                              ),
+                                            ],
+                                          )
+                                        ],
+                                      ),
                                     ),
-                                    context);
-                              }),
-                              child: PrimaryButtonWithIcon_Widget(
-                                  text: 'Service Agreements',
-                                  image:
-                                      'assets/icons/serviceAgreement_Icon.png',
-                                  backgroundColor: blue8ED0,
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  width: width / 2.5,
-                                  height: 50,
-                                  onPressed: () {}),
-                            );
-                          }),
-                        ),
-                      ],
+                                  );
+                         }
+                       );
+                     }
+                   ),
+                    SizedBox(
+                      height: 45,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: PrimaryButton_Widget(
+                                text: 'Add other product +',
+                                backgroundColor: blueF3FF,
+                                textColor: blue3F9D,
+                                width: width / 2.15,
+                                height: 50,
+                                fontweight: wt400,
+                                fontSize: font13,
+                                onPressed: () {
+
+                                  showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (BuildContext context5) {
+                                        return Dialog(
+                                            insetPadding:const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+                                            // backgroundColor: whiteF7F7,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(20.0),
+                                            ),
+                                            child:ShowAddOtherProductDialoge(customerData: widget.customerData,newFrom: widget.newfrom.toString(),));
+                                      });
+                                }),
+                          ),
+                          sizedBoxWT5,
+                          Expanded(
+                            child: Consumer<SalesManProvider>(
+                              builder: (context23,salesmanPro,child) {
+                                return InkWell(
+                                  onTap: ()=>runOnce(() {
+                ServiceAgreementProviderForSalesMan agreementPro= Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
+                                    salesExecutivePro.clearQrControllers();
+                                    agreementPro.onCategorySelected("Extra");
+                            salesmanPro.clearExtraAgreementControllers();
+                             salesmanPro.clearReturnControllers();
+                            salesmanPro.clearLostControllers();
+                              salesmanPro.clearCancelAgreement();
+                        salesmanPro.clearAgreements();
+                        salesmanPro.clearInHandControllers();
+                        salesmanPro.clearCouponSelection();
+                salesmanPro.resetSaleAndReturnCounts();
+                salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                    callNext(ServiceAgreementSubscreen(customerData: widget.customerData,
+                                      fromWhere: widget.fromWhere, phoneOrderId: widget.phoneOrderId, fromShiftLocation: widget.fromShiftLocation,), context);
+                                  }),
+                                  child: PrimaryButtonWithIcon_Widget(
+                                      text: 'Service Agreements',
+                                      image: 'assets/icons/serviceAgreement_Icon.png',
+                                      backgroundColor: blue8ED0,
+                                      fontSize: font12,
+                                      fontweight: wt400,
+                                      width: width / 2.5,
+                                      height: 50,
+                                      onPressed: () {}),
+                                );
+                              }
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
 
                   // Consumer<SalesManProvider>(
                   //   builder: (context32,salesmanPro,child) {
@@ -3687,8 +3651,17 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     }
 
     Future.delayed(const Duration(seconds: 4), () async {
+      String cash = salesmanPro.paymentControllers['Cash']?.text ?? '0';
+      double cashTotal =
+      cash.trim().isEmpty ? 0.0 : double.parse(cash);
+
+      String card = salesmanPro.paymentControllers['Card']?.text ?? '0';
+      double cardTotal =
+      cash.trim().isEmpty ? 0.0 : double.parse(card);
+      print('CASH $cashTotal CARD $cardTotal : Total ${(cardTotal+cashTotal)} ExtraAgre ${salesmanPro.extraFiveGallonTotalPrice}');
       if (salesmanPro.selectedPaymentTypes.length == 1 &&
-          salesmanPro.selectedPaymentTypes.contains("Coupon")) {
+          salesmanPro.selectedPaymentTypes.contains("Coupon")
+      ) {
         final prefs = await SharedPreferences.getInstance();
 
         String? userId = prefs.getString('userId');
@@ -3749,7 +3722,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
               ),
               context);
         }
-      } else {
+      }
+      else {
+        if(((salesmanPro.extraFiveGallonDepositQty!=0||
+            salesmanPro.extraFiveGallonFacilityQty!=0||
+            salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0))&&
+            (salesmanPro.extraFiveGallonTotalPrice==(cashTotal+cardTotal)))){
+          // salesmanPro.notifyAgreementPdf(false);
+        }
         back(context);
         print(widget.fromWhere);
         print(widget.phoneOrderId);
@@ -3774,48 +3754,54 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     salesmanPro.isResendOtpLoader(false);
   }
 
-  Widget buildPaymentCheckbox(
-      BuildContext context, String paymentType, String fromWhere) {
-    return Consumer<SalesManProvider>(builder: (context32, provider, child) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Transform.scale(
-            scale: 1.2,
-            child: Checkbox(
-              value: provider.selectedPaymentTypes.contains(paymentType),
-              activeColor: Colors.blue,
-              onChanged: (bool? value) {
-                provider.togglePaymentSelection(paymentType);
-                // if(!value!){
-                //   provider.checkGrandTotalAmount(context,paymentType,customerData);
-                // }
-                if (!value! && provider.selectedPaymentTypes.length > 1) {
-                  provider.checkGrandTotalAmount(
-                    context,
-                    paymentType,
-                    widget.customerData,
-                    fromWhere,
-                  );
-                }
-                if (paymentType == 'Coupon') {
-                  provider.checkGrandTotalAmount(
-                    context,
-                    paymentType,
-                    widget.customerData,
-                    fromWhere,
-                  );
-                }
-              },
-            ),
-          ),
-          Text(paymentType,
-              style:
-                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-        ],
+    Widget buildPaymentCheckbox(BuildContext context,String paymentType,String fromWhere) {
+      return Consumer<SalesManProvider>(
+        builder: (context32,provider,child) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Transform.scale(
+                scale: 1.2,
+                child: Checkbox(
+                  value: provider.selectedPaymentTypes.contains(paymentType),
+                  activeColor: Colors.blue,
+                  onChanged: (bool? value) {
+                    provider.togglePaymentSelection(paymentType);
+                    // if(!value!){
+                    //   provider.checkGrandTotalAmount(context,paymentType,customerData);
+                    // }
+                    if(!value! && provider.selectedPaymentTypes.length > 1) {
+                      provider.checkGrandTotalAmount(context, paymentType, widget.customerData,fromWhere,);
+                    }
+                    if(paymentType=='Coupon'){
+
+                      provider.removeFullSelectedCoupon();
+                      provider.salesDetailsGrandTotalSum(widget.customerData);
+
+                      // Then validate payments
+                      // provider.checkGrandTotalAmount(
+                      //   context,
+                      //   "COUPON_UPDATE",
+                      //   widget.customerData,
+                      //   widget.fromWhere,
+                      // );
+                      provider.checkGrandTotalAmount(
+                          context,
+                          paymentType,
+                          widget.customerData,
+                          fromWhere,
+                      );
+                    }
+
+                  },
+                ),
+              ),
+              Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            ],
+          );
+        }
       );
-    });
-  }
+    }
 
   void showConfirmationDialog(BuildContext context) {
     showDialog(

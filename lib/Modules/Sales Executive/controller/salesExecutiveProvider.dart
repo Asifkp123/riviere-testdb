@@ -1751,6 +1751,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         errorText2 = null;
       } else if (value == "Coupon") {
         errorText3 = null;
+          removeFullSelectedCoupon();
+
       }
     } else {
       salesPaymentType.add(value);
@@ -1761,6 +1763,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       checkGrandAmountEqual = false;
     }
+    notifyListeners();
+  }
+
+  void removeFullSelectedCoupon() {
+    selectedCoupons.clear();
+
     notifyListeners();
   }
 

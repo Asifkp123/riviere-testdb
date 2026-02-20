@@ -5522,13 +5522,13 @@ class CombinedPdfExport {
     List<Map<String, dynamic>> tableItems = [];
 
     // Calculate number of coupons
-    int numberOfCoupons =
-        salesmanPro.couponsDataList.where((item) => item.isSelected).length;
-
-    // Calculate water quantity excluding coupon payments
     int waterQuantityForInvoice = salesmanPro.dsrSaleCount;
     if (salesmanPro.selectedPaymentTypes.contains("Coupon")) {
-      waterQuantityForInvoice = salesmanPro.dsrSaleCount - numberOfCoupons;
+      int totalCouponUnits = salesmanPro.selectedCoupons.fold(
+        0, (sum, c) => sum + c.redeemedCount,
+      );
+      waterQuantityForInvoice = salesmanPro.dsrSaleCount - totalCouponUnits;
+      if (waterQuantityForInvoice < 0) waterQuantityForInvoice = 0;
     }
 
     if (waterQuantityForInvoice > 0) {
@@ -8533,7 +8533,8 @@ class ServiceAgreementsPdfExportInDb {
     }
     if (agreementData.fiveGallonBottle.facility != 0) {
       tableData.add([
-        'Five Gallon',
+        agreementType == "Lost"
+            ?'Five Gallon(Lost)':'Five Gallon',
         'Facility',
         agreementType == "Lost"
             ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
@@ -11929,13 +11930,13 @@ class ServiceAgreementsPdfExportInDb {
     // Calculate water quantity excluding coupon payments
     final List<dynamic> paymentTypes = summaryData.paymentsTypes ?? [];
     final bool hasCouponPayment = paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
-    
+
     int waterQuantityForInvoice = summaryData.filledfivegallonbottle;
     if (hasCouponPayment) {
       // Subtract coupon count from total water count
       waterQuantityForInvoice = summaryData.filledfivegallonbottle - summaryData.couponCount;
     }
-    
+
     if (waterQuantityForInvoice > 0) {
       double rate = customerData.customerPrice;
       int quantity = waterQuantityForInvoice;
@@ -11984,11 +11985,11 @@ class ServiceAgreementsPdfExportInDb {
     print("Total products in summary: ${summaryData.products.length}");
     for (var item in summaryData.products.values) {
       print("Processing product: ${item.productName}, Category: ${item.productCategory}, Plan: ${item.plans}, Quantity: ${item.quantity}, Price: ${item.price}");
-      
+
       // Check if it's tissue (case-insensitive)
       bool isTissue = item.productName.toLowerCase().contains("tissue");
 
-      
+
       // Skip Facility plan items (except tissue and except for LOST agreements)
       if (item.productCategory == "Accessories" && item.plans == "Facility" && !isTissue) {
         print("SKIPPING: Accessories with Facility plan - ${item.productName}");
@@ -11997,7 +11998,7 @@ class ServiceAgreementsPdfExportInDb {
 
       // Include products based on category and plan
       bool shouldInclude = false;
-      
+
       if (item.productCategory == "Accessories") {
         // Include Accessories with Sale plan OR Tissue (regardless of plan)
         shouldInclude = item.plans == "Sale" || isTissue;
@@ -12015,7 +12016,7 @@ class ServiceAgreementsPdfExportInDb {
         shouldInclude = isTissue;
         print("Other category (${item.productCategory}) - shouldInclude: $shouldInclude (isTissue: $isTissue)");
       }
-      
+
       if (shouldInclude && item.quantity > 0) {
         double rate = item.price;
         int quantity = item.quantity;
@@ -12127,7 +12128,7 @@ class ServiceAgreementsPdfExportInDb {
         pw.TableRow(
           children: [
             _buildTableDataCell(slNo.toString(), font: font),
-            _buildTableDataCell('Five Gallon (Facility)', font: font),
+            _buildTableDataCell('Five Gallon (Lost)(Facility)', font: font),
             _buildTableDataCell(quantity.toString(), font: font),
             _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
             _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),

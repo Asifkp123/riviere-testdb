@@ -253,7 +253,6 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                                                   }
                                                   return SingleChildScrollView(
                                                     child: ProductGridViewForAdmin(
-
                                                       inHandProductData: provider
                                                           .inHandProductData,
                                                     ),
@@ -306,12 +305,12 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                                   // Convert CustomerReportModel to CustomerDetailsModel
                                   CustomerDetailsModel customerDetails = CustomerDetailsModel.fromMap(customer.toMap(), customer.customerId);
                                   
-                                  callNext(ServiceAgreementSubscreen(
-                                    customerData: customerDetails,
-                                    fromWhere: "Admin",
-                                    phoneOrderId: "",
-                                    fromShiftLocation: "",
-                                  ), context);
+                                  // callNext(AdminServiceAgreementSubscreen(
+                                  //   customerData: customerDetails,
+                                  //   fromWhere: "Admin",
+                                  //   phoneOrderId: "",
+                                  //   fromShiftLocation: "",
+                                  // ), context);
                                 },
                                 child: Container(
                                     padding: const EdgeInsets.symmetric(

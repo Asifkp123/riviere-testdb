@@ -128,7 +128,7 @@ class _CompletedSalesDetailsScreenState
 
   @override
   Widget build(BuildContext context) {
-    print('${widget.from} FRKMFRKFRF ');
+    print(widget.from+' '+widget.fromWhere+' FRKMFRKFRF ');
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
@@ -841,117 +841,77 @@ class _CompletedSalesDetailsScreenState
                                 paymentTypes.any((type) =>
                                     type.toString().toUpperCase() == "COUPON");
 
-                            return !isOnlyCouponPayment &&
-                                    salesManPro
-                                        .shouldShowInvoiceForSaleCompleted(
-                                            widget.summaryData)
-                                ? Container(
-                                    margin: const EdgeInsets.only(
-                                        top: 15, bottom: 10),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 11, vertical: 18),
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                            BorderRadius.circular(24)),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                          text: documentTitle,
-                                          fontSize: 15,
-                                          color: blue3F9D,
-                                          fontweight: wt500,
-                                        ),
-                                        sizedBoxHT10,
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            InkWell(
-                                              onTap: (salesManPro
-                                                              .invoiceLoadingStates[
-                                                          index] ??
-                                                      false)
-                                                  ? null
-                                                  : () async {
-                                                      salesManPro
-                                                          .invoiceLoaderAt(
-                                                              index, true);
-                                                      await ServiceAgreementsPdfExportInDb
-                                                          .downloadInvoiceForCompleteSale(
-                                                        agreementType:
-                                                            formattedAgreement,
-                                                        customerData:
-                                                            widget.customerData,
-                                                        totalAmount:
-                                                            summary.grandTotal,
-                                                        context: context,
-                                                        billId: summary.billId,
-                                                        summaryData: summary,
-                                                        showDeliveryNote:
-                                                            showDeliveryNote,
-                                                      );
-                                                      salesManPro
-                                                          .invoiceLoaderAt(
-                                                              index, false);
-                                                    },
-                                              child: Container(
-                                                height: height / 19,
-                                                width: width / 2.5,
-                                                alignment: Alignment.center,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  border: Border.all(
-                                                      color: Colors.black,
-                                                      width: 0.5),
-                                                ),
-                                                child: (salesManPro
-                                                                .invoiceLoadingStates[
-                                                            index] ??
-                                                        false)
-                                                    // salesManPro.isLoadingInvoice
-                                                    ? const SizedBox(
-                                                        height: 18,
-                                                        width: 18,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                                color:
-                                                                    blue2C3F))
-                                                    : Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Image.asset(
-                                                            "assets/images/export.png",
-                                                            scale: 3,
-                                                          ),
-                                                          const SizedBox(
-                                                              width: 7),
-                                                          Expanded(
-                                                            child: Text_Widget(
-                                                              text: shareLabel,
-                                                              fontSize: 13,
-                                                              fontweight: wt500,
-                                                              textOverflow:
-                                                                  TextOverflow
-                                                                      .ellipsis,
-                                                            ),
-                                                          )
-                                                        ],
-                                                      ),
-                                              ),
-                                            ),
-                                            if (widget.viewFrom == "")
+                                    return !isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData)?
+                                    Container(
+                                      margin: const EdgeInsets.only(top: 15,bottom: 10),
+                                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(
+                                            text: documentTitle,
+                                            fontSize: 15,
+                                            color: blue3F9D,
+                                            fontweight: wt500,
+                                          ),
+                                          sizedBoxHT10,
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
                                               InkWell(
-                                                onTap: (salesManPro
-                                                                .view_InvoiceLoadingStates[
-                                                            index] ??
-                                                        false)
+                                                onTap: (salesManPro.invoiceLoadingStates [index]??false)
+                                                    ? null
+                                                    : () async {
+                                                  salesManPro.invoiceLoaderAt(index,true);
+                                                  await ServiceAgreementsPdfExportInDb.downloadInvoiceForCompleteSale(
+                                                    agreementType: formattedAgreement,
+                                                    customerData: widget.customerData,
+                                                    totalAmount: summary.grandTotal,
+                                                    context: context,
+                                                    billId: summary.billId,
+                                                    summaryData: summary,
+                                                    showDeliveryNote: showDeliveryNote,
+                                                  );
+                                                  salesManPro.invoiceLoaderAt(index,false);
+                                                },
+                                                child: Container(
+                                                  height: height / 19,
+                                                  width: width/2.5,
+                                                  alignment: Alignment.center,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius: BorderRadius.circular(10),
+                                                    border: Border.all(color: Colors.black, width: 0.5),
+                                                  ),
+                                                  child:(salesManPro.invoiceLoadingStates [index]??false)
+                                                  // salesManPro.isLoadingInvoice
+                                                      ? const SizedBox(
+                                                      height: 18,
+                                                      width: 18,
+                                                      child: CircularProgressIndicator(color: blue2C3F))
+                                                      : Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Image.asset(
+                                                        "assets/images/export.png",
+                                                        scale: 3,
+                                                      ),
+                                                      const SizedBox(width: 7),
+                                                      Text_Widget(
+                                                        text: shareLabel,
+                                                        fontSize: 13,
+                                                        fontweight: wt500,
+                                                        textOverflow: TextOverflow.ellipsis,
+                                                      )
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                              if(widget.viewFrom == "")
+                                                InkWell(
+                                                onTap: (salesManPro.view_InvoiceLoadingStates [index]??false)
                                                     ? null
                                                     : () async {
                                                         salesManPro
@@ -1031,31 +991,18 @@ class _CompletedSalesDetailsScreenState
                                                                   color:
                                                                       blue2C3F))
                                                       : Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .start,
-                                                          children: [
-                                                            const Icon(
-                                                              Icons
-                                                                  .remove_red_eye,
-                                                              color: blue3F9D,
-                                                            ),
-                                                            const SizedBox(
-                                                                width: 7),
-                                                            Expanded(
-                                                              child:
-                                                                  Text_Widget(
-                                                                text: viewLabel,
-                                                                fontSize: 13,
-                                                                fontweight:
-                                                                    wt500,
-                                                                textOverflow:
-                                                                    TextOverflow
-                                                                        .ellipsis,
-                                                              ),
-                                                            )
-                                                          ],
-                                                        ),
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Icon(Icons.remove_red_eye,color: blue3F9D,),
+                                                      const SizedBox(width: 7),
+                                                      Text_Widget(
+                                                        text: viewLabel,
+                                                        fontSize: 13,
+                                                        fontweight: wt500,
+                                                        textOverflow: TextOverflow.ellipsis,
+                                                      )
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
                                           ],
