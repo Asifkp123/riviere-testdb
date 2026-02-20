@@ -5054,9 +5054,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       'Excess',
     ];
 
-    /// ============================
-    /// HEADER ROW
-    /// ============================
+
     sheet.appendRow(headers);
 
     for (int i = 0; i < headers.length; i++) {
@@ -5068,9 +5066,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       );
     }
 
-    /// ============================
-    /// DATA ROWS
-    /// ============================
+
     for (var route in routeDataList) {
       sheet.appendRow([
         route['routeName'] ?? '',
@@ -5095,9 +5091,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       ]);
     }
 
-    /// ============================
-    /// CALCULATE TOTAL (Correct Logic)
-    /// ============================
+
     if (routeDataList.isNotEmpty) {
       final calculatedTotal = {
         'totalLoad': routeDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
@@ -5143,7 +5137,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         calculatedTotal['excess'],
       ]);
 
-      /// Make Total Row Bold
       for (int i = 0; i < headers.length; i++) {
         var cell = sheet.cell(
           excelLib.CellIndex.indexByColumnRow(
@@ -5159,16 +5152,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-    /// ============================
-    /// AUTO COLUMN WIDTH
-    /// ============================
+
     for (int i = 0; i < headers.length; i++) {
       sheet.setColWidth(i, 18);
     }
 
-    /// ============================
-    /// SAVE FILE
-    /// ============================
+
     final bytes = excel.encode();
     final blob = html.Blob([bytes]);
     final url = html.Url.createObjectUrlFromBlob(blob);
@@ -5205,9 +5194,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     List<List<String>> data = [];
 
-    /// ============================
-    /// Route Rows
-    /// ============================
+
     for (var route in routeDataList) {
       data.add([
         route['routeName']?.toString() ?? '',
@@ -5232,9 +5219,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       ]);
     }
 
-    /// ============================
-    /// Recalculate TOTAL (Important Fix)
-    /// ============================
+
     if (routeDataList.isNotEmpty) {
       final calculatedTotal = {
         'totalLoad': routeDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
@@ -5280,9 +5265,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       ]);
     }
 
-    /// ============================
-    /// PDF Layout
-    /// ============================
+
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a3.landscape,
@@ -5307,7 +5290,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             },
             children: [
 
-              /// Header Row
               pw.TableRow(
                 decoration: pw.BoxDecoration(color: PdfColors.grey300),
                 children: headers.map((header) {
@@ -5325,7 +5307,6 @@ class StoreManagerWebProvider with ChangeNotifier {
                 }).toList(),
               ),
 
-              /// Data Rows
               ...List.generate(data.length, (index) {
                 final row = data[index];
                 final isTotalRow = row[0] == 'Total';
