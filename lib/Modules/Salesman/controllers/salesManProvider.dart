@@ -11873,6 +11873,13 @@ class SalesManProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+  void clearCoupon(){
+    if (selectedCoupons.isNotEmpty) {
+      selectedCoupons.clear(); // Remove all selected coupons
+      paymentControllers["Coupon"]?.clear(); // Clear coupon field
+      numberOfCoupons = 0; // reset internal count if used
+    }
+  }
 
   /// fetch credit Amount..........
   double totalCreditAmount = 0.0;
