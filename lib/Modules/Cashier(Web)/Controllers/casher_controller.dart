@@ -3800,7 +3800,7 @@ class CashierProvider with ChangeNotifier {
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
-
+      depositReturnedCount = 0;
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
         print("ddaaaaaaaaaaaaaaad: ${doc.id}");
@@ -3815,7 +3815,8 @@ class CashierProvider with ChangeNotifier {
                   ? depositValue.toInt()
                   : int.tryParse(depositValue.toString()) ?? 0);
         }
-
+        if (bottleCount <= 0) continue;
+        depositReturnedCount += 1;
         totalDepositReturnBottles += 20.0 * bottleCount;
         print(totalDepositReturnBottles);
         print("corectvaluessssssssssssssssssss");
@@ -4037,7 +4038,8 @@ print("couponbokcountandamountttttttttttttttt");
   double totalDepositReturnAmount = 0.0;
   int totalDepositReturnCount = 0;
   Future<void> fetchDepositReturnsByRoute(
-      String routeId, regionId, String fromWhere) async {
+      String routeId, regionId, String fromWhere)
+  async {
     depositReturnList.clear();
     DateTime startDate = DateTime(
       selectedCashierDateTime.year,
@@ -4065,12 +4067,23 @@ print("couponbokcountandamountttttttttttttttt");
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
-      // totalDepositReturnAmount = 0;
-      totalDepositReturnCount = snapshot.docs.length;
+      totalDepositReturnAmount = 0;
+      // totalDepositReturnCount = snapshot.docs.length;
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        int depositCount = 0;
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+          depositCount = depositValue is int
+              ? depositValue
+              : (depositValue is double
+              ? depositValue.toInt()
+              : int.tryParse(depositValue.toString()) ?? 0);
+        }
+
+        if (depositCount <= 0) continue;
+        totalDepositReturnCount += 1;
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
         // totalDepositReturnAmount += amount;
         int bottleCount = 0;
@@ -4126,12 +4139,23 @@ print("couponbokcountandamountttttttttttttttt");
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
 
-      // totalDepositReturnAmount = 0;
-      totalDepositReturnCount = snapshot.docs.length;
+      totalDepositReturnAmount = 0;
+      // totalDepositReturnCount = snapshot.docs.length;
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        int depositCount = 0;
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+          depositCount = depositValue is int
+              ? depositValue
+              : (depositValue is double
+              ? depositValue.toInt()
+              : int.tryParse(depositValue.toString()) ?? 0);
+        }
+
+        if (depositCount <= 0) continue;
+        totalDepositReturnCount += 1;
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
 
         // totalDepositReturnAmount += amount;
@@ -11824,7 +11848,7 @@ print("couponbokcountandamountttttttttttttttt");
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           // .where("RETURN_AMOUNT", isLessThan: 0)
           .get();
-
+      depositReturnedCount = 0;
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
         print("routecaseeeeeeeeeeeeeeeeee: ${doc.id}");
@@ -11839,7 +11863,8 @@ print("couponbokcountandamountttttttttttttttt");
                   ? depositValue.toInt()
                   : int.tryParse(depositValue.toString()) ?? 0);
         }
-
+        if (bottleCount <= 0) continue;
+        depositReturnedCount += 1;
         totalDepositReturnBottles += 20.0 * bottleCount;
         print(totalDepositReturnBottles);
         print("routebasedddddddddddddddddddd");

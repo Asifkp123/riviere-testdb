@@ -1637,8 +1637,9 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteAllCoupons();
                       // deleteAllCouponsByRegions("1757318619480000");
                       // deleteAllCouponsStaffs("1757396838949");
-                      deleteCouponProducts();
+                      // deleteCouponProductsAllnew();
                        // deleteStaffCouponProducts("1757396838949");
+
                       // onAbuDhabiButtonClick();
                       // onDubaiButtonClick();
                       // onSharjahButtonClick();
@@ -1650,10 +1651,17 @@ class _LoopScreenState extends State<LoopScreen> {
                       // onAlFujairaRegionButtonClick();
 
 
+
+
+                      // syncCouponsToRegions("1764238712236000");
+
                       // clearStockById("1757324775472");
                       // syncCouponsToProducts("1757318619480000");
                       // syncCouponsToStaffProducts("1757318619480000","1757396838949");
-                      // syncCouponsToAllStaffInRegion("1756891204994000",);
+                      // syncCouponsToAllStaffInRegion("1739871741817000",);
+                      // deleteCouponsFromAllStaffInRegion("1739871741817000");
+
+
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
                       // clearStockById("");
@@ -3068,7 +3076,7 @@ Future<void> deleteAllCouponsStaffs(String staffId) async {
   }
 }
 
-Future<void> deleteCouponProducts() async {
+Future<void> deleteCouponProductsAllnew() async {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   print('====================================');
@@ -3571,7 +3579,10 @@ loopProductImage(){
 
 }
 
-Future<void> syncCouponsToProducts(String regionId) async {
+
+
+
+Future<void> syncCouponsToRegions(String regionId) async {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   try {
@@ -3645,7 +3656,7 @@ Future<void> syncCouponsToProducts(String regionId) async {
   }
 }
 
-Future<void> syncCouponsToStaffProducts(String regionId, String staffId) async {
+Future<void> syncCouponsToSinlgeStaff(String regionId, String staffId) async {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   try {
@@ -3716,7 +3727,8 @@ Future<void> syncCouponsToAllStaffInRegion(String regionId) async {
     print("📍 Region ID: $regionId");
     print("🔄 ============================================\n");
 
-    QuerySnapshot couponSnapshot = await firestore
+    // Step 1: Fetch Coupons
+    final QuerySnapshot couponSnapshot = await firestore
         .collection('COUPONS')
         .where('REGION_ID', isEqualTo: regionId)
         .get();
@@ -3728,10 +3740,11 @@ Future<void> syncCouponsToAllStaffInRegion(String regionId) async {
 
     print("✅ Found ${couponSnapshot.docs.length} coupons in region\n");
 
-    QuerySnapshot staffStockSnapshot = await firestore
+    // Step 2: Fetch Staff
+    final QuerySnapshot staffStockSnapshot = await firestore
         .collection('STOCKS')
         .where('REGION_ID', isEqualTo: regionId)
-        .where('TYPE', whereIn: ['Salesman', 'Driver', 'Sales Executive'])
+        .where('TYPE', whereIn: ['Salesman', 'Driver', 'Sales Executive',"Cashier"])
         .get();
 
     if (staffStockSnapshot.docs.isEmpty) {
@@ -3742,73 +3755,212 @@ Future<void> syncCouponsToAllStaffInRegion(String regionId) async {
     print("✅ Found ${staffStockSnapshot.docs.length} staff members\n");
     print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
 
-    // ✅ Step 3: Batch operations
-    WriteBatch batch = firestore.batch();
-    int batchCount = 0;
     int totalOperations = 0;
     int staffCounter = 0;
 
-
+    // Step 3: Loop each staff ONE BY ONE with their OWN fresh batch
     for (var staffDoc in staffStockSnapshot.docs) {
       staffCounter++;
-      String staffDocId = staffDoc.id;
-      Map<String, dynamic> staffData = staffDoc.data() as Map<String, dynamic>;
-      String staffType = staffData['TYPE'] ?? 'Unknown';
-      String staffName = staffData['TYPE_NAME'] ?? 'Unknown';
+      final String staffDocId = staffDoc.id;
+      final Map<String, dynamic> staffData =
+      staffDoc.data() as Map<String, dynamic>;
+      final String staffType = staffData['TYPE'] ?? 'Unknown';
+      final String staffName = staffData['TYPE_NAME'] ?? 'Unknown';
 
       print("👤 Staff #$staffCounter:");
-      print("   Name: $staffName");
-      print("   Type: $staffType");
-      print("   Processing ${couponSnapshot.docs.length} coupons...");
+      print("   Name        : $staffName");
+      print("   Type        : $staffType");
+      print("   Doc ID      : $staffDocId");
+      print("   Coupons     : ${couponSnapshot.docs.length} to sync");
+      print("");
 
-      CollectionReference staffProductsSubCollection = firestore
+      final CollectionReference staffProductsRef = firestore
           .collection('STOCKS')
           .doc(staffDocId)
           .collection('PRODUCTS');
 
+      // ✅ Fresh batch for EVERY staff - no mixing between staff
+      WriteBatch batch = firestore.batch();
+      int batchCount = 0;
+      int staffOperations = 0;
+
       for (var couponDoc in couponSnapshot.docs) {
-        Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
+        final Map<String, dynamic> couponData =
+        Map<String, dynamic>.from(couponDoc.data() as Map<String, dynamic>);
 
         couponData['STOCK'] = 0;
-        // couponData['LAST_UPDATED'] = FieldValue.serverTimestamp();
 
-        DocumentReference productRef = staffProductsSubCollection.doc(couponDoc.id);
+        final DocumentReference productRef =
+        staffProductsRef.doc(couponDoc.id);
+
+        print("   🎟️  Queuing Coupon:");
+        print("       COUPON_ID     : ${couponData['COUPON_ID'] ?? 'N/A'}");
+        print("       NAME          : ${couponData['NAME'] ?? 'N/A'}");
+        print("       SERIAL_NUMBER : ${couponData['SERIAL_NUMBER'] ?? 'N/A'}");
+        print("       REGION        : ${couponData['REGION'] ?? 'N/A'}");
+        print("       COUPON_PRICE  : ${couponData['COUPON_PRICE'] ?? 'N/A'}");
+        print("       LEAF_COUNT    : ${couponData['LEAF_COUNT'] ?? 'N/A'}");
+        print("       BOTTLE_COUNT  : ${couponData['BOTTLE_COUNT'] ?? 'N/A'}");
+        print("       STOCK set to  : 0");
+
         batch.set(productRef, couponData, SetOptions(merge: true));
-
         batchCount++;
+        staffOperations++;
         totalOperations++;
 
-        // ✅ Firestore batch limit 500
+        // ✅ Commit and fresh batch if hitting 450 limit
         if (batchCount >= 450) {
           await batch.commit();
-          print("   💾 Batch committed: $totalOperations operations done so far");
+          print(
+              "\n   💾 Mid-Batch committed: $batchCount ops for $staffName | Total so far: $totalOperations\n");
           batch = firestore.batch();
           batchCount = 0;
         }
       }
 
-      print("   ✅ Completed for $staffName ($staffType)");
+      // ✅ Commit remaining for this staff
+      if (batchCount > 0) {
+        await batch.commit();
+        print("");
+        print(
+            "   💾 Final batch committed for $staffName: $staffOperations coupons synced");
+      }
+
+      print("   ✅ DONE for $staffName ($staffType)");
       print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
     }
 
-    // ✅ Final batch commit
-    if (batchCount > 0) {
-      await batch.commit();
-      print("💾 Final batch committed\n");
-    }
-
+    // Final Summary
     print("✅ ============================================");
     print("✅ SYNC COMPLETE!");
     print("✅ ============================================");
     print("📊 Summary:");
-    print("   • Total Staff Synced: ${staffStockSnapshot.docs.length}");
-    print("   • Coupons per Staff: ${couponSnapshot.docs.length}");
-    print("   • Total Operations: $totalOperations");
+    print("   • Total Staff Synced  : ${staffStockSnapshot.docs.length}");
+    print("   • Coupons per Staff   : ${couponSnapshot.docs.length}");
+    print("   • Total Operations    : $totalOperations");
+    print("✅ ============================================\n");
+  } catch (e, stackTrace) {
+    print("❌ ============================================");
+    print("❌ ERROR DURING SYNC");
+    print("❌ ============================================");
+    print("Error: $e");
+    print("Stack trace: $stackTrace");
+    print("❌ ============================================\n");
+  }
+}
+
+Future<void> deleteCouponsFromAllStaffInRegion(String regionId) async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  try {
+    print("🗑️ ============================================");
+    print("🗑️ Starting Region-Wide Coupon DELETE");
+    print("📍 Region ID: $regionId");
+    print("🗑️ ============================================\n");
+
+    // Step 1: STOCKS → Region + Type filter
+    final QuerySnapshot staffStockSnapshot = await firestore
+        .collection('STOCKS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('TYPE', whereIn: ['Salesman', 'Driver', 'Sales Executive',"Cashier"])
+        .get();
+
+    if (staffStockSnapshot.docs.isEmpty) {
+      print("⚠️ No staff found in region: $regionId");
+      return;
+    }
+
+    print("✅ Found ${staffStockSnapshot.docs.length} staff members\n");
+    print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
+
+    int totalDeleted = 0;
+    int staffCounter = 0;
+
+    for (var staffDoc in staffStockSnapshot.docs) {
+      staffCounter++;
+      final String staffDocId = staffDoc.id;
+      final Map<String, dynamic> staffData =
+      staffDoc.data() as Map<String, dynamic>;
+      final String staffType = staffData['TYPE'] ?? 'Unknown';
+      final String staffName = staffData['TYPE_NAME'] ?? 'Unknown';
+
+      print("👤 Staff #$staffCounter:");
+      print("   Name   : $staffName");
+      print("   Type   : $staffType");
+      print("   Doc ID : $staffDocId");
+
+      final QuerySnapshot productsSnapshot = await firestore
+          .collection('STOCKS')
+          .doc(staffDocId)
+          .collection('PRODUCTS')
+          .get();
+
+      if (productsSnapshot.docs.isEmpty) {
+        print("   ⚠️ No PRODUCTS found - skipping\n");
+        print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
+        continue;
+      }
+
+      print("   📋 Found ${productsSnapshot.docs.length} PRODUCTS\n");
+
+      WriteBatch batch = firestore.batch();
+      int batchCount = 0;
+      int staffDeleted = 0;
+
+      for (var productDoc in productsSnapshot.docs) {
+        final Map<String, dynamic> data =
+        productDoc.data() as Map<String, dynamic>;
+
+
+        if (data.containsKey('COUPON_ID')) {
+          print("   🗑️  DELETING COUPON:");
+          print("       PRODUCT DOC ID  : ${productDoc.id}");
+          print("       COUPON_ID       : ${data['COUPON_ID'] ?? 'N/A'}");
+          print("       NAME            : ${data['NAME'] ?? 'N/A'}");
+          print("       SERIAL_NUMBER   : ${data['SERIAL_NUMBER'] ?? 'N/A'}");
+          print("       REGION          : ${data['REGION'] ?? 'N/A'}");
+          print("       COUPON_PRICE    : ${data['COUPON_PRICE'] ?? 'N/A'}");
+          print("       LEAF_COUNT      : ${data['LEAF_COUNT'] ?? 'N/A'}");
+          print("       BOTTLE_COUNT    : ${data['BOTTLE_COUNT'] ?? 'N/A'}");
+
+          batch.delete(productDoc.reference);
+          batchCount++;
+          staffDeleted++;
+          totalDeleted++;
+
+          if (batchCount >= 450) {
+            await batch.commit();
+            print("\n   💾 Mid-Batch committed: $batchCount ops | Total: $totalDeleted\n");
+            batch = firestore.batch();
+            batchCount = 0;
+          }
+        } else {
+          print("   🟢 KEEPING: ${productDoc.id} - Not a coupon, skipping");
+        }
+      }
+
+
+      if (batchCount > 0) {
+        await batch.commit();
+        print("\n   💾 Final batch committed for $staffName");
+      }
+
+      print("   ✅ DONE - Deleted $staffDeleted coupons from $staffName ($staffType)");
+      print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
+    }
+
+    print("✅ ============================================");
+    print("✅ DELETE COMPLETE!");
+    print("✅ ============================================");
+    print("📊 Summary:");
+    print("   • Total Staff Processed : ${staffStockSnapshot.docs.length}");
+    print("   • Total Coupons Deleted : $totalDeleted");
+    print("   • Other Products        : SAFE - Not touched!");
     print("✅ ============================================\n");
 
   } catch (e, stackTrace) {
     print("❌ ============================================");
-    print("❌ ERROR DURING SYNC");
+    print("❌ ERROR DURING DELETE");
     print("❌ ============================================");
     print("Error: $e");
     print("Stack trace: $stackTrace");
