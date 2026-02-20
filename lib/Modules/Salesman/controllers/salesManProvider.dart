@@ -15816,6 +15816,12 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  void removeFullSelectedCoupon() {
+    selectedCoupons.clear();
+
+    notifyListeners();
+  }
+
   double get totalCouponAmount {
     return selectedCouponsList.fold(
         0.0, (sum, c) => sum + (c.leafPrice * c.redeemedCount));
