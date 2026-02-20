@@ -516,11 +516,26 @@ class CustomerDetailsModel {
       }
     });
 
-    // Deep copy of coupons - keep as raw Maps to preserve all database fields
+    // Deep copy of coupons
     final Map<String, dynamic> clonedCoupons = {};
     coupons.forEach((key, value) {
-      if (value is Map<String, dynamic>) {
-        clonedCoupons[key] = Map<String, dynamic>.from(value);
+      if (value is CouponModel) {
+        clonedCoupons[key] = CouponModel(
+          qty: value.qty,
+          couponId: value.couponId,
+          name: value.name,
+          price: value.price,
+          symbol: value.symbol,
+          offerPrice: value.offerPrice,
+          offer: value.offer,
+          region: value.region,
+          offerPercentage: value.offerPercentage,
+          isSelected: value.isSelected,
+          couponVatAmountTotal: value.couponVatAmountTotal,
+          imageUrl: value.imageUrl,
+          leafCount: value.leafCount,
+          usedLeafCount: value.usedLeafCount,
+        );
       }
     });
 
@@ -715,20 +730,8 @@ class CustomerDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
-    // Keep coupons as raw Map data to preserve all fields from database
-    // CouponModel.fromJson() has incorrect field mappings (expects QUANTITY instead of LEAF_COUNT)
-    Map<String, dynamic> coupons = {};
-    if (map['COUPONS'] != null) {
-      try {
-        final couponMap = map['COUPONS'] as Map<String, dynamic>;
-        couponMap.forEach((key, value) {
-          // Store the raw map data to preserve all database fields
-          coupons[key] = value as Map<String, dynamic>;
-        });
-      } catch (e) {
-        print('Error parsing COUPONS: $e');
-      }
-    }
+    // Coupons are now fetched from the COUPONS subcollection, not from the customer doc
+    Map<String, CouponModel> coupons = {};
     return CustomerDetailsModel(
       agreementID: map["AGREEMENT_ID"] ??
           "${DateTime.now().millisecondsSinceEpoch.toString()}",
@@ -760,7 +763,11 @@ class CustomerDetailsModel {
       floor: map['FLOOR'] ?? '',
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
-          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          ? (map['FOLLOW_UP_DATE'] is Timestamp
+              ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+              : map['FOLLOW_UP_DATE'] is DateTime
+                  ? map['FOLLOW_UP_DATE'] as DateTime
+                  : null)
           : null,
       whatsappNumber: map['WHATSAPP_NUMBER'] ?? '',
       email: map['EMAIL_ID'] ?? '',
@@ -791,17 +798,33 @@ class CustomerDetailsModel {
       paymentType: map['PAYMENT_TYPE'] ?? [],
       customerStatus: map['CUSTOMER_STATUS'] ?? '',
       vacationFrom: map['VACATION_FROM'] != null
-          ? (map['VACATION_FROM'] as Timestamp).toDate()
+          ? (map['VACATION_FROM'] is Timestamp
+              ? (map['VACATION_FROM'] as Timestamp).toDate()
+              : map['VACATION_FROM'] is DateTime
+                  ? map['VACATION_FROM'] as DateTime
+                  : null)
           : null,
       vacationTo: map['VACATION_TO'] != null
-          ? (map['VACATION_TO'] as Timestamp).toDate()
+          ? (map['VACATION_TO'] is Timestamp
+              ? (map['VACATION_TO'] as Timestamp).toDate()
+              : map['VACATION_TO'] is DateTime
+                  ? map['VACATION_TO'] as DateTime
+                  : null)
           : null,
       vacationRemarks: map['VACATION_REMARKS'] ?? '',
       createdAt: map['ADDED_DATE'] != null
-          ? (map['ADDED_DATE'] as Timestamp).toDate()
+          ? (map['ADDED_DATE'] is Timestamp
+              ? (map['ADDED_DATE'] as Timestamp).toDate()
+              : map['ADDED_DATE'] is DateTime
+                  ? map['ADDED_DATE'] as DateTime
+                  : null)
           : null,
       updatedAt: map['FOLLOW_UP_DATE'] != null
-          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          ? (map['FOLLOW_UP_DATE'] is Timestamp
+              ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+              : map['FOLLOW_UP_DATE'] is DateTime
+                  ? map['FOLLOW_UP_DATE'] as DateTime
+                  : null)
           : null,
       followUpHistoryList: followUpHistory ?? [],
       fiveGallonBottle: fiveGallonBottle,
@@ -813,10 +836,18 @@ class CustomerDetailsModel {
       approvedFocBottles: _toIntSafe(map["APPROVED_FOC_BOTTLES"]),
       regionId: map['REGION_ID'] ?? '',
       lastServiceDate: map['LAST_SERVICE_DATE'] != null
-          ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate()
+          ? (map['LAST_SERVICE_DATE'] is Timestamp
+              ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate()
+              : map['LAST_SERVICE_DATE'] is DateTime
+                  ? map['LAST_SERVICE_DATE'] as DateTime
+                  : null)
           : null,
       inActiveDate: map['INACTIVE_DATE'] != null
-          ? (map['INACTIVE_DATE'] as Timestamp).toDate()
+          ? (map['INACTIVE_DATE'] is Timestamp
+              ? (map['INACTIVE_DATE'] as Timestamp).toDate()
+              : map['INACTIVE_DATE'] is DateTime
+                  ? map['INACTIVE_DATE'] as DateTime
+                  : null)
           : null,
       section: map["SECTION"] ?? "",
       focBottlesCount: map["NUMBER_OF_FOC_BOTTLES"] ?? 0,
@@ -905,7 +936,7 @@ class CustomerDetailsModel {
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
-      'COUPONS': coupons,
+      // 'COUPONS': coupons, // Coupons are now stored in subcollection
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
       'APPROVED_FOC_BOTTLES': approvedFocBottles,

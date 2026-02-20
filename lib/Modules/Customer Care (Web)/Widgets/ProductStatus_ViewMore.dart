@@ -657,6 +657,81 @@ class ProductGridView extends StatelessWidget {
     );
   }
 }
+class ProductGridViewForAdmin extends StatelessWidget {
+  final Map<String, dynamic> inHandProductData;
+
+  const ProductGridViewForAdmin({Key? key, required this.inHandProductData})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    List<Widget> allProducts = [];
+
+    // Add Five Gallon Bottle if exists
+    if (inHandProductData.containsKey('fiveGallonBottle')) {
+      allProducts.add(
+        ProductDisplayWidget(
+          productName: "Five Gallon Bottle",
+          imageAsset: "assets/Bottle.png",
+          // imageAsset: inHandProductData['fiveGallonBottle']['image'],
+          facilityData: inHandProductData['fiveGallonBottle']['facility'],
+          secondRowData: inHandProductData['fiveGallonBottle']['deposit'],
+          secondRowLabel: "Deposit",
+          total: inHandProductData['fiveGallonBottle']['total'].toDouble(),
+          isNetworkImage: false,
+        ),
+      );
+    }
+
+    // Add all other products
+    if (inHandProductData.containsKey('products')) {
+      for (var entry in inHandProductData['products'].entries) {
+        final product = entry.value;
+        allProducts.add(
+          ProductDisplayWidget(
+            productName: product['name'],
+            imageAsset: product['image'],
+            facilityData: product['facility'],
+            secondRowData: product['sale'],
+            secondRowLabel: "Sale",
+            total: product['total'].toDouble(),
+            isNetworkImage: true,
+          ),
+        );
+      }
+    }
+
+    // Create grid layout with 2 items per row
+    List<Widget> rows = [];
+    for (int i = 0; i < allProducts.length; i += 2) {
+      List<Widget> rowChildren = [allProducts[i]];
+
+      if (i + 1 < allProducts.length) {
+        rowChildren.add(allProducts[i + 1]);
+      } else {
+        // Add empty space if odd number of products
+        rowChildren
+            .add(SizedBox(width: MediaQuery.of(context).size.width / 4.5));
+      }
+
+      rows.add(
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: rowChildren,
+        ),
+      );
+
+      // Add spacing between rows except for the last one
+      if (i + 2 < allProducts.length) {
+        rows.add(SizedBox(height: 20));
+      }
+    }
+
+    return Column(
+      children: rows,
+    );
+  }
+}
 
 String getProductImage(String productName) {
   switch (productName) {

@@ -1202,7 +1202,9 @@ class _CustomerSalesDetailsScreenState
                                                     builder:
                                                         (context5, value, child) {
                                                   return InkWell(
-                                                    onTap: () async{
+                                                    onTap:  value.isIncrementingAccessory
+                                                        ? null
+                                                        : () async{
                                                       await   value
                                                           .incrementAccessoriesSale(
                                                               context,
@@ -1900,7 +1902,9 @@ class _CustomerSalesDetailsScreenState
                                             final coupons = await showMultiCouponDialog(
                                               context,
                                               salesManPro.allCouponsList,     // All available coupons
-                                              value1.selectedCoupons,         // Already selected coupons
+                                              value1.selectedCoupons,
+                                              widget.customerData.customerTaxCategory,
+                                              salesmanPro,
                                             );
 
                                             if (coupons != null) {
@@ -2737,6 +2741,8 @@ class _CustomerSalesDetailsScreenState
       BuildContext context,
       List<CouponPurchaseModel> couponList,
       List<SelectedCouponModel> alreadySelected,
+      String? customerTaxCategory,
+      SalesManProvider salesManProvider,
       ) {
     TextEditingController countController = TextEditingController();
     CouponPurchaseModel? selectedCoupon;
@@ -2898,7 +2904,8 @@ class _CustomerSalesDetailsScreenState
                                       couponId: selectedCoupon!.id,
                                       couponName: selectedCoupon!.couponName,
                                       leafCount: selectedCoupon!.leafCount,
-                                      leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                      // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                      leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                       redeemedCount: qty,
                                     ),
                                   );
@@ -3016,7 +3023,8 @@ class _CustomerSalesDetailsScreenState
                                 couponId: selectedCoupon!.id,
                                 couponName: selectedCoupon!.couponName,
                                 leafCount: selectedCoupon!.leafCount,
-                                leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                 redeemedCount: qty,
                               ),
                             );

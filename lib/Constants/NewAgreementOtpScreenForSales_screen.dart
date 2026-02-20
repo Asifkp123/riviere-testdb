@@ -365,6 +365,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             // }
 
         // -- Other Products -
+
                             if (customerDetailsModel.products.isNotEmpty) {
                               customerDetailsModel.products.forEach((key, value) {
                                 final planType = (value.plans == 'Sale' ||
@@ -400,6 +401,25 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               });
                             }
 
+                            if (customerDetailsModel.products.isNotEmpty) {
+                              customerDetailsModel.products.forEach((key, value) {
+
+                                if (value.productCategory == "Accessories" && value.plans == 'Sale') {
+
+                                  final item = {
+                                    'name': value.productName,
+                                    'type': value.plans,
+                                    'quantity': value.quantity,
+                                    'rate': value.price?.toString(),
+                                    'amount': (value.price * value.quantity).toString(),
+                                  };
+
+                                  agreementItems.add(item);
+                                }
+
+                              });
+                            }
+
                             /// Add coupons
                             if (customerDetailsModel.coupons.isNotEmpty) {
                               customerDetailsModel.coupons.forEach((key, value) {
@@ -412,6 +432,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 });
                               });
                             }
+
                             print(' JFRKJFRF ${provider.saleGrandTotalAmount}');
 
 

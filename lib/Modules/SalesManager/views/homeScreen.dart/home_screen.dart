@@ -98,9 +98,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
                     builder: (context55,  managerPro,homePro, _) {
                       return
-
-
-
                         Container(
                           width: double.infinity,
                           height: 250,
