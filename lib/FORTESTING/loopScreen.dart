@@ -1637,7 +1637,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteAllCoupons();
                       // deleteAllCouponsByRegions("1757318619480000");
                       // deleteAllCouponsStaffs("1757396838949");
-
+                      deleteCouponProducts();
+                       // deleteStaffCouponProducts("1757396838949");
                       // onAbuDhabiButtonClick();
                       // onDubaiButtonClick();
                       // onSharjahButtonClick();
@@ -1651,7 +1652,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // clearStockById("1757324775472");
                       // syncCouponsToProducts("1757318619480000");
-                      syncCouponsToStaffProducts("1757318619480000","1757396838949");
+                      // syncCouponsToStaffProducts("1757318619480000","1757396838949");
                       // syncCouponsToAllStaffInRegion("1756891204994000",);
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
@@ -3066,6 +3067,91 @@ Future<void> deleteAllCouponsStaffs(String staffId) async {
     print("Error during deletion: $e");
   }
 }
+
+Future<void> deleteCouponProducts() async {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  print('====================================');
+  print('🔍 Checking STOCKS collection...');
+  print('====================================');
+
+  try {
+    final QuerySnapshot stocksSnapshot =
+    await db.collection('STOCKS').get();
+
+    if (stocksSnapshot.docs.isEmpty) {
+      print('❌ STOCKS collection is empty!');
+      return;
+    }
+
+    print('✅ Found ${stocksSnapshot.docs.length} STOCKS documents\n');
+
+    int totalDeleted = 0;
+
+    for (final stockDoc in stocksSnapshot.docs) {
+      print('------------------------------------');
+      print('📦 STOCK ID: ${stockDoc.id}');
+      print('------------------------------------');
+
+      final QuerySnapshot productsSnapshot = await db
+          .collection('STOCKS')
+          .doc(stockDoc.id)
+          .collection('PRODUCTS')
+          .get();
+
+      if (productsSnapshot.docs.isEmpty) {
+        print('   ⚠️  No PRODUCTS found - skipping\n');
+        continue;
+      }
+
+      print('   📋 Found ${productsSnapshot.docs.length} PRODUCTS');
+
+      for (final productDoc in productsSnapshot.docs) {
+        final Map<String, dynamic> data =
+        productDoc.data() as Map<String, dynamic>;
+
+        if (data.containsKey('COUPON_ID')) {
+          print('\n   🗑️  DELETING COUPON PRODUCT:');
+          print('   -------------------------');
+          print('   PRODUCT DOC ID  : ${productDoc.id}');
+          print('   COUPON_ID       : ${data['COUPON_ID'] ?? 'N/A'}');
+          print('   NAME            : ${data['NAME'] ?? 'N/A'}');
+          print('   DESCRIPTION     : ${data['DESCRIPTION'] ?? 'N/A'}');
+          print('   REGION          : ${data['REGION'] ?? 'N/A'}');
+          print('   REGION_ID       : ${data['REGION_ID'] ?? 'N/A'}');
+          print('   SERIAL_NUMBER   : ${data['SERIAL_NUMBER'] ?? 'N/A'}');
+          print('   COUPON_PRICE    : ${data['COUPON_PRICE'] ?? 'N/A'}');
+          print('   BOTTLE_COUNT    : ${data['BOTTLE_COUNT'] ?? 'N/A'}');
+          print('   LEAF_COUNT      : ${data['LEAF_COUNT'] ?? 'N/A'}');
+          print('   COUPON_IMAGE    : ${data['COUPON_IMAGE'] ?? 'N/A'}');
+          print('   LAST_UPDATE     : ${data['LAST_UPDATE'] ?? 'N/A'}');
+          print('   -------------------------');
+
+          await productDoc.reference.delete();
+
+          totalDeleted++;
+          print('   ✅ DELETED SUCCESSFULLY! (Total deleted so far: $totalDeleted)');
+        } else {
+          print('\n   🟢 KEEPING: ${productDoc.id} - Not a coupon, skipping');
+        }
+      }
+
+      print('');
+    }
+
+    print('====================================');
+    print('🎉 ALL DONE!');
+    print('✅ Total Coupon Products Deleted : $totalDeleted');
+    print('🟢 Other Products are safe - not touched!');
+    print('====================================');
+  } catch (e) {
+    print('❌ ERROR: $e');
+  }
+}
+
+
+
+
 void onAbuDhabiButtonClick() {
   addCouponsToDbLatest(
     regionName: "Abu Dhabi",
