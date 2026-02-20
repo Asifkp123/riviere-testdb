@@ -11960,13 +11960,33 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   bool shouldShowInvoice() {
-    return dsrSaleCount > 0 ||
-        getSelectedProductsItems().isNotEmpty ||
-        couponsDataList.any((item) => item.isSelected) ||
-        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
-        fiveGallonLostFacility > 0;
-  }
+    final extraAgreementItems = getSelectedExtraAgreementItems();
 
+    String cash = paymentControllers['Cash']?.text ?? '0';
+    double cashTotal = cash.trim().isEmpty ? 0.0 : double.parse(cash);
+
+    String card = paymentControllers['Card']?.text ?? '0';
+    double cardTotal = card.trim().isEmpty ? 0.0 : double.parse(card);
+
+    final hasExtraConditions =
+        extraFiveGallonDepositQty != 0 ||
+            extraFiveGallonFacilityQty != 0 ||
+            (extraAgreementItems.isEmpty ||
+                extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
+
+    final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
+
+    final baseCondition =
+        dsrSaleCount > 0 ||
+            getSelectedProductsItems().isNotEmpty ||
+            couponsDataList.any((item) => item.isSelected) ||
+            getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
+            fiveGallonLostFacility > 0;
+
+    // If hasExtraConditions → isMismatch must also be true
+    // If NOT hasExtraConditions → just use baseCondition as-is
+    return baseCondition && (!hasExtraConditions || isMismatch);
+  }
   bool shouldShowInvoiceForSaleCompleted(
       List<SummaryDetailsModel> summaryList) {
     return summaryList.any((summary) =>

@@ -11882,31 +11882,16 @@ class ServiceAgreementsPdfExportInDb {
     required pw.Font fontMedium,
   }) {
     final taxCategory = customerData.customerTaxCategory ?? "EXCLUDING";
-    final vatRate = 0.05; // 5% VAT
+    final vatRate = 0.05;
 
     List<pw.TableRow> rows = [];
     int slNo = 1;
 
-    // Helper function to calculate amounts
-    double calculateGrossAmount(double rate, int quantity) {
-      return rate * quantity;
-    }
+    // TRACK TOTALS DIRECTLY
+    double subtotalNet = 0.0;
 
-    double calculateVATAmount(double grossAmount) {
-      return grossAmount * vatRate;
-    }
-
-    double calculateNetAmount(double grossAmount, double vatAmount) {
-      return grossAmount + vatAmount;
-    }
-
-    // Helper function to calculate unit price
-    double calculateUnitPrice(double rate, String taxCat) {
-      if (taxCat == "INCLUDING") {
-        return rate / (1 + vatRate); // Remove VAT from price
-      } else {
-        return rate; // Price already excludes VAT
-      }
+    double calculateUnitPrice(double rate) {
+      return taxCategory == "INCLUDING" ? rate / (1 + vatRate) : rate;
     }
 
     // Add header row
@@ -11926,30 +11911,20 @@ class ServiceAgreementsPdfExportInDb {
       ),
     );
 
-    // Add water items - exclude coupon-purchased water (already prepaid)
-    // Calculate water quantity excluding coupon payments
-    final List<dynamic> paymentTypes = summaryData.paymentsTypes ?? [];
-    final bool hasCouponPayment = paymentTypes.any((type) => type.toString().toUpperCase() == "COUPON");
-    
-    int waterQuantityForInvoice = summaryData.filledfivegallonbottle;
-    if (hasCouponPayment) {
-      // Subtract coupon count from total water count
-      waterQuantityForInvoice = summaryData.filledfivegallonbottle - summaryData.couponCount;
-    }
-    
-    if (waterQuantityForInvoice > 0) {
-      double rate = customerData.customerPrice;
-      int quantity = waterQuantityForInvoice;
-      double unitPrice = calculateUnitPrice(rate, taxCategory);
-      double grossAmount = calculateGrossAmount(unitPrice, quantity);
-      double vatAmount = calculateVATAmount(grossAmount);
-      double netAmount = calculateNetAmount(grossAmount, vatAmount);
+    // Helper to add a data row and accumulate totals
+    void addRow(String description, int quantity, double rate) {
+      double unitPrice = calculateUnitPrice(rate);
+      double grossAmount = unitPrice * quantity;
+      double vatAmount = grossAmount * vatRate;
+      double netAmount = grossAmount + vatAmount;
+
+      subtotalNet += netAmount; // ACCUMULATE HERE
 
       rows.add(
         pw.TableRow(
           children: [
             _buildTableDataCell(slNo.toString(), font: font),
-            _buildTableDataCell('Water', font: font),
+            _buildTableDataCell(description, font: font),
             _buildTableDataCell(quantity.toString(), font: font),
             _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
             _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
@@ -11962,167 +11937,83 @@ class ServiceAgreementsPdfExportInDb {
       slNo++;
     }
 
-    // Add FOC Water
-    if (summaryData.focBottles > 0) {
-      rows.add(
-        pw.TableRow(
-          children: [
-            _buildTableDataCell(slNo.toString(), font: font),
-            _buildTableDataCell('FOC Water', font: font),
-            _buildTableDataCell(summaryData.focBottles.toString(), font: font),
-            _buildTableDataCell('0.00', font: font),
-            _buildTableDataCell('0.00', font: font),
-            _buildTableDataCell('5%', font: font),
-            _buildTableDataCell('0.00', font: font),
-            _buildTableDataCell('0.00', font: font),
-          ],
-        ),
-      );
-      slNo++;
+    // Water row
+    final bool hasCouponPayment = summaryData.paymentsTypes
+        .any((type) => type.toString().toUpperCase() == "COUPON");
+
+    int waterQuantityForInvoice = summaryData.filledfivegallonbottle;
+    if (hasCouponPayment) {
+      waterQuantityForInvoice =
+          summaryData.filledfivegallonbottle - summaryData.couponCount;
+    }
+    if (waterQuantityForInvoice > 0) {
+      addRow('Water', waterQuantityForInvoice, customerData.customerPrice);
     }
 
-    // Add products
-    print("Total products in summary: ${summaryData.products.length}");
+    // FOC Water
+    if (summaryData.focBottles > 0) {
+      addRow('FOC Water', summaryData.focBottles, 0.0);
+    }
+
+    // Products
     for (var item in summaryData.products.values) {
-      print("Processing product: ${item.productName}, Category: ${item.productCategory}, Plan: ${item.plans}, Quantity: ${item.quantity}, Price: ${item.price}");
-      
-      // Check if it's tissue (case-insensitive)
+      if (item is! ProductsModel) continue;
       bool isTissue = item.productName.toLowerCase().contains("tissue");
 
-      
-      // Skip Facility plan items (except tissue and except for LOST agreements)
-      if (item.productCategory == "Accessories" && item.plans == "Facility" && !isTissue) {
-        print("SKIPPING: Accessories with Facility plan - ${item.productName}");
-        continue; // Skip this item
-      }
+      if (item.productCategory == "Accessories" &&
+          item.plans == "Facility" &&
+          !isTissue) continue;
 
-      // Include products based on category and plan
       bool shouldInclude = false;
-      
       if (item.productCategory == "Accessories") {
-        // Include Accessories with Sale plan OR Tissue (regardless of plan)
         shouldInclude = item.plans == "Sale" || isTissue;
-        print("Accessories - shouldInclude: $shouldInclude (plan: ${item.plans}, isTissue: $isTissue)");
       } else if (item.productCategory == "Pet Bottles") {
-        // Include all Pet Bottles (which includes tissue)
         shouldInclude = true;
-        print("Pet Bottles - shouldInclude: true");
       } else if (item.productCategory == "Others" || isTissue) {
-        // Include Others category products (includes tissue) - always include regardless of plan
         shouldInclude = true;
-        print("Others category (${item.productCategory}) - shouldInclude: true (isTissue: $isTissue)");
       } else {
-        // Include any other category that might contain tissue
         shouldInclude = isTissue;
-        print("Other category (${item.productCategory}) - shouldInclude: $shouldInclude (isTissue: $isTissue)");
       }
-      
-      if (shouldInclude && item.quantity > 0) {
-        double rate = item.price;
-        int quantity = item.quantity;
-        double unitPrice = calculateUnitPrice(rate, taxCategory);
-        double grossAmount = calculateGrossAmount(unitPrice, quantity);
-        double vatAmount = calculateVATAmount(grossAmount);
-        double netAmount = calculateNetAmount(grossAmount, vatAmount);
 
-        rows.add(
-          pw.TableRow(
-            children: [
-              _buildTableDataCell(slNo.toString(), font: font),
-              _buildTableDataCell(item.productName, font: font),
-              _buildTableDataCell(quantity.toString(), font: font),
-              _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
-              _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
-              _buildTableDataCell('5%', font: font),
-              _buildTableDataCell(vatAmount.toStringAsFixed(2), font: font),
-              _buildTableDataCell(netAmount.toStringAsFixed(2), font: font),
-            ],
-          ),
-        );
-        slNo++;
+      if (shouldInclude && item.quantity > 0) {
+        addRow(item.productName, item.quantity, item.price);
       }
     }
 
-    // Add coupons to invoice table
-    print('Coupon data list check: isEmpty=${summaryData.couponDataList.isEmpty}, length=${summaryData.couponDataList.length}');
+    // Coupons
     if (summaryData.couponDataList.isNotEmpty) {
-      print('Processing ${summaryData.couponDataList.length} coupons');
       summaryData.couponDataList.forEach((key, val) {
         try {
-          print('Processing coupon: key=$key, val type=${val.runtimeType}');
           String name = key.toString();
           double price = 0.0;
           int qty = 1;
 
-          if (val is Map<String, dynamic>) {
-            name = val['NAME']?.toString() ?? val['name']?.toString() ?? name;
-            price = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
-            qty = (val['QUANTITY'] ?? val['qty'] ?? val['quantity'] ?? 1).toInt();
-            print('Coupon from Map: name=$name, price=$price, qty=$qty');
-          } else if (val is CouponModel) {
+          if (val is CouponModel) {
             name = val.name;
             price = val.price;
             qty = val.qty;
-            print('Coupon from CouponModel: name=$name, price=$price, qty=$qty');
-          } else {
-            // Fallback: try to convert to string and parse
-            print('Unknown coupon type: ${val.runtimeType}, trying to extract data');
-            try {
-              final json = val as dynamic;
-              if (json != null) {
-                name = json['NAME']?.toString() ?? json['name']?.toString() ?? json.toString();
-                price = (json['PRICE'] ?? json['price'] ?? 0).toDouble();
-                qty = (json['QUANTITY'] ?? json['qty'] ?? json['quantity'] ?? 1).toInt();
-              }
-            } catch (e) {
-              print('Error in fallback coupon parsing: $e');
-            }
+          } else if (val is Map<String, dynamic>) {
+            name = val['NAME']?.toString() ?? val['name']?.toString() ?? name;
+            price = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
+            qty = (val['QUANTITY'] ?? val['quantity'] ?? 1).toInt();
           }
 
           if (price > 0 || qty > 0) {
-            double unitPrice = calculateUnitPrice(price, taxCategory);
-            double grossAmount = calculateGrossAmount(unitPrice, qty);
-            double vatAmount = calculateVATAmount(grossAmount);
-            double netAmount = calculateNetAmount(grossAmount, vatAmount);
-
-            rows.add(
-              pw.TableRow(
-                children: [
-                  _buildTableDataCell(slNo.toString(), font: font),
-                  _buildTableDataCell(name, font: font),
-                  _buildTableDataCell(qty.toString(), font: font),
-                  _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
-                  _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
-                  _buildTableDataCell('5%', font: font),
-                  _buildTableDataCell(vatAmount.toStringAsFixed(2), font: font),
-                  _buildTableDataCell(netAmount.toStringAsFixed(2), font: font),
-                ],
-              ),
-            );
-            slNo++;
-            print('Added coupon row: $name');
-          } else {
-            print('Skipping coupon with zero price and quantity: $name');
+            addRow(name, qty, price);
           }
-        } catch (e, stackTrace) {
+        } catch (e) {
           debugPrint('Error processing coupon $key: $e');
-          debugPrint('Stack trace: $stackTrace');
         }
       });
-    } else {
-      print('No coupons found in couponDataList');
     }
 
-    // Add Five Gallon Facility
+    // Five Gallon Facility
     if (summaryData.fiveGallonBottle.facility != 0) {
       double rate = summaryData.agreementType == "LOST"
           ? summaryData.fiveGallonBottle.depositPrice
           : 0.0;
-      int quantity = summaryData.fiveGallonBottle.facility;
-      double unitPrice = calculateUnitPrice(rate, taxCategory);
-      double grossAmount = calculateGrossAmount(unitPrice, quantity);
-      double vatAmount = calculateVATAmount(grossAmount);
-      double netAmount = calculateNetAmount(grossAmount, vatAmount);
+      addRow('Five Gallon (Facility)', summaryData.fiveGallonBottle.facility, rate);
+    }
 
       rows.add(
         pw.TableRow(
@@ -12158,7 +12049,7 @@ class ServiceAgreementsPdfExportInDb {
           pw.Container(),
           pw.Container(),
           _buildTableHeaderCell('Subtotal', font: fontBold),
-          _buildTableDataCell(totalAmount.toStringAsFixed(2), font: fontBold),
+          _buildTableDataCell(subtotalNet.toStringAsFixed(2), font: fontBold),
         ],
       ),
     );

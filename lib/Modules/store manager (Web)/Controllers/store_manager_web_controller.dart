@@ -33,7 +33,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     getAllProducts();
     getProductsForInventory();
     getRegion();
-    getWarehouseApproved();
+    // getWarehouseApproved();
 
     getStoreManagerApprovalPendingRoute();
     getStoreManagerApprovalPendingExecutive();
