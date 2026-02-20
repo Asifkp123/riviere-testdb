@@ -3435,7 +3435,8 @@ class CashierProvider with ChangeNotifier {
   double saleByCouponAmount = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     print(
         "fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -7655,7 +7656,8 @@ bool isExcelLoading =false;
   }
 
   Future<void> fetchTotalProductsByRouteFromTotalSales(
-      String routeId, regionId) async {
+      String routeId, regionId)
+  async {
     print("routeId: $routeId");
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDsrBottles = 0.0;
@@ -12975,7 +12977,8 @@ bool isExcelLoading =false;
 
   Future<void> fetchSeOrRouteAllSalesReport(
       String routeID, regionId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     print(
         "fetchSeOrRouteSalesReport called with ROUTE : $routeID $regionId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -13258,7 +13261,7 @@ bool isExcelLoading =false;
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            // .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
@@ -13268,7 +13271,7 @@ bool isExcelLoading =false;
             .get(),
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-        // .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
