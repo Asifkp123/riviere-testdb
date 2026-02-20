@@ -415,11 +415,20 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                             child:Consumer<SalesManProvider>(
                                 builder: (context53, salesManPro, child) {
                                   List<SalesTableItem> tableItems = [];
+
                                   // Calculate water quantity excluding coupon payments
                                   int waterQuantityForInvoice = salesManPro.dsrSaleCount;
+
                                   if (salesManPro.selectedPaymentTypes.contains("Coupon")) {
-                                    // Subtract coupon quantity from total water count
-                                    waterQuantityForInvoice = salesManPro.dsrSaleCount - salesManPro.numberOfCoupons;
+                                    // Calculate total coupon units from multi-coupon list
+                                    int totalCouponUnits = salesManPro.selectedCoupons.fold(
+                                      0,
+                                          (sum, c) => sum + c.redeemedCount,
+                                    );
+                                    waterQuantityForInvoice = salesManPro.dsrSaleCount - totalCouponUnits;
+                                    if (waterQuantityForInvoice < 0) {
+                                      waterQuantityForInvoice = 0; // avoid negative qty
+                                    }
                                   }
 
                                   if (waterQuantityForInvoice > 0) {
@@ -433,6 +442,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       ),
                                     );
                                   }
+
                                   if (salesManPro.soldFocBottles > 0) {
                                     tableItems.add(
                                       SalesTableItem(
@@ -440,10 +450,11 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         saleType: 'Facility',
                                         price: 0.0,
                                         quantity: salesManPro.soldFocBottles,
-                                        amount:0.0,
+                                        amount: 0.0,
                                       ),
                                     );
                                   }
+
                                   for (var item in salesManPro.getSelectedProductsItems()) {
                                     tableItems.add(
                                       SalesTableItem(
@@ -455,40 +466,21 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       ),
                                     );
                                   }
-                                  /// coupons
-                                  for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
-                                    tableItems.add(
-                                      SalesTableItem(
-                                        itemName: item.couponName,
-                                        saleType: "Sale",
-                                        price: item.couponPrice.toDouble(),
-                                        quantity:1,
-                                        amount:item.couponPrice.toDouble(),
-                                      ),
-                                    );
-                                  }
-                                  // if (salesManPro.fiveGallonLostDeposit != 0) {
-                                  //   tableItems.add(
-                                  //     SalesTableItem(
-                                  //       itemName: 'Five Gallon',
-                                  //       saleType: 'Deposit',
-                                  //       price: 0,
-                                  //       quantity: salesManPro.fiveGallonLostDeposit,
-                                  //       amount: 0.0,
-                                  //     ),
-                                  //   );
-                                  // }
+
+
+
                                   if (salesManPro.fiveGallonLostFacility != 0) {
                                     tableItems.add(
                                       SalesTableItem(
-                                        itemName: 'Five Gallon',
+                                        itemName: 'Five Gallon (Lost)',
                                         saleType: 'Facility',
                                         price: widget.customerData.fiveGallonBottle.depositPrice,
                                         quantity: salesManPro.fiveGallonLostFacility,
-                                        amount: salesManPro.fiveGallonLostFacility*widget.customerData.fiveGallonBottle.depositPrice,
+                                        amount: salesManPro.fiveGallonLostFacility * widget.customerData.fiveGallonBottle.depositPrice,
                                       ),
                                     );
                                   }
+
                                   for (var item in salesManPro.getSelectedLostAgreementItems()) {
                                     tableItems.add(
                                       SalesTableItem(
@@ -496,12 +488,13 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         saleType: 'Facility',
                                         price: item.price,
                                         quantity: item.salesCount,
-                                        amount: item.price*item.salesCount,
+                                        amount: item.price * item.salesCount,
                                       ),
                                     );
                                   }
+
                                   for (var item in salesManPro.getSelectedExtraAgreementItems()) {
-                                    if(item.plans=="Sale"){
+                                    if (item.plans == "Sale") {
                                       tableItems.add(
                                         SalesTableItem(
                                           itemName: item.productName,
@@ -513,7 +506,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       );
                                     }
                                   }
-                                  double invoiceTotalAmount = tableItems.fold(0.0, (price, item) => price +item.amount);
+
+                                  double invoiceTotalAmount = tableItems.fold(0.0, (price, item) => price + item.amount);
 
                                 return Column(
                                   children: [
@@ -1297,8 +1291,14 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                   // Calculate water quantity excluding coupon payments
                                   int waterQuantityForInvoice = salesManPro.dsrSaleCount;
                                   if (salesManPro.selectedPaymentTypes.contains("Coupon")) {
-                                    // Subtract coupon quantity from total water count
-                                    waterQuantityForInvoice = salesManPro.dsrSaleCount - salesManPro.numberOfCoupons;
+                                    int totalCouponUnits = salesManPro.selectedCoupons.fold(
+                                      0,
+                                          (sum, c) => sum + c.redeemedCount,
+                                    );
+                                    waterQuantityForInvoice = salesManPro.dsrSaleCount - totalCouponUnits;
+                                    if (waterQuantityForInvoice < 0) {
+                                      waterQuantityForInvoice = 0;
+                                    }
                                   }
 
                                   if (waterQuantityForInvoice > 0) {
@@ -3509,7 +3509,6 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                             ),
                           );
                         }
-
                         return Expanded(
                           child: SecondaryButton_Widget(
                             text: "Share",
@@ -3987,7 +3986,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if (salesManPro.fiveGallonLostFacility != 0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'Five Gallon',
+                          itemName: 'Five Gallon(Lost)',
                           saleType: 'Facility',
                           price: customerData.fiveGallonBottle.depositPrice,
                           quantity: salesManPro.fiveGallonLostFacility,

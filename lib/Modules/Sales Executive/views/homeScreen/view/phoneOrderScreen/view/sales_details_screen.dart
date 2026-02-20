@@ -658,7 +658,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 final int recheckNewCount = recheckCount + 1;
 
                                 // 🔹 Stock-based restriction
-                                if (recheckNewCount > stockCount) {
+                                // if (recheckNewCount > stockCount) {
+                                  if (recheckNewCount > (stockCount + recheckCount)) {
                                   showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
                                 salesManPro.resetSaleAndReturnCounts();
                                 salesManPro.isIncrementSaleLoading = false;
@@ -679,7 +680,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   return;
                                 }
 
-                                if (finalNewCount > stockCount) {
+                                // if (finalNewCount > stockCount) {
+                                if (finalNewCount > (stockCount + finalCheckCount)) {
                                   showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
                                   salesManPro.isIncrementSaleLoading = false;
                                   salesManPro.notifyListeners();
@@ -1305,6 +1307,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         salesmanPro.clearAgreements();
                         salesmanPro.clearInHandControllers();
                         salesmanPro.clearCouponSelection();
+                salesmanPro.resetSaleAndReturnCounts();
                 salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                     callNext(ServiceAgreementSubscreen(customerData: widget.customerData,
                                       fromWhere: widget.fromWhere, phoneOrderId: widget.phoneOrderId, fromShiftLocation: widget.fromShiftLocation,), context);
@@ -3085,8 +3088,17 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     }
 
     Future.delayed(const Duration(seconds: 4), () async {
+      String cash = salesmanPro.paymentControllers['Cash']?.text ?? '0';
+      double cashTotal =
+      cash.trim().isEmpty ? 0.0 : double.parse(cash);
+
+      String card = salesmanPro.paymentControllers['Card']?.text ?? '0';
+      double cardTotal =
+      cash.trim().isEmpty ? 0.0 : double.parse(card);
+      print('CASH $cashTotal CARD $cardTotal : Total ${(cardTotal+cashTotal)} ExtraAgre ${salesmanPro.extraFiveGallonTotalPrice}');
       if (salesmanPro.selectedPaymentTypes.length == 1 &&
-          salesmanPro.selectedPaymentTypes.contains("Coupon")) {
+          salesmanPro.selectedPaymentTypes.contains("Coupon")
+      ) {
         final prefs = await SharedPreferences.getInstance();
 
         String? userId = prefs.getString('userId');
@@ -3136,6 +3148,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         }
       }
       else {
+        if(((salesmanPro.extraFiveGallonDepositQty!=0||
+            salesmanPro.extraFiveGallonFacilityQty!=0||
+            salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0))&&
+            (salesmanPro.extraFiveGallonTotalPrice==(cashTotal+cardTotal)))){
+          // salesmanPro.notifyAgreementPdf(false);
+        }
         back(context);
         print(widget.fromWhere);
         print(widget.phoneOrderId);

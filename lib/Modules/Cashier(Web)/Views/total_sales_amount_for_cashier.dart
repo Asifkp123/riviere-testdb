@@ -77,18 +77,14 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                       ],
                     ),
                     sizedBoxHT10,
-
                     Expanded(
                       child: Row(
                         children: [
-
                           constraints.maxWidth>1000? Expanded(
                             flex: 1,
                             child: _buildSummarySection(),
                           ):_buildSummarySection(),
-
                           sizedBoxWT10,
-
                           Expanded(
                             flex: 3,
                             child: Container(
@@ -192,9 +188,9 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
         children: [
           widget.fromWhere == "DASHBOARD" ||widget.fromWhere == "sale"
               ? Consumer<HeadCashierMainProvider>(
-            builder: (context, hcProvider, child) {
+               builder: (context, hcProvider, child) {
               print("total amount"+hcProvider.totalSalesAmount.toString());
-              return Text_Widget(
+               return Text_Widget(
                 text: "${amountFormat(hcProvider.totalSalesAmount+hcProvider.saleByCouponAmount)} AED",
                 fontSize: 32,
                 fontweight: wt800,
@@ -258,7 +254,6 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {
-                print("hereeeee111111111");
                 return ListView.separated(
                   itemCount: cashierPro.totalSalesProductsHistory.length,
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
