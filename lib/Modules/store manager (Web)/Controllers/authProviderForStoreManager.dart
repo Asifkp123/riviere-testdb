@@ -222,6 +222,11 @@ class AuthProviderForStoreManager with ChangeNotifier {
 
   // 🔹 Validate OTP & Navigate to Next Screen
 
+  bool routeListLoader = false;
+  void setRouteListLoader(bool value){
+    routeListLoader = value;
+    notifyListeners();
+  }
 
   Future<void> login(BuildContext context) async {
     if (_mobileNumber.isEmpty) {

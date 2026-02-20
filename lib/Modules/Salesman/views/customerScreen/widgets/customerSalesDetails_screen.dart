@@ -65,30 +65,286 @@ class CustomerSalesDetailsScreen extends StatefulWidget {
 
 class _CustomerSalesDetailsScreenState
     extends State<CustomerSalesDetailsScreen> {
+  Map<String, String> couponImages = {};
+  bool isLoaded = false;
   @override
+  // void initState() {
+  //   super.initState();
+  //   // Call async functions after first frame is built
+  //   WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+  //     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+  //     final salesExePro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+  //     salesmanPro.fetchCouponsStaff(widget.userId);
+  //     // Only fetch if list is empty to prevent unnecessary calls
+  //     if (salesmanPro.allCouponsList.isEmpty) {
+  //       salesmanPro.getAllCoupons();
+  //     }
+  //     // Call fetch status for Marketing FOC
+  //     salesExePro.fetchMarketingFocRequestStatus(widget.customerId);
+  //      salesExePro.fetchFocRequestStatus(widget.customerId);
+  //
+  //     // Clear coupon controller if "Coupon" is not selected in payment type
+  //     if (!salesExePro.salesPaymentType.contains("Coupon")) {
+  //       salesExePro.salesPaymentControllers['Coupon']?.clear();
+  //     }
+  //   });
+  //   loadCoupons
+  // }
   void initState() {
     super.initState();
-    // Call async functions after first frame is built
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
       final salesExePro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-      salesmanPro.fetchCouponsStaff(widget.userId);
-      // Only fetch if list is empty to prevent unnecessary calls
-      if (salesmanPro.allCouponsList.isEmpty) {
-        salesmanPro.getAllCoupons();
-      }
-      // Call fetch status for Marketing FOC
-      salesExePro.fetchMarketingFocRequestStatus(widget.customerId);
-       salesExePro.fetchFocRequestStatus(widget.customerId);
 
-      // Clear coupon controller if "Coupon" is not selected in payment type
+      salesmanPro.fetchCouponsStaff(widget.userId);
+
+      if (salesmanPro.allCouponsList.isEmpty) {
+        await salesmanPro.getAllCoupons();
+      }
+
+      salesExePro.fetchMarketingFocRequestStatus(widget.customerId);
+      salesExePro.fetchFocRequestStatus(widget.customerId);
+
       if (!salesExePro.salesPaymentType.contains("Coupon")) {
         salesExePro.salesPaymentControllers['Coupon']?.clear();
       }
+
+      loadCoupons();
     });
+
+  }
+
+
+  void loadCoupons() async {
+    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    for (var item in salesmanPro.couponsDataList) {
+      String path = await getCouponAssetImage(item.couponName, "");
+      couponImages[item.couponId] = path;
+    }
+    if (mounted) {
+      setState(() {
+        isLoaded = true;
+      });
+    }
   }
 
   @override
+  String getProductAssetImage(String productName, String categoryName) {
+    String name = productName.toLowerCase();
+    String category = categoryName.toLowerCase();
+
+    if (category == 'accessories') {
+      if (name.contains("hot") &&
+          name.contains("cool") &&
+          name.contains("dispenser")) {
+        return 'assets/hotandcool.png';
+      }
+      if (name.contains("manual") && name.contains("pump")) {
+        return 'assets/manual pump.png';
+      }
+      if (name.contains("mini") &&
+          name.contains("water") &&
+          name.contains("dispenser")) {
+        return 'assets/miniwaterdispenser.png';
+      }
+      if (name.contains("bottle") && name.contains("rack")) {
+        return 'assets/bottleRak.png';
+      }
+      if (name.contains("bottle") && name.contains("stand")) {
+        return 'assets/bottleRak.png';
+      }
+      if (name.contains("gallon") && name.contains("bottle")) {
+        return 'assets/bottleFilled_Img.png';
+      }
+      if (name.contains("cup") && name.contains("holder")) {
+        return 'assets/cupholder.png';
+      }
+
+      return 'assets/petBottles/petBottle.png';
+    }
+
+    if (category == 'others') {
+      if (name.contains("tissue")) {
+        return 'assets/RiviereTissue.png';
+      }
+      return 'assets/others/default.png';
+    }
+
+    // Default fallback
+    return 'assets/petBottles/petBottle.png';
+  }
+
+  Future<String> getCouponAssetImage(
+      String couponName, String regionName) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    String? regionShared = prefs.getString("region");
+
+    String region = (regionShared ?? regionName).toLowerCase();
+    String normalizedName = couponName.toLowerCase();
+    print(region);
+    print(normalizedName);
+    print("couponName1234");
+
+    // Normalize region to folder name
+    String folder = '';
+    if (region.contains('abu dhabi')) {
+      folder = 'abudhabi';
+    } else if (region.contains('ajman')) {
+      folder = 'ajman';
+    } else if (region.contains('al ain')) {
+      folder = 'al ain';
+    } else if (region.contains('dubai') ||
+        region.contains('sharjah') ||
+        region.contains('dxb') ||
+        region.contains('srj')) {
+      folder = 'dxb and srj';
+    } else if (region.contains('fujairah')) {
+      folder = 'fujairah'; // ← Changed to lowercase
+    } else if (region.contains('al barsha')) {
+      folder = 'al_barsha'; // ← Changed to lowercase
+    } else {
+      return 'assets/coupen_Img.png';
+    }
+
+    // Helper to check for coupon type letter only
+    bool isType(String type) {
+      // Look for pattern: single letter followed by space and "coupon"
+      // OR "coupon" followed by space and single letter
+      RegExp couponPattern = RegExp(
+          r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)',
+          caseSensitive: false);
+      Match? match = couponPattern.firstMatch(normalizedName);
+      String? couponLetter =
+      (match?.group(1) ?? match?.group(2))?.toLowerCase();
+
+      // print("Check isType : $type - coupon letter is '$couponLetter' - match: ${couponLetter == type}");
+      return couponLetter == type;
+    }
+
+    // print("Region: $region");
+    // print("Folder value: '$folder'");
+
+    if (folder == 'abudhabi') {
+      if (isType('a'))
+        return 'assets/coupon_offer_UPDATED/abudhabi/A-COUPON-AED65.jpg';
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/abudhabi/B-COUPON-AED160.jpg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/abudhabi/C-COUPON-AED320.jpg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/abudhabi/J-COUPON-AED425.jpg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/abudhabi/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/abudhabi/P-COUPON-AED500.jpeg';
+    } else if (folder == 'ajman') {
+      if (isType('a'))
+        return 'assets/coupon_offer_UPDATED/ajman/A-COUPON-AED70.jpg';
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/ajman/B-COUPON-AED170.jpg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/ajman/C-COUPON-AED320.jpg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/ajman/J-COUPON-AED425.jpg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/ajman/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/ajman/P-COUPON-AED500.jpeg';
+    } else if (folder == 'al ain') {
+      if (isType('a'))
+        return 'assets/coupon_offer_UPDATED/al ain/A-COUPON-AED60.jpg';
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/al ain/B-COUPON-AED150.jpg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/al ain/C-COUPON-AED300.jpg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/al ain/J-COUPON-AED375.jpg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/al ain/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/al ain/P-COUPON-AED500.jpeg';
+    } else if (folder == 'dxb and srj') {
+      if (isType('a'))
+        return 'assets/coupon_offer_UPDATED/dxb and srj/A-COUPON-AED70.jpg';
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/dxb and srj/B-COUPON-AED175.jpeg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/dxb and srj/C-COUPON-AED350.jpg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/dxb and srj/J-COUPON-AED425.jpg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/dxb and srj/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/dxb and srj/P-COUPON-AED500.jpeg';
+    } else if (folder == 'fujairah') {
+      // ← Changed to lowercase
+      if (isType('a'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
+    } else if (folder == 'al_barsha') {
+      // ← Changed to lowercase
+      print("Entered Al barsha block");
+
+      // if (isType('a')) return 'assets/accessForGrid.png';
+      if (isType('a')) {
+        // String path = 'assets/accessForGrid.png';
+        String path =
+            'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+        print("Returning path for Al barsha A coupon: $path");
+        return path;
+      }
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
+
+      // Heuristic mapping for other types
+      if (isType('m') || isType('t') || isType('y')) {
+        print("Heuristic C triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      }
+      if (isType('l') ||
+          isType('s') ||
+          isType('w') ||
+          isType('x') ||
+          isType('v') ||
+          isType('q')) {
+        print("Heuristic B triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      }
+      if (isType('g') || isType('k') || isType('r') || isType('u')) {
+        print("Heuristic A triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
+      }
+
+      print("Fallthrough for $normalizedName in Al barsha");
+      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+    }
+
+    print("Returning default generic coupon");
+    String defaultPath = 'assets/coupen_Img.png';
+    print("Default path: $defaultPath");
+    return defaultPath;
+  }
+
+  @override
+
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -1734,21 +1990,38 @@ class _CustomerSalesDetailsScreenState
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           // Image container
+                                          // Expanded(
+                                          //   flex: 3,
+                                          //   child: Container(
+                                          //     width: double.infinity,
+                                          //     decoration: BoxDecoration(
+                                          //       borderRadius:
+                                          //           BorderRadius.circular(8),
+                                          //       image: DecorationImage(
+                                          //         image: NetworkImage(
+                                          //             item.couponImage),
+                                          //         fit: BoxFit.cover,
+                                          //       ),
+                                          //     ),
+                                          //   ),
+                                          // ),
                                           Expanded(
                                             flex: 3,
                                             child: Container(
                                               width: double.infinity,
                                               decoration: BoxDecoration(
                                                 borderRadius:
-                                                    BorderRadius.circular(8),
+                                                BorderRadius.circular(8),
                                                 image: DecorationImage(
-                                                  image: NetworkImage(
-                                                      item.couponImage),
+                                                  image: AssetImage(couponImages[
+                                                  item.couponId] ??
+                                                      'assets/coupen_Img.png'),
                                                   fit: BoxFit.cover,
                                                 ),
                                               ),
                                             ),
                                           ),
+
                                           const SizedBox(height: 3),
         
                                           // Content section
@@ -2904,7 +3177,8 @@ class _CustomerSalesDetailsScreenState
                                       couponId: selectedCoupon!.id,
                                       couponName: selectedCoupon!.couponName,
                                       leafCount: selectedCoupon!.leafCount,
-                                      leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                      // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                      leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                       redeemedCount: qty,
                                     ),
                                   );
@@ -3022,7 +3296,8 @@ class _CustomerSalesDetailsScreenState
                                 couponId: selectedCoupon!.id,
                                 couponName: selectedCoupon!.couponName,
                                 leafCount: selectedCoupon!.leafCount,
-                                leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                 redeemedCount: qty,
                               ),
                             );

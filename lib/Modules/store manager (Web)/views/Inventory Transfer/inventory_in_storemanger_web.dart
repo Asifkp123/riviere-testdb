@@ -215,12 +215,12 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
 
                             (product.productCategoryName == "Others" &&
                                 product.productName.trim() == "Tissue (5pcs)")) &&
-
-
                         !product.productName
                             .trim()
                             .toLowerCase()
-                            .startsWith("used"))
+                            .startsWith("used")&&
+                        product.productName.trim() != "Damaged Hot and Cool Dispenser" &&
+                        product.productName.trim() != "Serviced Hot and Cool Dispenser")
                         .toList();
                     int accessoryCount = filteredProducts.length;
                     int couponCount = value2.regionCoupons.length;
