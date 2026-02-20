@@ -658,7 +658,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 final int recheckNewCount = recheckCount + 1;
 
                                 // 🔹 Stock-based restriction
-                                if (recheckNewCount > stockCount) {
+                                // if (recheckNewCount > stockCount) {
+                                  if (recheckNewCount > (stockCount + recheckCount)) {
                                   showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
                                 salesManPro.resetSaleAndReturnCounts();
                                 salesManPro.isIncrementSaleLoading = false;
@@ -679,7 +680,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   return;
                                 }
 
-                                if (finalNewCount > stockCount) {
+                                // if (finalNewCount > stockCount) {
+                                if (finalNewCount > (stockCount + finalCheckCount)) {
                                   showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
                                   salesManPro.isIncrementSaleLoading = false;
                                   salesManPro.notifyListeners();
@@ -1305,6 +1307,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         salesmanPro.clearAgreements();
                         salesmanPro.clearInHandControllers();
                         salesmanPro.clearCouponSelection();
+                salesmanPro.resetSaleAndReturnCounts();
                 salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                     callNext(ServiceAgreementSubscreen(customerData: widget.customerData,
                                       fromWhere: widget.fromWhere, phoneOrderId: widget.phoneOrderId, fromShiftLocation: widget.fromShiftLocation,), context);
