@@ -6324,7 +6324,7 @@ class SalesManProvider extends ChangeNotifier {
             .collection("STOCK_TRANSFER")
             .doc("${customerData.route}_$key")
             .set(salesMap);
-        await salesExecutiveProvider.updateFiveGallonStock(
+        salesExecutiveProvider.updateFiveGallonStock(
           loginUserId: loginUserId,
           billId: "${customerData.route}_$key",
         );
@@ -13003,7 +13003,7 @@ class SalesManProvider extends ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .doc("${customerData.route}_$key")
           .set(salesMap);
-      await salesExecutiveProvider.updateFiveGallonStock(
+      salesExecutiveProvider.updateFiveGallonStock(
           loginUserId: loginUserId, billId: "${customerData.route}_$key");
     } else if (userData["job_role"] == "Service Technician") {
       String routeId = await fetchCustomerRouteId(customerData.route);
