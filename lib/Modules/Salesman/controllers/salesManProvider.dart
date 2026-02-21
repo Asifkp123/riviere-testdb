@@ -2565,6 +2565,11 @@ class SalesManProvider extends ChangeNotifier {
     lostDepositQuantity = 0;
     numberOfCoupons = 0;
 
+    fiveGallonReturnDeposit = 0;
+    fiveGallonReturnFacility = 0;
+    fiveGallonLostDeposit = 0;
+    fiveGallonLostFacility = 0;
+
     // Reset TextField if needed
     if (resetTextField) {
       returnDsrCt.text = resetValue ?? '0';
