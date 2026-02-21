@@ -255,15 +255,18 @@ class _LoginForm extends StatelessWidget {
               bool loginSuccess = await value.checkStoreManger(context1);
 
               if (loginSuccess) {
+                authProvider.setRouteListLoader(true);
                 print("Login successful. User data loaded.");
                 print("Region ID: ${value.currentStaffDetails?.staffRegionId}");
 
                 await value.loadSavedStaffDetails();
-                await value.fetchSalesExecutives();
-                await value.getStoreManagerApprovalPendingExecutive();
+                // await value.fetchSalesExecutives();
+                // await value.getStoreManagerApprovalPendingExecutive();
+                authProvider.setRouteListLoader(false);
                 // await value.getRoutesNames();
               } else {
                 print("Login failed or user data not loaded properly");
+                authProvider.setRouteListLoader(false);
               }
             } else {
               authProvider.sendOTP(context);

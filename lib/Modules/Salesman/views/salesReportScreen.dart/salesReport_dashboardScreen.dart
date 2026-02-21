@@ -215,43 +215,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
           ],
         ),
 
-        // Padding(
-        //   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
-        //   child: Row(
-        //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        //     children: [
-        //       Container(
-        //         height:height/28.1,
-        //         width: width/2.29,
-        //         decoration: BoxDecoration(
-        //           borderRadius: BorderRadius.circular(14),
-        //           color:greenF1E9,
-        //         ),
-        //         child: Row(
-        //           mainAxisAlignment: MainAxisAlignment.center,
-        //           children: [
-        //             Text_Widget(text: 'Store Status : ', fontSize: font13),
-        //             Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
-        //           ],
-        //         ),
-        //       ),
-        //       Container(
-        //         height:height/28.1,
-        //         width: width/2.1,
-        //         decoration: BoxDecoration(
-        //           borderRadius: BorderRadius.circular(14),
-        //           color:greenF1E9,
-        //         ),
-        //         child: Row(
-        //           mainAxisAlignment: MainAxisAlignment.center,
-        //           children: [
-        //             Text_Widget(text: 'Account Status : ', fontSize: font13),
-        //             Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
-        //           ],
-        //         ),),
-        //     ],
-        //   ),
-        // ),
+
         Row(
           children: [
             Expanded(
@@ -276,8 +240,9 @@ class salesReport_dashboardScreen extends StatelessWidget {
                   children: [
                     Consumer<SaleReportScreenProvider>(
                       builder: (context22,reportPro,child) {
-                        return Text_Widget(text:
-                            "${amountFormat(reportPro.totalSalesAmount)}AED",
+                        double finalAmount = reportPro.totalSalesAmount - reportPro.totalPenalty;
+                        return Text_Widget(
+                          text: "${amountFormat(finalAmount)} AED",
                           fontSize:font32,
                           fontweight: wt800,
                           color: blue3F9D,

@@ -101,7 +101,8 @@ for(var element in filterSalesByCardList){
     notifyListeners();
   }
   Future<void> fetchDashboardReportForSalesman(
-      String userId, DateTime startDate, DateTime endDate) async {
+      String userId, DateTime startDate, DateTime endDate)
+  async {
 
     if (isFetchingSalesReport) return;
 
