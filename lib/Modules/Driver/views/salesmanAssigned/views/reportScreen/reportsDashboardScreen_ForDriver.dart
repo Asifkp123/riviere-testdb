@@ -226,8 +226,9 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                 children: [
                   Consumer<SaleReportScreenProvider>(
                       builder: (context22,reportPro,child) {
-                        return Text_Widget(text:
-                        "${amountFormat(reportPro.totalSalesAmount)}AED",
+                        double finalAmount = reportPro.totalSalesAmount - reportPro.totalPenalty;
+                        return Text_Widget(
+                          text: "${amountFormat(finalAmount)} AED",
                           fontSize:font32,
                           fontweight: wt800,
                           color: blue3F9D,

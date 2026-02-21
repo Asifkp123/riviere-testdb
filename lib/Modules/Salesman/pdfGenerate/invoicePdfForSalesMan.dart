@@ -5598,7 +5598,7 @@ class CombinedPdfExport {
 
     if (salesmanPro.fiveGallonLostFacility != 0) {
       tableItems.add({
-        'itemName': 'Five Gallon ',
+        'itemName': 'Five Gallon(Lost)',
         'saleType': 'Facility',
         'price': customerData.fiveGallonBottle.depositPrice,
         'quantity': salesmanPro.fiveGallonLostFacility,
@@ -6008,7 +6008,7 @@ class CombinedPdfExport {
 
     if (salesmanPro.fiveGallonLostFacility != 0) {
       tableData.add([
-        'Five Gallon ',
+        'Five Gallon(Lost)',
         'Facility',
         customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
         salesmanPro.fiveGallonLostFacility.toString(),
@@ -12114,7 +12114,7 @@ class ServiceAgreementsPdfExportInDb {
     }
 
     // Add Five Gallon Facility
-    if (summaryData.fiveGallonBottle.facility != 0) {
+    if (summaryData.fiveGallonBottle.facility != 0 && summaryData.agreementType == "LOST") {
       double rate = summaryData.agreementType == "LOST"
           ? summaryData.fiveGallonBottle.depositPrice
           : 0.0;

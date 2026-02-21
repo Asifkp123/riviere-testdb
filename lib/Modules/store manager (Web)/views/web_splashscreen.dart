@@ -8,6 +8,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manage
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../Controllers/StoreManagerNotificationController.dart';
+import '../Controllers/authProviderForStoreManager.dart';
 
 class SplashScreenForStoreManager extends StatefulWidget {
   const SplashScreenForStoreManager({super.key});

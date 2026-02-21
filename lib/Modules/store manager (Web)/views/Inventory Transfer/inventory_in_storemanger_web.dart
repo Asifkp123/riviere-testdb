@@ -13,12 +13,12 @@ import '../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 import '../../modal/modalClass.dart';
 import '../homeScreen/home_screen.dart';
+import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 
 class InventoryInStoreMangerWeb extends StatelessWidget {
   const InventoryInStoreMangerWeb({super.key});
@@ -222,12 +222,22 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         product.productName.trim() != "Damaged Hot and Cool Dispenser" &&
                         product.productName.trim() != "Serviced Hot and Cool Dispenser")
                         .toList();
+                    int accessoryCount = filteredProducts.length;
+                    int couponCount = value2.regionCoupons.length;
+
+                    if (value2.focusNodes.length != accessoryCount + couponCount) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        value2.initializeCombinedFocus(accessoryCount, couponCount);
+                      });
+                    }
                     return ListView.builder(
                       itemCount: filteredProducts.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
                         final item = filteredProducts[index];
+                        final focusIndex = index;
+
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ProductsWidget(
@@ -240,6 +250,10 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                                 'assets/icons/package-received.png',
                             controller:
                                 value2.quantityControllers[item.productId],
+                            focusNode: value2.getFocusNode(focusIndex),
+                            fieldIndex: focusIndex,
+                            onSubmitted: (_) =>
+                                value2.handleEnterKey(fieldIndex: focusIndex),
                           ),
                         );
                       },
@@ -270,6 +284,16 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
                           final coupon = value3.regionCoupons[index];
+                          final accessoryCount = value3.inventoryProducts
+                              .where((product) =>
+                          (product.productCategoryName == "Accessories" ||
+                              product.productCategoryName == "Pet Bottles" ||
+                              (product.productCategoryName == "Others" &&
+                                  product.productName.trim() == "Tissue (5pcs)")) &&
+                              !product.productName.trim().toLowerCase().startsWith("used"))
+                              .length;
+
+                          final focusIndex = accessoryCount + index;
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: ProductsWidget(
@@ -280,6 +304,11 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                               bottleText: coupon.name,
                               packageImagePath: 'assets/icons/package-received.png',
                               controller: value3.couponQuantityControllers[coupon.couponId],
+
+                              focusNode: value3.getFocusNode(focusIndex),
+                              fieldIndex: focusIndex,
+                              onSubmitted: (_) =>
+                                  value3.handleEnterKey(fieldIndex: focusIndex),
                             ),
                           );
                         },
