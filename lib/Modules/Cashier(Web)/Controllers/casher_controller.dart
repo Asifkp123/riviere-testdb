@@ -38,6 +38,7 @@ import '../models/search_tabs_Model.dart';
 
 import '../Services/cashier_homescreen_pdf_service.dart';
 import 'package:flutter/services.dart';
+
 class CashierProvider with ChangeNotifier {
   CashierProvider() {
     startNotificationListener();
@@ -178,9 +179,10 @@ class CashierProvider with ChangeNotifier {
   // }
   /// for headCash total fetch home page
   Future<void> fetchTotalProductsFromTotalSalesForHC(
-      String regionId, BuildContext context) async {
+      String regionId, BuildContext context,
+      {String? routeNumber}) async {
     print(
-        "fetchTotalProductsFromTotalSalesForHC called with regionId: $regionId");
+        "fetchTotalProductsFromTotalSalesForHC called with regionId: $regionId, route: $routeNumber");
 
     final Map<String, Map<String, dynamic>> productMap = {};
 
@@ -208,12 +210,17 @@ class CashierProvider with ChangeNotifier {
         59,
         999);
 
-    QuerySnapshot<Map<String, dynamic>> billsSnapshot = await db
+    var query = db
         .collection('BILLS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .get();
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+    if (routeNumber != null && routeNumber.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+    }
+
+    QuerySnapshot<Map<String, dynamic>> billsSnapshot = await query.get();
 
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
@@ -1530,7 +1537,8 @@ class CashierProvider with ChangeNotifier {
   // }
 // old
   Future<void> fetchCustomersByCashReceivedForHC(
-      String regionId, BuildContext context) async {
+      String regionId, BuildContext context,
+      {String? routeNumber}) async {
     customersByCashReceivedList.clear();
 
     final dateProvider =
@@ -1549,24 +1557,33 @@ class CashierProvider with ChangeNotifier {
         999);
 
     try {
-      final billsSnapshot = await db
+      var billsQuery = db
           .collection('BILLS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .where("CUSTOMER_CATEGORY", whereIn: [
-        "Residence Customer",
-        "Watchman",
-        "Corporate Customer",
-        "Shop"
-      ]).get();
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
-      final serviceSnapshot = await db
+      var serviceQuery = db
           .collection('SERVICE_AGREEMENTS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .get();
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      if (routeNumber != null && routeNumber.isNotEmpty) {
+        billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+        serviceQuery =
+            serviceQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+
+      final billsSnapshot = await billsQuery.where("CUSTOMER_CATEGORY",
+          whereIn: [
+            "Residence Customer",
+            "Watchman",
+            "Corporate Customer",
+            "Shop"
+          ]).get();
+
+      final serviceSnapshot = await serviceQuery.get();
 
       customersByCashReceivedList.clear();
 
@@ -3438,8 +3455,7 @@ class CashierProvider with ChangeNotifier {
   double saleByCouponAmount = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false})
-  async {
+      {bool isSalesmenRequired = false}) async {
     print(
         "fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -3690,7 +3706,8 @@ class CashierProvider with ChangeNotifier {
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
 
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -3798,7 +3815,8 @@ class CashierProvider with ChangeNotifier {
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-      double lostBillsTotal = (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
+      double lostBillsTotal =
+          (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkref ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -3937,7 +3955,8 @@ class CashierProvider with ChangeNotifier {
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
-          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0 totel sale amount
+          (totalSalesAmount + saleByCouponAmount) -
+              lostBillsTotal, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) -
@@ -4201,7 +4220,7 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchDepositReturnsHeadCash(String regionId) async {
+  Future<void> fetchDepositReturnsHeadCash(String regionId, {String? routeNumber}) async {
     depositReturnList.clear();
     DateTime startDate = DateTime(
       selectedCashierDateTime.year,
@@ -4219,14 +4238,18 @@ class CashierProvider with ChangeNotifier {
     );
 
     try {
-      QuerySnapshot<Map<String, dynamic>> snapshot = await db
+      var query = db
           .collection("SERVICE_AGREEMENTS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          // .where("RETURN_AMOUNT", isLessThan: 0)
-          .get();
+          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]);
+
+      if (routeNumber != null && routeNumber.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+
+      QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
 
       totalDepositReturnAmount = 0;
       totalDepositReturnCount = snapshot.docs.length;
@@ -4890,7 +4913,8 @@ class CashierProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-bool isExcelLoading =false;
+
+  bool isExcelLoading = false;
   Future<void> downloadCashierHomeExcel() async {
     try {
       if (selectedCashierDateTime == null) return;
@@ -5541,7 +5565,7 @@ bool isExcelLoading =false;
     notifyListeners();
     try {
       final data =
-      await _prepareRegionSalesReportData(context, regionId, selectedRoute);
+          await _prepareRegionSalesReportData(context, regionId, selectedRoute);
       if (data != null) {
         await RegionSalesReportExcelService().generateRegionSalesReportExcel(
           dateText: data['dateText'],
@@ -5910,7 +5934,6 @@ bool isExcelLoading =false;
       return null;
     }
   }
-
 
   List<Map<String, dynamic>> salesmanList = [];
   bool isLoadingSalesmen = false;
@@ -7659,8 +7682,7 @@ bool isExcelLoading =false;
   }
 
   Future<void> fetchTotalProductsByRouteFromTotalSales(
-      String routeId, regionId)
-  async {
+      String routeId, regionId) async {
     print("routeId: $routeId");
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDsrBottles = 0.0;
@@ -9570,11 +9592,13 @@ bool isExcelLoading =false;
                 'price': 20.0,
                 'qty': facilityCount.toDouble(),
                 'agreementType': agreementType,
-                'plan': "", 'productId': "", 'returnProductId': "", 'imageUrl': "",
+                'plan': "",
+                'productId': "",
+                'returnProductId': "",
+                'imageUrl': "",
               });
             }
-          }
-          else if (agreementType == "NEW" || agreementType == "EXTRA") {
+          } else if (agreementType == "NEW" || agreementType == "EXTRA") {
             if (depositCount > 0) {
               productsList.add({
                 'productName': "Five Gallon Deposit",
@@ -9588,8 +9612,7 @@ bool isExcelLoading =false;
                 'imageUrl': "",
               });
             }
-          }
-          else if (agreementType == "RETURN") {
+          } else if (agreementType == "RETURN") {
             print("rfgf");
             if (depositCount > 0) {
               productsList.add({
@@ -9604,8 +9627,7 @@ bool isExcelLoading =false;
                 'imageUrl': "",
               });
             }
-          }
-          else {
+          } else {
             if (depositCount > 0) {
               productsList.add({
                 'productName': "Five Gallon Deposit",
@@ -10321,8 +10343,7 @@ bool isExcelLoading =false;
     regionId,
     DateTime startDate,
     DateTime endDate,
-  )
-  async {
+  ) async {
     customersByCashReceivedList.clear();
     try {
       final billsSnapshot = await db
@@ -10448,6 +10469,7 @@ bool isExcelLoading =false;
                 'imageUrl': "",
               });
             }
+
             /// new sreerag added ............
             if (facilityCount > 0) {
               productsList.add({
@@ -10456,7 +10478,10 @@ bool isExcelLoading =false;
                 'price': 20.0,
                 'qty': facilityCount.toDouble(),
                 'agreementType': agreementType,
-                'plan': "", 'productId': "", 'returnProductId': "", 'imageUrl': "",
+                'plan': "",
+                'productId': "",
+                'returnProductId': "",
+                'imageUrl': "",
               });
             }
           } else if (agreementType == "NEW" || agreementType == "EXTRA") {
@@ -10473,8 +10498,7 @@ bool isExcelLoading =false;
                 'imageUrl': "",
               });
             }
-          }
-          else if (agreementType == "RETURN") {
+          } else if (agreementType == "RETURN") {
             if (depositCount > 0) {
               productsList.add({
                 'productName': "Five Gallon Deposit",
@@ -11395,35 +11419,33 @@ bool isExcelLoading =false;
   }
 
   Future<void> fetchCustomersCreditDash(
-      String regionId, DateTime startDate, DateTime endDate) async {
+      String regionId, DateTime startDate, DateTime endDate,
+      {String? routeNumber}) async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
 
     try {
-      // 🔹 Get total count first
-      final countSnapshot = await db
+      var query = db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .count()
-          .get();
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      if (routeNumber != null && routeNumber.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+
+      // 🔹 Get total count first
+      final countSnapshot = await query.count().get();
 
       totalCreditCount = countSnapshot.count ?? 0;
 
       // 🔹 Fetch actual bills
-      final billsSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .orderBy('ADDED_BY_DATE', descending: true)
-          .get();
+      final billsSnapshot =
+          await query.orderBy('ADDED_BY_DATE', descending: true).get();
 
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
@@ -12979,8 +13001,7 @@ bool isExcelLoading =false;
 
   Future<void> fetchSeOrRouteAllSalesReport(
       String routeID, regionId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false})
-  async {
+      {bool isSalesmenRequired = false}) async {
     print(
         "fetchSeOrRouteSalesReport called with ROUTE : $routeID $regionId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -13271,7 +13292,8 @@ bool isExcelLoading =false;
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
@@ -13384,7 +13406,8 @@ bool isExcelLoading =false;
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-      double lostBillsTotal = (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
+      double lostBillsTotal =
+          (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -13531,7 +13554,8 @@ bool isExcelLoading =false;
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $totalPenalty");
         cashierSalesReportAmountList = [
-          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal,// index 0 totel sale amount
+          (totalSalesAmount + saleByCouponAmount) -
+              lostBillsTotal, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) -
@@ -15965,17 +15989,17 @@ bool isExcelLoading =false;
 
     return result;
   }
+
   Future<String> fetchRegionName(String regionId) async {
     try {
       QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('REGIONS')   // 👈 your region collection name
+          .collection('REGIONS') // 👈 your region collection name
           .where('REGION_ID', isEqualTo: regionId)
           .limit(1)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
-        return (snapshot.docs.first['REGION_NAME'] ?? regionId)
-            .toString();
+        return (snapshot.docs.first['REGION_NAME'] ?? regionId).toString();
       }
     } catch (e) {
       print("Region fetch error: $e");
@@ -15983,9 +16007,10 @@ bool isExcelLoading =false;
 
     return regionId; // fallback if not found
   }
+
   Future<Map<String, dynamic>> processCouponReport(String regionId) async {
     List<Map<String, dynamic>> rawData =
-    await fetchCouponTransferRawData(regionId);
+        await fetchCouponTransferRawData(regionId);
 
     String regionName = await fetchRegionName(regionId);
 
@@ -15994,7 +16019,6 @@ bool isExcelLoading =false;
     Set<String> couponTypes = {};
 
     for (var data in rawData) {
-
       /// SAFE ROUTE
       dynamic routeRaw = data['TRANSFER_TO_STAFF_ROUTE'];
       String route = '';
@@ -16008,82 +16032,66 @@ bool isExcelLoading =false;
       }
 
       /// STAFF TYPE
-      String staffType =
-      (data['TRANSFER_TO_STAFF_TYPE'] ?? '').toString();
+      String staffType = (data['TRANSFER_TO_STAFF_TYPE'] ?? '').toString();
 
       /// STAFF NAME
-      String staffName =
-      (data['TRANSFER_TO_STAFF_NAME'] ?? '').toString();
+      String staffName = (data['TRANSFER_TO_STAFF_NAME'] ?? '').toString();
 
       /// COUPON LIST
-      List<dynamic> coupons =
-          (data['COUPONS'] as List?) ?? [];
+      List<dynamic> coupons = (data['COUPONS'] as List?) ?? [];
 
       for (var coupon in coupons) {
         if (coupon is! Map) continue;
 
-        String couponName =
-        (coupon['couponName'] ?? '').toString();
+        String couponName = (coupon['couponName'] ?? '').toString();
 
         int qty = 0;
 
         if (coupon['quantity'] is int) {
           qty = coupon['quantity'];
         } else {
-          qty = int.tryParse(
-              coupon['quantity'].toString()) ??
-              0;
+          qty = int.tryParse(coupon['quantity'].toString()) ?? 0;
         }
 
         couponTypes.add(couponName);
 
         /// ROUTE DATA
-        if (staffType == "Driver" ||
-            staffType == "Salesman") {
+        if (staffType == "Driver" || staffType == "Salesman") {
           routeData.putIfAbsent(route, () => {});
           routeData[route]![couponName] =
-              (routeData[route]![couponName] ?? 0) +
-                  qty;
+              (routeData[route]![couponName] ?? 0) + qty;
         }
 
         /// EXECUTIVE DATA
-        else if (staffType ==
-            "Sales Executive") {
-          executiveData.putIfAbsent(
-              staffName, () => {});
+        else if (staffType == "Sales Executive") {
+          executiveData.putIfAbsent(staffName, () => {});
           executiveData[staffName]![couponName] =
-              (executiveData[staffName]![couponName] ??
-                  0) +
-                  qty;
+              (executiveData[staffName]![couponName] ?? 0) + qty;
         }
       }
     }
 
     return {
-      "regionName": regionName,   // ✅ added
+      "regionName": regionName, // ✅ added
       "routes": routeData,
       "executives": executiveData,
       "couponTypes": couponTypes.toList()
     };
   }
 
-
-
-
-
-  Future<void> generateCouponDistributionExcel(String regionId,String date) async {
+  Future<void> generateCouponDistributionExcel(
+      String regionId, String date) async {
     final processed = await processCouponReport(regionId);
 
     String regionName = processed["regionName"] ?? "";
 
     Map<String, Map<String, int>> routes =
-    Map<String, Map<String, int>>.from(processed["routes"]);
+        Map<String, Map<String, int>>.from(processed["routes"]);
 
     Map<String, Map<String, int>> executives =
-    Map<String, Map<String, int>>.from(processed["executives"]);
+        Map<String, Map<String, int>>.from(processed["executives"]);
 
-    List<String> couponTypes =
-    List<String>.from(processed["couponTypes"]);
+    List<String> couponTypes = List<String>.from(processed["couponTypes"]);
 
     couponTypes.sort();
 
@@ -16098,15 +16106,13 @@ bool isExcelLoading =false;
 
     routes.forEach((route, data) {
       for (var type in couponTypes) {
-        routeTotals[type] =
-            routeTotals[type]! + (data[type] ?? 0);
+        routeTotals[type] = routeTotals[type]! + (data[type] ?? 0);
       }
     });
 
     executives.forEach((exe, data) {
       for (var type in couponTypes) {
-        exeTotals[type] =
-            exeTotals[type]! + (data[type] ?? 0);
+        exeTotals[type] = exeTotals[type]! + (data[type] ?? 0);
       }
     });
 
@@ -16117,8 +16123,7 @@ bool isExcelLoading =false;
     int row = 1;
 
     /// ================= REGION + DATE =================
-    String reportDate =
-        date;
+    String reportDate = date;
 
     sheet.getRangeByIndex(row, 1)
       ..setText("Region : $regionName")
@@ -16135,8 +16140,7 @@ bool isExcelLoading =false;
     /// ================= MAIN HEADER =================
     int totalColumns = (couponTypes.length + 1) * 2 + 3;
 
-    final headerRange =
-    sheet.getRangeByIndex(row, 1, row, totalColumns);
+    final headerRange = sheet.getRangeByIndex(row, 1, row, totalColumns);
 
     headerRange.merge();
     headerRange.setText("COUPON DISTRIBUTION DETAILS");
@@ -16146,11 +16150,9 @@ bool isExcelLoading =false;
     headerRange.cellStyle.vAlign = xlsio.VAlignType.center;
     headerRange.cellStyle.fontSize = 18;
 
-    headerRange.cellStyle.borders.all.lineStyle =
-        xlsio.LineStyle.medium;
+    headerRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.medium;
 
     row += 2;
-
 
     int leftStartCol = 1;
     int tableStartRow = row;
@@ -16161,8 +16163,7 @@ bool isExcelLoading =false;
       ..cellStyle.hAlign = xlsio.HAlignType.center;
 
     for (int i = 0; i < couponTypes.length; i++) {
-      final cell =
-      sheet.getRangeByIndex(row, leftStartCol + i + 1);
+      final cell = sheet.getRangeByIndex(row, leftStartCol + i + 1);
       cell.setText(getCouponHeader(couponTypes[i]));
       cell.cellStyle.bold = true;
       cell.cellStyle.hAlign = xlsio.HAlignType.center;
@@ -16174,8 +16175,7 @@ bool isExcelLoading =false;
       sheet.getRangeByIndex(row, leftStartCol).setText(route);
 
       for (int i = 0; i < couponTypes.length; i++) {
-        final cell =
-        sheet.getRangeByIndex(row, leftStartCol + i + 1);
+        final cell = sheet.getRangeByIndex(row, leftStartCol + i + 1);
         cell.setNumber((data[couponTypes[i]] ?? 0).toDouble());
         cell.cellStyle.hAlign = xlsio.HAlignType.center;
       }
@@ -16188,16 +16188,13 @@ bool isExcelLoading =false;
       ..cellStyle.bold = true;
 
     for (int i = 0; i < couponTypes.length; i++) {
-      final cell =
-      sheet.getRangeByIndex(row, leftStartCol + i + 1);
+      final cell = sheet.getRangeByIndex(row, leftStartCol + i + 1);
       cell.setNumber(routeTotals[couponTypes[i]]!.toDouble());
       cell.cellStyle.bold = true;
       cell.cellStyle.hAlign = xlsio.HAlignType.center;
     }
 
     int routeEndRow = row;
-
-
 
     int rightStartCol = couponTypes.length + 4;
     int exeRow = tableStartRow;
@@ -16208,8 +16205,7 @@ bool isExcelLoading =false;
       ..cellStyle.hAlign = xlsio.HAlignType.center;
 
     for (int i = 0; i < couponTypes.length; i++) {
-      final cell =
-      sheet.getRangeByIndex(exeRow, rightStartCol + i + 1);
+      final cell = sheet.getRangeByIndex(exeRow, rightStartCol + i + 1);
       cell.setText(getCouponHeader(couponTypes[i]));
       cell.cellStyle.bold = true;
       cell.cellStyle.hAlign = xlsio.HAlignType.center;
@@ -16218,12 +16214,10 @@ bool isExcelLoading =false;
     exeRow++;
 
     executives.forEach((exe, data) {
-      sheet.getRangeByIndex(exeRow, rightStartCol)
-          .setText(exe);
+      sheet.getRangeByIndex(exeRow, rightStartCol).setText(exe);
 
       for (int i = 0; i < couponTypes.length; i++) {
-        final cell =
-        sheet.getRangeByIndex(exeRow, rightStartCol + i + 1);
+        final cell = sheet.getRangeByIndex(exeRow, rightStartCol + i + 1);
         cell.setNumber((data[couponTypes[i]] ?? 0).toDouble());
         cell.cellStyle.hAlign = xlsio.HAlignType.center;
       }
@@ -16236,8 +16230,7 @@ bool isExcelLoading =false;
       ..cellStyle.bold = true;
 
     for (int i = 0; i < couponTypes.length; i++) {
-      final cell =
-      sheet.getRangeByIndex(exeRow, rightStartCol + i + 1);
+      final cell = sheet.getRangeByIndex(exeRow, rightStartCol + i + 1);
       cell.setNumber(exeTotals[couponTypes[i]]!.toDouble());
       cell.cellStyle.bold = true;
       cell.cellStyle.hAlign = xlsio.HAlignType.center;
@@ -16247,25 +16240,17 @@ bool isExcelLoading =false;
     /// ================= BORDERS =======================
     /// =================================================
 
-    final fullTableRange = sheet.getRangeByIndex(
-        tableStartRow,
-        leftStartCol,
-        exeRow,
-        rightStartCol + couponTypes.length);
+    final fullTableRange = sheet.getRangeByIndex(tableStartRow, leftStartCol,
+        exeRow, rightStartCol + couponTypes.length);
 
     /// Thin grid
-    fullTableRange.cellStyle.borders.all.lineStyle =
-        xlsio.LineStyle.thin;
+    fullTableRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
     /// Thick outer border
-    fullTableRange.cellStyle.borders.top.lineStyle =
-        xlsio.LineStyle.medium;
-    fullTableRange.cellStyle.borders.bottom.lineStyle =
-        xlsio.LineStyle.medium;
-    fullTableRange.cellStyle.borders.left.lineStyle =
-        xlsio.LineStyle.medium;
-    fullTableRange.cellStyle.borders.right.lineStyle =
-        xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.top.lineStyle = xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.bottom.lineStyle = xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.left.lineStyle = xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.right.lineStyle = xlsio.LineStyle.medium;
 
     /// =================================================
     /// ============= COMPACT COLUMN WIDTH =============
@@ -16287,8 +16272,7 @@ bool isExcelLoading =false;
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    final blob = html.Blob(
-        [Uint8List.fromList(bytes)],
+    final blob = html.Blob([Uint8List.fromList(bytes)],
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
     final url = html.Url.createObjectUrlFromBlob(blob);
@@ -16299,18 +16283,16 @@ bool isExcelLoading =false;
 
     html.Url.revokeObjectUrl(url);
   }
+
   /// ===== COUPON HEADER LOGIC =====
   String getCouponHeader(String name) {
     if (name.isEmpty) return "";
 
     if (RegExp(r'^[0-9]').hasMatch(name)) {
-      String onlyLetters =
-      name.replaceAll(RegExp(r'[^A-Za-z]'), '');
+      String onlyLetters = name.replaceAll(RegExp(r'[^A-Za-z]'), '');
 
       if (onlyLetters.isNotEmpty) {
-        return onlyLetters
-            .substring(onlyLetters.length - 1)
-            .toUpperCase();
+        return onlyLetters.substring(onlyLetters.length - 1).toUpperCase();
       }
       return "";
     }
@@ -16318,25 +16300,21 @@ bool isExcelLoading =false;
     return name.substring(0, 1).toUpperCase();
   }
 
-
-
   Future<void> generateCouponDistributionPDF(
-      String regionId,
-      String selectedReportDate, // 👈 added
-      ) async {
-
+    String regionId,
+    String selectedReportDate, // 👈 added
+  ) async {
     final processed = await processCouponReport(regionId);
 
     String regionName = processed["regionName"];
 
     Map<String, Map<String, int>> routes =
-    Map<String, Map<String, int>>.from(processed["routes"]);
+        Map<String, Map<String, int>>.from(processed["routes"]);
 
     Map<String, Map<String, int>> executives =
-    Map<String, Map<String, int>>.from(processed["executives"]);
+        Map<String, Map<String, int>>.from(processed["executives"]);
 
-    List<String> couponTypes =
-    List<String>.from(processed["couponTypes"]);
+    List<String> couponTypes = List<String>.from(processed["couponTypes"]);
 
     couponTypes.sort();
 
@@ -16356,23 +16334,19 @@ bool isExcelLoading =false;
 
     routes.forEach((route, data) {
       for (var type in couponTypes) {
-        routeTotals[type] =
-            routeTotals[type]! + (data[type] ?? 0);
+        routeTotals[type] = routeTotals[type]! + (data[type] ?? 0);
       }
     });
 
     executives.forEach((exe, data) {
       for (var type in couponTypes) {
-        exeTotals[type] =
-            exeTotals[type]! + (data[type] ?? 0);
+        exeTotals[type] = exeTotals[type]! + (data[type] ?? 0);
       }
     });
 
     /// ================= LOAD LOGO =================
     final logoBytes =
-    (await rootBundle.load("assets/riviere.png"))
-        .buffer
-        .asUint8List();
+        (await rootBundle.load("assets/riviere.png")).buffer.asUint8List();
 
     final logoImage = pw.MemoryImage(logoBytes);
 
@@ -16383,13 +16357,10 @@ bool isExcelLoading =false;
       if (name.isEmpty) return "";
 
       if (RegExp(r'^[0-9]').hasMatch(name)) {
-        String onlyLetters =
-        name.replaceAll(RegExp(r'[^A-Za-z]'), '');
+        String onlyLetters = name.replaceAll(RegExp(r'[^A-Za-z]'), '');
 
         if (onlyLetters.isNotEmpty) {
-          return onlyLetters
-              .substring(onlyLetters.length - 1)
-              .toUpperCase();
+          return onlyLetters.substring(onlyLetters.length - 1).toUpperCase();
         }
         return "";
       }
@@ -16432,7 +16403,6 @@ bool isExcelLoading =false;
           marginBottom: 15,
         ),
         build: (context) => [
-
           /// ================= TOP HEADER =================
           pw.Container(
             padding: const pw.EdgeInsets.all(10),
@@ -16441,10 +16411,8 @@ bool isExcelLoading =false;
               border: pw.Border.all(width: 1),
             ),
             child: pw.Column(
-              crossAxisAlignment:
-              pw.CrossAxisAlignment.start,
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-
                 /// 🔵 DATE (TOP LEFT)
                 pw.Text(
                   "Date: $selectedReportDate",
@@ -16458,26 +16426,19 @@ bool isExcelLoading =false;
 
                 /// 🔵 REGION + TITLE + LOGO
                 pw.Row(
-                  mainAxisAlignment:
-                  pw.MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment:
-                  pw.CrossAxisAlignment.center,
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
                   children: [
-
                     /// REGION NAME
                     pw.Text(
                       regionName,
-                      style: pw.TextStyle(
-                          font: boldFont,
-                          fontSize: 14),
+                      style: pw.TextStyle(font: boldFont, fontSize: 14),
                     ),
 
                     /// TITLE
                     pw.Text(
                       "COUPON DISTRIBUTION DETAILS",
-                      style: pw.TextStyle(
-                          font: boldFont,
-                          fontSize: 18),
+                      style: pw.TextStyle(font: boldFont, fontSize: 18),
                     ),
 
                     /// LOGO
@@ -16502,25 +16463,23 @@ bool isExcelLoading =false;
             border: pw.TableBorder.all(),
             columnWidths: buildColumnWidths(),
             children: [
-
               pw.TableRow(
                 children: [
                   tableCell("ROUTE", boldFont),
                   ...couponTypes.map(
-                        (e) => tableCell(
+                    (e) => tableCell(
                       getCouponHeader(e),
                       boldFont,
                     ),
                   )
                 ],
               ),
-
               ...routes.entries.map((entry) {
                 return pw.TableRow(
                   children: [
                     tableCell(entry.key, normalFont),
                     ...couponTypes.map(
-                          (type) => tableCell(
+                      (type) => tableCell(
                         "${entry.value[type] ?? 0}",
                         normalFont,
                       ),
@@ -16528,12 +16487,11 @@ bool isExcelLoading =false;
                   ],
                 );
               }),
-
               pw.TableRow(
                 children: [
                   tableCell("TOTAL", boldFont),
                   ...couponTypes.map(
-                        (type) => tableCell(
+                    (type) => tableCell(
                       "${routeTotals[type]}",
                       boldFont,
                     ),
@@ -16550,25 +16508,23 @@ bool isExcelLoading =false;
             border: pw.TableBorder.all(),
             columnWidths: buildColumnWidths(),
             children: [
-
               pw.TableRow(
                 children: [
                   tableCell("EXE", boldFont),
                   ...couponTypes.map(
-                        (e) => tableCell(
+                    (e) => tableCell(
                       getCouponHeader(e),
                       boldFont,
                     ),
                   )
                 ],
               ),
-
               ...executives.entries.map((entry) {
                 return pw.TableRow(
                   children: [
                     tableCell(entry.key, normalFont),
                     ...couponTypes.map(
-                          (type) => tableCell(
+                      (type) => tableCell(
                         "${entry.value[type] ?? 0}",
                         normalFont,
                       ),
@@ -16576,12 +16532,11 @@ bool isExcelLoading =false;
                   ],
                 );
               }),
-
               pw.TableRow(
                 children: [
                   tableCell("TOTAL", boldFont),
                   ...couponTypes.map(
-                        (type) => tableCell(
+                    (type) => tableCell(
                       "${exeTotals[type]}",
                       boldFont,
                     ),
@@ -16596,16 +16551,12 @@ bool isExcelLoading =false;
 
     final Uint8List bytes = await pdf.save();
 
-    final blob =
-    html.Blob([bytes], 'application/pdf');
+    final blob = html.Blob([bytes], 'application/pdf');
 
-    final url =
-    html.Url.createObjectUrlFromBlob(blob);
+    final url = html.Url.createObjectUrlFromBlob(blob);
 
     html.AnchorElement(href: url)
-      ..setAttribute(
-          "download",
-          "Coupon_Distribution.pdf")
+      ..setAttribute("download", "Coupon_Distribution.pdf")
       ..click();
 
     html.Url.revokeObjectUrl(url);

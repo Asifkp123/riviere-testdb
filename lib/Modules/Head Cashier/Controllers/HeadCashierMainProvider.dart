@@ -29,12 +29,12 @@ import 'dart:typed_data';
 // import 'package:universal_html/html.dart' as html;
 
 import '../model/modelClass.dart';
-
-
+import '../Services/head_cash_home_details_pdf.dart';
+import '../Services/head_cash_home_details_excel.dart';
+import 'headCashierDashboardScreenController.dart';
 
 class HeadCashierMainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
-
 
   /// lode Details............
   loadCurrentUserHeadCashierData() async {
@@ -55,7 +55,8 @@ class HeadCashierMainProvider with ChangeNotifier {
 
           await fetchSettlementForCashier(staffId);
           DateTime firstDate = DateTime(day.year, day.month, day.day);
-          DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+          DateTime endDate =
+              DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
           // await fetchSeOrRouteSalesReportForHeadCashier(savedRegionId!,firstDate,endDate);
         }
         notifyListeners();
@@ -70,6 +71,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   ///  cashier fetch function ........
   final TextEditingController checkNumberController = TextEditingController();
   List<StaffDetailsClass> cashierList = [];
@@ -91,11 +93,12 @@ class HeadCashierMainProvider with ChangeNotifier {
     if (searchText.isEmpty) {
       filteredList = List.from(cashierList);
     } else {
-      filteredList = cashierList.where((staff) =>
-      staff.staffName.toLowerCase().contains(searchText) ||
-          staff.staffEmployeeId.toLowerCase().contains(searchText) ||
-          staff.staffPhoneNumber.toLowerCase().contains(searchText)
-      ).toList();
+      filteredList = cashierList
+          .where((staff) =>
+              staff.staffName.toLowerCase().contains(searchText) ||
+              staff.staffEmployeeId.toLowerCase().contains(searchText) ||
+              staff.staffPhoneNumber.toLowerCase().contains(searchText))
+          .toList();
     }
 
     notifyListeners();
@@ -133,12 +136,15 @@ class HeadCashierMainProvider with ChangeNotifier {
         String vacationFrom = '';
         String vacationTo = '';
 
-        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
-          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        if (data['VACATION_FROM'] != null &&
+            data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_FROM'] as Timestamp).toDate());
         }
 
         if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
-          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+          vacationTo = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_TO'] as Timestamp).toDate());
         }
 
         StaffDetailsClass staff = StaffDetailsClass(
@@ -168,7 +174,6 @@ class HeadCashierMainProvider with ChangeNotifier {
           data['CREDIT_LIMIT'] ?? 0,
         );
 
-
         cashierList.add(staff);
       }
 
@@ -189,30 +194,33 @@ class HeadCashierMainProvider with ChangeNotifier {
   String cashierDataErrorMessage = '';
   double totalCashAmount = 0.0;
 
-
   Future<void> fetchSettlementForCashier(String cashierId) async {
     try {
       DateTime now = DateTime.now();
       DateTime firstDate = DateTime(now.year, now.month, now.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       // -----------------------------
       //  Fetch CASHIER_SETTLEMENT
       // -----------------------------
-      final QuerySnapshot cashierSettlementDocs = await FirebaseFirestore.instance
+      final QuerySnapshot cashierSettlementDocs = await FirebaseFirestore
+          .instance
           .collection('CASHIER_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("💡 Cashier $cashierId: CASHIER_SETTLEMENT docs fetched = ${cashierSettlementDocs.docs.length}");
+      print(
+          "💡 Cashier $cashierId: CASHIER_SETTLEMENT docs fetched = ${cashierSettlementDocs.docs.length}");
 
       double totalCashForCashier = 0.0;
       List<Map<String, dynamic>> transactions = [];
 
       for (var doc in cashierSettlementDocs.docs) {
-        Map<String, dynamic> settlementData = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> settlementData =
+            doc.data() as Map<String, dynamic>;
         double cashReceived = 0.0;
         if (settlementData['CASH_RECEIVED'] != null) {
           cashReceived = (settlementData['CASH_RECEIVED'] is int)
@@ -230,20 +238,23 @@ class HeadCashierMainProvider with ChangeNotifier {
           'TOTAL_SALES_AMOUNT': settlementData['TOTAL_SALES_AMOUNT'] ?? 0.0,
         });
 
-        print(" CASHIER_SETTLEMENT Doc ${settlementData['DOC_ID'] ?? 'unknown'}: CASH_RECEIVED = $cashReceived");
+        print(
+            " CASHIER_SETTLEMENT Doc ${settlementData['DOC_ID'] ?? 'unknown'}: CASH_RECEIVED = $cashReceived");
       }
 
       // -----------------------------
       // Fetch CREDIT_SETTLEMENT for same staff
       // -----------------------------
-      final QuerySnapshot creditSettlementDocs = await FirebaseFirestore.instance
+      final QuerySnapshot creditSettlementDocs = await FirebaseFirestore
+          .instance
           .collection('CREDIT_SETTLEMENT')
           .where('CASHIER_ID', isEqualTo: cashierId)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("Cashier $cashierId: CREDIT_SETTLEMENT docs fetched = ${creditSettlementDocs.docs.length}");
+      print(
+          "Cashier $cashierId: CREDIT_SETTLEMENT docs fetched = ${creditSettlementDocs.docs.length}");
 
       for (var doc in creditSettlementDocs.docs) {
         Map<String, dynamic> creditData = doc.data() as Map<String, dynamic>;
@@ -264,7 +275,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           'TOTAL_SALES_AMOUNT': creditData['TOTAL_CREDIT'] ?? 0.0,
         });
 
-        print("💰 CREDIT_SETTLEMENT Doc ${creditData['DOC_ID'] ?? 'unknown'}: RECEIVED_AMOUNT = $receivedAmount");
+        print(
+            "💰 CREDIT_SETTLEMENT Doc ${creditData['DOC_ID'] ?? 'unknown'}: RECEIVED_AMOUNT = $receivedAmount");
       }
 
       print("🧾 Cashier $cashierId: Total Cash Today = $totalCashForCashier");
@@ -280,20 +292,15 @@ class HeadCashierMainProvider with ChangeNotifier {
       );
 
       cashierDataList.add(cashier);
-
     } catch (e) {
       print("❌ Error fetching settlement data for cashier $cashierId: $e");
     }
   }
 
-
-
-
   /// cashiers details page search ...........
   TextEditingController staffName = TextEditingController();
   bool _hasSearched = false;
   bool get hasSearched => _hasSearched;
-
 
   bool _isSearchingDriver = false;
   bool get isSearchingDriver => _isSearchingDriver;
@@ -363,22 +370,21 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   void setHasSearched(bool value) {
     _hasSearched = value;
     notifyListeners();
   }
+
   void setLoadingState(bool isLoading) {
     _loadingDetails = isLoading;
     notifyListeners();
   }
 
-
   void setSelectedStaff(String name, String id) {
     _selectedStaffName = name;
     selectedStaffId = id;
-    print("staf iddd    :  "+selectedStaffId!);
-    print("staf iddd222   :  "+id);
+    print("staf iddd    :  " + selectedStaffId!);
+    print("staf iddd222   :  " + id);
     notifyListeners();
   }
 
@@ -393,7 +399,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   String? selectedCashierId;
   String? fromDateString;
-DateTime selectedDateForCashier=DateTime.now();
+  DateTime selectedDateForCashier = DateTime.now();
   Future<void> selectCusFromDateForCash(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -404,25 +410,20 @@ DateTime selectedDateForCashier=DateTime.now();
 
     if (picked != null) {
       _selectedDate = picked;
-      selectedDateForCashier=picked;
+      selectedDateForCashier = picked;
       displayDate = "${picked.day}/${picked.month}/${picked.year}";
       fromDateString = displayDate;
 
       notifyListeners();
 
       if (selectedStaffId != null && selectedCashierId != null) {
-
-
         final from = _isSearchingExecutive
             ? "Executive"
             : (_isSearchingDriver ? "Driver" : "Salesman");
 
         await getCashierSettlementData(
-            selectedStaffId!,
-            selectedCashierId!,
-            from,
-            pickedDate: picked
-        );
+            selectedStaffId!, selectedCashierId!, from,
+            pickedDate: picked);
       } else {
         showDialog(
           context: context,
@@ -443,18 +444,15 @@ DateTime selectedDateForCashier=DateTime.now();
           },
         );
         print("Please select both Staff ID and Cashier ID");
-
       }
     }
   }
-
 
   void setSelectedStaffAndCashier(String staffId, String cashierId) {
     selectedStaffId = staffId;
     selectedCashierId = cashierId;
     notifyListeners();
   }
-
 
   Future<void> getStaff(String cashierId, String from) async {
     try {
@@ -478,12 +476,13 @@ DateTime selectedDateForCashier=DateTime.now();
         searchType = "Salesman";
       }
       print("SearchType: " + searchType);
-      print("casherId"+cashierId);
+      print("casherId" + cashierId);
 
       // print("Fetching $searchType for cashier ID: $cashierId");
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
@@ -510,14 +509,16 @@ DateTime selectedDateForCashier=DateTime.now();
         String vacationFrom = '';
         String vacationTo = '';
 
-        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
-          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        if (data['VACATION_FROM'] != null &&
+            data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_FROM'] as Timestamp).toDate());
         }
 
         if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
-          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+          vacationTo = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_TO'] as Timestamp).toDate());
         }
-
 
         StaffDetailsClass staff = StaffDetailsClass(
           data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
@@ -542,7 +543,8 @@ DateTime selectedDateForCashier=DateTime.now();
           addedDate,
           vacationFrom,
           vacationTo,
-          isDeactivated: data['IS_DEACTIVATED'] ?? false,  data['CREDIT_LIMIT'] ?? 0,
+          isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          data['CREDIT_LIMIT'] ?? 0,
         );
 
         _staffList.add(staff);
@@ -589,7 +591,9 @@ DateTime selectedDateForCashier=DateTime.now();
   String? cashierPhone = "";
   String? date = "";
 
-  Future<void> getCashierSettlementData(String staffId,String cashierId, String from,{DateTime? pickedDate}) async {
+  Future<void> getCashierSettlementData(
+      String staffId, String cashierId, String from,
+      {DateTime? pickedDate}) async {
     try {
       _loadingDetails = true;
       salesByCash = 0.0;
@@ -623,16 +627,18 @@ DateTime selectedDateForCashier=DateTime.now();
       shortageAmount = 0.0;
       shortageCount = 0;
 
-       depositReturnedAmount = 0;
-       depositReturnedCount = 0;
-       totalSalesCouponCount = 0;
-       totalSalesCouponAmount = 0;
+      depositReturnedAmount = 0;
+      depositReturnedCount = 0;
+      totalSalesCouponCount = 0;
+      totalSalesCouponAmount = 0;
       notifyListeners();
-      String searchType = from == "Executive" ? "Sales Executive" :
-      (from == "Driver" ? "Driver" : "Salesman");
+      String searchType = from == "Executive"
+          ? "Sales Executive"
+          : (from == "Driver" ? "Driver" : "Salesman");
       DateTime day = pickedDate ?? DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       // print("Staff ID: $staffId, Cashier ID: $cashierId, Search Type: $searchType");
       final snapshot = await FirebaseFirestore.instance
@@ -641,12 +647,12 @@ DateTime selectedDateForCashier=DateTime.now();
           .where('CASHIER_ID', isEqualTo: cashierId)
           .where('STAFF_JOB_ROLE', isEqualTo: searchType)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
-        Map<String, dynamic> data = snapshot.docs.first.data() as Map<String, dynamic>;
-
+        Map<String, dynamic> data =
+            snapshot.docs.first.data() as Map<String, dynamic>;
 
         salesByCash = (data['SALES_BY_CASH'] as num?)?.toDouble();
         salesByCashCount = (data['SALES_BY_CASH_COUNT'] as num?)?.toInt();
@@ -654,20 +660,30 @@ DateTime selectedDateForCashier=DateTime.now();
         salesByCardCount = (data['SALES_BY_CARD_COUNT'] as num?)?.toInt();
         salesByCredit = (data['SALES_BY_CREDIT'] as num?)?.toDouble();
         salesByCreditCount = (data['SALES_BY_CREDIT_COUNT'] as num?)?.toInt();
-        salesByOfflineCoupon = (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble();
-        salesByOfflineCouponCount = (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt();
-        salesByOnlineCoupon = (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble();
+        salesByOfflineCoupon =
+            (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble();
+        salesByOfflineCouponCount =
+            (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt();
+        salesByOnlineCoupon =
+            (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble();
         totalSaleAmount = (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble();
-        salesByOnlineCouponCount = (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
+        salesByOnlineCouponCount =
+            (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt();
         penalty = (data['PENALTYy'] as num?)?.toDouble();
         penaltyCount = (data['PENALTY_COUNTe'] as num?)?.toInt();
         companyAdjustment = (data['COMPANY_ADJUSTMENT'] as num?)?.toDouble();
-        companyAdjustmentCount = (data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt();
-        corporateCustomerAmount = (data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble();
-        corporateCustomerCount = (data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toInt();
-        maintenanceChargeAmount = (data['MAINTENANCE_CHARGE_AMOUNT'] as num?)?.toDouble();
-        maintenanceChargeCount = (data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt();
-        couponBookSaleAmount = (data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble();
+        companyAdjustmentCount =
+            (data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt();
+        corporateCustomerAmount =
+            (data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble();
+        corporateCustomerCount =
+            (data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toInt();
+        maintenanceChargeAmount =
+            (data['MAINTENANCE_CHARGE_AMOUNT'] as num?)?.toDouble();
+        maintenanceChargeCount =
+            (data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt();
+        couponBookSaleAmount =
+            (data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble();
         couponBookSaleCount = (data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt();
         // cashReceived = (data['CASH_RECEIVED'] as num?)?.toDouble();
         pendingAmount = (data['PENDING_AMOUNT'] as num?)?.toDouble();
@@ -694,10 +710,10 @@ DateTime selectedDateForCashier=DateTime.now();
           .aggregate(sum('CARD'))
           .get();
 
-      double totalCashFromBills = cashAggregation.getSum('CASH')?.toDouble() ?? 0.0;
-      double totalCardFromBills = cardAggregation.getSum('CARD')?.toDouble() ?? 0.0;
-
-
+      double totalCashFromBills =
+          cashAggregation.getSum('CASH')?.toDouble() ?? 0.0;
+      double totalCardFromBills =
+          cardAggregation.getSum('CARD')?.toDouble() ?? 0.0;
 
       final billSnapshot = await FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
@@ -711,16 +727,16 @@ DateTime selectedDateForCashier=DateTime.now();
         penaltyCount = billSnapshot.docs.length;
         for (var doc in billSnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          penalty = (penalty ?? 0) + ((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0);
+          penalty =
+              (penalty ?? 0) + ((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0);
         }
       }
-
 
       final shortageSnapshot = await FirebaseFirestore.instance
           .collection("SHORTAGE_OR_EXCESS")
           .where("ADDED_BY", isEqualTo: staffId)
           .where("TYPE", isEqualTo: "Shortage")
-          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
+          .where("APPROVAL_STATUS", isEqualTo: "PENDING")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -757,7 +773,6 @@ DateTime selectedDateForCashier=DateTime.now();
         }
       }
 
-
       // ================= DEPOSIT RETURN ===================
       final depositAgg = await FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
@@ -770,7 +785,8 @@ DateTime selectedDateForCashier=DateTime.now();
           .get();
 
       if (depositAgg.getSum("RETURN_AMOUNT") != null) {
-        depositReturnedAmount = depositAgg.getSum("RETURN_AMOUNT")?.toDouble() ?? 0.0;
+        depositReturnedAmount =
+            depositAgg.getSum("RETURN_AMOUNT")?.toDouble() ?? 0.0;
       }
 
       final depositCountSnap = await FirebaseFirestore.instance
@@ -812,8 +828,8 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesCouponCount = couponCountSnap.count!;
 
       // ================= CALCULATE CASH RECEIVED ===================
-      cashReceived = (totalCashFromBills + totalCardFromBills) - depositReturnedAmount.abs();
-
+      cashReceived = (totalCashFromBills + totalCardFromBills) -
+          depositReturnedAmount.abs();
 
       // print("=============== CASHIER SETTLEMENT DATA ===============");
       // print("salesByCash: $salesByCash");
@@ -856,7 +872,6 @@ DateTime selectedDateForCashier=DateTime.now();
       notifyListeners();
     }
   }
-
 
   // Future<void> getCashierSettlementData(String staffId, String cashierId, String from, {DateTime? pickedDate}) async {
   //   try {
@@ -1087,9 +1102,6 @@ DateTime selectedDateForCashier=DateTime.now();
   //   }
   // }
 
-
-
-
   /// cashier EDIT functions.........
 
   Future<void> updateStaffDetails({
@@ -1099,7 +1111,6 @@ DateTime selectedDateForCashier=DateTime.now();
     required Uint8List? newImage,
   }) async {
     try {
-
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -1108,13 +1119,17 @@ DateTime selectedDateForCashier=DateTime.now();
         ),
       );
 
-      final staffRef = FirebaseFirestore.instance.collection('STAFF_DETAILS').doc(staff.staffId);
+      final staffRef = FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .doc(staff.staffId);
 
       String? imageUrl;
       if (newImage != null) {
-        final storageRef = FirebaseStorage.instance.ref()
+        final storageRef = FirebaseStorage.instance
+            .ref()
             .child('staff_images')
-            .child('${staff.staffId}_${DateTime.now().millisecondsSinceEpoch}.jpg');
+            .child(
+                '${staff.staffId}_${DateTime.now().millisecondsSinceEpoch}.jpg');
 
         await storageRef.putData(newImage);
         imageUrl = await storageRef.getDownloadURL();
@@ -1131,7 +1146,8 @@ DateTime selectedDateForCashier=DateTime.now();
 
       await staffRef.set(updateData, SetOptions(merge: true));
 
-      String logId = DateTime.now().millisecondsSinceEpoch.toString();db
+      String logId = DateTime.now().millisecondsSinceEpoch.toString();
+      db
           .collection("STAFF_DETAILS")
           .doc(staff.staffId)
           .collection("LOGS")
@@ -1141,19 +1157,15 @@ DateTime selectedDateForCashier=DateTime.now();
         "EDITED_TIME": DateTime.now(),
       });
 
-
-      await getCashiers( staff.staffRegionId);
+      await getCashiers(staff.staffRegionId);
       clearDates();
 
       Navigator.of(context, rootNavigator: true).pop();
-
     } catch (e) {
-
       Navigator.of(context, rootNavigator: true).pop();
       print("error update ...................");
     }
   }
-
 
   Future<void> updateStaffVacation({
     required BuildContext context,
@@ -1168,7 +1180,9 @@ DateTime selectedDateForCashier=DateTime.now();
         ),
       );
 
-      final staffRef = FirebaseFirestore.instance.collection('STAFF_DETAILS').doc(staff.staffId);
+      final staffRef = FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .doc(staff.staffId);
 
       final Map<String, dynamic> updateData = {};
 
@@ -1252,7 +1266,6 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
-
   Future<void> pickToDate(BuildContext context) async {
     DateTime? picked = await showDatePicker(
       context: context,
@@ -1265,13 +1278,14 @@ DateTime selectedDateForCashier=DateTime.now();
       notifyListeners();
     }
   }
+
   void clearDates() {
     _fromDate = null;
     _toDate = null;
     notifyListeners();
   }
 
-/// cashier Exel and Pdf...........
+  /// cashier Exel and Pdf...........
 
   Future<void> downloadSettlementExcel(BuildContext context) async {
     if (selectedStaffId == null || selectedCashierId == null) {
@@ -1300,9 +1314,8 @@ DateTime selectedDateForCashier=DateTime.now();
     final sheet = excel['Settlement Report'];
 
     // Title
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Cashier Settlement Report';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Cashier Settlement Report';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .cellStyle = CellStyle(bold: true, fontSize: 16);
@@ -1312,108 +1325,180 @@ DateTime selectedDateForCashier=DateTime.now();
         ? DateFormat('dd-MM-yyyy').format(DateTime.now())
         : displayDate;
 
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = 'Date: $dateValue';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+        'Date: $dateValue';
 
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 2)).value = 'Staff Name: ${selectedStaffName ?? ""}';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 3)).value = 'Cashier Name: ${cashier ?? ""}';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 4)).value = 'Cashier Phone: ${cashierPhone ?? ""}';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 2)).value =
+        'Staff Name: ${selectedStaffName ?? ""}';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 3)).value =
+        'Cashier Name: ${cashier ?? ""}';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 4)).value =
+        'Cashier Phone: ${cashierPhone ?? ""}';
 
     // Summary Section
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 6)).value = 'SUMMARY';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 6)).cellStyle = CellStyle(bold: true, fontSize: 14);
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 6)).value =
+        'SUMMARY';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 6))
+        .cellStyle = CellStyle(bold: true, fontSize: 14);
 
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 7)).value = 'Total Sales Amount';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 7)).value = '${NumberFormat("#,##0.00").format(totalSaleAmount ?? 0)} AED';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 7)).value =
+        'Total Sales Amount';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 7)).value =
+        '${NumberFormat("#,##0.00").format(totalSaleAmount ?? 0)} AED';
 
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 8)).value = 'Total Received Amount';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 8)).value = '${NumberFormat("#,##0.00").format(cashReceived ?? 0)} AED';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 8)).value =
+        'Total Received Amount';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 8)).value =
+        '${NumberFormat("#,##0.00").format(cashReceived ?? 0)} AED';
 
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 9)).value = 'Pending Amount';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 9)).value = '${NumberFormat("#,##0.00").format(pendingAmount ?? 0)} AED';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 9)).value =
+        'Pending Amount';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 9)).value =
+        '${NumberFormat("#,##0.00").format(pendingAmount ?? 0)} AED';
 
     // Detailed Breakdown Section
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 11)).value = 'DETAILED BREAKDOWN';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 11)).cellStyle = CellStyle(bold: true, fontSize: 14);
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 11)).value =
+        'DETAILED BREAKDOWN';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 11))
+        .cellStyle = CellStyle(bold: true, fontSize: 14);
 
     // Headers for breakdown
     final headers = ['Payment Type', 'Count', 'Amount (AED)'];
     for (var i = 0; i < headers.length; i++) {
-      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 12));
+      final cell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 12));
       cell.value = headers[i];
-      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      cell.cellStyle =
+          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
     }
 
     // Data rows
     int row = 13;
 
     // Sales By Cash
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Cash';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByCashCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(salesByCash ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Sales By Cash';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = salesByCashCount ?? 0;
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+        .value = '${NumberFormat("#,##0.00").format(salesByCash ?? 0)}';
     row++;
 
     // Sales By Credit
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Credit';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByCreditCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(salesByCredit ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Sales By Credit';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = salesByCreditCount ?? 0;
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+        .value = '${NumberFormat("#,##0.00").format(salesByCredit ?? 0)}';
     row++;
 
     // Sales By Offline Coupon
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Offline Coupon';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByOfflineCouponCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(salesByOfflineCoupon ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Sales By Offline Coupon';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = salesByOfflineCouponCount ?? 0;
+    sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value =
+        '${NumberFormat("#,##0.00").format(salesByOfflineCoupon ?? 0)}';
     row++;
 
     // Sales By Online Coupon
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Online Coupon';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByOnlineCouponCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(salesByOnlineCoupon ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Sales By Online Coupon';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = salesByOnlineCouponCount ?? 0;
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+        .value = '${NumberFormat("#,##0.00").format(salesByOnlineCoupon ?? 0)}';
     row++;
 
     // Sales By Card
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Sales By Card';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = salesByCardCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(salesByCard ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Sales By Card';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = salesByCardCount ?? 0;
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+        .value = '${NumberFormat("#,##0.00").format(salesByCard ?? 0)}';
     row++;
 
     // Penalty
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Bottle Loss';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = penaltyCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(penalty ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Bottle Loss';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = penaltyCount ?? 0;
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+        .value = '${NumberFormat("#,##0.00").format(penalty ?? 0)}';
     row++;
 
     // Company Adjustment
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Company Adjustment';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = companyAdjustmentCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(companyAdjustment ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Company Adjustment';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = companyAdjustmentCount ?? 0;
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+        .value = '${NumberFormat("#,##0.00").format(companyAdjustment ?? 0)}';
     row++;
 
     // Corporate Customers
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Corporate Customers';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = corporateCustomerCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(corporateCustomerAmount ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Corporate Customers';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = corporateCustomerCount ?? 0;
+    sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value =
+        '${NumberFormat("#,##0.00").format(corporateCustomerAmount ?? 0)}';
     row++;
 
     // Maintenance Charge
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Maintenance Charge';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = maintenanceChargeCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(maintenanceChargeAmount ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Maintenance Charge';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = maintenanceChargeCount ?? 0;
+    sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value =
+        '${NumberFormat("#,##0.00").format(maintenanceChargeAmount ?? 0)}';
     row++;
 
     // Coupon Book Sale
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = 'Coupon Book Sale';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = couponBookSaleCount ?? 0;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-    '${NumberFormat("#,##0.00").format(couponBookSaleAmount ?? 0)}';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+        .value = 'Coupon Book Sale';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+        .value = couponBookSaleCount ?? 0;
+    sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value =
+        '${NumberFormat("#,##0.00").format(couponBookSaleAmount ?? 0)}';
     row++;
 
     // Auto column width
@@ -1495,10 +1580,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
             // Date and Staff Info
             pw.Text(
-                'Date: ${displayDate == "Today" || displayDate == null
-                    ? DateFormat('dd-MM-yyyy').format(DateTime.now())
-                    : displayDate}'
-            ),
+                'Date: ${displayDate == "Today" || displayDate == null ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : displayDate}'),
 
             pw.Text('Staff Name: ${selectedStaffName ?? ""}'),
             pw.Text('Cashier Name: ${cashier ?? ""}'),
@@ -1916,33 +1998,472 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
+  bool isPdfLoadingHC = false;
+  bool isExcelLoadingHC = false;
 
+  Future<void> downloadHeadCashierHomeDetailsPDF(BuildContext context) async {
+    try {
+      isPdfLoadingHC = true;
+      notifyListeners();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+      if (regionId == null) {
+        isPdfLoadingHC = false;
+        notifyListeners();
+        return;
+      }
 
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      final data = await _prepareHeadCashierHomeDetailsData(
+          context, regionId, headDashPro.selectedActivityRoute.value);
 
+      if (data != null) {
+        await HeadCashierHomeDetailsPdfService()
+            .generateHeadCashierHomeDetailsPDF(
+          dateText: data['dateText'],
+          priceHeaders: data['priceHeaders'],
+          couponHeaders: data['couponHeaders'],
+          couponBookHeaders: data['couponBookHeaders'],
+          focHeaders: data['focHeaders'],
+          dataRows: data['dataRows'],
+          columnTotals: data['columnTotals'],
+        );
+      }
+    } catch (e) {
+      print("Error downloading Head Cashier PDF: $e");
+    } finally {
+      isPdfLoadingHC = false;
+      notifyListeners();
+    }
+  }
 
+  Future<void> downloadHeadCashierHomeDetailsExcel(BuildContext context) async {
+    try {
+      isExcelLoadingHC = true;
+      notifyListeners();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('staffRegionId');
+      if (regionId == null) {
+        isExcelLoadingHC = false;
+        notifyListeners();
+        return;
+      }
 
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      final data = await _prepareHeadCashierHomeDetailsData(
+          context, regionId, headDashPro.selectedActivityRoute.value);
 
+      if (data != null) {
+        await HeadCashierHomeDetailsExcelService()
+            .generateHeadCashierHomeDetailsExcel(
+          dateText: data['dateText'],
+          priceHeaders: data['priceHeaders'],
+          couponHeaders: data['couponHeaders'],
+          couponBookHeaders: data['couponBookHeaders'],
+          focHeaders: data['focHeaders'],
+          dataRows: data['dataRows'],
+          columnTotals: data['columnTotals'],
+        );
+      }
+    } catch (e) {
+      print("Error downloading Head Cashier Excel: $e");
+    } finally {
+      isExcelLoadingHC = false;
+      notifyListeners();
+    }
+  }
 
+  Future<Map<String, dynamic>?> _prepareHeadCashierHomeDetailsData(
+      BuildContext context, String regionId, String? selectedRoute) async {
+    try {
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      DateTime start =
+          headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+      DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
 
+      // Ensure range is full day
+      start = DateTime(start.year, start.month, start.day, 0, 0, 0);
+      end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
 
+      final dateText =
+          "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
 
+      // 1. Query Data
+      var billsQuery = db
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
 
+      var lostQuery = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
 
+      if (selectedRoute != null && selectedRoute.isNotEmpty) {
+        billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+        lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+      }
 
+      final results = await Future.wait([
+        billsQuery.get(),
+        lostQuery.get(),
+      ]);
 
+      QuerySnapshot<Map<String, dynamic>> billsSnapshot =
+          results[0] as QuerySnapshot<Map<String, dynamic>>;
+      QuerySnapshot<Map<String, dynamic>> lostSnapshot =
+          results[1] as QuerySnapshot<Map<String, dynamic>>;
 
+      Map<String, Map<String, dynamic>> routeData = {};
+      Set<String> allPrices = {};
+      Set<String> allCoupons = {};
+      Set<String> allCouponBookHeaders = {};
 
+      // Map to store Executive Name for each route
+      Map<String, String> routeExecutiveMap = {};
 
+      void ensureRoute(String route) {
+        if (!routeData.containsKey(route)) {
+          routeData[route] = {
+            'routeNumber': route,
+            'executiveName': routeExecutiveMap[route] ?? '',
+            'prices': <String, double>{},
+            'total': 0.0,
+            'couponLeafAmnt': 0.0,
+            'lossChargesQty': 0.0,
+            'lossChargesAmnt': 0.0,
+            'coolerQty': 0.0,
+            'coolerAmnt': 0.0,
+            'pumpAmnt': 0.0,
+            'dispenserAmnt': 0.0,
+            'petBottleTissueAmnt': 0.0,
+            'totalSalesAmount': 0.0,
+            'depositQty': 0.0,
+            'depositAmount': 0.0,
+            'coupons': <String, double>{},
+            'couponBooks': <String, double>{},
+            'foc': {
+              'OTHER FOC': 0.0,
+              'M-FOC': 0.0,
+            },
+          };
+        }
+      }
 
+      // Fetch route info and executive names
+      final routesSnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+      for (var doc in routesSnapshot.docs) {
+        final data = doc.data();
+        final routeNo = data['ROUTE_NO']?.toString() ?? '';
+        // Look up executive in CASHIER_SETTLEMENT for this route
+        final settlementSnap = await db
+            .collection("CASHIER_SETTLEMENT")
+            .where("ROUTE_NUMBER", arrayContains: routeNo)
+            .orderBy("ADDED_DATE", descending: true)
+            .limit(1)
+            .get();
+        if (settlementSnap.docs.isNotEmpty) {
+          routeExecutiveMap[routeNo] =
+              settlementSnap.docs.first.data()['STAFF_NAME'] ?? '';
+        }
+      }
 
+      // Pre-populate routes
+      if (selectedRoute == null || selectedRoute.isEmpty) {
+        for (var route in headDashPro.routeList) {
+          ensureRoute(route);
+        }
+      } else {
+        ensureRoute(selectedRoute);
+      }
 
+      // 2. Process Lost Agreements
+      for (var doc in lostSnapshot.docs) {
+        final data = doc.data();
+        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString();
+        ensureRoute(route);
 
+        double depositCount = 0;
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          depositCount = (fg["DEPOSIT"] ?? 0).toDouble();
+        }
+        double amount = (data["TOTAL_PRICE"] ?? 0).toDouble();
+
+        var entry = routeData[route]!;
+        entry['lossChargesQty'] += depositCount;
+        entry['lossChargesAmnt'] += amount;
+        entry['totalSalesAmount'] += amount;
+      }
+
+      // 3. Process Bills
+      for (var doc in billsSnapshot.docs) {
+        final data = doc.data();
+        final String route = (data['ROUTE_NUMBER'] ?? 'N/A').toString();
+        ensureRoute(route);
+        var entry = routeData[route]!;
+
+        double filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
+        double coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
+        double netFilled = filled - coupon;
+
+        if (netFilled > 0) {
+          final double price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+          String priceKey =
+              price % 1 == 0 ? price.toInt().toString() : price.toString();
+          allPrices.add(priceKey);
+          var prices = entry['prices'] as Map<String, double>;
+          prices[priceKey] = (prices[priceKey] ?? 0) + netFilled;
+          entry['total'] += netFilled;
+          entry['totalSalesAmount'] += (netFilled * price);
+        }
+
+        final leafCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final leafPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+        if (leafCount > 0 && leafPrice > 0) {
+          entry['couponLeafAmnt'] += (leafCount * leafPrice);
+        }
+
+        if (data.containsKey("COUPON_DETAILS") &&
+            data["COUPON_DETAILS"] is List) {
+          final List details = data["COUPON_DETAILS"];
+          for (var cDoc in details) {
+            if (cDoc is! Map) continue;
+            final name = (cDoc["coupon_name"] ?? "").toString().trim();
+            final qty = (cDoc["redeemed_count"] ?? 0).toDouble();
+            if (name.isNotEmpty && qty > 0) {
+              allCoupons.add(name);
+              var coupons = entry['coupons'] as Map<String, double>;
+              coupons[name] = (coupons[name] ?? 0) + qty;
+            }
+          }
+        } else if (data.containsKey("COUPON_DATA") &&
+            data["COUPON_DATA"] is Map) {
+          final cMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+          for (var cEntry in cMap.entries) {
+            final cData = Map<String, dynamic>.from(cEntry.value);
+            final name = (cData["NAME"] ?? "").toString().trim();
+            final qty = (cData["QUANTITY"] ?? 0).toDouble();
+            if (name.isNotEmpty && qty > 0) {
+              allCoupons.add(name);
+              var coupons = entry['coupons'] as Map<String, double>;
+              coupons[name] = (coupons[name] ?? 0) + qty;
+            }
+          }
+        } else if (coupon > 0) {
+          String name = (data["COUPON_NAME"] ?? "Coupon").toString().trim();
+          allCoupons.add(name);
+          var coupons = entry['coupons'] as Map<String, double>;
+          coupons[name] = (coupons[name] ?? 0) + coupon;
+        }
+
+        if (data['COUPON_DATA'] != null && data['COUPON_DATA'] is Map) {
+          final cbMap = data['COUPON_DATA'] as Map<String, dynamic>;
+          for (var cbEntry in cbMap.entries) {
+            final cbItem = cbEntry.value;
+            if (cbItem is Map<String, dynamic>) {
+              String name = (cbItem['NAME'] ?? "").toString().trim();
+              double price = ((cbItem['PRICE'] ??
+                      cbItem['OFFER_PRICE'] ??
+                      cbItem['OFFER'] ??
+                      0) as num)
+                  .toDouble();
+              if (name.isNotEmpty && price > 0) {
+                String header = "${name[0].toUpperCase()} - ${price.toInt()}";
+                allCouponBookHeaders.add(header);
+                var cbs = entry['couponBooks'] as Map<String, double>;
+                double cbQty = (cbItem['QUANTITY'] ?? 1).toDouble();
+                cbs[header] = (cbs[header] ?? 0) + cbQty;
+              }
+            }
+          }
+        }
+
+        double foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+        double mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (foc > 0 || mFoc > 0) {
+          var focMap = entry['foc'] as Map<String, double>;
+          focMap['OTHER FOC'] = (focMap['OTHER FOC'] ?? 0) + foc;
+          focMap['M-FOC'] = (focMap['M-FOC'] ?? 0) + mFoc;
+        }
+
+        if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+          final bData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final agType = (data["AGREEMENT_TYPE"] ?? "").toString();
+          if (agType == "NEW" || agType == "EXTRA") {
+            double dep = (bData["DEPOSIT"] ?? 0).toDouble();
+            double dPrice = (bData["DEPOSIT_PRICE"] ?? 0).toDouble();
+            if (dep > 0) {
+              entry['depositQty'] += dep;
+              entry['depositAmount'] += (dep * dPrice);
+            }
+          }
+        }
+
+        if (data.containsKey("PRODUCTS") && data['PRODUCTS'] is Map) {
+          final pMap = Map<String, dynamic>.from(data['PRODUCTS']);
+          pMap.forEach((k, v) {
+            if (v is Map) {
+              final prod = Map<String, dynamic>.from(v);
+              final ag = prod["AGREEMENT_TYPE"].toString().toUpperCase();
+              if (ag == "NEW" || ag == "EXTRA" || ag == "NIL") {
+                final name = prod["NAME"].toString().toUpperCase();
+                final cat = prod["CATEGORY"].toString().toUpperCase();
+                double q = (prod["QUANTITY"] ?? 0).toDouble();
+                double vat = (prod["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                entry['totalSalesAmount'] += vat;
+
+                if (name.contains("MANUAL PUMP")) {
+                  entry['pumpAmnt'] += vat;
+                } else if (name.contains("MINI WATER DISPENSER")) {
+                  entry['dispenserAmnt'] += vat;
+                } else if (cat.contains("PET BOTTLE") ||
+                    cat.contains("TISSUE")) {
+                  entry['petBottleTissueAmnt'] += vat;
+                } else if (name.contains("HOT & COOL DISPENSER")) {
+                  entry['coolerQty'] += q;
+                  entry['coolerAmnt'] += vat;
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // 4. Final Aggregation
+      List<String> sortedPrices = allPrices.toList()
+        ..sort((a, b) => double.parse(b).compareTo(double.parse(a)));
+      List<String> sortedCoupons = allCoupons.toList()..sort();
+      List<String> sortedCouponBookHeaders = allCouponBookHeaders.toList()
+        ..sort();
+      List<String> focHeaders = ['OTHER FOC', 'M-FOC'];
+
+      List<Map<String, dynamic>> finalRows = [];
+      Map<String, double> colTotals = {
+        'total': 0,
+        'DEPOSIT_QTY': 0,
+        'DEPOSIT_AMNT': 0,
+        'LOSS_QTY': 0,
+        'LOSS_AMNT': 0,
+        'COOLER_QTY': 0,
+        'COOLER_AMNT': 0,
+        'PUMP_AMNT': 0,
+        'DISPENSER_AMNT': 0,
+        'PET_TISSUE_AMNT': 0,
+        'TOTAL_SALES': 0
+      };
+      for (var p in sortedPrices) colTotals[p] = 0;
+      for (var c in sortedCoupons) colTotals[c] = 0;
+      for (var cb in sortedCouponBookHeaders) colTotals[cb] = 0;
+      for (var f in focHeaders) colTotals[f] = 0;
+
+      List<String> sortedRoutes = routeData.keys.toList()..sort();
+
+      for (var route in sortedRoutes) {
+        var entry = routeData[route]!;
+        Map<String, dynamic> row = {
+          'routeNumber': route,
+          'executiveName': entry['executiveName'],
+          'total': entry['total']
+        };
+        colTotals['total'] = (colTotals['total']!) + entry['total'];
+
+        for (var p in sortedPrices) {
+          double val = entry['prices'][p] ?? 0;
+          row[p] = val;
+          colTotals[p] = (colTotals[p]!) + val;
+        }
+        for (var c in sortedCoupons) {
+          double val = entry['coupons'][c] ?? 0;
+          row[c] = val;
+          colTotals[c] = (colTotals[c]!) + val;
+        }
+        double cbAmt = 0;
+        for (var cb in sortedCouponBookHeaders) {
+          double val = entry['couponBooks'][cb] ?? 0;
+          row[cb] = val;
+          colTotals[cb] = (colTotals[cb]!) + val;
+          try {
+            var parts = cb.split(' - ');
+            if (parts.length > 1) cbAmt += (val * double.parse(parts.last));
+          } catch (_) {}
+        }
+        for (var f in focHeaders) {
+          double val = entry['foc'][f] ?? 0;
+          row[f] = val;
+          colTotals[f] = (colTotals[f]!) + val;
+        }
+
+        row['DEPOSIT_QTY'] = entry['depositQty'];
+        row['DEPOSIT_AMNT'] = entry['depositAmount'];
+        row['LOSS_QTY'] = entry['lossChargesQty'];
+        row['LOSS_AMNT'] = entry['lossChargesAmnt'];
+        row['COOLER_QTY'] = entry['coolerQty'];
+        row['COOLER_AMNT'] = entry['coolerAmnt'];
+        row['PUMP_AMNT'] = entry['pumpAmnt'];
+        row['DISPENSER_AMNT'] = entry['dispenserAmnt'];
+        row['PET_TISSUE_AMNT'] = entry['petBottleTissueAmnt'];
+
+        colTotals['DEPOSIT_QTY'] =
+            (colTotals['DEPOSIT_QTY']!) + entry['depositQty'];
+        colTotals['DEPOSIT_AMNT'] =
+            (colTotals['DEPOSIT_AMNT']!) + entry['depositAmount'];
+        colTotals['LOSS_QTY'] =
+            (colTotals['LOSS_QTY']!) + entry['lossChargesQty'];
+        colTotals['LOSS_AMNT'] =
+            (colTotals['LOSS_AMNT']!) + entry['lossChargesAmnt'];
+        colTotals['COOLER_QTY'] =
+            (colTotals['COOLER_QTY']!) + entry['coolerQty'];
+        colTotals['COOLER_AMNT'] =
+            (colTotals['COOLER_AMNT']!) + entry['coolerAmnt'];
+        colTotals['PUMP_AMNT'] = (colTotals['PUMP_AMNT']!) + entry['pumpAmnt'];
+        colTotals['DISPENSER_AMNT'] =
+            (colTotals['DISPENSER_AMNT']!) + entry['dispenserAmnt'];
+        colTotals['PET_TISSUE_AMNT'] =
+            (colTotals['PET_TISSUE_AMNT']!) + entry['petBottleTissueAmnt'];
+
+        double finalTotal = entry['totalSalesAmount'] +
+            entry['depositAmount'] +
+            cbAmt +
+            entry['couponLeafAmnt'];
+        row['TOTAL_SALES'] = finalTotal;
+        colTotals['TOTAL_SALES'] = (colTotals['TOTAL_SALES']!) + finalTotal;
+
+        finalRows.add(row);
+      }
+
+      return {
+        'dateText': dateText,
+        'priceHeaders': sortedPrices,
+        'couponHeaders': sortedCoupons,
+        'couponBookHeaders': sortedCouponBookHeaders,
+        'focHeaders': focHeaders,
+        'dataRows': finalRows,
+        'columnTotals': colTotals,
+      };
+    } catch (e) {
+      print('Error preparing Head Cashier home details data: $e');
+      return null;
+    }
+  }
 
   /// fetch corpurate customer list
 
   List<CorporateCustomerModel> corporatesCustomerModelList = [];
   List<CorporateCustomerModel> filteredCorporateCustomerList = [];
-  bool corporatesCustomerLoader=false;
+  bool corporatesCustomerLoader = false;
   bool isCorporateLoading = false;
 
   List<List<DocumentSnapshot>> corporatePages = [];
@@ -1962,6 +2483,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
     notifyListeners();
   }
+
   Future<void> fetchInitialCorporateCustomerHead({
     required DateTime startDate,
     required DateTime endDate,
@@ -1984,11 +2506,11 @@ DateTime selectedDateForCashier=DateTime.now();
           .collection("CUSTOMERS")
           .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId);
-          // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
-          // .where('ADDED_DATE', isLessThan: end);
+      // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+      // .where('ADDED_DATE', isLessThan: end);
 
       final countSnapshot =
-      await countQuery.count().get(source: AggregateSource.server);
+          await countQuery.count().get(source: AggregateSource.server);
 
       corporateDocCount = countSnapshot.count ?? 0;
 
@@ -2021,10 +2543,11 @@ DateTime selectedDateForCashier=DateTime.now();
       notifyListeners();
     }
   }
+
   Future<void> fetchNextCorporateCustomerHead(
-    // required DateTime startDate,
-    // required DateTime endDate,
-  ) async {
+      // required DateTime startDate,
+      // required DateTime endDate,
+      ) async {
     if (corporateLastDocument == null && corporatePages.isNotEmpty) return;
 
     final prefs = await SharedPreferences.getInstance();
@@ -2062,11 +2585,12 @@ DateTime selectedDateForCashier=DateTime.now();
       print("❌ fetchNextCorporateCustomerHead error: $e");
     }
   }
+
   Future<void> fetchCorporateCustomerHeadAtPage(
-      int pageIndex,
-      // DateTime startDate,
-      // DateTime endDate,
-      ) async {
+    int pageIndex,
+    // DateTime startDate,
+    // DateTime endDate,
+  ) async {
     if (pageIndex < 0) return;
 
     isCorporateLoading = true;
@@ -2079,9 +2603,7 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
       for (int i = corporatePages.length; i <= pageIndex; i++) {
-        await fetchNextCorporateCustomerHead(
-
-        );
+        await fetchNextCorporateCustomerHead();
       }
 
       if (pageIndex < corporatePages.length) {
@@ -2095,6 +2617,7 @@ DateTime selectedDateForCashier=DateTime.now();
       notifyListeners();
     }
   }
+
   Future<void> _processFetchedCorporateHeadData(
       List<DocumentSnapshot> docs) async {
     corporatesCustomerModelList.clear();
@@ -2159,14 +2682,17 @@ DateTime selectedDateForCashier=DateTime.now();
       // }
 
       DateTime? paymentUpdatedDate;
-      if (map["PAYMENT_UPDATED_DATE"] != null && map["PAYMENT_UPDATED_DATE"] is Timestamp) {
-        paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
+      if (map["PAYMENT_UPDATED_DATE"] != null &&
+          map["PAYMENT_UPDATED_DATE"] is Timestamp) {
+        paymentUpdatedDate =
+            (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
       } else {
         // print("Warning: 'PAYMENT_UPDATED_DATE' field is missing or invalid for document ${element.id}");
       }
 
       DateTime? lastServiceDate;
-      if (map["LAST_SERVICE_DATE"] != null && map["LAST_SERVICE_DATE"] is Timestamp) {
+      if (map["LAST_SERVICE_DATE"] != null &&
+          map["LAST_SERVICE_DATE"] is Timestamp) {
         lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
       }
 
@@ -2255,8 +2781,7 @@ DateTime selectedDateForCashier=DateTime.now();
       );
     }
 
-    filteredCorporateCustomerList =
-        List.from(corporatesCustomerModelList);
+    filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
 
     notifyListeners();
   }
@@ -2488,20 +3013,21 @@ DateTime selectedDateForCashier=DateTime.now();
     filteredCorporateCustomerList.clear();
 
     notifyListeners();
-  }Future<void> fetchInitialCorporateCustomerBm(
-     DateTime startDate,
-     DateTime endDate,
-     String savedRegionId,
+  }
+
+  Future<void> fetchInitialCorporateCustomerBm(
+    DateTime startDate,
+    DateTime endDate,
+    String savedRegionId,
   ) async {
     if (isCorporateLoading) return;
 
     isCorporateLoading = true;
     notifyListeners();
 
-
     final start = DateTime(startDate.year, startDate.month, startDate.day);
-    final end =
-    DateTime(endDate.year, endDate.month, endDate.day).add(const Duration(days: 1));
+    final end = DateTime(endDate.year, endDate.month, endDate.day)
+        .add(const Duration(days: 1));
 
     try {
       /// 🔢 COUNT
@@ -2513,7 +3039,7 @@ DateTime selectedDateForCashier=DateTime.now();
       // .where('ADDED_DATE', isLessThan: end);
 
       final countSnapshot =
-      await countQuery.count().get(source: AggregateSource.server);
+          await countQuery.count().get(source: AggregateSource.server);
 
       corporateDocCount = countSnapshot.count ?? 0;
 
@@ -2522,8 +3048,8 @@ DateTime selectedDateForCashier=DateTime.now();
           .collection("CUSTOMERS")
           .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
-      // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
-      // .where('ADDED_DATE', isLessThan: end)
+          // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+          // .where('ADDED_DATE', isLessThan: end)
           .orderBy('ADDED_DATE', descending: true)
           .limit(corporatePageSize);
 
@@ -2546,6 +3072,7 @@ DateTime selectedDateForCashier=DateTime.now();
       notifyListeners();
     }
   }
+
   Future<void> fetchNextCorporateCustomerBm(savedRegionId) async {
     if (corporateLastDocument == null && corporatePages.isNotEmpty) return;
     // final prefs = await SharedPreferences.getInstance();
@@ -2576,7 +3103,9 @@ DateTime selectedDateForCashier=DateTime.now();
       print("❌ fetchNextCorporateCustomerBm error: $e");
     }
   }
-  Future<void> fetchCorporateCustomerBmAtPage(int pageIndex,String savedRegionId) async {
+
+  Future<void> fetchCorporateCustomerBmAtPage(
+      int pageIndex, String savedRegionId) async {
     if (pageIndex < 0) return;
 
     isCorporateLoading = true;
@@ -2603,6 +3132,7 @@ DateTime selectedDateForCashier=DateTime.now();
       notifyListeners();
     }
   }
+
   Future<void> _processFetchedCorporateBmData(
       List<DocumentSnapshot> docs) async {
     corporatesCustomerModelList.clear();
@@ -2664,12 +3194,12 @@ DateTime selectedDateForCashier=DateTime.now();
 
       DateTime? lastServiceDate;
       if (map["LAST_SERVICE_DATE"] is Timestamp) {
-        lastServiceDate =
-            (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
+        lastServiceDate = (map["LAST_SERVICE_DATE"] as Timestamp).toDate();
       }
 
-      double totalAmount =
-      bottleList.isNotEmpty ? bottleList[0].totalPrice : billsData['grandTotal'];
+      double totalAmount = bottleList.isNotEmpty
+          ? bottleList[0].totalPrice
+          : billsData['grandTotal'];
 
       /// 🧱 MODEL (ORDER UNCHANGED)
       corporatesCustomerModelList.add(
@@ -2733,8 +3263,7 @@ DateTime selectedDateForCashier=DateTime.now();
       );
     }
 
-    filteredCorporateCustomerList =
-        List.from(corporatesCustomerModelList);
+    filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
 
     notifyListeners();
   }
@@ -2941,7 +3470,8 @@ DateTime selectedDateForCashier=DateTime.now();
     } else {
       final search = query.toLowerCase();
 
-      filteredCorporateCustomerList = corporatesCustomerModelList.where((customer) {
+      filteredCorporateCustomerList =
+          corporatesCustomerModelList.where((customer) {
         final name = customer.customerName.toLowerCase();
         final phone = customer.customerPhone.toString().toLowerCase();
         return name.contains(search) || phone.contains(search);
@@ -2949,6 +3479,7 @@ DateTime selectedDateForCashier=DateTime.now();
     }
     notifyListeners();
   }
+
   void clearCorporateSearch() {
     corporateSearchController.clear();
     filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
@@ -2979,7 +3510,6 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
       print("Payment history fetched: ${paymentHistoryList.length} records");
-
     } catch (e) {
       print("Error fetching payment history: $e");
     } finally {
@@ -2988,21 +3518,23 @@ DateTime selectedDateForCashier=DateTime.now();
     }
   }
 
-
   Future<String> calculateDueDateForCustomer(String customerId) async {
     try {
-
       QuerySnapshot billsSnapshot = await db
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
           .get();
 
       if (billsSnapshot.docs.isNotEmpty) {
-        Map<String, dynamic> latestBill = billsSnapshot.docs.first.data() as Map<String, dynamic>;
-        if (latestBill["LAST_SERVICE_DATE"] != null && latestBill["LAST_SERVICE_DATE"] is Timestamp) {
-          DateTime latestServiceDate = (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
+        Map<String, dynamic> latestBill =
+            billsSnapshot.docs.first.data() as Map<String, dynamic>;
+        if (latestBill["LAST_SERVICE_DATE"] != null &&
+            latestBill["LAST_SERVICE_DATE"] is Timestamp) {
+          DateTime latestServiceDate =
+              (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
 
-          DateTime calculatedDueDate = latestServiceDate.add(Duration(days: 28));
+          DateTime calculatedDueDate =
+              latestServiceDate.add(Duration(days: 28));
 
           return DateFormat('dd/MM/yy').format(calculatedDueDate);
         }
@@ -3014,7 +3546,9 @@ DateTime selectedDateForCashier=DateTime.now();
       return 'No Due Date';
     }
   }
-  Future<Map<String, Map<String, dynamic>>> fetchAmountDsrDate(List<String> customerIds) async {
+
+  Future<Map<String, Map<String, dynamic>>> fetchAmountDsrDate(
+      List<String> customerIds) async {
     try {
       Map<String, Map<String, dynamic>> result = {};
 
@@ -3041,7 +3575,8 @@ DateTime selectedDateForCashier=DateTime.now();
         }
 
         for (String customerId in batch) {
-          List<QueryDocumentSnapshot> customerBills = customerBillsMap[customerId] ?? [];
+          List<QueryDocumentSnapshot> customerBills =
+              customerBillsMap[customerId] ?? [];
 
           double totalGrandTotal = 0.0;
           double totalPaidAmount = 0.0;
@@ -3050,17 +3585,22 @@ DateTime selectedDateForCashier=DateTime.now();
           String dueDate = '';
 
           if (customerBills.isNotEmpty) {
-            Map<String, dynamic> latestBill = customerBills.first.data() as Map<String, dynamic>;
-            if (latestBill["LAST_SERVICE_DATE"] != null && latestBill["LAST_SERVICE_DATE"] is Timestamp) {
-              latestServiceDate = (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
-              DateTime calculatedDueDate = latestServiceDate!.add(Duration(days: 28));
+            Map<String, dynamic> latestBill =
+                customerBills.first.data() as Map<String, dynamic>;
+            if (latestBill["LAST_SERVICE_DATE"] != null &&
+                latestBill["LAST_SERVICE_DATE"] is Timestamp) {
+              latestServiceDate =
+                  (latestBill["LAST_SERVICE_DATE"] as Timestamp).toDate();
+              DateTime calculatedDueDate =
+                  latestServiceDate!.add(Duration(days: 28));
               dueDate = DateFormat('dd/MM/yy').format(calculatedDueDate);
             }
 
             for (QueryDocumentSnapshot doc in customerBills) {
               Map data = doc.data() as Map;
 
-              if (data.containsKey('AMOUNT') && data['PAYMENT_STATUS'] == 'Paid') {
+              if (data.containsKey('AMOUNT') &&
+                  data['PAYMENT_STATUS'] == 'Paid') {
                 double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
                 totalPaidAmount += paidAmount;
               } else if (data.containsKey('GRAND_TOTAL')) {
@@ -3094,6 +3634,7 @@ DateTime selectedDateForCashier=DateTime.now();
       return {};
     }
   }
+
   double grandTotalForCorporateCustomer = 0.0;
 
   Future<double> getGrandTotal(String customerId) async {
@@ -3117,7 +3658,6 @@ DateTime selectedDateForCashier=DateTime.now();
     }
     grandTotalForCorporateCustomer = totalGrandTotal - totalPaidAmount;
 
-
     print("Total Grand Total: $totalGrandTotal");
     print("Total Paid Amount: $totalPaidAmount");
     print("Final Outstanding: $grandTotalForCorporateCustomer");
@@ -3126,24 +3666,25 @@ DateTime selectedDateForCashier=DateTime.now();
     return grandTotalForCorporateCustomer;
   }
 
-
-
-
   /// search  corporate customers
 
   TextEditingController searchCorporateCustomerCT = TextEditingController();
   TextEditingController searchHeadCashierCT = TextEditingController();
 
   void searchCorporateCustomer(String query) {
-    filteredCorporateCustomerList = corporatesCustomerModelList.where((customer) {
+    filteredCorporateCustomerList =
+        corporatesCustomerModelList.where((customer) {
       final name = customer.buildingName.toLowerCase();
       final cusname = customer.customerName.toLowerCase();
       final phone = customer.customerPhone.toLowerCase();
       final input = query.toLowerCase();
-      return name.contains(input) || phone.contains(input)||cusname.contains(input);
+      return name.contains(input) ||
+          phone.contains(input) ||
+          cusname.contains(input);
     }).toList();
     notifyListeners();
   }
+
   /// pdf  corporate customers
   Future<void> downloadCorporateCustomerPDF() async {
     final pdf = pw.Document();
@@ -3166,46 +3707,55 @@ DateTime selectedDateForCashier=DateTime.now();
                 children: [
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Customer Name', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Customer Name',
+                          style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Customer Phone', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Customer Phone',
+                          style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Building Name', style:
-                      pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Building Name',
+                          style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Bottle Count', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Bottle Count',
+                          style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Amount', style: pw.TextStyle(fontSize: 10))),
+                      child:
+                          pw.Text('Amount', style: pw.TextStyle(fontSize: 10))),
                 ],
               ),
               // Data rows
               ...filteredCorporateCustomerList.map((customer) => pw.TableRow(
-                children: [
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(customer.customerName),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text("+"+customer.customerPhone),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(customer.buildingName),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(customer.fiveGallonBottle.isNotEmpty
-                        ? '${customer.fiveGallonBottle.first.totalCount}'
-                        : '0'),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:    pw.Text(customer.fiveGallonBottle.isNotEmpty
-                        ? '${NumberFormat("#,##0.00").format(customer.fiveGallonBottle.first.totalPrice)} AED'
-                        : '0 AED'),),
-                ],
-              )),
+                    children: [
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(customer.customerName),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text("+" + customer.customerPhone),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(customer.buildingName),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(customer.fiveGallonBottle.isNotEmpty
+                            ? '${customer.fiveGallonBottle.first.totalCount}'
+                            : '0'),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(customer.fiveGallonBottle.isNotEmpty
+                            ? '${NumberFormat("#,##0.00").format(customer.fiveGallonBottle.first.totalPrice)} AED'
+                            : '0 AED'),
+                      ),
+                    ],
+                  )),
             ],
           ),
         ]);
@@ -3228,9 +3778,8 @@ DateTime selectedDateForCashier=DateTime.now();
     final sheet = excel['Corporate Customers'];
 
     // Title
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Corporate Customer Report';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Corporate Customer Report';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .cellStyle = CellStyle(bold: true, fontSize: 14);
@@ -3246,9 +3795,11 @@ DateTime selectedDateForCashier=DateTime.now();
     ];
 
     for (var i = 0; i < headers.length; i++) {
-      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      final cell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
       cell.value = headers[i];
-      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      cell.cellStyle =
+          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
     }
 
     // Data Rows
@@ -3258,20 +3809,27 @@ DateTime selectedDateForCashier=DateTime.now();
           ? customer.fiveGallonBottle.first
           : null;
 
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
-          customer.customerName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
-      '+${customer.customerPhone}';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-          customer.buildingName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value =
-          customer.buildingNumber ?? '';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
-      bottle != null ? bottle.totalCount.toString() : '0';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
-      bottle != null
-          ? '${NumberFormat("#,##0.00").format(bottle.totalPrice)} AED'
-          : '0 AED';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = customer.customerName;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = '+${customer.customerPhone}';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = customer.buildingName;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = customer.buildingNumber ?? '';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = bottle != null ? bottle.totalCount.toString() : '0';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+              .value =
+          bottle != null
+              ? '${NumberFormat("#,##0.00").format(bottle.totalPrice)} AED'
+              : '0 AED';
 
       row++;
     }
@@ -3303,28 +3861,26 @@ DateTime selectedDateForCashier=DateTime.now();
   }
 
   /// fetch corporate customer requests
-  TextEditingController poController =TextEditingController();
+  TextEditingController poController = TextEditingController();
   List<CustomerEnquiry> corporateCustomerRequestDetails = [];
   List<CustomerEnquiry> filterCorporateCustomerRequestDetails = [];
-  bool requestLoader=false;
+  bool requestLoader = false;
 
-  Future<List<CustomerEnquiry>> fetchCorporateCustomersDateWiseRequests(DateTime startDate, DateTime endDate) async {
+  Future<List<CustomerEnquiry>> fetchCorporateCustomersDateWiseRequests(
+      DateTime startDate, DateTime endDate) async {
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
-    DateTime end =
-    DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+    DateTime end = DateTime(endDate.year, endDate.month, endDate.day)
+        .add(Duration(days: 1));
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? savedRegionId = prefs.getString('staffRegionId');
     String? savedRegion = prefs.getString('staffRegion');
 
     // print("Querying from $start to $end");
     try {
-
       corporateCustomerRequestDetails.clear();
       filterCorporateCustomerRequestDetails.clear();
       requestLoader = true;
       notifyListeners();
-
-
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('ENQUIRIES')
@@ -3358,15 +3914,19 @@ DateTime selectedDateForCashier=DateTime.now();
   /// search  corporate customers
 
   void searchCorporateCustomerRequests(String query) {
-    filterCorporateCustomerRequestDetails = corporateCustomerRequestDetails.where((customer) {
+    filterCorporateCustomerRequestDetails =
+        corporateCustomerRequestDetails.where((customer) {
       final name = customer.buildingName.toLowerCase();
       final cusname = customer.customerName.toLowerCase();
       final phone = customer.customerPhone.toLowerCase();
       final input = query.toLowerCase();
-      return name.contains(input) || phone.contains(input)||cusname.contains(input);
+      return name.contains(input) ||
+          phone.contains(input) ||
+          cusname.contains(input);
     }).toList();
     notifyListeners();
   }
+
   /// pdf  corporate customers request
   Future<void> downloadCorporateCustomerRequestPDF() async {
     final pdf = pw.Document();
@@ -3389,51 +3949,64 @@ DateTime selectedDateForCashier=DateTime.now();
                 children: [
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Customer Name', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Customer Name',
+                          style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Customer Phone', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Customer Phone',
+                          style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Building Name', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Building Name',
+                          style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Building No', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Building No',
+                          style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Bottle Count', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Bottle Count',
+                          style: pw.TextStyle(fontSize: 10))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text('Customer Prize', style: pw.TextStyle(fontSize: 10))),
+                      child: pw.Text('Customer Prize',
+                          style: pw.TextStyle(fontSize: 10))),
                 ],
               ),
               // Data rows
-              ...filterCorporateCustomerRequestDetails.map((customer) => pw.TableRow(
-                children: [
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(customer.customerName),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text("+"+customer.customerPhone),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(customer.buildingName),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(customer.buildingNumber),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:  pw.Text(customer.requiredBottles!=''
-                        ? '${customer.requiredBottles}'
-                        : '0'),),
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.all(4),
-                    child:    pw.Text(customer.currentPrize!=''
-                        ? '${NumberFormat("#,##0.00").format(customer.currentPrize)} AED'
-                        : '0 AED'),),
-                ],
-              )),
+              ...filterCorporateCustomerRequestDetails
+                  .map((customer) => pw.TableRow(
+                        children: [
+                          pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(customer.customerName),
+                          ),
+                          pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text("+" + customer.customerPhone),
+                          ),
+                          pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(customer.buildingName),
+                          ),
+                          pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(customer.buildingNumber),
+                          ),
+                          pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(customer.requiredBottles != ''
+                                ? '${customer.requiredBottles}'
+                                : '0'),
+                          ),
+                          pw.Padding(
+                            padding: const pw.EdgeInsets.all(4),
+                            child: pw.Text(customer.currentPrize != ''
+                                ? '${NumberFormat("#,##0.00").format(customer.currentPrize)} AED'
+                                : '0 AED'),
+                          ),
+                        ],
+                      )),
             ],
           ),
         ]);
@@ -3456,9 +4029,8 @@ DateTime selectedDateForCashier=DateTime.now();
     final sheet = excel['Corporate Customer  Request Report'];
 
     // Title
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Corporate Customer  Request Report';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Corporate Customer  Request Report';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .cellStyle = CellStyle(bold: true, fontSize: 14);
@@ -3474,30 +4046,38 @@ DateTime selectedDateForCashier=DateTime.now();
     ];
 
     for (var i = 0; i < headers.length; i++) {
-      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      final cell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
       cell.value = headers[i];
-      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      cell.cellStyle =
+          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
     }
 
     // Data Rows
     int row = 3;
     for (var customer in filterCorporateCustomerRequestDetails) {
-
-
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
-          customer.customerName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
-      '+${customer.customerPhone}';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-          customer.buildingName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value =
-          customer.buildingNumber ?? '';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
-      customer.requiredBottles != '' ?customer.requiredBottles : '0';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
-      customer.currentPrize != ''
-          ? '${NumberFormat("#,##0.00").format( customer.currentPrize)} AED'
-          : '0 AED';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = customer.customerName;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = '+${customer.customerPhone}';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = customer.buildingName;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = customer.buildingNumber ?? '';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+              .value =
+          customer.requiredBottles != '' ? customer.requiredBottles : '0';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+              .value =
+          customer.currentPrize != ''
+              ? '${NumberFormat("#,##0.00").format(customer.currentPrize)} AED'
+              : '0 AED';
 
       row++;
     }
@@ -3526,13 +4106,12 @@ DateTime selectedDateForCashier=DateTime.now();
     } catch (e) {
       print('Error downloading Excel:$e');
     }
-    }
+  }
 
-
-    /// Fetch payment details for a customer
-    List<Map<String, dynamic>> paymentDetails = [];
-    List<Map<String, dynamic>> filterpaymentDetails = [];
-    bool paymentLoader = false;
+  /// Fetch payment details for a customer
+  List<Map<String, dynamic>> paymentDetails = [];
+  List<Map<String, dynamic>> filterpaymentDetails = [];
+  bool paymentLoader = false;
 
   String? selectedCustomerId;
 
@@ -3541,65 +4120,67 @@ DateTime selectedDateForCashier=DateTime.now();
     notifyListeners();
   }
 
-    Future<void> getCustomerPaymentDetails(String customerId) async {
-      try {
-        paymentLoader = true;
-        notifyListeners();
+  Future<void> getCustomerPaymentDetails(String customerId) async {
+    try {
+      paymentLoader = true;
+      notifyListeners();
 
-        paymentDetails.clear();
-        filterpaymentDetails.clear();
+      paymentDetails.clear();
+      filterpaymentDetails.clear();
 
-        final QuerySnapshot paymentSnapshot = await db
-            .collection('BILLS')
-            .where('CUSTOMER_ID', isEqualTo: customerId)
-            .get();
+      final QuerySnapshot paymentSnapshot = await db
+          .collection('BILLS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .get();
 
-        print("Found ${paymentSnapshot.docs.length} payment records for customer $customerId");
+      print(
+          "Found ${paymentSnapshot.docs.length} payment records for customer $customerId");
 
-        for (var doc in paymentSnapshot.docs) {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          DateTime parsedDate;
-          if (data['ADDED_DATE'] is Timestamp) {
-            parsedDate = (data['ADDED_DATE'] as Timestamp).toDate();
-          } else if (data['ADDED_DATE'] is String) {
-            parsedDate = DateTime.parse(data['ADDED_DATE']);
-          } else {
-            parsedDate = DateTime.now();
-          }
-
-          paymentDetails.add({
-            'billId': doc.id,
-            'amount': data['TOTAL_PRICE'] ?? 0.0,
-            'date': parsedDate,
-            // 'date': data['ADDED_DATE'] != null
-            //     ? (data['ADDED_DATE'] as Timestamp).toDate()
-            //     : DateTime.now(),
-            'paymentMethod': (data['PAYMENT_TYPE'] is String)
-                ? data['PAYMENT_TYPE']
-                : (data['PAYMENT_TYPE'] is List && data['PAYMENT_TYPE'].isNotEmpty)
-                ? data['PAYMENT_TYPE'].join(', ')
-                : 'Unknown',
-
-            // 'paymentMethod': data['PAYMENT_TYPE'] ?? 'Unknown',
-          });
-
+      for (var doc in paymentSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        DateTime parsedDate;
+        if (data['ADDED_DATE'] is Timestamp) {
+          parsedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        } else if (data['ADDED_DATE'] is String) {
+          parsedDate = DateTime.parse(data['ADDED_DATE']);
+        } else {
+          parsedDate = DateTime.now();
         }
 
-        setSelectedCustomerId(customerId);
+        paymentDetails.add({
+          'billId': doc.id,
+          'amount': data['TOTAL_PRICE'] ?? 0.0,
+          'date': parsedDate,
+          // 'date': data['ADDED_DATE'] != null
+          //     ? (data['ADDED_DATE'] as Timestamp).toDate()
+          //     : DateTime.now(),
+          'paymentMethod': (data['PAYMENT_TYPE'] is String)
+              ? data['PAYMENT_TYPE']
+              : (data['PAYMENT_TYPE'] is List &&
+                      data['PAYMENT_TYPE'].isNotEmpty)
+                  ? data['PAYMENT_TYPE'].join(', ')
+                  : 'Unknown',
 
-        paymentLoader = false;
-        filterpaymentDetails=paymentDetails;
-        notifyListeners();
-      } catch (e) {
-        paymentLoader = false;
-        print("Error fetching payment details: $e");
-        notifyListeners();
+          // 'paymentMethod': data['PAYMENT_TYPE'] ?? 'Unknown',
+        });
       }
+
+      setSelectedCustomerId(customerId);
+
+      paymentLoader = false;
+      filterpaymentDetails = paymentDetails;
+      notifyListeners();
+    } catch (e) {
+      paymentLoader = false;
+      print("Error fetching payment details: $e");
+      notifyListeners();
     }
+  }
 
 // Fetch and filter payment details by date range directly from Firestore
 // Fetch and filter payment details by date range for a specific customer
-  Future<void> getPaymentDetailsByDate(DateTime startDate, DateTime endDate, {String? customerId}) async {
+  Future<void> getPaymentDetailsByDate(DateTime startDate, DateTime endDate,
+      {String? customerId}) async {
     try {
       paymentLoader = true;
       notifyListeners();
@@ -3608,19 +4189,23 @@ DateTime selectedDateForCashier=DateTime.now();
       filterpaymentDetails.clear();
 
       // Format dates to ensure consistent comparison (removing time part)
-      final DateTime formattedStartDate = DateTime(startDate.year, startDate.month, startDate.day);
+      final DateTime formattedStartDate =
+          DateTime(startDate.year, startDate.month, startDate.day);
       final Timestamp startTimestamp = Timestamp.fromDate(formattedStartDate);
 
-      final DateTime formattedEndDate = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+      final DateTime formattedEndDate =
+          DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
       final Timestamp endTimestamp = Timestamp.fromDate(formattedEndDate);
 
-      print("Filtering payments between $formattedStartDate and $formattedEndDate${customerId != null ? ' for customer $customerId' : ''}");
+      print(
+          "Filtering payments between $formattedStartDate and $formattedEndDate${customerId != null ? ' for customer $customerId' : ''}");
 
       // Start building the query
       Query query = db.collection('BILLS');
 
       // Add date range conditions
-      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
           .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
 
       // Add customer ID condition if provided
@@ -3631,7 +4216,8 @@ DateTime selectedDateForCashier=DateTime.now();
       // Execute the query
       final QuerySnapshot paymentSnapshot = await query.get();
 
-      print("Found ${paymentSnapshot.docs.length} payment records within date range${customerId != null ? ' for customer $customerId' : ''}");
+      print(
+          "Found ${paymentSnapshot.docs.length} payment records within date range${customerId != null ? ' for customer $customerId' : ''}");
 
       // Process the returned documents
       for (var doc in paymentSnapshot.docs) {
@@ -3653,9 +4239,10 @@ DateTime selectedDateForCashier=DateTime.now();
           'customerId': data['CUSTOMER_ID'] ?? '',
           'paymentMethod': (data['PAYMENT_TYPE'] is String)
               ? data['PAYMENT_TYPE']
-              : (data['PAYMENT_TYPE'] is List && data['PAYMENT_TYPE'].isNotEmpty)
-              ? data['PAYMENT_TYPE'].join(', ')
-              : 'Unknown',
+              : (data['PAYMENT_TYPE'] is List &&
+                      data['PAYMENT_TYPE'].isNotEmpty)
+                  ? data['PAYMENT_TYPE'].join(', ')
+                  : 'Unknown',
         });
       }
       setSelectedCustomerId(customerId);
@@ -3673,6 +4260,7 @@ DateTime selectedDateForCashier=DateTime.now();
       notifyListeners();
     }
   }
+
   Future<void> testPath() async {
     Directory? dir = await getExternalStorageDirectory();
     print("Path: ${dir?.path}");
@@ -3686,11 +4274,13 @@ DateTime selectedDateForCashier=DateTime.now();
       pw.Page(
         build: (pw.Context context) {
           return pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start, // Left-align the column
+            crossAxisAlignment:
+                pw.CrossAxisAlignment.start, // Left-align the column
             children: [
               pw.Text(
                 "Customer Payment Details",
-                style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+                style:
+                    pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
                 textAlign: pw.TextAlign.center, // Only center this title text
               ),
               pw.SizedBox(height: 20),
@@ -3706,9 +4296,10 @@ DateTime selectedDateForCashier=DateTime.now();
                     payment['paymentMethod']
                   ];
                 }).toList(),
-                cellAlignment: pw.Alignment.center,        // center text in each cell
-                headerAlignment: pw.Alignment.center,      // center header text
-                headerStyle: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
+                cellAlignment: pw.Alignment.center, // center text in each cell
+                headerAlignment: pw.Alignment.center, // center header text
+                headerStyle:
+                    pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
                 cellStyle: pw.TextStyle(fontSize: 10),
               ),
             ],
@@ -3742,7 +4333,8 @@ DateTime selectedDateForCashier=DateTime.now();
       );
 
       // Set title in row 0, merged across A-D (0–3)
-      final titleCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0));
+      final titleCell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0));
       titleCell.value = 'Customer Payment Report';
       titleCell.cellStyle = titleStyle;
       sheet.merge(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
@@ -3751,7 +4343,8 @@ DateTime selectedDateForCashier=DateTime.now();
       // Header row (on row index 1 now)
       List<String> headers = ['Bill ID', 'Amount ', 'Date', 'Payment Method'];
       for (int col = 0; col < headers.length; col++) {
-        final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: 1));
+        final cell = sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: 1));
         cell.value = headers[col];
         cell.cellStyle = headerStyle;
       }
@@ -3765,7 +4358,6 @@ DateTime selectedDateForCashier=DateTime.now();
       // Data rows start at index 2
       int rowIndex = 2;
       for (int i = 0; i < paymentDetails.length; i++) {
-
         final dateFormatter = DateFormat('dd/MM/yyyy');
 
         final payment = paymentDetails[i];
@@ -3780,7 +4372,8 @@ DateTime selectedDateForCashier=DateTime.now();
 
         for (int col = 0; col < row.length; col++) {
           sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: rowIndex))
+              .cell(CellIndex.indexByColumnRow(
+                  columnIndex: col, rowIndex: rowIndex))
               .value = row[col];
         }
 
@@ -3802,14 +4395,12 @@ DateTime selectedDateForCashier=DateTime.now();
   List<String> routeList = [];
   String? selectedSalesReportRoute;
 
-  Future<void>setSelectedRoute(String? value) async{
+  Future<void> setSelectedRoute(String? value) async {
     selectedSalesReportRoute = value;
     notifyListeners();
   }
 
-
   Future<void> fetchRoutesByRegion(String regionId) async {
-
     try {
       final querySnapshot = await db
           .collection("ROUTES")
@@ -3826,7 +4417,6 @@ DateTime selectedDateForCashier=DateTime.now();
       print("Error fetching routes for region $regionId: $e");
     }
   }
-
 
   bool isFetchingSalesReport = false;
   double totalSalesAmount = 0;
@@ -3848,9 +4438,9 @@ DateTime selectedDateForCashier=DateTime.now();
   int shortageCount = 0;
   double excessAmount = 0;
   int excessCount = 0;
-  double totalLostAmount =0;
-  double totalDepositReturnBottles =0;
-  int newcouponCount =0;
+  double totalLostAmount = 0;
+  double totalDepositReturnBottles = 0;
+  int newcouponCount = 0;
   double saleByCouponAmount = 0.0;
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
@@ -4228,8 +4818,8 @@ DateTime selectedDateForCashier=DateTime.now();
 //     }
 //   }
 
-  Future<void> fetchSeOrRouteSalesReportForHeadCashier(String regionId,DateTime startDate, DateTime endDate,String? routeNumber)
-  async {
+  Future<void> fetchSeOrRouteSalesReportForHeadCashier(String regionId,
+      DateTime startDate, DateTime endDate, String? routeNumber) async {
     if (isFetchingSalesReport) {
       return;
     }
@@ -4239,7 +4829,7 @@ DateTime selectedDateForCashier=DateTime.now();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
       totalSalesAmount = 0;
-      depositReturnedAmount=0;
+      depositReturnedAmount = 0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
       totalSalesByCashAmountCount = 0;
@@ -4253,13 +4843,13 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesCouponCount = 0;
       totalStaffCount = 0;
       totalCompletedStaffCount = 0;
-      shortageAmount=0;
-      shortageCount=0;
-      excessCount=0;
-      excessAmount=0;
-      totalLostAmount =0;
-      totalDepositReturnBottles =0;
-      saleByCouponAmount =0;
+      shortageAmount = 0;
+      shortageCount = 0;
+      excessCount = 0;
+      excessAmount = 0;
+      totalLostAmount = 0;
+      totalDepositReturnBottles = 0;
+      saleByCouponAmount = 0;
 // print(totalSalesAmount);
 // print("totalSalesAmounttotalSalesAmount");
 
@@ -4301,6 +4891,7 @@ DateTime selectedDateForCashier=DateTime.now();
         }
         return q;
       }
+
       Query<Map<String, dynamic>> cashierSettlementQuery() {
         Query<Map<String, dynamic>> q = db
             .collection("CASHIER_SETTLEMENT")
@@ -4316,108 +4907,82 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
       final results = await Future.wait([
-        billsQuery()
-            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
-            .get(),
-
+        billsQuery().aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
         billsQuery()
             .where("PAYMENT_TYPE", arrayContains: "CARD")
             .aggregate(sum('CARD'))
             .get(),
-
-        billsQuery()
-            .where("CARD", isGreaterThan: 0)
-            .count()
-            .get(),
-
+        billsQuery().where("CARD", isGreaterThan: 0).count().get(),
         billsQuery()
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
-
         billsQuery()
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("GRAND_TOTAL", isNotEqualTo: 0)
             .count()
             .get(),
-
-        billsQuery()
-            .aggregate(sum('CASH'))
-            .get(),
-
-        billsQuery()
-            .where("CASH", isGreaterThan: 0)
-            .count()
-            .get(),
-
+        billsQuery().aggregate(sum('CASH')).get(),
+        billsQuery().where("CASH", isGreaterThan: 0).count().get(),
         serviceAgreementQuery()
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
-
         serviceAgreementQuery()
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .count()
             .get(),
-        db.collection("STAFF_DETAILS")
+        db
+            .collection("STAFF_DETAILS")
             .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .where("STAFF_JOB_ROLE",
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
             .count()
             .get(),
-
         cashierSettlementQuery()
-            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .where("STAFF_JOB_ROLE",
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
             .count()
             .get(),
-
         serviceAgreementQuery()
-            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0)
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
-
         serviceAgreementQuery()
-            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
             // .where("RETURN_AMOUNT", isLessThan: 0)
             .aggregate(sum('TOTAL_PRICE'))
             .count()
             .get(),
-
         billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('CREDIT'))
             .get(),
-
         billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .count()
             .get(),
-
-
         billsQuery()
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("COUPON_AMOUNT", isGreaterThan: 0)
             .count()
             .get(),
-
         billsQuery()
             .where("STATUS", isEqualTo: "COMPLETED")
             .aggregate(sum('COUPON_AMOUNT'))
             .get(),
-
         billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .aggregate(sum('LOST_AMOUNT'))
             .get(),
-
       ]);
 
-      QuerySnapshot<Map<String, dynamic>> couponSaleBills =
-      await billsQuery()
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await billsQuery()
           .where("PAYMENT_TYPE", arrayContains: "COUPON")
           .get();
 
@@ -4429,16 +4994,16 @@ DateTime selectedDateForCashier=DateTime.now();
         if (couponCount > 0 && unitPrice > 0) {
           final couponSaleAmount = couponCount * unitPrice;
           saleByCouponAmount += couponSaleAmount;
-          print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+          print(
+              "Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
         }
       }
 
-
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot =
-      await shortageExcessQuery()
-          .where("TYPE", isEqualTo: "Shortage")
-          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
-          .get();
+          await shortageExcessQuery()
+              .where("TYPE", isEqualTo: "Shortage")
+              .where("APPROVAL_STATUS", isEqualTo: "PENDING")
+              .get();
 
       for (var doc in shortageSnapshot.docs) {
         final data = doc.data();
@@ -4452,11 +5017,8 @@ DateTime selectedDateForCashier=DateTime.now();
         }
       }
 
-
       QuerySnapshot<Map<String, dynamic>> excessSnapshot =
-      await shortageExcessQuery()
-          .where("TYPE", isEqualTo: "Excess")
-          .get();
+          await shortageExcessQuery().where("TYPE", isEqualTo: "Excess").get();
 
       for (var doc in excessSnapshot.docs) {
         final data = doc.data();
@@ -4470,16 +5032,15 @@ DateTime selectedDateForCashier=DateTime.now();
         }
       }
       debugPrint("==== DEBUG LOST AMOUNT FETCH ====");
-      debugPrint("Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
+      debugPrint(
+          "Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
       debugPrint("Lost Amount Count: ${results[8].count}");
       debugPrint("Assigned totalPenalty: $totalPenalty");
       debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
 
 // Debug: Fetch and print actual documents
-      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot = await
-      billsQuery()
-          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-          .get();
+      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot =
+          await billsQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").get();
 
       debugPrint("------------------------------------------");
       debugPrint("Total LOST documents found: ${lostDocsSnapshot.docs.length}");
@@ -4494,12 +5055,11 @@ DateTime selectedDateForCashier=DateTime.now();
         debugPrint("REGION_ID: ${data['REGION_ID']}");
       }
 
-
       QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot =
-      await serviceAgreementQuery()
-          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          // .where("RETURN_AMOUNT", isLessThan: 0)
-          .get();
+          await serviceAgreementQuery()
+              .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+              // .where("RETURN_AMOUNT", isLessThan: 0)
+              .get();
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
         print("routecaseeeeeeeeeeeeeeeeee: ${doc.id}");
@@ -4508,17 +5068,17 @@ DateTime selectedDateForCashier=DateTime.now();
         if (data["FIVE_GALLON_BOTTLE"] != null &&
             data["FIVE_GALLON_BOTTLE"] is Map) {
           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
-          bottleCount = depositValue is int ? depositValue :
-          (depositValue is double ? depositValue.toInt() :
-          int.tryParse(depositValue.toString()) ?? 0);
+          bottleCount = depositValue is int
+              ? depositValue
+              : (depositValue is double
+                  ? depositValue.toInt()
+                  : int.tryParse(depositValue.toString()) ?? 0);
         }
-
 
         totalDepositReturnBottles += 20.0 * bottleCount;
         print(totalDepositReturnBottles);
         print("routebasedddddddddddddddddddd");
       }
-
 
       debugPrint("====================================");
 
@@ -4534,7 +5094,7 @@ DateTime selectedDateForCashier=DateTime.now();
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
-      depositReturnedCount  = results[12].count ?? 0;
+      depositReturnedCount = results[12].count ?? 0;
       salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
       salesByCreditCountInfo = results[14].count ?? 0;
       totalCouponBookSaleCount = results[15].count ?? 0;
@@ -4542,16 +5102,18 @@ DateTime selectedDateForCashier=DateTime.now();
       totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
       salesByCreditInfo = (salesByCreditInfo! - totalLostAmount);
-      print("🧾 totalCouponBookSaleAmount (from aggregate): $totalCouponBookSaleAmount");
+      print(
+          "🧾 totalCouponBookSaleAmount (from aggregate): $totalCouponBookSaleAmount");
 
       totalSalesCouponCount = totalCouponBookSaleCount;
       totalSalesCouponAmount = totalCouponBookSaleAmount;
-      print("📊 totalSalesCouponAmount (after assign): $totalSalesCouponAmount");
-
+      print(
+          "📊 totalSalesCouponAmount (after assign): $totalSalesCouponAmount");
 
       cashierSalesReportAmountList = [
         totalSalesAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
+        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
+            depositReturnedAmount.abs(),
         totalSalesByCashAmount,
         totalSalesByCardAmount,
         totalPenalty,
@@ -4566,8 +5128,9 @@ DateTime selectedDateForCashier=DateTime.now();
         totalSalesByCorporateCustomersCount,
       ];
 
-
-      double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+      double totalReceivedDebug =
+          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
+              depositReturnedAmount.abs();
 
       debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
       debugPrint("totalSalesByCashAmount: $totalSalesAmount");
@@ -4579,11 +5142,9 @@ DateTime selectedDateForCashier=DateTime.now();
       debugPrint("==========================================");
 
       notifyListeners();
-    }catch(e){
-      debugPrint("djjjjjjjjjjjj : "+e.toString());
-    }
-    finally {
-
+    } catch (e) {
+      debugPrint("djjjjjjjjjjjj : " + e.toString());
+    } finally {
       isFetchingSalesReport = false;
     }
   }
@@ -4974,9 +5535,8 @@ DateTime selectedDateForCashier=DateTime.now();
 //     }
 //   }
 
-
-  Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,DateTime startDate, DateTime endDate,String? routeNumber)
-  async {
+  Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,
+      DateTime startDate, DateTime endDate, String? routeNumber) async {
     if (isFetchingSalesReport) {
       return;
     }
@@ -4988,7 +5548,7 @@ DateTime selectedDateForCashier=DateTime.now();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
       totalSalesAmount = 0;
-      depositReturnedAmount=0;
+      depositReturnedAmount = 0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
       totalSalesByCashAmountCount = 0;
@@ -5002,13 +5562,13 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesCouponCount = 0;
       totalStaffCount = 0;
       totalCompletedStaffCount = 0;
-      shortageAmount=0;
-      shortageCount=0;
-      excessCount=0;
-      excessAmount=0;
-      totalLostAmount =0;
-      totalDepositReturnBottles =0;
-      newcouponCount =0;
+      shortageAmount = 0;
+      shortageCount = 0;
+      excessCount = 0;
+      excessAmount = 0;
+      totalLostAmount = 0;
+      totalDepositReturnBottles = 0;
+      newcouponCount = 0;
       saleByCouponAmount = 0;
 
       Query<Map<String, dynamic>> billsQuery() {
@@ -5052,6 +5612,7 @@ DateTime selectedDateForCashier=DateTime.now();
         }
         return q;
       }
+
       Query<Map<String, dynamic>> cashierSettlementQuery() {
         Query<Map<String, dynamic>> q = db
             .collection("CASHIER_SETTLEMENT")
@@ -5068,112 +5629,85 @@ DateTime selectedDateForCashier=DateTime.now();
         return q;
       }
 
-
       final results = await Future.wait([
-        billsQuery()
-            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
-            .get(),
-
+        billsQuery().aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
         billsQuery()
             .where("PAYMENT_TYPE", arrayContains: "CARD")
             .aggregate(sum('CARD'))
             .get(),
-
-        billsQuery()
-            .where("CARD", isGreaterThan: 0)
-            .count()
-            .get(),
-
+        billsQuery().where("CARD", isGreaterThan: 0).count().get(),
         billsQuery()
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
-
         billsQuery()
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("GRAND_TOTAL", isNotEqualTo: 0)
             .count()
             .get(),
-
-        billsQuery()
-            .aggregate(sum('CASH'))
-            .get(),
-
-        billsQuery()
-            .where("CASH", isGreaterThan: 0)
-            .count()
-            .get(),
-
+        billsQuery().aggregate(sum('CASH')).get(),
+        billsQuery().where("CASH", isGreaterThan: 0).count().get(),
         serviceAgreementQuery()
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
-
         serviceAgreementQuery()
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .count()
             .get(),
-        db.collection("STAFF_DETAILS")
+        db
+            .collection("STAFF_DETAILS")
             .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .where("STAFF_JOB_ROLE",
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
             .count()
             .get(),
-
         cashierSettlementQuery()
-            .where("STAFF_JOB_ROLE", whereIn: ["Sales Executive","Salesman","Driver"])
+            .where("STAFF_JOB_ROLE",
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
             .count()
             .get(),
-
         serviceAgreementQuery()
-            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0)
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
-
         serviceAgreementQuery()
-            .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0)
             .aggregate(sum('RETURN_AMOUNT'))
             .count()
             .get(),
-
         billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('CREDIT'))
             .get(),
-
         billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .count()
             .get(),
-
-
         billsQuery()
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("COUPON_AMOUNT", isGreaterThan: 0)
             .count()
             .get(),
-
         billsQuery()
             .where("STATUS", isEqualTo: "COMPLETED")
             .aggregate(sum('COUPON_AMOUNT'))
             .get(),
-
         billsQuery()
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .aggregate(sum('LOST_AMOUNT'))
             .get(),
-
         billsQuery()
-        .where("STATUS", isEqualTo: "COMPLETED")
-        .where("COUPON", isGreaterThan: 0)
-        .count()
-        .get(),
-
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("COUPON", isGreaterThan: 0)
+            .count()
+            .get(),
       ]);
 
       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
@@ -5192,15 +5726,16 @@ DateTime selectedDateForCashier=DateTime.now();
         if (couponCount > 0 && unitPrice > 0) {
           final couponSaleAmount = couponCount * unitPrice;
           saleByCouponAmount += couponSaleAmount;
-          print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+          print(
+              "Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
         }
       }
 
       QuerySnapshot<Map<String, dynamic>> shortageSnapshot =
-      await shortageExcessQuery()
-          .where("TYPE", isEqualTo: "Shortage")
-          .where("APPROVAL_STATUS", isEqualTo:"PENDING")
-          .get();
+          await shortageExcessQuery()
+              .where("TYPE", isEqualTo: "Shortage")
+              .where("APPROVAL_STATUS", isEqualTo: "PENDING")
+              .get();
 
       for (var doc in shortageSnapshot.docs) {
         final data = doc.data();
@@ -5214,11 +5749,8 @@ DateTime selectedDateForCashier=DateTime.now();
         }
       }
 
-
       QuerySnapshot<Map<String, dynamic>> excessSnapshot =
-       await shortageExcessQuery()
-          .where("TYPE", isEqualTo: "Excess")
-          .get();
+          await shortageExcessQuery().where("TYPE", isEqualTo: "Excess").get();
 
       for (var doc in excessSnapshot.docs) {
         final data = doc.data();
@@ -5232,17 +5764,15 @@ DateTime selectedDateForCashier=DateTime.now();
         }
       }
       debugPrint("==== DEBUG LOST AMOUNT FETCH ====");
-      debugPrint("Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
+      debugPrint(
+          "Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
       debugPrint("Lost Amount Count: ${results[8].count}");
       debugPrint("Assigned totalPenalty: $totalPenalty");
       debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
 
 // Debug: Fetch and print actual documents
       QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot =
-      await
-      billsQuery()
-          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-          .get();
+          await billsQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").get();
 
       debugPrint("------------------------------------------");
       debugPrint("Total LOST documents found: ${lostDocsSnapshot.docs.length}");
@@ -5257,32 +5787,35 @@ DateTime selectedDateForCashier=DateTime.now();
         debugPrint("REGION_ID: ${data['REGION_ID']}");
       }
 
-
-      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await
-      serviceAgreementQuery()
-          .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-          .where("RETURN_AMOUNT", isLessThan: 0)
-          .get();
+      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot =
+          await serviceAgreementQuery()
+              .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+              .where("RETURN_AMOUNT", isLessThan: 0)
+              .get();
       for (var doc in depositReturnSnapshot.docs) {
         final data = doc.data();
 
         int bottleCount = 0;
 
-        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
           var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
-          bottleCount = depositValue is int ? depositValue :
-          (depositValue is double ? depositValue.toInt() :
-          int.tryParse(depositValue.toString()) ?? 0);
+          bottleCount = depositValue is int
+              ? depositValue
+              : (depositValue is double
+                  ? depositValue.toInt()
+                  : int.tryParse(depositValue.toString()) ?? 0);
         } else {
           var dsrValue = data["DSR_BOTTLES"];
-          bottleCount = dsrValue is int ? dsrValue :
-          (dsrValue is double ? dsrValue.toInt() :
-          int.tryParse(dsrValue.toString()) ?? 0);
+          bottleCount = dsrValue is int
+              ? dsrValue
+              : (dsrValue is double
+                  ? dsrValue.toInt()
+                  : int.tryParse(dsrValue.toString()) ?? 0);
         }
 
         totalDepositReturnBottles += 20.0 * bottleCount;
       }
-
 
       debugPrint("====================================");
 
@@ -5298,7 +5831,7 @@ DateTime selectedDateForCashier=DateTime.now();
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
-      depositReturnedCount  = results[12].count ?? 0;
+      depositReturnedCount = results[12].count ?? 0;
       salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
       salesByCreditCountInfo = results[14].count ?? 0;
       totalCouponBookSaleCount = results[15].count ?? 0;
@@ -5311,11 +5844,10 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesCouponCount = totalCouponBookSaleCount;
       totalSalesCouponAmount = totalCouponBookSaleAmount;
 
-
-
       cashierSalesReportAmountList = [
-        totalSalesAmount+saleByCouponAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
+        totalSalesAmount + saleByCouponAmount,
+        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
+            depositReturnedAmount.abs(),
         totalSalesByCashAmount,
         totalSalesByCardAmount,
         totalPenalty,
@@ -5330,8 +5862,9 @@ DateTime selectedDateForCashier=DateTime.now();
         totalSalesByCorporateCustomersCount,
       ];
 
-
-      double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
+      double totalReceivedDebug =
+          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
+              depositReturnedAmount.abs();
 
       debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
       debugPrint("totalSalesByCashAmount: $totalSalesAmount");
@@ -5343,23 +5876,21 @@ DateTime selectedDateForCashier=DateTime.now();
       debugPrint("==========================================");
 
       notifyListeners();
-    }catch(e){
-      debugPrint("djjjjjjjjjjjj : "+e.toString());
-    }
-    finally {
-
+    } catch (e) {
+      debugPrint("djjjjjjjjjjjj : " + e.toString());
+    } finally {
       isFetchingSalesReport = false;
     }
   }
 
-
-
-  Future<void> fetchShortageOrExcessForHeadCashier(String regionId, String type) async {
+  Future<void> fetchShortageOrExcessForHeadCashier(
+      String regionId, String type) async {
     print("Fetching $type for region: $regionId");
     customersByPaymentTypeList.clear();
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate =
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db
@@ -5376,7 +5907,8 @@ DateTime selectedDateForCashier=DateTime.now();
         final data = doc.data();
 
         // Route numbers
-        String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
+        String routeNumbers =
+            (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
 
         // Build product list
         List<Map<String, dynamic>> productsList = [];
@@ -5427,21 +5959,24 @@ DateTime selectedDateForCashier=DateTime.now();
       print("Stacktrace: $st");
     }
 
-    print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
+    print(
+        "Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
   }
 
-  Future<void> fetchShortageOrExcessForCashier(String regionId,String routeNumber, String type) async {
+  Future<void> fetchShortageOrExcessForCashier(
+      String regionId, String routeNumber, String type) async {
     print("Fetching $type for region: $regionId");
     customersByPaymentTypeList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate =
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
     try {
-      var snapshotQuery =  db
+      var snapshotQuery = db
           .collection('SHORTAGE_OR_EXCESS')
           .where("SETTLED_BY", isEqualTo: cashierId)
           // .where("REGION_ID", isEqualTo: regionId)
@@ -5450,7 +5985,8 @@ DateTime selectedDateForCashier=DateTime.now();
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
-        snapshotQuery = snapshotQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        snapshotQuery =
+            snapshotQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
       }
 
       final snapshot = await snapshotQuery.get();
@@ -5461,7 +5997,8 @@ DateTime selectedDateForCashier=DateTime.now();
         final data = doc.data();
 
         // Route numbers
-        String routeNumbers = (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
+        String routeNumbers =
+            (data["ROUTE_NUMBER"] as List<dynamic>?)?.join(', ') ?? '';
 
         // Build product list
         List<Map<String, dynamic>> productsList = [];
@@ -5512,9 +6049,11 @@ DateTime selectedDateForCashier=DateTime.now();
       print("Stacktrace: $st");
     }
 
-    print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
+    print(
+        "Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
   }
+
   int totalSalesCouponCount = 0;
   double totalSalesCouponAmount = 0;
   List<SalesReportModelForSe> couponReportListForHC = [];
@@ -5559,7 +6098,8 @@ DateTime selectedDateForCashier=DateTime.now();
   //   }
   // }
 
-  Future<void> fetchCouponSalesForHeadCashier(String regionId, DateTime startDate, DateTime endDate,String? routeNumber) async {
+  Future<void> fetchCouponSalesForHeadCashier(String regionId,
+      DateTime startDate, DateTime endDate, String? routeNumber) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -5569,7 +6109,8 @@ DateTime selectedDateForCashier=DateTime.now();
       totalCouponBookSaleCount = 0;
       totalCouponBookSaleAmount = 0;
 
-      Query<Map<String, dynamic>> query = db.collection("BILLS")
+      Query<Map<String, dynamic>> query = db
+          .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("STATUS", isEqualTo: "COMPLETED")
@@ -5599,12 +6140,15 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesCouponCount = totalCouponBookSaleCount;
 
       notifyListeners();
-      print("Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
+      print(
+          "Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
     } catch (e) {
       debugPrint("Error fetching coupon sales for Head Cashier: $e");
     }
   }
-  Future<void> fetchCouponSalesForCashier(String regionId, DateTime startDate, DateTime endDate,String? routeNumber) async {
+
+  Future<void> fetchCouponSalesForCashier(String regionId, DateTime startDate,
+      DateTime endDate, String? routeNumber) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -5614,7 +6158,8 @@ DateTime selectedDateForCashier=DateTime.now();
       totalCouponBookSaleCount = 0;
       totalCouponBookSaleAmount = 0;
 
-      Query<Map<String, dynamic>> query = db.collection("BILLS")
+      Query<Map<String, dynamic>> query = db
+          .collection("BILLS")
           // .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("STATUS", isEqualTo: "COMPLETED")
@@ -5644,13 +6189,15 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesCouponCount = totalCouponBookSaleCount;
 
       notifyListeners();
-      print("Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
+      print(
+          "Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
     } catch (e) {
       debugPrint("Error fetching coupon sales for Head Cashier: $e");
     }
   }
 
-  Future<void> fetchCouponSalesForHeadCashierNew(String regionId, DateTime startDate, DateTime endDate,String? routeNumber) async {
+  Future<void> fetchCouponSalesForHeadCashierNew(String regionId,
+      DateTime startDate, DateTime endDate, String? routeNumber) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -5660,7 +6207,8 @@ DateTime selectedDateForCashier=DateTime.now();
       totalCouponBookSaleCount = 0;
       totalCouponBookSaleAmount = 0;
 
-      Query<Map<String, dynamic>> query = db.collection("BILLS")
+      Query<Map<String, dynamic>> query = db
+          .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
@@ -5689,12 +6237,12 @@ DateTime selectedDateForCashier=DateTime.now();
       totalSalesCouponCount = totalCouponBookSaleCount;
 
       notifyListeners();
-      print("Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
+      print(
+          "Head Cashier Coupon data fetched: Count=$totalSalesCouponCount, Amount=$totalSalesCouponAmount");
     } catch (e) {
       debugPrint("Error fetching coupon sales for Head Cashier: $e");
     }
   }
-
 
   // String selectedCashierDate = '';
   // DateTime selectedCashierDateTime=DateTime.now();
@@ -5704,72 +6252,69 @@ DateTime selectedDateForCashier=DateTime.now();
   //   notifyListeners();
   // }
 
-
   List<Map<String, dynamic>> customersByPaymentTypeList = [];
 
   Future<void> fetchCustomersByPaymentTypeForHeadCashier(
-      String fromWhere,
-      String regionId,
-      DateTime startDate,
-      DateTime endDate)
-  async {
-
-    print(fromWhere+' FRHJB RHJFR ');
+      String fromWhere, String regionId, DateTime startDate, DateTime endDate,
+      {String? routeNumber}) async {
+    print(fromWhere + ' FRHJB RHJFR ');
     customersByPaymentTypeList.clear();
 
     QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
 
+    Query<Map<String, dynamic>> billsQuery() {
+      Query<Map<String, dynamic>> q = db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      if (routeNumber != null && routeNumber.isNotEmpty) {
+        q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+      return q;
+    }
+
+    Query<Map<String, dynamic>> serviceAgreementQuery() {
+      Query<Map<String, dynamic>> q = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      if (routeNumber != null && routeNumber.isNotEmpty) {
+        q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+      return q;
+    }
+
     switch (fromWhere) {
       case "CASH":
-        billsSnapshot = await db
-            .collection('BILLS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("CASH", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .get();
+        billsSnapshot =
+            await billsQuery().where("CASH", isGreaterThan: 0).get();
         break;
 
       case "CARD":
-        billsSnapshot = await db
-            .collection('BILLS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("CARD", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .get();
+        billsSnapshot =
+            await billsQuery().where("CARD", isGreaterThan: 0).get();
         break;
 
       case "CREDIT":
-        billsSnapshot = await db
-            .collection('BILLS')
-            .where("REGION_ID", isEqualTo: regionId)
+        billsSnapshot = await billsQuery()
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
         break;
 
       case "LOST":
-        billsSnapshot = await db
-            .collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
+        billsSnapshot = await serviceAgreementQuery()
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
-
         break;
 
       default:
         break;
     }
-    final serviceSnapshot = await db
-        .collection('SERVICE_AGREEMENTS')
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).
-    get();
+    final serviceSnapshot = await serviceAgreementQuery().get();
 
     customersByPaymentTypeList.clear();
 
@@ -5787,7 +6332,7 @@ DateTime selectedDateForCashier=DateTime.now();
       bool isCancelled = agreements.contains("CANCELLED");
       bool isLost = agreements.contains("LOST");
 
-      if(agreementType == "CANCEL" || (isCancelled&&isLost)){
+      if (agreementType == "CANCEL" || (isCancelled && isLost)) {
         continue;
       }
       double totalAmount = 0;
@@ -5820,18 +6365,14 @@ DateTime selectedDateForCashier=DateTime.now();
       // }
       List<Map<String, dynamic>> productsList = [];
 
-
       if (data.containsKey("FOC_BOTTLES")) {
-
         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
 
         if (foc > 0) {
-
           productsList.add({
             'productName': "FOC Bottle",
-            'category':"FOC Bottle",
-            'price':0.0,
-
+            'category': "FOC Bottle",
+            'price': 0.0,
             'qty': foc,
             'agreementType': agreementType,
             'plan': "",
@@ -5850,11 +6391,8 @@ DateTime selectedDateForCashier=DateTime.now();
         final mainQty = totalQty - depositCount;
         double price = 0.0;
 
-
-
         // ---------------- AGREEMENT TYPES ----------------
         if (agreementType == "LOST") {
-
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(Lost)",
@@ -5868,9 +6406,7 @@ DateTime selectedDateForCashier=DateTime.now();
               'imageUrl': "",
             });
           }
-        }
-
-        else if (agreementType == "NEW" || agreementType == "EXTRA") {
+        } else if (agreementType == "NEW" || agreementType == "EXTRA") {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit",
@@ -5884,9 +6420,7 @@ DateTime selectedDateForCashier=DateTime.now();
               'imageUrl': "",
             });
           }
-        }
-
-        else if (agreementType == "RETURN") {
+        } else if (agreementType == "RETURN") {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(Lost)",
@@ -5900,9 +6434,7 @@ DateTime selectedDateForCashier=DateTime.now();
               'imageUrl': "",
             });
           }
-        }
-
-        else {
+        } else {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit",
@@ -5919,10 +6451,9 @@ DateTime selectedDateForCashier=DateTime.now();
         }
 
         // ---------------- MAIN WATER PRODUCT ----------------
-        if (mainQty > 0&&agreementType == "LOST") {
-          final name = agreementType == "LOST"
-              ? "Five Gallon Bottle(Lost)"
-              : "Water";
+        if (mainQty > 0 && agreementType == "LOST") {
+          final name =
+              agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
 
           productsList.add({
             'productName': name,
@@ -5955,8 +6486,7 @@ DateTime selectedDateForCashier=DateTime.now();
             'imageUrl': "",
           });
         }
-      }
-      else {
+      } else {
         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
 
         if (filled > 0) {
@@ -6076,14 +6606,15 @@ DateTime selectedDateForCashier=DateTime.now();
 
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
         final Map<String, dynamic> productsMap =
-        Map<String, dynamic>.from(data["PRODUCTS"]);
+            Map<String, dynamic>.from(data["PRODUCTS"]);
 
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
             final category = (product["CATEGORY"] ?? "").toString();
-            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+            if ((category == "Accessories" && plan == "Facility") &&
+                (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
@@ -6092,13 +6623,13 @@ DateTime selectedDateForCashier=DateTime.now();
                 'productId': product["PRODUCT_ID"] ?? "",
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
-                'price':  data["AGREEMENT_TYPE"] == "LOST"
+                'price': data["AGREEMENT_TYPE"] == "LOST"
                     ? ((product["PLAN"] == "Deposit"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()))
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()))
                     : (product["PLAN"] == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()),
                 'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
@@ -6111,13 +6642,13 @@ DateTime selectedDateForCashier=DateTime.now();
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
-                'price':  data["AGREEMENT_TYPE"] == "LOST"
+                'price': data["AGREEMENT_TYPE"] == "LOST"
                     ? ((product["PLAN"] == "Deposit"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()))
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()))
                     : (product["PLAN"] == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()),
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
                 'plan': product["PLAN"] ?? "",
@@ -6145,14 +6676,16 @@ DateTime selectedDateForCashier=DateTime.now();
     for (var doc in serviceSnapshot.docs) {
       final data = doc.data();
 
-      final List<dynamic> agreements =
-      data["AGREEMENTS"] != null ? List<dynamic>.from(data["AGREEMENTS"]) : [];
+      final List<dynamic> agreements = data["AGREEMENTS"] != null
+          ? List<dynamic>.from(data["AGREEMENTS"])
+          : [];
 
       bool isCancelled = agreements.contains("CANCELLED");
       bool isLost = agreements.contains("LOST");
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
-      if (agreementType == "LOST" && data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
+      if (agreementType == "LOST" &&
+          data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
         List<Map<String, dynamic>> productsList = [];
 
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -6174,9 +6707,10 @@ DateTime selectedDateForCashier=DateTime.now();
           }
         }
 
-        final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-            ? Map<String, dynamic>.from(data["PRODUCTS"])
-            : {};
+        final productsMap =
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -6184,7 +6718,8 @@ DateTime selectedDateForCashier=DateTime.now();
             final productName = product["NAME"] ?? "";
             final plan = product["PLAN"] ?? "";
             final category = (product["CATEGORY"] ?? "").toString();
-            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+            if ((category == "Accessories" && plan == "Facility") &&
+                (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
             productsList.add({
@@ -6216,11 +6751,10 @@ DateTime selectedDateForCashier=DateTime.now();
 
         continue;
       }
+
       /// ---- VALID AGREEMENT FILTER ----
-      bool isValidService =
-          agreementType == "CANCEL" ||( agreementType == "LOST" &&
-              isCancelled &&
-              isLost);
+      bool isValidService = agreementType == "CANCEL" ||
+          (agreementType == "LOST" && isCancelled && isLost);
 
       if (!isValidService) continue;
 
@@ -6286,7 +6820,7 @@ DateTime selectedDateForCashier=DateTime.now();
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL"&&fromWhere!="LOST") {
+        if (agreementType == "CANCEL" && fromWhere != "LOST") {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
@@ -6305,7 +6839,7 @@ DateTime selectedDateForCashier=DateTime.now();
             productsList.add({
               'productName': "Five Gallon(cancel)",
               'category': "Five Gallon(cancel)",
-              'price': agreementType == "CANCEL"?0.0:20,
+              'price': agreementType == "CANCEL" ? 0.0 : 20,
               'qty': facilityCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -6335,8 +6869,7 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
       // ---------------- OTHER PRODUCTS ----------------
-      final productsMap =
-      (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+      final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
           ? Map<String, dynamic>.from(data["PRODUCTS"])
           : {};
 
@@ -6345,7 +6878,8 @@ DateTime selectedDateForCashier=DateTime.now();
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
           final category = (product["CATEGORY"] ?? "").toString();
-          if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+          if ((category == "Accessories" && plan == "Facility") &&
+              (agreementType == "NEW" || agreementType == "EXTRA")) {
             return;
           }
           productsList.add({
@@ -6353,7 +6887,9 @@ DateTime selectedDateForCashier=DateTime.now();
             'category': product["CATEGORY"] ?? "",
             'price': agreementType == "LOST"
                 ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
-                : (plan == "Facility" ? 0.0 : (product["PRICE"] ?? 0).toDouble()),
+                : (plan == "Facility"
+                    ? 0.0
+                    : (product["PRICE"] ?? 0).toDouble()),
             'qty': (product["QUANTITY"] ?? 0).toDouble(),
             'agreementType': product["AGREEMENT_TYPE"] ?? "",
             'plan': plan,
@@ -6364,7 +6900,7 @@ DateTime selectedDateForCashier=DateTime.now();
         }
       });
 
-      if(agreementType == "CANCEL"&&fromWhere!="LOST"){
+      if (agreementType == "CANCEL" && fromWhere != "LOST") {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
@@ -6378,7 +6914,7 @@ DateTime selectedDateForCashier=DateTime.now();
               : DateTime.now(),
           'products': productsList,
         });
-      }else if(agreementType == "LOST"){
+      } else if (agreementType == "LOST") {
         print("fffffffffffffffff");
 
         customersByPaymentTypeList.add({
@@ -6393,7 +6929,7 @@ DateTime selectedDateForCashier=DateTime.now();
               : DateTime.now(),
           'products': productsList,
         });
-      }else{
+      } else {
         print("rggggggggggggggggg");
 
         continue;
@@ -6408,18 +6944,16 @@ DateTime selectedDateForCashier=DateTime.now();
       String regionId,
       String routeNumber,
       DateTime startDate,
-      DateTime endDate)
-  async {
-
-    print(fromWhere+' FRHJB RHJFR ');
+      DateTime endDate) async {
+    print(fromWhere + ' FRHJB RHJFR ');
     customersByPaymentTypeList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     // QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
-     var billQuery;
+    var billQuery;
     switch (fromWhere) {
       case "CASH":
-        billQuery =  db
+        billQuery = db
             .collection('BILLS')
             .where("SETTLED_BY", isEqualTo: cashierId)
             // .where("REGION_ID", isEqualTo: regionId)
@@ -6429,7 +6963,7 @@ DateTime selectedDateForCashier=DateTime.now();
         break;
 
       case "CARD":
-        billQuery =  db
+        billQuery = db
             .collection('BILLS')
             .where("SETTLED_BY", isEqualTo: cashierId)
             // .where("REGION_ID", isEqualTo: regionId)
@@ -6439,7 +6973,7 @@ DateTime selectedDateForCashier=DateTime.now();
         break;
 
       case "CREDIT":
-        billQuery =  db
+        billQuery = db
             .collection('BILLS')
             .where("SETTLED_BY", isEqualTo: cashierId)
             // .where("REGION_ID", isEqualTo: regionId)
@@ -6449,7 +6983,7 @@ DateTime selectedDateForCashier=DateTime.now();
         break;
 
       case "LOST":
-        billQuery =  db
+        billQuery = db
             .collection("SERVICE_AGREEMENTS")
             .where("SETTLED_BY", isEqualTo: cashierId)
             // .where("REGION_ID", isEqualTo: regionId)
@@ -6468,7 +7002,7 @@ DateTime selectedDateForCashier=DateTime.now();
 
     final billsSnapshot = await billQuery.get();
 
-    var serviceQuery =  db
+    var serviceQuery = db
         .collection('SERVICE_AGREEMENTS')
         .where("SETTLED_BY", isEqualTo: cashierId)
         // .where("REGION_ID", isEqualTo: regionId)
@@ -6497,7 +7031,7 @@ DateTime selectedDateForCashier=DateTime.now();
       bool isCancelled = agreements.contains("CANCELLED");
       bool isLost = agreements.contains("LOST");
 
-      if(agreementType == "CANCEL" || (isCancelled&&isLost)){
+      if (agreementType == "CANCEL" || (isCancelled && isLost)) {
         continue;
       }
       double totalAmount = 0;
@@ -6530,18 +7064,14 @@ DateTime selectedDateForCashier=DateTime.now();
       // }
       List<Map<String, dynamic>> productsList = [];
 
-
       if (data.containsKey("FOC_BOTTLES")) {
-
         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
 
         if (foc > 0) {
-
           productsList.add({
             'productName': "FOC Bottle",
-            'category':"FOC Bottle",
-            'price':0.0,
-
+            'category': "FOC Bottle",
+            'price': 0.0,
             'qty': foc,
             'agreementType': agreementType,
             'plan': "",
@@ -6560,11 +7090,8 @@ DateTime selectedDateForCashier=DateTime.now();
         final mainQty = totalQty - depositCount;
         double price = 0.0;
 
-
-
         // ---------------- AGREEMENT TYPES ----------------
         if (agreementType == "LOST") {
-
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(Lost)",
@@ -6578,9 +7105,7 @@ DateTime selectedDateForCashier=DateTime.now();
               'imageUrl': "",
             });
           }
-        }
-
-        else if (agreementType == "NEW" || agreementType == "EXTRA") {
+        } else if (agreementType == "NEW" || agreementType == "EXTRA") {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit",
@@ -6594,9 +7119,7 @@ DateTime selectedDateForCashier=DateTime.now();
               'imageUrl': "",
             });
           }
-        }
-
-        else if (agreementType == "RETURN") {
+        } else if (agreementType == "RETURN") {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(Lost)",
@@ -6610,9 +7133,7 @@ DateTime selectedDateForCashier=DateTime.now();
               'imageUrl': "",
             });
           }
-        }
-
-        else {
+        } else {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit",
@@ -6629,10 +7150,9 @@ DateTime selectedDateForCashier=DateTime.now();
         }
 
         // ---------------- MAIN WATER PRODUCT ----------------
-        if (mainQty > 0&&agreementType == "LOST") {
-          final name = agreementType == "LOST"
-              ? "Five Gallon Bottle(Lost)"
-              : "Water";
+        if (mainQty > 0 && agreementType == "LOST") {
+          final name =
+              agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
 
           productsList.add({
             'productName': name,
@@ -6665,8 +7185,7 @@ DateTime selectedDateForCashier=DateTime.now();
             'imageUrl': "",
           });
         }
-      }
-      else {
+      } else {
         final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
 
         if (filled > 0) {
@@ -6786,14 +7305,15 @@ DateTime selectedDateForCashier=DateTime.now();
 
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
         final Map<String, dynamic> productsMap =
-        Map<String, dynamic>.from(data["PRODUCTS"]);
+            Map<String, dynamic>.from(data["PRODUCTS"]);
 
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
             final category = (product["CATEGORY"] ?? "").toString();
-            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+            if ((category == "Accessories" && plan == "Facility") &&
+                (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
@@ -6802,13 +7322,13 @@ DateTime selectedDateForCashier=DateTime.now();
                 'productId': product["PRODUCT_ID"] ?? "",
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
-                'price':  data["AGREEMENT_TYPE"] == "LOST"
+                'price': data["AGREEMENT_TYPE"] == "LOST"
                     ? ((product["PLAN"] == "Deposit"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()))
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()))
                     : (product["PLAN"] == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()),
                 'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
@@ -6821,13 +7341,13 @@ DateTime selectedDateForCashier=DateTime.now();
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
-                'price':  data["AGREEMENT_TYPE"] == "LOST"
+                'price': data["AGREEMENT_TYPE"] == "LOST"
                     ? ((product["PLAN"] == "Deposit"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()))
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()))
                     : (product["PLAN"] == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
+                        ? 0.0
+                        : (product["PRICE"] ?? 0).toDouble()),
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
                 'plan': product["PLAN"] ?? "",
@@ -6855,14 +7375,16 @@ DateTime selectedDateForCashier=DateTime.now();
     for (var doc in serviceSnapshot.docs) {
       final data = doc.data();
 
-      final List<dynamic> agreements =
-      data["AGREEMENTS"] != null ? List<dynamic>.from(data["AGREEMENTS"]) : [];
+      final List<dynamic> agreements = data["AGREEMENTS"] != null
+          ? List<dynamic>.from(data["AGREEMENTS"])
+          : [];
 
       bool isCancelled = agreements.contains("CANCELLED");
       bool isLost = agreements.contains("LOST");
 
       final agreementType = data["AGREEMENT_TYPE"] ?? "";
-      if (agreementType == "LOST" && data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
+      if (agreementType == "LOST" &&
+          data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
         List<Map<String, dynamic>> productsList = [];
 
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -6884,9 +7406,10 @@ DateTime selectedDateForCashier=DateTime.now();
           }
         }
 
-        final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-            ? Map<String, dynamic>.from(data["PRODUCTS"])
-            : {};
+        final productsMap =
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -6894,7 +7417,8 @@ DateTime selectedDateForCashier=DateTime.now();
             final productName = product["NAME"] ?? "";
             final plan = product["PLAN"] ?? "";
             final category = (product["CATEGORY"] ?? "").toString();
-            if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+            if ((category == "Accessories" && plan == "Facility") &&
+                (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
             productsList.add({
@@ -6926,11 +7450,10 @@ DateTime selectedDateForCashier=DateTime.now();
 
         continue;
       }
+
       /// ---- VALID AGREEMENT FILTER ----
-      bool isValidService =
-          agreementType == "CANCEL" ||( agreementType == "LOST" &&
-              isCancelled &&
-              isLost);
+      bool isValidService = agreementType == "CANCEL" ||
+          (agreementType == "LOST" && isCancelled && isLost);
 
       if (!isValidService) continue;
 
@@ -6996,7 +7519,7 @@ DateTime selectedDateForCashier=DateTime.now();
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL"&&fromWhere!="LOST") {
+        if (agreementType == "CANCEL" && fromWhere != "LOST") {
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
@@ -7015,7 +7538,7 @@ DateTime selectedDateForCashier=DateTime.now();
             productsList.add({
               'productName': "Five Gallon(cancel)",
               'category': "Five Gallon(cancel)",
-              'price': agreementType == "CANCEL"?0.0:20,
+              'price': agreementType == "CANCEL" ? 0.0 : 20,
               'qty': facilityCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -7045,8 +7568,7 @@ DateTime selectedDateForCashier=DateTime.now();
       }
 
       // ---------------- OTHER PRODUCTS ----------------
-      final productsMap =
-      (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+      final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
           ? Map<String, dynamic>.from(data["PRODUCTS"])
           : {};
 
@@ -7055,7 +7577,8 @@ DateTime selectedDateForCashier=DateTime.now();
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
           final category = (product["CATEGORY"] ?? "").toString();
-          if ((category == "Accessories" && plan == "Facility") && (agreementType == "NEW" || agreementType == "EXTRA")) {
+          if ((category == "Accessories" && plan == "Facility") &&
+              (agreementType == "NEW" || agreementType == "EXTRA")) {
             return;
           }
           productsList.add({
@@ -7063,7 +7586,9 @@ DateTime selectedDateForCashier=DateTime.now();
             'category': product["CATEGORY"] ?? "",
             'price': agreementType == "LOST"
                 ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
-                : (plan == "Facility" ? 0.0 : (product["PRICE"] ?? 0).toDouble()),
+                : (plan == "Facility"
+                    ? 0.0
+                    : (product["PRICE"] ?? 0).toDouble()),
             'qty': (product["QUANTITY"] ?? 0).toDouble(),
             'agreementType': product["AGREEMENT_TYPE"] ?? "",
             'plan': plan,
@@ -7074,7 +7599,7 @@ DateTime selectedDateForCashier=DateTime.now();
         }
       });
 
-      if(agreementType == "CANCEL"&&fromWhere!="LOST"){
+      if (agreementType == "CANCEL" && fromWhere != "LOST") {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
@@ -7088,7 +7613,7 @@ DateTime selectedDateForCashier=DateTime.now();
               : DateTime.now(),
           'products': productsList,
         });
-      }else if(agreementType == "LOST"){
+      } else if (agreementType == "LOST") {
         print("fffffffffffffffff");
 
         customersByPaymentTypeList.add({
@@ -7103,7 +7628,7 @@ DateTime selectedDateForCashier=DateTime.now();
               : DateTime.now(),
           'products': productsList,
         });
-      }else{
+      } else {
         print("rggggggggggggggggg");
 
         continue;
@@ -7112,8 +7637,6 @@ DateTime selectedDateForCashier=DateTime.now();
 
     notifyListeners();
   }
-
-
 
   /// accept and reject ..........
   bool copUpdating = false;
@@ -7151,44 +7674,51 @@ DateTime selectedDateForCashier=DateTime.now();
       // ✅ If ENQUIRIES has data — update it
       if (enquirySnapshot.docs.isNotEmpty) {
         DocumentReference enquiryDocRef =
-        db.collection("ENQUIRIES").doc(enquirySnapshot.docs.first.id);
+            db.collection("ENQUIRIES").doc(enquirySnapshot.docs.first.id);
 
-        batch.set(enquiryDocRef, {
-          "PO_NUMBER": poController.text,
-          "APPROVED_CREDIT_CUSTOMER": "YES",
-          "CREDIT_CUSTOMER_STATUS": "APPROVED",
-          "CREDIT_CUSTOMER": "YES",
-          "HEAD_CASHIER_APPROVAL": "APPROVED",
-          "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
-          "HEAD_CASHIER_APPROVAL_TYPE_ID": staffId,
-          "HEAD_CASHIER_APPROVAL_NAME": staffName,
-          "HEAD_CASHIER_APPROVAL_DATE": DateTime.now(),
-        }, SetOptions(merge: true));
+        batch.set(
+            enquiryDocRef,
+            {
+              "PO_NUMBER": poController.text,
+              "APPROVED_CREDIT_CUSTOMER": "YES",
+              "CREDIT_CUSTOMER_STATUS": "APPROVED",
+              "CREDIT_CUSTOMER": "YES",
+              "HEAD_CASHIER_APPROVAL": "APPROVED",
+              "HEAD_CASHIER_APPROVAL_TYPE": staffJobRole,
+              "HEAD_CASHIER_APPROVAL_TYPE_ID": staffId,
+              "HEAD_CASHIER_APPROVAL_NAME": staffName,
+              "HEAD_CASHIER_APPROVAL_DATE": DateTime.now(),
+            },
+            SetOptions(merge: true));
       }
 
       // ✅ If CUSTOMERS has data — update it
       if (customerSnapshot.docs.isNotEmpty) {
         DocumentReference customerDocRef =
-        db.collection("CUSTOMERS").doc(customerSnapshot.docs.first.id);
+            db.collection("CUSTOMERS").doc(customerSnapshot.docs.first.id);
 
-        batch.set(customerDocRef, {
-          "PO_NUMBER": poController.text,
-          "CREDIT_CUSTOMER": "YES",
-          "CREDIT_CUSTOMER_STATUS": "APPROVED",
-          "APPROVED_CREDIT_CUSTOMER": "YES",
-          "HEAD_CASHIER_APPROVAL": "APPROVED",
-          "CUSTOMER_CATEGORY": "Corporate Customer",
-          "UPDATED_BY": staffName,
-          "UPDATED_BY_ID": staffId,
-          "UPDATED_DATE": DateTime.now(),
-        }, SetOptions(merge: true));
+        batch.set(
+            customerDocRef,
+            {
+              "PO_NUMBER": poController.text,
+              "CREDIT_CUSTOMER": "YES",
+              "CREDIT_CUSTOMER_STATUS": "APPROVED",
+              "APPROVED_CREDIT_CUSTOMER": "YES",
+              "HEAD_CASHIER_APPROVAL": "APPROVED",
+              "CUSTOMER_CATEGORY": "Corporate Customer",
+              "UPDATED_BY": staffName,
+              "UPDATED_BY_ID": staffId,
+              "UPDATED_DATE": DateTime.now(),
+            },
+            SetOptions(merge: true));
       }
 
       await batch.commit();
 
       print("✅ Corporate customer request approved for $customerId");
 
-      await fetchCorporateCustomersDateWiseRequests(DateTime.now(), DateTime.now());
+      await fetchCorporateCustomersDateWiseRequests(
+          DateTime.now(), DateTime.now());
 
       copUpdating = false;
       poController.clear();
@@ -7200,6 +7730,7 @@ DateTime selectedDateForCashier=DateTime.now();
       rethrow;
     }
   }
+
   ///update corporate customer po function
   bool isPOEditing = false;
 
@@ -7207,8 +7738,8 @@ DateTime selectedDateForCashier=DateTime.now();
     isPOEditing = !isPOEditing;
     notifyListeners();
   }
-  Future<void> updateCorporateCustomerPONumber(
- String customerId) async {
+
+  Future<void> updateCorporateCustomerPONumber(String customerId) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffName = prefs.getString('staffName');
@@ -7238,33 +7769,40 @@ DateTime selectedDateForCashier=DateTime.now();
 
       if (enquirySnapshot.docs.isNotEmpty) {
         DocumentReference enquiryDocRef =
-        db.collection("ENQUIRIES").doc(enquirySnapshot.docs.first.id);
+            db.collection("ENQUIRIES").doc(enquirySnapshot.docs.first.id);
 
-        batch.set(enquiryDocRef, {
-          "PO_NUMBER": poController.text,
-          "UPDATED_BY": staffName,
-          "UPDATED_BY_ID": staffId,
-          "UPDATED_DATE": DateTime.now(),
-        }, SetOptions(merge: true));
+        batch.set(
+            enquiryDocRef,
+            {
+              "PO_NUMBER": poController.text,
+              "UPDATED_BY": staffName,
+              "UPDATED_BY_ID": staffId,
+              "UPDATED_DATE": DateTime.now(),
+            },
+            SetOptions(merge: true));
       }
 
       if (customerSnapshot.docs.isNotEmpty) {
         DocumentReference customerDocRef =
-        db.collection("CUSTOMERS").doc(customerSnapshot.docs.first.id);
+            db.collection("CUSTOMERS").doc(customerSnapshot.docs.first.id);
 
-        batch.set(customerDocRef, {
-          "PO_NUMBER": poController.text,
-          "UPDATED_BY": staffName,
-          "UPDATED_BY_ID": staffId,
-          "UPDATED_DATE": DateTime.now(),
-        }, SetOptions(merge: true));
+        batch.set(
+            customerDocRef,
+            {
+              "PO_NUMBER": poController.text,
+              "UPDATED_BY": staffName,
+              "UPDATED_BY_ID": staffId,
+              "UPDATED_DATE": DateTime.now(),
+            },
+            SetOptions(merge: true));
       }
 
       await batch.commit();
 
       print("✅ PO Number updated successfully for $customerId");
 
-      fetchInitialCorporateCustomerHead(endDate: DateTime.now(),startDate:  DateTime.now());
+      fetchInitialCorporateCustomerHead(
+          endDate: DateTime.now(), startDate: DateTime.now());
 
       copUpdating = false;
       notifyListeners();
@@ -7293,12 +7831,8 @@ DateTime selectedDateForCashier=DateTime.now();
       copUpdating = false;
       print("⚠️ Error updating PO number: $e");
       notifyListeners();
-
-
-
     }
   }
-
 
 //   Future<void> acceptCorporateCustomerRequest(String customerId) async {
 //     try {
@@ -7375,7 +7909,7 @@ DateTime selectedDateForCashier=DateTime.now();
 //       rethrow;
 //     }
 //   }
-/// paind unpaid filtter ......
+  /// paind unpaid filtter ......
 
   String selectedPaymentFilter = 'All';
 
@@ -7407,11 +7941,13 @@ DateTime selectedDateForCashier=DateTime.now();
               .get();
 
           filteredCustomerIds = paidBills.docs
-              .map((doc) => (doc.data() as Map<String, dynamic>)['CUSTOMER_ID']?.toString() ?? '')
+              .map((doc) =>
+                  (doc.data() as Map<String, dynamic>)['CUSTOMER_ID']
+                      ?.toString() ??
+                  '')
               .where((id) => id.isNotEmpty)
               .toSet()
               .toList();
-
         } else if (paymentStatus == 'Unpaid') {
           QuerySnapshot allBills = await db
               .collection('BILLS')
@@ -7450,9 +7986,9 @@ DateTime selectedDateForCashier=DateTime.now();
         }
 
         filteredCorporateCustomerList = corporatesCustomerModelList
-            .where((customer) => filteredCustomerIds.contains(customer.customerId))
+            .where(
+                (customer) => filteredCustomerIds.contains(customer.customerId))
             .toList();
-
       } catch (e) {
         print('Error filtering by payment status: $e');
         filteredCorporateCustomerList = [];
@@ -7461,12 +7997,11 @@ DateTime selectedDateForCashier=DateTime.now();
 
     notifyListeners();
   }
+
   void clearFiltersForPaymentStatus() {
     selectedPaymentFilter = 'All';
     filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
 
     notifyListeners();
   }
-  }
-
-
+}

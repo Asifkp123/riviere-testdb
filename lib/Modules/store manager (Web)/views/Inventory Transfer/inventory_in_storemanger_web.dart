@@ -284,14 +284,22 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
                           final coupon = value3.regionCoupons[index];
-                          final accessoryCount = value3.inventoryProducts
-                              .where((product) =>
-                          (product.productCategoryName == "Accessories" ||
-                              product.productCategoryName == "Pet Bottles" ||
-                              (product.productCategoryName == "Others" &&
-                                  product.productName.trim() == "Tissue (5pcs)")) &&
-                              !product.productName.trim().toLowerCase().startsWith("used"))
-                              .length;
+                          Set<String> fiveGallonProductIds = value3.fiveGallonList
+                              .map((product) => product.productId)
+                              .toSet();
+
+                          final filteredProducts = value3.inventoryProducts.where((product) =>
+                          !fiveGallonProductIds.contains(product.productId) &&
+                              (product.productCategoryName == "Accessories" ||
+                                  product.productCategoryName == "Pet Bottles" ||
+                                  (product.productCategoryName == "Others" &&
+                                      product.productName.trim() == "Tissue (5pcs)")) &&
+                              !product.productName.trim().toLowerCase().startsWith("used") &&
+                              product.productName.trim() != "Damaged Hot and Cool Dispenser" &&
+                              product.productName.trim() != "Serviced Hot and Cool Dispenser"
+                          ).toList();
+
+                          int accessoryCount = filteredProducts.length;
 
                           final focusIndex = accessoryCount + index;
                           return Padding(
