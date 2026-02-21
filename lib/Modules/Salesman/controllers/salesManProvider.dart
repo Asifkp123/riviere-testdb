@@ -2520,8 +2520,11 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  final Map<String, int> resetTriggers = {};
+
   void updateValidatedCount(ProductModel item, int availableStock) {
     item.salesCount = availableStock;
+    resetTriggers[item.productId] = (resetTriggers[item.productId] ?? 0) + 1;
     notifyListeners();
   }
 
@@ -2566,6 +2569,11 @@ class SalesManProvider extends ChangeNotifier {
     extraFiveGallonDepositQty = 0;
     lostDepositQuantity = 0;
     numberOfCoupons = 0;
+
+    fiveGallonReturnDeposit = 0;
+    fiveGallonReturnFacility = 0;
+    fiveGallonLostDeposit = 0;
+    fiveGallonLostFacility = 0;
 
     // Reset TextField if needed
     if (resetTextField) {

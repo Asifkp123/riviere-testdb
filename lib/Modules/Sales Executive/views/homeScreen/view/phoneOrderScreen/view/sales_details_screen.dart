@@ -1271,125 +1271,189 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 ),
                                               );
                                             }),
-                                            Consumer<SalesManProvider>(builder:
-                                                (context58, salesmanPro,
-                                                    child) {
+                                            Consumer<SalesManProvider>(builder: (context58, salesmanPro, child) {
                                               return Container(
-                                                key: ValueKey(
-                                                    'sales_${item.productId}'),
+                                                key: ValueKey('sales_${item.productId}'),
                                                 width: 70,
                                                 height: 30,
                                                 alignment: Alignment.center,
                                                 decoration: BoxDecoration(
-                                                  border: Border.all(
-                                                      color:
-                                                          Colors.grey.shade300),
-                                                  borderRadius:
-                                                      BorderRadius.circular(4),
+                                                  border: Border.all(color: Colors.grey.shade300),
+                                                  borderRadius: BorderRadius.circular(4),
                                                 ),
                                                 child: TextFormField(
                                                   key: ValueKey(
-                                                      'field_${item.productId}_${item.salesCount}'),
-                                                  // key: ValueKey('field_${item.productId}'),
-                                                  initialValue: item.salesCount
-                                                      .toString(),
+                                                    'field_${item.productId}_${item.salesCount}_${salesmanPro.resetTriggers[item.productId] ?? 0}',
+                                                  ),
+                                                  initialValue: item.salesCount.toString(),
                                                   textAlign: TextAlign.center,
-                                                  keyboardType:
-                                                      TextInputType.number,
+                                                  keyboardType: TextInputType.number,
                                                   onChanged: (value) async {
-                                                    if (value.isEmpty) {
-                                                      return;
-                                                    }
+                                                    if (value.isEmpty) return;
+                                                    final newCount = int.tryParse(value);
+                                                    if (newCount == null || newCount < 0) return;
 
-                                                    final newCount =
-                                                        int.tryParse(value);
-
-                                                    if (newCount == null ||
-                                                        newCount < 0) {
-                                                      return;
-                                                    }
-
-                                                    List<String> staffRouteId =
-                                                        [];
-
-                                                    if (widget.newfrom ==
-                                                        'SALES_EXECUTIVE') {
-                                                      // It returns a String → convert to List<String>
-                                                      final selectedId =
-                                                          await PrefsHelper
-                                                              .getSelectedId(); // String
-                                                      staffRouteId = [
-                                                        selectedId
-                                                      ];
-                                                      print(
-                                                          'Executive Stock ID $staffRouteId ');
+                                                    List<String> staffRouteId = [];
+                                                    if (widget.newfrom == 'SALES_EXECUTIVE') {
+                                                      final selectedId = await PrefsHelper.getSelectedId();
+                                                      staffRouteId = [selectedId];
                                                     } else {
-                                                      final prefs =
-                                                          await SharedPreferences
-                                                              .getInstance();
-                                                      staffRouteId =
-                                                          prefs.getStringList(
-                                                                  'routeId') ??
-                                                              [];
-
-                                                      if (staffRouteId
-                                                          .isEmpty) {
-                                                        showWarningSnackBar(
-                                                            context,
-                                                            '⚠️ Route ID not found');
+                                                      final prefs = await SharedPreferences.getInstance();
+                                                      staffRouteId = prefs.getStringList('routeId') ?? [];
+                                                      if (staffRouteId.isEmpty) {
+                                                        showWarningSnackBar(context, '⚠️ Route ID not found');
                                                         return;
                                                       }
                                                     }
 
-                                                    final availableStock =
-                                                        await salesmanPro
-                                                            .getStockCount(
-                                                                staffRouteId[0],
-                                                                item.productId);
+                                                    final availableStock = await salesmanPro.getStockCount(
+                                                      staffRouteId[0],
+                                                      item.productId,
+                                                    );
 
-                                                    if (newCount <=
-                                                        availableStock) {
-                                                      item.salesCount =
-                                                          newCount;
-                                                      salesmanPro
-                                                          .salesDetailsGrandTotalSum(
-                                                              widget
-                                                                  .customerData);
-                                                      salesmanPro
-                                                          .clearPaymentSelections();
-                                                      if (salesmanPro
-                                                          .fiveGallonFocusNode
-                                                          .hasFocus) {
-                                                        salesmanPro
-                                                            .fiveGallonFocusNode
-                                                            .unfocus();
+                                                    if (newCount <= availableStock) {
+                                                      item.salesCount = newCount;
+                                                      salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                      salesmanPro.clearPaymentSelections();
+                                                      if (salesmanPro.fiveGallonFocusNode.hasFocus) {
+                                                        salesmanPro.fiveGallonFocusNode.unfocus();
                                                       }
-                                                      FocusScope.of(context)
-                                                          .requestFocus(
-                                                              FocusNode());
+                                                      FocusScope.of(context).requestFocus(FocusNode());
                                                     } else {
-                                                      salesmanPro
-                                                          .updateValidatedCount(
-                                                              item,
-                                                              availableStock);
-                                                      item.salesCount =
-                                                          availableStock;
+                                                      salesmanPro.updateValidatedCount(item, availableStock);
                                                       showWarningSnackBar(
                                                         context,
-                                                        '⚠️ Only $availableStock items available in stock mmm',
+                                                        '⚠️ Only $availableStock items available in stock',
                                                       );
                                                     }
                                                   },
-                                                  decoration:
-                                                      const InputDecoration(
+                                                  decoration: const InputDecoration(
                                                     isDense: true,
-                                                    contentPadding:
-                                                        EdgeInsets.zero,
+                                                    contentPadding: EdgeInsets.zero,
                                                     border: InputBorder.none,
                                                   ),
                                                 ),
                                               );
                                             }),
+                                            // Consumer<SalesManProvider>(builder:
+                                            //     (context58, salesmanPro,
+                                            //         child) {
+                                            //   return Container(
+                                            //     key: ValueKey(
+                                            //         'sales_${item.productId}'),
+                                            //     width: 70,
+                                            //     height: 30,
+                                            //     alignment: Alignment.center,
+                                            //     decoration: BoxDecoration(
+                                            //       border: Border.all(
+                                            //           color:
+                                            //               Colors.grey.shade300),
+                                            //       borderRadius:
+                                            //           BorderRadius.circular(4),
+                                            //     ),
+                                            //     child: TextFormField(
+                                            //       key: ValueKey(
+                                            //           'field_${item.productId}_${item.salesCount}'),
+                                            //       // key: ValueKey('field_${item.productId}'),
+                                            //       initialValue: item.salesCount
+                                            //           .toString(),
+                                            //       textAlign: TextAlign.center,
+                                            //       keyboardType:
+                                            //           TextInputType.number,
+                                            //       onChanged: (value) async {
+                                            //         if (value.isEmpty) {
+                                            //           return;
+                                            //         }
+                                            //
+                                            //         final newCount =
+                                            //             int.tryParse(value);
+                                            //
+                                            //         if (newCount == null ||
+                                            //             newCount < 0) {
+                                            //           return;
+                                            //         }
+                                            //
+                                            //         List<String> staffRouteId =
+                                            //             [];
+                                            //
+                                            //         if (widget.newfrom ==
+                                            //             'SALES_EXECUTIVE') {
+                                            //           // It returns a String → convert to List<String>
+                                            //           final selectedId =
+                                            //               await PrefsHelper
+                                            //                   .getSelectedId(); // String
+                                            //           staffRouteId = [
+                                            //             selectedId
+                                            //           ];
+                                            //           print(
+                                            //               'Executive Stock ID $staffRouteId ');
+                                            //         } else {
+                                            //           final prefs =
+                                            //               await SharedPreferences
+                                            //                   .getInstance();
+                                            //           staffRouteId =
+                                            //               prefs.getStringList(
+                                            //                       'routeId') ??
+                                            //                   [];
+                                            //
+                                            //           if (staffRouteId
+                                            //               .isEmpty) {
+                                            //             showWarningSnackBar(
+                                            //                 context,
+                                            //                 '⚠️ Route ID not found');
+                                            //             return;
+                                            //           }
+                                            //         }
+                                            //
+                                            //         final availableStock =
+                                            //             await salesmanPro
+                                            //                 .getStockCount(
+                                            //                     staffRouteId[0],
+                                            //                     item.productId);
+                                            //
+                                            //         if (newCount <=
+                                            //             availableStock) {
+                                            //           item.salesCount =
+                                            //               newCount;
+                                            //           salesmanPro
+                                            //               .salesDetailsGrandTotalSum(
+                                            //                   widget
+                                            //                       .customerData);
+                                            //           salesmanPro
+                                            //               .clearPaymentSelections();
+                                            //           if (salesmanPro
+                                            //               .fiveGallonFocusNode
+                                            //               .hasFocus) {
+                                            //             salesmanPro
+                                            //                 .fiveGallonFocusNode
+                                            //                 .unfocus();
+                                            //           }
+                                            //           FocusScope.of(context)
+                                            //               .requestFocus(
+                                            //                   FocusNode());
+                                            //         } else {
+                                            //           salesmanPro
+                                            //               .updateValidatedCount(
+                                            //                   item,
+                                            //                   availableStock);
+                                            //           item.salesCount =
+                                            //               availableStock;
+                                            //           showWarningSnackBar(
+                                            //             context,
+                                            //             '⚠️ Only $availableStock items available in stock mmm',
+                                            //           );
+                                            //         }
+                                            //       },
+                                            //       decoration:
+                                            //           const InputDecoration(
+                                            //         isDense: true,
+                                            //         contentPadding:
+                                            //             EdgeInsets.zero,
+                                            //         border: InputBorder.none,
+                                            //       ),
+                                            //     ),
+                                            //   );
+                                            // }),
                                             Consumer<SalesManProvider>(builder:
                                                 (context58, salesmanPro,
                                                     child) {
@@ -3695,9 +3759,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     }
 
     Future.delayed(const Duration(seconds: 4), () async {
-
+      //
+      // if (salesmanPro.selectedPaymentTypes.length == 1 &&
+      //     salesmanPro.selectedPaymentTypes.contains("Coupon")
+      // )
       if (salesmanPro.selectedPaymentTypes.length == 1 &&
-          salesmanPro.selectedPaymentTypes.contains("Coupon")) {
+          salesmanPro.selectedPaymentTypes.contains("Coupon") &&
+          salesmanPro.isAgreementGenerated == false)
+      {
         final prefs = await SharedPreferences.getInstance();
 
         String? userId = prefs.getString('userId');
