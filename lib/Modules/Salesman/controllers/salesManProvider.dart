@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_types_as_parameter_names, avoid_print, unused_local_variable, use_build_context_synchronously
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -6209,17 +6211,54 @@ class SalesManProvider extends ChangeNotifier {
       //if payment type contains coupon and only for customer coupon selected
       if (selectedPaymentTypes.contains("Coupon") &&
           selectedCoupons.any((c) => c.isCustomerCoupon)) {
-        log("leaf count increasing");
+        //bills fetch - aggregate redeemed_count per coupon from all past bills
+        final billsSnapshot = await db
+            .collection("BILLS")
+            .where("CUSTOMER_ID", isEqualTo: customerData.customerId)
+            .get();
+        log("leaf count increasing and total bils getted ${billsSnapshot.docs.length}");
+        // Aggregate redeemed_count per coupon_id from COUPON_DETAILS in all bills
+        Map<String, int> couponRedeemedSumMap = {};
+        for (final billDoc in billsSnapshot.docs) {
+          final billData = billDoc.data();
+          final couponDetails = billData["COUPON_DETAILS"] as List<dynamic>?;
+          if (couponDetails != null) {
+            for (final detail in couponDetails) {
+              if (detail is Map<String, dynamic>) {
+                final couponId = detail["coupon_id"] as String?;
+                final redeemedCount =
+                    (detail["redeemed_count"] as num?)?.toInt() ?? 0;
+                if (couponId != null) {
+                  couponRedeemedSumMap[couponId] =
+                      (couponRedeemedSumMap[couponId] ?? 0) + redeemedCount;
+                }
+              }
+            }
+          }
+        }
+
+        log("Total selectedCoupons: ${selectedCoupons.length}, customerCoupons: ${selectedCoupons.where((c) => c.isCustomerCoupon).length}");
+        for (final c in selectedCoupons) {
+          log("  -> ${c.couponName} (id: ${c.couponId}, isCustomerCoupon: ${c.isCustomerCoupon})");
+        }
+
         for (final c in selectedCoupons.where((c) => c.isCustomerCoupon)) {
-          log("Coupon payment detected - Updating USED_LEAF_COUNT in COUPONS subcollection for customer ${customerData.customerId} and coupon ${c.couponName} with redeemed count ${c.redeemedCount}");
+          // Total redeemed from all bills (includes the current bill already saved)
+          int totalRedeemed = couponRedeemedSumMap[c.couponId] ?? 0;
+          // CURRENT_STOCK = totalLeaf - totalRedeemed
+          int newCurrentStock = c.totalLeaf - totalRedeemed;
+          if (newCurrentStock < 0) newCurrentStock = 0;
+
+          log("Coupon ${c.couponName}: totalLeaf=${c.totalLeaf}, totalRedeemed=$totalRedeemed, newCurrentStock=$newCurrentStock");
+
           await db
               .collection("CUSTOMERS")
               .doc(customerData.customerId)
               .collection("COUPONS")
               .doc(c.couponId)
-              .update({
-            'USED_LEAF_COUNT': FieldValue.increment(c.redeemedCount),
-          });
+              .set({
+            'CURRENT_STOCK': newCurrentStock,
+          }, SetOptions(merge: true));
         }
       }
 
@@ -6324,7 +6363,7 @@ class SalesManProvider extends ChangeNotifier {
             .collection("STOCK_TRANSFER")
             .doc("${customerData.route}_$key")
             .set(salesMap);
-        await salesExecutiveProvider.updateFiveGallonStock(
+        salesExecutiveProvider.updateFiveGallonStock(
           loginUserId: loginUserId,
           billId: "${customerData.route}_$key",
         );
@@ -11719,6 +11758,53 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  // Future<void> fetchCouponsStaff(String salesmanId) async {
+  //   print("fetchCouponsStaff called for salesmanId: $salesmanId");
+  //   couponsDataList.clear();
+  //   notifyListeners();
+  //
+  //   try {
+  //     final stockQuery = await db
+  //         .collection("STOCKS")
+  //         .doc(salesmanId)
+  //         .collection("PRODUCTS")
+  //         .get();
+  //
+  //     if (stockQuery.docs.isNotEmpty) {
+  //       couponsDataList.clear();
+  //
+  //       for (var stockDoc in stockQuery.docs) {
+  //         Map<dynamic, dynamic> map = stockDoc.data();
+  //
+  //         if (map["COUPON_ID"] != null &&
+  //             map["COUPON_ID"].toString().isNotEmpty) {
+  //           couponsDataList.add(CouponDetailsModel(
+  //             map["COUPON_ID"] ?? "",
+  //             map["COUPON_IMAGE"] ?? "",
+  //             map["NAME"] ?? "",
+  //             map["SYMBOL"] ?? "",
+  //             map["REGION"] ?? "",
+  //             map["REGION_ID"] ?? "",
+  //             map["DESCRIPTION"] ?? "",
+  //             false,
+  //             map["COUPON_PRICE"] ?? 0,
+  //             map["COUPON_OFFER_PRICE"] ?? 0,
+  //             map["BOTTLE_COUNT"] ?? 0,
+  //             map["LEAF_COUNT"] ?? 0,
+  //             map["STOCK"] ?? 0,
+  //             map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+  //             map["SERIAL_NUMBER"] ?? '',
+  //           ));
+  //         }
+  //       }
+  //
+  //       notifyListeners();
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching salesman coupons: $e");
+  //   }
+  // }
+
   Future<void> fetchCouponsStaff(String salesmanId) async {
     print("fetchCouponsStaff called for salesmanId: $salesmanId");
     couponsDataList.clear();
@@ -11734,28 +11820,97 @@ class SalesManProvider extends ChangeNotifier {
       if (stockQuery.docs.isNotEmpty) {
         couponsDataList.clear();
 
+        // 🔥 Load Asset Manifest
+        final manifestContent =
+        await rootBundle.loadString('AssetManifest.json');
+        final Map<String, dynamic> manifestMap =
+        json.decode(manifestContent);
+        final assetKeys = manifestMap.keys.toList();
+
         for (var stockDoc in stockQuery.docs) {
           Map<dynamic, dynamic> map = stockDoc.data();
 
           if (map["COUPON_ID"] != null &&
               map["COUPON_ID"].toString().isNotEmpty) {
-            couponsDataList.add(CouponDetailsModel(
-              map["COUPON_ID"] ?? "",
-              map["COUPON_IMAGE"] ?? "",
-              map["NAME"] ?? "",
-              map["SYMBOL"] ?? "",
-              map["REGION"] ?? "",
-              map["REGION_ID"] ?? "",
-              map["DESCRIPTION"] ?? "",
-              false,
-              map["COUPON_PRICE"] ?? 0,
-              map["COUPON_OFFER_PRICE"] ?? 0,
-              map["BOTTLE_COUNT"] ?? 0,
-              map["LEAF_COUNT"] ?? 0,
-              map["STOCK"] ?? 0,
-              map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
-              map["SERIAL_NUMBER"] ?? '',
-            ));
+
+            String couponName = map["NAME"] ?? "";
+            String regionName = map["REGION"] ?? "";
+
+            bool exists = false;
+            String region = regionName.toLowerCase();
+            String folder = '';
+
+            // 🔥 Folder Logic
+            if (region.contains('abu dhabi')) {
+              folder = 'abudhabi';
+            } else if (region.contains('ajman')) {
+              folder = 'ajman';
+            } else if (region.contains('al ain')) {
+              folder = 'al ain';
+            } else if (region.contains('dubai') ||
+                region.contains('sharjah') ||
+                region.contains('dxb') ||
+                region.contains('srj')) {
+              folder = 'dxb and srj';
+            } else if (region.contains('fujairah')) {
+              folder = 'Fujairah';
+            } else if (region.contains('al barsha')) {
+              folder = 'al_barsha';
+            }
+
+            if (folder.isNotEmpty) {
+              String normalizedName = couponName.toLowerCase();
+              String? type;
+
+              RegExp couponPattern = RegExp(
+                  r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)',
+                  caseSensitive: false);
+
+              Match? match =
+              couponPattern.firstMatch(normalizedName);
+
+              type = (match?.group(1) ?? match?.group(2))?.toLowerCase();
+
+              if (type != null) {
+                String expectedFilePrefix =
+                    "${type.toUpperCase()}-COUPON-";
+
+                exists = assetKeys.any((key) {
+                  bool folderMatch =
+                  key.toLowerCase().contains(
+                      "/${folder.toLowerCase()}/");
+
+                  if (!folderMatch) return false;
+
+                  String fileName = key.split('/').last;
+
+                  return fileName
+                      .toUpperCase()
+                      .startsWith(expectedFilePrefix);
+                });
+              }
+            }
+
+            // ✅ Add only if image exists
+            if (exists) {
+              couponsDataList.add(CouponDetailsModel(
+                map["COUPON_ID"] ?? "",
+                map["COUPON_IMAGE"] ?? "",
+                map["NAME"] ?? "",
+                map["SYMBOL"] ?? "",
+                map["REGION"] ?? "",
+                map["REGION_ID"] ?? "",
+                map["DESCRIPTION"] ?? "",
+                false,
+                map["COUPON_PRICE"] ?? 0,
+                map["COUPON_OFFER_PRICE"] ?? 0,
+                map["BOTTLE_COUNT"] ?? 0,
+                map["LEAF_COUNT"] ?? 0,
+                map["STOCK"] ?? 0,
+                map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+                map["SERIAL_NUMBER"] ?? '',
+              ));
+            }
           }
         }
 
@@ -11765,7 +11920,6 @@ class SalesManProvider extends ChangeNotifier {
       print("Error fetching salesman coupons: $e");
     }
   }
-
   String dailyClosingStatus = "";
   fetchDailyClosingStatus(String regionId, String routeNumber) async {
     dailyClosingStatus = "";
@@ -11789,8 +11943,7 @@ class SalesManProvider extends ChangeNotifier {
 
   num totalSold = 0;
   Future<void> fetchDashboardData(
-      String regionId, String routeNumber, String staffId)
-  async {
+      String regionId, String routeNumber, String staffId) async {
     totalSold = 0;
     notifyListeners();
 
@@ -11867,7 +12020,8 @@ class SalesManProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
-  void clearCoupon(){
+
+  void clearCoupon() {
     if (selectedCoupons.isNotEmpty) {
       selectedCoupons.clear(); // Remove all selected coupons
       paymentControllers["Coupon"]?.clear(); // Clear coupon field
@@ -11977,12 +12131,11 @@ class SalesManProvider extends ChangeNotifier {
 
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
 
-    final baseCondition =
-        dsrSaleCount > 0 ||
-            getSelectedProductsItems().isNotEmpty ||
-            couponsDataList.any((item) => item.isSelected) ||
-            getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
-            fiveGallonLostFacility > 0;
+    final baseCondition = dsrSaleCount > 0 ||
+        getSelectedProductsItems().isNotEmpty ||
+        couponsDataList.any((item) => item.isSelected) ||
+        getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
+        fiveGallonLostFacility > 0;
 
 
     // If hasExtraConditions → isMismatch must also be true
@@ -11990,13 +12143,14 @@ class SalesManProvider extends ChangeNotifier {
     // return baseCondition;
     return baseCondition && (!hasExtraConditions || isMismatch);
   }
+
   bool shouldShowInvoiceForSaleCompleted(
       List<SummaryDetailsModel> summaryList) {
     return summaryList.any((summary) =>
         summary.filledfivegallonbottle > 0 ||
         summary.products.values.any((item) =>
             (item.productCategory == "Accessories" && item.plans == "Sale") ||
-            item.productCategory == "Pet Bottles") ||
+            item.productCategory == "Pet Bottles") ||(summary.agreementType == "LOST") ||
         summary.couponDataList.values.isNotEmpty);
   }
 
@@ -13011,7 +13165,7 @@ class SalesManProvider extends ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .doc("${customerData.route}_$key")
           .set(salesMap);
-      await salesExecutiveProvider.updateFiveGallonStock(
+      salesExecutiveProvider.updateFiveGallonStock(
           loginUserId: loginUserId, billId: "${customerData.route}_$key");
     } else if (userData["job_role"] == "Service Technician") {
       String routeId = await fetchCustomerRouteId(customerData.route);
@@ -14979,6 +15133,12 @@ class SalesManProvider extends ChangeNotifier {
               data['COUPON_LEAF_CALCULATION_PRICE'] ?? data['COUPON_PRICE']),
           usedLeafCount: data['USED_LEAF_COUNT'] != null
               ? (data['USED_LEAF_COUNT'] as num).toInt()
+              : 0,
+          currentStock: data['CURRENT_STOCK'] != null
+              ? (data['CURRENT_STOCK'] as num).toInt()
+              : 0,
+          totalLeaf: data['TOTAL_LEAF'] != null
+              ? (data['TOTAL_LEAF'] as num).toInt()
               : 0,
         );
       }).toList();

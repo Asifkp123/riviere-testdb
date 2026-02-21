@@ -12,6 +12,8 @@ class CouponModel {
   final String imageUrl;
   final int leafCount;
   final int usedLeafCount;
+  final int totalLeaf;
+  final int currentStock;
   bool? isSelected;
 
   CouponModel({
@@ -28,6 +30,8 @@ class CouponModel {
     this.imageUrl = '',
     this.leafCount = 0,
     this.usedLeafCount = 0,
+    this.totalLeaf = 0,
+    this.currentStock = 0,
     this.isSelected,
   });
 
@@ -50,6 +54,12 @@ class CouponModel {
       usedLeafCount: (json['USED_LEAF_COUNT'] ?? 0) is int
           ? json['USED_LEAF_COUNT'] ?? 0
           : int.tryParse(json['USED_LEAF_COUNT'].toString()) ?? 0,
+      totalLeaf: (json['TOTAL_LEAF'] ?? 0) is int
+          ? json['TOTAL_LEAF'] ?? 0
+          : int.tryParse(json['TOTAL_LEAF'].toString()) ?? 0,
+      currentStock: (json['CURRENT_STOCK'] ?? 0) is int
+          ? json['CURRENT_STOCK'] ?? 0
+          : int.tryParse(json['CURRENT_STOCK'].toString()) ?? 0,
     );
   }
   factory CouponModel.fromMap(Map<String, dynamic> map) {
@@ -71,6 +81,12 @@ class CouponModel {
       usedLeafCount: (map['USED_LEAF_COUNT'] ?? 0) is int
           ? map['USED_LEAF_COUNT'] ?? 0
           : int.tryParse(map['USED_LEAF_COUNT'].toString()) ?? 0,
+      totalLeaf: (map['TOTAL_LEAF'] ?? 0) is int
+          ? map['TOTAL_LEAF'] ?? 0
+          : int.tryParse(map['TOTAL_LEAF'].toString()) ?? 0,
+      currentStock: (map['CURRENT_STOCK'] ?? 0) is int
+          ? map['CURRENT_STOCK'] ?? 0
+          : int.tryParse(map['CURRENT_STOCK'].toString()) ?? 0,
     );
   }
 

@@ -267,6 +267,16 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                 ?  Row(
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
+                                 PrimaryButton_Widget(
+                                  text: 'Reject',
+                                  backgroundColor: red3B30,
+                                  width: width * 0.4,
+                                  height: 40,
+                                  onPressed: () {
+                                    print('${item.transferToRouteId} is RouteID , ${item.id} ID ');
+                                    showRejectionDialog(context, item);
+                                  },
+                                ),
                                 PrimaryButton_Widget(
                                   text: 'Approve',
                                   backgroundColor: blue8ED0,
@@ -277,16 +287,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                     showDeactivationDialog(context, item);
                                   },
                                 ),
-                                PrimaryButton_Widget(
-                                  text: 'Reject',
-                                  backgroundColor: red3B30,
-                                  width: width * 0.4,
-                                  height: 40,
-                                  onPressed: () {
-                                    print('${item.transferToRouteId} is RouteID , ${item.id} ID ');
-                                    showRejectionDialog(context, item);
-                                  },
-                                ),
+                               
                               ],
                             )
                                 :SizedBox.shrink(),
@@ -455,24 +456,24 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                           children: [
                             Expanded(
                               child: PrimaryButton_Widget(
-
-                                text: isApproving ? 'Approved' : 'Approve',
-                                backgroundColor: blue8ED0,
-                                height: 40,
-                                onPressed: () {
-                                  showDeactivationDialog(context,item);
-                                },
-                              ),
-                            ),
-                            sizedBoxWT15,
-                            Expanded(
-                              child: PrimaryButton_Widget(
                                 text: 'Reject',
                                 backgroundColor: red3B30,
                                 height: 40,
                                 onPressed: () {
                                   print('${item.transferToRouteId} is RouteID , ${item.id} ID ');
                                   showRejectionDialog(context, item);
+                                },
+                              ),
+                            ),
+                            sizedBoxWT15,
+                            Expanded(
+                              child: PrimaryButton_Widget(
+
+                                text: isApproving ? 'Approved' : 'Approve',
+                                backgroundColor: blue8ED0,
+                                height: 40,
+                                onPressed: () {
+                                  showDeactivationDialog(context,item);
                                 },
                               ),
                             ),
@@ -610,23 +611,23 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                           children: [
                             Expanded(
                               child: PrimaryButton_Widget(
-                                text: isApproving ? 'Approved' : 'Approve',
-                                backgroundColor: blue8ED0,
-                                height: 40,
-                                onPressed: () {
-                                  showDeactivationDialog(context,item);
-                                },
-                              ),
-                            ),
-                            sizedBoxWT15,
-                            Expanded(
-                              child: PrimaryButton_Widget(
                                 text: 'Reject',
                                 backgroundColor: red3B30,
                                 height: 40,
                                 onPressed: () {
                                   print('${item.transferToRouteId} is RouteID , ${item.id} ID ');
                                   showRejectionDialog(context, item);
+                                },
+                              ),
+                            ),
+                            sizedBoxWT15,
+                            Expanded(
+                              child: PrimaryButton_Widget(
+                                text: isApproving ? 'Approved' : 'Approve',
+                                backgroundColor: blue8ED0,
+                                height: 40,
+                                onPressed: () {
+                                  showDeactivationDialog(context,item);
                                 },
                               ),
                             ),
