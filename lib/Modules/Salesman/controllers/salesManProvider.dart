@@ -12087,7 +12087,7 @@ class SalesManProvider extends ChangeNotifier {
     final hasExtraConditions =
         extraFiveGallonDepositQty != 0 ||
             extraFiveGallonFacilityQty != 0 ||
-            (extraAgreementItems.isEmpty ||
+            (extraAgreementItems.isNotEmpty ||
                 extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
 
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
@@ -12099,10 +12099,11 @@ class SalesManProvider extends ChangeNotifier {
             getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
             fiveGallonLostFacility > 0;
 
+
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
-    return baseCondition;
-    // return baseCondition && (!hasExtraConditions || isMismatch);
+    // return baseCondition;
+    return baseCondition && (!hasExtraConditions || isMismatch);
   }
   bool shouldShowInvoiceForSaleCompleted(
       List<SummaryDetailsModel> summaryList) {

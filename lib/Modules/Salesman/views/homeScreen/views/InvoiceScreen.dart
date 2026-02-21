@@ -467,7 +467,17 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                     );
                                   }
 
-
+                                  for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: item.couponName,
+                                        saleType: "Sale",
+                                        price: item.couponPrice.toDouble(),
+                                        quantity: 1,
+                                        amount: item.couponPrice.toDouble(),
+                                      ),
+                                    );
+                                  }
 
                                   if (salesManPro.fiveGallonLostFacility != 0) {
                                     tableItems.add(
