@@ -5,6 +5,8 @@ class SelectedCouponModel {
   double leafPrice;
   int redeemedCount;
   bool isCustomerCoupon;
+  int currentStock;
+  int totalLeaf;
 
   SelectedCouponModel({
     required this.couponId,
@@ -13,6 +15,8 @@ class SelectedCouponModel {
     required this.leafPrice,
     required this.redeemedCount,
     this.isCustomerCoupon = false,
+    required this.currentStock,
+    required this.totalLeaf,
   });
 
   Map<String, dynamic> toMap() => {

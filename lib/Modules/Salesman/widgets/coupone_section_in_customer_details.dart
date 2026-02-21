@@ -118,7 +118,7 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
           String name = 'Unknown Coupon';
           int leafCount = 0;
           double price = 0;
-          int usedLeafCount = 0;
+          int currentStockInLeaf = 0;
 
           final value = entry.value;
           if (value is CouponModel) {
@@ -126,22 +126,25 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
             imageUrl = value.imageUrl;
             name = value.name;
             price = value.price;
-            leafCount = value.leafCount;
-            usedLeafCount = value.usedLeafCount;
+            leafCount = value.totalLeaf;
+            currentStockInLeaf = value.currentStock;
+            
           } else if (value is Map<String, dynamic>) {
             // Data comes as raw Map (e.g. from Firestore directly)
             imageUrl = value['IMAGE_URL']?.toString() ?? '';
             name = value['NAME']?.toString() ?? 'Unknown Coupon';
-            leafCount = (value['LEAF_COUNT'] ?? 0) is int
-                ? value['LEAF_COUNT']
-                : int.tryParse(value['LEAF_COUNT'].toString()) ?? 0;
+            leafCount = (value['TOTAL_LEAF'] ?? 0) is int
+                ? value['TOTAL_LEAF']
+                : int.tryParse(value['TOTAL_LEAF'].toString()) ?? 0;
             price = (value['PRICE'] ?? 0).toDouble();
-            usedLeafCount = (value['USED_LEAF_COUNT'] ?? 0) is int
-                ? value['USED_LEAF_COUNT']
-                : int.tryParse(value['USED_LEAF_COUNT'].toString()) ?? 0;
+            currentStockInLeaf = (value['CURRENT_STOCK'] ?? 0) is int
+                ? value['CURRENT_STOCK']
+                : int.tryParse(value['CURRENT_STOCK'].toString()) ?? 0;
+           
           }
+          final usedLeafCount = leafCount - currentStockInLeaf; 
 
-          final balance = leafCount - usedLeafCount;
+          final balance = currentStockInLeaf;
 
           log("Coupon: $name, Price: $price, Leaf Count: $leafCount, Used: $usedLeafCount, Balance: $balance");
 
