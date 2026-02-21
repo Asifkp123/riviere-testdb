@@ -11626,6 +11626,8 @@ class SalesManProvider extends ChangeNotifier {
 
   List<CouponDetailsModel> couponsDataList = [];
   fetchCoupons(String regionId) async {
+    print(regionId);
+    print("regionId");
     couponsDataList.clear();
     final query = await db
         .collection("COUPONS")
@@ -11634,6 +11636,7 @@ class SalesManProvider extends ChangeNotifier {
 
     if (query.docs.isNotEmpty) {
       couponsDataList.clear();
+
 
       // Load Asset Manifest to check for existence of coupon images
       final manifestContent = await rootBundle.loadString('AssetManifest.json');
@@ -11707,7 +11710,11 @@ class SalesManProvider extends ChangeNotifier {
             map["SERIAL_NUMBER"] ?? '',
           ));
         }
+        print(couponsDataList.map((e) => e.couponName));
+
       }
+      print("couponsDataList.map((e) => e.couponName");
+
       notifyListeners();
     }
   }
@@ -11965,7 +11972,7 @@ class SalesManProvider extends ChangeNotifier {
     final hasExtraConditions =
         extraFiveGallonDepositQty != 0 ||
             extraFiveGallonFacilityQty != 0 ||
-            (extraAgreementItems.isEmpty ||
+            (extraAgreementItems.isNotEmpty ||
                 extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
 
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
@@ -11977,10 +11984,11 @@ class SalesManProvider extends ChangeNotifier {
             getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
             fiveGallonLostFacility > 0;
 
+
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
-    return baseCondition;
-    // return baseCondition && (!hasExtraConditions || isMismatch);
+    // return baseCondition;
+    return baseCondition && (!hasExtraConditions || isMismatch);
   }
   bool shouldShowInvoiceForSaleCompleted(
       List<SummaryDetailsModel> summaryList) {
@@ -14937,6 +14945,8 @@ class SalesManProvider extends ChangeNotifier {
   bool _isLoadingAllCoupons = false;
 
   Future<void> getAllCoupons() async {
+    print("coupons fetch");
+
     // Prevent multiple simultaneous calls
     if (_isLoadingAllCoupons) {
       return;
