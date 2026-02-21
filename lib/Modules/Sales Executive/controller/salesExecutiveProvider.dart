@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:core';
+import 'dart:developer';
 
+import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart' as realtime;
 import 'package:flutter/material.dart';
@@ -11,6 +14,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/fontWeights.dart';
@@ -1751,8 +1755,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         errorText2 = null;
       } else if (value == "Coupon") {
         errorText3 = null;
-          removeFullSelectedCoupon();
-
+        removeFullSelectedCoupon();
       }
     } else {
       salesPaymentType.add(value);
@@ -4690,6 +4693,106 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> updateFiveGallonStock({
+    required String loginUserId,
+    required String billId,
+    BuildContext? context,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final List<String>? staffRouteId = prefs.getStringList('routeId');
+      final String? route = prefs.getString('route');
+      final String? loginJobRole = prefs.getString('job_role');
+      final String? regionId = prefs.getString('regionId');
+
+      log("--- DEBUG(API): Role: $loginJobRole | Route: $route | User: $loginUserId ---");
+
+      if (loginJobRole == null || regionId == null) {
+        throw Exception("Missing required user data");
+      }
+
+      final url = Uri.parse("$functionsUrl/api/update-five-gallon-stock");
+
+      final requestBody = {
+        "loginUserId": loginUserId,
+        "billId": billId,
+        "routeIdList": staffRouteId ?? [],
+        "route": route ?? "",
+        "loginJobRole": loginJobRole,
+        "regionId": regionId,
+        "freshCoolerProductId": freshCoolerProductId,
+      };
+
+      log(jsonEncode(requestBody));
+
+      final response = await http
+          .post(
+            url,
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode({
+              "loginUserId": loginUserId,
+              "billId": billId,
+              "routeIdList": staffRouteId ?? [],
+              "route": route ?? "",
+              "loginJobRole": loginJobRole,
+              "regionId": regionId,
+              "freshCoolerProductId": freshCoolerProductId,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
+
+      final responseData = jsonDecode(response.body);
+
+      if (response.statusCode != 200) {
+        throw Exception(responseData["error"] ?? "Stock update failed");
+      }
+
+      log("--- STOCK CALCULATION RESPONSE ---");
+      log(jsonEncode(responseData["data"]));
+      log("----------------------------------");
+
+      // ===============================
+      // ✅ DRIVER UI REFRESH (UNCHANGED)
+      // ===============================
+      if (loginJobRole == "Driver" &&
+          context != null &&
+          context.mounted &&
+          staffRouteId != null &&
+          staffRouteId.isNotEmpty) {
+        final driverPro = Provider.of<DriverProvider>(context, listen: false);
+        await driverPro.fetchDriverStatus(staffRouteId.first);
+      }
+
+      // ===============================
+      // ✅ SUCCESS SNACKBAR
+      // ===============================
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Stock updated successfully"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+
+      log("--- Stock Update Successfully Completed (Backend) ---");
+    } catch (e) {
+      log("Error while updating five gallon stock (API): $e");
+
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Stock update failed: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+
+      rethrow;
+    }
+  }
+
+  Future<void> updateFiveGallonStockm({
     required String loginUserId,
     required String billId,
     BuildContext? context,
