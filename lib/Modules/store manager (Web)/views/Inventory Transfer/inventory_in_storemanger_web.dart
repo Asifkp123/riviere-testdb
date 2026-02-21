@@ -113,9 +113,12 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
                 quantityBoxColor: greenFFD9,
                 focusNode: value6.emptyFiveGallonFocus,
-                nextFocusNode: value6.productFocusNodes.isNotEmpty
-                    ? value6.productFocusNodes.first
-                    : null,
+                onSubmitted: (_) {
+                  if (value6.productFocusNodes.isNotEmpty) {
+                    FocusScope.of(context)
+                        .requestFocus(value6.productFocusNodes.first);
+                  }
+                },
                 bottleText: value6.emptyFiveGallonList.isNotEmpty
                     ? value6.emptyFiveGallonList.first.productName
                     : 'Loading...',
@@ -125,12 +128,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
             ] else if (value6.selectedUnit == "Bottle Manufacturing Unit") ...[
               BottleInputWidget(
                 focusNode: value6.emptyFiveGallonFocus,
-                onSubmitted: (_) {
-                  if (value6.productFocusNodes.isNotEmpty) {
-                    FocusScope.of(context)
-                        .requestFocus(value6.productFocusNodes.first);
-                  }
-                },
+
                 controller: value6.unloadedEmptyFiveGallonBottleController,
                 backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
@@ -219,40 +217,50 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   sizedBoxHT5,
                   Consumer<StoreManagerWebProvider>(
                       builder: (context2, value2, child) {
-                    Set<String> fiveGallonProductIds = value2.fiveGallonList
-                        .map((product) => product.productId)
-                        .toSet();
-                    final filteredProducts = value2.inventoryProducts
-                        .where((product) =>
-                    !fiveGallonProductIds.contains(product.productId) &&
+                        /// Filter Products
+                        Set<String> fiveGallonIds = provider.fiveGallonList
+                            .map((e) => e.productId)
+                            .toSet();
 
-                        (product.productCategoryName == "Accessories" ||
-                            product.productCategoryName == "Pet Bottles" ||
+                        final accessories = provider.inventoryProducts
+                            .where((product) =>
+                        !fiveGallonIds.contains(product.productId) &&
+                            (product.productCategoryName == "Accessories" ||
+                                product.productCategoryName == "Pet Bottles" ||
+                                (product.productCategoryName == "Others" &&
+                                    product.productName.trim() ==
+                                        "Tissue (5pcs)")) &&
+                            !product.productName
+                                .toLowerCase()
+                                .startsWith("used") &&
+                            product.productName !=
+                                "Damaged Hot and Cool Dispenser" &&
+                            product.productName !=
+                                "Serviced Hot and Cool Dispenser")
+                            .toList();
 
-                            (product.productCategoryName == "Others" &&
-                                product.productName.trim() == "Tissue (5pcs)")) &&
-                        !product.productName
-                            .trim()
-                            .toLowerCase()
-                            .startsWith("used")&&
-                        product.productName.trim() != "Damaged Hot and Cool Dispenser" &&
-                        product.productName.trim() != "Serviced Hot and Cool Dispenser")
-                        .toList();
-                    int accessoryCount = filteredProducts.length;
-                    int couponCount = value2.regionCoupons.length;
+                        final couponCount = provider.regionCoupons.length;
+                        final accessoryCount = accessories.length;
 
-                    if (value2.focusNodes.length != accessoryCount + couponCount) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        value2.initializeCombinedFocus(accessoryCount, couponCount);
-                      });
-                    }
+                        /// 🔥 Initialize focus ONCE (NOT every rebuild)
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          provider.initializeCombinedFocus(
+                              accessoryCount, couponCount);
+                        });
+
                     return ListView.builder(
-                      itemCount: filteredProducts.length,
+                      itemCount: accessories.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
-                        final item = filteredProducts[index];
-                        final focusIndex = index;
+                        final item = accessories[index];
+
+                        /// 🔥 Create controller ONLY if not exists
+                        provider.quantityControllers
+                            .putIfAbsent(
+                          item.productId,
+                              () => TextEditingController(),
+                        );
 
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
@@ -266,10 +274,13 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                                 'assets/icons/package-received.png',
                             controller:
                                 value2.quantityControllers[item.productId],
-                            focusNode: value2.getFocusNode(focusIndex),
-                            fieldIndex: focusIndex,
+                            focusNode:
+                            provider.getFocusNode(index),
+                            fieldIndex: index,
                             onSubmitted: (_) =>
-                                value2.handleEnterKey(fieldIndex: focusIndex),
+                                provider.handleEnterKey(
+                                    fieldIndex: index),
+
                           ),
                         );
                       },
@@ -293,31 +304,24 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           ),
                         );
                       }
-
+                      final accessoryCount =
+                          provider.inventoryProducts.length;
                       return ListView.builder(
                         itemCount: value3.regionCoupons.length,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
-                          final coupon = value3.regionCoupons[index];
-                          Set<String> fiveGallonProductIds = value3.fiveGallonList
-                              .map((product) => product.productId)
-                              .toSet();
+                          final coupon =
+                          provider.regionCoupons[index];
 
-                          final filteredProducts = value3.inventoryProducts.where((product) =>
-                          !fiveGallonProductIds.contains(product.productId) &&
-                              (product.productCategoryName == "Accessories" ||
-                                  product.productCategoryName == "Pet Bottles" ||
-                                  (product.productCategoryName == "Others" &&
-                                      product.productName.trim() == "Tissue (5pcs)")) &&
-                              !product.productName.trim().toLowerCase().startsWith("used") &&
-                              product.productName.trim() != "Damaged Hot and Cool Dispenser" &&
-                              product.productName.trim() != "Serviced Hot and Cool Dispenser"
-                          ).toList();
+                          final focusIndex =
+                              accessoryCount + index;
 
-                          int accessoryCount = filteredProducts.length;
-
-                          final focusIndex = accessoryCount + index;
+                          provider.couponQuantityControllers
+                              .putIfAbsent(
+                            coupon.couponId,
+                                () => TextEditingController(),
+                          );
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: ProductsWidget(
@@ -329,10 +333,13 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                               packageImagePath: 'assets/icons/package-received.png',
                               controller: value3.couponQuantityControllers[coupon.couponId],
 
-                              focusNode: value3.getFocusNode(focusIndex),
+                              focusNode: provider
+                                  .getFocusNode(focusIndex),
                               fieldIndex: focusIndex,
                               onSubmitted: (_) =>
-                                  value3.handleEnterKey(fieldIndex: focusIndex),
+                                  provider.handleEnterKey(
+                                      fieldIndex:
+                                      focusIndex),
                             ),
                           );
                         },

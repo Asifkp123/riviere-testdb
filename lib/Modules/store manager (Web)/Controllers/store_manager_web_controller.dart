@@ -5760,22 +5760,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// inventory tranfer functions....................
 ///focus
   void initializeCombinedFocus(int accessoryCount, int couponCount) {
-    focusNodes.clear();
-    currentFocusIndex = 0;
+    final total = accessoryCount + couponCount;
 
-    int total = accessoryCount + couponCount;
+    if (focusNodes.length == total) return; // 🔥 Prevent reinitializing
 
-    for (int i = 0; i < total; i++) {
-      focusNodes.add(FocusNode());
+    // Dispose old if size changed
+    for (var node in focusNodes) {
+      node.dispose();
     }
 
-    notifyListeners();
-
-    if (focusNodes.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        focusNodes[0].requestFocus();
-      });
-    }
+    focusNodes = List.generate(total, (_) => FocusNode());
   }
   ///
   List<ProductClass> inventoryProducts = [];
