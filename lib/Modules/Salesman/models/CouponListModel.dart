@@ -7,15 +7,19 @@ class CouponPurchaseModel {
   final double leafCalculationPrice;
   final int usedLeafCount;
   final bool isCustomerCoupon;
+  final int totalLeaf;
+  final int currentStock;
   CouponPurchaseModel({
-    required this.id, // <-- added
+    required this.id,
     required this.couponId,
     required this.couponName,
     required this.price,
     required this.leafCount,
     required this.leafCalculationPrice,
     required this.usedLeafCount,
-    this.isCustomerCoupon = false, // <-- default to false
+    this.isCustomerCoupon = false,
+    required this.totalLeaf,
+    required this.currentStock,
   });
 
   factory CouponPurchaseModel.fromDoc(
@@ -35,6 +39,8 @@ class CouponPurchaseModel {
               .toDouble(),
       usedLeafCount: (json['USED_LEAF_COUNT'] ?? 0).toInt(),
       isCustomerCoupon: isCustomerCoupon,
+      totalLeaf: (json['TOTAL_LEAF'] ?? 0).toInt(),
+      currentStock: (json['CURRENT_STOCK'] ?? 0).toInt(),
     );
   }
 
