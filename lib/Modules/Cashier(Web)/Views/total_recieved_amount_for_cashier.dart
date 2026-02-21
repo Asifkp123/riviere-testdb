@@ -587,7 +587,11 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     // ✅ Step 4: Total of regular products (Water, etc.) excluding deposit, coupon, couponbook
     final double otherProductsTotal = productList.fold(0.0, (sum, p) {
       final cat = (p['category'] ?? '').toString().toLowerCase();
-      if (cat == 'coupon' || cat == 'couponbook' || cat == 'five gallon deposit') return sum;
+      if (cat == 'coupon' ||
+          cat == 'couponbook' ||
+          cat == 'five gallon deposit' ||
+          cat == 'five gallon bottle(lost)' ||
+          cat == 'five gallon deposit(lost)') return sum;
       return sum +
           ((p['price'] ?? 0) as num).toDouble() *
               ((p['qty'] ?? 0) as num).toDouble();
@@ -627,25 +631,29 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           cashShare = 0.0;
           cardShare = 0.0;
         } else {
-          // Regular products (Water etc.): use remaining cash/card AFTER deposit reserved
-          // ✅ NEW: Coupon covers water first, then remaining from cash/card
-          final double couponCoveredForThis = byCoupon > 0 && !hasCouponProductRows
+          // ✅ Coupon only applies to Water row
+          final bool isWaterRow = cat == 'water';
+
+          final double couponCoveredForThis = (byCoupon > 0 && !hasCouponProductRows && isWaterRow)
               ? byCoupon.clamp(0.0, productTotal)
               : 0.0;
           final double remainingForProduct = productTotal - couponCoveredForThis;
 
-          cashShare = otherProductsTotal > 0
-              ? cashAfterDeposit * (remainingForProduct / (otherProductsTotal - (byCoupon > 0 && !hasCouponProductRows ? byCoupon.clamp(0.0, otherProductsTotal) : 0.0)).clamp(1.0, double.infinity))
-              : 0.0;
-          cardShare = otherProductsTotal > 0
-              ? cardAfterDeposit * (remainingForProduct / (otherProductsTotal - (byCoupon > 0 && !hasCouponProductRows ? byCoupon.clamp(0.0, otherProductsTotal) : 0.0)).clamp(1.0, double.infinity))
+          final double couponAdjustedOtherTotal = otherProductsTotal -
+              (byCoupon > 0 && !hasCouponProductRows
+                  ? byCoupon.clamp(0.0, otherProductsTotal)
+                  : 0.0);
+
+          cashShare = (couponAdjustedOtherTotal > 0 && remainingForProduct > 0)
+              ? cashAfterDeposit * (remainingForProduct / couponAdjustedOtherTotal)
+              : (couponAdjustedOtherTotal <= 0 ? 0.0 : cashAfterDeposit);
+          cardShare = (couponAdjustedOtherTotal > 0 && remainingForProduct > 0)
+              ? cardAfterDeposit * (remainingForProduct / couponAdjustedOtherTotal)
               : 0.0;
 
-          // Clamp to avoid overflow
           cashShare = cashShare.clamp(0.0, remainingForProduct);
           cardShare = cardShare.clamp(0.0, remainingForProduct - cashShare);
         }
-
         double couponColValue;
         if (isCouponBookRow) {
           couponColValue = 0.0;
@@ -655,9 +663,9 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           // ✅ NEW: Deposit never shows coupon
           couponColValue = 0.0;
         } else if (!hasCouponProductRows && byCoupon > 0) {
-          // ✅ NEW: Show coupon amount on Water row (not deposit row)
-          couponColValue = byCoupon.clamp(0.0, productTotal);
-        } else {
+          final bool isWaterRow = cat == 'water';
+          couponColValue = isWaterRow ? byCoupon.clamp(0.0, productTotal) : 0.0;
+        }else {
           couponColValue = 0.0;
         }
 
