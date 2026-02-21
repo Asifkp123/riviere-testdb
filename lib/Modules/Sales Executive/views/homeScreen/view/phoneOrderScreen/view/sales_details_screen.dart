@@ -3911,7 +3911,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      initialValue: selectedCoupon,
+                      value: selectedCoupon,
                       items: () {
                         final customerCoupons = couponList
                             .where((c) => c.isCustomerCoupon)

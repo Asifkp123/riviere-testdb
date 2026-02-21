@@ -5489,7 +5489,26 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
   /// inventory tranfer functions....................
+///focus
+  void initializeCombinedFocus(int accessoryCount, int couponCount) {
+    focusNodes.clear();
+    currentFocusIndex = 0;
 
+    int total = accessoryCount + couponCount;
+
+    for (int i = 0; i < total; i++) {
+      focusNodes.add(FocusNode());
+    }
+
+    notifyListeners();
+
+    if (focusNodes.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        focusNodes[0].requestFocus();
+      });
+    }
+  }
+  ///
   List<ProductClass> inventoryProducts = [];
   Map<String, TextEditingController> quantityControllers = {};
 
@@ -15212,7 +15231,37 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
    /// FETCH COUPONS FOR INVENTORY,,,,,,,,,,,,,,,,
+///coupon focus
+  List<FocusNode> couponFocusNodes = [];
+  int currentCouponFocusIndex = -1;
 
+  FocusNode getCouponFocusNode(int index) {
+    if (index >= 0 && index < couponFocusNodes.length) {
+      return couponFocusNodes[index];
+    }
+    return FocusNode(); // safe fallback
+  }
+  void initializeCouponFocus(int count) {
+    // Dispose old nodes first
+    for (var node in couponFocusNodes) {
+      node.dispose();
+    }
+
+    couponFocusNodes =
+        List.generate(count, (index) => FocusNode());
+
+    currentCouponFocusIndex = -1;
+  }
+  void handleCouponEnterKey({required int fieldIndex}) {
+    int nextIndex = fieldIndex + 1;
+
+    if (nextIndex < couponFocusNodes.length) {
+      currentCouponFocusIndex = nextIndex;
+      couponFocusNodes[nextIndex].requestFocus();
+    } else {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
+  }
   List<CouponModel> regionCoupons = [];
   List<CouponModel> couponTransferList = [];
   Map<String, TextEditingController> couponQuantityControllers = {};
@@ -15243,11 +15292,16 @@ class StoreManagerWebProvider with ChangeNotifier {
       regionCoupons = fetchedData;
       couponTransferList = List.from(fetchedData);
 
+      /// ✅ CREATE TEXT CONTROLLERS
       for (var coupon in regionCoupons) {
         if (!couponQuantityControllers.containsKey(coupon.couponId)) {
-          couponQuantityControllers[coupon.couponId] = TextEditingController();
+          couponQuantityControllers[coupon.couponId] =
+              TextEditingController();
         }
       }
+
+      /// ✅ VERY IMPORTANT — INITIALIZE FOCUS HERE
+      initializeCouponFocus(couponTransferList.length);
 
       print("Fetched ${regionCoupons.length} coupons for Region ID: $regionId");
       isFetchingCoupons = false;

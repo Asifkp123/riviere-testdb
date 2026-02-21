@@ -11986,7 +11986,8 @@ class SalesManProvider extends ChangeNotifier {
 
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
-    return baseCondition && (!hasExtraConditions || isMismatch);
+    return baseCondition;
+    // return baseCondition && (!hasExtraConditions || isMismatch);
   }
   bool shouldShowInvoiceForSaleCompleted(
       List<SummaryDetailsModel> summaryList) {

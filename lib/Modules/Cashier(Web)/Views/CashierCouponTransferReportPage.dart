@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/casher_controller.dart';
 
 class CashierCouponTransferReportPage extends StatefulWidget {
@@ -42,6 +44,69 @@ class _CashierCouponTransferReportPageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+
+                        InkWell(
+                          onTap: () async {
+                            await provider.generateCouponDistributionPDF(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
+                          },
+                          child:Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 8,
+                                  spreadRadius: 0,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                                child: Image.asset(
+                                  "assets/images/vscode-icons_file-type-pdf2.png",
+                                  scale: 4,
+                                )),
+                          ),
+                        ),
+
+                        const SizedBox(width: 15),
+
+                        InkWell(
+                          onTap: () async {
+                            await provider.generateCouponDistributionExcel(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
+                          },
+                          child:Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 8,
+                                  spreadRadius: 0,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                                child: Image.asset(
+                                  "assets/images/vscode-icons_file-type-excel.png",
+                                  scale: 4,
+                                )
+                        ))),
+
+                      ],
+                    ),
+                    SizedBox(height: 20),
+
                     _buildDatePicker(provider),
 
                     SizedBox(height: 20),
