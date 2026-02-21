@@ -3436,6 +3436,7 @@ class CashierProvider with ChangeNotifier {
   double totalDepositReturnBottles = 0;
   double returnTotal = 0;
   double saleByCouponAmount = 0.0;
+  double lostBillsTotal = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false})
@@ -3476,6 +3477,7 @@ class CashierProvider with ChangeNotifier {
       totalDepositReturnBottles = 0;
       returnTotal = 0;
       saleByCouponAmount = 0;
+      lostBillsTotal = 0;
       cashierSalesReportAmountList.clear();
 
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
@@ -3695,7 +3697,7 @@ class CashierProvider with ChangeNotifier {
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_BILL_AMOUNT'))
+            .aggregate(sum('LOST_AMOUNT'))
             .get(),
       ]);
 
@@ -3778,6 +3780,10 @@ class CashierProvider with ChangeNotifier {
 
       // totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
       totalSalesAmount = results[0].getSum('TOTAL_BILL_AMOUNT') ?? 0;
+      print("🟡 saleByCouponAmount: $saleByCouponAmount");
+      print("🟡 lostBillsTotal: $lostBillsTotal");
+      print("🟢 FINAL TOTAL = (totalSalesAmount + saleByCouponAmount) - lostBillsTotal");
+      print("🟢 FINAL TOTAL = ($totalSalesAmount + $saleByCouponAmount) - $lostBillsTotal = ${(totalSalesAmount + saleByCouponAmount) - lostBillsTotal}");
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
@@ -3798,7 +3804,7 @@ class CashierProvider with ChangeNotifier {
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-      double lostBillsTotal = (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
+      lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkref ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -13014,6 +13020,7 @@ bool isExcelLoading =false;
       totalCreditCustomerAmount = 0;
       totalCreditCustomerCount = 0;
       depositReturnedCount = 0;
+      lostBillsTotal = 0;
 
       print(
           "eeeeeeeeeeeeeeeeee  : $isSalesmenRequired Region ID $regionId ROUTE ID $routeID startDate $startDate");
@@ -13278,7 +13285,7 @@ bool isExcelLoading =false;
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_BILL_AMOUNT'))
+            .aggregate(sum('LOST_AMOUNT'))
             .get(),
       ]);
 
@@ -13384,7 +13391,7 @@ bool isExcelLoading =false;
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-      double lostBillsTotal = (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
+       lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
