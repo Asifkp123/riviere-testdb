@@ -84,9 +84,11 @@ class CouponTransferScreen extends StatelessWidget {
                         itemCount: provider.couponTransferList.length,
                         itemBuilder: (context, index) {
                           final coupon = provider.couponTransferList[index];
+
+                          final focusNode = provider.getCouponFocusNode(index);
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: ProductsWidget(
+                            child:ProductsWidget(
                               controller: provider.couponQuantityControllers[coupon.couponId],
                               iconData: Icons.arrow_upward_outlined,
                               productColor: greenFFBA,
@@ -95,6 +97,12 @@ class CouponTransferScreen extends StatelessWidget {
                               bottleText: coupon.name,
                               packageImagePath: 'assets/icons/package-received.png',
                               productId: coupon.couponId,
+
+                              focusNode: focusNode,
+                              fieldIndex: index,
+                              onSubmitted: (_) =>
+                                  provider.handleCouponEnterKey(fieldIndex: index),
+
                               onChanged: (value) {
                                 if (value.isNotEmpty && value.trim().isNotEmpty) {
                                   provider.checkCouponStockRealTime(
