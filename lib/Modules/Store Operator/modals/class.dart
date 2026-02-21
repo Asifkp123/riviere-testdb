@@ -613,7 +613,7 @@ class ProductStock {
   factory ProductStock.fromMap(Map<String, dynamic> map) {
     return ProductStock(
       productId: map['PRODUCT_ID'] ?? '',
-      name: map['NAME'] ?? '',
+      name: map['PRODUCT_NAME'] ?? map['NAME'] ?? '',
       categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
       stock: map['STOCK'] ?? 0,
       lastUpdated: map['LAST_UPDATE'] is Timestamp
@@ -622,7 +622,7 @@ class ProductStock {
       productImage: map['PRODUCT_IMAGE'] ?? '',
     );
   }
-}
+  }
 
 
 

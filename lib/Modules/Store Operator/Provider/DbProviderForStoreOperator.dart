@@ -6119,7 +6119,7 @@ print("Adding stock transfer for staff type: $staffType");
     otherStockList.clear();
     totalFilledCount = 0;
     totalEmptyCountt = 0;
-
+print("kksksksksks");
     if (routeId.isEmpty) {
       print("Error: Route ID empty");
       return false;
@@ -6158,6 +6158,7 @@ print("Adding stock transfer for staff type: $staffType");
       print("Total products: ${productsSnapshot.docs.length}");
 
       for (var productDoc in productsSnapshot.docs) {
+        print("Product doc: $productDoc");
         try {
           Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
@@ -6235,106 +6236,225 @@ print("Adding stock transfer for staff type: $staffType");
   List<ProductStock> otherStockListExe = [];
   int totalFilledCountExe = 0;
   int totalEmptyCountExe = 0;
+  // Future<bool> fetchExecutiveStocks(String regionId, String staffId) async {
+  //   petBottleStockListExe.clear();
+  //   accessoryStockListExe.clear();
+  //   otherStockListExe.clear();
+  //   totalFilledCountExe = 0;
+  //   totalEmptyCountExe = 0;
+  //
+  //   if (staffId.isEmpty || regionId.isEmpty) {
+  //     print("Error: Staff ID or Region ID is empty");
+  //     return false;
+  //   }
+  //
+  //   print("Fetching Executive stock...");
+  //   print("Staff ID: $staffId, Region ID: $regionId");
+  //
+  //   try {
+  //     // Query STOCKS collection for Sales Executive with matching REGION_ID and TYPE_ID
+  //     QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
+  //         .collection("STOCKS")
+  //         .where('TYPE', isEqualTo: "Sales Executive")
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('TYPE_ID', isEqualTo: staffId)
+  //         .get();
+  //
+  //     print("Total documents found: ${stockSnapshot.docs.length}");
+  //
+  //     if (stockSnapshot.docs.isEmpty) {
+  //       print("No Sales Executive found for REGION_ID: $regionId and TYPE_ID: $staffId");
+  //       return false;
+  //     }
+  //
+  //     // Get the first matching document (assuming TYPE_ID is unique)
+  //     DocumentSnapshot executiveDoc = stockSnapshot.docs.first;
+  //     Map<String, dynamic> data = executiveDoc.data() as Map<String, dynamic>;
+  //
+  //     // Fetch Five Gallon Bottle stock directly from the document
+  //     totalFilledCountExe = data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+  //     totalEmptyCountExe = data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+  //     print("Filled Five Gallon Bottles: $totalFilledCountExe");
+  //     print("Empty Five Gallon Bottles: $totalEmptyCountExe");
+  //
+  //     // Fetch products from the PRODUCTS subcollection
+  //     QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
+  //         .collection("STOCKS")
+  //         .doc(executiveDoc.id)
+  //         .collection("PRODUCTS")
+  //         .get();
+  //
+  //     print("Total products found: ${productsSnapshot.docs.length}");
+  //
+  //     for (var productDoc in productsSnapshot.docs) {
+  //       try {
+  //         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+  //
+  //         String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+  //         String productName = productData['NAME'] ?? '';
+  //         int stock = productData['STOCK'] ?? 0;
+  //
+  //         print("Product: $productName | Category: $categoryName | Stock: $stock");
+  //         ProductStock product = ProductStock.fromMap(productData);
+  //
+  //         switch (categoryName) {
+  //           case "Pet Bottles":
+  //             petBottleStockListExe.add(product);
+  //             print("Added to Pet Bottles list");
+  //             break;
+  //           case "Accessories":
+  //             accessoryStockListExe.add(product);
+  //             print("Added to Accessories list");
+  //             break;
+  //           case "Others":
+  //             otherStockListExe.add(product);
+  //             print("Added to Others list");
+  //             break;
+  //           default:
+  //             // otherStockListExe.add(product);
+  //             print("Unknown category '$categoryName' - Added to Others list");
+  //             break;
+  //         }
+  //       } catch (e) {
+  //         print("Product processing error: $e");
+  //         continue;
+  //       }
+  //     }
+  //
+  //     print("Final Counts:");
+  //     print("Pet Bottles: ${petBottleStockList.length}");
+  //     print("Accessories: ${accessoryStockList.length}");
+  //     print("Others: ${otherStockList.length}");
+  //
+  //     notifyListeners();
+  //     return true;
+  //   } catch (e, stackTrace) {
+  //     print("Fetch error: $e");
+  //     print("StackTrace: $stackTrace");
+  //     return false;
+  //   }
+  // }
   Future<bool> fetchExecutiveStocks(String regionId, String staffId) async {
+
     petBottleStockListExe.clear();
     accessoryStockListExe.clear();
     otherStockListExe.clear();
+
     totalFilledCountExe = 0;
     totalEmptyCountExe = 0;
 
     if (staffId.isEmpty || regionId.isEmpty) {
-      print("Error: Staff ID or Region ID is empty");
+      print("❌ Error: Staff ID or Region ID is empty");
       return false;
     }
 
-    print("Fetching Executive stock...");
+    print("🚀 Fetching Executive stock...");
     print("Staff ID: $staffId, Region ID: $regionId");
 
     try {
-      // Query STOCKS collection for Sales Executive with matching REGION_ID and TYPE_ID
+
       QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where('TYPE', isEqualTo: "Sales Executive")
           .where('REGION_ID', isEqualTo: regionId)
           .where('TYPE_ID', isEqualTo: staffId)
+          .limit(1)
           .get();
 
-      print("Total documents found: ${stockSnapshot.docs.length}");
+      print("📦 Total documents found: ${stockSnapshot.docs.length}");
 
       if (stockSnapshot.docs.isEmpty) {
-        print("No Sales Executive found for REGION_ID: $regionId and TYPE_ID: $staffId");
+        print("❌ No Sales Executive stock found");
         return false;
       }
 
-      // Get the first matching document (assuming TYPE_ID is unique)
       DocumentSnapshot executiveDoc = stockSnapshot.docs.first;
-      Map<String, dynamic> data = executiveDoc.data() as Map<String, dynamic>;
+      Map<String, dynamic> data =
+      executiveDoc.data() as Map<String, dynamic>;
 
-      // Fetch Five Gallon Bottle stock directly from the document
-      totalFilledCountExe = data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-      totalEmptyCountExe = data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-      print("Filled Five Gallon Bottles: $totalFilledCountExe");
-      print("Empty Five Gallon Bottles: $totalEmptyCountExe");
+      totalFilledCountExe =
+      (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
 
-      // Fetch products from the PRODUCTS subcollection
+      totalEmptyCountExe =
+      (data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+
+      print("💧 Filled Five Gallon Bottles: $totalFilledCountExe");
+      print("🫙 Empty Five Gallon Bottles: $totalEmptyCountExe");
+
       QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
           .doc(executiveDoc.id)
           .collection("PRODUCTS")
           .get();
 
-      print("Total products found: ${productsSnapshot.docs.length}");
+      print("🛒 Total products found: ${productsSnapshot.docs.length}");
 
       for (var productDoc in productsSnapshot.docs) {
+
+        print("📄 Doc ID: ${productDoc.id}");
+
         try {
-          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
-          String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? '';
-          int stock = productData['STOCK'] ?? 0;
+          Map<String, dynamic> productData =
+          productDoc.data() as Map<String, dynamic>;
 
-          print("Product: $productName | Category: $categoryName | Stock: $stock");
-          ProductStock product = ProductStock.fromMap(productData);
+          String categoryName =
+          (productData['PRODUCT_CATEGORY_NAME'] ?? '')
+              .toString()
+              .trim();
+
+          /// ✅ FIXED HERE
+          String productName =
+          (productData['PRODUCT_NAME'] ??
+              productData['NAME'] ??
+              '').toString();
+
+          int stock =
+          (productData['STOCK'] ?? 0) is int
+              ? productData['STOCK']
+              : int.tryParse(productData['STOCK'].toString()) ?? 0;
+
+          print("➡ Product: $productName | "
+              "Category: $categoryName | Stock: $stock");
+
+          ProductStock product =
+          ProductStock.fromMap(productData);
 
           switch (categoryName) {
+
             case "Pet Bottles":
               petBottleStockListExe.add(product);
-              print("Added to Pet Bottles list");
               break;
+
             case "Accessories":
               accessoryStockListExe.add(product);
-              print("Added to Accessories list");
               break;
-            case "Others":
-              otherStockListExe.add(product);
-              print("Added to Others list");
-              break;
+
             default:
-              // otherStockListExe.add(product);
-              print("Unknown category '$categoryName' - Added to Others list");
+              otherStockListExe.add(product);
               break;
           }
+
         } catch (e) {
-          print("Product processing error: $e");
-          continue;
+          print("⚠️ Product processing error: $e");
         }
       }
 
-      print("Final Counts:");
-      print("Pet Bottles: ${petBottleStockList.length}");
-      print("Accessories: ${accessoryStockList.length}");
-      print("Others: ${otherStockList.length}");
+      print("📊 Final Counts:");
+      print("Pet Bottles: ${petBottleStockListExe.length}");
+      print("Accessories: ${accessoryStockListExe.length}");
+      print("Others: ${otherStockListExe.length}");
 
       notifyListeners();
       return true;
+
     } catch (e, stackTrace) {
-      print("Fetch error: $e");
+      print("❌ Fetch error: $e");
       print("StackTrace: $stackTrace");
       return false;
     }
   }
-
-/// Approvel pending update funciton ..
+  /// Approvel pending update funciton ..
 
 /// route
   Future<void> addApprovalStatusForRoute(String routeId, String route) async {
