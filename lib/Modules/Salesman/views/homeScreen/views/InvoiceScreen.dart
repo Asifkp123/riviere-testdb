@@ -3461,7 +3461,11 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                           ),
                         )),
 
-                    salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
+                    // salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
+                    salesmanPro.isAgreementGenerated &&
+                        salesmanPro.shouldShowInvoice() &&
+                        !(salesmanPro.selectedPaymentTypes.length == 1 &&
+                            salesmanPro.selectedPaymentTypes.contains("Coupon"))?
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(
