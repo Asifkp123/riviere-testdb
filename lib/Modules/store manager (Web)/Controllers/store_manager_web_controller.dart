@@ -10231,6 +10231,33 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   /// production unit fetcing .........
+  /// producttion focus
+  final FocusNode filledFiveGallonFocus = FocusNode();
+  final FocusNode emptyFiveGallonFocus = FocusNode();
+
+// Dynamic product focus list
+  List<FocusNode> productFocusNodes = [];
+
+  void initializeProductFocus(int productCount) {
+    if (productFocusNodes.length == productCount) return;
+
+    // dispose old
+    for (var node in productFocusNodes) {
+      node.dispose();
+    }
+
+    productFocusNodes =
+        List.generate(productCount, (_) => FocusNode());
+
+  }
+  void disposeFocus() {
+    filledFiveGallonFocus.dispose();
+    emptyFiveGallonFocus.dispose();
+    for (var node in productFocusNodes) {
+      node.dispose();
+    }
+  }
+  ///
   String? _selectedUnit;
   List<UnitModel> _productionUnits = [];
 

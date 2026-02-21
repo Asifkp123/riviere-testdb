@@ -91,6 +91,11 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
             if (value6.selectedUnit == "Production Unit DXB" ||
                 value6.selectedUnit == "Production Unit AUH"|| value6.selectedUnit == "Production Unit Al Ain") ...[
               BottleInputWidget(
+                focusNode: value6.filledFiveGallonFocus,
+                onSubmitted: (_) {
+                  FocusScope.of(context)
+                      .requestFocus(value6.emptyFiveGallonFocus);
+                },
                 controller: value6.filledFiveGallonBottle,
                 backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleFilled_Img.png',
@@ -107,6 +112,10 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
                 quantityBoxColor: greenFFD9,
+                focusNode: value6.emptyFiveGallonFocus,
+                nextFocusNode: value6.productFocusNodes.isNotEmpty
+                    ? value6.productFocusNodes.first
+                    : null,
                 bottleText: value6.emptyFiveGallonList.isNotEmpty
                     ? value6.emptyFiveGallonList.first.productName
                     : 'Loading...',
@@ -115,6 +124,13 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
               ),
             ] else if (value6.selectedUnit == "Bottle Manufacturing Unit") ...[
               BottleInputWidget(
+                focusNode: value6.emptyFiveGallonFocus,
+                onSubmitted: (_) {
+                  if (value6.productFocusNodes.isNotEmpty) {
+                    FocusScope.of(context)
+                        .requestFocus(value6.productFocusNodes.first);
+                  }
+                },
                 controller: value6.unloadedEmptyFiveGallonBottleController,
                 backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
@@ -347,12 +363,27 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     .map((product) => product.productId)
                     .toSet();
 
+                // final filteredProducts = value2.inventoryProducts
+                //     .where((product) =>
+                //         !fiveGallonProductIds.contains(product.productId) &&
+                //             product.productCategoryName != "Five Gallon Filled Damage Bottle" &&
+                //         product.productCategoryName != "Empty Gallon Damage Bottle"
+                //         &&(product.productName != "Filled Five Gallon Bottle" && product.productName != "Empty Five Gallon Bottle")).toList();
                 final filteredProducts = value2.inventoryProducts
                     .where((product) =>
-                        !fiveGallonProductIds.contains(product.productId) &&
-                            product.productCategoryName != "Five Gallon Filled Damage Bottle" &&
-                        product.productCategoryName != "Empty Gallon Damage Bottle"
-                        &&(product.productName != "Filled Five Gallon Bottle" && product.productName != "Empty Five Gallon Bottle")).toList();
+                !fiveGallonProductIds.contains(product.productId) &&
+                    product.productCategoryName != "Five Gallon Filled Damage Bottle" &&
+                    product.productCategoryName != "Empty Gallon Damage Bottle" &&
+                    (product.productName != "Filled Five Gallon Bottle" &&
+                        product.productName != "Empty Five Gallon Bottle"))
+                    .toList();
+                if (value2.productFocusNodes.length != filteredProducts.length) {
+                  value2.initializeProductFocus(filteredProducts.length);
+                }
+                if (filteredProducts.isEmpty) {
+                  return const SizedBox();
+                }
+
 
                 return ListView.builder(
                   itemCount: filteredProducts.length,
@@ -360,9 +391,18 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     final item = filteredProducts[index];
+                    FocusNode? nextFocusNode;
+
+                    if (index < value2.productFocusNodes.length - 1) {
+                      nextFocusNode = value2.productFocusNodes[index + 1];
+                    } else {
+                      nextFocusNode = null; // Last field
+                    }
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ProductsWidget(
+                        focusNode: value2.productFocusNodes[index],
+
                         iconData: Icons.arrow_downward_sharp,
                         productColor: greenFFBA,
                         backgroundColor: Colors.white,
@@ -370,6 +410,13 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         bottleText: item.productName,
                         packageImagePath: 'assets/icons/package-received.png',
                         controller: value2.quantityControllers[item.productId],
+                        onSubmitted: (_) {
+                          if (nextFocusNode != null) {
+                            FocusScope.of(context).requestFocus(nextFocusNode);
+                          } else {
+                            FocusScope.of(context).unfocus();
+                          }
+                        },
                       ),
                     );
                   },
@@ -742,9 +789,11 @@ class BottleInputWidget extends StatelessWidget {
   final String quantityHint;
   final TextEditingController? controller;
   final Function(String)? onChanged;
+  final Function(String)? onSubmitted;
   final double? imageScale;
   final String? productId;
-
+  final FocusNode? focusNode;
+  final FocusNode? nextFocusNode;
   const BottleInputWidget({
     super.key,
     required this.backgroundColor,
@@ -755,9 +804,12 @@ class BottleInputWidget extends StatelessWidget {
     this.quantityHint = 'Quantity',
     this.controller,
     this.onChanged,
+    this.onSubmitted,
     this.imageScale = 4.0,
     this.bottleImgScale = 4.0,
     this.productId,
+    this.focusNode,
+    this.nextFocusNode,
   });
 
   @override
@@ -825,7 +877,18 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
+                      focusNode:focusNode ,
                       textAlign: TextAlign.left,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (value) {
+                        if (onSubmitted != null) {
+                          onSubmitted!(value);
+                        } else if (nextFocusNode != null) {
+                          FocusScope.of(context).requestFocus(nextFocusNode);
+                        } else {
+                          FocusScope.of(context).unfocus();
+                        }
+                      },
                       decoration: InputDecoration(
                         hintText: quantityHint,
                         hintStyle: TextStyle(
