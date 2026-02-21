@@ -331,6 +331,15 @@ class StockTransferPending_Screen extends StatelessWidget {
                         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             PrimaryButton_Widget(
+                                text: 'Reject',
+                                backgroundColor: red3B30,
+                                width: MediaQuery.of(context).size.width*0.4,
+                                onPressed: () {
+                                  print("REJECT CLICKED..............${item.docId} ${item.transferToExecutiveId}");
+                                  confirmDeactivation(context,item,regionId);
+                                }
+                            ),
+                            PrimaryButton_Widget(
                                 text: 'Approve',
                                 backgroundColor: blue8ED0,
                                 width: MediaQuery.of(context).size.width*0.4,
@@ -339,15 +348,6 @@ class StockTransferPending_Screen extends StatelessWidget {
                                        showDeactivationDialog(context,item,regionId);
                                 }
                             ),
-                            PrimaryButton_Widget(
-                                text: 'Reject',
-                                backgroundColor: red3B30,
-                                width: MediaQuery.of(context).size.width*0.4,
-                                onPressed: () {
-                                  print("REJECT CLICKED..............${item.docId} ${item.transferToExecutiveId}");
-                                  confirmDeactivation(context,item,regionId);
-                                }
-                            )
                           ],
                         ),
                       ],
