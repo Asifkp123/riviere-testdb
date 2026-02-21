@@ -1845,8 +1845,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                 mainAxisExtent: 150,
                               ),
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: cashierPro
-                                  .cashierSalesReportAmountList.length,
+                              itemCount: cashierPro.cashierSalesReportAmountList.length,
                               shrinkWrap: true,
                               itemBuilder: (BuildContext context55, int index) {
                                 if (!cashierPro.isDriverSelected &&
