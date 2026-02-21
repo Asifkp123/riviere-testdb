@@ -11996,7 +11996,7 @@ class SalesManProvider extends ChangeNotifier {
         summary.filledfivegallonbottle > 0 ||
         summary.products.values.any((item) =>
             (item.productCategory == "Accessories" && item.plans == "Sale") ||
-            item.productCategory == "Pet Bottles") ||
+            item.productCategory == "Pet Bottles") ||(summary.agreementType == "LOST") ||
         summary.couponDataList.values.isNotEmpty);
   }
 
