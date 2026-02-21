@@ -631,28 +631,33 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           cashShare = 0.0;
           cardShare = 0.0;
         } else {
-          // ✅ Coupon only applies to Water row
           final bool isWaterRow = cat == 'water';
 
-          final double couponCoveredForThis = (byCoupon > 0 && !hasCouponProductRows && isWaterRow)
-              ? byCoupon.clamp(0.0, productTotal)
-              : 0.0;
-          final double remainingForProduct = productTotal - couponCoveredForThis;
+          if (!hasCouponProductRows && byCoupon > 0 && isWaterRow) {
+            // ✅ Water: coupon fully covers, cash = 0
+            cashShare = 0.0;
+            cardShare = 0.0;
+          } else {
+            // ✅ Other products (500ml etc): proportional from cashAfterDeposit
+            final double waterTotal = !hasCouponProductRows && byCoupon > 0
+                ? productList.fold(0.0, (s, p) {
+              if ((p['category'] ?? '').toString().toLowerCase() != 'water') return s;
+              return s + ((p['price'] ?? 0) as num).toDouble() *
+                  ((p['qty'] ?? 0) as num).toDouble();
+            })
+                : 0.0;
+            final double nonWaterOtherTotal = otherProductsTotal - waterTotal;
 
-          final double couponAdjustedOtherTotal = otherProductsTotal -
-              (byCoupon > 0 && !hasCouponProductRows
-                  ? byCoupon.clamp(0.0, otherProductsTotal)
-                  : 0.0);
+            cashShare = nonWaterOtherTotal > 0
+                ? cashAfterDeposit * (productTotal / nonWaterOtherTotal)
+                : cashAfterDeposit;
+            cardShare = nonWaterOtherTotal > 0
+                ? cardAfterDeposit * (productTotal / nonWaterOtherTotal)
+                : 0.0;
 
-          cashShare = (couponAdjustedOtherTotal > 0 && remainingForProduct > 0)
-              ? cashAfterDeposit * (remainingForProduct / couponAdjustedOtherTotal)
-              : (couponAdjustedOtherTotal <= 0 ? 0.0 : cashAfterDeposit);
-          cardShare = (couponAdjustedOtherTotal > 0 && remainingForProduct > 0)
-              ? cardAfterDeposit * (remainingForProduct / couponAdjustedOtherTotal)
-              : 0.0;
-
-          cashShare = cashShare.clamp(0.0, remainingForProduct);
-          cardShare = cardShare.clamp(0.0, remainingForProduct - cashShare);
+            cashShare = cashShare.clamp(0.0, productTotal);
+            cardShare = cardShare.clamp(0.0, productTotal - cashShare);
+          }
         }
         double couponColValue;
         if (isCouponBookRow) {
