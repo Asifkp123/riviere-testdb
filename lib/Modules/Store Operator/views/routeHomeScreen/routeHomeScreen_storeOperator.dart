@@ -1228,6 +1228,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
 
     try {
       if (status == "Pending" || status == '') {
+        print('dscascasc');
         await Future.wait([
           provider.fetchRouteStocks(routeId,routeName),
           provider.getOperatorSpecialOrders(routeName),

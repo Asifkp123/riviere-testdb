@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -774,15 +776,19 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           final int recheckNewCount =
                                               recheckCount + 1;
 
-                                // 🔹 Stock-based restriction
-                                // if (recheckNewCount > stockCount) {
-                                  if (recheckNewCount > (stockCount + recheckCount)) {
-                                  showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
-                                salesManPro.resetSaleAndReturnCounts();
-                                salesManPro.isIncrementSaleLoading = false;
-                                salesManPro.notifyListeners();
-                                return;
-                                }
+                                          // 🔹 Stock-based restriction
+                                          // if (recheckNewCount > stockCount) {
+                                          if (recheckNewCount >
+                                              (stockCount + recheckCount)) {
+                                            showWarningSnackBar(context,
+                                                '⚠️ Only $stockCount items available in stock');
+                                            salesManPro
+                                                .resetSaleAndReturnCounts();
+                                            salesManPro.isIncrementSaleLoading =
+                                                false;
+                                            salesManPro.notifyListeners();
+                                            return;
+                                          }
 
                                           // 🔹 Logical restriction based on bottles count
                                           if (maxPossible >= recheckNewCount) {
@@ -805,13 +811,18 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               return;
                                             }
 
-                                // if (finalNewCount > stockCount) {
-                                if (finalNewCount > (stockCount + finalCheckCount)) {
-                                  showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
-                                  salesManPro.isIncrementSaleLoading = false;
-                                  salesManPro.notifyListeners();
-                                  return;
-                                }
+                                            // if (finalNewCount > stockCount) {
+                                            if (finalNewCount >
+                                                (stockCount +
+                                                    finalCheckCount)) {
+                                              showWarningSnackBar(context,
+                                                  '⚠️ Only $stockCount items available in stock');
+                                              salesManPro
+                                                      .isIncrementSaleLoading =
+                                                  false;
+                                              salesManPro.notifyListeners();
+                                              return;
+                                            }
 
                                             // 🔓 Clear flag right before calling incrementSale
                                             // (incrementSale checks this flag and returns if true)
@@ -1260,125 +1271,189 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 ),
                                               );
                                             }),
-                                            Consumer<SalesManProvider>(builder:
-                                                (context58, salesmanPro,
-                                                    child) {
+                                            Consumer<SalesManProvider>(builder: (context58, salesmanPro, child) {
                                               return Container(
-                                                key: ValueKey(
-                                                    'sales_${item.productId}'),
+                                                key: ValueKey('sales_${item.productId}'),
                                                 width: 70,
                                                 height: 30,
                                                 alignment: Alignment.center,
                                                 decoration: BoxDecoration(
-                                                  border: Border.all(
-                                                      color:
-                                                          Colors.grey.shade300),
-                                                  borderRadius:
-                                                      BorderRadius.circular(4),
+                                                  border: Border.all(color: Colors.grey.shade300),
+                                                  borderRadius: BorderRadius.circular(4),
                                                 ),
                                                 child: TextFormField(
                                                   key: ValueKey(
-                                                      'field_${item.productId}_${item.salesCount}'),
-                                                  // key: ValueKey('field_${item.productId}'),
-                                                  initialValue: item.salesCount
-                                                      .toString(),
+                                                    'field_${item.productId}_${item.salesCount}_${salesmanPro.resetTriggers[item.productId] ?? 0}',
+                                                  ),
+                                                  initialValue: item.salesCount.toString(),
                                                   textAlign: TextAlign.center,
-                                                  keyboardType:
-                                                      TextInputType.number,
+                                                  keyboardType: TextInputType.number,
                                                   onChanged: (value) async {
-                                                    if (value.isEmpty) {
-                                                      return;
-                                                    }
+                                                    if (value.isEmpty) return;
+                                                    final newCount = int.tryParse(value);
+                                                    if (newCount == null || newCount < 0) return;
 
-                                                    final newCount =
-                                                        int.tryParse(value);
-
-                                                    if (newCount == null ||
-                                                        newCount < 0) {
-                                                      return;
-                                                    }
-
-                                                    List<String> staffRouteId =
-                                                        [];
-
-                                                    if (widget.newfrom ==
-                                                        'SALES_EXECUTIVE') {
-                                                      // It returns a String → convert to List<String>
-                                                      final selectedId =
-                                                          await PrefsHelper
-                                                              .getSelectedId(); // String
-                                                      staffRouteId = [
-                                                        selectedId
-                                                      ];
-                                                      print(
-                                                          'Executive Stock ID $staffRouteId ');
+                                                    List<String> staffRouteId = [];
+                                                    if (widget.newfrom == 'SALES_EXECUTIVE') {
+                                                      final selectedId = await PrefsHelper.getSelectedId();
+                                                      staffRouteId = [selectedId];
                                                     } else {
-                                                      final prefs =
-                                                          await SharedPreferences
-                                                              .getInstance();
-                                                      staffRouteId =
-                                                          prefs.getStringList(
-                                                                  'routeId') ??
-                                                              [];
-
-                                                      if (staffRouteId
-                                                          .isEmpty) {
-                                                        showWarningSnackBar(
-                                                            context,
-                                                            '⚠️ Route ID not found');
+                                                      final prefs = await SharedPreferences.getInstance();
+                                                      staffRouteId = prefs.getStringList('routeId') ?? [];
+                                                      if (staffRouteId.isEmpty) {
+                                                        showWarningSnackBar(context, '⚠️ Route ID not found');
                                                         return;
                                                       }
                                                     }
 
-                                                    final availableStock =
-                                                        await salesmanPro
-                                                            .getStockCount(
-                                                                staffRouteId[0],
-                                                                item.productId);
+                                                    final availableStock = await salesmanPro.getStockCount(
+                                                      staffRouteId[0],
+                                                      item.productId,
+                                                    );
 
-                                                    if (newCount <=
-                                                        availableStock) {
-                                                      item.salesCount =
-                                                          newCount;
-                                                      salesmanPro
-                                                          .salesDetailsGrandTotalSum(
-                                                              widget
-                                                                  .customerData);
-                                                      salesmanPro
-                                                          .clearPaymentSelections();
-                                                      if (salesmanPro
-                                                          .fiveGallonFocusNode
-                                                          .hasFocus) {
-                                                        salesmanPro
-                                                            .fiveGallonFocusNode
-                                                            .unfocus();
+                                                    if (newCount <= availableStock) {
+                                                      item.salesCount = newCount;
+                                                      salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                      salesmanPro.clearPaymentSelections();
+                                                      if (salesmanPro.fiveGallonFocusNode.hasFocus) {
+                                                        salesmanPro.fiveGallonFocusNode.unfocus();
                                                       }
-                                                      FocusScope.of(context)
-                                                          .requestFocus(
-                                                              FocusNode());
+                                                      FocusScope.of(context).requestFocus(FocusNode());
                                                     } else {
-                                                      salesmanPro
-                                                          .updateValidatedCount(
-                                                              item,
-                                                              availableStock);
-                                                      item.salesCount =
-                                                          availableStock;
+                                                      salesmanPro.updateValidatedCount(item, availableStock);
                                                       showWarningSnackBar(
                                                         context,
-                                                        '⚠️ Only $availableStock items available in stock mmm',
+                                                        '⚠️ Only $availableStock items available in stock',
                                                       );
                                                     }
                                                   },
-                                                  decoration:
-                                                      const InputDecoration(
+                                                  decoration: const InputDecoration(
                                                     isDense: true,
-                                                    contentPadding:
-                                                        EdgeInsets.zero,
+                                                    contentPadding: EdgeInsets.zero,
                                                     border: InputBorder.none,
                                                   ),
                                                 ),
                                               );
                                             }),
+                                            // Consumer<SalesManProvider>(builder:
+                                            //     (context58, salesmanPro,
+                                            //         child) {
+                                            //   return Container(
+                                            //     key: ValueKey(
+                                            //         'sales_${item.productId}'),
+                                            //     width: 70,
+                                            //     height: 30,
+                                            //     alignment: Alignment.center,
+                                            //     decoration: BoxDecoration(
+                                            //       border: Border.all(
+                                            //           color:
+                                            //               Colors.grey.shade300),
+                                            //       borderRadius:
+                                            //           BorderRadius.circular(4),
+                                            //     ),
+                                            //     child: TextFormField(
+                                            //       key: ValueKey(
+                                            //           'field_${item.productId}_${item.salesCount}'),
+                                            //       // key: ValueKey('field_${item.productId}'),
+                                            //       initialValue: item.salesCount
+                                            //           .toString(),
+                                            //       textAlign: TextAlign.center,
+                                            //       keyboardType:
+                                            //           TextInputType.number,
+                                            //       onChanged: (value) async {
+                                            //         if (value.isEmpty) {
+                                            //           return;
+                                            //         }
+                                            //
+                                            //         final newCount =
+                                            //             int.tryParse(value);
+                                            //
+                                            //         if (newCount == null ||
+                                            //             newCount < 0) {
+                                            //           return;
+                                            //         }
+                                            //
+                                            //         List<String> staffRouteId =
+                                            //             [];
+                                            //
+                                            //         if (widget.newfrom ==
+                                            //             'SALES_EXECUTIVE') {
+                                            //           // It returns a String → convert to List<String>
+                                            //           final selectedId =
+                                            //               await PrefsHelper
+                                            //                   .getSelectedId(); // String
+                                            //           staffRouteId = [
+                                            //             selectedId
+                                            //           ];
+                                            //           print(
+                                            //               'Executive Stock ID $staffRouteId ');
+                                            //         } else {
+                                            //           final prefs =
+                                            //               await SharedPreferences
+                                            //                   .getInstance();
+                                            //           staffRouteId =
+                                            //               prefs.getStringList(
+                                            //                       'routeId') ??
+                                            //                   [];
+                                            //
+                                            //           if (staffRouteId
+                                            //               .isEmpty) {
+                                            //             showWarningSnackBar(
+                                            //                 context,
+                                            //                 '⚠️ Route ID not found');
+                                            //             return;
+                                            //           }
+                                            //         }
+                                            //
+                                            //         final availableStock =
+                                            //             await salesmanPro
+                                            //                 .getStockCount(
+                                            //                     staffRouteId[0],
+                                            //                     item.productId);
+                                            //
+                                            //         if (newCount <=
+                                            //             availableStock) {
+                                            //           item.salesCount =
+                                            //               newCount;
+                                            //           salesmanPro
+                                            //               .salesDetailsGrandTotalSum(
+                                            //                   widget
+                                            //                       .customerData);
+                                            //           salesmanPro
+                                            //               .clearPaymentSelections();
+                                            //           if (salesmanPro
+                                            //               .fiveGallonFocusNode
+                                            //               .hasFocus) {
+                                            //             salesmanPro
+                                            //                 .fiveGallonFocusNode
+                                            //                 .unfocus();
+                                            //           }
+                                            //           FocusScope.of(context)
+                                            //               .requestFocus(
+                                            //                   FocusNode());
+                                            //         } else {
+                                            //           salesmanPro
+                                            //               .updateValidatedCount(
+                                            //                   item,
+                                            //                   availableStock);
+                                            //           item.salesCount =
+                                            //               availableStock;
+                                            //           showWarningSnackBar(
+                                            //             context,
+                                            //             '⚠️ Only $availableStock items available in stock mmm',
+                                            //           );
+                                            //         }
+                                            //       },
+                                            //       decoration:
+                                            //           const InputDecoration(
+                                            //         isDense: true,
+                                            //         contentPadding:
+                                            //             EdgeInsets.zero,
+                                            //         border: InputBorder.none,
+                                            //       ),
+                                            //     ),
+                                            //   );
+                                            // }),
                                             Consumer<SalesManProvider>(builder:
                                                 (context58, salesmanPro,
                                                     child) {
@@ -1387,193 +1462,226 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   List<String> staffRouteId =
                                                       [];
 
-                                                              if (widget.newfrom == 'SALES_EXECUTIVE') {
-                                                                // It returns a String → convert to List<String>
-                                                                final selectedId = await PrefsHelper.getSelectedId(); // String
-                                                                staffRouteId = selectedId != null ? [selectedId] : [];
-                                                              } else {
-                                                                final prefs = await SharedPreferences.getInstance();
-                                                                staffRouteId = prefs.getStringList('routeId') ?? [];
-                                                              }
-                                                              await salesmanPro.incrementProduct(context, item, staffRouteId!);
-                                                              salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-                                                              salesmanPro.clearPaymentSelections();
-                                                              salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
-                                                            },
-                                                            child: const CircleAvatar(
-                                                              radius: 15,
-                                                              backgroundColor: blueF3FF,
-                                                              child: Icon(
-                                                                CupertinoIcons.plus,
-                                                                color: blue3F9D,
-                                                                size: 18,
-                                                              ),
-                                                            ),
-                                                          );
-                                                        }
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          sizedBoxHT20,
-                                          const Divider(
-                                            color: grey9B9B,
-                                            thickness: 1,
-                                          ),
-                                          Consumer<SalesManProvider>(
-                                              builder: (context58, salesmanPro, child) {
-                                            return Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                              children: <Widget>[
-                                                Transform.scale(
-                                                  scale: 1.25,
-                                                  child: Radio<String>(
-                                                    value: 'One Time',
-                                                    activeColor: blue3F9D,
-                                                    groupValue: item.plans,
-                                                    onChanged: (value){
-                                                      salesmanPro.selectedPlanType(value!,item);
-                                                    }
+                                                  if (widget.newfrom ==
+                                                      'SALES_EXECUTIVE') {
+                                                    // It returns a String → convert to List<String>
+                                                    final selectedId =
+                                                        await PrefsHelper
+                                                            .getSelectedId(); // String
+                                                    staffRouteId = [selectedId];
+                                                  } else {
+                                                    final prefs =
+                                                        await SharedPreferences
+                                                            .getInstance();
+                                                    staffRouteId =
+                                                        prefs.getStringList(
+                                                                'routeId') ??
+                                                            [];
+                                                  }
+                                                  await salesmanPro
+                                                      .incrementProduct(context,
+                                                          item, staffRouteId);
+                                                  salesmanPro
+                                                      .salesDetailsGrandTotalSum(
+                                                          widget.customerData);
+                                                  salesmanPro
+                                                      .clearPaymentSelections();
+                                                  salesmanPro
+                                                      .revalidatePaymentAmounts(
+                                                          context,
+                                                          widget.customerData,
+                                                          widget.fromWhere);
+                                                },
+                                                child: const CircleAvatar(
+                                                  radius: 15,
+                                                  backgroundColor: blueF3FF,
+                                                  child: Icon(
+                                                    CupertinoIcons.plus,
+                                                    color: blue3F9D,
+                                                    size: 18,
                                                   ),
                                                 ),
-                                                Text_Widget(
-                                                  text: 'One Time',
-                                                  fontSize: font13,
-                                                  fontweight: wt600,
-                                                ),
-                                                Transform.scale(
-                                                  scale: 1.25,
-                                                  child: Radio<String>(
-                                                    value: 'Weekly',
-                                                    activeColor: blue3F9D,
-                                                    groupValue: item.plans,
-                                                      onChanged: (value){
-                                                        salesmanPro.selectedPlanType(value!,item);
-                                                      }
-                                                  ),
-                                                ),
-                                                Text_Widget(
-                                                  text: 'Weekly',
-                                                  fontSize: font13,
-                                                  fontweight: wt600,
-                                                ),
-                                                Transform.scale(
-                                                  scale: 1.25,
-                                                  child: Radio<String>(
-                                                    value: 'Monthly',
-                                                    activeColor: blue3F9D,
-                                                      groupValue: item.plans,
-                                                      onChanged: (value){
-                                                        salesmanPro.selectedPlanType(value!,item);
-                                                      }
-                                                  ),
-                                                ),
-                                                Text_Widget(
-                                                  text: 'Monthly',
-                                                  fontSize: font13,
-                                                  fontweight: wt600,
-                                                ),
-                                              ],
-                                            );
-                                          }),
-                                          const Divider(
-                                            color: grey9B9B,
-                                            thickness: 1,
-                                          ),
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text_Widget(
-                                                text: 'Total Price',
-                                                fontSize: font14,
-                                                fontweight: wt600,
-                                              ),
-                                              Text_Widget(
-                                                text:"${item.price*item.salesCount} AED",
-                                                fontSize: font16,
-                                                fontweight: wt600,
-                                                color: blue3F9D,
-                                              ),
-                                            ],
-                                          )
-                                        ],
+                                              );
+                                            }),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  );
-                         }
-                       );
-                     }
-                   ),
-                    SizedBox(
-                      height: 45,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: PrimaryButton_Widget(
-                                text: 'Add other product +',
-                                backgroundColor: blueF3FF,
-                                textColor: blue3F9D,
-                                width: width / 2.15,
-                                height: 50,
-                                fontweight: wt400,
-                                fontSize: font13,
-                                onPressed: () {
-
-                                  showDialog(
-                                      context: context,
-                                      barrierDismissible: false,
-                                      builder: (BuildContext context5) {
-                                        return Dialog(
-                                            insetPadding:const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                                            // backgroundColor: whiteF7F7,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(20.0),
-                                            ),
-                                            child:ShowAddOtherProductDialoge(customerData: widget.customerData,newFrom: widget.newfrom.toString(),));
-                                      });
-                                }),
-                          ),
-                          sizedBoxWT5,
-                          Expanded(
-                            child: Consumer<SalesManProvider>(
-                              builder: (context23,salesmanPro,child) {
-                                return InkWell(
-                                  onTap: ()=>runOnce(() {
-                ServiceAgreementProviderForSalesMan agreementPro= Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
-                                    salesExecutivePro.clearQrControllers();
-                                    agreementPro.onCategorySelected("Extra");
-                            salesmanPro.clearExtraAgreementControllers();
-                             salesmanPro.clearReturnControllers();
-                            salesmanPro.clearLostControllers();
-                              salesmanPro.clearCancelAgreement();
-                        salesmanPro.clearAgreements();
-                        salesmanPro.clearInHandControllers();
-                        salesmanPro.clearCouponSelection();
-                salesmanPro.resetSaleAndReturnCounts();
-                salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-                                    callNext(ServiceAgreementSubscreen(customerData: widget.customerData,
-                                      fromWhere: widget.fromWhere, phoneOrderId: widget.phoneOrderId, fromShiftLocation: widget.fromShiftLocation,), context);
+                                    ],
+                                  ),
+                                  sizedBoxHT20,
+                                  const Divider(
+                                    color: grey9B9B,
+                                    thickness: 1,
+                                  ),
+                                  Consumer<SalesManProvider>(
+                                      builder: (context58, salesmanPro, child) {
+                                    return Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceAround,
+                                      children: <Widget>[
+                                        Transform.scale(
+                                          scale: 1.25,
+                                          child: Radio<String>(
+                                              value: 'One Time',
+                                              activeColor: blue3F9D,
+                                              groupValue: item.plans,
+                                              onChanged: (value) {
+                                                salesmanPro.selectedPlanType(
+                                                    value!, item);
+                                              }),
+                                        ),
+                                        Text_Widget(
+                                          text: 'One Time',
+                                          fontSize: font13,
+                                          fontweight: wt600,
+                                        ),
+                                        Transform.scale(
+                                          scale: 1.25,
+                                          child: Radio<String>(
+                                              value: 'Weekly',
+                                              activeColor: blue3F9D,
+                                              groupValue: item.plans,
+                                              onChanged: (value) {
+                                                salesmanPro.selectedPlanType(
+                                                    value!, item);
+                                              }),
+                                        ),
+                                        Text_Widget(
+                                          text: 'Weekly',
+                                          fontSize: font13,
+                                          fontweight: wt600,
+                                        ),
+                                        Transform.scale(
+                                          scale: 1.25,
+                                          child: Radio<String>(
+                                              value: 'Monthly',
+                                              activeColor: blue3F9D,
+                                              groupValue: item.plans,
+                                              onChanged: (value) {
+                                                salesmanPro.selectedPlanType(
+                                                    value!, item);
+                                              }),
+                                        ),
+                                        Text_Widget(
+                                          text: 'Monthly',
+                                          fontSize: font13,
+                                          fontweight: wt600,
+                                        ),
+                                      ],
+                                    );
                                   }),
-                                  child: PrimaryButtonWithIcon_Widget(
-                                      text: 'Service Agreements',
-                                      image: 'assets/icons/serviceAgreement_Icon.png',
-                                      backgroundColor: blue8ED0,
-                                      fontSize: font12,
-                                      fontweight: wt400,
-                                      width: width / 2.5,
-                                      height: 50,
-                                      onPressed: () {}),
-                                );
-                              }
+                                  const Divider(
+                                    color: grey9B9B,
+                                    thickness: 1,
+                                  ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Total Price',
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text:
+                                            "${item.price * item.salesCount} AED",
+                                        fontSize: font16,
+                                        fontweight: wt600,
+                                        color: blue3F9D,
+                                      ),
+                                    ],
+                                  )
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          );
+                        });
+                  }),
+                  SizedBox(
+                    height: 45,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: PrimaryButton_Widget(
+                              text: 'Add other product +',
+                              backgroundColor: blueF3FF,
+                              textColor: blue3F9D,
+                              width: width / 2.15,
+                              height: 50,
+                              fontweight: wt400,
+                              fontSize: font13,
+                              onPressed: () {
+                                showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (BuildContext context5) {
+                                      return Dialog(
+                                          insetPadding:
+                                              const EdgeInsets.symmetric(
+                                                  horizontal: 15, vertical: 10),
+                                          // backgroundColor: whiteF7F7,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(20.0),
+                                          ),
+                                          child: ShowAddOtherProductDialoge(
+                                            customerData: widget.customerData,
+                                            newFrom: widget.newfrom.toString(),
+                                          ));
+                                    });
+                              }),
+                        ),
+                        sizedBoxWT5,
+                        Expanded(
+                          child: Consumer<SalesManProvider>(
+                              builder: (context23, salesmanPro, child) {
+                            return InkWell(
+                              onTap: () => runOnce(() {
+                                ServiceAgreementProviderForSalesMan
+                                    agreementPro = Provider.of<
+                                            ServiceAgreementProviderForSalesMan>(
+                                        context,
+                                        listen: false);
+                                salesExecutivePro.clearQrControllers();
+                                agreementPro.onCategorySelected("Extra");
+                                salesmanPro.clearExtraAgreementControllers();
+                                salesmanPro.clearReturnControllers();
+                                salesmanPro.clearLostControllers();
+                                salesmanPro.clearCancelAgreement();
+                                salesmanPro.clearAgreements();
+                                salesmanPro.clearInHandControllers();
+                                salesmanPro.clearCouponSelection();
+                                salesmanPro.resetSaleAndReturnCounts();
+                                salesmanPro.salesDetailsGrandTotalSum(
+                                    widget.customerData);
+                                callNext(
+                                    ServiceAgreementSubscreen(
+                                      customerData: widget.customerData,
+                                      fromWhere: widget.fromWhere,
+                                      phoneOrderId: widget.phoneOrderId,
+                                      fromShiftLocation:
+                                          widget.fromShiftLocation,
+                                    ),
+                                    context);
+                              }),
+                              child: PrimaryButtonWithIcon_Widget(
+                                  text: 'Service Agreements',
+                                  image:
+                                      'assets/icons/serviceAgreement_Icon.png',
+                                  backgroundColor: blue8ED0,
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  width: width / 2.5,
+                                  height: 50,
+                                  onPressed: () {}),
+                            );
+                          }),
+                        ),
+                      ],
                     ),
+                  ),
 
                   // Consumer<SalesManProvider>(
                   //   builder: (context32,salesmanPro,child) {
@@ -1977,7 +2085,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   image: AssetImage(couponImages[
                                                           item.couponId] ??
                                                       'assets/coupen_Img.png'),
-                                                  fit: BoxFit.cover,
+                                                  fit: BoxFit.fill,
                                                 ),
                                               ),
                                             ),
@@ -3746,54 +3854,58 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     salesmanPro.isResendOtpLoader(false);
   }
 
-    Widget buildPaymentCheckbox(BuildContext context,String paymentType,String fromWhere) {
-      return Consumer<SalesManProvider>(
-        builder: (context32,provider,child) {
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Transform.scale(
-                scale: 1.2,
-                child: Checkbox(
-                  value: provider.selectedPaymentTypes.contains(paymentType),
-                  activeColor: Colors.blue,
-                  onChanged: (bool? value) {
-                    provider.togglePaymentSelection(paymentType);
-                    // if(!value!){
-                    //   provider.checkGrandTotalAmount(context,paymentType,customerData);
-                    // }
-                    if(!value! && provider.selectedPaymentTypes.length > 1) {
-                      provider.checkGrandTotalAmount(context, paymentType, widget.customerData,fromWhere,);
-                    }
-                    if(paymentType=='Coupon'){
+  Widget buildPaymentCheckbox(
+      BuildContext context, String paymentType, String fromWhere) {
+    return Consumer<SalesManProvider>(builder: (context32, provider, child) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Transform.scale(
+            scale: 1.2,
+            child: Checkbox(
+              value: provider.selectedPaymentTypes.contains(paymentType),
+              activeColor: Colors.blue,
+              onChanged: (bool? value) {
+                provider.togglePaymentSelection(paymentType);
+                // if(!value!){
+                //   provider.checkGrandTotalAmount(context,paymentType,customerData);
+                // }
+                if (!value! && provider.selectedPaymentTypes.length > 1) {
+                  provider.checkGrandTotalAmount(
+                    context,
+                    paymentType,
+                    widget.customerData,
+                    fromWhere,
+                  );
+                }
+                if (paymentType == 'Coupon') {
+                  provider.removeFullSelectedCoupon();
+                  provider.salesDetailsGrandTotalSum(widget.customerData);
 
-                      provider.removeFullSelectedCoupon();
-                      provider.salesDetailsGrandTotalSum(widget.customerData);
-
-                      // Then validate payments
-                      // provider.checkGrandTotalAmount(
-                      //   context,
-                      //   "COUPON_UPDATE",
-                      //   widget.customerData,
-                      //   widget.fromWhere,
-                      // );
-                      provider.checkGrandTotalAmount(
-                          context,
-                          paymentType,
-                          widget.customerData,
-                          fromWhere,
-                      );
-                    }
-
-                  },
-                ),
-              ),
-              Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-            ],
-          );
-        }
+                  // Then validate payments
+                  // provider.checkGrandTotalAmount(
+                  //   context,
+                  //   "COUPON_UPDATE",
+                  //   widget.customerData,
+                  //   widget.fromWhere,
+                  // );
+                  provider.checkGrandTotalAmount(
+                    context,
+                    paymentType,
+                    widget.customerData,
+                    fromWhere,
+                  );
+                }
+              },
+            ),
+          ),
+          Text(paymentType,
+              style:
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        ],
       );
-    }
+    });
+  }
 
   void showConfirmationDialog(BuildContext context) {
     showDialog(
@@ -3879,6 +3991,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
               leafCount: c.leafCount,
               leafPrice: c.leafPrice,
               redeemedCount: c.redeemedCount,
+              currentStock: c.currentStock,
+              totalLeaf: c.totalLeaf,
             ))
         .toList();
 
@@ -3915,7 +4029,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      value: selectedCoupon,
+                      initialValue: selectedCoupon,
                       items: () {
                         final customerCoupons = couponList
                             .where((c) => c.isCustomerCoupon)
@@ -4074,16 +4188,15 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             //validate the leaf count validation for only customer coupons
                             // 1 - qty count must be less than or equal used + qty count in the list
                             if (selectedCoupon!.isCustomerCoupon) {
-                              int totalUsedLeafCount =
-                                  selectedCoupon!.usedLeafCount;
+                              int totalCurrentStock =
+                                  selectedCoupon!.currentStock;
+                              log("totalCurrentStock $totalCurrentStock and qty $qty");
 
-                              int totalCount = totalUsedLeafCount + qty;
-
-                              if (totalCount > selectedCoupon!.leafCount) {
+                              if (qty > totalCurrentStock) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                        "You can only redeem ${selectedCoupon!.leafCount - selectedCoupon!.usedLeafCount} more for this coupon"),
+                                        "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
                                   ),
                                 );
                                 return; // stop dialog close
@@ -4108,6 +4221,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   redeemedCount: qty,
                                   isCustomerCoupon:
                                       selectedCoupon!.isCustomerCoupon,
+                                  currentStock: selectedCoupon!.currentStock,
+                                  totalLeaf: selectedCoupon!.totalLeaf,
                                 ),
                               );
                             }
@@ -4224,15 +4339,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       //validate the leaf count validation for only customer coupons
                       // 1 - qty count must be less than or equal used + qty count in the list
                       if (selectedCoupon!.isCustomerCoupon) {
-                        int totalUsedLeafCount = selectedCoupon!.usedLeafCount;
+                        int totalCurrentStock = selectedCoupon!.currentStock;
+                        log("totalCurrentStock $totalCurrentStock and qty $qty");
 
-                        int totalCount = totalUsedLeafCount + qty;
-
-                        if (totalCount > selectedCoupon!.leafCount) {
+                        if (qty > totalCurrentStock) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                  "You can only redeem ${selectedCoupon!.leafCount - selectedCoupon!.usedLeafCount} more for this coupon"),
+                                  "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
                             ),
                           );
                           return; // stop dialog close
@@ -4254,6 +4368,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 selectedCoupon!, customerTaxCategory),
                             redeemedCount: qty,
                             isCustomerCoupon: selectedCoupon!.isCustomerCoupon,
+                            currentStock: selectedCoupon!.currentStock,
+                            totalLeaf: selectedCoupon!.totalLeaf,
                           ),
                         );
                       }
