@@ -2518,8 +2518,11 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  final Map<String, int> resetTriggers = {};
+
   void updateValidatedCount(ProductModel item, int availableStock) {
     item.salesCount = availableStock;
+    resetTriggers[item.productId] = (resetTriggers[item.productId] ?? 0) + 1;
     notifyListeners();
   }
 

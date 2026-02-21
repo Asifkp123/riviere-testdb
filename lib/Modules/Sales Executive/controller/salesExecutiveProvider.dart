@@ -5963,6 +5963,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  final Map<String, int> resetTriggers = {};
+
+  void updateValidatedCount(ProductModel item, int availableStock) {
+    item.salesCount = availableStock;
+    resetTriggers[item.productId] = (resetTriggers[item.productId] ?? 0) + 1;
+    notifyListeners();
+  }
+
   double saleGrandTotalAmount = 0;
   double vatValue = 0.0;
   double depositTotal = 0.0;
