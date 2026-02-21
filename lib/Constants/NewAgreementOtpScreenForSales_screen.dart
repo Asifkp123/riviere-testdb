@@ -444,7 +444,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             final prefs = await SharedPreferences.getInstance();
                             String? staffPhone = prefs.getString("phoneNumber");
 
-                            await provider.updateFiveGallonStock(
+                            provider.updateFiveGallonStock(
                               loginUserId: userId,billId:"${route}_$billId",context: context);
 
                             if(provider.multiQRSerialData.isNotEmpty){
