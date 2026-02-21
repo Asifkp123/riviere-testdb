@@ -42,6 +42,8 @@ class CustomTabBar extends StatelessWidget {
                   fontweight: FontWeight.w400,
                   text1: salesmanPro.pendingBuildingCustomersCount.toString(),
                   onPressed: ()=>runOnce(() async {
+                    if(salesmanPro.isBuildingLoad) return;
+
                     salesmanPro.searchController.clear();
                     salesmanPro.searchCustomerOrBuildings('');
                     final prefs = await SharedPreferences.getInstance();
@@ -89,6 +91,8 @@ class CustomTabBar extends StatelessWidget {
                   fontSize: font12,
                   text1: salesmanPro.completedBuildingCustomersCount.toString(),
                   onPressed: ()=>runOnce(() async {
+                    if(salesmanPro.isBuildingLoad) return;
+
                     salesmanPro.searchController.clear();
                     salesmanPro.searchCustomerOrBuildings('');
                     final prefs = await SharedPreferences.getInstance();
@@ -133,6 +137,8 @@ class CustomTabBar extends StatelessWidget {
                   fontSize: font12,
                   text1: salesmanPro.cancelledBuildingCustomersCount.toString(),
                   onPressed: ()=>runOnce(() async {
+                    if(salesmanPro.isBuildingLoad) return;
+
                     salesmanPro.searchController.clear();
                     salesmanPro.searchCustomerOrBuildings('');
                     final prefs = await SharedPreferences.getInstance();

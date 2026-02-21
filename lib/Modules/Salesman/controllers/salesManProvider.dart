@@ -6363,7 +6363,7 @@ class SalesManProvider extends ChangeNotifier {
             .collection("STOCK_TRANSFER")
             .doc("${customerData.route}_$key")
             .set(salesMap);
-        await salesExecutiveProvider.updateFiveGallonStock(
+        salesExecutiveProvider.updateFiveGallonStock(
           loginUserId: loginUserId,
           billId: "${customerData.route}_$key",
         );
@@ -11665,6 +11665,8 @@ class SalesManProvider extends ChangeNotifier {
 
   List<CouponDetailsModel> couponsDataList = [];
   fetchCoupons(String regionId) async {
+    print(regionId);
+    print("regionId");
     couponsDataList.clear();
     final query = await db
         .collection("COUPONS")
@@ -11673,6 +11675,7 @@ class SalesManProvider extends ChangeNotifier {
 
     if (query.docs.isNotEmpty) {
       couponsDataList.clear();
+
 
       // Load Asset Manifest to check for existence of coupon images
       final manifestContent = await rootBundle.loadString('AssetManifest.json');
@@ -11746,10 +11749,61 @@ class SalesManProvider extends ChangeNotifier {
             map["SERIAL_NUMBER"] ?? '',
           ));
         }
+        print(couponsDataList.map((e) => e.couponName));
+
       }
+      print("couponsDataList.map((e) => e.couponName");
+
       notifyListeners();
     }
   }
+
+  // Future<void> fetchCouponsStaff(String salesmanId) async {
+  //   print("fetchCouponsStaff called for salesmanId: $salesmanId");
+  //   couponsDataList.clear();
+  //   notifyListeners();
+  //
+  //   try {
+  //     final stockQuery = await db
+  //         .collection("STOCKS")
+  //         .doc(salesmanId)
+  //         .collection("PRODUCTS")
+  //         .get();
+  //
+  //     if (stockQuery.docs.isNotEmpty) {
+  //       couponsDataList.clear();
+  //
+  //       for (var stockDoc in stockQuery.docs) {
+  //         Map<dynamic, dynamic> map = stockDoc.data();
+  //
+  //         if (map["COUPON_ID"] != null &&
+  //             map["COUPON_ID"].toString().isNotEmpty) {
+  //           couponsDataList.add(CouponDetailsModel(
+  //             map["COUPON_ID"] ?? "",
+  //             map["COUPON_IMAGE"] ?? "",
+  //             map["NAME"] ?? "",
+  //             map["SYMBOL"] ?? "",
+  //             map["REGION"] ?? "",
+  //             map["REGION_ID"] ?? "",
+  //             map["DESCRIPTION"] ?? "",
+  //             false,
+  //             map["COUPON_PRICE"] ?? 0,
+  //             map["COUPON_OFFER_PRICE"] ?? 0,
+  //             map["BOTTLE_COUNT"] ?? 0,
+  //             map["LEAF_COUNT"] ?? 0,
+  //             map["STOCK"] ?? 0,
+  //             map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+  //             map["SERIAL_NUMBER"] ?? '',
+  //           ));
+  //         }
+  //       }
+  //
+  //       notifyListeners();
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching salesman coupons: $e");
+  //   }
+  // }
 
   Future<void> fetchCouponsStaff(String salesmanId) async {
     print("fetchCouponsStaff called for salesmanId: $salesmanId");
@@ -11766,28 +11820,97 @@ class SalesManProvider extends ChangeNotifier {
       if (stockQuery.docs.isNotEmpty) {
         couponsDataList.clear();
 
+        // 🔥 Load Asset Manifest
+        final manifestContent =
+        await rootBundle.loadString('AssetManifest.json');
+        final Map<String, dynamic> manifestMap =
+        json.decode(manifestContent);
+        final assetKeys = manifestMap.keys.toList();
+
         for (var stockDoc in stockQuery.docs) {
           Map<dynamic, dynamic> map = stockDoc.data();
 
           if (map["COUPON_ID"] != null &&
               map["COUPON_ID"].toString().isNotEmpty) {
-            couponsDataList.add(CouponDetailsModel(
-              map["COUPON_ID"] ?? "",
-              map["COUPON_IMAGE"] ?? "",
-              map["NAME"] ?? "",
-              map["SYMBOL"] ?? "",
-              map["REGION"] ?? "",
-              map["REGION_ID"] ?? "",
-              map["DESCRIPTION"] ?? "",
-              false,
-              map["COUPON_PRICE"] ?? 0,
-              map["COUPON_OFFER_PRICE"] ?? 0,
-              map["BOTTLE_COUNT"] ?? 0,
-              map["LEAF_COUNT"] ?? 0,
-              map["STOCK"] ?? 0,
-              map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
-              map["SERIAL_NUMBER"] ?? '',
-            ));
+
+            String couponName = map["NAME"] ?? "";
+            String regionName = map["REGION"] ?? "";
+
+            bool exists = false;
+            String region = regionName.toLowerCase();
+            String folder = '';
+
+            // 🔥 Folder Logic
+            if (region.contains('abu dhabi')) {
+              folder = 'abudhabi';
+            } else if (region.contains('ajman')) {
+              folder = 'ajman';
+            } else if (region.contains('al ain')) {
+              folder = 'al ain';
+            } else if (region.contains('dubai') ||
+                region.contains('sharjah') ||
+                region.contains('dxb') ||
+                region.contains('srj')) {
+              folder = 'dxb and srj';
+            } else if (region.contains('fujairah')) {
+              folder = 'Fujairah';
+            } else if (region.contains('al barsha')) {
+              folder = 'al_barsha';
+            }
+
+            if (folder.isNotEmpty) {
+              String normalizedName = couponName.toLowerCase();
+              String? type;
+
+              RegExp couponPattern = RegExp(
+                  r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)',
+                  caseSensitive: false);
+
+              Match? match =
+              couponPattern.firstMatch(normalizedName);
+
+              type = (match?.group(1) ?? match?.group(2))?.toLowerCase();
+
+              if (type != null) {
+                String expectedFilePrefix =
+                    "${type.toUpperCase()}-COUPON-";
+
+                exists = assetKeys.any((key) {
+                  bool folderMatch =
+                  key.toLowerCase().contains(
+                      "/${folder.toLowerCase()}/");
+
+                  if (!folderMatch) return false;
+
+                  String fileName = key.split('/').last;
+
+                  return fileName
+                      .toUpperCase()
+                      .startsWith(expectedFilePrefix);
+                });
+              }
+            }
+
+            // ✅ Add only if image exists
+            if (exists) {
+              couponsDataList.add(CouponDetailsModel(
+                map["COUPON_ID"] ?? "",
+                map["COUPON_IMAGE"] ?? "",
+                map["NAME"] ?? "",
+                map["SYMBOL"] ?? "",
+                map["REGION"] ?? "",
+                map["REGION_ID"] ?? "",
+                map["DESCRIPTION"] ?? "",
+                false,
+                map["COUPON_PRICE"] ?? 0,
+                map["COUPON_OFFER_PRICE"] ?? 0,
+                map["BOTTLE_COUNT"] ?? 0,
+                map["LEAF_COUNT"] ?? 0,
+                map["STOCK"] ?? 0,
+                map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+                map["SERIAL_NUMBER"] ?? '',
+              ));
+            }
           }
         }
 
@@ -11797,7 +11920,6 @@ class SalesManProvider extends ChangeNotifier {
       print("Error fetching salesman coupons: $e");
     }
   }
-
   String dailyClosingStatus = "";
   fetchDailyClosingStatus(String regionId, String routeNumber) async {
     dailyClosingStatus = "";
@@ -12001,10 +12123,11 @@ class SalesManProvider extends ChangeNotifier {
     String card = paymentControllers['Card']?.text ?? '0';
     double cardTotal = card.trim().isEmpty ? 0.0 : double.parse(card);
 
-    final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
-        extraFiveGallonFacilityQty != 0 ||
-        (extraAgreementItems.isEmpty ||
-            extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
+    final hasExtraConditions =
+        extraFiveGallonDepositQty != 0 ||
+            extraFiveGallonFacilityQty != 0 ||
+            (extraAgreementItems.isNotEmpty ||
+                extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
 
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
 
@@ -12014,10 +12137,11 @@ class SalesManProvider extends ChangeNotifier {
         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
         fiveGallonLostFacility > 0;
 
+
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
-    return baseCondition;
-    // return baseCondition && (!hasExtraConditions || isMismatch);
+    // return baseCondition;
+    return baseCondition && (!hasExtraConditions || isMismatch);
   }
 
   bool shouldShowInvoiceForSaleCompleted(
@@ -12026,7 +12150,7 @@ class SalesManProvider extends ChangeNotifier {
         summary.filledfivegallonbottle > 0 ||
         summary.products.values.any((item) =>
             (item.productCategory == "Accessories" && item.plans == "Sale") ||
-            item.productCategory == "Pet Bottles") ||
+            item.productCategory == "Pet Bottles") ||(summary.agreementType == "LOST") ||
         summary.couponDataList.values.isNotEmpty);
   }
 
@@ -13041,7 +13165,7 @@ class SalesManProvider extends ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .doc("${customerData.route}_$key")
           .set(salesMap);
-      await salesExecutiveProvider.updateFiveGallonStock(
+      salesExecutiveProvider.updateFiveGallonStock(
           loginUserId: loginUserId, billId: "${customerData.route}_$key");
     } else if (userData["job_role"] == "Service Technician") {
       String routeId = await fetchCustomerRouteId(customerData.route);
@@ -14975,6 +15099,8 @@ class SalesManProvider extends ChangeNotifier {
   bool _isLoadingAllCoupons = false;
 
   Future<void> getAllCoupons() async {
+    print("coupons fetch");
+
     // Prevent multiple simultaneous calls
     if (_isLoadingAllCoupons) {
       return;
