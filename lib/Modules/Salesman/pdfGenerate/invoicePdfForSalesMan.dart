@@ -12114,7 +12114,7 @@ class ServiceAgreementsPdfExportInDb {
     }
 
     // Add Five Gallon Facility
-    if (summaryData.fiveGallonBottle.facility != 0) {
+    if (summaryData.fiveGallonBottle.facility != 0 && summaryData.agreementType == "LOST") {
       double rate = summaryData.agreementType == "LOST"
           ? summaryData.fiveGallonBottle.depositPrice
           : 0.0;
