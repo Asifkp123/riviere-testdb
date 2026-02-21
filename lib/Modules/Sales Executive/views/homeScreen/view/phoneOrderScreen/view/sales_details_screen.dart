@@ -1977,7 +1977,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   image: AssetImage(couponImages[
                                                           item.couponId] ??
                                                       'assets/coupen_Img.png'),
-                                                  fit: BoxFit.cover,
+                                                  fit: BoxFit.fill,
                                                 ),
                                               ),
                                             ),

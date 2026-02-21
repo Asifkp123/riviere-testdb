@@ -11719,6 +11719,53 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  // Future<void> fetchCouponsStaff(String salesmanId) async {
+  //   print("fetchCouponsStaff called for salesmanId: $salesmanId");
+  //   couponsDataList.clear();
+  //   notifyListeners();
+  //
+  //   try {
+  //     final stockQuery = await db
+  //         .collection("STOCKS")
+  //         .doc(salesmanId)
+  //         .collection("PRODUCTS")
+  //         .get();
+  //
+  //     if (stockQuery.docs.isNotEmpty) {
+  //       couponsDataList.clear();
+  //
+  //       for (var stockDoc in stockQuery.docs) {
+  //         Map<dynamic, dynamic> map = stockDoc.data();
+  //
+  //         if (map["COUPON_ID"] != null &&
+  //             map["COUPON_ID"].toString().isNotEmpty) {
+  //           couponsDataList.add(CouponDetailsModel(
+  //             map["COUPON_ID"] ?? "",
+  //             map["COUPON_IMAGE"] ?? "",
+  //             map["NAME"] ?? "",
+  //             map["SYMBOL"] ?? "",
+  //             map["REGION"] ?? "",
+  //             map["REGION_ID"] ?? "",
+  //             map["DESCRIPTION"] ?? "",
+  //             false,
+  //             map["COUPON_PRICE"] ?? 0,
+  //             map["COUPON_OFFER_PRICE"] ?? 0,
+  //             map["BOTTLE_COUNT"] ?? 0,
+  //             map["LEAF_COUNT"] ?? 0,
+  //             map["STOCK"] ?? 0,
+  //             map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+  //             map["SERIAL_NUMBER"] ?? '',
+  //           ));
+  //         }
+  //       }
+  //
+  //       notifyListeners();
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching salesman coupons: $e");
+  //   }
+  // }
+
   Future<void> fetchCouponsStaff(String salesmanId) async {
     print("fetchCouponsStaff called for salesmanId: $salesmanId");
     couponsDataList.clear();
@@ -11734,28 +11781,97 @@ class SalesManProvider extends ChangeNotifier {
       if (stockQuery.docs.isNotEmpty) {
         couponsDataList.clear();
 
+        // 🔥 Load Asset Manifest
+        final manifestContent =
+        await rootBundle.loadString('AssetManifest.json');
+        final Map<String, dynamic> manifestMap =
+        json.decode(manifestContent);
+        final assetKeys = manifestMap.keys.toList();
+
         for (var stockDoc in stockQuery.docs) {
           Map<dynamic, dynamic> map = stockDoc.data();
 
           if (map["COUPON_ID"] != null &&
               map["COUPON_ID"].toString().isNotEmpty) {
-            couponsDataList.add(CouponDetailsModel(
-              map["COUPON_ID"] ?? "",
-              map["COUPON_IMAGE"] ?? "",
-              map["NAME"] ?? "",
-              map["SYMBOL"] ?? "",
-              map["REGION"] ?? "",
-              map["REGION_ID"] ?? "",
-              map["DESCRIPTION"] ?? "",
-              false,
-              map["COUPON_PRICE"] ?? 0,
-              map["COUPON_OFFER_PRICE"] ?? 0,
-              map["BOTTLE_COUNT"] ?? 0,
-              map["LEAF_COUNT"] ?? 0,
-              map["STOCK"] ?? 0,
-              map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
-              map["SERIAL_NUMBER"] ?? '',
-            ));
+
+            String couponName = map["NAME"] ?? "";
+            String regionName = map["REGION"] ?? "";
+
+            bool exists = false;
+            String region = regionName.toLowerCase();
+            String folder = '';
+
+            // 🔥 Folder Logic
+            if (region.contains('abu dhabi')) {
+              folder = 'abudhabi';
+            } else if (region.contains('ajman')) {
+              folder = 'ajman';
+            } else if (region.contains('al ain')) {
+              folder = 'al ain';
+            } else if (region.contains('dubai') ||
+                region.contains('sharjah') ||
+                region.contains('dxb') ||
+                region.contains('srj')) {
+              folder = 'dxb and srj';
+            } else if (region.contains('fujairah')) {
+              folder = 'Fujairah';
+            } else if (region.contains('al barsha')) {
+              folder = 'al_barsha';
+            }
+
+            if (folder.isNotEmpty) {
+              String normalizedName = couponName.toLowerCase();
+              String? type;
+
+              RegExp couponPattern = RegExp(
+                  r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)',
+                  caseSensitive: false);
+
+              Match? match =
+              couponPattern.firstMatch(normalizedName);
+
+              type = (match?.group(1) ?? match?.group(2))?.toLowerCase();
+
+              if (type != null) {
+                String expectedFilePrefix =
+                    "${type.toUpperCase()}-COUPON-";
+
+                exists = assetKeys.any((key) {
+                  bool folderMatch =
+                  key.toLowerCase().contains(
+                      "/${folder.toLowerCase()}/");
+
+                  if (!folderMatch) return false;
+
+                  String fileName = key.split('/').last;
+
+                  return fileName
+                      .toUpperCase()
+                      .startsWith(expectedFilePrefix);
+                });
+              }
+            }
+
+            // ✅ Add only if image exists
+            if (exists) {
+              couponsDataList.add(CouponDetailsModel(
+                map["COUPON_ID"] ?? "",
+                map["COUPON_IMAGE"] ?? "",
+                map["NAME"] ?? "",
+                map["SYMBOL"] ?? "",
+                map["REGION"] ?? "",
+                map["REGION_ID"] ?? "",
+                map["DESCRIPTION"] ?? "",
+                false,
+                map["COUPON_PRICE"] ?? 0,
+                map["COUPON_OFFER_PRICE"] ?? 0,
+                map["BOTTLE_COUNT"] ?? 0,
+                map["LEAF_COUNT"] ?? 0,
+                map["STOCK"] ?? 0,
+                map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+                map["SERIAL_NUMBER"] ?? '',
+              ));
+            }
           }
         }
 
@@ -11765,7 +11881,6 @@ class SalesManProvider extends ChangeNotifier {
       print("Error fetching salesman coupons: $e");
     }
   }
-
   String dailyClosingStatus = "";
   fetchDailyClosingStatus(String regionId, String routeNumber) async {
     dailyClosingStatus = "";
