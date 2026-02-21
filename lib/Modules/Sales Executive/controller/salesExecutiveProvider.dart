@@ -4,12 +4,12 @@ import 'dart:convert';
 import 'dart:core';
 import 'dart:developer';
 
-import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart' as realtime;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -3747,6 +3747,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         'COUPON_PRICE': coupon.couponPrice,
         'DESCRIPTION': coupon.description,
         'LEAF_COUNT': coupon.leafCount,
+        'TOTAL_LEAF': coupon.leafCount,
+        'CURRENT_STOCK': coupon.leafCount,
         'NAME': coupon.couponName,
         'REGION': coupon.region,
         'REGION_ID': coupon.regionId,
@@ -3792,8 +3794,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("oldAdminType");
     if (oldAdminType == "Customer Care") {
       print(oldAdminType);
-      print(newCode);
-      print("newCode");
+
+      log("Customer ddddddddddddoc id $newCode");
 
       await db
           .collection("CUSTOMERS")
@@ -3808,7 +3810,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc(newCode)
           .set(enquiryMap, SetOptions(merge: true));
 
-      // Add coupons to COUPONS subcollection
+      // Add coupons to COUPONS subcollection SINS
       for (var entry in couponMap.entries) {
         await db
             .collection("CUSTOMERS")
@@ -4787,7 +4789,6 @@ class SalesExecutiveProvider with ChangeNotifier {
           ),
         );
       }
-
       rethrow;
     }
   }

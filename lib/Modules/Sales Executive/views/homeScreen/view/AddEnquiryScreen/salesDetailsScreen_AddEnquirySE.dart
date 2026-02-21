@@ -3629,6 +3629,8 @@ class _SalesDetailsScreen_AddEnquirySEState
             leafCount: c.leafCount,
             leafPrice: c.leafPrice,
             redeemedCount: c.redeemedCount,
+            currentStock: c.currentStock,
+            totalLeaf: c.totalLeaf,
           ),
         )
         .toList();
@@ -3788,6 +3790,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                                       salesManProvider.calculateLeafPrice(
                                           selectedCoupon!, customerTaxCategory),
                                   redeemedCount: qty,
+                                  currentStock: selectedCoupon!.currentStock,
+                                  totalLeaf: selectedCoupon!.totalLeaf,
                                 ),
                               );
                             }
@@ -3914,6 +3918,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                               leafPrice: salesManProvider.calculateLeafPrice(
                                   selectedCoupon!, customerTaxCategory),
                               redeemedCount: qty,
+                              currentStock: selectedCoupon!.currentStock,
+                              totalLeaf: selectedCoupon!.totalLeaf,
                             ),
                           );
                         }
