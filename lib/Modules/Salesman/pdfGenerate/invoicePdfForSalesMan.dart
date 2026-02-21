@@ -12327,14 +12327,10 @@ class ServiceAgreementsPdfExportInDb {
 
     // DO NOT add coupon amounts to total - coupons are prepaid and should only be listed for transparency
     // Coupons are already excluded from water quantity calculation above
-    if (hasCouponPayment) {
-      print("Coupons are NOT included in total (prepaid items)");
-    } else {
-      // Only add coupons if they're NOT used as payment (regular coupon sales)
-      for (var coupon in summaryData.couponDataList.values) {
-        total += calculateNetAmount(coupon.price, 1);
-        print("Added coupon to total (not used as payment): ${coupon.name}, price: ${coupon.price}");
-      }
+// Always add coupon sales to total — these are coupon book purchases, not payments
+    for (var coupon in summaryData.couponDataList.values) {
+      total += calculateNetAmount(coupon.price, coupon.qty); // also fix: use coupon.qty not hardcoded 1
+      print("Added coupon sale to total: ${coupon.name}, price: ${coupon.price}, qty: ${coupon.qty}");
     }
     if (summaryData.fiveGallonBottle.facility != 0 &&
         summaryData.agreementType == "LOST") {

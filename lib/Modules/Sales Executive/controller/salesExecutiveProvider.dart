@@ -5974,62 +5974,40 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositTotal = 0.0;
     taxableTotal = 0.0;
 
-    // -----------------------------------------------
-    // 1️⃣ TOTAL COUPON UNITS (multi-coupon support)
-    // -----------------------------------------------
-    int totalCouponUnits = selectedCoupons.fold(
-      0,
-      (sum, c) => sum + c.redeemedCount,
-    );
-
-    // Original logic → discount = couponCount × waterPrice
+    int totalCouponUnits = selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
     double waterPrice = double.parse(enquiryCustomerWaterPriceCt.text);
     double couponDiscount = totalCouponUnits * waterPrice;
 
-    // -----------------------------------------------
-    // 2️⃣ FIVE GALLON TOTAL
-    // -----------------------------------------------
     double fiveGallonTotal = fiveGallonTotalPrize;
 
-    // -----------------------------------------------
-    // 3️⃣ PET BOTTLES TOTAL
-    // -----------------------------------------------
     double petBottleTotal = petBottleList
         .where((product) => product.isSelected)
         .fold(0.0, (sum, p) => sum + (p.price * p.salesCount));
 
-    // -----------------------------------------------
-    // 4️⃣ ACCESSORIES TOTAL (Sale only)
-    // -----------------------------------------------
     double accessoriesTotal = accessoriesList
         .where((product) => product.isSelected && product.plans != 'Facility')
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
-    // -----------------------------------------------
-    // 5️⃣ MANUAL COUPON PRODUCT TOTAL (unchanged)
-    // -----------------------------------------------
     double couponsTotal = manualCouponList
         .where((c) => c.isSelected!)
         .fold(0.0, (sum, c) => sum + c.price);
 
-    // -----------------------------------------------
-    // 6️⃣ WATER TOTAL
-    // -----------------------------------------------
     double waterTotal = waterPrice * (facilityQuantity + depositQuantity);
 
-    // -----------------------------------------------
-    // 7️⃣ BASE TOTAL (before VAT)
-    // -----------------------------------------------
+    SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    // ✅ NEW: Sum selected coupon grid items (couponsDataList)
+    double gridCouponTotal = salesmanPro.couponsDataList
+        .where((c) => c.isSelected)
+        .fold(0.0, (sum, c) => sum + (c.couponPrice as num).toDouble());
+
     saleGrandTotalAmount = fiveGallonTotal +
         petBottleTotal +
         accessoriesTotal +
         couponsTotal +
-        waterTotal -
-        couponDiscount; // 🟩 ORIGINAL LOGIC RESTORED
+        waterTotal +
+        gridCouponTotal  // ✅ Added here
+        - couponDiscount;
 
-    // -----------------------------------------------
-    // 8️⃣ DEPOSITS (NO VAT)
-    // -----------------------------------------------
     double fiveGallonDepositAmount = depositQuantity * fiveGallonBottlePrice;
 
     double accessoriesDepositAmount = accessoriesList
@@ -6038,32 +6016,20 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     depositTotal = fiveGallonDepositAmount + accessoriesDepositAmount;
 
-    // -----------------------------------------------
-    // 9️⃣ TAXABLE AMOUNT
-    // -----------------------------------------------
     taxableTotal = saleGrandTotalAmount - depositTotal;
     if (taxableTotal < 0) taxableTotal = 0;
 
-    // -----------------------------------------------
-    // 🔟 VAT CALCULATION
-    // -----------------------------------------------
-    bool isExcluding =
-        _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
-
+    bool isExcluding = _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
     if (isExcluding && taxableTotal > 0) {
       vatValue = taxableTotal * 0.05;
     } else {
       vatValue = 0;
     }
 
-    // -----------------------------------------------
-    // 1️⃣1️⃣ FINAL TOTAL
-    // -----------------------------------------------
     saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
 
     notifyListeners();
   }
-
   /// fetch sales executive routes
   int selectedRouteIndex = -1;
   int selectedHomeRouteIndex = -1;

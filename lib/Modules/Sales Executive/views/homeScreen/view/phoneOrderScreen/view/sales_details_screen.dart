@@ -1977,7 +1977,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   image: AssetImage(couponImages[
                                                           item.couponId] ??
                                                       'assets/coupen_Img.png'),
-                                                  fit: BoxFit.cover,
+                                                  fit: BoxFit.fill,
                                                 ),
                                               ),
                                             ),
@@ -3651,14 +3651,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     }
 
     Future.delayed(const Duration(seconds: 4), () async {
-      String cash = salesmanPro.paymentControllers['Cash']?.text ?? '0';
-      double cashTotal =
-      cash.trim().isEmpty ? 0.0 : double.parse(cash);
 
-      String card = salesmanPro.paymentControllers['Card']?.text ?? '0';
-      double cardTotal =
-      cash.trim().isEmpty ? 0.0 : double.parse(card);
-      print('CASH $cashTotal CARD $cardTotal : Total ${(cardTotal+cashTotal)} ExtraAgre ${salesmanPro.extraFiveGallonTotalPrice}');
       if (salesmanPro.selectedPaymentTypes.length == 1 &&
           salesmanPro.selectedPaymentTypes.contains("Coupon")
       ) {
@@ -3724,12 +3717,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         }
       }
       else {
-        if(((salesmanPro.extraFiveGallonDepositQty!=0||
-            salesmanPro.extraFiveGallonFacilityQty!=0||
-            salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0))&&
-            (salesmanPro.extraFiveGallonTotalPrice==(cashTotal+cardTotal)))){
-          // salesmanPro.notifyAgreementPdf(false);
-        }
+
         back(context);
         print(widget.fromWhere);
         print(widget.phoneOrderId);
