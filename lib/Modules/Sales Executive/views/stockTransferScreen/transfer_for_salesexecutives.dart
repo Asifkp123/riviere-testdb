@@ -975,7 +975,9 @@ class ProductsWidget extends StatelessWidget {
   final IconData iconData;
   final String? productId;
   final String? bottleType;
-
+  final FocusNode? focusNode;
+  final int? fieldIndex;
+  final Function(String)? onSubmitted;
   const ProductsWidget({
     super.key,
     required this.backgroundColor,
@@ -990,6 +992,9 @@ class ProductsWidget extends StatelessWidget {
     required this.iconData,
     this.productId,
     this.bottleType,
+    this.focusNode,
+    this.fieldIndex,
+    this.onSubmitted,
   });
 
   @override
@@ -1057,6 +1062,7 @@ class ProductsWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
+                      focusNode: focusNode,
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,
@@ -1073,6 +1079,12 @@ class ProductsWidget extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                       ],
                       style: const TextStyle(fontSize: 14),
+                      onSubmitted: onSubmitted,
+                      onTap: () {
+                        print('Manual tap on field index: $fieldIndex');
+
+
+                      },
                       onChanged: (value) {
                         if (onChanged != null) {
                           onChanged!(value);

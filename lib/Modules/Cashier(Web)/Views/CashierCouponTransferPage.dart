@@ -78,8 +78,11 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
                       itemCount: provider.couponList.length,
+
                       itemBuilder: (context, index) {
                         final coupon = provider.couponList[index];
+                        final focusNode = provider.getCouponFocusNode(index);
+
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ProductsWidget(
@@ -91,6 +94,10 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                             bottleText: coupon.name,
                             packageImagePath: 'assets/icons/package-received.png',
                             productId: coupon.couponId,
+                            focusNode: focusNode,
+                            fieldIndex: index,
+                            onSubmitted: (_) =>
+                                provider.handleCouponEnterKey(fieldIndex: index),
                             onChanged: (value) {
                               if (value.isNotEmpty && value.trim().isNotEmpty) {
                                 provider.checkCouponStockRealTime(

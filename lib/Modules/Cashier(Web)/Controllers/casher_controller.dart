@@ -3453,6 +3453,7 @@ class CashierProvider with ChangeNotifier {
   double totalDepositReturnBottles = 0;
   double returnTotal = 0;
   double saleByCouponAmount = 0.0;
+  double lostBillsTotal = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false}) async {
@@ -3492,6 +3493,7 @@ class CashierProvider with ChangeNotifier {
       totalDepositReturnBottles = 0;
       returnTotal = 0;
       saleByCouponAmount = 0;
+      lostBillsTotal = 0;
       cashierSalesReportAmountList.clear();
 
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
@@ -3712,7 +3714,7 @@ class CashierProvider with ChangeNotifier {
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_BILL_AMOUNT'))
+            .aggregate(sum('LOST_AMOUNT'))
             .get(),
       ]);
 
@@ -3795,6 +3797,10 @@ class CashierProvider with ChangeNotifier {
 
       // totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
       totalSalesAmount = results[0].getSum('TOTAL_BILL_AMOUNT') ?? 0;
+      print("🟡 saleByCouponAmount: $saleByCouponAmount");
+      print("🟡 lostBillsTotal: $lostBillsTotal");
+      print("🟢 FINAL TOTAL = (totalSalesAmount + saleByCouponAmount) - lostBillsTotal");
+      print("🟢 FINAL TOTAL = ($totalSalesAmount + $saleByCouponAmount) - $lostBillsTotal = ${(totalSalesAmount + saleByCouponAmount) - lostBillsTotal}");
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
@@ -3815,8 +3821,8 @@ class CashierProvider with ChangeNotifier {
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-      double lostBillsTotal =
-          (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
+      lostBillsTotal =
+          (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkref ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -13035,6 +13041,7 @@ class CashierProvider with ChangeNotifier {
       totalCreditCustomerAmount = 0;
       totalCreditCustomerCount = 0;
       depositReturnedCount = 0;
+      lostBillsTotal = 0;
 
       print(
           "eeeeeeeeeeeeeeeeee  : $isSalesmenRequired Region ID $regionId ROUTE ID $routeID startDate $startDate");
@@ -13300,7 +13307,7 @@ class CashierProvider with ChangeNotifier {
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_BILL_AMOUNT'))
+            .aggregate(sum('LOST_AMOUNT'))
             .get(),
       ]);
 
@@ -13406,8 +13413,8 @@ class CashierProvider with ChangeNotifier {
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-      double lostBillsTotal =
-          (results[22].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
+       lostBillsTotal =
+          (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -15333,6 +15340,38 @@ class CashierProvider with ChangeNotifier {
   Map<String, TextEditingController> couponControllers = {};
   Map<String, bool> couponStockWarnings = {};
   List<Map<String, dynamic>> selectedStaffCoupons = [];
+  ///focus coupons
+  List<FocusNode> couponFocusNodes = [];
+  int currentCouponFocusIndex = -1;
+
+  FocusNode getCouponFocusNode(int index) {
+    if (index >= 0 && index < couponFocusNodes.length) {
+      return couponFocusNodes[index];
+    }
+    return FocusNode(); // safe fallback
+  }
+  void initializeCouponFocus(int count) {
+    // Dispose old nodes first
+    for (var node in couponFocusNodes) {
+      node.dispose();
+    }
+
+    couponFocusNodes =
+        List.generate(count, (index) => FocusNode());
+
+    currentCouponFocusIndex = -1;
+  }
+  void handleCouponEnterKey({required int fieldIndex}) {
+    int nextIndex = fieldIndex + 1;
+
+    if (nextIndex < couponFocusNodes.length) {
+      currentCouponFocusIndex = nextIndex;
+      couponFocusNodes[nextIndex].requestFocus();
+    } else {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
+  }
+  ///
   void selectStaffType(String type) {
     selectedStaffType = type;
     selectedStaff = null;
@@ -15425,9 +15464,14 @@ class CashierProvider with ChangeNotifier {
       }
 
       couponControllers.clear();
+      /// ✅ CREATE TEXT CONTROLLERS
       for (var coupon in couponList) {
-        couponControllers[coupon.couponId] = TextEditingController();
+        if (!couponControllers.containsKey(coupon.couponId)) {
+          couponControllers[coupon.couponId] =
+              TextEditingController();
+        }
       }
+      initializeCouponFocus(couponList.length);
 
       print("Fetched ${couponList.length} coupons for cashier");
       isFetchingCoupons = false;

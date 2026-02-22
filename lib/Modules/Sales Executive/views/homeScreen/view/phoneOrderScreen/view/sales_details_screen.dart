@@ -3759,9 +3759,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     }
 
     Future.delayed(const Duration(seconds: 4), () async {
-
+      //
+      // if (salesmanPro.selectedPaymentTypes.length == 1 &&
+      //     salesmanPro.selectedPaymentTypes.contains("Coupon")
+      // )
       if (salesmanPro.selectedPaymentTypes.length == 1 &&
-          salesmanPro.selectedPaymentTypes.contains("Coupon")) {
+          salesmanPro.selectedPaymentTypes.contains("Coupon") &&
+          salesmanPro.isAgreementGenerated == false)
+      {
         final prefs = await SharedPreferences.getInstance();
 
         String? userId = prefs.getString('userId');

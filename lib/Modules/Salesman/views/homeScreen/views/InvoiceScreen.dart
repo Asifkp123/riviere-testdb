@@ -58,8 +58,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
       // If there's an agreement (isAgreementGenerated == true), show Service Agreements
       // If no agreement (isAgreementGenerated == false), show Tax Invoice only
       bool hasNewAgreement = salesmanPro.isAgreementGenerated;
-      provider.updateIndexforinvoice(hasNewAgreement ? 0 : 1);
-      
+      // provider.updateIndexforinvoice(hasNewAgreement ? 0 : 1);
+      provider.updateIndexforinvoice(0);
       print("   After update - selectedIndexforinvoice: ${provider.selectedIndexforinvoice}");
     });
   }
@@ -3461,7 +3461,11 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                           ),
                         )),
 
-                    salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
+                    // salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
+                    salesmanPro.isAgreementGenerated &&
+                        salesmanPro.shouldShowInvoice() &&
+                        !(salesmanPro.selectedPaymentTypes.length == 1 &&
+                            salesmanPro.selectedPaymentTypes.contains("Coupon"))?
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(
