@@ -217,75 +217,67 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   sizedBoxHT5,
                   Consumer<StoreManagerWebProvider>(
                       builder: (context2, value2, child) {
-                        /// Filter Products
-                        Set<String> fiveGallonIds = provider.fiveGallonList
-                            .map((e) => e.productId)
+                        Set<String> fiveGallonProductIds = value2.fiveGallonList
+                            .map((product) => product.productId)
                             .toSet();
-
-                        final accessories = provider.inventoryProducts
+                        final filteredProducts = value2.inventoryProducts
                             .where((product) =>
-                        !fiveGallonIds.contains(product.productId) &&
+                        !fiveGallonProductIds.contains(product.productId) &&
+
                             (product.productCategoryName == "Accessories" ||
                                 product.productCategoryName == "Pet Bottles" ||
+
                                 (product.productCategoryName == "Others" &&
-                                    product.productName.trim() ==
-                                        "Tissue (5pcs)")) &&
+                                    product.productName.trim() == "Tissue (5pcs)")) &&
                             !product.productName
+                                .trim()
                                 .toLowerCase()
-                                .startsWith("used") &&
-                            product.productName !=
-                                "Damaged Hot and Cool Dispenser" &&
-                            product.productName !=
-                                "Serviced Hot and Cool Dispenser")
+                                .startsWith("used")&&
+                            product.productName.trim() != "Damaged Hot and Cool Dispenser" &&
+                            product.productName.trim() != "Serviced Hot and Cool Dispenser")
                             .toList();
+                        int accessoryCount = filteredProducts.length;
+                        int couponCount = value2.regionCoupons.length;
 
-                        final couponCount = provider.regionCoupons.length;
-                        final accessoryCount = accessories.length;
+                        if (value2.focusNodes.length != accessoryCount + couponCount) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            value2.initializeCombinedFocus(accessoryCount, couponCount);
+                          });
+                        }
+                        return ListView.builder(
+                          itemCount: filteredProducts.length,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final item = filteredProducts[index];
+                            final focusIndex = index;
+                            // ✅ ENSURE CONTROLLER EXISTS
+                            value2.quantityControllers.putIfAbsent(
+                              item.productId,
+                                  () => TextEditingController(),
+                            );
 
-                        /// 🔥 Initialize focus ONCE (NOT every rebuild)
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          provider.initializeCombinedFocus(
-                              accessoryCount, couponCount);
-                        });
-
-                    return ListView.builder(
-                      itemCount: accessories.length,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final item = accessories[index];
-
-                        /// 🔥 Create controller ONLY if not exists
-                        provider.quantityControllers
-                            .putIfAbsent(
-                          item.productId,
-                              () => TextEditingController(),
-                        );
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: ProductsWidget(
-                            iconData: Icons.arrow_downward_sharp,
-                            productColor: greenFFBA,
-                            backgroundColor: Colors.white,
-                            quantityBoxColor: whiteF7F7,
-                            bottleText: item.productName,
-                            packageImagePath:
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: ProductsWidget(
+                                iconData: Icons.arrow_downward_sharp,
+                                productColor: greenFFBA,
+                                backgroundColor: Colors.white,
+                                quantityBoxColor: whiteF7F7,
+                                bottleText: item.productName,
+                                packageImagePath:
                                 'assets/icons/package-received.png',
-                            controller:
+                                controller:
                                 value2.quantityControllers[item.productId],
-                            focusNode:
-                            provider.getFocusNode(index),
-                            fieldIndex: index,
-                            onSubmitted: (_) =>
-                                provider.handleEnterKey(
-                                    fieldIndex: index),
-
-                          ),
+                                focusNode: value2.getFocusNode(focusIndex),
+                                fieldIndex: focusIndex,
+                                onSubmitted: (_) =>
+                                    value2.handleEnterKey(fieldIndex: focusIndex),
+                              ),
+                            );
+                          },
                         );
-                      },
-                    );
-                  }),
+                      }),
                   sizedBoxHT20,
                   Text_Widget(
                       text: 'Coupons',
@@ -311,17 +303,25 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
-                          final coupon =
-                          provider.regionCoupons[index];
+                          final coupon = value3.regionCoupons[index];
+                          Set<String> fiveGallonProductIds = value3.fiveGallonList
+                              .map((product) => product.productId)
+                              .toSet();
 
-                          final focusIndex =
-                              accessoryCount + index;
+                          final filteredProducts = value3.inventoryProducts.where((product) =>
+                          !fiveGallonProductIds.contains(product.productId) &&
+                              (product.productCategoryName == "Accessories" ||
+                                  product.productCategoryName == "Pet Bottles" ||
+                                  (product.productCategoryName == "Others" &&
+                                      product.productName.trim() == "Tissue (5pcs)")) &&
+                              !product.productName.trim().toLowerCase().startsWith("used") &&
+                              product.productName.trim() != "Damaged Hot and Cool Dispenser" &&
+                              product.productName.trim() != "Serviced Hot and Cool Dispenser"
+                          ).toList();
 
-                          provider.couponQuantityControllers
-                              .putIfAbsent(
-                            coupon.couponId,
-                                () => TextEditingController(),
-                          );
+                          int accessoryCount = filteredProducts.length;
+
+                          final focusIndex = accessoryCount + index;
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: ProductsWidget(
@@ -333,13 +333,10 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                               packageImagePath: 'assets/icons/package-received.png',
                               controller: value3.couponQuantityControllers[coupon.couponId],
 
-                              focusNode: provider
-                                  .getFocusNode(focusIndex),
+                              focusNode: value3.getFocusNode(focusIndex),
                               fieldIndex: focusIndex,
                               onSubmitted: (_) =>
-                                  provider.handleEnterKey(
-                                      fieldIndex:
-                                      focusIndex),
+                                  value3.handleEnterKey(fieldIndex: focusIndex),
                             ),
                           );
                         },
