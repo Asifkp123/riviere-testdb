@@ -1977,6 +1977,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         context, item, widget.customerData);
                                   },
                                   onTap: () {
+                                     log("cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
+                                     
                                     if (item.stock <= 0) {
                                       print(
                                           "No stock available for ${item.couponName}");
@@ -2015,6 +2017,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         context,
                                         widget.customerData,
                                         widget.fromWhere);
+
+                                        log("length of selected coupons ${salesManPro.getSelectedCouponItems().length}");
                                   },
                                   child: Container(
                                     decoration: BoxDecoration(
@@ -3592,6 +3596,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             onPressed: salesManProvider.isProcessing
                                 ? null
                                 : () => salesManProvider.saleRunOnce(() async {
+                                  log("Submit button pressed sales cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
                                       ServiceAgreementProviderForSE
                                           agreementPro = Provider.of<
                                                   ServiceAgreementProviderForSE>(
@@ -4029,7 +4034,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      initialValue: selectedCoupon,
+                      value: selectedCoupon,
                       items: () {
                         final customerCoupons = couponList
                             .where((c) => c.isCustomerCoupon)
