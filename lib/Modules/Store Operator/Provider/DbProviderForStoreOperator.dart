@@ -6119,7 +6119,7 @@ print("Adding stock transfer for staff type: $staffType");
     otherStockList.clear();
     totalFilledCount = 0;
     totalEmptyCountt = 0;
-
+print("kksksksksks");
     if (routeId.isEmpty) {
       print("Error: Route ID empty");
       return false;
@@ -6158,6 +6158,7 @@ print("Adding stock transfer for staff type: $staffType");
       print("Total products: ${productsSnapshot.docs.length}");
 
       for (var productDoc in productsSnapshot.docs) {
+        print("Product doc: $productDoc");
         try {
           Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
@@ -6333,8 +6334,128 @@ print("Adding stock transfer for staff type: $staffType");
       return false;
     }
   }
+  // Future<bool> fetchExecutiveStocks(String regionId, String staffId) async {
+  //
+  //   petBottleStockListExe.clear();
+  //   accessoryStockListExe.clear();
+  //   otherStockListExe.clear();
+  //
+  //   totalFilledCountExe = 0;
+  //   totalEmptyCountExe = 0;
+  //
+  //   if (staffId.isEmpty || regionId.isEmpty) {
+  //     print("❌ Error: Staff ID or Region ID is empty");
+  //     return false;
+  //   }
+  //
+  //   print("🚀 Fetching Executive stock...");
+  //   print("Staff ID: $staffId, Region ID: $regionId");
+  //
+  //   try {
+  //
+  //     QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
+  //         .collection("STOCKS")
+  //         .where('TYPE', isEqualTo: "Sales Executive")
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('TYPE_ID', isEqualTo: staffId)
+  //         .limit(1)
+  //         .get();
+  //
+  //     print("📦 Total documents found: ${stockSnapshot.docs.length}");
+  //
+  //     if (stockSnapshot.docs.isEmpty) {
+  //       print("❌ No Sales Executive stock found");
+  //       return false;
+  //     }
+  //
+  //     DocumentSnapshot executiveDoc = stockSnapshot.docs.first;
+  //     Map<String, dynamic> data =
+  //     executiveDoc.data() as Map<String, dynamic>;
+  //
+  //     totalFilledCountExe =
+  //     (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+  //
+  //     totalEmptyCountExe =
+  //     (data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+  //
+  //     print("💧 Filled Five Gallon Bottles: $totalFilledCountExe");
+  //     print("🫙 Empty Five Gallon Bottles: $totalEmptyCountExe");
+  //
+  //     QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
+  //         .collection("STOCKS")
+  //         .doc(executiveDoc.id)
+  //         .collection("PRODUCTS")
+  //         .get();
+  //
+  //     print("🛒 Total products found: ${productsSnapshot.docs.length}");
+  //
+  //     for (var productDoc in productsSnapshot.docs) {
+  //
+  //       print("📄 Doc ID: ${productDoc.id}");
+  //
+  //       try {
+  //
+  //         Map<String, dynamic> productData =
+  //         productDoc.data() as Map<String, dynamic>;
+  //
+  //         String categoryName =
+  //         (productData['PRODUCT_CATEGORY_NAME'] ?? '')
+  //             .toString()
+  //             .trim();
+  //
+  //         /// ✅ FIXED HERE
+  //         String productName =
+  //         (productData['PRODUCT_NAME'] ??
+  //             productData['NAME'] ??
+  //             '').toString();
+  //
+  //         int stock =
+  //         (productData['STOCK'] ?? 0) is int
+  //             ? productData['STOCK']
+  //             : int.tryParse(productData['STOCK'].toString()) ?? 0;
+  //
+  //         print("➡ Product: $productName | "
+  //             "Category: $categoryName | Stock: $stock");
+  //
+  //         ProductStock product =
+  //         ProductStock.fromMap(productData);
+  //
+  //         switch (categoryName) {
+  //
+  //           case "Pet Bottles":
+  //             petBottleStockListExe.add(product);
+  //             break;
+  //
+  //           case "Accessories":
+  //             accessoryStockListExe.add(product);
+  //             break;
+  //
+  //           default:
+  //             otherStockListExe.add(product);
+  //             break;
+  //         }
+  //
+  //       } catch (e) {
+  //         print("⚠️ Product processing error: $e");
+  //       }
+  //     }
+  //
+  //     print("📊 Final Counts:");
+  //     print("Pet Bottles: ${petBottleStockListExe.length}");
+  //     print("Accessories: ${accessoryStockListExe.length}");
+  //     print("Others: ${otherStockListExe.length}");
+  //
+  //     notifyListeners();
+  //     return true;
+  //
+  //   } catch (e, stackTrace) {
+  //     print("❌ Fetch error: $e");
+  //     print("StackTrace: $stackTrace");
+  //     return false;
+  //   }
+  // }
 
-/// Approvel pending update funciton ..
+  /// Approvel pending update funciton ..
 
 /// route
   Future<void> addApprovalStatusForRoute(String routeId, String route) async {

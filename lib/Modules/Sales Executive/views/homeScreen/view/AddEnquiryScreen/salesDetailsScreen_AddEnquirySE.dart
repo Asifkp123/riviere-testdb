@@ -186,7 +186,9 @@ class _SalesDetailsScreen_AddEnquirySEState
       folder = 'fujairah'; // ← Changed to lowercase
     } else if (region.contains('al barsha')) {
       folder = 'al_barsha'; // ← Changed to lowercase
-    } else {
+    }
+
+    else {
       return 'assets/coupen_Img.png';
     }
 
@@ -1515,7 +1517,9 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     ),
                                                     child: TextFormField(
                                                       key: ValueKey(
-                                                          'field_${item.productId}_${item.salesCount}'),
+                                                          // 'field_${item.productId}_${item.salesCount}'),
+                                                      'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}',),
+
                                                       initialValue: item
                                                           .salesCount
                                                           .toString(),
@@ -1566,6 +1570,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           salesExePro
                                                               .clearPaymentSelections();
                                                         } else {
+                                                          salesExePro.updateValidatedCount(item, stockCount);
                                                           showWarningSnackBar(
                                                             context,
                                                             '⚠️ Only $stockCount items available in stock',
@@ -1859,7 +1864,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     ),
                                                     child: TextFormField(
                                                       key: ValueKey(
-                                                          'field_${item.productId}_${item.salesCount}'),
+                                                          // 'field_${item.productId}_${item.salesCount}'),
+                                                      'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}'),
                                                       initialValue: item
                                                           .salesCount
                                                           .toString(),
@@ -1913,6 +1919,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           salesExePro
                                                               .clearPaymentSelections();
                                                         } else {
+                                                          salesExePro.updateValidatedCount(item, stockCount);
                                                           showWarningSnackBar(
                                                             context,
                                                             '⚠️ Only $stockCount items available in stock',
@@ -3624,6 +3631,8 @@ class _SalesDetailsScreen_AddEnquirySEState
             leafCount: c.leafCount,
             leafPrice: c.leafPrice,
             redeemedCount: c.redeemedCount,
+            currentStock: c.currentStock,
+            totalLeaf: c.totalLeaf,
           ),
         )
         .toList();
@@ -3783,6 +3792,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                                       salesManProvider.calculateLeafPrice(
                                           selectedCoupon!, customerTaxCategory),
                                   redeemedCount: qty,
+                                  currentStock: selectedCoupon!.currentStock,
+                                  totalLeaf: selectedCoupon!.totalLeaf,
                                 ),
                               );
                             }
@@ -3909,6 +3920,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                               leafPrice: salesManProvider.calculateLeafPrice(
                                   selectedCoupon!, customerTaxCategory),
                               redeemedCount: qty,
+                              currentStock: selectedCoupon!.currentStock,
+                              totalLeaf: selectedCoupon!.totalLeaf,
                             ),
                           );
                         }

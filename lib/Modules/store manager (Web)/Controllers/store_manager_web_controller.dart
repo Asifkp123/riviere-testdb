@@ -3953,7 +3953,276 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+///pdf and excel
+  Future<void> generateProductsReportPdf() async {
+    final pdf = pw.Document();
 
+    // ✅ Filter products (hide if Issued & Return both 0 in ALL routes)
+    List<String> filteredProducts = productNames.where((product) {
+      for (final route in productDataList) {
+        int issued = route['issued_$product'] ?? 0;
+        int returned = route['return_$product'] ?? 0;
+
+        if (issued != 0 || returned != 0) {
+          return true;
+        }
+      }
+      return false;
+    }).toList();
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4.landscape,
+        margin: const pw.EdgeInsets.all(20),
+        build: (context) {
+
+          List<pw.TableRow> rows = [];
+
+          // 🔥 HEADER ROW
+          rows.add(
+            pw.TableRow(
+              decoration: pw.BoxDecoration(color: PdfColors.grey300),
+              children: [
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(6),
+                  child: pw.Text(
+                    "Product / Route",
+                    style: pw.TextStyle(
+                      fontWeight: pw.FontWeight.bold,
+                      fontSize: 9,
+                    ),
+                  ),
+                ),
+                ...productDataList.map((route) {
+                  return pw.Padding(
+                    padding: const pw.EdgeInsets.all(6),
+                    child: pw.Text(
+                      route['routeName'] ?? '',
+                      textAlign: pw.TextAlign.center,
+                      style: pw.TextStyle(
+                        fontWeight: pw.FontWeight.bold,
+                        fontSize: 9,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ],
+            ),
+          );
+
+          // 🔥 LOOP PRODUCTS
+          for (final product in filteredProducts) {
+
+            pw.TableRow buildRow(
+                String label,
+                String keyPrefix,
+                {bool isAmount = false}) {
+
+              return pw.TableRow(
+                children: [
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(6),
+                    child: pw.Text(
+                      "$product - $label",  // ONE LINE
+                      maxLines: 2,          // Wrap if too long
+                      style: pw.TextStyle(
+                        fontWeight: pw.FontWeight.bold,
+                        fontSize: 8,
+                      ),
+                    ),
+                  ),
+                  ...productDataList.map((route) {
+                    var value = route['${keyPrefix}_$product'] ?? 0;
+
+                    String displayValue = isAmount
+                        ? (value as double).toStringAsFixed(2)
+                        : value.toString();
+
+                    return pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: pw.Text(
+                        displayValue,
+                        textAlign: pw.TextAlign.center,
+                        style: pw.TextStyle(fontSize: 8),
+                      ),
+                    );
+                  }).toList(),
+                ],
+              );
+            }
+
+            rows.add(buildRow('Issued', 'issued'));
+            rows.add(buildRow('Return', 'return'));
+            rows.add(buildRow('Sales', 'sales'));
+            rows.add(buildRow('Facility', 'facility'));
+            rows.add(buildRow('Amount', 'amount', isAmount: true));
+          }
+
+          return [
+
+            pw.Center(
+              child: pw.Text(
+                'PRODUCTS DELIVERY REPORT',
+                style: pw.TextStyle(
+                  fontSize: 18,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ),
+
+            pw.SizedBox(height: 20),
+
+            pw.Table(
+              border: pw.TableBorder.all(width: 0.5),
+
+              //  FIXED WIDTH FOR PRODUCT COLUMN
+              columnWidths: {
+                0: const pw.FixedColumnWidth(150), // FIXED SIZE (adjust if needed)
+                for (int i = 1; i <= productDataList.length; i++)
+                  i: const pw.FlexColumnWidth(),
+              },
+
+              children: rows,
+            ),
+          ];
+        },
+      ),
+    );
+
+
+    final bytes = await pdf.save();
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //     "download",
+    //     "Product_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
+    //   )
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
+  }
+  Future<void> generateProductsReportExcel() async {
+    var excel = excelLib.Excel.createExcel();
+    excelLib.Sheet sheet = excel['Sheet1'];
+
+    //  Filter products where BOTH issued & return are zero
+    List<String> filteredProducts = productNames.where((product) {
+      for (final route in productDataList) {
+        int issued = route['issued_$product'] ?? 0;
+        int returned = route['return_$product'] ?? 0;
+
+        // If ANY route has value → keep product
+        if (issued != 0 || returned != 0) {
+          return true;
+        }
+      }
+      return false; // all routes had 0 & 0
+    }).toList();
+
+    // If nothing to show
+    if (filteredProducts.isEmpty) {
+      print("No data available");
+      return;
+    }
+
+    // Headers
+    List<String> headers = ['Route'];
+
+    for (final product in filteredProducts) {
+      headers.addAll([
+        'Issued ($product)',
+        'Return ($product)',
+        'Sales ($product)',
+        'Facility ($product)',
+        'Amount ($product)',
+      ]);
+    }
+
+    sheet.appendRow(headers);
+
+    // Header styling
+    for (int i = 0; i < headers.length; i++) {
+      var cell = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(
+          columnIndex: i,
+          rowIndex: 0,
+        ),
+      );
+
+      cell.cellStyle = excelLib.CellStyle(
+        bold: true,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+      );
+    }
+
+    // Route rows
+    for (var route in productDataList) {
+      List<dynamic> row = [];
+      row.add(route['routeName'] ?? '');
+
+      for (final product in filteredProducts) {
+        row.add(route['issued_$product'] ?? 0);
+        row.add(route['return_$product'] ?? 0);
+        row.add(route['sales_$product'] ?? 0);
+        row.add(route['facility_$product'] ?? 0);
+        row.add(route['amount_$product'] ?? 0.0);
+      }
+
+      sheet.appendRow(row);
+    }
+
+    // Total row
+    if (productTotalRow != null) {
+      int totalRowIndex = sheet.maxRows;
+
+      List<dynamic> totalRow = [];
+      totalRow.add('Total');
+
+      for (final product in filteredProducts) {
+        totalRow.add(productTotalRow!['issued_$product'] ?? 0);
+        totalRow.add(productTotalRow!['return_$product'] ?? 0);
+        totalRow.add(productTotalRow!['sales_$product'] ?? 0);
+        totalRow.add(productTotalRow!['facility_$product'] ?? 0);
+        totalRow.add(productTotalRow!['amount_$product'] ?? 0.0);
+      }
+
+      sheet.appendRow(totalRow);
+
+      for (int i = 0; i < headers.length; i++) {
+        var cell = sheet.cell(
+          excelLib.CellIndex.indexByColumnRow(
+            columnIndex: i,
+            rowIndex: totalRowIndex,
+          ),
+        );
+
+        cell.cellStyle = excelLib.CellStyle(
+          bold: true,
+          horizontalAlign: excelLib.HorizontalAlign.Center,
+        );
+      }
+    }
+
+    // Column width
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColWidth(i, 18);
+    }
+
+    final bytes = excel.encode();
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //     "download",
+    //     "Product_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx",
+    //   )
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
+  }
   // Future<void> loadMoreRoutesTable() async {
   //   if (isLoadingMore || !hasMoreRoutes || lastRouteDocument == null) return;
   //
@@ -5157,8 +5426,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       sheet.setColWidth(i, 18);
     }
 
-    //
-    // final bytes = excel.encode();
+
+    final bytes = excel.encode();
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     // html.AnchorElement(href: url)
@@ -5491,22 +5760,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// inventory tranfer functions....................
 ///focus
   void initializeCombinedFocus(int accessoryCount, int couponCount) {
-    focusNodes.clear();
-    currentFocusIndex = 0;
+    final total = accessoryCount + couponCount;
 
-    int total = accessoryCount + couponCount;
+    if (focusNodes.length >= total) return;
 
-    for (int i = 0; i < total; i++) {
-      focusNodes.add(FocusNode());
-    }
+    // 🔥 Only ADD missing nodes
+    final additional = total - focusNodes.length;
 
-    notifyListeners();
-
-    if (focusNodes.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        focusNodes[0].requestFocus();
-      });
-    }
+    focusNodes.addAll(
+      List.generate(additional, (_) => FocusNode()),
+    );
   }
   ///
   List<ProductClass> inventoryProducts = [];
@@ -9962,6 +10225,33 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   /// production unit fetcing .........
+  /// producttion focus
+  final FocusNode filledFiveGallonFocus = FocusNode();
+  final FocusNode emptyFiveGallonFocus = FocusNode();
+
+// Dynamic product focus list
+  List<FocusNode> productFocusNodes = [];
+
+  void initializeProductFocus(int productCount) {
+    if (productFocusNodes.length == productCount) return;
+
+    // dispose old
+    for (var node in productFocusNodes) {
+      node.dispose();
+    }
+
+    productFocusNodes =
+        List.generate(productCount, (_) => FocusNode());
+
+  }
+  void disposeFocus() {
+    filledFiveGallonFocus.dispose();
+    emptyFiveGallonFocus.dispose();
+    for (var node in productFocusNodes) {
+      node.dispose();
+    }
+  }
+  ///
   String? _selectedUnit;
   List<UnitModel> _productionUnits = [];
 
@@ -14045,7 +14335,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       FocusManager.instance.primaryFocus?.unfocus();
     }
 
-    notifyListeners();
+    // notifyListeners();
   }
 
   void setFocusToIndex(int index, {bool isUnloading = false}) {
