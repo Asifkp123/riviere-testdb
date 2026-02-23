@@ -633,11 +633,12 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         } else {
           final bool isWaterRow = cat == 'water';
 
+
           if (!hasCouponProductRows && byCoupon > 0 && isWaterRow) {
-            // ✅ Water: coupon fully covers, cash = 0
-            cashShare = 0.0;
-            cardShare = 0.0;
-          } else {
+            cashShare = cashAfterDeposit;
+            cardShare = cardAfterDeposit;
+          }
+          else {
             // ✅ Other products (500ml etc): proportional from cashAfterDeposit
             final double waterTotal = !hasCouponProductRows && byCoupon > 0
                 ? productList.fold(0.0, (s, p) {
