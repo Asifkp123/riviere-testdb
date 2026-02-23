@@ -1068,6 +1068,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                     Radius.circular(15))),
                                         child: ElevatedButton(
                                           onPressed: () async {
+                                            cashierPro.closeExpandedtoggle();
                                             print(cashierPro
                                                 .isRouteReportSelected);
                                             print(
@@ -1114,6 +1115,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                     firstDate,
                                                     endDate,
                                                     isSalesmenRequired: true);
+
                                             await cashierPro
                                                 .fetchTodayBillsToGlobalMapByRoute(
                                                     widget.routeNumber,
