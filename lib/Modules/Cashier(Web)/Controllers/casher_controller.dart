@@ -15338,7 +15338,7 @@ class CashierProvider with ChangeNotifier {
 
         String couponId = productData['COUPON_ID'] ?? '';
         if (couponId.isNotEmpty) {
-          String productName = productData['NAME'] ?? '';
+          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
           String serialNumber = productData['SERIAL_NUMBER'] ?? '';
           int leafCount = productData['LEAF_COUNT'] ?? 0;
