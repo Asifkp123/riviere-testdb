@@ -145,7 +145,7 @@ for(var element in filterSalesByCardList){
       final results = await Future.wait([
 
         /// ---- BILLS SUMS ----
-        billsBaseQuery.aggregate(sum('TOTAL_BILL_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
         billsBaseQuery.aggregate(sum('CARD')).get(),
         billsBaseQuery.aggregate(sum('CREDIT')).get(),
         billsBaseQuery.aggregate(sum('CASH')).get(),
@@ -224,7 +224,7 @@ for(var element in filterSalesByCardList){
 
       /// ✅ ASSIGN VALUES (SAFE CASTING)
       final totalBillAmount =
-      (results[0].getSum('TOTAL_BILL_AMOUNT') ?? 0).toDouble();
+      (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
 
       totalSalesAmount = totalBillAmount + saleByCouponAmount;
 

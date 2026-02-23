@@ -514,13 +514,9 @@ class _CustomerSalesDetailsScreenState
                                         final int? newVal = int.tryParse(value);
                                         final prefs = await SharedPreferences
                                             .getInstance();
-                                        // final staffRouteId =
-                                        //     prefs.getStringList('routeId');
-                                        // final stockId = staffRouteId!.first;
-
                                         final selectedId =
-                                        await PrefsHelper.getSelectedId();
-
+                                          await PrefsHelper.getSelectedId();
+                                        // final stockId = staffRouteId!.first;
                                         final productId = provider
                                             .fiveGallonList.first.productId;
 

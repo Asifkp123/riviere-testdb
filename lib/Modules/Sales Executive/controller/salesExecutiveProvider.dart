@@ -886,9 +886,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       depositQuantity = allowedDepositQty.clamp(0, stockCount);
       depositCountCt.text = depositQuantity.toString();
     } else if (value < 0) {
-      showWarningSnackBar(context, '⚠️ Quantity cannot be negative');
       depositQuantity = 0;
       depositCountCt.text = '0';
+      showWarningSnackBar(context, '⚠️ Quantity cannot be negative');
     } else {
       // ✅ Safe to set
       depositQuantity = value;
@@ -4264,10 +4264,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
       "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
-      "SALES_AMOUNT_TOTAL_ONLY":
-          (((depositQuantity + facilityQuantity) - totalCouponUnits) *
-                  customerData.customerPrice) +
-              totalCouponDiscount,
+      "SALES_AMOUNT_TOTAL_ONLY":saleGrandTotalAmount>0?saleGrandTotalAmount:0,
+          // (((depositQuantity + facilityQuantity) - totalCouponUnits) *
+          //         customerData.customerPrice) +
+          //     totalCouponDiscount,
       "TOTAL_BILL_AMOUNT": saleGrandTotalAmount,
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
@@ -4768,27 +4768,27 @@ class SalesExecutiveProvider with ChangeNotifier {
       // ===============================
       // ✅ SUCCESS SNACKBAR
       // ===============================
-      if (context != null && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Stock updated successfully"),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
+      // if (context != null && context.mounted) {
+      //   ScaffoldMessenger.of(context).showSnackBar(
+      //     const SnackBar(
+      //       content: Text("Stock updated successfully"),
+      //       backgroundColor: Colors.blue,
+      //     ),
+      //   );
+      // }
 
       log("--- Stock Update Successfully Completed (Backend) ---");
     } catch (e) {
       log("Error while updating five gallon stock (API): $e");
 
-      if (context != null && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Stock update failed: $e"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      // if (context != null && context.mounted) {
+      //   ScaffoldMessenger.of(context).showSnackBar(
+      //     SnackBar(
+      //       content: Text("Stock update failed: $e"),
+      //       backgroundColor: Colors.red,
+      //     ),
+      //   );
+      // }
       rethrow;
     }
   }
