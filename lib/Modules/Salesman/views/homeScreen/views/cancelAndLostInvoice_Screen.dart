@@ -578,9 +578,11 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                           SalesTableItem(
                             itemName: 'Five Gallon',
                             saleType: 'Facility',
-                            price: isLostAdjustment ? 0 : customerData.fiveGallonBottle.depositPrice,
+
+                            price: customerData.fiveGallonBottle.depositPrice,
+
                             quantity: salesManPro.lostFacilityFiveGallon,
-                            amount: isLostAdjustment ? 0.0 : (customerData.fiveGallonBottle.depositPrice * salesManPro.lostFacilityFiveGallon),
+                            amount: customerData.fiveGallonBottle.depositPrice * salesManPro.lostFacilityFiveGallon,
                           ),
                         );
                       }

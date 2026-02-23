@@ -3528,7 +3528,13 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                             text: "Share",
                             onPressed:() => runOnce((){
                               agreementPro.isLoadingPdf(true);
-                              final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
+                              // final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
+                              final isOnlyCouponPayment = salesmanPro.selectedPaymentTypes.isNotEmpty &&
+                                  salesmanPro.selectedPaymentTypes.every((p) => p == "Coupon");
+
+                              final combined = salesmanPro.isAgreementGenerated &&
+                                  salesmanPro.shouldShowInvoice() &&
+                                  !isOnlyCouponPayment;
                               if (combined) {
                                 print("dfgh");
                                 CombinedPdfExport.generateAndShareCombinedPdf(
@@ -3541,7 +3547,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                   agreementType: salesmanPro.serviceAgreementType(),showInvoice: true,
                                   showDeliveryNote: showDeliveryNote,
                                 );
-                              } else if(salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice()==false){
+                              } else if (salesmanPro.isAgreementGenerated && (salesmanPro.shouldShowInvoice() == false || isOnlyCouponPayment)) {
                                 print("eeeeeee");
                                 CombinedPdfExport.generateAndShareCombinedPdf(
                                   context: context,
