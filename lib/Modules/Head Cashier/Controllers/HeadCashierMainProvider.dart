@@ -1951,7 +1951,6 @@ class HeadCashierMainProvider with ChangeNotifier {
         },
       ),
     );
-
     try {
       final bytes = await pdf.save();
       // if (kIsWeb) {
@@ -2159,24 +2158,21 @@ class HeadCashierMainProvider with ChangeNotifier {
         }
       }
 
-      // Fetch route info and executive names
-      final routesSnapshot = await db
-          .collection("ROUTES")
-          .where("REGION_ID", isEqualTo: regionId)
+      // Fetch all Sales Executives and their assigned routes
+      final executivesSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
           .get();
-      for (var doc in routesSnapshot.docs) {
+
+      for (var doc in executivesSnapshot.docs) {
         final data = doc.data();
-        final routeNo = data['ROUTE_NO']?.toString() ?? '';
-        // Look up executive in CASHIER_SETTLEMENT for this route
-        final settlementSnap = await db
-            .collection("CASHIER_SETTLEMENT")
-            .where("ROUTE_NUMBER", arrayContains: routeNo)
-            .orderBy("ADDED_DATE", descending: true)
-            .limit(1)
-            .get();
-        if (settlementSnap.docs.isNotEmpty) {
-          routeExecutiveMap[routeNo] =
-              settlementSnap.docs.first.data()['STAFF_NAME'] ?? '';
+        final name = data['STAFF_NAME']?.toString() ?? '';
+        final routes = data['STAFF_ROUTE'] ?? [];
+        if (routes is List) {
+          for (var r in routes) {
+            routeExecutiveMap[r.toString()] = name;
+          }
         }
       }
 
@@ -2370,31 +2366,59 @@ class HeadCashierMainProvider with ChangeNotifier {
       for (var f in focHeaders) colTotals[f] = 0;
 
       List<String> sortedRoutes = routeData.keys.toList()..sort();
+      Map<String, Map<String, dynamic>> staffAggregate = {};
 
+      // 1. Process Route Rows
       for (var route in sortedRoutes) {
         var entry = routeData[route]!;
-        Map<String, dynamic> row = {
-          'routeNumber': route,
-          'executiveName': entry['executiveName'],
-          'total': entry['total']
-        };
+        // 🔥 Only include routes that have an identified Sales Executive
+        if (entry['executiveName'].toString().isEmpty) continue;
+
+        String staffName = entry['executiveName'];
+        if (!staffAggregate.containsKey(staffName)) {
+          staffAggregate[staffName] = {
+            'name': staffName,
+            'prices': <String, double>{},
+            'coupons': <String, double>{},
+            'couponBooks': <String, double>{},
+            'foc': <String, double>{},
+            'DEPOSIT_QTY': 0.0,
+            'DEPOSIT_AMNT': 0.0,
+            'LOSS_QTY': 0.0,
+            'LOSS_AMNT': 0.0,
+            'COOLER_QTY': 0.0,
+            'COOLER_AMNT': 0.0,
+            'PUMP_AMNT': 0.0,
+            'DISPENSER_AMNT': 0.0,
+            'PET_TISSUE_AMNT': 0.0,
+            'TOTAL_SALES': 0.0,
+          };
+        }
+
+        Map<String, dynamic> row = {'name': route, 'total': entry['total']};
         colTotals['total'] = (colTotals['total']!) + entry['total'];
 
         for (var p in sortedPrices) {
           double val = entry['prices'][p] ?? 0;
           row[p] = val;
           colTotals[p] = (colTotals[p]!) + val;
+          staffAggregate[staffName]!['prices'][p] =
+              (staffAggregate[staffName]!['prices'][p] ?? 0.0) + val;
         }
         for (var c in sortedCoupons) {
           double val = entry['coupons'][c] ?? 0;
           row[c] = val;
           colTotals[c] = (colTotals[c]!) + val;
+          staffAggregate[staffName]!['coupons'][c] =
+              (staffAggregate[staffName]!['coupons'][c] ?? 0.0) + val;
         }
         double cbAmt = 0;
         for (var cb in sortedCouponBookHeaders) {
           double val = entry['couponBooks'][cb] ?? 0;
           row[cb] = val;
           colTotals[cb] = (colTotals[cb]!) + val;
+          staffAggregate[staffName]!['couponBooks'][cb] =
+              (staffAggregate[staffName]!['couponBooks'][cb] ?? 0.0) + val;
           try {
             var parts = cb.split(' - ');
             if (parts.length > 1) cbAmt += (val * double.parse(parts.last));
@@ -2404,6 +2428,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           double val = entry['foc'][f] ?? 0;
           row[f] = val;
           colTotals[f] = (colTotals[f]!) + val;
+          staffAggregate[staffName]!['foc'][f] =
+              (staffAggregate[staffName]!['foc'][f] ?? 0.0) + val;
         }
 
         row['DEPOSIT_QTY'] = entry['depositQty'];
@@ -2415,6 +2441,17 @@ class HeadCashierMainProvider with ChangeNotifier {
         row['PUMP_AMNT'] = entry['pumpAmnt'];
         row['DISPENSER_AMNT'] = entry['dispenserAmnt'];
         row['PET_TISSUE_AMNT'] = entry['petBottleTissueAmnt'];
+
+        staffAggregate[staffName]!['DEPOSIT_QTY'] += entry['depositQty'];
+        staffAggregate[staffName]!['DEPOSIT_AMNT'] += entry['depositAmount'];
+        staffAggregate[staffName]!['LOSS_QTY'] += entry['lossChargesQty'];
+        staffAggregate[staffName]!['LOSS_AMNT'] += entry['lossChargesAmnt'];
+        staffAggregate[staffName]!['COOLER_QTY'] += entry['coolerQty'];
+        staffAggregate[staffName]!['COOLER_AMNT'] += entry['coolerAmnt'];
+        staffAggregate[staffName]!['PUMP_AMNT'] += entry['pumpAmnt'];
+        staffAggregate[staffName]!['DISPENSER_AMNT'] += entry['dispenserAmnt'];
+        staffAggregate[staffName]!['PET_TISSUE_AMNT'] +=
+            entry['petBottleTissueAmnt'];
 
         colTotals['DEPOSIT_QTY'] =
             (colTotals['DEPOSIT_QTY']!) + entry['depositQty'];
@@ -2441,7 +2478,38 @@ class HeadCashierMainProvider with ChangeNotifier {
         row['TOTAL_SALES'] = finalTotal;
         colTotals['TOTAL_SALES'] = (colTotals['TOTAL_SALES']!) + finalTotal;
 
+        staffAggregate[staffName]!['TOTAL_SALES'] += finalTotal;
+
         finalRows.add(row);
+      }
+
+      // 2. Process Staff Rows (Sorted by Name)
+      List<String> sortedStaff = staffAggregate.keys.toList()..sort();
+      for (var staff in sortedStaff) {
+        var sa = staffAggregate[staff]!;
+        Map<String, dynamic> staffRow = {
+          'name': sa['name'],
+          'isBold': true,
+        };
+
+        for (var p in sortedPrices) staffRow[p] = sa['prices'][p] ?? 0.0;
+        for (var c in sortedCoupons) staffRow[c] = sa['coupons'][c] ?? 0.0;
+        for (var cb in sortedCouponBookHeaders)
+          staffRow[cb] = sa['couponBooks'][cb] ?? 0.0;
+        for (var f in focHeaders) staffRow[f] = sa['foc'][f] ?? 0.0;
+
+        staffRow['DEPOSIT_QTY'] = sa['DEPOSIT_QTY'];
+        staffRow['DEPOSIT_AMNT'] = sa['DEPOSIT_AMNT'];
+        staffRow['LOSS_QTY'] = sa['LOSS_QTY'];
+        staffRow['LOSS_AMNT'] = sa['LOSS_AMNT'];
+        staffRow['COOLER_QTY'] = sa['COOLER_QTY'];
+        staffRow['COOLER_AMNT'] = sa['COOLER_AMNT'];
+        staffRow['PUMP_AMNT'] = sa['PUMP_AMNT'];
+        staffRow['DISPENSER_AMNT'] = sa['DISPENSER_AMNT'];
+        staffRow['PET_TISSUE_AMNT'] = sa['PET_TISSUE_AMNT'];
+        staffRow['TOTAL_SALES'] = sa['TOTAL_SALES'];
+
+        finalRows.add(staffRow);
       }
 
       return {
