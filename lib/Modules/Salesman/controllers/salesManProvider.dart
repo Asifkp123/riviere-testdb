@@ -5070,6 +5070,7 @@ class SalesManProvider extends ChangeNotifier {
   double vatValue = 0.0;
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
+  double positiveOnlyGrandTotal = 0.0;
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
     // RESET ALL VALUES
     salesDetailsGrandTotal = 0;
@@ -5215,6 +5216,34 @@ class SalesManProvider extends ChangeNotifier {
         productTotal +
         couponProductsTotal +
         extraAgreementGrandTotal;
+
+    // ----------------------------------------
+// ✅ STEP 6b — POSITIVE-ONLY GRAND TOTAL
+// ----------------------------------------
+
+    List<double> allComponents = [
+      // From baseTotal (individual parts)
+      customerData.customerPrice * dsrSaleCount,   // can be +
+      productTotal,                                 // can be +
+      couponProductsTotal,                          // can be +
+      extraAgreementGrandTotal,                     // can be +
+      -returnAgreementGrandTotal,                   // NEGATIVE
+      -couponDiscount,                              // NEGATIVE
+
+      // VAT
+      if (isExcludingTax) vatAmount,               // can be +
+
+      // Lost & Facility
+      lostAgreementTotalFacility,                  // can be +
+      lostDeposit,                                 // can be +
+      lostItemsDeposit,                            // can be +
+    ];
+
+    positiveOnlyGrandTotal = allComponents
+        .where((value) => value > 0)
+        .fold(0.0, (sum, value) => sum + value);
+
+    print('$positiveOnlyGrandTotal Positive Grand Totall...$baseTotal');
 
     // ----------------------------------------
     // 🔄 STEP 7 — totalSalesOnly (For summary)
@@ -5875,10 +5904,11 @@ class SalesManProvider extends ChangeNotifier {
         return sum + (c.redeemedCount * c.leafPrice);
       });
 
-      salesMap["SALES_AMOUNT_TOTAL_ONLY"] =
-          ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
-              totalCouponDiscount;
-
+      // salesMap["SALES_AMOUNT_TOTAL_ONLY"] =
+      //     ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
+      //         totalCouponDiscount;
+      print('$positiveOnlyGrandTotal KFRMLFERKFRF ');
+      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
       print(
           'Total DSR $dsrSaleCount Totoal Coupons Count $totalCouponsCount And Customer Price ${customerData.customerPrice} - Coupon Price total $totalCouponDiscount');
       List<String> paymentTypeListNew = [];
@@ -6865,6 +6895,7 @@ class SalesManProvider extends ChangeNotifier {
     double finalTotalBillAmount =
         (salesMap['TOTAL_BILL_AMOUNT'] ?? cancelAgreementGrandTotal).toDouble();
     cancelAgreementMap.addAll({
+      "SALES_AMOUNT_TOTAL_ONLY": positiveOnlyGrandTotal,
       "PRODUCTS": cancelProductsMap,
       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,

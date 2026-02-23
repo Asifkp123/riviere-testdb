@@ -4264,10 +4264,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
       "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
-      "SALES_AMOUNT_TOTAL_ONLY":
-          (((depositQuantity + facilityQuantity) - totalCouponUnits) *
-                  customerData.customerPrice) +
-              totalCouponDiscount,
+      "SALES_AMOUNT_TOTAL_ONLY":saleGrandTotalAmount>0?saleGrandTotalAmount:0,
+          // (((depositQuantity + facilityQuantity) - totalCouponUnits) *
+          //         customerData.customerPrice) +
+          //     totalCouponDiscount,
       "TOTAL_BILL_AMOUNT": saleGrandTotalAmount,
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
