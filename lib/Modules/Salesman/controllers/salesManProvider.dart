@@ -5787,6 +5787,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> returnAgreementMap = {};
       Map<String, dynamic> lostAgreementMap = {};
       Map<String, dynamic> cancelAgreementMap = {};
+
       List<String> paymentTypeList = [];
       if (fromWhere == "PHONE_ORDER") {
         salesMap["PHONE_ORDER_ID"] = phoneOrderId;
@@ -6248,6 +6249,58 @@ class SalesManProvider extends ChangeNotifier {
           .collection("TRANSACTIONS")
           .doc("${customerData.route}_$key")
           .set(salesMap, SetOptions(merge: true));
+
+      // update coupon book new added to customer
+      // Check existing customer coupons to decide full store vs partial update
+      final existingCouponIds =
+          customerCouponList.map((c) => c.couponId).toSet();
+
+      Map<String, dynamic> couponBookDate = {};
+      for (var coupon in getSelectedCouponItems()) {
+        if (existingCouponIds.contains(coupon.couponId)) {
+          log("Existing coupon — add new leafCount to existing totals ${coupon.couponName}");
+          // Existing coupon — add new leafCount to existing totals
+          final existing = customerCouponList
+              .firstWhere((c) => c.couponId == coupon.couponId);
+          couponBookDate[coupon.couponId] = {
+            'TOTAL_LEAF': existing.totalLeaf + coupon.leafCount,
+            'CURRENT_STOCK': existing.currentStock + coupon.leafCount,
+          };
+        } else {
+          // New coupon — store the full map
+          couponBookDate[coupon.couponId] = {
+            'BOTTLE_COUNT': coupon.numberOfBottles,
+            'COUPON_ID': coupon.couponId,
+            'COUPON_IMAGE': coupon.couponImage,
+            'COUPON_LEAF_CALCULATION_PRICE': coupon.couponOfferPrice,
+            'COUPON_PRICE': coupon.couponPrice,
+            'DESCRIPTION': coupon.description,
+            'LEAF_COUNT': coupon.leafCount,
+            'TOTAL_LEAF': coupon.leafCount,
+            'CURRENT_STOCK': coupon.leafCount,
+            'NAME': coupon.couponName,
+            'REGION': coupon.region,
+            'REGION_ID': coupon.regionId,
+            'SERIAL_NUMBER': coupon.serialNumber,
+            'SYMBOL': coupon.symbol,
+            'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
+            'OFFER': coupon.couponOfferPrice,
+            'PRICE': coupon.couponPrice,
+            'OFFER_PRICE': coupon.couponOfferPrice,
+            'IMAGE_URL': coupon.couponImage,
+            'USED_LEAF_COUNT': 0,
+          };
+        }
+      }
+      // Add coupons to COUPONS subcollection
+      for (var entry in couponBookDate.entries) {
+        await db
+            .collection("CUSTOMERS")
+            .doc(customerData.customerId)
+            .collection("COUPONS")
+            .doc(entry.key)
+            .set(entry.value, SetOptions(merge: true));
+      }
 
       //if payment type contains coupon and only for customer coupon selected
       if (selectedPaymentTypes.contains("Coupon") &&
@@ -11795,7 +11848,7 @@ class SalesManProvider extends ChangeNotifier {
   //   }
   // }
 
-  Future<void> fetchCouponsStaff(String salesmanId) async {
+Future<void> fetchCouponsStaff(String salesmanId) async {
     print("fetchCouponsStaff called for salesmanId: $salesmanId");
     couponsDataList.clear();
     notifyListeners();
@@ -12045,11 +12098,10 @@ class SalesManProvider extends ChangeNotifier {
     String card = paymentControllers['Card']?.text ?? '0';
     double cardTotal = card.trim().isEmpty ? 0.0 : double.parse(card);
 
-    final hasExtraConditions =
-        extraFiveGallonDepositQty != 0 ||
-            extraFiveGallonFacilityQty != 0 ||
-            (extraAgreementItems.isNotEmpty ||
-                extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
+    final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
+        extraFiveGallonFacilityQty != 0 ||
+        (extraAgreementItems.isNotEmpty ||
+            extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
 
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
 
@@ -12058,7 +12110,6 @@ class SalesManProvider extends ChangeNotifier {
         couponsDataList.any((item) => item.isSelected) ||
         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
         fiveGallonLostFacility > 0;
-
 
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
@@ -12072,7 +12123,8 @@ class SalesManProvider extends ChangeNotifier {
         summary.filledfivegallonbottle > 0 ||
         summary.products.values.any((item) =>
             (item.productCategory == "Accessories" && item.plans == "Sale") ||
-            item.productCategory == "Pet Bottles") ||(summary.agreementType == "LOST") ||
+            item.productCategory == "Pet Bottles") ||
+        (summary.agreementType == "LOST") ||
         summary.couponDataList.values.isNotEmpty);
   }
 

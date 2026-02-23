@@ -1277,6 +1277,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                           fontWeight: FontWeight.w500,
                                                                         ),
                                                                       ),
+
                                                                     ),
                                                                     DataCell(
                                                                       Text(
@@ -2331,7 +2332,9 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                               );
                                 }
                               )
-                                  : ServiceAgreementContainer(
+                                  :
+                              ///foc included
+                              ServiceAgreementContainer(
                                 customerData: widget.customerData,
                                 totalAmount: widget.totalAmount,
                                 userPhone: widget.userPhone,

@@ -7400,6 +7400,8 @@ class CashierProvider with ChangeNotifier {
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
       final billId = doc.id;
+      print(doc.id);
+      print("dsfjnsdfnhj");
       final fiveGallonVatAmount =
           (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
@@ -7429,18 +7431,45 @@ class CashierProvider with ChangeNotifier {
       }
 
       // ---- Add WATER details ----
-      double waterLineAmount = netFilled * waterPrice;
+      // double waterLineAmount = netFilled * waterPrice;
+      //
+      // productMap["Water"]!['count'] += netFilled; // ✅ ADD THIS LINE
+      // productMap["Water"]!['totalAmount'] += waterLineAmount;
 
-      productMap["Water"]!['count'] += netFilled; // ✅ ADD THIS LINE
+      int totalRedeemedCount = 0;
+      if (data["PAYMENT_TYPE"] != null &&
+          (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final List<dynamic> couponDetailsList =
+            (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
+        for (var couponEntry in couponDetailsList) {
+          final Map<String, dynamic> couponMap =
+          couponEntry as Map<String, dynamic>;
+          final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
+          totalRedeemedCount += redeemedCount;
+        }
+      }
+
+      double adjustedWaterCount = netFilled - totalRedeemedCount.toDouble();
+      double waterLineAmount = adjustedWaterCount * waterPrice;
+
+      productMap["Water"]!['count'] += adjustedWaterCount;
       productMap["Water"]!['totalAmount'] += waterLineAmount;
 
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
-        'quantity': netFilled,
+        'quantity': adjustedWaterCount,
         'unitPrice': waterPrice,
         'amount': waterLineAmount,
       });
+
+      // productMap["Water"]!['details'].add({
+      //   'billId': billId,
+      //   'date': data["ADDED_BY_DATE"],
+      //   'quantity': netFilled,
+      //   'unitPrice': waterPrice,
+      //   'amount': waterLineAmount,
+      // });
 
       // ---- ADD FOC BOTTLES TRACKING ----
       if (foc > 0) {
@@ -15309,7 +15338,7 @@ class CashierProvider with ChangeNotifier {
 
         String couponId = productData['COUPON_ID'] ?? '';
         if (couponId.isNotEmpty) {
-          String productName = productData['NAME'] ?? '';
+          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
           String serialNumber = productData['SERIAL_NUMBER'] ?? '';
           int leafCount = productData['LEAF_COUNT'] ?? 0;
