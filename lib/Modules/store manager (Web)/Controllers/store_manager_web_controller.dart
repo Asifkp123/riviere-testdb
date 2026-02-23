@@ -5762,14 +5762,14 @@ class StoreManagerWebProvider with ChangeNotifier {
   void initializeCombinedFocus(int accessoryCount, int couponCount) {
     final total = accessoryCount + couponCount;
 
-    if (focusNodes.length == total) return; // 🔥 Prevent reinitializing
+    if (focusNodes.length >= total) return;
 
-    // Dispose old if size changed
-    for (var node in focusNodes) {
-      node.dispose();
-    }
+    // 🔥 Only ADD missing nodes
+    final additional = total - focusNodes.length;
 
-    focusNodes = List.generate(total, (_) => FocusNode());
+    focusNodes.addAll(
+      List.generate(additional, (_) => FocusNode()),
+    );
   }
   ///
   List<ProductClass> inventoryProducts = [];
@@ -14335,7 +14335,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       FocusManager.instance.primaryFocus?.unfocus();
     }
 
-    notifyListeners();
+    // notifyListeners();
   }
 
   void setFocusToIndex(int index, {bool isUnloading = false}) {
