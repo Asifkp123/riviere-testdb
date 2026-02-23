@@ -15328,6 +15328,7 @@ class SalesManProvider extends ChangeNotifier {
         'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
       };
 
+      print('$hasLostItems Has Lost Items ');
       if (hasLostItems) {
         Map<String, dynamic> lostProductsMap = {};
         int lostIndex = 0;
@@ -15397,10 +15398,10 @@ class SalesManProvider extends ChangeNotifier {
             }
           }
 
-          if (productsMap.isEmpty) {
-            print(" No products to add!");
-            return;
-          }
+          // if (productsMap.isEmpty) {
+          //   print(" No products to add!");
+          //   return;
+          // }
         }
 
         for (var accessory
@@ -15419,7 +15420,7 @@ class SalesManProvider extends ChangeNotifier {
           };
           lostIndex++;
         }
-
+        print("ifsectionnnnnnnnnnnnnnnnnnnnnnn33");
         final lostFiveGallonData = {
           "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
           "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
@@ -15449,7 +15450,7 @@ class SalesManProvider extends ChangeNotifier {
             "PRICE": item.price,
           };
         }
-
+        print("ifsectionnnnnnnnnnnnnnnnnnnnnnn4444");
         Map<String, dynamic> lostProductsNotGiven = {};
         if (inHandFiveGallonQty > 0) {
           lostProductsNotGiven["FIVE_GALLON"] = {
@@ -15466,7 +15467,7 @@ class SalesManProvider extends ChangeNotifier {
             "PRICE": customerData.fiveGallonBottle.depositPrice,
           };
         }
-
+        print("ifsectionnnnnnnnnnnnnnnnnnnnnnn555");
         inHandProductQty.forEach((productId, qty) {
           if (qty > 0) {
             final product = cancelledAccessoriesList.firstWhere(
@@ -15565,6 +15566,8 @@ class SalesManProvider extends ChangeNotifier {
           'LOST_PRODUCTS_GIVEN': lostProductsGiven,
           'LOST_PRODUCTS_NOT_GIVEN': lostProductsNotGiven,
         };
+
+        print('$hasLostItems KRJFNRJKFNRKRF Cl$key');
         await db
             .collection("CUSTOMER_CARE_LOGS")
             .doc("Lt$key")
@@ -15574,6 +15577,8 @@ class SalesManProvider extends ChangeNotifier {
         cancelAgreementMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
         cancelAgreementMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
       }
+
+
 
       await db
           .collection("CUSTOMER_CARE_LOGS")
