@@ -5713,7 +5713,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -5990,7 +5991,9 @@ class SalesManProvider extends ChangeNotifier {
         callType,
         ticketData,
       );
-
+      if (isCancelAgreement != "YES") {
+        salesMap["TOTAL_BILL_AMOUNT"] = salesDetailsGrandTotal;
+      }
       Map<String, dynamic> couponMap = {};
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
         couponMap[coupon.couponName] = createCouponMap(
@@ -6710,7 +6713,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  ) async {
+  )
+  async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
