@@ -3456,7 +3456,8 @@ class CashierProvider with ChangeNotifier {
   double lostBillsTotal = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     print(
         "fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -3503,6 +3504,7 @@ class CashierProvider with ChangeNotifier {
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("TOTAL_BILL_AMOUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('TOTAL_BILL_AMOUNT'))
             .get(),
@@ -3711,7 +3713,7 @@ class CashierProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("LOST_AMOUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('LOST_AMOUNT'))
@@ -13066,6 +13068,7 @@ class CashierProvider with ChangeNotifier {
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TOTAL_BILL_AMOUNT", isGreaterThan: 0)
             .aggregate(sum('TOTAL_BILL_AMOUNT'))
             .get(),
         // Card Payments Amount
@@ -13316,7 +13319,7 @@ class CashierProvider with ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .where("LOST_AMOUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('LOST_AMOUNT'))
