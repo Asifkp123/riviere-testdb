@@ -1737,12 +1737,17 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
             if (filteredExecutives.hasError) {
               return Center(child: Text("Something went wrong"));
             }
-
-            if (regionExecutives.isEmpty) {
+            if (filteredExecutives.connectionState == ConnectionState.done &&
+                regionExecutives.isEmpty) {
               return Center(
                 child: Text('No sales executives found for this region'),
               );
             }
+            // if (regionExecutives.isEmpty) {
+            //   return Center(
+            //     child: Text('No sales executives found for this region'),
+            //   );
+            // }
             Map<String, int> statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
 
             return  SingleChildScrollView(

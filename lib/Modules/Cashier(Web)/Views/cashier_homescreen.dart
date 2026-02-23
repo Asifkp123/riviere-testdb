@@ -2383,7 +2383,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   TotalReceivedAmountForCashier(
                                                       fromWhere: 'CASHIER'),
                                                   context);
-                                            } else if (index == 2) {
+                                            }
+                                            else if (index == 2) {
                                               print("khnvknvkjnvkj2");
                                               await Future.wait([
                                                 cashierPro
@@ -2399,7 +2400,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   SalesByCashForCashier(
                                                       fromWhere: 'CASHIER'),
                                                   context);
-                                            } else if (index == 3) {
+                                            }
+                                            else if (index == 3) {
                                               print("khnvknvkjnvkj333");
                                               await Future.wait([
                                                 cashierPro
@@ -2415,7 +2417,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   SalesByCardForCashier(
                                                       fromWhere: 'CASHIER'),
                                                   context);
-                                            } else if (index == 4) {
+                                            }
+                                            else if (index == 4) {
                                               print("jnfkjrnenferf");
                                               await Future.wait([
                                                 cashierPro
@@ -2518,7 +2521,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   DepositReturn(
                                                       fromWhere: 'CASHIER'),
                                                   context);
-                                            } else if (index == 10) {
+                                            }
+                                            else if (index == 10) {
                                               final isRouteSelection =
                                                   widget.fromWhere == 'ROUTE';
                                               final String targetId =
