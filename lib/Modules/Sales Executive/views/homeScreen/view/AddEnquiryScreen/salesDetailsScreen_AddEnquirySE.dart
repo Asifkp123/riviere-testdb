@@ -186,7 +186,9 @@ class _SalesDetailsScreen_AddEnquirySEState
       folder = 'fujairah'; // ← Changed to lowercase
     } else if (region.contains('al barsha')) {
       folder = 'al_barsha'; // ← Changed to lowercase
-    } else {
+    }
+
+    else {
       return 'assets/coupen_Img.png';
     }
 
