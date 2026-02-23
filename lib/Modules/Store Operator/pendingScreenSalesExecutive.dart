@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
@@ -330,9 +331,23 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.asset(
-                                          "assets/petBottles/petBottle.png",
-                                        ),
+                                        child:
+                                        // Image.asset(
+                                        //   "assets/petBottles/petBottle.png",
+                                        // ),
+                                        // Image.network(value.petBottleStockListExe[index].productImage)
+
+                                    CachedNetworkImage(
+                                  imageUrl: value.petBottleStockListExe[index].productImage,
+                                    fit: BoxFit.cover,
+                                    // placeholder: (context, url) => const Center(
+                                    //   child: CircularProgressIndicator(),
+                                    // ),
+                                    errorWidget: (context, url, error) => const Icon(
+                                      Icons.error,
+                                      color: Colors.red,
+                                    ),
+                                  )
                                       ),
               
                                       Text_Widget(
@@ -394,9 +409,24 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.asset(
-                                          "assets/petBottles/petBottle.png",
-                                        ),
+                                        child:
+
+                                        CachedNetworkImage(
+                                          imageUrl: value.accessoryStockListExe[index].productImage,
+                                          fit: BoxFit.cover,
+                                          // placeholder: (context, url) => const Center(
+                                          //   child: CircularProgressIndicator(),
+                                          // ),
+                                          errorWidget: (context, url, error) => const Icon(
+                                            Icons.error,
+                                            color: Colors.red,
+                                          ),
+                                        )
+
+
+                                        // Image.asset(
+                                        //   "assets/petBottles/petBottle.png",
+                                        // ),
                                       ),
                                       Text_Widget(
                                         text:'${ value.accessoryStockListExe[index].name}',
@@ -461,9 +491,21 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.asset(
-                                          "assets/petBottles/petBottle.png",
-                                        ),
+                                        child:
+                                        // Image.asset(
+                                        //   "assets/petBottles/petBottle.png",
+                                        // ),
+                                    CachedNetworkImage(
+                                  imageUrl: value.otherStockListExe[index].productImage,
+                                    fit: BoxFit.cover,
+                                    // placeholder: (context, url) => const Center(
+                                    //   child: CircularProgressIndicator(),
+                                    // ),
+                                    errorWidget: (context, url, error) => const Icon(
+                                      Icons.error,
+                                      color: Colors.red,
+                                    ),
+                                  )
                                       ),
                                       Text_Widget(
                                         text: value.otherStockListExe[index].name,

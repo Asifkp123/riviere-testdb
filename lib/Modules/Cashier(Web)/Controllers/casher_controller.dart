@@ -15352,6 +15352,38 @@ class CashierProvider with ChangeNotifier {
   Map<String, TextEditingController> couponControllers = {};
   Map<String, bool> couponStockWarnings = {};
   List<Map<String, dynamic>> selectedStaffCoupons = [];
+  ///focus coupons
+  List<FocusNode> couponFocusNodes = [];
+  int currentCouponFocusIndex = -1;
+
+  FocusNode getCouponFocusNode(int index) {
+    if (index >= 0 && index < couponFocusNodes.length) {
+      return couponFocusNodes[index];
+    }
+    return FocusNode(); // safe fallback
+  }
+  void initializeCouponFocus(int count) {
+    // Dispose old nodes first
+    for (var node in couponFocusNodes) {
+      node.dispose();
+    }
+
+    couponFocusNodes =
+        List.generate(count, (index) => FocusNode());
+
+    currentCouponFocusIndex = -1;
+  }
+  void handleCouponEnterKey({required int fieldIndex}) {
+    int nextIndex = fieldIndex + 1;
+
+    if (nextIndex < couponFocusNodes.length) {
+      currentCouponFocusIndex = nextIndex;
+      couponFocusNodes[nextIndex].requestFocus();
+    } else {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
+  }
+  ///
   void selectStaffType(String type) {
     selectedStaffType = type;
     selectedStaff = null;
@@ -15444,9 +15476,14 @@ class CashierProvider with ChangeNotifier {
       }
 
       couponControllers.clear();
+      /// ✅ CREATE TEXT CONTROLLERS
       for (var coupon in couponList) {
-        couponControllers[coupon.couponId] = TextEditingController();
+        if (!couponControllers.containsKey(coupon.couponId)) {
+          couponControllers[coupon.couponId] =
+              TextEditingController();
+        }
       }
+      initializeCouponFocus(couponList.length);
 
       print("Fetched ${couponList.length} coupons for cashier");
       isFetchingCoupons = false;

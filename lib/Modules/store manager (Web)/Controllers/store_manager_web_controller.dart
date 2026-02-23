@@ -5760,22 +5760,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// inventory tranfer functions....................
 ///focus
   void initializeCombinedFocus(int accessoryCount, int couponCount) {
-    focusNodes.clear();
-    currentFocusIndex = 0;
+    final total = accessoryCount + couponCount;
 
-    int total = accessoryCount + couponCount;
+    if (focusNodes.length >= total) return;
 
-    for (int i = 0; i < total; i++) {
-      focusNodes.add(FocusNode());
-    }
+    // 🔥 Only ADD missing nodes
+    final additional = total - focusNodes.length;
 
-    notifyListeners();
-
-    if (focusNodes.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        focusNodes[0].requestFocus();
-      });
-    }
+    focusNodes.addAll(
+      List.generate(additional, (_) => FocusNode()),
+    );
   }
   ///
   List<ProductClass> inventoryProducts = [];
@@ -10231,6 +10225,33 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   /// production unit fetcing .........
+  /// producttion focus
+  final FocusNode filledFiveGallonFocus = FocusNode();
+  final FocusNode emptyFiveGallonFocus = FocusNode();
+
+// Dynamic product focus list
+  List<FocusNode> productFocusNodes = [];
+
+  void initializeProductFocus(int productCount) {
+    if (productFocusNodes.length == productCount) return;
+
+    // dispose old
+    for (var node in productFocusNodes) {
+      node.dispose();
+    }
+
+    productFocusNodes =
+        List.generate(productCount, (_) => FocusNode());
+
+  }
+  void disposeFocus() {
+    filledFiveGallonFocus.dispose();
+    emptyFiveGallonFocus.dispose();
+    for (var node in productFocusNodes) {
+      node.dispose();
+    }
+  }
+  ///
   String? _selectedUnit;
   List<UnitModel> _productionUnits = [];
 
@@ -14314,7 +14335,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       FocusManager.instance.primaryFocus?.unfocus();
     }
 
-    notifyListeners();
+    // notifyListeners();
   }
 
   void setFocusToIndex(int index, {bool isUnloading = false}) {
