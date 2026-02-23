@@ -1731,15 +1731,21 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         return FutureBuilder<Map<String, int>>(
           future: value.getStatusCounts(isExecutiveView: true),
           builder: (context, filteredExecutives) {
-            if (!filteredExecutives.hasData) {
+            if (filteredExecutives.connectionState == ConnectionState.waiting) {
               return Center(child: Image.asset('assets/loading.gif', scale: 5));
             }
+            if (filteredExecutives.hasError) {
+              return Center(child: Text("Something went wrong"));
+            }
 
+            if (regionExecutives.isEmpty) {
+              return Center(
+                child: Text('No sales executives found for this region'),
+              );
+            }
             Map<String, int> statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
 
-            return regionExecutives.isEmpty
-                ? Center(child: Text('No sales executives found for this region'))
-                : SingleChildScrollView(
+            return  SingleChildScrollView(
               child: Column(
                 children: [
                   sizedBoxHT10,
