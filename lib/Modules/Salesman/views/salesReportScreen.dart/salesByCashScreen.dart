@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesByCashReportProductListScreen.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -90,125 +91,166 @@ class SalesByCashScreen extends StatelessWidget {
                 }
               ),
               sizedBoxHT10,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Consumer<SaleReportScreenProvider>(
-                    builder: (context, provider, _) {
-                      return Padding(
-                        padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
+              // Column(
+              //   crossAxisAlignment: CrossAxisAlignment.start,
+              //   children: [
+              //     Consumer<SaleReportScreenProvider>(
+              //       builder: (context, provider, _) {
+              //         return Padding(
+              //           padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
+              //           child: Row(
+              //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //             children: [
+              //               if (!provider.showSalesByCashProductList)
+              //                 InkWell(
+              //                   onTap: () {
+              //                     provider.toggleSalesByCashProductsList();
+              //                   },
+              //                   child: Container(
+              //                     width:width/1.1,
+              //                     padding:const EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+              //                     decoration:BoxDecoration(
+              //                       color: blueF1F5,
+              //                       boxShadow:[
+              //                         BoxShadow(
+              //                           color: Colors.black.withOpacity(0.05),
+              //                           blurRadius: 1,
+              //                           spreadRadius: 2,
+              //                         )
+              //                       ],
+              //                       borderRadius: BorderRadius.circular(30)
+              //                     ),
+              //                     child:  Row(
+              //                       mainAxisAlignment:MainAxisAlignment.spaceBetween,
+              //                       children: [
+              //                         Text('Products',
+              //                         style: GoogleFonts.poppins(
+              //                           fontSize: 15,
+              //                           fontWeight: FontWeight.w500,
+              //                           color: grey5454,
+              //                         ),),
+              //                         const SizedBox(width: 10,),
+              //                         const Icon(Icons.keyboard_arrow_down_outlined,color: grey5454,),
+              //                       ],
+              //                     ),
+              //                   ),
+              //                 ),
+              //               if (provider.showSalesByCashProductList)
+              //                 InkWell(
+              //                   onTap: () {
+              //                     provider.toggleSalesByCashProductsList();
+              //                   },
+              //                   child: Container(
+              //                     width:width/1.1,
+              //                     padding:const EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+              //                     decoration:BoxDecoration(
+              //                         color: blueF1F5,
+              //                         boxShadow:[
+              //                           BoxShadow(
+              //                             color: Colors.black.withOpacity(0.05),
+              //                             blurRadius: 1,
+              //                             spreadRadius: 2,
+              //                           )
+              //                         ],
+              //                         borderRadius: BorderRadius.circular(30)
+              //                     ),
+              //                     child:  Row(
+              //                       mainAxisAlignment:MainAxisAlignment.spaceBetween,
+              //                       children: [
+              //                         Text('Products',
+              //                           style: GoogleFonts.poppins(
+              //                             fontSize: 15,
+              //                             fontWeight: FontWeight.w500,
+              //                             color: grey5454,
+              //                           ),),
+              //                         const SizedBox(width: 10,),
+              //                         const Icon(Icons.keyboard_arrow_up_outlined,color: grey5454,),
+              //                       ],
+              //                     ),
+              //                   ),
+              //                 ),
+              //             ],
+              //           ),
+              //         );
+              //       },
+              //     ),
+              //
+              //     Consumer<SaleReportScreenProvider>(
+              //       builder: (context, provider, _) {
+              //         if (!provider.showSalesByCashProductList) {
+              //           return const SizedBox.shrink();
+              //         }
+              //
+              //         return Padding(
+              //           padding: const EdgeInsets.only(left: 17.0, top: 8.0),
+              //           child: ListView.separated(
+              //             separatorBuilder: (context, int index) {
+              //               return const SizedBox(height: 7);
+              //             },
+              //             itemCount: provider.aggregatedProductsList.length,
+              //             shrinkWrap: true,
+              //             physics: const NeverScrollableScrollPhysics(),
+              //             itemBuilder: (context, index) {
+              //               final product = provider.aggregatedProductsList[index];
+              //
+              //               return Row(
+              //                 children: [
+              //                   Expanded(
+              //                     child: Text(
+              //                       '${product['productName'] == "Water"?'Five Gallon Bottle':product['productName']} : ${product['qty'].toStringAsFixed(0)}',
+              //                     ),
+              //                   )
+              //                 ],
+              //               );
+              //             },
+              //           ),
+              //         );
+              //       },
+              //     ),
+              //   ],
+              // ),
+              Consumer<SaleReportScreenProvider>(
+                builder: (context1, provider, _) {
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
+                    child: InkWell(
+                      onTap: () {
+                      callNext(CashProductsTableScreen(), context);
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: blueF1F5,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 1,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                          borderRadius: BorderRadius.circular(30),
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            if (!provider.showSalesByCashProductList)
-                              InkWell(
-                                onTap: () {
-                                  provider.toggleSalesByCashProductsList();
-                                },
-                                child: Container(
-                                  width:width/1.1,
-                                  padding:const EdgeInsets.symmetric(horizontal: 15,vertical: 6),
-                                  decoration:BoxDecoration(
-                                    color: blueF1F5,
-                                    boxShadow:[
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.05),
-                                        blurRadius: 1,
-                                        spreadRadius: 2,
-                                      )
-                                    ],
-                                    borderRadius: BorderRadius.circular(30)
-                                  ),
-                                  child:  Row(
-                                    mainAxisAlignment:MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text('Products',
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w500,
-                                        color: grey5454,
-                                      ),),
-                                      const SizedBox(width: 10,),
-                                      const Icon(Icons.keyboard_arrow_down_outlined,color: grey5454,),
-                                    ],
-                                  ),
-                                ),
+                            Text(
+                              'Products',
+                              style: GoogleFonts.poppins(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                                color: cl000000,
                               ),
-                            if (provider.showSalesByCashProductList)
-                              InkWell(
-                                onTap: () {
-                                  provider.toggleSalesByCashProductsList();
-                                },
-                                child: Container(
-                                  width:width/1.1,
-                                  padding:const EdgeInsets.symmetric(horizontal: 15,vertical: 6),
-                                  decoration:BoxDecoration(
-                                      color: blueF1F5,
-                                      boxShadow:[
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.05),
-                                          blurRadius: 1,
-                                          spreadRadius: 2,
-                                        )
-                                      ],
-                                      borderRadius: BorderRadius.circular(30)
-                                  ),
-                                  child:  Row(
-                                    mainAxisAlignment:MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text('Products',
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w500,
-                                          color: grey5454,
-                                        ),),
-                                      const SizedBox(width: 10,),
-                                      const Icon(Icons.keyboard_arrow_up_outlined,color: grey5454,),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                            ),
+                            const Icon(Icons.keyboard_arrow_right_outlined, color: cl000000),
                           ],
                         ),
-                      );
-                    },
-                  ),
-
-                  Consumer<SaleReportScreenProvider>(
-                    builder: (context, provider, _) {
-                      if (!provider.showSalesByCashProductList) {
-                        return const SizedBox.shrink();
-                      }
-
-                      return Padding(
-                        padding: const EdgeInsets.only(left: 17.0, top: 8.0),
-                        child: ListView.separated(
-                          separatorBuilder: (context, int index) {
-                            return const SizedBox(height: 7);
-                          },
-                          itemCount: provider.aggregatedProductsList.length,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemBuilder: (context, index) {
-                            final product = provider.aggregatedProductsList[index];
-
-                            return Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${product['productName'] == "Water"?'Five Gallon Bottle':product['productName']} : ${product['qty'].toStringAsFixed(0)}',
-                                  ),
-                                )
-                              ],
-                            );
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                      ),
+                    ),
+                  );
+                },
               ),
-              sizedBoxHT10,
+              sizedBoxHT15,
               Consumer<SaleReportScreenProvider>(
                   builder: (context88, provider, child) {
                     return provider.isLoadingCashPayments?
