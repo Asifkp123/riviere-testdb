@@ -189,7 +189,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
                 final isCancelTab = provider.serviceAgreementCategory == "Cancel";
 
-                final showRequestButton = isCancelTab && (hasLostItems && hasCancelItems);
+                final showRequestButton = isCancelTab && (hasLostItems);
 
 
                 return showRequestButton

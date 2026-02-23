@@ -141,7 +141,12 @@ class VehicleStatusScreen extends StatelessWidget {
         folder = 'fujairah';  // ← Changed to lowercase
       } else if (region.contains('al barsha')) {
         folder = 'al_barsha';  // ← Changed to lowercase
-      } else {
+      }
+      else if (region.contains('test region')) {
+        folder = 'Test_region';
+      }
+
+      else {
         return 'assets/coupen_Img.png';
       }
 
@@ -195,7 +200,8 @@ class VehicleStatusScreen extends StatelessWidget {
         if (isType('j')) return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
         if (isType('n')) return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
         if (isType('p')) return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-      } else if (folder == 'al_barsha') {  // ← Changed to lowercase
+      }
+      else if (folder == 'al_barsha') {  // ← Changed to lowercase
         print("Entered Al barsha block");
 
         // if (isType('a')) return 'assets/accessForGrid.png';
@@ -228,6 +234,53 @@ class VehicleStatusScreen extends StatelessWidget {
 
         print("Fallthrough for $normalizedName in Al barsha");
       }
+      else if (folder == 'Test_region') {
+        // ← Changed to lowercase
+        print("Entered Al barsha block");
+
+        // if (isType('a')) return 'assets/accessForGrid.png';
+        if (isType('a')) {
+          // String path = 'assets/accessForGrid.png';
+          String path =
+              'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+          print("Returning path for Al barsha A coupon: $path");
+          return path;
+        }
+        if (isType('b'))
+          return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+        if (isType('c'))
+          return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+        if (isType('j'))
+          return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
+        if (isType('n'))
+          return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
+        if (isType('p'))
+          return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
+
+        // Heuristic mapping for other types
+        if (isType('m') || isType('t') || isType('y')) {
+          print("Heuristic C triggered for $normalizedName");
+          return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+        }
+        if (isType('l') ||
+            isType('s') ||
+            isType('w') ||
+            isType('x') ||
+            isType('v') ||
+            isType('q')) {
+          print("Heuristic B triggered for $normalizedName");
+          return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+        }
+        if (isType('g') || isType('k') || isType('r') || isType('u')) {
+          print("Heuristic A triggered for $normalizedName");
+          return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
+        }
+
+        print("Fallthrough for $normalizedName in Al barsha");
+        return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+      }
+
+
 
       print("Returning default Al barsha A coupon");
       String defaultPath = 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
