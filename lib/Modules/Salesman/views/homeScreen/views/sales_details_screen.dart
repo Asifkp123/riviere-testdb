@@ -111,7 +111,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      sizedBoxHT20,
+                      sizedBoxHT10,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [

@@ -150,7 +150,7 @@ class StockItem {
 
   factory StockItem.fromMap(Map<String, dynamic> map) {
     return StockItem(
-      name: map['NAME'] ?? '',
+      name: map['PRODUCT_NAME'] ?? map['NAME'] ?? '',
       productId: map['PRODUCT_ID'] ?? '',
       categoryId: map['PRODUCT_CATEGORY_ID'] ?? '',
       categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',

@@ -16,9 +16,8 @@ class HeadCashierHomeDetailsPdfService {
     final font = pw.Font.helvetica();
     final boldFont = pw.Font.helveticaBold();
 
-    // Define Fixed Column Widths
     const double colWidthSl = 20;
-    const double colWidthRoute = 80;
+    const double colWidthRoute = 100;
     const double colWidthPrice = 22;
 
     final double colWidth5GallonSection = priceHeaders.length * colWidthPrice;
@@ -98,12 +97,12 @@ class HeadCashierHomeDetailsPdfService {
                         style: pw.TextStyle(font: boldFont, fontSize: 6),
                         textAlign: pw.TextAlign.center),
                   ),
-                  // Route & Executive
+                  // Route / Staff
                   pw.Container(
                     height: 40,
                     color: PdfColors.green50,
                     alignment: pw.Alignment.center,
-                    child: pw.Text('Route / Executive',
+                    child: pw.Text('Route / Staff',
                         style: pw.TextStyle(font: boldFont, fontSize: 6),
                         textAlign: pw.TextAlign.center),
                   ),
@@ -207,55 +206,55 @@ class HeadCashierHomeDetailsPdfService {
                         couponHeaders.length +
                         focHeaders.length +
                         couponBookHeaders.length):
-                    pw.FixedColumnWidth(colWidthPrice),
+                    pw.FixedColumnWidth(colWidthPrice), // Deposit Qty
                 (3 +
                         priceHeaders.length +
                         couponHeaders.length +
                         focHeaders.length +
                         couponBookHeaders.length):
-                    pw.FixedColumnWidth(colWidthPrice),
+                    pw.FixedColumnWidth(colWidthPrice), // Deposit Amnt
                 (4 +
                         priceHeaders.length +
                         couponHeaders.length +
                         focHeaders.length +
                         couponBookHeaders.length):
-                    pw.FixedColumnWidth(colWidthPrice),
+                    pw.FixedColumnWidth(colWidthPrice), // Loss Qty
                 (5 +
                         priceHeaders.length +
                         couponHeaders.length +
                         focHeaders.length +
                         couponBookHeaders.length):
-                    pw.FixedColumnWidth(colWidthPrice),
+                    pw.FixedColumnWidth(colWidthPrice), // Loss Amnt
                 (6 +
                         priceHeaders.length +
                         couponHeaders.length +
                         focHeaders.length +
                         couponBookHeaders.length):
-                    pw.FixedColumnWidth(colWidthPrice),
+                    pw.FixedColumnWidth(colWidthPrice), // Cooler Qty
                 (7 +
                         priceHeaders.length +
                         couponHeaders.length +
                         focHeaders.length +
                         couponBookHeaders.length):
-                    pw.FixedColumnWidth(colWidthPrice),
+                    pw.FixedColumnWidth(colWidthPrice), // Cooler Amnt
                 (8 +
                         priceHeaders.length +
                         couponHeaders.length +
                         focHeaders.length +
                         couponBookHeaders.length):
-                    pw.FixedColumnWidth(colWidthPrice),
+                    pw.FixedColumnWidth(colWidthPrice), // Pump
                 (9 +
                         priceHeaders.length +
                         couponHeaders.length +
                         focHeaders.length +
                         couponBookHeaders.length):
-                    pw.FixedColumnWidth(colWidthPrice),
+                    pw.FixedColumnWidth(colWidthPrice), // Dispenser
                 (10 +
                         priceHeaders.length +
                         couponHeaders.length +
                         focHeaders.length +
                         couponBookHeaders.length):
-                    pw.FixedColumnWidth(colWidthPrice),
+                    pw.FixedColumnWidth(colWidthPrice), // Pet
                 (11 +
                         priceHeaders.length +
                         couponHeaders.length +
@@ -264,16 +263,16 @@ class HeadCashierHomeDetailsPdfService {
                     pw.FixedColumnWidth(colWidthTotalSales),
               },
               children: [
-                ...dataRows.asMap().entries.expand((entry) {
+                ...dataRows.asMap().entries.map((entry) {
                   final index = entry.key;
                   final row = entry.value;
 
-                  // Row 1: SL NO, Route Number, and Sales Data
-                  final row1 = pw.TableRow(
+                  return pw.TableRow(
                     children: [
                       _cell((index + 1).toString(), font,
                           align: pw.TextAlign.center),
-                      _cell("${row['routeNumber']}", font,
+                      _cell("${row['name']}",
+                          row['isBold'] == true ? boldFont : font,
                           align: pw.TextAlign.center),
                       ...priceHeaders
                           .map((h) => _cell(_formatVal(row[h]), font)),
@@ -294,37 +293,12 @@ class HeadCashierHomeDetailsPdfService {
                       _cell(_formatVal(row['TOTAL_SALES']), font, isBold: true),
                     ],
                   );
-
-                  // Row 2: Executive Name (spanning below route number)
-                  final row2 = pw.TableRow(
-                    children: [
-                      _cell('', font), // Empty SL NO
-                      _cell("${row['executiveName'] ?? ''}", font,
-                          align: pw.TextAlign.center), // Staff Name
-                      ...priceHeaders.map((e) => _cell('', font)),
-                      ...couponHeaders.map((e) => _cell('', font)),
-                      ...focHeaders.map((e) => _cell('', font)),
-                      ...couponBookHeaders.map((e) => _cell('', font)),
-                      _cell('', font),
-                      _cell('', font),
-                      _cell('', font),
-                      _cell('', font),
-                      _cell('', font),
-                      _cell('', font),
-                      _cell('', font),
-                      _cell('', font),
-                      _cell('', font),
-                      _cell('', font),
-                    ],
-                  );
-
-                  return [row1, row2];
                 }),
                 // Total Row
                 pw.TableRow(
                   decoration: const pw.BoxDecoration(color: PdfColors.grey200),
                   children: [
-                    pw.Container(),
+                    pw.Container(), // SL NO
                     _cell('Total', boldFont, align: pw.TextAlign.center),
                     ...priceHeaders.map(
                         (h) => _cell(_formatVal(columnTotals[h]), boldFont)),

@@ -3961,8 +3961,7 @@ class CashierProvider with ChangeNotifier {
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
-          (totalSalesAmount + saleByCouponAmount) -
-              lostBillsTotal, // index 0 totel sale amount
+          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) -
@@ -7401,6 +7400,8 @@ class CashierProvider with ChangeNotifier {
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
       final billId = doc.id;
+      print(doc.id);
+      print("dsfjnsdfnhj");
       final fiveGallonVatAmount =
           (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
@@ -7430,18 +7431,45 @@ class CashierProvider with ChangeNotifier {
       }
 
       // ---- Add WATER details ----
-      double waterLineAmount = netFilled * waterPrice;
+      // double waterLineAmount = netFilled * waterPrice;
+      //
+      // productMap["Water"]!['count'] += netFilled; // ✅ ADD THIS LINE
+      // productMap["Water"]!['totalAmount'] += waterLineAmount;
 
-      productMap["Water"]!['count'] += netFilled; // ✅ ADD THIS LINE
+      int totalRedeemedCount = 0;
+      if (data["PAYMENT_TYPE"] != null &&
+          (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final List<dynamic> couponDetailsList =
+            (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
+        for (var couponEntry in couponDetailsList) {
+          final Map<String, dynamic> couponMap =
+          couponEntry as Map<String, dynamic>;
+          final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
+          totalRedeemedCount += redeemedCount;
+        }
+      }
+
+      double adjustedWaterCount = netFilled - totalRedeemedCount.toDouble();
+      double waterLineAmount = adjustedWaterCount * waterPrice;
+
+      productMap["Water"]!['count'] += adjustedWaterCount;
       productMap["Water"]!['totalAmount'] += waterLineAmount;
 
       productMap["Water"]!['details'].add({
         'billId': billId,
         'date': data["ADDED_BY_DATE"],
-        'quantity': netFilled,
+        'quantity': adjustedWaterCount,
         'unitPrice': waterPrice,
         'amount': waterLineAmount,
       });
+
+      // productMap["Water"]!['details'].add({
+      //   'billId': billId,
+      //   'date': data["ADDED_BY_DATE"],
+      //   'quantity': netFilled,
+      //   'unitPrice': waterPrice,
+      //   'amount': waterLineAmount,
+      // });
 
       // ---- ADD FOC BOTTLES TRACKING ----
       if (foc > 0) {
@@ -9470,7 +9498,8 @@ class CashierProvider with ChangeNotifier {
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
 
     try {
@@ -9757,6 +9786,10 @@ class CashierProvider with ChangeNotifier {
         // in 'by coupon' below via data["COUPON"] and shown in the
         // Coupon column on the Water row in the UI.
         // (No code needed here — just don't process COUPON_DETAILS as rows.)
+        if (agreementType == "RETURN" &&
+            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
+          continue;
+        }
 
         customersByCashReceivedList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
@@ -10054,7 +10087,9 @@ class CashierProvider with ChangeNotifier {
             print("RETURN skipped for duplicate customer: $customerId");
             continue;
           }
-
+          if ((data["TOTAL_PRICE"] ?? 0).toDouble() == 0) {
+            continue;
+          }
           List<Map<String, dynamic>> productsList = [];
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -10349,7 +10384,8 @@ class CashierProvider with ChangeNotifier {
     regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
     try {
       final billsSnapshot = await db
@@ -10638,7 +10674,10 @@ class CashierProvider with ChangeNotifier {
 
         // ---------------- COUPON_DETAILS → only for 'by coupon' total ----------------
         // Do NOT add product rows — amount shown in Coupon column via 'by coupon'.
-
+        if (agreementType == "RETURN" &&
+            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
+          continue;
+        }
         customersByCashReceivedList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
@@ -10838,7 +10877,9 @@ class CashierProvider with ChangeNotifier {
             print("RETURN skipped for duplicate customer: $customerId");
             continue;
           }
-
+          if ((data["TOTAL_PRICE"] ?? 0).toDouble() == 0) {
+            continue;
+          }
           List<Map<String, dynamic>> productsList = [];
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -15297,7 +15338,7 @@ class CashierProvider with ChangeNotifier {
 
         String couponId = productData['COUPON_ID'] ?? '';
         if (couponId.isNotEmpty) {
-          String productName = productData['NAME'] ?? '';
+          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
           String serialNumber = productData['SERIAL_NUMBER'] ?? '';
           int leafCount = productData['LEAF_COUNT'] ?? 0;

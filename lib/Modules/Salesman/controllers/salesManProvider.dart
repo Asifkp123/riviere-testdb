@@ -5713,7 +5713,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -5757,6 +5758,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> returnAgreementMap = {};
       Map<String, dynamic> lostAgreementMap = {};
       Map<String, dynamic> cancelAgreementMap = {};
+
       List<String> paymentTypeList = [];
       if (fromWhere == "PHONE_ORDER") {
         salesMap["PHONE_ORDER_ID"] = phoneOrderId;
@@ -5990,7 +5992,9 @@ class SalesManProvider extends ChangeNotifier {
         callType,
         ticketData,
       );
-
+      if (isCancelAgreement != "YES") {
+        salesMap["TOTAL_BILL_AMOUNT"] = salesDetailsGrandTotal;
+      }
       Map<String, dynamic> couponMap = {};
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
         couponMap[coupon.couponName] = createCouponMap(
@@ -6215,6 +6219,58 @@ class SalesManProvider extends ChangeNotifier {
           .collection("TRANSACTIONS")
           .doc("${customerData.route}_$key")
           .set(salesMap, SetOptions(merge: true));
+
+      // update coupon book new added to customer
+      // Check existing customer coupons to decide full store vs partial update
+      final existingCouponIds =
+          customerCouponList.map((c) => c.couponId).toSet();
+
+      Map<String, dynamic> couponBookDate = {};
+      for (var coupon in getSelectedCouponItems()) {
+        if (existingCouponIds.contains(coupon.couponId)) {
+          log("Existing coupon — add new leafCount to existing totals ${coupon.couponName}");
+          // Existing coupon — add new leafCount to existing totals
+          final existing = customerCouponList
+              .firstWhere((c) => c.couponId == coupon.couponId);
+          couponBookDate[coupon.couponId] = {
+            'TOTAL_LEAF': existing.totalLeaf + coupon.leafCount,
+            'CURRENT_STOCK': existing.currentStock + coupon.leafCount,
+          };
+        } else {
+          // New coupon — store the full map
+          couponBookDate[coupon.couponId] = {
+            'BOTTLE_COUNT': coupon.numberOfBottles,
+            'COUPON_ID': coupon.couponId,
+            'COUPON_IMAGE': coupon.couponImage,
+            'COUPON_LEAF_CALCULATION_PRICE': coupon.couponOfferPrice,
+            'COUPON_PRICE': coupon.couponPrice,
+            'DESCRIPTION': coupon.description,
+            'LEAF_COUNT': coupon.leafCount,
+            'TOTAL_LEAF': coupon.leafCount,
+            'CURRENT_STOCK': coupon.leafCount,
+            'NAME': coupon.couponName,
+            'REGION': coupon.region,
+            'REGION_ID': coupon.regionId,
+            'SERIAL_NUMBER': coupon.serialNumber,
+            'SYMBOL': coupon.symbol,
+            'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
+            'OFFER': coupon.couponOfferPrice,
+            'PRICE': coupon.couponPrice,
+            'OFFER_PRICE': coupon.couponOfferPrice,
+            'IMAGE_URL': coupon.couponImage,
+            'USED_LEAF_COUNT': 0,
+          };
+        }
+      }
+      // Add coupons to COUPONS subcollection
+      for (var entry in couponBookDate.entries) {
+        await db
+            .collection("CUSTOMERS")
+            .doc(customerData.customerId)
+            .collection("COUPONS")
+            .doc(entry.key)
+            .set(entry.value, SetOptions(merge: true));
+      }
 
       //if payment type contains coupon and only for customer coupon selected
       if (selectedPaymentTypes.contains("Coupon") &&
@@ -6710,7 +6766,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  ) async {
+  )
+  async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -11682,83 +11739,30 @@ class SalesManProvider extends ChangeNotifier {
         .get();
 
     if (query.docs.isNotEmpty) {
+      print("askaksdkdkdk");
       couponsDataList.clear();
 
 
-      // Load Asset Manifest to check for existence of coupon images
-      final manifestContent = await rootBundle.loadString('AssetManifest.json');
-      final Map<String, dynamic> manifestMap = json.decode(manifestContent);
-      final assetKeys = manifestMap.keys.toList();
-
       for (var element in query.docs) {
         Map<dynamic, dynamic> map = element.data();
-        String couponName = map["NAME"] ?? "";
-        String regionName = map["REGION"] ?? "";
-
-        // Check if asset exists for this coupon
-        bool exists = false;
-        String region = regionName.toLowerCase();
-        String folder = '';
-
-        if (region.contains('abu dhabi')) {
-          folder = 'abudhabi';
-        } else if (region.contains('ajman')) {
-          folder = 'ajman';
-        } else if (region.contains('al ain')) {
-          folder = 'al ain';
-        } else if (region.contains('dubai') ||
-            region.contains('sharjah') ||
-            region.contains('dxb') ||
-            region.contains('srj')) {
-          folder = 'dxb and srj';
-        } else if (region.contains('fujairah')) {
-          folder = 'Fujairah';
-        } else if (region.contains('al barsha')) {
-          folder = 'al_barsha';
-        }
-
-        if (folder.isNotEmpty) {
-          String normalizedName = couponName.toLowerCase();
-          String? type;
-          RegExp couponPattern = RegExp(
-              r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)',
-              caseSensitive: false);
-          Match? match = couponPattern.firstMatch(normalizedName);
-          type = (match?.group(1) ?? match?.group(2))?.toLowerCase();
-
-          if (type != null) {
-            String expectedFilePrefix = "${type.toUpperCase()}-COUPON-";
-            exists = assetKeys.any((key) {
-              bool folderMatch =
-                  key.toLowerCase().contains("/${folder.toLowerCase()}/");
-              if (!folderMatch) return false;
-              String fileName = key.split('/').last;
-              return fileName.toUpperCase().startsWith(expectedFilePrefix);
-            });
-          }
-        }
-
-        if (exists) {
-          couponsDataList.add(CouponDetailsModel(
-            map["COUPON_ID"] ?? "",
-            map["COUPON_IMAGE"] ?? "",
-            map["NAME"] ?? "",
-            map["SYMBOL"] ?? "",
-            map["REGION"] ?? "",
-            map["REGION_ID"] ?? "",
-            map["DESCRIPTION"] ?? "",
-            false,
-            map["COUPON_PRICE"] ?? 0,
-            map["COUPON_OFFER_PRICE"] ?? 0,
-            map["BOTTLE_COUNT"] ?? 0,
-            map["LEAF_COUNT"] ?? 0,
-            map["STOCK"] ?? 0,
-            map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
-            map["SERIAL_NUMBER"] ?? '',
-          ));
-        }
-        print(couponsDataList.map((e) => e.couponName));
-
+        
+        couponsDataList.add(CouponDetailsModel(
+          map["COUPON_ID"] ?? "",
+          map["COUPON_IMAGE"] ?? "",
+          map["NAME"] ?? "",
+          map["SYMBOL"] ?? "",
+          map["REGION"] ?? "",
+          map["REGION_ID"] ?? "",
+          map["DESCRIPTION"] ?? "",
+          false,
+          map["COUPON_PRICE"] ?? 0,
+          map["COUPON_OFFER_PRICE"] ?? 0,
+          map["BOTTLE_COUNT"] ?? 0,
+          map["LEAF_COUNT"] ?? 0,
+          map["STOCK"] ?? 0,
+          map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+          map["SERIAL_NUMBER"] ?? '',
+        ));
       }
       print("couponsDataList.map((e) => e.couponName");
 
@@ -11813,7 +11817,7 @@ class SalesManProvider extends ChangeNotifier {
   //   }
   // }
 
-  Future<void> fetchCouponsStaff(String salesmanId) async {
+Future<void> fetchCouponsStaff(String salesmanId) async {
     print("fetchCouponsStaff called for salesmanId: $salesmanId");
     couponsDataList.clear();
     notifyListeners();
@@ -11826,99 +11830,31 @@ class SalesManProvider extends ChangeNotifier {
           .get();
 
       if (stockQuery.docs.isNotEmpty) {
-        couponsDataList.clear();
-
-        // 🔥 Load Asset Manifest
-        final manifestContent =
-        await rootBundle.loadString('AssetManifest.json');
-        final Map<String, dynamic> manifestMap =
-        json.decode(manifestContent);
-        final assetKeys = manifestMap.keys.toList();
-
+        print("hiiii");
+        print("hiiii11111111111111111111111");
         for (var stockDoc in stockQuery.docs) {
           Map<dynamic, dynamic> map = stockDoc.data();
 
           if (map["COUPON_ID"] != null &&
               map["COUPON_ID"].toString().isNotEmpty) {
 
-            String couponName = map["NAME"] ?? "";
-            String regionName = map["REGION"] ?? "";
-
-            bool exists = false;
-            String region = regionName.toLowerCase();
-            String folder = '';
-
-            // 🔥 Folder Logic
-            if (region.contains('abu dhabi')) {
-              folder = 'abudhabi';
-            } else if (region.contains('ajman')) {
-              folder = 'ajman';
-            } else if (region.contains('al ain')) {
-              folder = 'al ain';
-            } else if (region.contains('dubai') ||
-                region.contains('sharjah') ||
-                region.contains('dxb') ||
-                region.contains('srj')) {
-              folder = 'dxb and srj';
-            } else if (region.contains('fujairah')) {
-              folder = 'Fujairah';
-            } else if (region.contains('al barsha')) {
-              folder = 'al_barsha';
-            }
-
-            if (folder.isNotEmpty) {
-              String normalizedName = couponName.toLowerCase();
-              String? type;
-
-              RegExp couponPattern = RegExp(
-                  r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)',
-                  caseSensitive: false);
-
-              Match? match =
-              couponPattern.firstMatch(normalizedName);
-
-              type = (match?.group(1) ?? match?.group(2))?.toLowerCase();
-
-              if (type != null) {
-                String expectedFilePrefix =
-                    "${type.toUpperCase()}-COUPON-";
-
-                exists = assetKeys.any((key) {
-                  bool folderMatch =
-                  key.toLowerCase().contains(
-                      "/${folder.toLowerCase()}/");
-
-                  if (!folderMatch) return false;
-
-                  String fileName = key.split('/').last;
-
-                  return fileName
-                      .toUpperCase()
-                      .startsWith(expectedFilePrefix);
-                });
-              }
-            }
-
-            // ✅ Add only if image exists
-            if (exists) {
-              couponsDataList.add(CouponDetailsModel(
-                map["COUPON_ID"] ?? "",
-                map["COUPON_IMAGE"] ?? "",
-                map["NAME"] ?? "",
-                map["SYMBOL"] ?? "",
-                map["REGION"] ?? "",
-                map["REGION_ID"] ?? "",
-                map["DESCRIPTION"] ?? "",
-                false,
-                map["COUPON_PRICE"] ?? 0,
-                map["COUPON_OFFER_PRICE"] ?? 0,
-                map["BOTTLE_COUNT"] ?? 0,
-                map["LEAF_COUNT"] ?? 0,
-                map["STOCK"] ?? 0,
-                map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
-                map["SERIAL_NUMBER"] ?? '',
-              ));
-            }
+            couponsDataList.add(CouponDetailsModel(
+              map["COUPON_ID"] ?? "",
+              map["COUPON_IMAGE"] ?? "",
+              map["NAME"] ?? "",
+              map["SYMBOL"] ?? "",
+              map["REGION"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["DESCRIPTION"] ?? "",
+              false,
+              map["COUPON_PRICE"] ?? 0,
+              map["COUPON_OFFER_PRICE"] ?? 0,
+              map["BOTTLE_COUNT"] ?? 0,
+              map["LEAF_COUNT"] ?? 0,
+              map["STOCK"] ?? 0,
+              map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+              map["SERIAL_NUMBER"] ?? '',
+            ));
           }
         }
 
@@ -12131,11 +12067,10 @@ class SalesManProvider extends ChangeNotifier {
     String card = paymentControllers['Card']?.text ?? '0';
     double cardTotal = card.trim().isEmpty ? 0.0 : double.parse(card);
 
-    final hasExtraConditions =
-        extraFiveGallonDepositQty != 0 ||
-            extraFiveGallonFacilityQty != 0 ||
-            (extraAgreementItems.isNotEmpty ||
-                extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
+    final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
+        extraFiveGallonFacilityQty != 0 ||
+        (extraAgreementItems.isNotEmpty ||
+            extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
 
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
 
@@ -12144,7 +12079,6 @@ class SalesManProvider extends ChangeNotifier {
         couponsDataList.any((item) => item.isSelected) ||
         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
         fiveGallonLostFacility > 0;
-
 
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
@@ -12158,7 +12092,8 @@ class SalesManProvider extends ChangeNotifier {
         summary.filledfivegallonbottle > 0 ||
         summary.products.values.any((item) =>
             (item.productCategory == "Accessories" && item.plans == "Sale") ||
-            item.productCategory == "Pet Bottles") ||(summary.agreementType == "LOST") ||
+            item.productCategory == "Pet Bottles") ||
+        (summary.agreementType == "LOST") ||
         summary.couponDataList.values.isNotEmpty);
   }
 
@@ -15328,6 +15263,7 @@ class SalesManProvider extends ChangeNotifier {
         'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
       };
 
+      print('$hasLostItems Has Lost Items ');
       if (hasLostItems) {
         Map<String, dynamic> lostProductsMap = {};
         int lostIndex = 0;
@@ -15397,10 +15333,10 @@ class SalesManProvider extends ChangeNotifier {
             }
           }
 
-          if (productsMap.isEmpty) {
-            print(" No products to add!");
-            return;
-          }
+          // if (productsMap.isEmpty) {
+          //   print(" No products to add!");
+          //   return;
+          // }
         }
 
         for (var accessory
@@ -15419,7 +15355,7 @@ class SalesManProvider extends ChangeNotifier {
           };
           lostIndex++;
         }
-
+        print("ifsectionnnnnnnnnnnnnnnnnnnnnnn33");
         final lostFiveGallonData = {
           "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
           "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
@@ -15449,7 +15385,7 @@ class SalesManProvider extends ChangeNotifier {
             "PRICE": item.price,
           };
         }
-
+        print("ifsectionnnnnnnnnnnnnnnnnnnnnnn4444");
         Map<String, dynamic> lostProductsNotGiven = {};
         if (inHandFiveGallonQty > 0) {
           lostProductsNotGiven["FIVE_GALLON"] = {
@@ -15466,7 +15402,7 @@ class SalesManProvider extends ChangeNotifier {
             "PRICE": customerData.fiveGallonBottle.depositPrice,
           };
         }
-
+        print("ifsectionnnnnnnnnnnnnnnnnnnnnnn555");
         inHandProductQty.forEach((productId, qty) {
           if (qty > 0) {
             final product = cancelledAccessoriesList.firstWhere(
@@ -15565,6 +15501,8 @@ class SalesManProvider extends ChangeNotifier {
           'LOST_PRODUCTS_GIVEN': lostProductsGiven,
           'LOST_PRODUCTS_NOT_GIVEN': lostProductsNotGiven,
         };
+
+        print('$hasLostItems KRJFNRJKFNRKRF Cl$key');
         await db
             .collection("CUSTOMER_CARE_LOGS")
             .doc("Lt$key")
@@ -15574,6 +15512,8 @@ class SalesManProvider extends ChangeNotifier {
         cancelAgreementMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
         cancelAgreementMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
       }
+
+
 
       await db
           .collection("CUSTOMER_CARE_LOGS")
