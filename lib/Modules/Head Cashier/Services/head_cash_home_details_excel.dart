@@ -45,13 +45,13 @@ class HeadCashierHomeDetailsExcelService {
       slCell.cellStyle = headerStyle;
       colIndex++;
 
-      // ROUTE / EXECUTIVE
+      // ROUTE / STAFF
       sheet.merge(
           CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0),
           CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 1));
       var routeCell = sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: 0));
-      routeCell.value = 'Route / Executive';
+      routeCell.value = 'Route / Staff';
       routeCell.cellStyle = headerStyle;
       colIndex++;
 
@@ -262,11 +262,11 @@ class HeadCashierHomeDetailsExcelService {
                 columnIndex: currentCol++, rowIndex: rowIndex))
             .value = i + 1;
 
-        // ROUTE
+        // ROUTE / STAFF
         sheet
             .cell(CellIndex.indexByColumnRow(
                 columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = row['routeNumber'] ?? '';
+            .value = row['name'] ?? '';
 
         // 5 GALLON
         for (var h in priceHeaders) {
@@ -354,20 +354,7 @@ class HeadCashierHomeDetailsExcelService {
                 .value =
             (row['PET_TISSUE_AMNT'] ?? 0) == 0 ? '' : row['PET_TISSUE_AMNT'];
 
-        // TOTAL SALES
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: currentCol++, rowIndex: rowIndex))
-            .value = (row['TOTAL_SALES'] ?? 0) == 0 ? '' : row['TOTAL_SALES'];
-
-        // --- ROW 2: EXECUTIVE NAME ---
-        int nextRow = rowIndex + 1;
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: 1, rowIndex: nextRow)) // Route/Exec column
-            .value = row['executiveName'] ?? '';
-
-        rowIndex += 2;
+        rowIndex++;
       }
 
       // ================= FOOTER =================
