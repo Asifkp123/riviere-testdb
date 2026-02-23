@@ -723,7 +723,10 @@ else if( type=="Rescheduled Orders"){
   //     debugPrint("Error in getPendingTasksHeaderCount: $e");
   //   }
   // }
+  bool isLoadingHeaderCount = false;
   Future<void> getPendingTasksHeaderCount() async {
+    isLoadingHeaderCount = true;
+    notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
@@ -867,6 +870,9 @@ else if( type=="Rescheduled Orders"){
       notifyListeners();
     } catch (e) {
       debugPrint("Error in getPendingTasksHeaderCount: $e");
+    } finally {
+      isLoadingHeaderCount = false;
+      notifyListeners();
     }
   }
 

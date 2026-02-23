@@ -10109,7 +10109,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
         String productId = productData['PRODUCT_ID'] ?? '';
-        String productName = productData['NAME'] ?? '';
+        String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
         String productImage = productData['PRODUCT_IMAGE'] ?? '';
         int stock = productData['STOCK'] ?? 0;
@@ -12013,7 +12013,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? '';
+          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
           // print("Product: $productName | Category: $categoryName | Stock: $stock");
@@ -12127,7 +12127,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? '';
+          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
           print("Product: $productName | Category: $categoryName | Stock: $stock");
@@ -14769,7 +14769,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
           String subCategoryName = productData['PRODUCT_SUB_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? '';
+          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
           totalProductsProcessed++;

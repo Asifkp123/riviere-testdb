@@ -3303,7 +3303,7 @@ selectedRouteForVacationCustomer(String route){
       productDoc.data() as Map<String, dynamic>;
 
       String productId = productData['PRODUCT_ID'] ?? '';
-      String productName = productData['NAME'] ?? '';
+      String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
       String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
       String productImage = productData['PRODUCT_IMAGE'] ?? '';
       int stock = productData['STOCK'] ?? 0;
@@ -3366,7 +3366,7 @@ selectedRouteForVacationCustomer(String route){
         final productData = productDoc.data() as Map<String, dynamic>;
 
         String productId = productData['PRODUCT_ID'] ?? '';
-        String productName = productData['NAME'] ?? '';
+        String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
         String productImage = productData['PRODUCT_IMAGE'] ?? '';
         int stock = (productData['STOCK'] ?? 0) as int;
@@ -3550,7 +3550,7 @@ selectedRouteForVacationCustomer(String route){
       productDoc.data() as Map<String, dynamic>;
 
       String productId = productData['PRODUCT_ID'] ?? '';
-      String productName = productData['NAME'] ?? '';
+      String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
       String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
       String productImage = productData['PRODUCT_IMAGE'] ?? '';
       int stock = productData['STOCK'] ?? 0;
@@ -7441,7 +7441,7 @@ selectedRouteForVacationCustomer(String route){
       productDoc.data() as Map<String, dynamic>;
 
       String productId = productData['PRODUCT_ID'] ?? '';
-      String productName = productData['NAME'] ?? '';
+      String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
       String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
       String productImage = productData['PRODUCT_IMAGE'] ?? '';
       int stock = productData['STOCK'] ?? 0;
