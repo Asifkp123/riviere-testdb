@@ -3961,8 +3961,7 @@ class CashierProvider with ChangeNotifier {
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
-          (totalSalesAmount + saleByCouponAmount) -
-              lostBillsTotal, // index 0 totel sale amount
+          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) -
@@ -9470,7 +9469,8 @@ class CashierProvider with ChangeNotifier {
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
 
     try {
@@ -9757,6 +9757,10 @@ class CashierProvider with ChangeNotifier {
         // in 'by coupon' below via data["COUPON"] and shown in the
         // Coupon column on the Water row in the UI.
         // (No code needed here — just don't process COUPON_DETAILS as rows.)
+        if (agreementType == "RETURN" &&
+            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
+          continue;
+        }
 
         customersByCashReceivedList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
@@ -10054,7 +10058,9 @@ class CashierProvider with ChangeNotifier {
             print("RETURN skipped for duplicate customer: $customerId");
             continue;
           }
-
+          if ((data["TOTAL_PRICE"] ?? 0).toDouble() == 0) {
+            continue;
+          }
           List<Map<String, dynamic>> productsList = [];
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
@@ -10349,7 +10355,8 @@ class CashierProvider with ChangeNotifier {
     regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
     try {
       final billsSnapshot = await db
@@ -10638,7 +10645,10 @@ class CashierProvider with ChangeNotifier {
 
         // ---------------- COUPON_DETAILS → only for 'by coupon' total ----------------
         // Do NOT add product rows — amount shown in Coupon column via 'by coupon'.
-
+        if (agreementType == "RETURN" &&
+            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
+          continue;
+        }
         customersByCashReceivedList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
@@ -10838,7 +10848,9 @@ class CashierProvider with ChangeNotifier {
             print("RETURN skipped for duplicate customer: $customerId");
             continue;
           }
-
+          if ((data["TOTAL_PRICE"] ?? 0).toDouble() == 0) {
+            continue;
+          }
           List<Map<String, dynamic>> productsList = [];
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
