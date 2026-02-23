@@ -474,8 +474,7 @@ class _CustomerSalesDetailsScreenState
                                       final prefs =
                                           await SharedPreferences.getInstance();
                                       // final staffRouteId = prefs.getStringList('routeId');
-                                      final selectedId =
-                                          await PrefsHelper.getSelectedId();
+                                      final selectedId = await PrefsHelper.getSelectedId();
 
                                       await provider.decreaseDepositQuantity(
                                           context,
@@ -513,9 +512,13 @@ class _CustomerSalesDetailsScreenState
                                         final int? newVal = int.tryParse(value);
                                         final prefs = await SharedPreferences
                                             .getInstance();
-                                        final staffRouteId =
-                                            prefs.getStringList('routeId');
-                                        final stockId = staffRouteId!.first;
+                                        // final staffRouteId =
+                                        //     prefs.getStringList('routeId');
+                                        // final stockId = staffRouteId!.first;
+
+                                        final selectedId =
+                                        await PrefsHelper.getSelectedId();
+
                                         final productId = provider
                                             .fiveGallonList.first.productId;
 
@@ -523,7 +526,7 @@ class _CustomerSalesDetailsScreenState
                                           await provider.setDepositQuantity(
                                               context,
                                               newVal,
-                                              stockId,
+                                              selectedId,
                                               productId);
                                           provider.calculateOrderTotal(context);
                                         } else {
@@ -567,6 +570,8 @@ class _CustomerSalesDetailsScreenState
                                           await PrefsHelper.getSelectedId();
 
                                       print("useerid" + widget.userId);
+                                      print(selectedId);
+                                      print("selectedId");
                                       await provider.increaseDepositQuantity(
                                           context,
                                           selectedId,

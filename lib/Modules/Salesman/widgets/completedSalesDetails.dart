@@ -840,11 +840,9 @@ class _CompletedSalesDetailsScreenState
                                     1 &&
                                 paymentTypes.any((type) =>
                                     type.toString().toUpperCase() == "COUPON"))||((summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice)==summary.totalBillAmount);
+                                    bool agreementType=summary.agreementType=='CANCEL';
 
-                                    print('$isOnlyCouponPayment JDEJFNEJFENJF ${summary.totalBillAmount} '
-                                        '${(summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice)}');
-
-                                    return !isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData)?
+                                    return !agreementType &&!isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData)?
                                     Container(
                                       margin: const EdgeInsets.only(top: 15,bottom: 10),
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
