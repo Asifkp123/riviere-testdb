@@ -7861,12 +7861,8 @@ print("callType in tableeeeeeeeeeeeeeeeee: $callType");
       }
 
       if (salesmanPro.lostFacilityFiveGallon != 0) {
-        String price = isLostAdjustment
-            ? '0'
-            : customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2);
-        String amount = isLostAdjustment
-            ? '0.0'
-            : (customerData.fiveGallonBottle.depositPrice * salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2);
+        String price = customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2);
+        String amount = (customerData.fiveGallonBottle.depositPrice * salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2);
 
         tableData.add([
           'Five Gallon',
