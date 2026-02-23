@@ -14,8 +14,8 @@ import '../../../../Cashier(Web)/Views/sales_by_creditCustomers.dart';
 import '../../../../Sales Executive/models/salesReportModelForSe.dart';
 
 class StatsGridForHeadCashier extends StatelessWidget {
-  String  adminRegionId;
-   StatsGridForHeadCashier({super.key,required this.adminRegionId});
+  String adminRegionId;
+  StatsGridForHeadCashier({super.key, required this.adminRegionId});
 
   @override
   Widget build(BuildContext context) {
@@ -30,46 +30,62 @@ class StatsGridForHeadCashier extends StatelessWidget {
           crossAxisSpacing: 16,
           mainAxisExtent: 120),
       children: [
-        Consumer2<HeadCashierMainProvider,CashierProvider>(
-            builder: (context58,mainPro,cashierPro,child) {
-            return InkWell(
-              onTap: () async {
-                // cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
-                await cashierPro.fetchTotalProductsFromTotalSalesForHC(adminRegionId,context);
-                provider.showTotalSalesAmountScreen();
-              },
-              child: TotalAmountCardForHeadCashier(
-                  title: "Total Sales Amount",
-                  amount: amountFormat(mainPro.totalSalesAmount+mainprovider.saleByCouponAmount),
-                  amountColor: blue3F9D),
-            );
-          }
-        ),
-        Consumer2<HeadCashierMainProvider,CashierProvider>(
-            builder: (context58,mainPro,cashierPro,child) {
-              double totalReceivedAmount = (mainPro.totalSalesByCashAmount + mainPro.totalSalesByCardAmount) - mainPro.depositReturnedAmount.abs();
-            return InkWell(
-              onTap: () async{
-                await cashierPro.fetchCustomersByCashReceivedForHC(adminRegionId,context);
-                provider.showTotalReceivedScreen();
-              },
-              child: TotalAmountCardForHeadCashier(
-                  title: "Total Received Amount",
-                  amount: totalReceivedAmount.toStringAsFixed(2),
-                  amountColor: Colors.green),
-            );
-          }
-        ),
+        Consumer2<HeadCashierMainProvider, CashierProvider>(
+            builder: (context58, mainPro, cashierPro, child) {
+          return InkWell(
+            onTap: () async {
+              // cashierPro.totalSalesAmount = mainPro.totalSalesAmount;
+              await cashierPro.fetchTotalProductsFromTotalSalesForHC(
+                  adminRegionId, context,
+                  routeNumber: mainPro.selectedSalesReportRoute);
+              provider.showTotalSalesAmountScreen();
+            },
+            child: TotalAmountCardForHeadCashier(
+                title: "Total Sales Amount",
+                amount: amountFormat(
+                    mainPro.totalSalesAmount + mainprovider.saleByCouponAmount),
+                amountColor: blue3F9D),
+          );
+        }),
+        Consumer2<HeadCashierMainProvider, CashierProvider>(
+            builder: (context58, mainPro, cashierPro, child) {
+          double totalReceivedAmount = (mainPro.totalSalesByCashAmount +
+                  mainPro.totalSalesByCardAmount) -
+              mainPro.depositReturnedAmount.abs();
+          return InkWell(
+            onTap: () async {
+              await cashierPro.fetchCustomersByCashReceivedForHC(
+                  adminRegionId, context,
+                  routeNumber: mainPro.selectedSalesReportRoute);
+              provider.showTotalReceivedScreen();
+            },
+            child: TotalAmountCardForHeadCashier(
+                title: "Total Received Amount",
+                amount: totalReceivedAmount.toStringAsFixed(2),
+                amountColor: Colors.green),
+          );
+        }),
         InkWell(
           onTap: () {
-            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            final dateProvider =
+                Provider.of<HeadCashierDashboardScreenProvider>(context,
+                    listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(
+                dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month,
+                dateProvider.selectedDate.day,
+                23,
+                59,
+                59,
+                999);
 
-            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CASH',adminRegionId,firstDate,endDate);
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier(
+                'CASH', adminRegionId, firstDate, endDate,
+                routeNumber: mainprovider.selectedSalesReportRoute);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showSalesByCashScreen();
-
           },
           child: StatCardForHeadCashier(
             color: Color(0xFFFFF7F1),
@@ -82,14 +98,25 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         InkWell(
           onTap: () {
-            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
-            ;
-            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('CARD',adminRegionId,firstDate,endDate);
+            final dateProvider =
+                Provider.of<HeadCashierDashboardScreenProvider>(context,
+                    listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(
+                dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month,
+                dateProvider.selectedDate.day,
+                23,
+                59,
+                59,
+                999);
+
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier(
+                'CARD', adminRegionId, firstDate, endDate,
+                routeNumber: mainprovider.selectedSalesReportRoute);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showSalesByCardScreen();
-
           },
           child: StatCardForHeadCashier(
             color: Color(0xFFE6FAFF),
@@ -100,7 +127,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
             themeColor: green7100,
           ),
         ),
-
 
         // InkWell(
         //   onTap: () {
@@ -125,11 +151,23 @@ class StatsGridForHeadCashier extends StatelessWidget {
 
         InkWell(
           onTap: () {
-            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
-            ;
-            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('LOST',adminRegionId,firstDate,endDate);
+            final dateProvider =
+                Provider.of<HeadCashierDashboardScreenProvider>(context,
+                    listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(
+                dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month,
+                dateProvider.selectedDate.day,
+                23,
+                59,
+                59,
+                999);
+
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier(
+                'LOST', adminRegionId, firstDate, endDate,
+                routeNumber: mainprovider.selectedSalesReportRoute);
             // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
             provider.showPenaltyScreen();
           },
@@ -140,7 +178,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
               count: mainprovider.totalPenaltyCount.toString(),
               amount: mainprovider.totalPenalty.toString(),
               color: Color(0xFFFFF0F0)),
-
         ),
 
         InkWell(
@@ -148,7 +185,9 @@ class StatsGridForHeadCashier extends StatelessWidget {
             await mainprovider.fetchShortageOrExcessForHeadCashier(
                 adminRegionId, 'Shortage');
             callNext(
-                HeadCashierShortageExcess(dataType: 'Shortage', adminRegionId: adminRegionId), context);
+                HeadCashierShortageExcess(
+                    dataType: 'Shortage', adminRegionId: adminRegionId),
+                context);
           },
           child: StatCardForHeadCashier(
               icon: "assets/finantialManager/penalty.png",
@@ -177,83 +216,115 @@ class StatsGridForHeadCashier extends StatelessWidget {
           onTap: () {
             print(' JR FHJBRHJRF ');
             CashierProvider cashierProvider =
-            Provider.of<CashierProvider>(context,
-                listen: false);
-            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+                Provider.of<CashierProvider>(context, listen: false);
+            final dateProvider =
+                Provider.of<HeadCashierDashboardScreenProvider>(context,
+                    listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(
+                dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month,
+                dateProvider.selectedDate.day,
+                23,
+                59,
+                59,
+                999);
 
-            mainprovider.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate,null);
-            print(dateProvider.selectedDate.toString()+' FJRFNRJKFRNF ');
+            mainprovider.fetchCouponSalesForHeadCashier(adminRegionId,
+                firstDate, endDate, mainprovider.selectedSalesReportRoute);
+            print(dateProvider.selectedDate.toString() + ' FJRFNRJKFRNF ');
 
             DateTime now = dateProvider.selectedDate;
-            DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-            DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-            cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,adminRegionId,'CASHIER');
+            DateTime startOfDay =
+                DateTime(now.year, now.month, now.day, 0, 0, 0);
+            DateTime endOfDay =
+                DateTime(now.year, now.month, now.day, 23, 59, 59);
+            cashierProvider.fetchCouponReportsByRouteHeadCashier(
+                startOfDay, endOfDay, adminRegionId, 'CASHIER');
             provider.showSaleByCoupenScreen(adminRegionId);
           },
           child: StatCardForHeadCashier(
             color: Color(0xFFF5F0FF),
-        title: 'Sales By Coupon',
-        count: cash.couponLeafWiseReportMap.values.toList().length.toString(),
-        amount: '',
+            title: 'Sales By Coupon',
+            count:
+                cash.couponLeafWiseReportMap.values.toList().length.toString(),
+            amount: '',
             icon: "assets/finantialManager/couponbooksale.png",
             themeColor: violet13A2,
           ),
         ),
-    Consumer<HeadCashierMainProvider>(
-      builder: (context, mainprovider, child) {
-        // Calculate VAT-inclusive total from coupon reports
-        double totalAmountWithVat = 0.0;
-        for (final report in mainprovider.couponReportListForHC) {
-          if (report.couponData.isEmpty) continue;
-          final couponMap = Map<String, dynamic>.from(report.couponData);
-          
-          double couponSubtotal = 0;
-          for (final entry in couponMap.entries) {
-            final couponData = Map<String, dynamic>.from(entry.value);
-            final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
-            final price = (couponData['PRICE'] ?? 0).toDouble();
-            couponSubtotal += quantity * price;
-          }
-          
-          final String taxCategory = (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory).toUpperCase();
-          final bool isExcluding = taxCategory == 'EXCLUDING';
-          final double vatAmount = couponSubtotal * 0.05;
-          
-          if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
-            totalAmountWithVat += couponSubtotal + vatAmount;
-          } else {
-            totalAmountWithVat += couponSubtotal;
-          }
-        }
-        
-        return InkWell(
-          onTap: () {
-            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+        Consumer<HeadCashierMainProvider>(
+          builder: (context, mainprovider, child) {
+            // Calculate VAT-inclusive total from coupon reports
+            double totalAmountWithVat = 0.0;
+            for (final report in mainprovider.couponReportListForHC) {
+              if (report.couponData.isEmpty) continue;
+              final couponMap = Map<String, dynamic>.from(report.couponData);
 
-            mainprovider.fetchCouponSalesForHeadCashier(adminRegionId, firstDate, endDate,null);
-            provider.showCouponBookSaleScreen(adminRegionId);
+              double couponSubtotal = 0;
+              for (final entry in couponMap.entries) {
+                final couponData = Map<String, dynamic>.from(entry.value);
+                final quantity = (couponData['QUANTITY'] ?? 0).toDouble();
+                final price = (couponData['PRICE'] ?? 0).toDouble();
+                couponSubtotal += quantity * price;
+              }
+
+              final String taxCategory = (report.taxCategory.isEmpty
+                      ? 'INCLUDING'
+                      : report.taxCategory)
+                  .toUpperCase();
+              final bool isExcluding = taxCategory == 'EXCLUDING';
+              final double vatAmount = couponSubtotal * 0.05;
+
+              if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
+                totalAmountWithVat += couponSubtotal + vatAmount;
+              } else {
+                totalAmountWithVat += couponSubtotal;
+              }
+            }
+
+            return InkWell(
+              onTap: () {
+                final dateProvider =
+                    Provider.of<HeadCashierDashboardScreenProvider>(context,
+                        listen: false);
+                DateTime firstDate = DateTime(
+                    dateProvider.selectedDate.year,
+                    dateProvider.selectedDate.month,
+                    dateProvider.selectedDate.day);
+                DateTime endDate = DateTime(
+                    dateProvider.selectedDate.year,
+                    dateProvider.selectedDate.month,
+                    dateProvider.selectedDate.day,
+                    23,
+                    59,
+                    59,
+                    999);
+
+                mainprovider.fetchCouponSalesForHeadCashier(adminRegionId,
+                    firstDate, endDate, mainprovider.selectedSalesReportRoute);
+                provider.showCouponBookSaleScreen(adminRegionId);
+              },
+              child: StatCardForHeadCashier(
+                color: Color(0xFFEFE9FF),
+                title: 'Coupon Book Sale',
+                count: mainprovider.totalCouponBookSaleCount.toString(),
+                amount: amountFormat(totalAmountWithVat > 0
+                    ? totalAmountWithVat
+                    : mainprovider.totalCouponBookSaleAmount),
+                subTitle2: 'Payments',
+                icon: "assets/finantialManager/couponbooksale.png",
+                themeColor: violet13A2,
+              ),
+            );
           },
-          child: StatCardForHeadCashier(
-            color: Color(0xFFEFE9FF),
-            title: 'Coupon Book Sale',
-            count: mainprovider.totalCouponBookSaleCount.toString(),
-            amount: amountFormat(totalAmountWithVat > 0 ? totalAmountWithVat : mainprovider.totalCouponBookSaleAmount),
-            subTitle2: 'Payments',
-            icon: "assets/finantialManager/couponbooksale.png",
-            themeColor: violet13A2,
-          ),
-        );
-      },
-    ),
+        ),
 
         InkWell(
           onTap: () async {
-            await cash.fetchDepositReturnsHeadCash(
-                adminRegionId);
+            await cash.fetchDepositReturnsHeadCash(adminRegionId,
+                routeNumber: mainprovider.selectedSalesReportRoute);
             callNext(DepositReturn(fromWhere: 'HC'), context);
           },
           child: StatCardForHeadCashier(
@@ -268,10 +339,22 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         InkWell(
           onTap: () async {
-            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
-            await cash.fetchCustomersCreditDash(adminRegionId,firstDate,endDate);
+            final dateProvider =
+                Provider.of<HeadCashierDashboardScreenProvider>(context,
+                    listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(
+                dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month,
+                dateProvider.selectedDate.day,
+                23,
+                59,
+                59,
+                999);
+            await cash.fetchCustomersCreditDash(
+                adminRegionId, firstDate, endDate,
+                routeNumber: mainprovider.selectedSalesReportRoute);
             callNext(SalesByCreditCutomersForCashier(fromWhere: 'HC'), context);
           },
           child: StatCardForHeadCashier(

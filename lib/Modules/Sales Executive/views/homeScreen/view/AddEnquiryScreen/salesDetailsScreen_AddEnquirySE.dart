@@ -1515,7 +1515,9 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     ),
                                                     child: TextFormField(
                                                       key: ValueKey(
-                                                          'field_${item.productId}_${item.salesCount}'),
+                                                          // 'field_${item.productId}_${item.salesCount}'),
+                                                      'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}',),
+
                                                       initialValue: item
                                                           .salesCount
                                                           .toString(),
@@ -1566,6 +1568,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           salesExePro
                                                               .clearPaymentSelections();
                                                         } else {
+                                                          salesExePro.updateValidatedCount(item, stockCount);
                                                           showWarningSnackBar(
                                                             context,
                                                             '⚠️ Only $stockCount items available in stock',
@@ -1859,7 +1862,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     ),
                                                     child: TextFormField(
                                                       key: ValueKey(
-                                                          'field_${item.productId}_${item.salesCount}'),
+                                                          // 'field_${item.productId}_${item.salesCount}'),
+                                                      'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}'),
                                                       initialValue: item
                                                           .salesCount
                                                           .toString(),
@@ -1913,6 +1917,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           salesExePro
                                                               .clearPaymentSelections();
                                                         } else {
+                                                          salesExePro.updateValidatedCount(item, stockCount);
                                                           showWarningSnackBar(
                                                             context,
                                                             '⚠️ Only $stockCount items available in stock',
