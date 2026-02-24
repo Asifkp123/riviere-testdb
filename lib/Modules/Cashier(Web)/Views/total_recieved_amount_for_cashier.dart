@@ -320,11 +320,16 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         Expanded(
           child: Consumer<CashierProvider>(
               builder: (context34,cashierPro,child) {
-                return cashierPro.customersByCashReceivedList.isNotEmpty?
+                final combinedList = [
+                  ...cashierPro.customersByCashReceivedList,
+                  ...cashierPro.couponReceivedList,
+                ];
+                return combinedList.isNotEmpty?
                 ListView.separated(
-                  itemCount: cashierPro.customersByCashReceivedList.length,
+                  itemCount: combinedList.length,
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByCashReceivedList[index],index),
+                  itemBuilder: (context, index) =>
+                      _buildPaymentRow(combinedList[index], index),
                 ):Container(
                   height: height/2,
                   alignment:Alignment.center,
@@ -338,6 +343,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               }
           ),
         ),
+
       ],
     );
   }
@@ -530,6 +536,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
   //   );
   // }
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
+
     List<Map<String, dynamic>> productList = [];
     if (row['products'] != null && row['products'] is List) {
       productList = List<Map<String, dynamic>>.from(row['products']);
@@ -611,7 +618,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         final bool isDepositRow = cat == 'five gallon deposit' ||
             cat == 'five gallon bottle(lost)' ||
             cat == 'five gallon deposit(lost)';
-
+        final bool isCouponMissingRow = cat == 'coupon_missing';
         final double productTotal =
             ((product['price'] ?? 0) as num).toDouble().abs() *
                 ((product['qty'] ?? 0) as num).toDouble();
@@ -627,7 +634,10 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           // ✅ NEW: Deposit always paid by cash, never by coupon
           cashShare = productTotal;
           cardShare = 0.0;
-        } else if (isCouponRow) {
+        }else if (isCouponMissingRow) {
+          cashShare = productTotal;
+          cardShare = 0.0;
+        }  else if (isCouponRow) {
           cashShare = 0.0;
           cardShare = 0.0;
         } else {
@@ -667,6 +677,8 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           couponColValue = productTotal;
         } else if (isDepositRow) {
           // ✅ NEW: Deposit never shows coupon
+          couponColValue = 0.0;
+        }  else if (isCouponMissingRow) {
           couponColValue = 0.0;
         } else if (!hasCouponProductRows && byCoupon > 0) {
           final bool isWaterRow = cat == 'water';

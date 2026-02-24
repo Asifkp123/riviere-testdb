@@ -367,11 +367,13 @@ class CouponSaleForCashier extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 50.0),
           child: Column(
             children: [
-              buildCouponTableHeader(),
+              buildCouponTableHeader(fromWhere),
               Expanded(
                 child: ListView.builder(
                   itemCount: couponList.length,
                   itemBuilder: (context, index) {
+                    final coupon = couponList[index];
+                    final String key = "${coupon.couponName.toUpperCase()}_${coupon.unitPrice.toStringAsFixed(2)}";
                     return Column(
                       children: [
                         InkWell(
@@ -383,6 +385,7 @@ class CouponSaleForCashier extends StatelessWidget {
                             couponList[index],
                             index,
                             provider.expandedCouponIndex == index,
+                            key,
                           ),
                         ),
                         if (provider.expandedCouponIndex == index)
@@ -520,62 +523,115 @@ class CouponSaleForCashier extends StatelessWidget {
     CouponReportModelNew row,
     int index,
     bool isExpanded,
+      String couponKey,
   ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-      decoration: BoxDecoration(
-        color: index % 2 == 0 ? Colors.grey.shade100 : Colors.white,
-        border: Border(
-          left: BorderSide(
-            color: isExpanded ? Colors.blue : Colors.transparent,
-            width: 3,
+    return Consumer<CashierProvider>(
+        builder: (context, provider, child) {
+          final bool alreadyEdited = provider.couponReceivedEditDone[couponKey] ?? false;
+          final int? receivedQty = provider.couponReceivedQuantity[couponKey];
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          decoration: BoxDecoration(
+            color: index % 2 == 0 ? Colors.grey.shade100 : Colors.white,
+            border: Border(
+              left: BorderSide(
+                color: isExpanded ? Colors.blue : Colors.transparent,
+                width: 3,
+              ),
+            ),
           ),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 1,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text("${index + 1}", textAlign: TextAlign.center),
-                SizedBox(width: 4),
-                Icon(
-                  isExpanded ? Icons.expand_less : Icons.expand_more,
-                  size: 16,
-                  color: Colors.grey,
+          child: Row(
+            children: [
+              Expanded(
+                flex: 1,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text("${index + 1}", textAlign: TextAlign.center),
+                    SizedBox(width: 4),
+                    Icon(
+                      isExpanded ? Icons.expand_less : Icons.expand_more,
+                      size: 16,
+                      color: Colors.grey,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(row.couponName),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  row.unitPrice.toStringAsFixed(2),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  row.couponCount.toString(),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  row.totalPrice.toStringAsFixed(2),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+              // Received column
+              Expanded(
+                flex: 2,
+                child: Text(
+                  alreadyEdited ? (receivedQty?.toString() ?? '-') : '-',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: alreadyEdited ? Colors.green.shade700 : Colors.grey,
+                    fontWeight: alreadyEdited ? FontWeight.w600 : FontWeight.normal,
+                  ),
+                ),
+              ),
+              // Edit button - CASHIER only
+              if (fromWhere == "CASHIER")
+                Expanded(
+                  flex: 2,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: alreadyEdited
+                        ? const Icon(Icons.check_circle, color: Colors.green, size: 18)
+                        : GestureDetector(
+                      onTap: () => _showReceivedEditDialog(
+                        context,
+                        provider,
+                        row,
+                        couponKey,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade600,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          "Edit",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          Expanded(
-            flex: 2,
-            child: Text(row.couponName),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              row.unitPrice.toStringAsFixed(2),
-              textAlign: TextAlign.right,
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              row.couponCount.toString(),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              row.totalPrice.toStringAsFixed(2),
-              textAlign: TextAlign.right,
-            ),
-          ),
-        ],
-      ),
+        );
+      }
     );
   }
 
@@ -897,20 +953,153 @@ class CouponSaleForCashier extends StatelessWidget {
     );
   }
 
-  Widget buildCouponTableHeader() {
+  Widget buildCouponTableHeader(String fromWhere) {
     return Container(
       color: Colors.blue.shade50,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       child: Row(
-        children: const [
+        children:  [
           Expanded(flex: 1, child: Text("SL", textAlign: TextAlign.center)),
           Expanded(flex: 2, child: Text("Coupon Name")), // Changed from 3 to 2
-          Expanded(
-              flex: 2, child: Text("Unit Price", textAlign: TextAlign.right)),
+          Expanded(flex: 2, child: Text("Unit Price", textAlign: TextAlign.right)),
           Expanded(flex: 2, child: Text("Qty", textAlign: TextAlign.center)),
           Expanded(flex: 2, child: Text("Total", textAlign: TextAlign.right)),
+          const Expanded(flex: 2, child: Text("Received Qt", textAlign: TextAlign.right)),
+          if (fromWhere == "CASHIER")Expanded(flex: 2, child: Text("", textAlign: TextAlign.right)),
         ],
       ),
     );
   }
+}
+
+
+void _showReceivedEditDialog(
+    BuildContext context,
+    CashierProvider provider,
+    CouponReportModelNew coupon,
+    String couponKey,
+    ) {
+  final TextEditingController _ctrl = TextEditingController();
+  bool _isLoading = false;
+
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Add Received Quantity",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  coupon.couponName,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Text("Total Qty: ",
+                        style: TextStyle(
+                            fontSize: 13, color: Colors.grey.shade700)),
+                    Text(
+                      coupon.couponCount.toString(),
+                      style: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _ctrl,
+                  keyboardType: TextInputType.number,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    labelText: "Received Quantity",
+                    hintText: "Enter received count",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide:
+                      BorderSide(color: Colors.blue.shade600, width: 1.5),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed:
+                _isLoading ? null : () => Navigator.pop(dialogContext),
+                child: Text(
+                  "Cancel",
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: _isLoading
+                    ? null
+                    : () async {
+                  final int qty = int.tryParse(_ctrl.text.trim()) ?? 0;
+
+                  setState(() => _isLoading = true);
+
+                  await provider.saveCouponReceived(
+                    context: context,
+                    coupon: coupon,
+                    couponKey: couponKey,
+                    receivedQty: qty,
+                    staffName: provider.searchStaffName ?? '',
+                    staffId: provider.searchStaffId,
+                  );
+
+                  setState(() => _isLoading = false);
+                  Navigator.pop(dialogContext);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue.shade600,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: _isLoading
+                    ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+                    : const Text(
+                  "Save",
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
 }

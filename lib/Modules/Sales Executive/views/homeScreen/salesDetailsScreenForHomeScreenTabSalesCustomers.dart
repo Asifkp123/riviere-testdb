@@ -1778,7 +1778,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                 Row(
                                   children: [
                                     Text_Widget(
-                                      text: 'Order Summary ',
+                                      text: 'Order Summary  ',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),

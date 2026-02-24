@@ -2483,6 +2483,7 @@ class DriverProvider with ChangeNotifier {
       print("Error in updateDriverDirectStock: $e");
     }
   }
+
   Future<void> decrementSenderStockDriver(String senderDriverId, String transferToRouteId, String routeNumber, String regionId) async {
     try {
       print("decrementSenderStock called with senderDriverId: $senderDriverId, transferToRouteId: $transferToRouteId");
@@ -6175,7 +6176,6 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   bool isRejected = false;
   Future rejectTransfer(StockTransferClass item) async {
     isRejected = true;

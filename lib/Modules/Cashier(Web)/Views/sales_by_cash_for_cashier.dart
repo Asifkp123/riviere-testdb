@@ -426,12 +426,15 @@ class SalesByCashForCashier extends StatelessWidget {
             : Expanded(
           child: Consumer<CashierProvider>(
             builder: (context34, cashierPro, child) {
-              return cashierPro.customersByPaymentTypeList.isNotEmpty
+              final combinedList = [
+                ...cashierPro.customersByPaymentTypeList,
+                ...cashierPro.couponReceivedList,
+              ];
+              return combinedList.isNotEmpty
                   ? ListView.builder(
-                itemCount:
-                cashierPro.customersByPaymentTypeList.length,
+                itemCount: combinedList.length,
                 itemBuilder: (context, index) => _buildPaymentRow(
-                    cashierPro.customersByPaymentTypeList[index],
+                    combinedList[index],
                     index),
               )
                   : Container(
