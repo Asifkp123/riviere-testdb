@@ -215,6 +215,7 @@ class SalesByCashScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0),
                     child: InkWell(
                       onTap: () {
+                        provider.clearExpandedReports();
                       callNext(CashProductsTableScreen(), context);
                       },
                       child: Container(
