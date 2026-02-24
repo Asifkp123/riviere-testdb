@@ -422,7 +422,7 @@ import 'dart:io';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/widgets.dart' as pw;
-// import 'dart:html' as html;
+import 'dart:html' as html;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class InvoicePdfNewExport {
@@ -980,12 +980,12 @@ class InvoicePdfNewExport {
 
   // === WEB DOWNLOAD ===
   static void _downloadOnWeb(Uint8List bytes, String billId) {
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', 'Invoice_$billId.pdf')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', 'Invoice_$billId.pdf')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
   // === MOBILE SAVE ===
