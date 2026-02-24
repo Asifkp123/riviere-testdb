@@ -226,7 +226,7 @@ for(var element in filterSalesByCardList){
       final totalBillAmount =
       (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
 
-      totalSalesAmount = totalBillAmount + saleByCouponAmount;
+      totalSalesAmount = totalBillAmount ;
 
       totalSalesByCardAmount =
           (results[1].getSum('CARD') ?? 0).toDouble();
