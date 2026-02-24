@@ -1060,16 +1060,7 @@ void _showReceivedEditDialog(
                 onPressed: _isLoading
                     ? null
                     : () async {
-                  final int? qty = int.tryParse(_ctrl.text.trim());
-                  if (qty == null || qty <= 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Please enter a valid quantity"),
-                        backgroundColor: Colors.orange,
-                      ),
-                    );
-                    return;
-                  }
+                  final int qty = int.tryParse(_ctrl.text.trim()) ?? 0;
 
                   setState(() => _isLoading = true);
 
