@@ -2521,8 +2521,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   DepositReturn(
                                                       fromWhere: 'CASHIER'),
                                                   context);
-                                            }
-                                            else if (index == 10) {
+                                            } else if (index == 10) {
                                               final isRouteSelection =
                                                   widget.fromWhere == 'ROUTE';
                                               final String targetId =

@@ -3733,14 +3733,17 @@ class CashierProvider with ChangeNotifier {
           List couponList = data["COUPON_DETAILS"];
 
           for (var coupon in couponList) {
-            final redeemedCount = (coupon["redeemed_count"] ?? 0).toDouble();
+            final redeemedCount =
+                (coupon["redeemed_count"] as num?) ?? 0;
 
-            final leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
+            final leafPrice =
+                (coupon["leaf_price"] as num?) ?? 0;
 
             final couponName = (coupon["coupon_name"] ?? "").toString();
 
             if (redeemedCount > 0) {
               final amount = redeemedCount * leafPrice;
+              couponLeafCount += redeemedCount.toInt()!;
 
               saleByCouponAmount += amount;
 
@@ -3884,6 +3887,8 @@ class CashierProvider with ChangeNotifier {
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_BOOK", isEqualTo: "YES")
+
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .aggregate(sum('COUPON_AMOUNT'))
@@ -3894,6 +3899,8 @@ class CashierProvider with ChangeNotifier {
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_BOOK", isEqualTo: "YES")
+
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -13484,6 +13491,7 @@ class CashierProvider with ChangeNotifier {
           .where("ROUTE_NUMBER", isEqualTo: routeID)
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_BOOK", isEqualTo: "YES")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -13496,6 +13504,8 @@ class CashierProvider with ChangeNotifier {
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
           .where("ROUTE_NUMBER", isEqualTo: routeID)
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_BOOK", isEqualTo: "YES")
+
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .aggregate(sum('COUPON_AMOUNT'))
