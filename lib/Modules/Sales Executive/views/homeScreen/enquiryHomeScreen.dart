@@ -139,6 +139,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           context,
                         );
                       } else {
+                        await  provider.getCouponWiseSaleDetails(customerDetailsModel.customerId);
                         provider.getCustomerWiseBottlePrice(item.customerId, 'SALES');
                         provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                         provider.weeklyAverageConsumption(customerDetailsModel.customerId);
