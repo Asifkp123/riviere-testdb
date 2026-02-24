@@ -11821,7 +11821,7 @@ class SalesManProvider extends ChangeNotifier {
   //             map["COUPON_ID"] ?? "",
   //             map["COUPON_IMAGE"] ?? "",
   //             map["NAME"] ?? "",
-  //             map["SYMBOL"] ?? "",
+  //             mapn["SYMBOL"] ?? "",
   //             map["REGION"] ?? "",
   //             map["REGION_ID"] ?? "",
   //             map["DESCRIPTION"] ?? "",
