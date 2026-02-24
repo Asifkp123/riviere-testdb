@@ -3504,7 +3504,7 @@ class CashierProvider with ChangeNotifier {
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("TOTAL_BILL_AMOUNT", isGreaterThan: 0)
+            // .where("SALES_AMOUNT_TOTAL_ONLY", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
@@ -3735,14 +3735,17 @@ class CashierProvider with ChangeNotifier {
           List couponList = data["COUPON_DETAILS"];
 
           for (var coupon in couponList) {
-            final redeemedCount = (coupon["redeemed_count"] ?? 0).toDouble();
+            final redeemedCount =
+                (coupon["redeemed_count"] as num?) ?? 0;
 
-            final leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
+            final leafPrice =
+                (coupon["leaf_price"] as num?) ?? 0;
 
             final couponName = (coupon["coupon_name"] ?? "").toString();
 
             if (redeemedCount > 0) {
               final amount = redeemedCount * leafPrice;
+              couponLeafCount += redeemedCount.toInt()!;
 
               saleByCouponAmount += amount;
 
@@ -3886,6 +3889,8 @@ class CashierProvider with ChangeNotifier {
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_BOOK", isEqualTo: "YES")
+
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .aggregate(sum('COUPON_AMOUNT'))
@@ -3896,6 +3901,8 @@ class CashierProvider with ChangeNotifier {
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_BOOK", isEqualTo: "YES")
+
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -3963,7 +3970,7 @@ class CashierProvider with ChangeNotifier {
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount vvv $totalSalesByCashAmount ----- $totalSalesByCardAmount $depositReturnedAmount");
         cashierSalesReportAmountList = [
-          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0 totel sale amount
+          (totalSalesAmount) - lostBillsTotal, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) -
@@ -3998,7 +4005,7 @@ class CashierProvider with ChangeNotifier {
         print("asif 112121122222222  : $excessAmount");
 
         cashierSalesReportAmountList = [
-          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0
+          (totalSalesAmount ) - lostBillsTotal, // index 0
           (totalSalesByCashAmount + totalSalesByCardAmount) -
               depositReturnedAmount.abs(), // index 1 total received amount
           totalSalesByCashAmount, // index 2
@@ -13097,8 +13104,7 @@ class CashierProvider with ChangeNotifier {
             .where("ROUTE_NUMBER", isEqualTo: routeID)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .where("TOTAL_BILL_AMOUNT", isGreaterThan: 0)
-            .aggregate(sum('TOTAL_BILL_AMOUNT'))
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
         // Card Payments Amount
         db
@@ -13516,6 +13522,7 @@ class CashierProvider with ChangeNotifier {
           .where("ROUTE_NUMBER", isEqualTo: routeID)
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_BOOK", isEqualTo: "YES")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -13528,6 +13535,8 @@ class CashierProvider with ChangeNotifier {
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
           .where("ROUTE_NUMBER", isEqualTo: routeID)
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("COUPON_BOOK", isEqualTo: "YES")
+
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .aggregate(sum('COUPON_AMOUNT'))
@@ -13876,8 +13885,11 @@ class CashierProvider with ChangeNotifier {
     DateTime startOfDay,
     DateTime endOfDay,
     String staffID,
-  ) async {
+  )
+  async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final cashierId = prefs.getString('userId') ?? "Unknown";
       couponLeafWiseReportMap.clear();
 
       // ✅ Reset totals
@@ -13996,6 +14008,12 @@ class CashierProvider with ChangeNotifier {
       print("📊 Total Qty: $totalCouponQuantity | "
           "Total Price: ${totalCouponPrice.toStringAsFixed(2)} | "
           "Unique Customers: $totalUniqueCustomers");
+      await fetchCouponReceivedData(
+        staffId: staffID,
+        cashierId: cashierId,
+        startOfDay: startOfDay,
+        endOfDay: endOfDay,
+      );
 
       notifyListeners();
     } catch (e) {
@@ -15932,7 +15950,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchCouponTransferReport(
-      String cashierId, String regionId) async {
+      String cashierId, String regionId)
+  async {
     if (isLoadingReport) return;
 
     isLoadingReport = true;
@@ -17431,4 +17450,133 @@ class CashierProvider with ChangeNotifier {
       }
     }
   }
+
+
+
+
+  /// Coupon miss funtions.................
+
+  Map<String, bool> couponReceivedEditDone = {};
+  Map<String, int> couponReceivedQuantity = {};
+  Future<void> saveCouponReceived({
+    required BuildContext context,
+    required CouponReportModelNew coupon,
+    required String couponKey,
+    required int receivedQty,
+    required String staffName,
+    required String staffId,
+  })
+  async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cashierName = prefs.getString('userName') ?? "Unknown";
+      final cashierId = prefs.getString('userId') ?? "Unknown";
+      String regionId = prefs.getString('regionId').toString();
+      String region = prefs.getString('region').toString();
+      notifyLoader(true);
+      double waterPrice = 0.0;
+      try {
+        final priceDoc = await FirebaseFirestore.instance
+            .collection('FIVE_GALLON_BOTTLE')
+            .doc(region)
+            .get();
+        if (priceDoc.exists) {
+          waterPrice = (priceDoc.data()?['WATER_PRICE'] ?? 0).toDouble();
+        }
+      } catch (e) {
+        print('Water price fetch error: $e');
+      }
+
+      final int missingQty = coupon.couponCount - receivedQty;
+      final double cashAmount = missingQty * waterPrice;
+      final now = DateTime.now();
+      final String docId = now.millisecondsSinceEpoch.toString();
+
+      await FirebaseFirestore.instance
+          .collection('BILLS')
+          .doc(docId)
+          .set({
+        'TYPE': 'COUPON_RECEIVED',
+        'COUPON_NAME': coupon.couponName,
+        'COUPON_ID': coupon.couponId,
+        'UNIT_PRICE': coupon.unitPrice,
+        'RECEIVED_QUANTITY': receivedQty,
+        'MISSING_QUANTITY': missingQty,
+        'WATER_PRICE': waterPrice,
+        'CASH': cashAmount,
+        'PAYMENT_TYPE': 'CASH',
+        'REGION_ID': regionId,
+        'REGION': region,
+        'STAFF_NAME': staffName,
+        'STAFF_ID': staffId,
+        'CASHIER': cashierName,
+        'CASHIER_ID': cashierId,
+        'ADDED_DATE': now,
+        'ADDED_BY_DATE': now,
+      });
+
+      couponReceivedEditDone[couponKey] = true;
+      couponReceivedQuantity[couponKey] = receivedQty;
+
+      notifyLoader(false);
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Received quantity saved successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      notifyLoader(false);
+      print('Save coupon received error: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+  Future<void> fetchCouponReceivedData({
+    required String staffId,
+    required String cashierId,
+    required DateTime startOfDay,
+    required DateTime endOfDay,
+  })
+  async {
+    try {
+      print("staffId.........."+staffId);
+      print("cashierId.........."+cashierId);
+
+      couponReceivedEditDone.clear();
+      couponReceivedQuantity.clear();
+
+      final snap = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
+          .where('STAFF_ID', isEqualTo: staffId)
+          .where('CASHIER_ID', isEqualTo: cashierId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThan: endOfDay)
+          .get();
+
+      for (var doc in snap.docs) {
+        final data = doc.data();
+        final String couponName =
+        (data['COUPON_NAME']?.toString() ?? '').toUpperCase();
+        final double unitPrice =
+        (data['UNIT_PRICE'] ?? 0).toDouble();
+        final int receivedQty = (data['RECEIVED_QUANTITY'] ?? 0) as int;
+        final String key = "${couponName}_${unitPrice.toStringAsFixed(2)}";
+        couponReceivedEditDone[key] = true;
+        couponReceivedQuantity[key] = receivedQty;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('fetchCouponReceivedData error: $e');
+    }
+  }
+
 }

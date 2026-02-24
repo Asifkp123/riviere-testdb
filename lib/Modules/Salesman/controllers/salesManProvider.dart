@@ -5080,6 +5080,7 @@ class SalesManProvider extends ChangeNotifier {
     vatValue = 0.0;
     depositTotal = 0.0;
     taxableTotal = 0.0;
+    positiveOnlyGrandTotal = 0.0;
 
     bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
         (customerData.customerTaxCategory?.isEmpty ?? true));
