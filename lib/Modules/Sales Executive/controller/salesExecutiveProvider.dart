@@ -4077,6 +4077,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     salesMap["COUPON"] = couponDiscount;
     salesMap["NUMBER_OF_COUPONS"] = totalCouponUnitsNew; // NEW
     salesMap["COUPON_TOTAL_UNITS"] = totalCouponUnitsNew; // NEW
+    salesMap["COUPON_COUNT"] = totalCouponUnitsNew; // NEW
     salesMap["COUPON_TOTAL_AMOUNT"] = couponDiscount; // NEW
 
     salesMap["CASH"] = 0.0;
@@ -4139,6 +4140,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
             // 4️⃣ Store totals
             salesMap["COUPON_TOTAL_UNITS"] = totalCouponUnits;
+            salesMap["COUPON_COUNT"] = totalCouponUnits;
             salesMap["COUPON_TOTAL_AMOUNT"] = couponValue;
           } else {
             salesMap[paymentType.toUpperCase()] = parsedValue;
@@ -4186,6 +4188,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
           // 4️⃣ Store totals
           salesMap["COUPON_TOTAL_UNITS"] = totalUnits;
+          salesMap["COUPON_COUNT"] = totalUnits;
           salesMap["COUPON_TOTAL_AMOUNT"] = couponValue;
         } else {
           // For non-coupon payment types
@@ -4296,6 +4299,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "COUPON": couponDiscount,
       "NUMBER_OF_COUPONS": totalCouponUnitsNew, // NEW
       "COUPON_TOTAL_UNITS": totalCouponUnitsNew, // NEW
+      "COUPON_COUNT": totalCouponUnitsNew, // NEW
       "COUPON_TOTAL_AMOUNT": couponDiscount,
     });
     Map<String, dynamic> serviceAgreementMap =

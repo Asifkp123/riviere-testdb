@@ -3839,7 +3839,7 @@ class CashierProvider with ChangeNotifier {
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
       lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
       couponReceivedCash = (results[23].getSum('CASH') ?? 0).toDouble();
-      print('${returnTotal} mkmknkref ');
+      print('${totalSalesCouponAmount} NFKRFNKRFNKRFN ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
       totalCreditCustomerAmount =
@@ -3976,14 +3976,11 @@ class CashierProvider with ChangeNotifier {
         totalCouponBookSaleAmount =
             couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
       }
-      print(
-          '${couponLeafWiseReportMap.values.toList().length} JJJKKKK $couponLeafCount $totalCreditCustomerAmount');
+      print('$isSalesmenRequired knKRNFRJFNRF $totalSalesCouponAmount JJJJIIDID ${couponLeafWiseReportMap.values.toList().length} JJJKKKK $couponLeafCount $totalCreditCustomerAmount');
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount vvv $totalSalesByCashAmount ----- $totalSalesByCardAmount $depositReturnedAmount");
         cashierSalesReportAmountList = [
-          (totalSalesAmount) - lostBillsTotal, // index 0 totel sale amount
-          // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
-          // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
+          (totalSalesAmount) - lostBillsTotal,
           (totalSalesByCashAmount + totalSalesByCardAmount+couponReceivedCash) - depositReturnedAmount.abs(),
           totalSalesByCashAmount+couponReceivedCash, // index 2
           totalSalesByCardAmount, // index 3
