@@ -3770,7 +3770,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         .fold(0.0, (total, price) => total + price);
     enquiryMap["COUPON_PURCHASED"] =
         salesmanPro.getSelectedCouponItems().isNotEmpty ? "YES" : "NO";
-    enquiryMap["COUPON_AMOUNT"] = couponsTotal;
+    enquiryMap["COUPON_AMOUNT"] = salesmanPro.couponsDataList
+        .where((item) => item.isSelected)
+        .fold<double>(0.0, (total, product) {
+      return total + product.couponPrice.toDouble();
+    });
     enquiryMap["COUPON_COUNT"] = salesmanPro.getSelectedCouponItems().length;
     // enquiryMap["COUPONS"] = couponMap;
     enquiryMap["PRODUCTS"] = productsMap;
@@ -4065,7 +4069,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 // Coupon discount = Units × Water Price
     double couponDiscount = totalCouponUnitsNew * customerData.customerPrice;
     print(' FIRJFJRF $totalCouponUnitsNew');
-    salesMap["COUPON_AMOUNT"] = couponDiscount;
+    salesMap["COUPON_AMOUNT"] =  salesManProvider.couponsDataList
+        .where((item) => item.isSelected)
+        .fold<double>(0.0, (total, product) {
+      return total + product.couponPrice.toDouble();
+    });
     salesMap["COUPON"] = couponDiscount;
     salesMap["NUMBER_OF_COUPONS"] = totalCouponUnitsNew; // NEW
     salesMap["COUPON_TOTAL_UNITS"] = totalCouponUnitsNew; // NEW
@@ -4264,7 +4272,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
       "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
-      "SALES_AMOUNT_TOTAL_ONLY":saleGrandTotalAmount>0?saleGrandTotalAmount:0,
+      "SALES_AMOUNT_TOTAL_ONLY":positiveOnlyGrandTotal,
           // (((depositQuantity + facilityQuantity) - totalCouponUnits) *
           //         customerData.customerPrice) +
           //     totalCouponDiscount,
@@ -4283,8 +4291,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       "VAT_AMOUNT": vatValue,
       "DEPOSIT_TOTAL": depositTotal,
       "TAXABLE_TOTAL": taxableTotal,
-
-      "COUPON_AMOUNT": couponDiscount,
+      "COUPON_AMOUNT":  salesManProvider.couponsDataList
+        .where((item) => item.isSelected).fold<double>(0.0, (total, product) {return total + product.couponPrice.toDouble();}),
       "COUPON": couponDiscount,
       "NUMBER_OF_COUPONS": totalCouponUnitsNew, // NEW
       "COUPON_TOTAL_UNITS": totalCouponUnitsNew, // NEW
@@ -5976,12 +5984,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   double vatValue = 0.0;
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
+  double positiveOnlyGrandTotal = 0.0;
   void calculateOrderTotal(BuildContext context) {
     // Reset totals
     saleGrandTotalAmount = 0;
     vatValue = 0.0;
     depositTotal = 0.0;
     taxableTotal = 0.0;
+    positiveOnlyGrandTotal = 0.0;
 
     int totalCouponUnits = selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
     double waterPrice = double.parse(enquiryCustomerWaterPriceCt.text);
@@ -6037,8 +6047,35 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
 
+    // ----------------------------------------
+// ✅ POSITIVE ONLY GRAND TOTAL
+// ----------------------------------------
+    List<double> allComponents = [
+      fiveGallonTotal,          // +
+      petBottleTotal,           // +
+      accessoriesTotal,         // +
+      couponsTotal,             // +
+      waterTotal,               // +
+      gridCouponTotal,          // +
+      -couponDiscount,          // NEGATIVE
+
+      // Deposits
+      fiveGallonDepositAmount,  // +
+      accessoriesDepositAmount, // +
+
+      // VAT
+      vatValue,                 // May be 0 or positive
+    ];
+
+    positiveOnlyGrandTotal = allComponents
+        .where((value) => value > 0)
+        .fold(0.0, (sum, value) => sum + value);
+
+    print("PositiveOnlyGrandTotal => $positiveOnlyGrandTotal");
+
     notifyListeners();
   }
+
   /// fetch sales executive routes
   int selectedRouteIndex = -1;
   int selectedHomeRouteIndex = -1;
@@ -7602,7 +7639,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_SALES_AMOUNT'))
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
         // Get total sales by card
         db
@@ -7718,7 +7755,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       ]);
 
       // Process results
-      totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;
