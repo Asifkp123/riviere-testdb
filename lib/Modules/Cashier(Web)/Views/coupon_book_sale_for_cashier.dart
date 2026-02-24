@@ -594,13 +594,15 @@ class CouponSaleForCashier extends StatelessWidget {
                   ),
                 ),
               ),
-              // Edit button - CASHIER only
+
               if (fromWhere == "CASHIER")
                 Expanded(
                   flex: 2,
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: alreadyEdited
+                    child: provider.isRouteReportSelected
+                        ? const SizedBox.shrink()
+                        : alreadyEdited
                         ? const Icon(Icons.check_circle, color: Colors.green, size: 18)
                         : GestureDetector(
                       onTap: () => _showReceivedEditDialog(
