@@ -5222,23 +5222,56 @@ class SalesManProvider extends ChangeNotifier {
 // ✅ STEP 6b — POSITIVE-ONLY GRAND TOTAL
 // ----------------------------------------
 
+    // ---------------------------------------------
+// FIX — Correct Water + Coupon Amounts
+// ---------------------------------------------
+
+    int couponBottleCount = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
+
+    int normalBottleCount = dsrSaleCount - couponBottleCount;
+    if (normalBottleCount < 0) normalBottleCount = 0;
+
+    double waterPositiveTotal =
+        (normalBottleCount * customerData.customerPrice) +
+            selectedCoupons.fold(
+              0.0,
+                  (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+            );
+
     List<double> allComponents = [
-      // From baseTotal (individual parts)
-      customerData.customerPrice * dsrSaleCount,   // can be +
-      productTotal,                                 // can be +
-      couponProductsTotal,                          // can be +
-      extraAgreementGrandTotal,                     // can be +
-      -returnAgreementGrandTotal,                   // NEGATIVE
-      -couponDiscount,                              // NEGATIVE
-
-      // VAT
-      if (isExcludingTax) vatAmount,               // can be +
-
-      // Lost & Facility
-      lostAgreementTotalFacility,                  // can be +
-      lostDeposit,                                 // can be +
-      lostItemsDeposit,                            // can be +
+      waterPositiveTotal, // ★ FIXED HERE
+      productTotal,
+      couponProductsTotal,
+      extraAgreementGrandTotal,
+      -returnAgreementGrandTotal,
+      -couponDiscount,
+      if (isExcludingTax) vatAmount,
+      lostAgreementTotalFacility,
+      lostDeposit,
+      lostItemsDeposit,
     ];
+
+    print("----- ALL COMPONENTS START -----");
+
+    print("Customer Price × DSR Sale Count: ${customerData.customerPrice} × $dsrSaleCount = ${customerData.customerPrice * dsrSaleCount}");
+    print("Product Total: $productTotal");
+    print("Coupon Products Total: $couponProductsTotal");
+    print("Extra Agreement Grand Total: $extraAgreementGrandTotal");
+    print("Return Agreement Grand Total (Negative): -$returnAgreementGrandTotal");
+    print("Coupon Discount (Negative): -$couponDiscount");
+
+    if (isExcludingTax) {
+      print("VAT Amount: $vatAmount");
+    }
+
+    print("Lost Agreement Facility Total: $lostAgreementTotalFacility");
+    print("Lost Deposit: $lostDeposit");
+    print("Lost Items Deposit: $lostItemsDeposit");
+
+    print("----- ALL COMPONENTS END -----");
 
     positiveOnlyGrandTotal = allComponents
         .where((value) => value > 0)
