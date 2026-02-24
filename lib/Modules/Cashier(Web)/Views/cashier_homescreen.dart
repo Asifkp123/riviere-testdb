@@ -2369,14 +2369,15 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             } else if (index == 1) {
                                               print("khnvknvkjnvkj");
                                               await Future.wait([
-                                                cashierPro
-                                                    .fetchCustomersByCashReceived(
-                                                        cashierPro
-                                                            .searchStaffId,
-                                                        startDate,
-                                                        endDate),
-                                                Future.delayed(const Duration(
-                                                    milliseconds: 500)),
+                                                cashierPro.fetchCustomersByCashReceived(
+                                                    cashierPro.searchStaffId,
+                                                    startDate,
+                                                    endDate),
+                                                cashierPro.fetchCouponReceivedByStaff(
+                                                    cashierPro.searchStaffId,
+                                                    startDate,
+                                                    endDate),
+                                                Future.delayed(const Duration(milliseconds: 500)),
                                               ]);
                                               Navigator.pop(context);
                                               callNext(
@@ -2387,13 +2388,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             else if (index == 2) {
                                               print("khnvknvkjnvkj2");
                                               await Future.wait([
-                                                cashierPro
-                                                    .fetchCustomersByPaymentType(
-                                                        cashierPro
-                                                            .searchStaffId,
-                                                        'CASH'),
-                                                Future.delayed(const Duration(
-                                                    milliseconds: 500)),
+                                                cashierPro.fetchCustomersByPaymentType(
+                                                    cashierPro.searchStaffId,
+                                                    'CASH'),
+                                                cashierPro.fetchCouponReceivedByStaff(
+                                                    cashierPro.searchStaffId,
+                                                    startDate,
+                                                    endDate),
+                                                Future.delayed(const Duration(milliseconds: 500)),
                                               ]);
                                               Navigator.pop(context);
                                               callNext(
