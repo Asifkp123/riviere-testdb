@@ -75,15 +75,28 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+
+     await salesmanPro.fetchCouponsStaff(widget.addedById);
+
+      if (salesmanPro.allCouponsList.isEmpty) {
+        await salesmanPro.getAllCoupons();
+      }
+
       loadCoupons();
     });
   }
 
   void loadCoupons() async {
+    print("asdfasdfasd");
+    print("asdfasdfasd22222222222222222222222");
+
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
     for (var item in salesmanPro.couponsDataList) {
-      String path = await getCouponAssetImage(item.couponName, "");
+      print("${item.couponName} - ${item.region}");
+      print("tem.couponName");
+      String path = await getCouponAssetImage(item.couponName, item.region);
       couponImages[item.couponId] = path;
     }
     if (mounted) {
@@ -165,10 +178,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         region.contains('srj')) {
       folder = 'dxb and srj';
     } else if (region.contains('fujairah')) {
-      folder = 'fujairah'; // ← Changed to lowercase
+      folder = 'fujairah';
     } else if (region.contains('al barsha')) {
-      folder = 'al_barsha'; // ← Changed to lowercase
-    } else {
+      folder = 'al_barsha';
+    } else if (region.contains('test region')) {
+      folder = 'Test_region';
+    }
+    else {
       return 'assets/coupen_Img.png';
     }
 
@@ -216,7 +232,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         return 'assets/coupon_offer_UPDATED/ajman/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/ajman/P-COUPON-AED500.jpeg';
-    } else if (folder == 'al ain') {
+    }
+    else if (folder == 'al ain') {
       if (isType('a'))
         return 'assets/coupon_offer_UPDATED/al ain/A-COUPON-AED60.jpg';
       if (isType('b'))
@@ -242,7 +259,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         return 'assets/coupon_offer_UPDATED/dxb and srj/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/dxb and srj/P-COUPON-AED500.jpeg';
-    } else if (folder == 'fujairah') {
+    }
+    else if (folder == 'fujairah') {
       // ← Changed to lowercase
       if (isType('a'))
         return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
@@ -256,7 +274,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-    } else if (folder == 'al_barsha') {
+    }
+    else if (folder == 'al_barsha') {
       // ← Changed to lowercase
       print("Entered Al barsha block");
 
@@ -301,6 +320,53 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       print("Fallthrough for $normalizedName in Al barsha");
       return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
     }
+    else if (folder == 'Test_region') {
+      // ← Changed to lowercase
+      print("Entered Al barsha block");
+
+      // if (isType('a')) return 'assets/accessForGrid.png';
+      if (isType('a')) {
+        // String path = 'assets/accessForGrid.png';
+        String path =
+            'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+        print("Returning path for Al barsha A coupon: $path");
+        return path;
+      }
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
+
+      // Heuristic mapping for other types
+      if (isType('m') || isType('t') || isType('y')) {
+        print("Heuristic C triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      }
+      if (isType('l') ||
+          isType('s') ||
+          isType('w') ||
+          isType('x') ||
+          isType('v') ||
+          isType('q')) {
+        print("Heuristic B triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      }
+      if (isType('g') || isType('k') || isType('r') || isType('u')) {
+        print("Heuristic A triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
+      }
+
+      print("Fallthrough for $normalizedName in Al barsha");
+      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+    }
+
+
 
     print("Returning default generic coupon");
     String defaultPath = 'assets/coupen_Img.png';
@@ -1977,6 +2043,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         context, item, widget.customerData);
                                   },
                                   onTap: () {
+                                     log("cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
+                                     
                                     if (item.stock <= 0) {
                                       print(
                                           "No stock available for ${item.couponName}");
@@ -2015,6 +2083,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         context,
                                         widget.customerData,
                                         widget.fromWhere);
+
+                                        log("length of selected coupons ${salesManPro.getSelectedCouponItems().length}");
                                   },
                                   child: Container(
                                     decoration: BoxDecoration(
@@ -3592,6 +3662,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             onPressed: salesManProvider.isProcessing
                                 ? null
                                 : () => salesManProvider.saleRunOnce(() async {
+                                  log("Submit button pressed sales cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
                                       ServiceAgreementProviderForSE
                                           agreementPro = Provider.of<
                                                   ServiceAgreementProviderForSE>(

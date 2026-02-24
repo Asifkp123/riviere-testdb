@@ -120,7 +120,10 @@ class HomeScreen_Driver extends StatelessWidget {
         folder = 'fujairah';  // ← Changed to lowercase
       } else if (region.contains('al barsha')) {
         folder = 'al_barsha';  // ← Changed to lowercase
-      } else {
+      }
+      else if (region.contains('test region')) {
+        folder = 'Test_region';
+      }else {
         return 'assets/coupen_Img.png';
       }
 

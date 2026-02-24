@@ -1,3 +1,5 @@
+// ignore_for_file: curly_braces_in_flow_control_structures
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -78,19 +80,14 @@ class _SalesDetailsScreen_AddEnquirySEState
   void initState() {
     super.initState();
     // Call async functions after first frame is built
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-      // final salesExePro =
-      //     Provider.of<SalesExecutiveProvider>(context, listen: false);
-      // salesmanPro.fetchCouponsStaff(widget.userId);
-      // // Only fetch if list is empty to prevent unnecessary calls
-      // // if (salesmanPro.allCouponsList.isEmpty) {
-      // //   salesmanPro.getAllCoupons();
-      // // }
-      // // Clear coupon controller if "Coupon" is not selected in payment type
-      // if (!salesExePro.salesPaymentType.contains("Coupon")) {
-      //   salesExePro.salesPaymentControllers['Coupon']?.clear();
-      // }
+      await salesmanPro.fetchCouponsStaff(widget.userId);
+
+      if (salesmanPro.allCouponsList.isEmpty) {
+        await salesmanPro.getAllCoupons();
+      }
+
       loadCoupons();
 
     });
@@ -101,6 +98,7 @@ class _SalesDetailsScreen_AddEnquirySEState
   void loadCoupons() async {
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
     for (var item in salesmanPro.couponsDataList) {
+      print("jjsaoaooas");
       String path = await getCouponAssetImage(item.couponName, "");
       couponImages[item.couponId] = path;
     }
@@ -183,11 +181,12 @@ class _SalesDetailsScreen_AddEnquirySEState
         region.contains('srj')) {
       folder = 'dxb and srj';
     } else if (region.contains('fujairah')) {
-      folder = 'fujairah'; // ← Changed to lowercase
+      folder = 'fujairah';
     } else if (region.contains('al barsha')) {
-      folder = 'al_barsha'; // ← Changed to lowercase
+      folder = 'al_barsha';
+    } else if (region.contains('test region')) {
+      folder = 'Test_region';
     }
-
     else {
       return 'assets/coupen_Img.png';
     }
@@ -236,7 +235,8 @@ class _SalesDetailsScreen_AddEnquirySEState
         return 'assets/coupon_offer_UPDATED/ajman/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/ajman/P-COUPON-AED500.jpeg';
-    } else if (folder == 'al ain') {
+    }
+    else if (folder == 'al ain') {
       if (isType('a'))
         return 'assets/coupon_offer_UPDATED/al ain/A-COUPON-AED60.jpg';
       if (isType('b'))
@@ -262,7 +262,8 @@ class _SalesDetailsScreen_AddEnquirySEState
         return 'assets/coupon_offer_UPDATED/dxb and srj/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/dxb and srj/P-COUPON-AED500.jpeg';
-    } else if (folder == 'fujairah') {
+    }
+    else if (folder == 'fujairah') {
       // ← Changed to lowercase
       if (isType('a'))
         return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
@@ -276,7 +277,8 @@ class _SalesDetailsScreen_AddEnquirySEState
         return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-    } else if (folder == 'al_barsha') {
+    }
+    else if (folder == 'al_barsha') {
       // ← Changed to lowercase
       print("Entered Al barsha block");
 
@@ -321,6 +323,53 @@ class _SalesDetailsScreen_AddEnquirySEState
       print("Fallthrough for $normalizedName in Al barsha");
       return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
     }
+    else if (folder == 'Test_region') {
+      // ← Changed to lowercase
+      print("Entered Al barsha block");
+
+      // if (isType('a')) return 'assets/accessForGrid.png';
+      if (isType('a')) {
+        // String path = 'assets/accessForGrid.png';
+        String path =
+            'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+        print("Returning path for Al barsha A coupon: $path");
+        return path;
+      }
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
+
+      // Heuristic mapping for other types
+      if (isType('m') || isType('t') || isType('y')) {
+        print("Heuristic C triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      }
+      if (isType('l') ||
+          isType('s') ||
+          isType('w') ||
+          isType('x') ||
+          isType('v') ||
+          isType('q')) {
+        print("Heuristic B triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      }
+      if (isType('g') || isType('k') || isType('r') || isType('u')) {
+        print("Heuristic A triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
+      }
+
+      print("Fallthrough for $normalizedName in Al barsha");
+      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+    }
+
+
 
     print("Returning default generic coupon");
     String defaultPath = 'assets/coupen_Img.png';
