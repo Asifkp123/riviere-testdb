@@ -13459,7 +13459,7 @@ class CashierProvider with ChangeNotifier {
       }
 
       // totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
-      totalSalesAmount = results[0].getSum('TOTAL_BILL_AMOUNT') ?? 0;
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
@@ -13669,7 +13669,7 @@ class CashierProvider with ChangeNotifier {
         print("asif 112121122222222  : $excessAmount");
 
         cashierSalesReportAmountList = [
-          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0
+          (totalSalesAmount ) - lostBillsTotal, // index 0
           (totalSalesByCashAmount + totalSalesByCardAmount+couponReceivedCash) -
               depositReturnedAmount.abs(), // index 1 total received amount
           totalSalesByCashAmount+couponReceivedCash, // index 2
@@ -17601,6 +17601,45 @@ class CashierProvider with ChangeNotifier {
       print('fetchCouponReceivedData error: $e');
     }
   }
+  Future<void> fetchCouponReceivedDataRoute({
+    required String routeNumber,
+    required String regionId,
+    required DateTime startOfDay,
+    required DateTime endOfDay,
+  })
+  async {
+    try {
+
+
+      couponReceivedEditDone.clear();
+      couponReceivedQuantity.clear();
+
+      final snap = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThan: endOfDay)
+          .get();
+
+      for (var doc in snap.docs) {
+        final data = doc.data();
+        final String couponName =
+        (data['COUPON_NAME']?.toString() ?? '').toUpperCase();
+        final double unitPrice =
+        (data['UNIT_PRICE'] ?? 0).toDouble();
+        final int receivedQty = (data['RECEIVED_QUANTITY'] ?? 0) as int;
+        final String key = "${couponName}_${unitPrice.toStringAsFixed(2)}";
+        couponReceivedEditDone[key] = true;
+        couponReceivedQuantity[key] = receivedQty;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('fetchCouponReceivedData error: $e');
+    }
+  }
 
   List<Map<String, dynamic>> couponReceivedList = [];
 
@@ -17652,5 +17691,56 @@ class CashierProvider with ChangeNotifier {
       print('fetchCouponReceivedByStaff error: $e');
     }
   }
+  Future<void> fetchCouponReceivedByRoute(
+  String routeNumber,
+      String regionId,
+      DateTime startDate,
+      DateTime endDate,
+      )
+  async {
+    try {
+      couponReceivedList.clear();
+
+      final snap = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThan: endDate)
+          .get();
+
+      for (var doc in snap.docs) {
+        final data = doc.data();
+        couponReceivedList.add({
+          'customer name': '',
+          'customer phone': '',
+          'customer id': '',
+          'products': [
+            {
+              'productName': 'Coupon Missing',
+              'category': 'coupon_missing',
+              'price': (data['WATER_PRICE'] ?? 0).toDouble(),
+              'qty': (data['MISSING_QUANTITY'] ?? 0),
+            }
+          ],
+          'by cash': (data['CASH'] ?? 0).toDouble(),
+          'by card': 0.0,
+          'by coupon': 0.0,
+          'totalAmount': (data['CASH'] ?? 0).toDouble(),
+          'time': (data['ADDED_BY_DATE'] as Timestamp).toDate(),
+          'WATER_PRICE': (data['WATER_PRICE'] ?? 0).toDouble(),
+          'MISSING_QUANTITY': (data['MISSING_QUANTITY'] ?? 0),
+          'CASH': (data['CASH'] ?? 0).toDouble(),
+          'COUPON_NAME': data['COUPON_NAME'] ?? '',
+        });
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('fetchCouponReceivedByStaff error: $e');
+    }
+  }
+
 
 }
