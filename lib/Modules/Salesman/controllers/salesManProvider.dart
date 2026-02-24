@@ -5070,6 +5070,7 @@ class SalesManProvider extends ChangeNotifier {
   double vatValue = 0.0;
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
+  double positiveOnlyGrandTotal = 0.0;
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
     // RESET ALL VALUES
     salesDetailsGrandTotal = 0;
@@ -5215,6 +5216,34 @@ class SalesManProvider extends ChangeNotifier {
         productTotal +
         couponProductsTotal +
         extraAgreementGrandTotal;
+
+    // ----------------------------------------
+// ✅ STEP 6b — POSITIVE-ONLY GRAND TOTAL
+// ----------------------------------------
+
+    List<double> allComponents = [
+      // From baseTotal (individual parts)
+      customerData.customerPrice * dsrSaleCount,   // can be +
+      productTotal,                                 // can be +
+      couponProductsTotal,                          // can be +
+      extraAgreementGrandTotal,                     // can be +
+      -returnAgreementGrandTotal,                   // NEGATIVE
+      -couponDiscount,                              // NEGATIVE
+
+      // VAT
+      if (isExcludingTax) vatAmount,               // can be +
+
+      // Lost & Facility
+      lostAgreementTotalFacility,                  // can be +
+      lostDeposit,                                 // can be +
+      lostItemsDeposit,                            // can be +
+    ];
+
+    positiveOnlyGrandTotal = allComponents
+        .where((value) => value > 0)
+        .fold(0.0, (sum, value) => sum + value);
+
+    print('$positiveOnlyGrandTotal Positive Grand Totall...$baseTotal');
 
     // ----------------------------------------
     // 🔄 STEP 7 — totalSalesOnly (For summary)
@@ -5713,8 +5742,7 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  })
-  async {
+  }) async {
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -5758,6 +5786,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> returnAgreementMap = {};
       Map<String, dynamic> lostAgreementMap = {};
       Map<String, dynamic> cancelAgreementMap = {};
+
       List<String> paymentTypeList = [];
       if (fromWhere == "PHONE_ORDER") {
         salesMap["PHONE_ORDER_ID"] = phoneOrderId;
@@ -5875,10 +5904,11 @@ class SalesManProvider extends ChangeNotifier {
         return sum + (c.redeemedCount * c.leafPrice);
       });
 
-      salesMap["SALES_AMOUNT_TOTAL_ONLY"] =
-          ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
-              totalCouponDiscount;
-
+      // salesMap["SALES_AMOUNT_TOTAL_ONLY"] =
+      //     ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
+      //         totalCouponDiscount;
+      print('$positiveOnlyGrandTotal KFRMLFERKFRF ');
+      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
       print(
           'Total DSR $dsrSaleCount Totoal Coupons Count $totalCouponsCount And Customer Price ${customerData.customerPrice} - Coupon Price total $totalCouponDiscount');
       List<String> paymentTypeListNew = [];
@@ -5991,9 +6021,7 @@ class SalesManProvider extends ChangeNotifier {
         callType,
         ticketData,
       );
-      if (isCancelAgreement != "YES") {
-        salesMap["TOTAL_BILL_AMOUNT"] = salesDetailsGrandTotal;
-      }
+
       Map<String, dynamic> couponMap = {};
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
         couponMap[coupon.couponName] = createCouponMap(
@@ -6218,6 +6246,58 @@ class SalesManProvider extends ChangeNotifier {
           .collection("TRANSACTIONS")
           .doc("${customerData.route}_$key")
           .set(salesMap, SetOptions(merge: true));
+
+      // update coupon book new added to customer
+      // Check existing customer coupons to decide full store vs partial update
+      final existingCouponIds =
+          customerCouponList.map((c) => c.couponId).toSet();
+
+      Map<String, dynamic> couponBookDate = {};
+      for (var coupon in getSelectedCouponItems()) {
+        if (existingCouponIds.contains(coupon.couponId)) {
+          log("Existing coupon — add new leafCount to existing totals ${coupon.couponName}");
+          // Existing coupon — add new leafCount to existing totals
+          final existing = customerCouponList
+              .firstWhere((c) => c.couponId == coupon.couponId);
+          couponBookDate[coupon.couponId] = {
+            'TOTAL_LEAF': existing.totalLeaf + coupon.leafCount,
+            'CURRENT_STOCK': existing.currentStock + coupon.leafCount,
+          };
+        } else {
+          // New coupon — store the full map
+          couponBookDate[coupon.couponId] = {
+            'BOTTLE_COUNT': coupon.numberOfBottles,
+            'COUPON_ID': coupon.couponId,
+            'COUPON_IMAGE': coupon.couponImage,
+            'COUPON_LEAF_CALCULATION_PRICE': coupon.couponOfferPrice,
+            'COUPON_PRICE': coupon.couponPrice,
+            'DESCRIPTION': coupon.description,
+            'LEAF_COUNT': coupon.leafCount,
+            'TOTAL_LEAF': coupon.leafCount,
+            'CURRENT_STOCK': coupon.leafCount,
+            'NAME': coupon.couponName,
+            'REGION': coupon.region,
+            'REGION_ID': coupon.regionId,
+            'SERIAL_NUMBER': coupon.serialNumber,
+            'SYMBOL': coupon.symbol,
+            'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
+            'OFFER': coupon.couponOfferPrice,
+            'PRICE': coupon.couponPrice,
+            'OFFER_PRICE': coupon.couponOfferPrice,
+            'IMAGE_URL': coupon.couponImage,
+            'USED_LEAF_COUNT': 0,
+          };
+        }
+      }
+      // Add coupons to COUPONS subcollection
+      for (var entry in couponBookDate.entries) {
+        await db
+            .collection("CUSTOMERS")
+            .doc(customerData.customerId)
+            .collection("COUPONS")
+            .doc(entry.key)
+            .set(entry.value, SetOptions(merge: true));
+      }
 
       //if payment type contains coupon and only for customer coupon selected
       if (selectedPaymentTypes.contains("Coupon") &&
@@ -6713,8 +6793,7 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  )
-  async {
+  ) async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -6865,6 +6944,7 @@ class SalesManProvider extends ChangeNotifier {
     double finalTotalBillAmount =
         (salesMap['TOTAL_BILL_AMOUNT'] ?? cancelAgreementGrandTotal).toDouble();
     cancelAgreementMap.addAll({
+      "SALES_AMOUNT_TOTAL_ONLY": positiveOnlyGrandTotal,
       "PRODUCTS": cancelProductsMap,
       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,
@@ -11741,7 +11821,7 @@ class SalesManProvider extends ChangeNotifier {
   //             map["COUPON_ID"] ?? "",
   //             map["COUPON_IMAGE"] ?? "",
   //             map["NAME"] ?? "",
-  //             map["SYMBOL"] ?? "",
+  //             mapn["SYMBOL"] ?? "",
   //             map["REGION"] ?? "",
   //             map["REGION_ID"] ?? "",
   //             map["DESCRIPTION"] ?? "",
@@ -11764,7 +11844,7 @@ class SalesManProvider extends ChangeNotifier {
   //   }
   // }
 
-  Future<void> fetchCouponsStaff(String salesmanId) async {
+Future<void> fetchCouponsStaff(String salesmanId) async {
     print("fetchCouponsStaff called for salesmanId: $salesmanId");
     couponsDataList.clear();
     notifyListeners();
@@ -12014,11 +12094,10 @@ class SalesManProvider extends ChangeNotifier {
     String card = paymentControllers['Card']?.text ?? '0';
     double cardTotal = card.trim().isEmpty ? 0.0 : double.parse(card);
 
-    final hasExtraConditions =
-        extraFiveGallonDepositQty != 0 ||
-            extraFiveGallonFacilityQty != 0 ||
-            (extraAgreementItems.isNotEmpty ||
-                extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
+    final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
+        extraFiveGallonFacilityQty != 0 ||
+        (extraAgreementItems.isNotEmpty ||
+            extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
 
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
 
@@ -12027,7 +12106,6 @@ class SalesManProvider extends ChangeNotifier {
         couponsDataList.any((item) => item.isSelected) ||
         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
         fiveGallonLostFacility > 0;
-
 
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
@@ -12041,7 +12119,8 @@ class SalesManProvider extends ChangeNotifier {
         summary.filledfivegallonbottle > 0 ||
         summary.products.values.any((item) =>
             (item.productCategory == "Accessories" && item.plans == "Sale") ||
-            item.productCategory == "Pet Bottles") ||(summary.agreementType == "LOST") ||
+            item.productCategory == "Pet Bottles") ||
+        (summary.agreementType == "LOST") ||
         summary.couponDataList.values.isNotEmpty);
   }
 
