@@ -3402,7 +3402,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                               child) {
                                                         return Text_Widget(
                                                           text:
-                                                              "${((cashierPro.totalSalesByCashAmount + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
+                                                              "${((cashierPro.totalSalesByCashAmount +cashierPro.couponReceivedCash+ cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
                                                           fontSize: 20,
                                                           fontweight: wt600,
                                                           color: whiteFFFF,
