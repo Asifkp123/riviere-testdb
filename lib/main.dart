@@ -172,9 +172,6 @@ void main() async {
   //   html.window.history.pushState(null, '', html.window.location.href);
   // });
   WidgetsFlutterBinding.ensureInitialized();
-  if (kIsWeb) {
-    await ScreenUtil.ensureScreenSize();
-  }
 
 //   if (kIsWeb) {{
 //       await Firebase.initializeApp(
@@ -417,13 +414,13 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
-            home: const SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            // home: const SplashScreen(),
+            //  home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
-            // home:SplashScreenForCashier(),
+            home:SplashScreenForCashier(),
             //   home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
