@@ -4294,6 +4294,17 @@ class SalesExecutiveProvider with ChangeNotifier {
         Map<String, dynamic>.from(salesMap);
     serviceAgreementMap.remove("STATUS");
 
+    // Prepare coupon details list for enquiry
+    List<Map<String, dynamic>> couponDetailsList = selectedCoupons.map((c) {
+      return {
+        "coupon_id": c.couponId,
+        "coupon_name": c.couponName,
+        "redeemed_count": c.redeemedCount,
+        "leaf_price": c.leafPrice,
+        "total_amount": (c.leafPrice * c.redeemedCount),
+      };
+    }).toList();
+
     // Save to Firestore...
     await db
         .collection("BILLS")
@@ -4310,7 +4321,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     await db
         .collection("ENQUIRIES")
         .doc(enquiryId)
-        .update({"AGREEMENT_ID": "Nw$documentId"});
+        .update({
+      "AGREEMENT_ID": "Nw$documentId",
+      "COUPON_DETAILS": couponDetailsList,
+    });
     if (taskId.isNotEmpty) {
       addOtherCallCompletedStatus(taskId);
     }
