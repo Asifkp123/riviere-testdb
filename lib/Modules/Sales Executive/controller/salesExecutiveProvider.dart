@@ -3770,7 +3770,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         .fold(0.0, (total, price) => total + price);
     enquiryMap["COUPON_PURCHASED"] =
         salesmanPro.getSelectedCouponItems().isNotEmpty ? "YES" : "NO";
-    enquiryMap["COUPON_AMOUNT"] = couponsTotal;
+    enquiryMap["COUPON_AMOUNT"] = salesmanPro.couponsDataList
+        .where((item) => item.isSelected)
+        .fold<double>(0.0, (total, product) {
+      return total + product.couponPrice.toDouble();
+    });
     enquiryMap["COUPON_COUNT"] = salesmanPro.getSelectedCouponItems().length;
     // enquiryMap["COUPONS"] = couponMap;
     enquiryMap["PRODUCTS"] = productsMap;
@@ -4065,7 +4069,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 // Coupon discount = Units × Water Price
     double couponDiscount = totalCouponUnitsNew * customerData.customerPrice;
     print(' FIRJFJRF $totalCouponUnitsNew');
-    salesMap["COUPON_AMOUNT"] = couponDiscount;
+    salesMap["COUPON_AMOUNT"] =  salesManProvider.couponsDataList
+        .where((item) => item.isSelected)
+        .fold<double>(0.0, (total, product) {
+      return total + product.couponPrice.toDouble();
+    });
     salesMap["COUPON"] = couponDiscount;
     salesMap["NUMBER_OF_COUPONS"] = totalCouponUnitsNew; // NEW
     salesMap["COUPON_TOTAL_UNITS"] = totalCouponUnitsNew; // NEW
@@ -4283,8 +4291,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       "VAT_AMOUNT": vatValue,
       "DEPOSIT_TOTAL": depositTotal,
       "TAXABLE_TOTAL": taxableTotal,
-
-      "COUPON_AMOUNT": couponDiscount,
+      "COUPON_AMOUNT":  salesManProvider.couponsDataList
+        .where((item) => item.isSelected).fold<double>(0.0, (total, product) {return total + product.couponPrice.toDouble();}),
       "COUPON": couponDiscount,
       "NUMBER_OF_COUPONS": totalCouponUnitsNew, // NEW
       "COUPON_TOTAL_UNITS": totalCouponUnitsNew, // NEW
