@@ -18,7 +18,6 @@ import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 
-import 'package:universal_html/html.dart' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -37,7 +36,8 @@ import '../models/credit_settlement_model.dart';
 import '../models/search_tabs_Model.dart';
 
 import '../Services/cashier_homescreen_pdf_service.dart';
-import 'package:flutter/services.dart';
+import '../Services/sales_by_cash_sheet/sales_by_cash_sheet_pdf.dart';
+import '../Services/sales_by_cash_sheet/sales_by_cash_sheet_excel.dart';
 
 class CashierProvider with ChangeNotifier {
   CashierProvider() {
@@ -3799,8 +3799,10 @@ class CashierProvider with ChangeNotifier {
       totalSalesAmount = results[0].getSum('TOTAL_BILL_AMOUNT') ?? 0;
       print("🟡 saleByCouponAmount: $saleByCouponAmount");
       print("🟡 lostBillsTotal: $lostBillsTotal");
-      print("🟢 FINAL TOTAL = (totalSalesAmount + saleByCouponAmount) - lostBillsTotal");
-      print("🟢 FINAL TOTAL = ($totalSalesAmount + $saleByCouponAmount) - $lostBillsTotal = ${(totalSalesAmount + saleByCouponAmount) - lostBillsTotal}");
+      print(
+          "🟢 FINAL TOTAL = (totalSalesAmount + saleByCouponAmount) - lostBillsTotal");
+      print(
+          "🟢 FINAL TOTAL = ($totalSalesAmount + $saleByCouponAmount) - $lostBillsTotal = ${(totalSalesAmount + saleByCouponAmount) - lostBillsTotal}");
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
@@ -3821,8 +3823,7 @@ class CashierProvider with ChangeNotifier {
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-      lostBillsTotal =
-          (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
+      lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkref ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -3961,7 +3962,8 @@ class CashierProvider with ChangeNotifier {
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount");
         cashierSalesReportAmountList = [
-          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0 totel sale amount
+          (totalSalesAmount + saleByCouponAmount) -
+              lostBillsTotal, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
           (totalSalesByCashAmount + totalSalesByCardAmount) -
@@ -4225,7 +4227,8 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchDepositReturnsHeadCash(String regionId, {String? routeNumber}) async {
+  Future<void> fetchDepositReturnsHeadCash(String regionId,
+      {String? routeNumber}) async {
     depositReturnList.clear();
     DateTime startDate = DateTime(
       selectedCashierDateTime.year,
@@ -7443,7 +7446,7 @@ class CashierProvider with ChangeNotifier {
             (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
         for (var couponEntry in couponDetailsList) {
           final Map<String, dynamic> couponMap =
-          couponEntry as Map<String, dynamic>;
+              couponEntry as Map<String, dynamic>;
           final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
           totalRedeemedCount += redeemedCount;
         }
@@ -9498,8 +9501,7 @@ class CashierProvider with ChangeNotifier {
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  )
-  async {
+  ) async {
     customersByCashReceivedList.clear();
 
     try {
@@ -10384,8 +10386,7 @@ class CashierProvider with ChangeNotifier {
     regionId,
     DateTime startDate,
     DateTime endDate,
-  )
-  async {
+  ) async {
     customersByCashReceivedList.clear();
     try {
       final billsSnapshot = await db
@@ -13454,8 +13455,7 @@ class CashierProvider with ChangeNotifier {
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-       lostBillsTotal =
-          (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
+      lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -13719,6 +13719,12 @@ class CashierProvider with ChangeNotifier {
   Map<String, dynamic> todayBillsMap = {};
   Map<String, dynamic> todayLostAdjustmentMap = {};
   bool loaderBool = false;
+
+  bool isSalesByCashPdfLoading = false;
+  bool isSalesByCashExcelLoading = false;
+
+  List<Map<String, dynamic>> salesByCashSummaryRows = [];
+  Map<String, double> salesByCashSummaryTotals = {};
 
   Future<void> fetchTodayBillsToGlobalMap(
       String staffID, DateTime startOfDay, DateTime endOfDay) async {
@@ -15381,6 +15387,7 @@ class CashierProvider with ChangeNotifier {
   Map<String, TextEditingController> couponControllers = {};
   Map<String, bool> couponStockWarnings = {};
   List<Map<String, dynamic>> selectedStaffCoupons = [];
+
   ///focus coupons
   List<FocusNode> couponFocusNodes = [];
   int currentCouponFocusIndex = -1;
@@ -15391,17 +15398,18 @@ class CashierProvider with ChangeNotifier {
     }
     return FocusNode(); // safe fallback
   }
+
   void initializeCouponFocus(int count) {
     // Dispose old nodes first
     for (var node in couponFocusNodes) {
       node.dispose();
     }
 
-    couponFocusNodes =
-        List.generate(count, (index) => FocusNode());
+    couponFocusNodes = List.generate(count, (index) => FocusNode());
 
     currentCouponFocusIndex = -1;
   }
+
   void handleCouponEnterKey({required int fieldIndex}) {
     int nextIndex = fieldIndex + 1;
 
@@ -15412,6 +15420,7 @@ class CashierProvider with ChangeNotifier {
       FocusManager.instance.primaryFocus?.unfocus();
     }
   }
+
   ///
   void selectStaffType(String type) {
     selectedStaffType = type;
@@ -15505,11 +15514,11 @@ class CashierProvider with ChangeNotifier {
       }
 
       couponControllers.clear();
+
       /// ✅ CREATE TEXT CONTROLLERS
       for (var coupon in couponList) {
         if (!couponControllers.containsKey(coupon.couponId)) {
-          couponControllers[coupon.couponId] =
-              TextEditingController();
+          couponControllers[coupon.couponId] = TextEditingController();
         }
       }
       initializeCouponFocus(couponList.length);
@@ -17426,6 +17435,263 @@ class CashierProvider with ChangeNotifier {
 
         print("Excel Saved at: ${file.path}");
       }
+    }
+  }
+
+  Future<void> prepareSalesByCashSummaryForScreen({
+    String? staffName,
+    List<String>? staffRoutes,
+  }) async {
+    if (staffName != null) searchStaffName = staffName;
+    if (staffRoutes != null) searchStaffRoute = staffRoutes;
+
+    try {
+      if (todayBillsMap.isEmpty && todayLostAdjustmentMap.isEmpty) {
+        salesByCashSummaryRows = [];
+        salesByCashSummaryTotals = {};
+        notifyListeners();
+        return;
+      }
+
+      // Grouping data by salesman UID
+      final Map<String, Map<String, dynamic>> salesmanGroups = {};
+
+      // Helper to initialize or update salesman data
+      void updateSalesmanData(
+          String id, String name, String route, String field, double value) {
+        if (!salesmanGroups.containsKey(id)) {
+          salesmanGroups[id] = {
+            'sl': salesmanGroups.length + 1,
+            'name': name,
+            'route': route,
+            'CASH_SALE_QTY': 0.0,
+            'CR_SALE_QTY': 0.0,
+            'FREE': 0.0,
+            'M_FOC': 0.0,
+            'COUPON_FOC': 0.0,
+            'COUPON_LEAF': 0.0,
+            'TOTAL_BOTTLE': 0.0,
+            'TOTAL_5GLN_CASH': 0.0,
+            'BOTTLE_DEPOSIT': 0.0,
+            'LOSS_CHARGE': 0.0,
+            'COOLER_SALE': 0.0,
+            'PUMP_AMNT': 0.0,
+            'DISPENSER_AMNT': 0.0,
+            'COUPON_BOOK_SALE': 0.0,
+            'PET_TISSUE_AMNT': 0.0,
+            'TOTAL_CASH_NO_VAT': 0.0,
+            'VAT_COLLECTED': 0.0,
+            'CARD_SALES': 0.0,
+            'TOTAL_CASH': 0.0,
+            'ROUND_OFF': 0.0,
+            'EXCESS_SHORT': 0.0,
+          };
+        }
+        salesmanGroups[id]![field] =
+            (salesmanGroups[id]![field] ?? 0.0) + value;
+      }
+
+      // Processing Bills
+      todayBillsMap.forEach((billId, billData) {
+        final String sid = (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final String sname =
+            (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
+                .toString();
+        final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString();
+
+        final List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
+        final String billTaxCategory =
+            (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+        final List<dynamic> couponDetailsList =
+            (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
+
+        bool isCash =
+            paymentList.any((p) => p.toString().toUpperCase() == 'CASH');
+        bool isCredit =
+            paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
+        bool isCard =
+            paymentList.any((p) => p.toString().toUpperCase() == 'CARD');
+
+        // 5 Gallon Quantities
+        double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+        double couponCount = couponDetailsList.fold(
+            0.0,
+            (sum, entry) =>
+                sum +
+                ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
+                    .toDouble());
+        double foc = (billData['FOC_BOTTLES'] ?? 0).toDouble();
+        double mfoc = (billData['M_FOC_BOTTLES'] ?? 0).toDouble();
+
+        if (isCash)
+          updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY',
+              (filled - couponCount).toDouble());
+        if (isCredit)
+          updateSalesmanData(sid, sname, sroute, 'CR_SALE_QTY',
+              (filled - couponCount).toDouble());
+        updateSalesmanData(sid, sname, sroute, 'FREE', foc);
+        updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
+        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
+
+        double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+        updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
+
+        if (isCash) {
+          updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH',
+              (billData['CASH'] ?? 0).toDouble());
+          double cash5g = 0;
+          if (billTaxCategory == 'INCLUDING') {
+            cash5g = ((filled - couponCount) *
+                (billData['CUSTOMER_PRICE'] ?? 0) /
+                1.05);
+          } else {
+            cash5g =
+                ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0));
+          }
+          updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
+        }
+
+        if (isCard)
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALES',
+              (billData['CARD'] ?? 0).toDouble());
+
+        // Specific category amounts
+        if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
+          (billData['PRODUCTS'] as Map).forEach((key, product) {
+            if (product is Map) {
+              String name = (product['NAME'] ?? '').toString().toUpperCase();
+              double price = (product['PRICE'] ?? 0).toDouble();
+              double qty = (product['QUANTITY'] ?? 0).toDouble();
+              double amount =
+                  (product['TOTAL_PRICE'] ?? (qty * price)).toDouble();
+
+              if (name.contains('COOLER'))
+                updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', amount);
+              else if (name.contains('PUMP'))
+                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', amount);
+              else if (name.contains('DISPENSER'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'DISPENSER_AMNT', amount);
+              else if (name.contains('COUPON BOOK'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'COUPON_BOOK_SALE', amount);
+              else if (name.contains('PET') || name.contains('TISSUE'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'PET_TISSUE_AMNT', amount);
+            }
+          });
+        }
+
+        // Bottle Deposit
+        if (billData['FIVE_GALLON_BOTTLE'] != null &&
+            billData['FIVE_GALLON_BOTTLE'] is Map) {
+          double depQty =
+              (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
+          double depPrice =
+              (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0).toDouble();
+          updateSalesmanData(
+              sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
+        }
+      });
+
+      // Processing Lost Adjustments
+      todayLostAdjustmentMap.forEach((id, data) {
+        final sid = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final sname = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
+        final sroute = (data['ROUTE_NUMBER'] ?? '').toString();
+        updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
+            (data['TOTAL_PRICE'] ?? 0).toDouble());
+      });
+
+      // finalize rows and calculate totals
+      salesByCashSummaryRows = [];
+      Map<String, double> totals = {
+        'CASH_SALE_QTY': 0,
+        'CR_SALE_QTY': 0,
+        'FREE': 0,
+        'M_FOC': 0,
+        'COUPON_FOC': 0,
+        'COUPON_LEAF': 0,
+        'TOTAL_BOTTLE': 0,
+        'TOTAL_5GLN_CASH': 0,
+        'BOTTLE_DEPOSIT': 0,
+        'LOSS_CHARGE': 0,
+        'COOLER_SALE': 0,
+        'PUMP_AMNT': 0,
+        'DISPENSER_AMNT': 0,
+        'COUPON_BOOK_SALE': 0,
+        'PET_TISSUE_AMNT': 0,
+        'TOTAL_CASH_NO_VAT': 0,
+        'VAT_COLLECTED': 0,
+        'CARD_SALES': 0,
+        'TOTAL_CASH': 0,
+      };
+
+      salesmanGroups.forEach((sid, data) {
+        data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
+            data['CR_SALE_QTY'] +
+            data['FREE'] +
+            data['M_FOC'] +
+            data['COUPON_FOC'] +
+            data['COUPON_LEAF'];
+        data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
+        data['LIQUID_CASH'] = data['TOTAL_CASH'];
+
+        salesByCashSummaryRows.add(data);
+
+        totals.forEach((key, value) {
+          totals[key] = value + (data[key] ?? 0.0);
+        });
+      });
+
+      salesByCashSummaryTotals = totals;
+      notifyListeners();
+    } catch (e) {
+      print("Error preparing Sales By Cash summary: $e");
+    }
+  }
+
+  Future<void> downloadSalesByCashSummaryPDF() async {
+    isSalesByCashPdfLoading = true;
+    notifyListeners();
+    try {
+      await prepareSalesByCashSummaryForScreen();
+      if (salesByCashSummaryRows.isEmpty) return;
+
+      final service = SalesByCashSheetPdfService();
+      await service.generateSalesByCashPDF(
+        dateText:
+            DateFormat('dd-MM-yyyy').format(cashierModeOfsaleDateFilterTime),
+        dataRows: salesByCashSummaryRows,
+        columnTotals: salesByCashSummaryTotals,
+      );
+    } catch (e) {
+      print("Error exporting PDF: $e");
+    } finally {
+      isSalesByCashPdfLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadSalesByCashSummaryExcel() async {
+    isSalesByCashExcelLoading = true;
+    notifyListeners();
+    try {
+      await prepareSalesByCashSummaryForScreen();
+      if (salesByCashSummaryRows.isEmpty) return;
+
+      final service = SalesByCashSheetExcelService();
+      await service.generateSalesByCashExcel(
+        dateText:
+            DateFormat('dd-MM-yyyy').format(cashierModeOfsaleDateFilterTime),
+        dataRows: salesByCashSummaryRows,
+        columnTotals: salesByCashSummaryTotals,
+      );
+    } catch (e) {
+      print("Error exporting Excel: $e");
+    } finally {
+      isSalesByCashExcelLoading = false;
+      notifyListeners();
     }
   }
 }
