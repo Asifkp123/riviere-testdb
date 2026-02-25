@@ -91,6 +91,12 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                 value6.selectedUnit == "Production Unit AUH"|| value6.selectedUnit == "Production Unit Al Ain") ...[
               BottleInputWidget(
                 controller: value6.filledFiveGallonBottle,
+                focusNode: value6.filledFiveGallonFocus,
+
+                onSubmitted: (_) {
+                  FocusScope.of(context)
+                      .requestFocus(value6.emptyFiveGallonFocus);
+                },
                 backgroundColor: redD0CA,
                 bottleImagePath: 'assets/bottleFilled_Img.png',
                 quantityBoxColor: redDFDB,
@@ -106,6 +112,13 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                 backgroundColor: redD0CA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
                 quantityBoxColor: redDFDB,
+                focusNode: value6.emptyFiveGallonFocus,
+                onSubmitted: (_) {
+                  if (value6.productFocusNodes.isNotEmpty) {
+                    FocusScope.of(context)
+                        .requestFocus(value6.productFocusNodes.first);
+                  }
+                },
                 bottleText: value6.emptyFiveGallonList.isNotEmpty
                     ? value6.emptyFiveGallonList.first.productName
                     : 'Loading...',
@@ -115,6 +128,8 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
               ),
             ] else if (value6.selectedUnit == "Bottle Manufacturing Unit") ...[
               BottleInputWidget(
+                focusNode: value6.emptyFiveGallonFocus,
+
                 controller: value6.unloadedEmptyFiveGallonBottleController,
                 backgroundColor: redD0CA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
@@ -136,6 +151,12 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                 children: [
                   BottleInputWidget(
                     controller: value6.filledFiveGallonBottle,
+                    focusNode: value6.filledFiveGallonFocus,
+
+                    onSubmitted: (_) {
+                      FocusScope.of(context)
+                          .requestFocus(value6.emptyFiveGallonFocus);
+                    },
                     backgroundColor: redD0CA,
                     bottleImagePath: 'assets/bottleFilled_Img.png',
                     quantityBoxColor: redDFDB,
@@ -148,6 +169,13 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                   sizedBoxHT10,
                   BottleInputWidget(
                     controller: value6.unloadedEmptyFiveGallonBottleController,
+                    focusNode: value6.emptyFiveGallonFocus,
+                    onSubmitted: (_) {
+                      if (value6.productFocusNodes.isNotEmpty) {
+                        FocusScope.of(context)
+                            .requestFocus(value6.productFocusNodes.first);
+                      }
+                    },
                     backgroundColor: redD0CA,
                     bottleImagePath: 'assets/bottleEmpty_Img.png',
                     quantityBoxColor: redDFDB,
@@ -190,16 +218,30 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                     product.productCategoryName != "Five Gallon Filled Damage Bottle"
                 )
                     .toList();
-
+                if (value2.productFocusNodes.length != filteredProducts.length) {
+                  value2.initializeProductFocus(filteredProducts.length);
+                }
+                if (filteredProducts.isEmpty) {
+                  return const SizedBox();
+                }
                 return ListView.builder(
                   itemCount: filteredProducts.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     final item = filteredProducts[index];
+                    FocusNode? nextFocusNode;
+
+                    if (index < value2.productFocusNodes.length - 1) {
+                      nextFocusNode = value2.productFocusNodes[index + 1];
+                    } else {
+                      nextFocusNode = null; // Last field
+                    }
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ProductsWidget(
+                        focusNode: value2.productFocusNodes[index],
+
                         iconData: Icons.arrow_downward_sharp,
                         productColor: redD0CA,
                         backgroundColor: Colors.white,
@@ -208,6 +250,13 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                         packageImagePath: 'assets/icons/package-received.png',
                         controller: value2.quantityControllers[item.productId],
                         productId: item.productId,
+                        onSubmitted: (_) {
+                          if (nextFocusNode != null) {
+                            FocusScope.of(context).requestFocus(nextFocusNode);
+                          } else {
+                            FocusScope.of(context).unfocus();
+                          }
+                        },
 
                       ),
                     );
@@ -540,10 +589,13 @@ class BottleInputWidget extends StatelessWidget {
   final String quantityHint;
   final TextEditingController? controller;
   final Function(String)? onChanged;
+  final Function(String)? onSubmitted;
+
   final double? imageScale;
   final String? productId;
   final String? bottleType;
-
+  final FocusNode? focusNode;
+  final FocusNode? nextFocusNode;
   const BottleInputWidget({
     super.key,
     required this.backgroundColor,
@@ -554,10 +606,13 @@ class BottleInputWidget extends StatelessWidget {
     this.quantityHint = 'Quantity',
     this.controller,
     this.onChanged,
+    this.onSubmitted,
     this.imageScale = 4.0,
     this.bottleImgScale = 4.0,
     this.productId,
     this.bottleType,
+    this.focusNode,
+    this.nextFocusNode,
   });
 
   @override
@@ -625,7 +680,18 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
+                      focusNode:focusNode ,
                       textAlign: TextAlign.left,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (value) {
+                        if (onSubmitted != null) {
+                          onSubmitted!(value);
+                        } else if (nextFocusNode != null) {
+                          FocusScope.of(context).requestFocus(nextFocusNode);
+                        } else {
+                          FocusScope.of(context).unfocus();
+                        }
+                      },
                       decoration: InputDecoration(
                         hintText: quantityHint,
                         hintStyle: TextStyle(
@@ -679,7 +745,9 @@ class ProductsWidget extends StatelessWidget {
   final IconData iconData;
   final String? productId;
   final String? bottleType;
-
+  final FocusNode? focusNode;
+  final int? fieldIndex;
+  final Function(String)? onSubmitted;
   const ProductsWidget({
     super.key,
     required this.backgroundColor,
@@ -694,6 +762,9 @@ class ProductsWidget extends StatelessWidget {
     required this.iconData,
     this.productId,
     this.bottleType,
+    this.focusNode,
+    this.fieldIndex,
+    this.onSubmitted,
   });
 
   @override
@@ -761,6 +832,8 @@ class ProductsWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
+                      focusNode: focusNode,
+
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,
@@ -777,6 +850,15 @@ class ProductsWidget extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                       ],
                       style: const TextStyle(fontSize: 14),
+                      onTap: () {
+                        print('Manual tap on field index: $fieldIndex');
+
+                        if (fieldIndex != null) {
+                          final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                          provider.setFocusToIndex(fieldIndex!);
+                        }
+                      },
+                      onSubmitted: onSubmitted,
                       onChanged: (value) {
                         if (onChanged != null) {
                           onChanged!(value);
