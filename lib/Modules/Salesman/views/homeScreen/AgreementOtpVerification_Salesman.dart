@@ -309,6 +309,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       isDismissible: true,
+      enableDrag: false,
       builder: (BuildContext bottomSheetContext) {
         return SafeArea(
           child: WillPopScope(

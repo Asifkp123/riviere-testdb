@@ -271,8 +271,10 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                         Consumer<StoreManagerWebProvider>(
                                           builder: (context,storeManagerPro,_) {
                                             return InkWell(
-                                              onTap: (){
-                                                storeManagerPro.generateDeliveryReportExcel();
+                                              onTap: () async {
+                                                await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
+
+                                                await storeManagerPro.generateDeliveryReportExcel();
                                               },
                                               child: Container(
                                                 height: 40,
@@ -301,8 +303,10 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                         Consumer<StoreManagerWebProvider>(
                                         builder: (context,storeManagerPro,_) {
                                             return InkWell(
-                                              onTap: (){
-                                                storeManagerPro.generateDeliveryReportPdf();
+                                              onTap: () async {
+                                                await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
+
+                                                await storeManagerPro.generateDeliveryReportPdf();
                                               },
                                               child: Container(
                                                 height: 40,
@@ -338,10 +342,8 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                           ),
                                           onPressed: () {
 
-                                            filterProvider.clearRouteSelectionTable();
-                                            filterProvider.clearSelectedDateTablePro();
-                                            DateTime today = DateTime.now();
-                                            filterProvider.getProductsReport(today,today);
+                                            filterProvider.clearProductsFilters();
+
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(
@@ -521,6 +523,19 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 textAlign: TextAlign.left,
                 focusNode: fieldFocusNode,
                 controller: fieldTextEditingController,
+                onChanged: (v){
+                  if (v.isEmpty) {
+                    provider.selectType('');
+                    fieldTextEditingController.clear();
+                    provider.lastRouteDocument = null;
+                    provider.hasMoreRoutes = true;
+                    provider.productDataList.clear();
+                    provider.productTotalRow = null;
+
+                    provider.getProductsReport(provider.fromDateProducts?? DateTime.now(), provider.toDateProducts?? DateTime.now());
+                    fieldFocusNode.unfocus();
+                  }
+                },
                 onTap: () {
                   if (fieldTextEditingController.text.isEmpty) {
                     fieldFocusNode.requestFocus();
@@ -549,6 +564,13 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                     onTap: () {
                       provider.selectType('');
                       fieldTextEditingController.clear();
+                      provider.lastRouteDocument = null;
+                      provider.hasMoreRoutes = true;
+                      provider.productDataList.clear();
+                      provider.productTotalRow = null;
+                      fieldFocusNode.unfocus();
+
+                      provider.getProductsReport(provider.fromDateProducts?? DateTime.now(), provider.toDateProducts?? DateTime.now());
                     },
                     child: const Icon(Icons.clear, size: 19, color: grey5454),
                   ),
@@ -556,10 +578,35 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
-            onSelected: (String selection) {
-              provider.selectType(selection);
-              FocusScope.of(context).unfocus();
-            },
+              onSelected: (String selection) {
+                provider.selectType(selection);
+
+                DateTime startDate;
+                DateTime endDate;
+
+                if (provider.fromDateProducts != null &&
+                    provider.toDateProducts != null) {
+                  startDate = provider.fromDateProducts!;
+                  endDate = provider.toDateProducts!;
+                } else {
+                  // 🔥 Default to TODAY if no date selected
+                  final today = DateTime.now();
+                  startDate = DateTime(today.year, today.month, today.day);
+                  endDate = startDate;
+                  provider.fromDateProducts = startDate;
+                  provider.toDateProducts = endDate;
+                }
+
+                // 🔥 Reset pagination when filter changes
+                provider.lastRouteDocument = null;
+                provider.hasMoreRoutes = true;
+                provider.productDataList.clear();
+                provider.productTotalRow = null;
+
+                provider.getProductsReport(startDate, endDate);
+
+                FocusScope.of(context).unfocus();
+              },
             optionsViewBuilder: (BuildContext context,
                 AutocompleteOnSelected<String> onSelected,
                 Iterable<String> options) {
@@ -714,9 +761,16 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                   top: 12,
                   child: GestureDetector(
                     onTap: () {
-                      dateProvider.fromDateDelivery = null;
-                      dateProvider.toDateDelivery = null;
-                      dateProvider.notifyListeners();
+                      dateProvider.fromDateDelivery =DateTime.now();
+                      dateProvider.toDateDelivery=DateTime.now();
+                      dateProvider.lastRouteDocument = null;
+                      dateProvider. hasMoreRoutes = true;
+
+                      dateProvider.routeDataList.clear();
+                      dateProvider.totalRowData = null;
+
+                      dateProvider.getDeliveryOrder( dateProvider.fromDateDelivery??DateTime.now(), dateProvider.toDateDelivery??DateTime.now());
+
                     },
                     child: const Icon(Icons.clear, size: 20, color: Colors.grey),
                   ),
@@ -832,9 +886,15 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                   top: 12,
                   child: GestureDetector(
                     onTap: () {
-                      dateProvider.fromDateProducts = null;
-                      dateProvider.toDateProducts = null;
-                      dateProvider.notifyListeners();
+                      dateProvider.fromDateProducts =DateTime.now();
+                      dateProvider.toDateProducts=DateTime.now();
+                      dateProvider.lastRouteDocument = null;
+                      dateProvider. hasMoreRoutes = true;
+
+                      dateProvider.productDataList.clear();
+                      dateProvider.productTotalRow = null;
+
+                      dateProvider.getProductsReport( dateProvider.fromDateProducts??DateTime.now(), dateProvider.toDateProducts??DateTime.now());
                     },
                     child: const Icon(Icons.clear, size: 20, color: Colors.grey),
                   ),
@@ -1075,8 +1135,10 @@ class ProductsReportScreen extends StatelessWidget {
                                       Consumer<StoreManagerWebProvider>(
                                           builder: (context,storeManagerPro,_) {
                                             return InkWell(
-                                              onTap: (){
-                                                storeManagerPro.generateProductsReportExcel();
+                                              onTap: () async {
+
+                                                await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now());
+                                                await storeManagerPro.generateProductsReportExcel();
                                               },
                                               child: Container(
                                                 height: 40,
@@ -1105,8 +1167,9 @@ class ProductsReportScreen extends StatelessWidget {
                                       Consumer<StoreManagerWebProvider>(
                                           builder: (context,storeManagerPro,_) {
                                             return InkWell(
-                                              onTap: (){
-                                                storeManagerPro.generateProductsReportPdf();
+                                              onTap: () async {
+                                                await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now(),);
+                                                await storeManagerPro.generateProductsReportPdf();
                                               },
                                               child: Container(
                                                 height: 40,

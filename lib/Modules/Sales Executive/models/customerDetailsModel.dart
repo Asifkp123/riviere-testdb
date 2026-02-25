@@ -83,7 +83,7 @@ class CustomerDetailsModel {
   final int? approvedMarketingFocBottles;
   final String? marketingFocStatus;
   final String? sameCustomerStatus;
-
+  final List<CouponDetailModel> couponDetails;
   // final String? section;
 
   CustomerDetailsModel({
@@ -166,6 +166,7 @@ class CustomerDetailsModel {
     this.approvedMarketingFocBottles,
     this.marketingFocStatus,
     this.sameCustomerStatus,
+    this.couponDetails = const [],
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -706,6 +707,16 @@ class CustomerDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
+    List<CouponDetailModel> couponDetails = [];
+    if (map['COUPON_DETAILS'] != null) {
+      try {
+        couponDetails = (map['COUPON_DETAILS'] as List<dynamic>)
+            .map((e) => CouponDetailModel.fromMap(e as Map<String, dynamic>))
+            .toList();
+      } catch (e) {
+        print('Error parsing COUPON_DETAILS: $e');
+      }
+    }
     // Map<String, ProductsModel> products = {};
     // if (map['PRODUCTS'] != null) {
     //   try {
@@ -862,6 +873,7 @@ class CustomerDetailsModel {
           _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
       marketingFocStatus: map['MARKETING_FOC_STATUS'] ?? '',
       sameCustomerStatus: map['SAME_CUSTOMER_STATUS'] ?? '',
+      couponDetails: couponDetails,
     );
   }
 
@@ -1133,6 +1145,51 @@ class ProductsModel {
 //     );
 //   }
 // }
+
+class CouponDetailModel {
+  final String couponId;
+  final String couponName;
+  final double leafPrice;
+  final int redeemedCount;
+  final double totalAmount;
+
+  CouponDetailModel({
+    required this.couponId,
+    required this.couponName,
+    required this.leafPrice,
+    required this.redeemedCount,
+    required this.totalAmount,
+  });
+
+  factory CouponDetailModel.fromMap(Map<String, dynamic> map) {
+    return CouponDetailModel(
+      couponId: map['coupon_id']?.toString() ?? '',
+      couponName: map['coupon_name']?.toString() ?? '',
+      leafPrice: (map['leaf_price'] ?? 0).toDouble(),
+      redeemedCount: (map['redeemed_count'] ?? 0) is int
+          ? map['redeemed_count']
+          : (map['redeemed_count'] ?? 0).toInt(),
+      totalAmount: (map['total_amount'] ?? 0).toDouble(),
+    );
+  }
+
+  CouponDetailModel clone() => CouponDetailModel(
+    couponId: couponId,
+    couponName: couponName,
+    leafPrice: leafPrice,
+    redeemedCount: redeemedCount,
+    totalAmount: totalAmount,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'coupon_id': couponId,
+    'coupon_name': couponName,
+    'leaf_price': leafPrice,
+    'redeemed_count': redeemedCount,
+    'total_amount': totalAmount,
+  };
+}
+
 class PhoneOrderProducts {
   final String category;
   final String name;
