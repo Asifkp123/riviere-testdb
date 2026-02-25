@@ -3536,6 +3536,7 @@ class CashierProvider with ChangeNotifier {
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("GRAND_TOTAL", isGreaterThan: 0)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
 
@@ -3547,6 +3548,7 @@ class CashierProvider with ChangeNotifier {
             .where("GRAND_TOTAL", isNotEqualTo: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("GRAND_TOTAL", isGreaterThan: 0)
             .count()
             .get(),
 
