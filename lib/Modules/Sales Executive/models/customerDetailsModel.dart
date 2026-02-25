@@ -17,6 +17,7 @@ class CustomerDetailsModel {
   final String classification;
   final String isBachelor;
   final String isExistingCustomer;
+  final String isPetBottleCustomer;
   final String isCreditCustomer;
   final String approvedCreditCustomer;
   final String creditCustomerStatus;
@@ -100,6 +101,7 @@ class CustomerDetailsModel {
     this.classification = 'Residence Customer',
     this.isBachelor = 'NO',
     this.isExistingCustomer = 'NO',
+    this.isPetBottleCustomer = 'NO',
     this.isCreditCustomer = 'NO',
     this.approvedCreditCustomer = 'NO',
     this.creditCustomerStatus = '',
@@ -218,6 +220,7 @@ class CustomerDetailsModel {
         classification: 'Residence Customer',
         isBachelor: 'NO',
         isExistingCustomer: 'NO',
+        isPetBottleCustomer: 'NO',
         isCreditCustomer: 'NO',
         approvedCreditCustomer: 'NO',
         creditCustomerStatus: '',
@@ -327,6 +330,7 @@ class CustomerDetailsModel {
     String? classification,
     String? isBachelor,
     String? isExistingCustomer,
+    String? isPetBottleCustomer,
     String? isCreditCustomer,
     String? approvedCreditCustomer,
     String? creditCustomerStatus,
@@ -408,6 +412,7 @@ class CustomerDetailsModel {
       classification: classification ?? this.classification,
       isBachelor: isBachelor ?? this.isBachelor,
       isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
+      isPetBottleCustomer: isPetBottleCustomer ?? this.isPetBottleCustomer,
       isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
       approvedCreditCustomer:
           approvedCreditCustomer ?? this.approvedCreditCustomer,
@@ -554,6 +559,7 @@ class CustomerDetailsModel {
       classification: classification,
       isBachelor: isBachelor,
       isExistingCustomer: isExistingCustomer,
+      isPetBottleCustomer: isPetBottleCustomer,
       isCreditCustomer: isCreditCustomer,
       approvedCreditCustomer: approvedCreditCustomer,
       creditCustomerStatus: creditCustomerStatus,
@@ -760,6 +766,7 @@ class CustomerDetailsModel {
               : map["CUSTOMER_CATEGORY"] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
+      isPetBottleCustomer: map['PET_BOTTLE_CUSTOMER'] ?? 'NO',
       isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
       approvedCreditCustomer: map['APPROVED_CREDIT_CUSTOMER'] ?? 'NO',
       creditCustomerStatus: map['CREDIT_CUSTOMER_STATUS'] ?? '',
@@ -893,6 +900,7 @@ class CustomerDetailsModel {
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
+      'PET_BOTTLE_CUSTOMER': isPetBottleCustomer,
       'CREDIT_CUSTOMER': isCreditCustomer,
       'APPROVED_CREDIT_CUSTOMER': approvedCreditCustomer,
       'CREDIT_CUSTOMER_STATUS': creditCustomerStatus,

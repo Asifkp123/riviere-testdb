@@ -174,6 +174,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController watchmanFocRemarkCt = TextEditingController();
   TextEditingController enquiryCustomerMarketingFOCBottleCt =
       TextEditingController();
+  TextEditingController enquiryCustomerPriceUpdateRequestCt =
+      TextEditingController();
   clearSalesDetailsControllers(BuildContext context) {
     SalesManProvider salesManProvider =
         Provider.of<SalesManProvider>(context, listen: false);
@@ -298,6 +300,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       focMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      focMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       focMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       focMap["SAME_AS_MOBILE"] = isSameAsMobile;
       focMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -422,6 +425,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       focMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      focMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       focMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       focMap["SAME_AS_MOBILE"] = isSameAsMobile;
       focMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -1639,6 +1643,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isPetBottleCustomer = false;
+  void togglePetBottleCustomer(bool value) {
+    isPetBottleCustomer = value;
+    notifyListeners();
+  }
+
   bool isCreditCustomer = false;
   void creditCustomer(bool value) {
     isCreditCustomer = value;
@@ -2376,6 +2386,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      customerMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       customerMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       if (isCreditCustomer) {
@@ -2789,6 +2800,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      customerMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       customerMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       if (isCreditCustomer) {
@@ -3140,6 +3152,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      customerMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       customerMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       if (isCreditCustomer) {
@@ -3410,6 +3423,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerDetails.whatsappNumber == customerDetails.customerPhone;
     isBachelor = customerDetails.isBachelor == "YES";
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
+    isPetBottleCustomer = customerDetails.isPetBottleCustomer == "YES";
     isCreditCustomer = customerDetails.isCreditCustomer == "YES";
     enquiryCustomerDeliveryDayCt.text = customerDetails.serviceDay;
     selectedCustomerCategory = customerDetails.classification;
@@ -3472,6 +3486,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     selectedCoupons.clear();
     isEnquiryLoading = false;
     isExistingCustomer = false;
+    isPetBottleCustomer = false;
     isCreditCustomer = false;
     phoneExistsMap.clear();
 
@@ -19677,175 +19692,126 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String userPhone,
     required String customerId,
     required String enquiryId,
-    required int requestedBottles,
+    int? initialFoc,
+    int? initialMfoc,
+    double? initialPrice,
   }) async {
     try {
       isSavingFOC = true;
       notifyListeners();
-      int focBottles = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
 
-      if (focBottles <= 0) {
-        print("❌ FOC bottles is zero – skipping save");
-        return;
+      int newFoc = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
+      int newMfoc = int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
+      double newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+
+      final enquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
+      final enquiryMap = enquiryDoc.data() ?? {};
+
+      final customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      final customerData = customerDoc.data() ?? {};
+
+      /// ---------------------------------------------------
+      /// 1️⃣ FOC REQUEST (FOC_REQUESTS)
+      /// ---------------------------------------------------
+      if (initialFoc == null || newFoc != initialFoc) {
+        final queryByEnquiry = await db
+            .collection("FOC_REQUESTS")
+            .where("ENQUIRY_ID", isEqualTo: enquiryId)
+            .where("CUSTOMER_ID", isEqualTo: customerId)
+            .get();
+
+        final Map<String, dynamic> focUpdateMap = {};
+        focUpdateMap["NUMBER_OF_BOTTLES"] = newFoc;
+        focUpdateMap["ENQUIRY_ID"] = enquiryId;
+        focUpdateMap["CUSTOMER_ID"] = customerId;
+        focUpdateMap["STATUS"] = "PENDING";
+        focUpdateMap["ADDED_DATE"] = DateTime.now();
+        focUpdateMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+        focUpdateMap["ADDED_BY"] = userId;
+        focUpdateMap["ADDED_BY_NAME"] = userName;
+        focUpdateMap["ADDED_BY_PHONE"] = userPhone;
+        focUpdateMap["REMARKS"] = customerData['REMARKS'] ?? '';
+
+        if (queryByEnquiry.docs.isNotEmpty) {
+          await db
+              .collection("FOC_REQUESTS")
+              .doc(queryByEnquiry.docs.first.id)
+              .set(focUpdateMap, SetOptions(merge: true));
+        } else {
+          // Add other customer details for new request
+          focUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
+          focUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
+          focUpdateMap["REGION"] = customerData['REGION'] ?? '';
+          focUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
+          focUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
+          focUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
+          
+          String key = "FR${DateTime.now().millisecondsSinceEpoch}";
+          await db.collection("FOC_REQUESTS").doc(key).set(focUpdateMap);
+        }
+        print("✅ FOC request sent");
       }
 
       /// ---------------------------------------------------
-      /// 1️⃣ UPDATE CUSTOMER COLLECTION
+      /// 2️⃣ MARKETING FOC REQUEST (MARKETING_FOC_REQUESTS)
       /// ---------------------------------------------------
-      final Map<String, dynamic> customerUpdateMap = {};
-      customerUpdateMap["NUMBER_OF_FOC_BOTTLES"] = focBottles;
+      if (initialMfoc == null || newMfoc != initialMfoc) {
+        final queryByEnquiry = await db
+            .collection("MARKETING_FOC_REQUESTS")
+            .where("ENQUIRY_ID", isEqualTo: enquiryId)
+            .where("CUSTOMER_ID", isEqualTo: customerId)
+            .get();
 
-      await db
-          .collection("CUSTOMERS")
-          .doc(customerId)
-          .set(customerUpdateMap, SetOptions(merge: true));
+        final Map<String, dynamic> mfocUpdateMap = {};
+        mfocUpdateMap["NUMBER_OF_BOTTLES"] = newMfoc;
+        mfocUpdateMap["ENQUIRY_ID"] = enquiryId;
+        mfocUpdateMap["CUSTOMER_ID"] = customerId;
+        mfocUpdateMap["STATUS"] = "PENDING";
+        mfocUpdateMap["ADDED_DATE"] = DateTime.now();
+        mfocUpdateMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+        mfocUpdateMap["ADDED_BY"] = userId;
+        mfocUpdateMap["ADDED_BY_NAME"] = userName;
+        mfocUpdateMap["ADDED_BY_PHONE"] = userPhone;
+        mfocUpdateMap["REMARKS"] = watchmanFocRemarkCt.text;
 
-      print("✅ CUSTOMER updated with FOC details");
+        if (queryByEnquiry.docs.isNotEmpty) {
+          await db
+              .collection("MARKETING_FOC_REQUESTS")
+              .doc(queryByEnquiry.docs.first.id)
+              .set(mfocUpdateMap, SetOptions(merge: true));
+        } else {
+          mfocUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
+          mfocUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
+          mfocUpdateMap["REGION"] = customerData['REGION'] ?? '';
+          mfocUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
+          mfocUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
+          
+          String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
+          await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(mfocUpdateMap);
+        }
+        print("✅ Marketing FOC request sent");
+      }
 
       /// ---------------------------------------------------
-      /// 2️⃣ UPDATE ENQUIRY MAP
+      /// 3️⃣ PRICE UPDATE (WATER_PRICE_DISCOUNT_APPROVALS)
       /// ---------------------------------------------------
-
-      print("✅ ENQUIRY map updated");
-
-      /// ---------------------------------------------------
-      /// 3️⃣ CREATE / UPDATE FOC REQUEST (PER ENQUIRY)
-      /// ---------------------------------------------------
-      final queryByEnquiry = await db
-          .collection("FOC_REQUESTS")
-          .where("ENQUIRY_ID", isEqualTo: enquiryId)
-          .where("CUSTOMER_ID", isEqualTo: customerId)
-          .get();
-      final customerDoc =
-          await db.collection('CUSTOMERS').doc(customerId).get();
-
-      final customerData = customerDoc.data() ?? {};
-
-      if (queryByEnquiry.docs.isNotEmpty) {
-        /// -------- UPDATE EXISTING ----------
-        final docId = queryByEnquiry.docs.first.id;
-
-        final Map<String, dynamic> updateMap = {};
-        updateMap["NUMBER_OF_BOTTLES"] = focBottles;
-        updateMap["ENQUIRY_ID"] = customerData['ENQUIRY_ID'] ?? '';
-        updateMap["STATUS"] = "PENDING";
-        updateMap["ADDED_DATE"] = DateTime.now();
-        updateMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
-        updateMap["ADDED_BY"] = userId;
-        updateMap["ADDED_BY_NAME"] = userName;
-        updateMap["ADDED_BY_PHONE"] = userPhone;
-        updateMap["REMARKS"] = customerData['REMARKS'] ?? '';
-
-        await db
-            .collection("FOC_REQUESTS")
-            .doc(docId)
-            .set(updateMap, SetOptions(merge: true));
-        final foc = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
-
-        requestedBottles = focBottles - foc;
-        print("🔁 Existing FOC request updated");
-      } else {
-        /// -------- CREATE NEW ----------
-        String key = "FR${DateTime.now().millisecondsSinceEpoch}";
-
-        final Map<String, dynamic> focMap = {};
-
-        focMap["ADDED_DATE"] = DateTime.now();
-        focMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
-
-        focMap["NUMBER_OF_BOTTLES"] = focBottles; // 🔁 unified key
-        focMap["STATUS"] = "PENDING";
-
-        focMap["CUSTOMER_ID"] = customerId;
-        focMap["ENQUIRY_ID"] = customerData['ENQUIRY_ID'] ?? '';
-
-        focMap["REGION"] = customerData['REGION'] ?? '-';
-        focMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
-        focMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
-
-        focMap["ADDED_BY"] = userId;
-        focMap["ADDED_BY_NAME"] = userName;
-        focMap["ADDED_BY_PHONE"] = userPhone;
-
-        focMap["REMARKS"] = customerData['REMARKS'] ?? '';
-
-        /// ---------- CUSTOMER DETAILS ----------
-        focMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
-        focMap["EMAIL_ID"] = customerData['EMAIL_ID'] ?? '';
-
-        focMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
-        focMap["CUSTOMER_PHONE_NUMBERS"] =
-            customerData['CUSTOMER_PHONE_NUMBERS'] ?? [];
-
-        focMap["WHATSAPP_NUMBER"] = customerData['WHATSAPP_NUMBER'] ?? '';
-
-        /// ---------- CUSTOMER FLAGS ----------
-        focMap["CUSTOMER_BACHELOR"] = customerData['CUSTOMER_BACHELOR'] ?? "NO";
-        focMap["CUSTOMER_EXISTING_CUSTOMER"] =
-            customerData['CUSTOMER_EXISTING_CUSTOMER'] ?? "NO";
-        focMap["CREDIT_CUSTOMER"] = customerData['CREDIT_CUSTOMER'] ?? "NO";
-        focMap["SAME_AS_MOBILE"] = customerData['SAME_AS_MOBILE'] ?? false;
-
-        /// ---------- ADDRESS ----------
-        focMap["STREET_NAME"] = customerData['STREET_NAME'] ?? '';
-        focMap["MAIN_ROAD"] = customerData['MAIN_ROAD'] ?? '';
-        focMap["LAND_MARK"] = customerData['LAND_MARK'] ?? '';
-        focMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
-        focMap["BUILDING_NAME_SEARCH"] =
-            (customerData['BUILDING_NAME'] ?? '').toLowerCase();
-        focMap["BUILDING_NUMBER"] = customerData['BUILDING_NUMBER'] ?? '';
-        focMap["SECTION"] = customerData['SECTION'] ?? '';
-        focMap["LOCATION"] = customerData['LOCATION'] ?? '';
-        focMap["BUILDING_ID"] = customerData['BUILDING_ID'] ?? '';
-
-        focMap["FLOOR"] =
-            (customerData['FLOOR'] ?? '').toString().toLowerCase();
-        focMap["ROOM_NUMBER"] =
-            (customerData['ROOM_NUMBER'] ?? '').toString().toUpperCase();
-
-        /// ---------- STATUS ----------
-        focMap["DND_STATUS"] = customerData['DND_STATUS'] ?? "NO";
-        focMap["VACATION_STATUS"] = customerData['VACATION_STATUS'] ?? "NO";
-
-        /// ---------- PRICING ----------
-        focMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? 0;
-
-        focMap["CURRENT_WEEKLY_CONSUMPTION"] =
-            customerData['CURRENT_WEEKLY_CONSUMPTION'] ?? 0;
-
-        focMap["CURRENT_PRICE"] = customerData['CURRENT_PRICE'] ?? 0;
-
-        /// ---------- LOCATION ----------
-        focMap["LATITUDE"] = customerData['LATITUDE'];
-        focMap["LONGITUDE"] = customerData['LONGITUDE'];
-        focMap["BUILDING_LOCATION"] = customerData['BUILDING_LOCATION'] ?? '';
-
-        focMap["CURRENT_SUPPLIER"] = customerData['CURRENT_SUPPLIER'] ?? '';
-
-        /// ---------- FOLLOW UP ----------
-        focMap["FOLLOW_UP_DATE"] = customerData['FOLLOW_UP_DATE'];
-        focMap["FOLLOW_UP_DATE_MILLIS"] = customerData['FOLLOW_UP_DATE_MILLIS'];
-
-        focMap["CUSTOMER_CATEGORY"] = customerData['CUSTOMER_CATEGORY'] ?? '';
-
-        await db.collection("FOC_REQUESTS").doc(key).set(focMap);
-
-        print("🆕 New FOC request created");
+      if (initialPrice == null || newPrice != initialPrice) {
+        await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
+          ...enquiryMap,
+          "DISCOUNT_PRICE": newPrice,
+          "APPROVAL_STATUS": 'PENDING',
+          "ADDED_DATE": DateTime.now(),
+          "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+        }, SetOptions(merge: true));
+        print("✅ Water price discount request sent");
       }
 
       getCustomerDetailsFromCustomers(customerId);
-
-      /// ---------------------------------------------------
-      /// 4️⃣ FINAL STATE UPDATE
-      /// ---------------------------------------------------
       isFocRequestSuccess = true;
       isEditFOC = false;
-
       notifyListeners();
-
-      print("🎉 FOC SAVE COMPLETED SUCCESSFULLY");
     } catch (e) {
-      print("❌ FOC SAVE FAILED: $e");
+      print("❌ SAVE FOC DETAILS FAILED: $e");
       isFocRequestSuccess = false;
       notifyListeners();
       rethrow;
