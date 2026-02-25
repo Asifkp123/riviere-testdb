@@ -124,13 +124,29 @@ class CustomerReferral_Screen extends StatelessWidget {
                         var item=salesExPro.filterCustomersList[index];
                         return InkWell(
                           onTap: () {
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (context) {
+                                return Center(
+                                  child: Image.asset(
+                                    'assets/loading.gif',
+                                    scale: 4.5,
+                                  ),
+                                );
+                              },
+                            );
                             mainPro.toggleDismiss();
                             salesExPro.clearPickUpControllers();
                             salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
+                                //close dialog context
+                                Navigator.of(context).pop();
 
                                 callNext(CustomerDetailsScreen(data: customerDetailsModel,fromWhere: fromWhere,addedByPhone: userPhone,addedByName: userName,addedById: userId,), context);
                               } else {
+                                //close dialog context
+                                Navigator.of(context).pop();
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(content: Text('Customer details not found'))
                                 );

@@ -175,10 +175,24 @@ class SalesmanCustomersList extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context62, index) => InkWell(
                           onTap: () {
+                            print("eeeeeeeeeeeee");
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (context) {
+                                return Center(
+                                  child: Image.asset(
+                                    'assets/loading.gif',
+                                    scale: 4.5,
+                                  ),
+                                );
+                              },
+                            );
 
                             salesExPro.clearPickUpControllers();
                             mainPro.toggleDismiss();
                             salesExPro.setFollowupNotRequired(false);
+
                             salesExPro.getCustomerDetailsFromCustomers(salesExPro.searchAllCustomersList[index].customerId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
                                 final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
@@ -187,6 +201,9 @@ class SalesmanCustomersList extends StatelessWidget {
                                 salesExPro.enquiryCustomerFOCBottleCt.text=customerDetailsModel.focBottlesCount.toString();
                                 salesExPro.notifyListeners();
                                 salesExPro.toggleFOCEdit(false);
+
+                                //close dialog context
+                                Navigator.of(context).pop();
 
                                 callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName, fromWhere: fromWhere,), context);
 
@@ -198,6 +215,8 @@ class SalesmanCustomersList extends StatelessWidget {
                                 // }
 
                               } else {
+                                //close dialog context
+                                Navigator.of(context).pop();
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(content: Text('Customer details not found'))
                                 );
