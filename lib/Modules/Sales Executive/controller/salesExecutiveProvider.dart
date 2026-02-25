@@ -186,6 +186,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositCountCt.text = '0';
     focRequestStatus = "";
     marketingFocRequestStatus = "";
+    priceApprovalStatus = "";
     checkGrandAmountEqual = false;
     isContinueEnquiry = false;
     isExpanded = false;
@@ -6912,32 +6913,43 @@ class SalesExecutiveProvider with ChangeNotifier {
   int numberOfMarketingFocBottles = 0;
   StreamSubscription? marketingFocSubscription;
 
+  /// Price Approval
+  String priceApprovalStatus = "";
+  double priceApprovalValue = 0.0;
+  StreamSubscription? priceApprovalSubscription;
+
+  // Lists for Recent Requests
+  List<Map<String, dynamic>> focRequestsList = [];
+  List<Map<String, dynamic>> marketingFocRequestsList = [];
+  List<Map<String, dynamic>> priceApprovalRequestsList = [];
+
   void fetchFocRequestStatus(String customerId) {
     // Cancel previous subscription if exists
     focSubscription?.cancel();
-
+    focRequestsList.clear();
     focSubscription = db
         .collection("FOC_REQUESTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
+        .orderBy("ADDED_DATE", descending: true)
         .snapshots()
         .listen((querySnapshot) {
+      focRequestsList = querySnapshot.docs.map((doc) => doc.data()).toList();
       if (querySnapshot.docs.isNotEmpty) {
         final Map<String, dynamic> map = querySnapshot.docs.first.data();
 
         numberOfFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
         approvedFocBottles = map["APPROVED_FOC_BOTTLES"] ?? 0;
         focRequestStatus = map["STATUS"] ?? "";
-
-        print("FOC Status Updated: $focRequestStatus");
-        print("FOC Status Updated: $map");
       } else {
         numberOfFocBottles = 0;
         approvedFocBottles = 0;
         focRequestStatus = "";
       }
+      print(focRequestsList);
       notifyListeners();
     }, onError: (e) {
       print("Error listening to FOC request status: $e");
+      focRequestsList = [];
       numberOfFocBottles = 0;
       approvedFocBottles = 0;
       focRequestStatus = "";
@@ -6952,8 +6964,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     marketingFocSubscription = db
         .collection("MARKETING_FOC_REQUESTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
+        .orderBy("ADDED_DATE", descending: true)
         .snapshots()
         .listen((querySnapshot) {
+      marketingFocRequestsList =
+          querySnapshot.docs.map((doc) => doc.data()).toList();
       if (querySnapshot.docs.isNotEmpty) {
         final Map<String, dynamic> map = querySnapshot.docs.first.data();
 
@@ -6967,9 +6982,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
 
         marketingFocRequestStatus = map["STATUS"] ?? "";
-
-        print("Marketing FOC Status Updated: $marketingFocRequestStatus");
-        print("Marketing FOC Data: $map");
       } else {
         numberOfMarketingFocBottles = 0;
         approvedMarketingFocBottles = 0;
@@ -6978,9 +6990,43 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }, onError: (e) {
       print("Error listening to Marketing FOC request status: $e");
+      marketingFocRequestsList = [];
       numberOfMarketingFocBottles = 0;
       approvedMarketingFocBottles = 0;
       marketingFocRequestStatus = "";
+      notifyListeners();
+    });
+  }
+
+  void fetchPriceApprovalStatus(String customerId, String enquiryId) {
+    // Cancel previous subscription if exists
+    priceApprovalSubscription?.cancel();
+
+    priceApprovalSubscription = db
+        .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .orderBy("ADDED_DATE", descending: true)
+        .snapshots()
+        .listen((querySnapshot) {
+      priceApprovalRequestsList =
+          querySnapshot.docs.map((doc) => doc.data()).toList();
+      if (querySnapshot.docs.isNotEmpty) {
+        var map = querySnapshot.docs.first.data();
+
+        priceApprovalValue = (map["DISCOUNT_PRICE"] ?? 0.0).toDouble();
+        priceApprovalStatus = map["APPROVAL_STATUS"] ?? "";
+
+        print("Price Approval Status Updated: $priceApprovalStatus");
+      } else {
+        priceApprovalValue = 0.0;
+        priceApprovalStatus = "";
+      }
+      notifyListeners();
+    }, onError: (e) {
+      print("Error listening to Price Approval status: $e");
+      priceApprovalRequestsList = [];
+      priceApprovalValue = 0.0;
+      priceApprovalStatus = "";
       notifyListeners();
     });
   }
@@ -19696,16 +19742,25 @@ class SalesExecutiveProvider with ChangeNotifier {
     int? initialMfoc,
     double? initialPrice,
   }) async {
+    if (customerId.isEmpty) {
+      print("Error: customerId is empty");
+      return;
+    }
+
     try {
       isSavingFOC = true;
       notifyListeners();
 
       int newFoc = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
       int newMfoc = int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
-      double newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+      // Using the correct controller for price update request
+      double newPrice = double.tryParse(enquiryCustomerPriceUpdateRequestCt.text) ?? 0;
 
-      final enquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
-      final enquiryMap = enquiryDoc.data() ?? {};
+      Map<String, dynamic> enquiryMap = {};
+      // if (enquiryId.isNotEmpty) {
+      //   final enquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
+      //   enquiryMap = enquiryDoc.data() ?? {};
+      // }
 
       final customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
       final customerData = customerDoc.data() ?? {};
@@ -19714,11 +19769,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       /// 1️⃣ FOC REQUEST (FOC_REQUESTS)
       /// ---------------------------------------------------
       if (initialFoc == null || newFoc != initialFoc) {
-        final queryByEnquiry = await db
-            .collection("FOC_REQUESTS")
-            .where("ENQUIRY_ID", isEqualTo: enquiryId)
-            .where("CUSTOMER_ID", isEqualTo: customerId)
-            .get();
+
 
         final Map<String, dynamic> focUpdateMap = {};
         focUpdateMap["NUMBER_OF_BOTTLES"] = newFoc;
@@ -19732,12 +19783,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         focUpdateMap["ADDED_BY_PHONE"] = userPhone;
         focUpdateMap["REMARKS"] = customerData['REMARKS'] ?? '';
 
-        if (queryByEnquiry.docs.isNotEmpty) {
-          await db
-              .collection("FOC_REQUESTS")
-              .doc(queryByEnquiry.docs.first.id)
-              .set(focUpdateMap, SetOptions(merge: true));
-        } else {
+
           // Add other customer details for new request
           focUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
           focUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
@@ -19748,7 +19794,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           
           String key = "FR${DateTime.now().millisecondsSinceEpoch}";
           await db.collection("FOC_REQUESTS").doc(key).set(focUpdateMap);
-        }
+
         print("✅ FOC request sent");
       }
 
@@ -19756,11 +19802,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       /// 2️⃣ MARKETING FOC REQUEST (MARKETING_FOC_REQUESTS)
       /// ---------------------------------------------------
       if (initialMfoc == null || newMfoc != initialMfoc) {
-        final queryByEnquiry = await db
-            .collection("MARKETING_FOC_REQUESTS")
-            .where("ENQUIRY_ID", isEqualTo: enquiryId)
-            .where("CUSTOMER_ID", isEqualTo: customerId)
-            .get();
+
 
         final Map<String, dynamic> mfocUpdateMap = {};
         mfocUpdateMap["NUMBER_OF_BOTTLES"] = newMfoc;
@@ -19774,12 +19816,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         mfocUpdateMap["ADDED_BY_PHONE"] = userPhone;
         mfocUpdateMap["REMARKS"] = watchmanFocRemarkCt.text;
 
-        if (queryByEnquiry.docs.isNotEmpty) {
-          await db
-              .collection("MARKETING_FOC_REQUESTS")
-              .doc(queryByEnquiry.docs.first.id)
-              .set(mfocUpdateMap, SetOptions(merge: true));
-        } else {
+
           mfocUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
           mfocUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
           mfocUpdateMap["REGION"] = customerData['REGION'] ?? '';
@@ -19788,7 +19825,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           
           String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
           await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(mfocUpdateMap);
-        }
+
         print("✅ Marketing FOC request sent");
       }
 
@@ -19796,17 +19833,30 @@ class SalesExecutiveProvider with ChangeNotifier {
       /// 3️⃣ PRICE UPDATE (WATER_PRICE_DISCOUNT_APPROVALS)
       /// ---------------------------------------------------
       if (initialPrice == null || newPrice != initialPrice) {
-        await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
+        String key = "FR${DateTime.now().millisecondsSinceEpoch}";
+        await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(key).set({
           ...enquiryMap,
+          "CUSTOMER_ID": customerId,
+          "ENQUIRY_ID": enquiryId,
           "DISCOUNT_PRICE": newPrice,
           "APPROVAL_STATUS": 'PENDING',
           "ADDED_DATE": DateTime.now(),
           "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+          "ADDED_BY": userId,
+          "ADDED_BY_NAME": userName,
         }, SetOptions(merge: true));
         print("✅ Water price discount request sent");
       }
 
       getCustomerDetailsFromCustomers(customerId);
+      fetchFocRequestStatus(customerId);
+      fetchMarketingFocRequestStatus(customerId);
+      if (enquiryId.isNotEmpty) {
+        fetchPriceApprovalStatus(customerId, enquiryId);
+      } else {
+        fetchPriceApprovalStatus(customerId, customerId);
+      }
+      
       isFocRequestSuccess = true;
       isEditFOC = false;
       notifyListeners();
