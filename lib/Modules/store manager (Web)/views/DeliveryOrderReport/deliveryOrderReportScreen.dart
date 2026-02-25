@@ -265,14 +265,16 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                         const SizedBox(width: 10),
                                         const SizedBox(
                                           width: 300,
-                                          child: RouteSelectionWidget(width: 800),
+                                          child: RouteSelection2Widget(width: 800),
                                         ),
                                         const Spacer(),
                                         Consumer<StoreManagerWebProvider>(
                                           builder: (context,storeManagerPro,_) {
                                             return InkWell(
-                                              onTap: (){
-                                                storeManagerPro.generateDeliveryReportExcel();
+                                              onTap: () async {
+                                                await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
+
+                                                await storeManagerPro.generateDeliveryReportExcel();
                                               },
                                               child: Container(
                                                 height: 40,
@@ -301,8 +303,10 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                         Consumer<StoreManagerWebProvider>(
                                         builder: (context,storeManagerPro,_) {
                                             return InkWell(
-                                              onTap: (){
-                                                storeManagerPro.generateDeliveryReportPdf();
+                                              onTap: () async {
+                                                await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
+
+                                                await storeManagerPro.generateDeliveryReportPdf();
                                               },
                                               child: Container(
                                                 height: 40,
@@ -338,10 +342,8 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                           ),
                                           onPressed: () {
 
-                                            filterProvider.clearRouteSelectionTable();
-                                            filterProvider.clearSelectedDateTablePro();
-                                            DateTime today = DateTime.now();
-                                            filterProvider.getProductsReport(today,today);
+                                            filterProvider.clearProductsFilters();
+
                                             Navigator.push(
                                               context,
                                               MaterialPageRoute(
@@ -449,6 +451,201 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
     }
   }
 
+class RouteSelection2Widget extends StatefulWidget {
+  final double width;
+
+  const RouteSelection2Widget({Key? key, required this.width}) : super(key: key);
+
+  @override
+  State<RouteSelection2Widget> createState() => _RouteSelection2WidgetState();
+}
+class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
+  bool _routesLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_routesLoaded) {
+        final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+        print("Provider: $provider");
+        print("Current Staff Details: ${provider.currentStaffDetails}");
+        String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
+        print("User Region (staffRegionId): $userRegion");
+        if (userRegion.isNotEmpty) {
+          print("Loading routes for region: $userRegion");
+          provider.loadRoutesForRegion(userRegion);
+          _routesLoaded = true;
+        } else {
+          print("No user region found. Routes not loaded.");
+        }
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: Colors.grey.withOpacity(0.23),
+          width: 1,
+        ),
+      ),
+      child: Consumer<StoreManagerWebProvider>(
+        builder: (context, provider, child) {
+          return Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if (provider.assignedRoutes.isEmpty) {
+                return ['No assigned routes'];
+              }
+              return provider.assignedRoutes
+                  .map((route) => route.toString().replaceAll('[', '').replaceAll(']', ''))
+                  .toSet()
+                  .where((String route) =>
+                  route.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+                  .toList();
+
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              final parentValue = Provider.of<StoreManagerWebProvider>(context, listen: false);
+              parentValue.routeController = fieldTextEditingController;
+
+              return TextField(
+                textAlign: TextAlign.left,
+                focusNode: fieldFocusNode,
+                controller: fieldTextEditingController,
+                onChanged: (v){
+                  if (v.isEmpty) {
+                    provider.selectType('');
+                    fieldTextEditingController.clear();
+                    provider.lastRouteDocument = null;
+                    provider.hasMoreRoutes = true;
+                    provider.routeDataList.clear();
+                    provider.totalRowData = null;
+
+                    provider.getDeliveryOrder(provider.fromDateDelivery?? DateTime.now(), provider.toDateDelivery?? DateTime.now());
+                    fieldFocusNode.unfocus();
+                  }
+                },
+                onTap: () {
+                  if (fieldTextEditingController.text.isEmpty) {
+                    fieldFocusNode.requestFocus();
+                  }
+                },
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide: BorderSide.none,
+                  ),
+                  hintText: " Routes",
+                  hintStyle: TextStyle(
+                    color: grey5454,
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: wt500,
+                    height: 0,
+                  ),
+                  suffixIcon: provider.selectedForStock.isEmpty
+                      ? GestureDetector(
+                    onTap: () => fieldFocusNode.requestFocus(),
+                    child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
+                  )
+                      : GestureDetector(
+                    onTap: () {
+                      provider.selectType('');
+                      fieldTextEditingController.clear();
+                      provider.lastRouteDocument = null;
+                      provider.hasMoreRoutes = true;
+                      provider.routeDataList.clear();
+                      provider.totalRowData = null;
+
+                      provider.getDeliveryOrder(provider.fromDateDelivery?? DateTime.now(), provider.toDateDelivery?? DateTime.now());
+                      fieldFocusNode.unfocus();                    },
+                    child: const Icon(Icons.clear, size: 19, color: grey5454),
+                  ),
+                ),
+                style: TextStyle(fontWeight: wt400, fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              provider.selectType(selection);
+
+              DateTime startDate;
+              DateTime endDate;
+
+              if (provider.fromDateDelivery != null &&
+                  provider.toDateDelivery != null) {
+                startDate = provider.fromDateDelivery!;
+                endDate = provider.toDateDelivery!;
+              } else {
+                final today = DateTime.now();
+                startDate = DateTime(today.year, today.month, today.day);
+                endDate = startDate;
+                provider.fromDateDelivery = startDate;
+                provider.toDateDelivery = endDate;
+              }
+              provider.getDeliveryOrder(startDate, endDate);
+              FocusScope.of(context).unfocus();
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white,
+                    ),
+                    width: widget.width - 20,
+                    height: 200,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return GestureDetector(
+                          onTap: () {
+                            onSelected(option);
+                          },
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: widget.width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  option,
+                                  style: TextStyle(fontWeight: wt500, color: grey5454),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
 
 class RouteSelectionWidget extends StatefulWidget {
   final double width;
@@ -521,6 +718,19 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 textAlign: TextAlign.left,
                 focusNode: fieldFocusNode,
                 controller: fieldTextEditingController,
+                onChanged: (v){
+                  if (v.isEmpty) {
+                    provider.selectType('');
+                    fieldTextEditingController.clear();
+                    provider.lastRouteDocument = null;
+                    provider.hasMoreRoutes = true;
+                    provider.productDataList.clear();
+                    provider.productTotalRow = null;
+
+                    provider.getProductsReport(provider.fromDateProducts?? DateTime.now(), provider.toDateProducts?? DateTime.now());
+                    fieldFocusNode.unfocus();
+                  }
+                },
                 onTap: () {
                   if (fieldTextEditingController.text.isEmpty) {
                     fieldFocusNode.requestFocus();
@@ -549,6 +759,13 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                     onTap: () {
                       provider.selectType('');
                       fieldTextEditingController.clear();
+                      provider.lastRouteDocument = null;
+                      provider.hasMoreRoutes = true;
+                      provider.productDataList.clear();
+                      provider.productTotalRow = null;
+                      fieldFocusNode.unfocus();
+
+                      provider.getProductsReport(provider.fromDateProducts?? DateTime.now(), provider.toDateProducts?? DateTime.now());
                     },
                     child: const Icon(Icons.clear, size: 19, color: grey5454),
                   ),
@@ -556,10 +773,35 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
-            onSelected: (String selection) {
-              provider.selectType(selection);
-              FocusScope.of(context).unfocus();
-            },
+              onSelected: (String selection) {
+                provider.selectType(selection);
+
+                DateTime startDate;
+                DateTime endDate;
+
+                if (provider.fromDateProducts != null &&
+                    provider.toDateProducts != null) {
+                  startDate = provider.fromDateProducts!;
+                  endDate = provider.toDateProducts!;
+                } else {
+                  // 🔥 Default to TODAY if no date selected
+                  final today = DateTime.now();
+                  startDate = DateTime(today.year, today.month, today.day);
+                  endDate = startDate;
+                  provider.fromDateProducts = startDate;
+                  provider.toDateProducts = endDate;
+                }
+
+                // 🔥 Reset pagination when filter changes
+                provider.lastRouteDocument = null;
+                provider.hasMoreRoutes = true;
+                provider.productDataList.clear();
+                provider.productTotalRow = null;
+
+                provider.getProductsReport(startDate, endDate);
+
+                FocusScope.of(context).unfocus();
+              },
             optionsViewBuilder: (BuildContext context,
                 AutocompleteOnSelected<String> onSelected,
                 Iterable<String> options) {
@@ -714,9 +956,16 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                   top: 12,
                   child: GestureDetector(
                     onTap: () {
-                      dateProvider.fromDateDelivery = null;
-                      dateProvider.toDateDelivery = null;
-                      dateProvider.notifyListeners();
+                      dateProvider.fromDateDelivery =DateTime.now();
+                      dateProvider.toDateDelivery=DateTime.now();
+                      dateProvider.lastRouteDocument = null;
+                      dateProvider. hasMoreRoutes = true;
+
+                      dateProvider.routeDataList.clear();
+                      dateProvider.totalRowData = null;
+
+                      dateProvider.getDeliveryOrder( dateProvider.fromDateDelivery??DateTime.now(), dateProvider.toDateDelivery??DateTime.now());
+
                     },
                     child: const Icon(Icons.clear, size: 20, color: Colors.grey),
                   ),
@@ -832,9 +1081,15 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                   top: 12,
                   child: GestureDetector(
                     onTap: () {
-                      dateProvider.fromDateProducts = null;
-                      dateProvider.toDateProducts = null;
-                      dateProvider.notifyListeners();
+                      dateProvider.fromDateProducts =DateTime.now();
+                      dateProvider.toDateProducts=DateTime.now();
+                      dateProvider.lastRouteDocument = null;
+                      dateProvider. hasMoreRoutes = true;
+
+                      dateProvider.productDataList.clear();
+                      dateProvider.productTotalRow = null;
+
+                      dateProvider.getProductsReport( dateProvider.fromDateProducts??DateTime.now(), dateProvider.toDateProducts??DateTime.now());
                     },
                     child: const Icon(Icons.clear, size: 20, color: Colors.grey),
                   ),
@@ -1075,8 +1330,10 @@ class ProductsReportScreen extends StatelessWidget {
                                       Consumer<StoreManagerWebProvider>(
                                           builder: (context,storeManagerPro,_) {
                                             return InkWell(
-                                              onTap: (){
-                                                storeManagerPro.generateProductsReportExcel();
+                                              onTap: () async {
+
+                                                await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now());
+                                                await storeManagerPro.generateProductsReportExcel();
                                               },
                                               child: Container(
                                                 height: 40,
@@ -1105,8 +1362,9 @@ class ProductsReportScreen extends StatelessWidget {
                                       Consumer<StoreManagerWebProvider>(
                                           builder: (context,storeManagerPro,_) {
                                             return InkWell(
-                                              onTap: (){
-                                                storeManagerPro.generateProductsReportPdf();
+                                              onTap: () async {
+                                                await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now(),);
+                                                await storeManagerPro.generateProductsReportPdf();
                                               },
                                               child: Container(
                                                 height: 40,

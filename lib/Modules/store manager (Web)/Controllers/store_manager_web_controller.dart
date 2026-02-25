@@ -1105,6 +1105,52 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedRoute = value;
     notifyListeners();
   }
+  void clearRouteFilters() {
+    _selected = '';
+    selectedRouteForCurrentReport = '';
+    _isRouteSelected = false;
+    _selectedRoute = '';
+    routeController?.clear();
+    final today = DateTime.now();
+    final startDate = DateTime(today.year, today.month, today.day);
+
+    fromDateDelivery = startDate;
+    toDateDelivery = startDate;
+
+    lastRouteDocument = null;
+    hasMoreRoutes = true;
+
+    routeDataList.clear();
+    totalRowData = null;
+
+    notifyListeners();
+
+    getDeliveryOrder(startDate, startDate);
+  }
+  void clearProductsFilters() {
+    _selected = '';
+    selectedRouteForCurrentReport = '';
+    _isRouteSelected = false;
+    _selectedRoute = '';
+    routeController?.clear();
+
+    final today = DateTime.now();
+    final startDate = DateTime(today.year, today.month, today.day);
+
+    fromDateProducts = startDate;
+    toDateProducts = startDate;
+
+    lastRouteDocument = null;
+    hasMoreRoutes = true;
+
+    productDataList.clear();
+    productTotalRow = null;
+
+    notifyListeners();
+
+    // 🔥 Fetch fresh data (today)
+    getProductsReport(startDate, startDate);
+  }
   void clearRouteSelectionTable() {
     _selected = '';
     selectedRouteForCurrentReport = '';
@@ -3005,15 +3051,24 @@ class StoreManagerWebProvider with ChangeNotifier {
       final regionId = currentStaffDetails!.staffRegionId;
       final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
       final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      Query routesQuery = FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .orderBy('ROUTE_NO');
+
+      if (selectedForStock.isNotEmpty) {
+
+        routesQuery =
+            routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
+      } else {
+        routesQuery = routesQuery.limit(10);
+      }
 
       // Fetch all data in parallel
       final futures = await Future.wait([
         // [0] Routes
-        FirebaseFirestore.instance
-            .collection('ROUTES')
-            .where('REGION_ID', isEqualTo: regionId)
-            .limit(10)
-            .get(),
+        routesQuery.get(),
+
 
         // [1] Balance from STOCKS
         FirebaseFirestore.instance
@@ -3426,6 +3481,448 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Map<String, dynamic>? exportTotalRowData;
+  List<Map<String, dynamic>> exportRouteDataList = [];
+bool isLoadingExport =false;
+  Future<void> getDeliveryOrderForExport(DateTime fromDate, DateTime toDate) async {
+    isLoadingExport = true;
+
+    notifyListeners();
+
+    try {
+      debugPrint("Fetching data for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+      exportRouteDataList.clear();
+      exportTotalRowData = null;
+
+      if (currentStaffDetails?.staffRegionId == null) {
+        debugPrint("No staff region found. Aborting fetch.");
+        isLoadingExport = false;
+        notifyListeners();
+        return;
+      }
+
+      final regionId = currentStaffDetails!.staffRegionId;
+      final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      Query routesQuery = FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId);
+
+
+
+      // Fetch all data in parallel
+      final futures = await Future.wait([
+        // [0] Routes
+        routesQuery.get(),
+
+
+        // [1] Balance from STOCKS
+        FirebaseFirestore.instance
+            .collection('STOCKS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TYPE', isEqualTo: 'Route')
+            .get(),
+
+        // [2] Load & Empty from STOCK_TRANSFER (LOADED)
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [3] Damage
+        FirebaseFirestore.instance
+            .collection('MARK_DAMAGE')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [4] Sales (BILLS)
+        FirebaseFirestore.instance
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('STATUS', isEqualTo: 'COMPLETED')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [5] Shortage
+        FirebaseFirestore.instance
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TYPE', isEqualTo: 'Shortage')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [6] Excess
+        FirebaseFirestore.instance
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TYPE', isEqualTo: 'Excess')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [7] Agreements
+        FirebaseFirestore.instance
+            .collection('SERVICE_AGREEMENTS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [8] Empty Unloaded from STOCK_TRANSFER
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+      ]);
+
+      // Cast snapshots once
+      final routesSnapshot = futures[0] as QuerySnapshot;
+      final stocksSnapshot = futures[1] as QuerySnapshot;
+      final loadedSnapshot = futures[2] as QuerySnapshot;
+      final damageSnapshot = futures[3] as QuerySnapshot;
+      final billsSnapshot = futures[4] as QuerySnapshot;
+      final shortageSnapshot = futures[5] as QuerySnapshot;
+      final excessSnapshot = futures[6] as QuerySnapshot;
+      final agreementsSnapshot = futures[7] as QuerySnapshot;
+      final unloadedSnapshot = futures[8] as QuerySnapshot;
+
+
+
+      // Initialize route data map
+      final routeDataMap = <String, Map<String, dynamic>>{};
+      final routeIdToNumber = <String, String>{};
+
+      for (final doc in routesSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNumber = data['ROUTE_NO']?.toString() ?? '';
+
+        if (routeNumber.isEmpty) continue;
+
+        final routeId = doc.id;
+        routeIdToNumber[routeId] = routeNumber;
+
+        routeDataMap[routeNumber] = {
+          'routeId': routeId,
+          'routeName': routeNumber,
+          'totalLoad': 0,
+          'balance': 0,
+          'damage': 0,
+          'totalSales': 0,
+          'totalSalesAmount': 0.0,
+          'depositCount': 0.0,
+          'depositAmount': 0.0,
+          'depositReturnCount': 0,
+          'depositReturnAmount': 0.0,
+          'empty': 0,
+          'emptyUnloaded': 0,
+          'newAgreements': 0,
+          'extraAgreements': 0,
+          'returnAgreements': 0,
+          'cancelAgreements': 0,
+          'lostAgreements': 0,
+          'missing': 0,
+          'excess': 0,
+        };
+      }
+
+      // Initialize totals
+      var totalBalance = 0;
+      var totalLoadSum = 0;
+      var totalEmpty = 0;
+      var damageSum = 0;
+      var totalSalesSum = 0;
+      var totalSalesAmountSum = 0.0;
+      var totalDepositCountSum = 0.0;
+      var totalDepositAmountSum = 0.0;
+      var depositReturnCountSum = 0;
+      var depositReturnAmountSum = 0.0;
+      var missingSum = 0;
+      var excessSum = 0;
+      var newAgreementsSum = 0;
+      var extraAgreementsSum = 0;
+      var returnAgreementsSum = 0;
+      var cancelAgreementsSum = 0;
+      var lostAgreementsSum = 0;
+      var emptyUnloadedSum = 0;
+
+      // Process STOCKS - Balance
+      for (final doc in stocksSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeId = data['TYPE_ID']?.toString() ?? '';
+        final balance = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+
+        totalBalance += balance;
+
+        final routeNumber = routeIdToNumber[routeId];
+        if (routeNumber != null) {
+          routeDataMap[routeNumber]!['balance'] = balance;
+        }
+      }
+
+      // Process STOCK_TRANSFER - Loaded (with filtering)
+      for (final doc in loadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by designation
+        final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        if (designation == 'SALES EXECUTIVE') continue;
+
+        final loadCount = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+
+        totalLoadSum += loadCount;
+        totalEmpty += emptyCount;
+
+        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['totalLoad'] += loadCount;
+          routeDataMap[routeNumber]!['empty'] += emptyCount;
+        }
+      }
+
+      // Process MARK_DAMAGE (with filtering)
+      for (final doc in damageSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by type
+        final addedByType = data['ADDED_BY_TYPE']?.toString();
+        if (addedByType == 'Sales Executive') continue;
+
+        final damage = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        damageSum += damage;
+
+        String? routeNumber;
+        final routeNumberField = data['ROUTE_NUMBER'];
+        if (routeNumberField is List && routeNumberField.isNotEmpty) {
+          routeNumber = routeNumberField[0].toString();
+        }
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['damage'] += damage;
+        }
+      }
+
+      // Process BILLS - Sales (with filtering)
+      for (final doc in billsSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by designation
+        final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        if (designation == 'SALES EXECUTIVE') continue;
+
+        final sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
+        final billAmount = (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
+        final totalSaleWithFoc = sales + foc;
+
+        totalSalesSum += totalSaleWithFoc;
+        totalSalesAmountSum += billAmount;
+
+        final routeNumber = data['ROUTE_NUMBER']?.toString();
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['totalSales'] += totalSaleWithFoc;
+          routeDataMap[routeNumber]!['totalSalesAmount'] += billAmount;
+        }
+
+        // Process deposits
+        final bottleData = data["FIVE_GALLON_BOTTLE"];
+        if (bottleData is Map) {
+          final agreementType = data["AGREEMENT_TYPE"]?.toString() ?? "";
+
+          if (agreementType == "NEW" || agreementType == "EXTRA") {
+            final deposit = (bottleData["DEPOSIT"] as num?)?.toDouble() ?? 0.0;
+            final depositPrice = (bottleData["DEPOSIT_PRICE"] as num?)?.toDouble() ?? 0.0;
+            final depositAmount = deposit * depositPrice;
+
+            totalDepositCountSum += deposit;
+            totalDepositAmountSum += depositAmount;
+
+            if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+              routeDataMap[routeNumber]!['depositCount'] += deposit;
+              routeDataMap[routeNumber]!['depositAmount'] += depositAmount;
+            }
+          }
+        }
+      }
+
+      // Process SHORTAGE_OR_EXCESS - Shortage (with filtering)
+      for (final doc in shortageSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by type
+        final addedByType = data['ADDED_BY_TYPE']?.toString();
+        if (addedByType == 'Sales Executive') continue;
+
+        final missing = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        missingSum += missing;
+
+        String? routeNumber;
+        final routeNumberField = data['ROUTE_NUMBER'];
+        if (routeNumberField is List && routeNumberField.isNotEmpty) {
+          routeNumber = routeNumberField[0].toString();
+        }
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['missing'] += missing;
+        }
+      }
+
+      // Process SHORTAGE_OR_EXCESS - Excess (with filtering)
+      for (final doc in excessSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by type
+        final addedByType = data['ADDED_BY_TYPE']?.toString();
+        if (addedByType == 'Sales Executive') continue;
+
+        final excess = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        excessSum += excess;
+
+        String? routeNumber;
+        final routeNumberField = data['ROUTE_NUMBER'];
+        if (routeNumberField is List && routeNumberField.isNotEmpty) {
+          routeNumber = routeNumberField[0].toString();
+        }
+
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['excess'] += excess;
+        }
+      }
+
+      // Process SERVICE_AGREEMENTS (with filtering)
+      for (final doc in agreementsSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by admin type
+        final adminType = data['ADDED_ADMIN_TYPE']?.toString();
+        if (adminType == 'SALES EXECUTIVE') continue;
+
+        final routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
+        final agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
+
+        var bottles = 0;
+        final bottleData = data['FIVE_GALLON_BOTTLE'];
+        if (bottleData is Map) {
+          bottles = (bottleData['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
+        }
+
+        final returnAmount = -((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0.0);
+
+        // Update totals
+        switch (agreementType) {
+          case 'NEW':
+            newAgreementsSum += bottles;
+            break;
+          case 'EXTRA':
+            extraAgreementsSum += bottles;
+            break;
+          case 'RETURN':
+            returnAgreementsSum += bottles;
+            depositReturnCountSum += bottles;
+            depositReturnAmountSum += returnAmount;
+            break;
+          case 'CANCEL':
+            cancelAgreementsSum += bottles;
+            depositReturnCountSum += bottles;
+            depositReturnAmountSum += returnAmount;
+            break;
+          case 'LOST':
+            lostAgreementsSum += bottles;
+            break;
+        }
+
+        // Update route-specific data
+        if (routeNumber.isNotEmpty && routeDataMap.containsKey(routeNumber)) {
+          switch (agreementType) {
+            case 'NEW':
+              routeDataMap[routeNumber]!['newAgreements'] += bottles;
+              break;
+            case 'EXTRA':
+              routeDataMap[routeNumber]!['extraAgreements'] += bottles;
+              break;
+            case 'RETURN':
+              routeDataMap[routeNumber]!['returnAgreements'] += bottles;
+              routeDataMap[routeNumber]!['depositReturnCount'] += bottles;
+              routeDataMap[routeNumber]!['depositReturnAmount'] += returnAmount;
+              break;
+            case 'CANCEL':
+              routeDataMap[routeNumber]!['cancelAgreements'] += bottles;
+              routeDataMap[routeNumber]!['depositReturnCount'] += bottles;
+              routeDataMap[routeNumber]!['depositReturnAmount'] += returnAmount;
+              break;
+            case 'LOST':
+              routeDataMap[routeNumber]!['lostAgreements'] += bottles;
+              break;
+          }
+        }
+      }
+
+      // Process STOCK_TRANSFER - Unloaded (with filtering)
+      for (final doc in unloadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by admin type
+        final adminType = data['ADDED_ADMIN_TYPE']?.toString();
+        if (adminType == 'SALESMAN') continue;
+
+        final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        emptyUnloadedSum += emptyCount;
+
+        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+        if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['emptyUnloaded'] += emptyCount;
+        }
+      }
+
+      // Convert to list and set totals
+      exportRouteDataList = routeDataMap.values.toList();
+
+      exportTotalRowData = {
+        'routeName': 'Total',
+        'totalLoad': totalLoadSum,
+        'balance': totalBalance,
+        'damage': damageSum,
+        'totalSales': totalSalesSum,
+        'totalSalesAmount': totalSalesAmountSum,
+        'depositCount': totalDepositCountSum,
+        'depositAmount': totalDepositAmountSum,
+        'depositReturnCount': depositReturnCountSum,
+        'depositReturnAmount': depositReturnAmountSum,
+        'empty': totalEmpty,
+        'emptyUnloaded': emptyUnloadedSum,
+        'newAgreements': newAgreementsSum,
+        'extraAgreements': extraAgreementsSum,
+        'returnAgreements': returnAgreementsSum,
+        'cancelAgreements': cancelAgreementsSum,
+        'lostAgreements': lostAgreementsSum,
+        'missing': missingSum,
+        'excess': excessSum,
+      };
+
+      debugPrint("Processing complete. Routes: ${routeDataList.length}");
+
+      isLoadingExport = false;
+      notifyListeners();
+
+    } catch (e) {
+      print("Error in getDeliveryOrder: $e");
+      isLoadingExport = false;
+      notifyListeners();
+    }
+  }
 
   // Future<void> getProductsReport(DateTime fromDate, DateTime toDate) async {
   //   isLoadingTable = true;
@@ -3639,7 +4136,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   //   }
   // }
 
-  Future<void> getProductsReport(DateTime fromDate, DateTime toDate) async {
+  Future<void> getProductsReport(DateTime fromDate, DateTime toDate,) async {
     isLoadingTable = true;
     lastRouteDocument = null;
     hasMoreRoutes = true;
@@ -3661,15 +4158,25 @@ class StoreManagerWebProvider with ChangeNotifier {
       final regionId = currentStaffDetails!.staffRegionId;
       final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
       final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      Query routesQuery = FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .orderBy('ROUTE_NO');
+
+      if (selectedForStock.isNotEmpty) {
+        //  IF FILTERED → NO PAGINATION
+        routesQuery =
+            routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
+      } else {
+        //  ONLY paginate when NO filter
+        routesQuery = routesQuery.limit(10);
+      }
+
 
       // Fetch all data in parallel
       final futures = await Future.wait([
         // [0] Routes
-        FirebaseFirestore.instance
-            .collection('ROUTES')
-            .where('REGION_ID', isEqualTo: regionId)
-            .limit(10)
-            .get(),
+        routesQuery.get(),
 
         // [1] STOCK_TRANSFER - Loaded
         FirebaseFirestore.instance
@@ -3953,13 +4460,323 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  List<Map<String, dynamic>> exportProductDataList = [];
+  Map<String, dynamic>? exportProductTotalRow;
+  bool isLoadingExcel= false;
+  Future<void> getProductsReportForExport(DateTime fromDate, DateTime toDate,) async {
+    isLoadingExcel = true;
+
+    notifyListeners();
+
+    try {
+      print("Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+      exportProductDataList.clear();
+      exportProductTotalRow = null;
+
+      if (currentStaffDetails?.staffRegionId == null) {
+        print("No staff region found. Aborting fetch.");
+        isLoadingExcel = false;
+        notifyListeners();
+        return;
+      }
+
+      final regionId = currentStaffDetails!.staffRegionId;
+      final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      Query routesQuery = FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId);
+
+
+      // Fetch all data in parallel
+      final futures = await Future.wait([
+        // [0] Routes
+        routesQuery.get(),
+
+        // [1] STOCK_TRANSFER - Loaded
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [2] STOCK_TRANSFER - Unloaded
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+
+        // [3] BILLS
+        FirebaseFirestore.instance
+            .collection('BILLS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
+      ]);
+
+      // Cast snapshots once
+      final routesSnapshot = futures[0] as QuerySnapshot;
+      final loadedSnapshot = futures[1] as QuerySnapshot;
+      final unloadedSnapshot = futures[2] as QuerySnapshot;
+      final billsSnapshot = futures[3] as QuerySnapshot;
+
+
+
+      // Collect unique product names
+      final uniqueProducts = <String>{};
+
+      // From loaded transfers (with filtering)
+      for (final doc in loadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by designation
+        final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        if (designation == 'SALES EXECUTIVE') continue;
+
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (final product in otherProducts) {
+            final category = product['productCategory']?.toString() ?? '';
+            if (category == 'Accessories' || category == 'Others') {
+              final productName = product['productName']?.toString() ?? '';
+              if (productName.isNotEmpty) {
+                uniqueProducts.add(productName);
+              }
+            }
+          }
+        }
+      }
+
+      // From unloaded transfers (with filtering)
+      for (final doc in unloadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by designation
+        final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        if (designation == 'SALES EXECUTIVE') continue;
+
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (final product in otherProducts) {
+            final category = product['productCategory']?.toString() ?? '';
+            if (category == 'Accessories' || category == 'Others') {
+              final productName = product['productName']?.toString() ?? '';
+              if (productName.isNotEmpty) {
+                uniqueProducts.add(productName);
+              }
+            }
+          }
+        }
+      }
+
+      // From bills (with filtering)
+      for (final doc in billsSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by designation
+        final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        if (designation == 'SALES EXECUTIVE') continue;
+
+        final products = data['PRODUCTS'];
+        if (products is Map) {
+          for (final productEntry in products.values) {
+            final name = productEntry['NAME']?.toString() ?? '';
+            if (name.isNotEmpty) {
+              uniqueProducts.add(name);
+            }
+          }
+        }
+      }
+
+      // Sort product names
+      productNames = uniqueProducts.toList()..sort();
+
+      // Initialize route data map
+      final routeDataMap = <String, Map<String, dynamic>>{};
+
+      for (final doc in routesSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNumber = data['ROUTE_NO']?.toString() ?? '';
+
+        if (routeNumber.isEmpty) continue;
+
+        routeDataMap[routeNumber] = {
+          'routeName': routeNumber,
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'issued_$p',
+            value: (p) => 0,
+          ),
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'return_$p',
+            value: (p) => 0,
+          ),
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'sales_$p',
+            value: (p) => 0,
+          ),
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'facility_$p',
+            value: (p) => 0,
+          ),
+          ...Map.fromIterable(
+            productNames,
+            key: (p) => 'amount_$p',
+            value: (p) => 0.0,
+          ),
+        };
+      }
+
+      // Process loaded transfers (with filtering)
+      for (final doc in loadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by designation
+        final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        if (designation == 'SALES EXECUTIVE') continue;
+
+        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (final product in otherProducts) {
+            final category = product['productCategory']?.toString() ?? '';
+            if (category == 'Accessories' || category == 'Others') {
+              final productName = product['productName']?.toString() ?? '';
+              final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+
+              if (productName.isNotEmpty) {
+                final key = 'issued_$productName';
+                routeDataMap[routeNumber]![key] =
+                    (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+              }
+            }
+          }
+        }
+      }
+
+      // Process unloaded transfers (with filtering)
+      for (final doc in unloadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by designation
+        final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        if (designation == 'SALES EXECUTIVE') continue;
+
+        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (final product in otherProducts) {
+            final category = product['productCategory']?.toString() ?? '';
+            if (category == 'Accessories' || category == 'Others') {
+              final productName = product['productName']?.toString() ?? '';
+              final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+
+              if (productName.isNotEmpty) {
+                final key = 'return_$productName';
+                routeDataMap[routeNumber]![key] =
+                    (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+              }
+            }
+          }
+        }
+      }
+
+      // Process bills (with filtering)
+      for (final doc in billsSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Filter by designation
+        final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        if (designation == 'SALES EXECUTIVE') continue;
+
+        final routeNumber = data['ROUTE_NUMBER']?.toString();
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+
+        final products = data['PRODUCTS'];
+        if (products is Map) {
+          for (final productEntry in products.values) {
+            final plan = productEntry['PLAN']?.toString() ?? '';
+            final name = productEntry['NAME']?.toString() ?? '';
+            final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
+
+            if (name.isEmpty || !productNames.contains(name)) continue;
+
+            if (plan == "Sale") {
+              routeDataMap[routeNumber]!['sales_$name'] =
+                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
+              routeDataMap[routeNumber]!['amount_$name'] =
+                  (routeDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
+            }
+
+            if (plan == "Facility") {
+              routeDataMap[routeNumber]!['facility_$name'] =
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + quantity;
+            }
+          }
+        }
+      }
+
+      // Calculate totals
+      final totals = <String, dynamic>{'routeName': 'Total'};
+
+      for (final product in productNames) {
+        var issuedTotal = 0;
+        var returnTotal = 0;
+        var salesTotal = 0;
+        var facilityTotal = 0;
+        var amountTotal = 0.0;
+
+        for (final routeData in routeDataMap.values) {
+          issuedTotal += routeData['issued_$product'] as int? ?? 0;
+          returnTotal += routeData['return_$product'] as int? ?? 0;
+          salesTotal += routeData['sales_$product'] as int? ?? 0;
+          facilityTotal += routeData['facility_$product'] as int? ?? 0;
+          amountTotal += (routeData['amount_$product'] as num?)?.toDouble() ?? 0.0;
+        }
+
+        totals['issued_$product'] = issuedTotal;
+        totals['return_$product'] = returnTotal;
+        totals['sales_$product'] = salesTotal;
+        totals['facility_$product'] = facilityTotal;
+        totals['amount_$product'] = amountTotal;
+      }
+
+      exportProductDataList = routeDataMap.values.toList();
+      exportProductTotalRow = totals;
+      print("Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
+
+      isLoadingExcel = false;
+      notifyListeners();
+
+    } catch (e) {
+      print("Error in getProductsReport: $e");
+      isLoadingExcel = false;
+      notifyListeners();
+    }
+  }
 ///pdf and excel
   Future<void> generateProductsReportPdf() async {
     final pdf = pw.Document();
 
     // ✅ Filter products (hide if Issued & Return both 0 in ALL routes)
     List<String> filteredProducts = productNames.where((product) {
-      for (final route in productDataList) {
+      for (final route in exportProductDataList) {
         int issued = route['issued_$product'] ?? 0;
         int returned = route['return_$product'] ?? 0;
 
@@ -3993,7 +4810,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                     ),
                   ),
                 ),
-                ...productDataList.map((route) {
+                ...exportProductDataList.map((route) {
                   return pw.Padding(
                     padding: const pw.EdgeInsets.all(6),
                     child: pw.Text(
@@ -4031,7 +4848,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                       ),
                     ),
                   ),
-                  ...productDataList.map((route) {
+                  ...exportProductDataList.map((route) {
                     var value = route['${keyPrefix}_$product'] ?? 0;
 
                     String displayValue = isAmount
@@ -4078,7 +4895,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               //  FIXED WIDTH FOR PRODUCT COLUMN
               columnWidths: {
                 0: const pw.FixedColumnWidth(150), // FIXED SIZE (adjust if needed)
-                for (int i = 1; i <= productDataList.length; i++)
+                for (int i = 1; i <= exportProductDataList.length; i++)
                   i: const pw.FlexColumnWidth(),
               },
 
@@ -4090,7 +4907,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     );
 
 
-    final bytes = await pdf.save();
+    // final bytes = await pdf.save();
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     //
@@ -4109,7 +4926,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     //  Filter products where BOTH issued & return are zero
     List<String> filteredProducts = productNames.where((product) {
-      for (final route in productDataList) {
+      for (final route in exportProductDataList) {
         int issued = route['issued_$product'] ?? 0;
         int returned = route['return_$product'] ?? 0;
 
@@ -4158,7 +4975,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     // Route rows
-    for (var route in productDataList) {
+    for (var route in exportProductDataList) {
       List<dynamic> row = [];
       row.add(route['routeName'] ?? '');
 
@@ -4174,18 +4991,18 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     // Total row
-    if (productTotalRow != null) {
+    if (exportProductTotalRow != null) {
       int totalRowIndex = sheet.maxRows;
 
       List<dynamic> totalRow = [];
       totalRow.add('Total');
 
       for (final product in filteredProducts) {
-        totalRow.add(productTotalRow!['issued_$product'] ?? 0);
-        totalRow.add(productTotalRow!['return_$product'] ?? 0);
-        totalRow.add(productTotalRow!['sales_$product'] ?? 0);
-        totalRow.add(productTotalRow!['facility_$product'] ?? 0);
-        totalRow.add(productTotalRow!['amount_$product'] ?? 0.0);
+        totalRow.add(exportProductTotalRow!['issued_$product'] ?? 0);
+        totalRow.add(exportProductTotalRow!['return_$product'] ?? 0);
+        totalRow.add(exportProductTotalRow!['sales_$product'] ?? 0);
+        totalRow.add(exportProductTotalRow!['facility_$product'] ?? 0);
+        totalRow.add(exportProductTotalRow!['amount_$product'] ?? 0.0);
       }
 
       sheet.appendRow(totalRow);
@@ -4210,7 +5027,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       sheet.setColWidth(i, 18);
     }
 
-    final bytes = excel.encode();
+    // final bytes = excel.encode();
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     //
@@ -4522,23 +5339,38 @@ class StoreManagerWebProvider with ChangeNotifier {
   // }
   Future<void> loadMoreRoutesTable() async {
     if (isLoadingMore || !hasMoreRoutes || lastRouteDocument == null) return;
-
+    if (selectedForStock.isNotEmpty) {
+      print("Load more disabled because route filter is active");
+      return;
+    }
     isLoadingMore = true;
     notifyListeners();
 
     try {
-      final selectedDate = this.selectedDate ?? DateTime.now();
-      final firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-      final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final fromDate = fromDateProducts ?? DateTime.now();
+      final toDate = toDateProducts ?? fromDate;
+
+      final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       final regionId = currentStaffDetails!.staffRegionId;
 
       // Fetch more routes
-      final moreRoutesSnapshot = await FirebaseFirestore.instance
+
+      Query moreRoutesQuery = FirebaseFirestore.instance
           .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
+          .where('REGION_ID', isEqualTo: regionId) .orderBy('ROUTE_NO');
+      // .orderBy('ROUTE_NO');
+
+      if (selectedForStock.isNotEmpty) {
+        moreRoutesQuery =
+            moreRoutesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
+      }
+
+      moreRoutesQuery = moreRoutesQuery
           .startAfterDocument(lastRouteDocument!)
-          .limit(10)
-          .get();
+          .limit(10);
+
+      final moreRoutesSnapshot = await moreRoutesQuery.get();
 
       if (moreRoutesSnapshot.docs.isEmpty) {
         hasMoreRoutes = false;
@@ -5058,23 +5890,42 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> loadMoreProductsRoutes() async {
     if (isLoadingMore || !hasMoreRoutes || lastRouteDocument == null) return;
-
+    if (selectedForStock.isNotEmpty) {
+      print("Load more disabled because route filter is active");
+      return;
+    }
     isLoadingMore = true;
     notifyListeners();
 
     try {
-      final selectedDate = this.selectedDate ?? DateTime.now();
-      final firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-      final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final firstDate = DateTime(
+          fromDateProducts!.year,
+          fromDateProducts!.month,
+          fromDateProducts!.day,
+          0, 0, 0);
+
+      final endDate = DateTime(
+          toDateProducts!.year,
+          toDateProducts!.month,
+          toDateProducts!.day,
+          23, 59, 59);
       final regionId = currentStaffDetails!.staffRegionId;
 
-      // Fetch more routes
-      final moreRoutesSnapshot = await FirebaseFirestore.instance
+      Query moreRoutesQuery = FirebaseFirestore.instance
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
+          .orderBy('ROUTE_NO');
+
+      if (selectedForStock.isNotEmpty) {
+        moreRoutesQuery =
+            moreRoutesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
+      }
+
+      moreRoutesQuery = moreRoutesQuery
           .startAfterDocument(lastRouteDocument!)
-          .limit(10)
-          .get();
+          .limit(10);
+
+      final moreRoutesSnapshot = await moreRoutesQuery.get();
 
       if (moreRoutesSnapshot.docs.isEmpty) {
         hasMoreRoutes = false;
@@ -5336,7 +6187,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
 
-    for (var route in routeDataList) {
+    for (var route in exportRouteDataList) {
       sheet.appendRow([
         route['routeName'] ?? '',
         route['totalLoad'] ?? 0,
@@ -5361,26 +6212,26 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
 
-    if (routeDataList.isNotEmpty) {
+    if (exportRouteDataList.isNotEmpty) {
       final calculatedTotal = {
-        'totalLoad': routeDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
-        'balance': routeDataList.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
-        'damage': routeDataList.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
-        'totalSales': routeDataList.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
-        'totalSalesAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
-        'empty': routeDataList.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
-        'emptyUnloaded': routeDataList.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
-        'newAgreements': routeDataList.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
-        'extraAgreements': routeDataList.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
-        'depositCount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
-        'depositAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
-        'returnAgreements': routeDataList.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
-        'depositReturnCount': routeDataList.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
-        'depositReturnAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
-        'cancelAgreements': routeDataList.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
-        'lostAgreements': routeDataList.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
-        'missing': routeDataList.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
-        'excess': routeDataList.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+        'totalLoad': exportRouteDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
+        'balance': exportRouteDataList.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
+        'damage': exportRouteDataList.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
+        'totalSales': exportRouteDataList.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+        'totalSalesAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
+        'empty': exportRouteDataList.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
+        'emptyUnloaded': exportRouteDataList.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
+        'newAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
+        'extraAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+        'depositCount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
+        'depositAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
+        'returnAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+        'depositReturnCount': exportRouteDataList.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
+        'depositReturnAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
+        'cancelAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
+        'lostAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
+        'missing': exportRouteDataList.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
+        'excess': exportRouteDataList.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
       };
       int totalRowIndex = sheet.maxRows;
 
@@ -5428,11 +6279,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
     final bytes = excel.encode();
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // html.AnchorElement(href: url)
-    //   ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
-    //   ..click(); html.Url.revokeObjectUrl(url);
+  //   // final blob = html.Blob([bytes]);
+  //   // final url = html.Url.createObjectUrlFromBlob(blob);
+  //   // html.AnchorElement(href: url)
+  //   //   ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
+  //   //   ..click(); html.Url.revokeObjectUrl(url);
   }
 
 
@@ -5464,7 +6315,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     List<List<String>> data = [];
 
 
-    for (var route in routeDataList) {
+    for (var route in exportRouteDataList) {
       data.add([
         route['routeName']?.toString() ?? '',
         (route['totalLoad'] as int? ?? 0).toString(),
@@ -5489,26 +6340,26 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
 
-    if (routeDataList.isNotEmpty) {
+    if (exportRouteDataList.isNotEmpty) {
       final calculatedTotal = {
-        'totalLoad': routeDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
-        'balance': routeDataList.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
-        'damage': routeDataList.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
-        'totalSales': routeDataList.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
-        'totalSalesAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
-        'empty': routeDataList.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
-        'emptyUnloaded': routeDataList.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
-        'newAgreements': routeDataList.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
-        'extraAgreements': routeDataList.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
-        'depositCount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
-        'depositAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
-        'returnAgreements': routeDataList.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
-        'depositReturnCount': routeDataList.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
-        'depositReturnAmount': routeDataList.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
-        'cancelAgreements': routeDataList.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
+        'totalLoad': exportRouteDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
+        'balance': exportRouteDataList.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
+        'damage': exportRouteDataList.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
+        'totalSales': exportRouteDataList.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+        'totalSalesAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
+        'empty': exportRouteDataList.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
+        'emptyUnloaded': exportRouteDataList.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
+        'newAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
+        'extraAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+        'depositCount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
+        'depositAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
+        'returnAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+        'depositReturnCount': exportRouteDataList.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
+        'depositReturnAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
+        'cancelAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
         'lostAgreements': routeDataList.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
-        'missing': routeDataList.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
-        'excess': routeDataList.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+        'missing': exportRouteDataList.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
+        'excess': exportRouteDataList.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
       };
 
       data.add([
@@ -5610,9 +6461,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         ],
       ),
     );
-
-    final bytes = await pdf.save();
-
+    //
+    // final bytes = await pdf.save();
+    //
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     //
@@ -8822,6 +9673,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   void clearFormFields() {
     filledFiveGallonBottle.clear();
+    unloadedEmptyFiveGallonBottleController.clear();
     emptyFiveGallonBottle.clear();
     noonElectronics.clear();
     remarckController.clear();
@@ -14531,6 +15383,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     baseIndex += serviced.length;
     return -1; // Invalid section
   }
+
   void handleEnterKeyUnloading({required int fieldIndex}) {
 
     int nextIndex = fieldIndex + 1;
