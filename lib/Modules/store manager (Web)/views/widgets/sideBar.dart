@@ -140,9 +140,8 @@ class Sidebar extends StatelessWidget {
                     label: 'Delivery Order',
                     selected: sidebarProvider.selectedIndex == 7,
                     onTap: () {
-                      DateTime today = DateTime.now();
                       sidebarProvider.setSelectedIndex(7);
-                      value.getDeliveryOrder(today,today);
+                      value.clearRouteFilters();
                     }),
                 SidebarItem(
                   showTrailsIcon: true,

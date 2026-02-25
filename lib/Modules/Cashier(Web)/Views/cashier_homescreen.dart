@@ -2116,8 +2116,12 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             } else if (index == 1) {
                                               print("khnvknvkjnvkj");
                                               await Future.wait([
-                                                cashierPro
-                                                    .fetchCustomersByRouteCashReceived(
+                                                cashierPro.fetchCustomersByRouteCashReceived(
+                                                        widget.routeNumber,
+                                                        widget.regionId,
+                                                        startDate,
+                                                        endDate),
+                                                cashierPro.fetchCouponReceivedByRoute(
                                                         widget.routeNumber,
                                                         widget.regionId,
                                                         startDate,
@@ -2141,6 +2145,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   'CASH',
                                                   widget.regionId,
                                                 ),
+                                                cashierPro.fetchCouponReceivedByRoute(
+                                                    widget.routeNumber,
+                                                    widget.regionId,
+                                                    startDate,
+                                                    endDate),
                                                 Future.delayed(const Duration(
                                                     milliseconds: 500)),
                                               ]);
@@ -2231,6 +2240,12 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   widget.regionId,
                                                   startOfDay,
                                                   endOfDay,
+                                                ),
+                                                cashierPro.fetchCouponReceivedDataRoute(
+                                                  routeNumber: widget.routeNumber,
+                                                  regionId:widget.regionId,
+                                                  startOfDay:  startOfDay,
+                                                  endOfDay: endOfDay,
                                                 ),
                                                 Future.delayed(const Duration(
                                                     milliseconds: 500)),
@@ -2369,14 +2384,15 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             } else if (index == 1) {
                                               print("khnvknvkjnvkj");
                                               await Future.wait([
-                                                cashierPro
-                                                    .fetchCustomersByCashReceived(
-                                                        cashierPro
-                                                            .searchStaffId,
-                                                        startDate,
-                                                        endDate),
-                                                Future.delayed(const Duration(
-                                                    milliseconds: 500)),
+                                                cashierPro.fetchCustomersByCashReceived(
+                                                    cashierPro.searchStaffId,
+                                                    startDate,
+                                                    endDate),
+                                                cashierPro.fetchCouponReceivedByStaff(
+                                                    cashierPro.searchStaffId,
+                                                    startDate,
+                                                    endDate),
+                                                Future.delayed(const Duration(milliseconds: 500)),
                                               ]);
                                               Navigator.pop(context);
                                               callNext(
@@ -2387,13 +2403,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             else if (index == 2) {
                                               print("khnvknvkjnvkj2");
                                               await Future.wait([
-                                                cashierPro
-                                                    .fetchCustomersByPaymentType(
-                                                        cashierPro
-                                                            .searchStaffId,
-                                                        'CASH'),
-                                                Future.delayed(const Duration(
-                                                    milliseconds: 500)),
+                                                cashierPro.fetchCustomersByPaymentType(
+                                                    cashierPro.searchStaffId,
+                                                    'CASH'),
+                                                cashierPro.fetchCouponReceivedByStaff(
+                                                    cashierPro.searchStaffId,
+                                                    startDate,
+                                                    endDate),
+                                                Future.delayed(const Duration(milliseconds: 500)),
                                               ]);
                                               Navigator.pop(context);
                                               callNext(
@@ -2480,6 +2497,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                         endOfDay,
                                                         cashierPro
                                                             .searchStaffId),
+
                                                 Future.delayed(const Duration(
                                                     milliseconds: 500)),
                                               ]);
@@ -3400,7 +3418,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                               child) {
                                                         return Text_Widget(
                                                           text:
-                                                              "${((cashierPro.totalSalesByCashAmount + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
+                                                              "${((cashierPro.totalSalesByCashAmount +cashierPro.couponReceivedCash+ cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
                                                           fontSize: 20,
                                                           fontweight: wt600,
                                                           color: whiteFFFF,

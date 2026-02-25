@@ -3454,6 +3454,7 @@ class CashierProvider with ChangeNotifier {
   double returnTotal = 0;
   double saleByCouponAmount = 0.0;
   double lostBillsTotal = 0.0;
+  double couponReceivedCash = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false})
@@ -3495,6 +3496,7 @@ class CashierProvider with ChangeNotifier {
       returnTotal = 0;
       saleByCouponAmount = 0;
       lostBillsTotal = 0;
+      couponReceivedCash = 0;
       cashierSalesReportAmountList.clear();
 
       print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
@@ -3718,6 +3720,15 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('LOST_AMOUNT'))
             .get(),
+
+        db
+            .collection("BILLS")
+            .where("TYPE", isEqualTo: "COUPON_RECEIVED")
+            .where("STAFF_ID", isEqualTo: userId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CASH'))
+            .get(),
       ]);
 
       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
@@ -3826,9 +3837,9 @@ class CashierProvider with ChangeNotifier {
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-      lostBillsTotal =
-          (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
-      print('${returnTotal} mkmknkref ');
+      lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
+      couponReceivedCash = (results[23].getSum('CASH') ?? 0).toDouble();
+      print('${totalSalesCouponAmount} NFKRFNKRFNKRFN ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
       totalCreditCustomerAmount =
@@ -3965,17 +3976,13 @@ class CashierProvider with ChangeNotifier {
         totalCouponBookSaleAmount =
             couponBookAmountSnapshot.getSum('COUPON_AMOUNT') ?? 0;
       }
-      print(
-          '${couponLeafWiseReportMap.values.toList().length} JJJKKKK $couponLeafCount $totalCreditCustomerAmount');
+      print('$isSalesmenRequired knKRNFRJFNRF $totalSalesCouponAmount JJJJIIDID ${couponLeafWiseReportMap.values.toList().length} JJJKKKK $couponLeafCount $totalCreditCustomerAmount');
       if (isSalesmenRequired) {
         print("nvmmmmmmmmmmmmmmmf  : $excessAmount vvv $totalSalesByCashAmount ----- $totalSalesByCardAmount $depositReturnedAmount");
         cashierSalesReportAmountList = [
-          (totalSalesAmount) - lostBillsTotal, // index 0 totel sale amount
-          // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
-          // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
-          (totalSalesByCashAmount + totalSalesByCardAmount) -
-              depositReturnedAmount.abs(),
-          totalSalesByCashAmount, // index 2
+          (totalSalesAmount) - lostBillsTotal,
+          (totalSalesByCashAmount + totalSalesByCardAmount+couponReceivedCash) - depositReturnedAmount.abs(),
+          totalSalesByCashAmount+couponReceivedCash, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
           totalCreditCustomerAmount,
@@ -4006,9 +4013,9 @@ class CashierProvider with ChangeNotifier {
 
         cashierSalesReportAmountList = [
           (totalSalesAmount ) - lostBillsTotal, // index 0
-          (totalSalesByCashAmount + totalSalesByCardAmount) -
+          (totalSalesByCashAmount + totalSalesByCardAmount+couponReceivedCash) -
               depositReturnedAmount.abs(), // index 1 total received amount
-          totalSalesByCashAmount, // index 2
+          totalSalesByCashAmount+couponReceivedCash, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
           totalCreditCustomerAmount, // index 4 (Corporate Customers)
@@ -13333,7 +13340,7 @@ class CashierProvider with ChangeNotifier {
       totalCreditCustomerCount = 0;
       depositReturnedCount = 0;
       lostBillsTotal = 0;
-
+      couponReceivedCash = 0;
       print(
           "eeeeeeeeeeeeeeeeee  : $isSalesmenRequired Region ID $regionId ROUTE ID $routeID startDate $startDate");
       final results = await Future.wait([
@@ -13600,6 +13607,16 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('LOST_AMOUNT'))
             .get(),
+        db
+            .collection("BILLS")
+            .where("TYPE", isEqualTo: "COUPON_RECEIVED")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: routeID)
+            .where('ADDED_BY_DESIGNATION', whereIn: ['Salesman', 'Driver'])
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('CASH'))
+            .get(),
       ]);
 
       saleByCouponAmount = 0.0;
@@ -13683,7 +13700,7 @@ class CashierProvider with ChangeNotifier {
       }
 
       // totalSalesAmount = results[0].getSum('TOTAL_SALES_AMOUNT') ?? 0;
-      totalSalesAmount = results[0].getSum('TOTAL_BILL_AMOUNT') ?? 0;
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
@@ -13704,8 +13721,10 @@ class CashierProvider with ChangeNotifier {
       couponLeafCount = (results[18].getSum('COUPON_COUNT') ?? 0).toInt();
       totalLostAmount = results[19].getSum('LOST_AMOUNT') ?? 0;
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
-       lostBillsTotal =
-          (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
+       lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
+        couponReceivedCash = (results[23].getSum('CASH') ?? 0).toDouble();
+      print('${returnTotal} mkmknkref ');
+
       print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
       print(
           '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
@@ -13859,9 +13878,9 @@ class CashierProvider with ChangeNotifier {
               lostBillsTotal, // index 0 totel sale amount
           // totalSalesAmount + totalVatAmount, // index 0 totel sale amount
           // (totalSalesByCashAmount + totalSalesByCardAmount) - (depositReturnedAmount.abs() + shortageAmount),  // index 1 total received amount
-          (totalSalesByCashAmount + totalSalesByCardAmount) -
+          (totalSalesByCashAmount + totalSalesByCardAmount+couponReceivedCash) -
               depositReturnedAmount.abs(),
-          totalSalesByCashAmount, // index 2
+          totalSalesByCashAmount+couponReceivedCash, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
           totalCreditCustomerAmount,
@@ -13891,10 +13910,10 @@ class CashierProvider with ChangeNotifier {
         print("asif 112121122222222  : $excessAmount");
 
         cashierSalesReportAmountList = [
-          (totalSalesAmount + saleByCouponAmount) - lostBillsTotal, // index 0
-          (totalSalesByCashAmount + totalSalesByCardAmount) -
+          (totalSalesAmount ) - lostBillsTotal, // index 0
+          (totalSalesByCashAmount + totalSalesByCardAmount+couponReceivedCash) -
               depositReturnedAmount.abs(), // index 1 total received amount
-          totalSalesByCashAmount, // index 2
+          totalSalesByCashAmount+couponReceivedCash, // index 2
           totalSalesByCardAmount, // index 3
           totalSalesByCorporateCustomers,
           totalCreditCustomerAmount, // index 4 (Corporate Customers)
@@ -17750,6 +17769,10 @@ class CashierProvider with ChangeNotifier {
         'REGION': region,
         'STAFF_NAME': staffName,
         'STAFF_ID': staffId,
+        'ADDED_BY_DESIGNATION': searchStaffType,
+        'ROUTE_NUMBER': (searchStaffRoute != null && searchStaffRoute.isNotEmpty)
+            ? searchStaffRoute[0].toString()
+            : '',
         'CASHIER': cashierName,
         'CASHIER_ID': cashierId,
         'ADDED_DATE': now,
@@ -17819,5 +17842,146 @@ class CashierProvider with ChangeNotifier {
       print('fetchCouponReceivedData error: $e');
     }
   }
+  Future<void> fetchCouponReceivedDataRoute({
+    required String routeNumber,
+    required String regionId,
+    required DateTime startOfDay,
+    required DateTime endOfDay,
+  })
+  async {
+    try {
+
+
+      couponReceivedEditDone.clear();
+      couponReceivedQuantity.clear();
+
+      final snap = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThan: endOfDay)
+          .get();
+
+      for (var doc in snap.docs) {
+        final data = doc.data();
+        final String couponName =
+        (data['COUPON_NAME']?.toString() ?? '').toUpperCase();
+        final double unitPrice =
+        (data['UNIT_PRICE'] ?? 0).toDouble();
+        final int receivedQty = (data['RECEIVED_QUANTITY'] ?? 0) as int;
+        final String key = "${couponName}_${unitPrice.toStringAsFixed(2)}";
+        couponReceivedEditDone[key] = true;
+        couponReceivedQuantity[key] = receivedQty;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('fetchCouponReceivedData error: $e');
+    }
+  }
+
+  List<Map<String, dynamic>> couponReceivedList = [];
+
+  Future<void> fetchCouponReceivedByStaff(
+      String staffId,
+      DateTime startDate,
+      DateTime endDate,
+      )
+  async {
+    try {
+      couponReceivedList.clear();
+
+      final snap = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
+          .where('STAFF_ID', isEqualTo: staffId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThan: endDate)
+          .get();
+
+      for (var doc in snap.docs) {
+        final data = doc.data();
+        couponReceivedList.add({
+          'customer name': '',
+          'customer phone': '',
+          'customer id': '',
+          'products': [
+            {
+              'productName': 'Coupon Missing',
+              'category': 'coupon_missing',
+              'price': (data['WATER_PRICE'] ?? 0).toDouble(),
+              'qty': (data['MISSING_QUANTITY'] ?? 0),
+            }
+          ],
+          'by cash': (data['CASH'] ?? 0).toDouble(),
+          'by card': 0.0,
+          'by coupon': 0.0,
+          'totalAmount': (data['CASH'] ?? 0).toDouble(),
+          'time': (data['ADDED_BY_DATE'] as Timestamp).toDate(),
+          'WATER_PRICE': (data['WATER_PRICE'] ?? 0).toDouble(),
+          'MISSING_QUANTITY': (data['MISSING_QUANTITY'] ?? 0),
+          'CASH': (data['CASH'] ?? 0).toDouble(),
+          'COUPON_NAME': data['COUPON_NAME'] ?? '',
+        });
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('fetchCouponReceivedByStaff error: $e');
+    }
+  }
+  Future<void> fetchCouponReceivedByRoute(
+  String routeNumber,
+      String regionId,
+      DateTime startDate,
+      DateTime endDate,
+      )
+  async {
+    try {
+      couponReceivedList.clear();
+
+      final snap = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThan: endDate)
+          .get();
+
+      for (var doc in snap.docs) {
+        final data = doc.data();
+        couponReceivedList.add({
+          'customer name': '',
+          'customer phone': '',
+          'customer id': '',
+          'products': [
+            {
+              'productName': 'Coupon Missing',
+              'category': 'coupon_missing',
+              'price': (data['WATER_PRICE'] ?? 0).toDouble(),
+              'qty': (data['MISSING_QUANTITY'] ?? 0),
+            }
+          ],
+          'by cash': (data['CASH'] ?? 0).toDouble(),
+          'by card': 0.0,
+          'by coupon': 0.0,
+          'totalAmount': (data['CASH'] ?? 0).toDouble(),
+          'time': (data['ADDED_BY_DATE'] as Timestamp).toDate(),
+          'WATER_PRICE': (data['WATER_PRICE'] ?? 0).toDouble(),
+          'MISSING_QUANTITY': (data['MISSING_QUANTITY'] ?? 0),
+          'CASH': (data['CASH'] ?? 0).toDouble(),
+          'COUPON_NAME': data['COUPON_NAME'] ?? '',
+        });
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('fetchCouponReceivedByStaff error: $e');
+    }
+  }
+
 
 }

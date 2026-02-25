@@ -594,13 +594,15 @@ class CouponSaleForCashier extends StatelessWidget {
                   ),
                 ),
               ),
-              // Edit button - CASHIER only
+
               if (fromWhere == "CASHIER")
                 Expanded(
                   flex: 2,
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: alreadyEdited
+                    child: provider.isRouteReportSelected
+                        ? const SizedBox.shrink()
+                        : alreadyEdited
                         ? const Icon(Icons.check_circle, color: Colors.green, size: 18)
                         : GestureDetector(
                       onTap: () => _showReceivedEditDialog(
@@ -1060,16 +1062,7 @@ void _showReceivedEditDialog(
                 onPressed: _isLoading
                     ? null
                     : () async {
-                  final int? qty = int.tryParse(_ctrl.text.trim());
-                  if (qty == null || qty <= 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Please enter a valid quantity"),
-                        backgroundColor: Colors.orange,
-                      ),
-                    );
-                    return;
-                  }
+                  final int qty = int.tryParse(_ctrl.text.trim()) ?? 0;
 
                   setState(() => _isLoading = true);
 
