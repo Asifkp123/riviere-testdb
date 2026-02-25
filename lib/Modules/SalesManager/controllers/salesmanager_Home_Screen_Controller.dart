@@ -52,6 +52,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedDiscountPriceType = "WATER_PRICE";
+  String get selectedDiscountPriceType => _selectedDiscountPriceType;
+
+  void setSelectedDiscountPriceType(String type) {
+    _selectedDiscountPriceType = type;
+    notifyListeners();
+  }
+
   int _facilityQuantity = 0;
 
   int get facilityQuantity => _facilityQuantity;

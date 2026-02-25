@@ -227,7 +227,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
               print("rrrrrrrrrrrrrrrrrrrrrrrrrr");
               return Text_Widget(
                 // text: "${amountFormat(cashierPro.totalSalesAmount)} AEDKKK",
-                text: "${amountFormat(cashierPro.totalSalesAmount - cashierPro.lostBillsTotal)} AED",
+                text: "${amountFormat(cashierPro.totalSalesAmount )} AED",
                 fontSize: 32,
                 fontweight: wt800,
                 color: blue3F9D,
