@@ -36,6 +36,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                       var item = selectedProducts[index];
 
                       return Padding(
+                        key: ValueKey('pet_item_${item.productId}'),
                         padding: const EdgeInsets.only(bottom: 16.0),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -99,7 +100,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                           ),
                                           child: TextFormField(
                                             key: ValueKey(
-                                                'field_petbottle_${item.productId}_${item.salesCount}'),
+                                                'field_petbottle_${item.productId}'),
                                             initialValue:
                                                 item.salesCount.toString(),
                                             textAlign: TextAlign.center,
@@ -117,7 +118,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               int? c = int.tryParse(value);
                                               if (c != null) {
                                                 item.salesCount = c;
-                                                provider.calculateOrderTotal(
+                                                provider.calculateOrderTotalDebounced(
                                                     context);
                                               }
                                             },
@@ -148,6 +149,8 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                                 BorderRadius.circular(15),
                                           ),
                                           child: TextFormField(
+                                            key: ValueKey(
+                                                'field_petbottle_price_${item.productId}'),
                                             controller: item.priceController,
                                             textAlign: TextAlign.center,
                                             keyboardType: const TextInputType
@@ -163,7 +166,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                                   double.tryParse(value);
                                               if (p != null) {
                                                 item.price = p;
-                                                provider.calculateOrderTotal(
+                                                provider.calculateOrderTotalDebounced(
                                                     context);
                                               }
                                             },

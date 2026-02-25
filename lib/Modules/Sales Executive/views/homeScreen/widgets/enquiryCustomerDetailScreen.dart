@@ -199,6 +199,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           await provider.fetchLocation(provider.selectedRoute,region);
                                           print("fffffff");
                                           await provider.fetchBuildings(region,provider.selectedRoute,'',fromLoc: true);
+                                          await provider.fetchPetBottlesAndAccessories(region);
                                           await provider.fetchSuppliers();
                                           final prefs = await SharedPreferences.getInstance();
                                           String jobRole= prefs.getString('job_role') ?? '';

@@ -204,11 +204,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     for (var element in salesManProvider.couponsDataList) {
       element.isSelected = false;
     }
-    for (var element in accessoriesList) {
-      element.isSelected = false;
-    }
     for (var element in petBottleList) {
-      element.isSelected = false;
+      element.price = element.editedPrice;
+      element.priceController.text = element.editedPrice.toString();
+    }
+    for (var element in accessoriesList) {
+      element.price = element.editedPrice;
+      element.priceController.text = element.editedPrice.toString();
+    }
+    if (regionWaterPrice > 0) {
+      enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
     }
     notifyListeners();
   }
@@ -2348,6 +2353,28 @@ class SalesExecutiveProvider with ChangeNotifier {
         break;
     }
     print("wsedrftghj");
+
+    Map<String, dynamic> productsMap = {};
+    if (isPetBottleCustomer) {
+      for (var petBottle in petBottleList
+          .where((product) => product.isSelected)
+          .toSet()
+          .toList()) {
+        productsMap[petBottle.productName] = {
+          'PRODUCT_ID': petBottle.productId,
+          'NAME': petBottle.productName,
+          'PRICE': petBottle.price,
+          'QUANTITY': petBottle.salesCount,
+          'PLAN': petBottle.plans,
+          'CATEGORY': petBottle.productCategory,
+        };
+      }
+      enquiryMap["PRODUCTS"] = productsMap;
+      if (addedType == "Continue") {
+        customerMap["PRODUCTS"] = productsMap;
+      }
+    }
+
     if (addedType == "Continue") {
       print("entered to from continue .. ");
       recentlyAdded = "YES";
@@ -2559,7 +2586,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         db.collection("ROOM_NUMBERS").doc(roomId).set(addMap);
       }
     }
-    print('$enquiryId Enquiry IDDD ');
+    log('$enquiryId Enquiry IDDD ');
     await db
         .collection("ENQUIRIES")
         .doc(enquiryId)
@@ -3460,6 +3487,42 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerDetails.marketingFocBottlesCount.toString();
     // }
     fetchBottlePriceCalculation(customerDetails.requiredBottles.toString());
+
+  // Preload Products
+  if (customerDetails.products.isNotEmpty) {
+    isPetBottleCustomer = true;
+    customerDetails.products.forEach((key, value) {
+      if (value is ProductsModel) {
+        // Check Pet Bottles
+        int petIndex =
+            petBottleList.indexWhere((p) => p.productId == value.productId);
+        if (petIndex != -1) {
+          petBottleList[petIndex].isSelected = true;
+          petBottleList[petIndex].salesCount = value.quantity;
+          petBottleList[petIndex].plans = value.plans;
+          petBottleList[petIndex].price = value.price;
+          petBottleList[petIndex].priceController.text = value.price.toString();
+          petBottleList[petIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+
+        // Check Accessories
+        int accIndex =
+            accessoriesList.indexWhere((a) => a.productId == value.productId);
+        if (accIndex != -1) {
+          accessoriesList[accIndex].isSelected = true;
+          accessoriesList[accIndex].salesCount = value.quantity;
+          accessoriesList[accIndex].plans = value.plans;
+          accessoriesList[accIndex].price = value.price;
+          accessoriesList[accIndex].priceController.text =
+              value.price.toString();
+          accessoriesList[accIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+      }
+    });
+  }
+
     notifyListeners();
   }
 
@@ -3468,11 +3531,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.isSelected = false;
       element.plans = '';
       element.salesCount = 0;
+      element.price = element.editedPrice;
+      element.priceController.text = element.editedPrice.toString();
     }
     for (var element in accessoriesList) {
       element.isSelected = false;
       element.plans = '';
       element.salesCount = 0;
+      element.price = element.editedPrice;
+      element.priceController.text = element.editedPrice.toString();
     }
     _localSerialNumbers.clear();
     notifyListeners();
@@ -6019,6 +6086,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
   double positiveOnlyGrandTotal = 0.0;
+  Timer? _calculationDebounce;
+  void calculateOrderTotalDebounced(BuildContext context) {
+    _calculationDebounce?.cancel();
+    _calculationDebounce = Timer(const Duration(milliseconds: 500), () {
+      calculateOrderTotal(context);
+    });
+  }
+
   void calculateOrderTotal(BuildContext context) {
     // Reset totals
     saleGrandTotalAmount = 0;
