@@ -199,6 +199,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           await provider.fetchLocation(provider.selectedRoute,region);
                                           print("fffffff");
                                           await provider.fetchBuildings(region,provider.selectedRoute,'',fromLoc: true);
+                                          await provider.fetchPetBottlesAndAccessories(region);
                                           await provider.fetchSuppliers();
                                           final prefs = await SharedPreferences.getInstance();
                                           String jobRole= prefs.getString('job_role') ?? '';
@@ -1499,7 +1500,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                 child: PrimaryButton_Widget(
                     text: 'Continue',
                     width: width / 1.1,
-                    onPressed: () {
+                    onPressed: () async {
                       // if(!provider.isNotFollowUp){
                         provider.clearAddEnquiryControllers();
                         provider.setCustomerWaterPrice(customerData.customerPrice);
@@ -1508,7 +1509,11 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                         for(var element in salesManPro.couponsDataList){
                           element.isSelected=false;
                         }
-                        provider.fetchPetBottlesAndAccessories(region);
+                        await provider.fetchPetBottlesAndAccessories(region);
+                        if (customerData.products.isNotEmpty) {
+                          provider.preloadProductsSelectionsWithOriginalPrice(
+                              customerData.products);
+                        }
                         // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
                         ///ASIF COMMENTED FOR WEB
                         callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone,
