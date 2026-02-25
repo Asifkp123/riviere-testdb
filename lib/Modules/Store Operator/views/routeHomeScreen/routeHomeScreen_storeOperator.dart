@@ -1716,7 +1716,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
   @override
   Widget build(BuildContext context) {
     return Consumer2<DbProviderForStoreOperator, StoreOperator_provider>(
-      builder: (context, value, pro, child) {
+      builder: (context2222, value, pro, child) {
         String currentRegion = value.currentStaffDetails?.staffRegion ?? '';
         List<StaffDetailsClass> regionExecutives = value.regionSalesExecutives[currentRegion] ?? [];
 
@@ -1730,27 +1730,16 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         };
         return FutureBuilder<Map<String, int>>(
           future: value.getStatusCounts(isExecutiveView: true),
-          builder: (context, filteredExecutives) {
-            if (filteredExecutives.connectionState == ConnectionState.waiting) {
+          builder: (context2222222, filteredExecutives) {
+            if (!filteredExecutives.hasData) {
               return Center(child: Image.asset('assets/loading.gif', scale: 5));
             }
-            if (filteredExecutives.hasError) {
-              return Center(child: Text("Something went wrong"));
-            }
-            if (filteredExecutives.connectionState == ConnectionState.done &&
-                regionExecutives.isEmpty) {
-              return Center(
-                child: Text('No sales executives found for this region'),
-              );
-            }
-            // if (regionExecutives.isEmpty) {
-            //   return Center(
-            //     child: Text('No sales executives found for this region'),
-            //   );
-            // }
+
             Map<String, int> statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
 
-            return  SingleChildScrollView(
+            return regionExecutives.isEmpty
+                ? Center(child: Text('No sales executives found for this region'))
+                :  SingleChildScrollView(
               child: Column(
                 children: [
                   sizedBoxHT10,
@@ -1897,7 +1886,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                   ),
                   ValueListenableBuilder<List<StaffDetailsClass>>(
                     valueListenable: filteredExecutivesNotifier,
-                    builder: (context, filteredExecutives, _) {
+                    builder: (context22222, filteredExecutives, _) {
                       return filteredExecutives.isEmpty
                           ? Center(child: Text("No executives found"))
                           : ListView.builder(
@@ -1905,11 +1894,11 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                         physics: NeverScrollableScrollPhysics(),
                         itemCount: filteredExecutives.length,
                         padding: EdgeInsets.zero,
-                        itemBuilder: (context, index) {
+                        itemBuilder: (context2222, index) {
                           final executive = filteredExecutives[index];
                           return StreamBuilder<String>(
                             stream: value.dailyClosingStatusChange(executiveId: executive.staffId,),
-                            builder: (context, snapshot) {
+                            builder: (context1111, snapshot) {
                               String status = snapshot.hasData ? snapshot.data! : "";
                               // print("=== DEBUG INFO ===");
                               // print("Executive Name: ${executive.staffName}");
