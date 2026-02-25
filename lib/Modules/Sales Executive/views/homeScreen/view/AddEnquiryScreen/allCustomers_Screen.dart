@@ -348,6 +348,18 @@ class AllCustomersScreen extends StatelessWidget {
                           var item = salesExPro.searchAllCustomersList[index];
                           return InkWell(
                             onTap: () {
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (context) {
+                                  return Center(
+                                    child: Image.asset(
+                                      'assets/loading.gif',
+                                      scale: 4.5,
+                                    ),
+                                  );
+                                },
+                              );
                               mainPro.toggleDismiss();
                               salesExPro.clearPickUpControllers();
                               CustomerDetailsProvider customDetailPro =
@@ -365,6 +377,8 @@ class AllCustomersScreen extends StatelessWidget {
                                           item.customerId);
                                   salesExPro.enquiryCustomerFOCBottleCt.text=customerDetailsModel.focBottlesCount.toString();
                                   salesExPro.notifyListeners();
+                                  //close dialog context
+                                  Navigator.of(context).pop();
                                   callNext(
                                       CustomerDetailsScreen(
                                         data: customerDetailsModel,
@@ -375,6 +389,8 @@ class AllCustomersScreen extends StatelessWidget {
                                       ),
                                       context);
                                 } else {
+                                  //close dialog context
+                                  Navigator.of(context).pop();
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                           content: Text(

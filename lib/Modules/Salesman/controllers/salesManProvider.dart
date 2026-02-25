@@ -2561,6 +2561,7 @@ class SalesManProvider extends ChangeNotifier {
   }) {
     // Reset all key counters
     dsrReturnCount = 0;
+    positiveOnlyGrandTotal=0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
     soldMfocBottles = 0;
@@ -5944,7 +5945,11 @@ class SalesManProvider extends ChangeNotifier {
       //     ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
       //         totalCouponDiscount;
       print('$positiveOnlyGrandTotal KFRMLFERKFRF ');
-      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
+      if(callType=='LostAdjustment'){
+        salesMap["SALES_AMOUNT_TOTAL_ONLY"] = 0;
+      }else{
+        salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
+      }
       print(
           'Total DSR $dsrSaleCount Totoal Coupons Count $totalCouponsCount And Customer Price ${customerData.customerPrice} - Coupon Price total $totalCouponDiscount');
       List<String> paymentTypeListNew = [];
@@ -14335,9 +14340,11 @@ class SalesManProvider extends ChangeNotifier {
   int inHandFiveGallonQty = 0;
   Map<String, int> inHandProductQty = {};
   void incrementFiveGallon(CustomerDetailsModel customerData) {
-    inHandFiveGallonQty++;
-    cancelGrandTotal(customerData);
-    notifyListeners();
+    if (inHandFiveGallonQty < lostDepositQuantity) {
+      inHandFiveGallonQty++;
+      cancelGrandTotal(customerData);
+      notifyListeners();
+    }
   }
 
   void decrementFiveGallon(CustomerDetailsModel customerData) {
@@ -14353,9 +14360,18 @@ class SalesManProvider extends ChangeNotifier {
     if (!inHandProductQty.containsKey(productId)) {
       inHandProductQty[productId] = 0;
     }
-    inHandProductQty[productId] = inHandProductQty[productId]! + 1;
-    cancelGrandTotal(customerData);
-    notifyListeners();
+    int maxQty = lostAccessoriesList
+        .firstWhere(
+          (item) => item.productId == productId,
+      orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
+    )
+        .salesCount;
+
+    if (inHandProductQty[productId]! < maxQty) {
+      inHandProductQty[productId] = inHandProductQty[productId]! + 1;
+      cancelGrandTotal(customerData);
+      notifyListeners();
+    }
   }
 
   void decrementInHandProduct(
