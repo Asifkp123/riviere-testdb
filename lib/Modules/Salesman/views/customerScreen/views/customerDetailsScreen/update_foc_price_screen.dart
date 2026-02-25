@@ -126,10 +126,6 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                 ? const Center(child: CircularProgressIndicator(color: blue3F9D))
                 : PrimaryButton_Widget(
                     onPressed: () async {
-                      final foc = int.tryParse(exe.enquiryCustomerFOCBottleCt.text) ?? 0;
-                      final mfoc = int.tryParse(exe.enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
-                      final price = double.tryParse(exe.enquiryCustomerPriceUpdateRequestCt.text) ?? 0.0;
-
                       await exe.saveFocBottleDetails(
                         context: context,
                         userId: widget.addedById,
@@ -142,6 +138,12 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                         initialPrice: widget.customerData.customerPrice,
                       );
 
+                      // Explicit fetch calls for the UI to reflect changes (synced with provider)
+                      await exe.getCustomerDetailsFromCustomers(widget.customerData.customerId);
+                      exe.fetchFocRequestStatus(widget.customerData.customerId);
+                      exe.fetchMarketingFocRequestStatus(widget.customerData.customerId);
+                      exe.fetchPriceApprovalStatus(widget.customerData.customerId, widget.customerData.enquiryId);
+
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -149,86 +151,60 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                             backgroundColor: Colors.green,
                           ),
                         );
-                        Navigator.pop(context);
                       }
                     },
                     text: "Save Changes",
                     width: width,
                   ),
             sizedBoxHT30,
-             Text_Widget(
-              text: "Recent Requests",
-              fontSize: font16,
-              fontweight: wt600,
+            Consumer<SalesExecutiveProvider>(
+              builder: (context, salesExePro, child) {
+                // Show "Recent Requests" heading only if there's at least one request across any category
+                if (salesExePro.focRequestsList.isEmpty &&
+                    salesExePro.marketingFocRequestsList.isEmpty &&
+                    salesExePro.priceApprovalRequestsList.isEmpty) {
+                  return const SizedBox();
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: "Recent Requests",
+                      fontSize: font16,
+                      fontweight: wt600,
+                    ),
+                    sizedBoxHT15,
+                    // List FOC Requests
+                    ...salesExePro.focRequestsList.map((data) => _buildRequestCard(
+                          title: "FOC Request",
+                          value: "${data['NUMBER_OF_BOTTLES']} Bottles",
+                          status: data['STATUS'] ?? 'PENDING',
+                          date: data['ADDED_DATE'],
+                        )),
+
+                    // List Marketing FOC Requests
+                    ...salesExePro.marketingFocRequestsList.map((data) => _buildRequestCard(
+                          title: "Marketing FOC",
+                          value: "${data['NUMBER_OF_BOTTLES']} Bottles",
+                          status: data['STATUS'] ?? 'PENDING',
+                          date: data['ADDED_DATE'],
+                        )),
+
+                    // List Price Approval Requests
+                    ...salesExePro.priceApprovalRequestsList.map((data) => _buildRequestCard(
+                          title: "Price Approval",
+                          value: "${data['DISCOUNT_PRICE']} AED",
+                          status: data['APPROVAL_STATUS'] ?? 'PENDING',
+                          date: data['ADDED_DATE'],
+                        )),
+                  ],
+                );
+              },
             ),
-            sizedBoxHT15,
-            _buildRequestsList(),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildRequestsList() {
-    return Column(
-      children: [
-        _buildRequestStream("FOC_REQUESTS", "FOC Request"),
-        sizedBoxHT10,
-        _buildRequestStream("MARKETING_FOC_REQUESTS", "Marketing FOC"),
-        sizedBoxHT10,
-        _buildPriceRequestStream(),
-      ],
-    );
-  }
-
-  Widget _buildRequestStream(String collection, String title) {
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection(collection)
-          .where("CUSTOMER_ID", isEqualTo: widget.customerData.customerId)
-          .orderBy("ADDED_DATE", descending: true)
-          .limit(3)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const SizedBox();
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: snapshot.data!.docs.map((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            return _buildRequestCard(
-              title: title,
-              value: "${data['NUMBER_OF_BOTTLES']} Bottles",
-              status: data['STATUS'] ?? 'PENDING',
-              date: data['ADDED_DATE'],
-            );
-          }).toList(),
-        );
-      },
-    );
-  }
-
-  Widget _buildPriceRequestStream() {
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection("WATER_PRICE_DISCOUNT_APPROVALS")
-          .doc(widget.customerData.enquiryId)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData || !snapshot.data!.exists) {
-          return const SizedBox();
-        }
-
-        final data = snapshot.data!.data() as Map<String, dynamic>;
-        return _buildRequestCard(
-          title: "Price Approval",
-          value: "${data['DISCOUNT_PRICE']} AED",
-          status: data['APPROVAL_STATUS'] ?? 'PENDING',
-          date: data['ADDED_DATE'],
-        );
-      },
     );
   }
 
