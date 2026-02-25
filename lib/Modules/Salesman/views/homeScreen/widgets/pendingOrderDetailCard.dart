@@ -116,6 +116,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
           showCustomLoader(context);
 
           salesmanPro.toggleDismiss();
+          salesmanPro.positiveOnlyGrandTotal=0;
 
           try {
             switch (salesmanHomePro.selectedStatusCategory) {
