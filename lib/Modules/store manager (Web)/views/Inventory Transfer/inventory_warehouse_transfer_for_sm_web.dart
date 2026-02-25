@@ -58,6 +58,17 @@ class wareHouseTransferScreen extends StatelessWidget {
     final size = MediaQuery.of(context).size;
     final width = MediaQuery.of(context).size.width;
     TextEditingController routeController = TextEditingController();
+    if (storeManagerProvider.focusNodes.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        storeManagerProvider.initializeFocusNodes();
+      });
+    }
+
+    if (storeManagerProvider.focusNodesUnloading.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        storeManagerProvider.initializeFocusNodesUnloading();
+      });
+    }
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -239,6 +250,9 @@ class wareHouseTransferScreen extends StatelessWidget {
                                         : 'loading.....',
                                     packageImagePath: 'assets/icons/package-received.png',
                                     bottleType: "FILLED",
+                                    focusNode: value1.getFocusNode(0),
+                                    fieldIndex: 0,
+                                    onSubmitted: (_) => value1.handleEnterKey(fieldIndex: 0),
                                   ),
                                   sizedBoxHT10,
                                   BottleInputWidget(
@@ -249,6 +263,9 @@ class wareHouseTransferScreen extends StatelessWidget {
                                     bottleText: 'Empty Five Gallon Bottle',
                                     packageImagePath: 'assets/icons/package-received.png',
                                     bottleType: "EMPTY",
+                                    focusNode: value1.getFocusNode(1),
+                                    fieldIndex: 1,
+                                    onSubmitted: (_) => value1.handleEnterKey(fieldIndex: 1),
                                   ),
                                   sizedBoxHT10,
                                   Container(
@@ -313,7 +330,7 @@ class wareHouseTransferScreen extends StatelessWidget {
                                                 .where((item) => item.productCategory == "Pet Bottles")
                                                 .toList();
                                             final item = petBottlesLoadingList[index];
-
+                                            final focusIndex = 2 + index;
                                             return Padding(
                                               padding: const EdgeInsets.only(bottom: 10),
                                               child: ProductsWidget(
@@ -326,6 +343,9 @@ class wareHouseTransferScreen extends StatelessWidget {
                                                 packageImagePath:
                                                 'assets/icons/package-received.png',
                                                 productId: item.productId,
+                                                focusNode: value1.getFocusNode(focusIndex),
+                                                fieldIndex: focusIndex,
+                                                onSubmitted: (_) => value1.handleEnterKey(fieldIndex: focusIndex),
                                               ),
                                             );
                                           },
@@ -345,8 +365,11 @@ class wareHouseTransferScreen extends StatelessWidget {
                                           physics: const NeverScrollableScrollPhysics(),
                                           itemCount: accessoriesLoadingList.length,
                                           itemBuilder: (context, index) {
+                                            List<LoadedClassStoreManager> petBottlesLoadingList = value1.loadingList
+                                                .where((item) => item.productCategory == "Pet Bottles")
+                                                .toList();
                                             final item = accessoriesLoadingList[index];
-
+                                            final focusIndex = petBottlesLoadingList.length+ 2 + index;
                                             return Padding(
                                               padding: const EdgeInsets.only(bottom: 10),
                                               child: ProductsWidget(
@@ -359,6 +382,9 @@ class wareHouseTransferScreen extends StatelessWidget {
                                                 packageImagePath:
                                                 'assets/icons/package-received.png',
                                                 productId: item.productId,
+                                                focusNode: value1.getFocusNode(focusIndex),
+                                                fieldIndex: focusIndex,
+                                                onSubmitted: (_) => value1.handleEnterKey(fieldIndex: focusIndex),
                                               ),
                                             );
                                           },
@@ -649,6 +675,9 @@ class BottleInputWidget extends StatelessWidget {
   final double? imageScale;
   final String? productId;
   final String? bottleType;
+  final FocusNode? focusNode;
+  final int fieldIndex;
+  final Function(String)? onSubmitted;
 
   const BottleInputWidget({
     super.key,
@@ -664,6 +693,9 @@ class BottleInputWidget extends StatelessWidget {
     this.bottleImgScale = 4.0,
     this.productId,
     this.bottleType,
+    this.focusNode,
+    required this.fieldIndex,
+    this.onSubmitted,
   });
 
   @override
@@ -731,6 +763,7 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
+                      focusNode: focusNode,
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,
@@ -747,6 +780,15 @@ class BottleInputWidget extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                       ],
                       style: const TextStyle(fontSize: 14),
+                      onTap: () {
+                        if (fieldIndex != null) {
+                            provider.currentFocusIndex = fieldIndex!;
+                            provider.focusNodes[fieldIndex!].requestFocus();
+                            print('Focus set to loading index: $fieldIndex');
+                          provider.notifyListeners();
+                        }
+                      },
+                      onSubmitted: onSubmitted,
                       onChanged: (value) {
                         if (onChanged != null) {
                           onChanged!(value);
@@ -785,6 +827,9 @@ class ProductsWidget extends StatelessWidget {
   final IconData iconData;
   final String? productId;
   final String? bottleType;
+  final FocusNode? focusNode;
+  final int? fieldIndex;
+  final Function(String)? onSubmitted;
 
   const ProductsWidget({
     super.key,
@@ -800,6 +845,9 @@ class ProductsWidget extends StatelessWidget {
     required this.iconData,
     this.productId,
     this.bottleType,
+    this.focusNode,
+    this.fieldIndex,
+    this.onSubmitted,
   });
 
   @override
@@ -867,6 +915,7 @@ class ProductsWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
+                      focusNode: focusNode,
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,
@@ -883,6 +932,15 @@ class ProductsWidget extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                       ],
                       style: const TextStyle(fontSize: 14),
+                      onTap: () {
+                        print('Manual tap on field index: $fieldIndex');
+
+                        if (fieldIndex != null) {
+                          final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                          provider.setFocusToIndex(fieldIndex!);
+                        }
+                      },
+                      onSubmitted: onSubmitted,
                       onChanged: (value) {
                         if (onChanged != null) {
                           onChanged!(value);

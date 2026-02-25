@@ -14326,9 +14326,11 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
   int inHandFiveGallonQty = 0;
   Map<String, int> inHandProductQty = {};
   void incrementFiveGallon(CustomerDetailsModel customerData) {
-    inHandFiveGallonQty++;
-    cancelGrandTotal(customerData);
-    notifyListeners();
+    if (inHandFiveGallonQty < lostDepositQuantity) {
+      inHandFiveGallonQty++;
+      cancelGrandTotal(customerData);
+      notifyListeners();
+    }
   }
 
   void decrementFiveGallon(CustomerDetailsModel customerData) {
@@ -14344,9 +14346,18 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
     if (!inHandProductQty.containsKey(productId)) {
       inHandProductQty[productId] = 0;
     }
-    inHandProductQty[productId] = inHandProductQty[productId]! + 1;
-    cancelGrandTotal(customerData);
-    notifyListeners();
+    int maxQty = lostAccessoriesList
+        .firstWhere(
+          (item) => item.productId == productId,
+      orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
+    )
+        .salesCount;
+
+    if (inHandProductQty[productId]! < maxQty) {
+      inHandProductQty[productId] = inHandProductQty[productId]! + 1;
+      cancelGrandTotal(customerData);
+      notifyListeners();
+    }
   }
 
   void decrementInHandProduct(

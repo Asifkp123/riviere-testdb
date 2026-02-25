@@ -3061,7 +3061,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         routesQuery =
             routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
       } else {
-        routesQuery = routesQuery.limit(2);
+        routesQuery = routesQuery.limit(10);
       }
 
       // Fetch all data in parallel
@@ -4169,7 +4169,7 @@ bool isLoadingExport =false;
             routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
       } else {
         //  ONLY paginate when NO filter
-        routesQuery = routesQuery.limit(2);
+        routesQuery = routesQuery.limit(10);
       }
 
 
@@ -4907,7 +4907,7 @@ bool isLoadingExport =false;
     );
 
 
-    final bytes = await pdf.save();
+    // final bytes = await pdf.save();
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     //
@@ -5027,7 +5027,7 @@ bool isLoadingExport =false;
       sheet.setColWidth(i, 18);
     }
 
-    final bytes = excel.encode();
+    // final bytes = excel.encode();
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     //
@@ -5368,7 +5368,7 @@ bool isLoadingExport =false;
 
       moreRoutesQuery = moreRoutesQuery
           .startAfterDocument(lastRouteDocument!)
-          .limit(2);
+          .limit(10);
 
       final moreRoutesSnapshot = await moreRoutesQuery.get();
 
@@ -5923,7 +5923,7 @@ bool isLoadingExport =false;
 
       moreRoutesQuery = moreRoutesQuery
           .startAfterDocument(lastRouteDocument!)
-          .limit(2);
+          .limit(10);
 
       final moreRoutesSnapshot = await moreRoutesQuery.get();
 
@@ -6279,11 +6279,11 @@ bool isLoadingExport =false;
 
 
     final bytes = excel.encode();
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // html.AnchorElement(href: url)
-    //   ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
-    //   ..click(); html.Url.revokeObjectUrl(url);
+  //   // final blob = html.Blob([bytes]);
+  //   // final url = html.Url.createObjectUrlFromBlob(blob);
+  //   // html.AnchorElement(href: url)
+  //   //   ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
+  //   //   ..click(); html.Url.revokeObjectUrl(url);
   }
 
 
@@ -6461,9 +6461,9 @@ bool isLoadingExport =false;
         ],
       ),
     );
-
-    final bytes = await pdf.save();
-
+    //
+    // final bytes = await pdf.save();
+    //
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     //
@@ -9673,6 +9673,7 @@ bool isLoadingExport =false;
 
   void clearFormFields() {
     filledFiveGallonBottle.clear();
+    unloadedEmptyFiveGallonBottleController.clear();
     emptyFiveGallonBottle.clear();
     noonElectronics.clear();
     remarckController.clear();
@@ -15382,6 +15383,7 @@ bool isLoadingExport =false;
     baseIndex += serviced.length;
     return -1; // Invalid section
   }
+
   void handleEnterKeyUnloading({required int fieldIndex}) {
 
     int nextIndex = fieldIndex + 1;
