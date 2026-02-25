@@ -3536,6 +3536,7 @@ class CashierProvider with ChangeNotifier {
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("GRAND_TOTAL", isGreaterThan: 0)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
 
@@ -3547,6 +3548,7 @@ class CashierProvider with ChangeNotifier {
             .where("GRAND_TOTAL", isNotEqualTo: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("GRAND_TOTAL", isGreaterThan: 0)
             .count()
             .get(),
 
@@ -7844,6 +7846,10 @@ class CashierProvider with ChangeNotifier {
       // ----------------------------------------------------------
       // COUPON REDEEMED (ADD TO WATER)
       // ----------------------------------------------------------
+      // COUPON REDEEMED (ADD TO WATER)
+// ----------------------------------------------------------
+      // COUPON REDEEMED (ADD TO WATER)
+      // ----------------------------------------------------------
       if (data["PAYMENT_TYPE"] != null &&
           (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
 
@@ -7854,14 +7860,13 @@ class CashierProvider with ChangeNotifier {
           final Map<String, dynamic> couponMap =
           couponEntry as Map<String, dynamic>;
 
-          final int redeemedCount =
-          (couponMap["redeemed_count"] ?? 0) as int;
+          final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
+          final double unitPrice = (couponMap["leaf_price"] ?? 0).toDouble();
+          final double totalAmount = (couponMap["total_amount"] ?? 0).toDouble();
 
-          final double unitPrice =
-          (couponMap["leaf_price"] ?? 0).toDouble();
-
-          final double totalAmount =
-          (couponMap["total_amount"] ?? 0).toDouble();
+          // ✅ ADD THESE 2 LINES
+          String couponName = (couponMap["coupon_name"] ?? "").toString().trim();
+          if (couponName.isEmpty) couponName = "Coupon";
 
           if (redeemedCount <= 0) continue;
 
@@ -7874,10 +7879,10 @@ class CashierProvider with ChangeNotifier {
             'quantity': redeemedCount.toDouble(),
             'unitPrice': unitPrice,
             'amount': totalAmount,
+            'couponName': couponName,  // ✅ ADD THIS
           });
         }
       }
-
       if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
         final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
         final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
