@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
-import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
+
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
+import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleEnquiry_Widget.dart';
+import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleCheckbox_Widget.dart';
+
+import 'package:riviere/Services/PrefsHelper.dart';
+import 'petBottleSelectionDialog.dart';
 import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -16,7 +18,7 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
-import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
+
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,7 +30,7 @@ import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
-import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+
 import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
@@ -133,6 +135,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   );
                 },
               ),
+              const PetBottleCheckbox_Widget(),
             ],
           ),
 
@@ -1114,6 +1117,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           ],
                         );
                       }),
+                      
+                      const SizedBox(height: 10),
+                      const PetBottleEnquiry_Widget(),
                       const SizedBox(height: 10),
                       Padding(
                         padding: const EdgeInsets.only(left: 16.0),
@@ -1482,7 +1488,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     ],
                   );
           }),
-          sizedBoxHT10,
+          // sizedBoxHT10,
           Consumer<SalesExecutiveProvider>(builder: (context7, value, child) {
             return value.isExistingCustomer
                 ? Consumer3<SalesExecutiveProvider, MainProvider,
@@ -1580,7 +1586,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         //       }
                         //   ),
                         // );
-                        SizedBox(
+                        Column(
+                          children: [
+                            const PetBottleEnquiry_Widget(),
+                            sizedBoxHT10,
+                                                    SizedBox(
                             width: width,
                             child: SecondaryButton_Widget(
                               text: 'Save',
@@ -1666,7 +1676,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 }
                               },
                             ),
-                          );
+                          ),
+                          ],
+                        );
                   })
                 : Consumer3<SalesExecutiveProvider, MainProvider,
                         SalesManProvider>(

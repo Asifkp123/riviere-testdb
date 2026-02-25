@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleEnquiry_Widget.dart';
+import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleCheckbox_Widget.dart';
+import 'package:riviere/Services/PrefsHelper.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +33,8 @@ import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
+
+import 'petBottleSelectionDialog.dart';
 
 class AddEnquiryCorporate_Screen extends StatelessWidget {
   String callType;
@@ -101,82 +106,94 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           }),
           sizedBoxHT3,
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Consumer<SalesExecutiveProvider>(
-                builder: (context4, value, child) {
-                  return Row(
-                    children: [
-                      Transform.scale(
-                        scale: 0.9,
-                        child: Checkbox(
-                          value: value.isCreditCustomer,
-                          onChanged: (bool? value1) {
-                            value.creditCustomer(value1!);
-                          },
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                4.0), // Optional, for rounded edges
+          Container(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 0.0,
+              runSpacing: 0.0,
+              alignment: WrapAlignment.start,
+              runAlignment: WrapAlignment.start,
+              direction: Axis.horizontal,
+              children: [
+                Consumer<SalesExecutiveProvider>(
+                  builder: (context4, value, child) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Transform.scale(
+                          scale: 0.9,
+                          child: Checkbox(
+                            value: value.isCreditCustomer,
+                            onChanged: (bool? value1) {
+                              value.creditCustomer(value1!);
+                            },
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4.0),
+                            ),
+                            activeColor: blue3F9D,
+                            checkColor: Colors.white,
+                            side: const BorderSide(color: grey9F9F),
                           ),
-                          activeColor: blue3F9D, // Color when selected
-                          checkColor: Colors.white, // Color of the checkmark
-                          side: const BorderSide(
-                              color: grey9F9F), // Border color when unselected
                         ),
-                      ),
-                      Text('Credit Customer',
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                            color: black0000,
-                            fontWeight: wt500,
-                            fontSize: font12,
-                          ))),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Consumer<SalesExecutiveProvider>(
-                builder: (context4, value, child) {
-                  return Row(
-                    children: [
-                      Transform.scale(
-                        scale: 0.9,
-                        child: Checkbox(
-                          value: value.isExistingCustomer,
-                          onChanged: (bool? value1) {
-                            value.existingCustomer(value1!);
+                        GestureDetector(
+                          onTap: () {
+                            value.creditCustomer(!value.isCreditCustomer);
+                          },
+                          child: Text('Credit Customer',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                color: black0000,
+                                fontWeight: wt500,
+                                fontSize: font12,
+                              ))),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                Consumer<SalesExecutiveProvider>(
+                  builder: (context4, value, child) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Transform.scale(
+                          scale: 0.9,
+                          child: Checkbox(
+                            value: value.isExistingCustomer,
+                            onChanged: (bool? value1) {
+                              value.existingCustomer(value1!);
+                              value.validateRoomAndPhones();
+                            },
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4.0),
+                            ),
+                            activeColor: blue3F9D,
+                            checkColor: Colors.white,
+                            side: const BorderSide(color: grey9F9F),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            value.existingCustomer(!value.isExistingCustomer);
                             value.validateRoomAndPhones();
                           },
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                4.0), // Optional, for rounded edges
-                          ),
-                          activeColor: blue3F9D, // Color when selected
-                          checkColor: Colors.white, // Color of the checkmark
-                          side: const BorderSide(
-                              color: grey9F9F), // Border color when unselected
+                          child: Text('Existing Customer',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                color: black0000,
+                                fontWeight: wt500,
+                                fontSize: font12,
+                              ))),
                         ),
-                      ),
-                      Text('Existing Customer',
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                            color: black0000,
-                            fontWeight: wt500,
-                            fontSize: font12,
-                          ))),
-                    ],
-                  );
-                },
-              ),
-            ],
+                      ],
+                    );
+                  },
+                ),
+                const PetBottleCheckbox_Widget(),
+              ],
+            ),
           ),
+
           // Consumer<SalesExecutiveProvider>(
           //     builder: (context12,provider,child) {
           //     return TextFormField_Widget(
@@ -1303,7 +1320,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       ),
                       Consumer<SalesExecutiveProvider>(
                           builder: (context34, value4, child) {
-                        return Row(
+                        return Column(
+                          children: [
+                            Row(
                           children: [
                             Expanded(
                               child: TextFormField_Widget(
@@ -1339,10 +1358,17 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                 },
                               ),
                             ),
-                          ],
+                           
+                           
+                            ]
+                           ),
+                          ]
                         );
                       }),
                       const SizedBox(height: 10),
+                      const PetBottleEnquiry_Widget(),
+                      const SizedBox(height: 10),
+                      
                       Padding(
                         padding: const EdgeInsets.only(left: 16.0),
                         child: Row(
@@ -1711,7 +1737,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                   );
           }),
 
-          sizedBoxHT12,
+          // sizedBoxHT10,
           Consumer<SalesExecutiveProvider>(builder: (context7, value, child) {
             return value.isExistingCustomer || value.isCreditCustomer
                 ? Consumer3<SalesExecutiveProvider, MainProvider,
@@ -1724,7 +1750,11 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                             child: CircularProgressIndicator(
                               color: blue0DED,
                             ))
-                        : SizedBox(
+                        : Column(
+                          children: [
+                            const PetBottleEnquiry_Widget(),
+                            const SizedBox(height: 20,),
+                           SizedBox(
                             width: width,
                             child: SecondaryButton_Widget(
                                 text: 'Save',
@@ -1940,14 +1970,18 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                     }
                                   }
                                 }),
-                          );
+                          ),
+                          ],
+                        );
                   })
                 : Consumer3<SalesExecutiveProvider, MainProvider,
                         SalesManProvider>(
                     builder: (context523, value3, mainPro, salesmanPro, child) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    return Column(
                       children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
                         Expanded(
                           child: value3.isEnquiryLoading
                               ? Container(
@@ -2230,6 +2264,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                         )
                                       : SizedBox();
                                 }),
+                              ),
+                        ],
                               ),
                       ],
                     );
