@@ -3548,6 +3548,36 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void preloadProductsSelectionsWithOriginalPrice(
+      Map<String, dynamic> products) {
+    products.forEach((key, value) {
+      if (value is ProductsModel) {
+        // Check Pet Bottles
+        int petIndex =
+            petBottleList.indexWhere((p) => p.productId == value.productId);
+        if (petIndex != -1) {
+          petBottleList[petIndex].isSelected = true;
+          petBottleList[petIndex].salesCount = value.quantity;
+          petBottleList[petIndex].plans = value.plans;
+          petBottleList[petIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+
+        // Check Accessories
+        int accIndex =
+            accessoriesList.indexWhere((a) => a.productId == value.productId);
+        if (accIndex != -1) {
+          accessoriesList[accIndex].isSelected = true;
+          accessoriesList[accIndex].salesCount = value.quantity;
+          accessoriesList[accIndex].plans = value.plans;
+          accessoriesList[accIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+      }
+    });
+    notifyListeners();
+  }
+
   clearProductsSelection() {
     for (var element in petBottleList) {
       element.isSelected = false;
