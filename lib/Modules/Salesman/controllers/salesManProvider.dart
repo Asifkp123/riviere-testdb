@@ -5776,7 +5776,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -6936,7 +6937,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
@@ -6962,6 +6964,7 @@ class SalesManProvider extends ChangeNotifier {
       index++;
     }
     productsMapToBills.addAll(cancelProductsMap);
+    salesMap["PRODUCTS"] = productsMapToBills;
     final fiveGallonData = {
       "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
       "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
@@ -7046,7 +7049,8 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  ) async {
+  )
+  async {
     try {
       salesMap["STATUS"] = "COMPLETED";
       if (cancelledFocBottles > 0) {
@@ -7180,7 +7184,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("LOST ONLY  called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -7262,7 +7267,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("processLostAgreement called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -10878,7 +10884,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> decrementInStocks(String routeId, String regionId,
-      String routeNumber, String billId, String userId) async {
+      String routeNumber, String billId, String userId)
+  async {
     if (kDebugMode) {
       print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
@@ -11246,6 +11253,7 @@ class SalesManProvider extends ChangeNotifier {
       int couponPlusCoolerQuantity = 0;
 
       for (var doc in billsSnapshot.docs) {
+        print("Processingddddddddddd bill document: ${doc.id}");
         final data = doc.data() as Map<String, dynamic>;
 
         // Process regular products
