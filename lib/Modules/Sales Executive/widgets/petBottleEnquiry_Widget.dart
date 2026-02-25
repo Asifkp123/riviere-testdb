@@ -16,7 +16,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<SalesExecutiveProvider>(
-      builder: (context, provider, child) {
+      builder: (context1, provider, child) {
         if (!provider.isPetBottleCustomer) return const SizedBox.shrink();
 
         var selectedProducts = provider.petBottleList
@@ -159,6 +159,9 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               border: InputBorder.none,
                                             ),
                                             onChanged: (value) {
+                                              Future.delayed(const Duration(milliseconds: 50), () {
+                                                provider.checkAndResetBottlePrice(context, value, item);
+                                              });
                                               double? p =
                                                   double.tryParse(value);
                                               if (p != null) {

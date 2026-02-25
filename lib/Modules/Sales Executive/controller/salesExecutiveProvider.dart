@@ -1372,6 +1372,27 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Add this
+  FocusNode priceFocusNode = FocusNode();
+
+  void validateAndSetPrice(BuildContext context, dynamic item, String value) {
+    double? enteredPrice = double.tryParse(value);
+    double minAllowedPrice = (item.fetchedPrice ?? 0) * 0.80;
+
+    if (enteredPrice != null && enteredPrice >= minAllowedPrice) {
+      // ✅ Valid
+      item.price = enteredPrice;
+      calculateOrderTotal(context);
+    } else {
+      // ❌ Reset to original fetched price
+      item.price = item.fetchedPrice ?? 0;
+      item.priceController.text = item.fetchedPrice!.toStringAsFixed(2);
+      item.priceController.selection = TextSelection.fromPosition(
+        TextPosition(offset: item.priceController.text.length),
+      );
+    }
+    notifyListeners();
+  }
   List<ProductModel> petBottleList = [];
   List<ProductModel> accessoriesList = [];
   List<ProductModel> extraAgreementAccessoriesList = [];
@@ -1437,6 +1458,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             region,
             TextEditingController(), // or preload a value if needed
             TextEditingController(),
+            price,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
 
@@ -6107,6 +6129,44 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("PositiveOnlyGrandTotal => $positiveOnlyGrandTotal");
 
     notifyListeners();
+  }
+
+  String _previousBottlePrice = "";
+
+  void checkAndResetBottlePrice(BuildContext context, String currentValue, ProductModel item) {
+    if (currentValue.isNotEmpty) {
+      double? enteredPrice = double.tryParse(currentValue);
+
+      if (enteredPrice != null && item.fetchedPrice != null && item.fetchedPrice! > 0) {
+        double minAllowedPrice = item.fetchedPrice! * 0.80; // 20% below fetched price
+
+        if (enteredPrice <= minAllowedPrice) {
+          // Reset controller to minimum allowed price
+          String resetValue = minAllowedPrice.toStringAsFixed(2);
+          item.priceController.text = resetValue;
+          item.priceController.selection = TextSelection.fromPosition(
+            TextPosition(offset: item.priceController.text.length),
+          );
+          item.price = minAllowedPrice;
+          calculateOrderTotal(context);
+
+          ScaffoldMessenger.of(context).clearSnackBars();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Price cannot be less than 20% below the fetched price.\n'
+                    'Minimum allowed price: ${minAllowedPrice.toStringAsFixed(2)} AED',
+              ),
+              backgroundColor: Colors.orange,
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        }
+      }
+    }
+
+    _previousBottlePrice = item.priceController.text;
   }
 
   /// fetch sales executive routes
