@@ -1,5 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
+import 'package:riviere/Services/PrefsHelper.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -11,7 +13,11 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
+
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleEnquiry_Widget.dart';
+import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleCheckbox_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -27,6 +33,7 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
@@ -99,74 +106,90 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               },
             );
           }),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Consumer<SalesExecutiveProvider>(
-                builder: (context45, value, child) {
-                  return Row(
-                    children: [
-                      Transform.scale(
-                        scale: 0.9,
-                        child: Checkbox(
-                          value: value.isBachelor,
-                          onChanged: (bool? value1) {
-                            value.toggleBachelor(value1!);
-                          },
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                4.0), // Optional, for rounded edges
+          Container(
+            width: double.infinity,
+            child: Wrap(
+              spacing: 0.0,
+              runSpacing: 0.0,
+              alignment: WrapAlignment.start,
+              runAlignment: WrapAlignment.start,
+              direction: Axis.horizontal,
+              children: [
+                Consumer<SalesExecutiveProvider>(
+                  builder: (context45, value, child) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Transform.scale(
+                          scale: 0.9,
+                          child: Checkbox(
+                            value: value.isBachelor,
+                            onChanged: (bool? value1) {
+                              value.toggleBachelor(value1!);
+                            },
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4.0),
+                            ),
+                            activeColor: blue3F9D,
+                            checkColor: Colors.white,
+                            side: const BorderSide(color: grey9F9F),
                           ),
-                          activeColor: blue3F9D, // Color when selected
-                          checkColor: Colors.white, // Color of the checkmark
-                          side: const BorderSide(
-                              color: grey9F9F), // Border color when unselected
                         ),
-                      ),
-                      Text('Bachelor',
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                            color: black0000,
-                            fontWeight: wt500,
-                            fontSize: font12,
-                          ))),
-                    ],
-                  );
-                },
-              ),
-              Consumer<SalesExecutiveProvider>(
-                builder: (context7, value, child) {
-                  return Row(
-                    children: [
-                      Transform.scale(
-                        scale: 0.9,
-                        child: Checkbox(
-                          value: value.isExistingCustomer,
-                          onChanged: (bool? value1) {
-                            value.existingCustomer(value1!);
+                        GestureDetector(
+                          onTap: () {
+                            value.toggleBachelor(!value.isBachelor);
                           },
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                4.0), // Optional, for rounded edges
+                          child: Text('Bachelor',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                color: black0000,
+                                fontWeight: wt500,
+                                fontSize: font12,
+                              ))),
+                        )
+                      ],
+                    );
+                  },
+                ),
+                Consumer<SalesExecutiveProvider>(
+                  builder: (context7, value, child) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Transform.scale(
+                          scale: 0.9,
+                          child: Checkbox(
+                            value: value.isExistingCustomer,
+                            onChanged: (bool? value1) {
+                              value.existingCustomer(value1!);
+                            },
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4.0),
+                            ),
+                            activeColor: blue3F9D,
+                            checkColor: Colors.white,
+                            side: const BorderSide(color: grey9F9F),
                           ),
-                          activeColor: blue3F9D, // Color when selected
-                          checkColor: Colors.white, // Color of the checkmark
-                          side: const BorderSide(
-                              color: grey9F9F), // Border color when unselected
                         ),
-                      ),
-                      Text('Existing Customer',
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                            color: black0000,
-                            fontWeight: wt500,
-                            fontSize: font12,
-                          ))),
-                    ],
-                  );
-                },
-              ),
-            ],
+                        GestureDetector(
+                          onTap: () {
+                            value.existingCustomer(!value.isExistingCustomer);
+                          },
+                          child: Text('Existing Customer',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                color: black0000,
+                                fontWeight: wt500,
+                                fontSize: font12,
+                              ))),
+                        )
+                      ],
+                    );
+                  },
+                ),
+                const PetBottleCheckbox_Widget(),
+              ],
+            ),
           ),
           Consumer<SalesExecutiveProvider>(
             builder: (context12, provider, child) {
@@ -974,6 +997,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                         );
                       }),
                       const SizedBox(height: 10),
+                      const PetBottleEnquiry_Widget(),
+                      const SizedBox(height: 10),
                       Padding(
                         padding: const EdgeInsets.only(left: 16.0),
                         child: Row(
@@ -1389,7 +1414,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     ],
                   );
           }),
-          sizedBoxHT10,
+          // sizedBoxHT10,
           Consumer<SalesExecutiveProvider>(builder: (context7, value, child) {
             return value.isExistingCustomer
                 ? Consumer3<SalesExecutiveProvider, MainProvider,
@@ -1402,7 +1427,11 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                             child: CircularProgressIndicator(
                               color: blue0DED,
                             ))
-                        : SizedBox(
+                        : Column(
+                          children: [
+                            const PetBottleEnquiry_Widget(),
+                            const SizedBox(height: 15),
+                            SizedBox(
                             width: width,
                             child: SecondaryButton_Widget(
                               text: 'Save',
@@ -1488,6 +1517,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                 }
                               },
                             ),
+                           )
+                          ],
                           );
                     // SizedBox(
                     //   width: width,
@@ -1586,13 +1617,16 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                             child: CircularProgressIndicator(
                               color: blue0DED,
                             ))
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        : Column(
                             children: [
-                              Expanded(
-                                  child: SecondaryButton_Widget(
-                                      text: 'Save as Enquiry',
-                                      onPressed: () {
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                      child: SecondaryButton_Widget(
+                                          text: 'Save as Enquiry',
+                                          onPressed: () {
                                         if (formKey.currentState!.validate()) {
                                           if (value3
                                                   .enquiryCustomerBuildingNameCt
@@ -1902,7 +1936,9 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                       }),
                                     ),
                             ],
-                          );
+                          ),
+                        ],
+                      );
                   });
           }),
           sizedBoxHT10,

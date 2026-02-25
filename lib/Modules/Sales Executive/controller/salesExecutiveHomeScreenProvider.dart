@@ -70,6 +70,20 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isPetBottleCustomer = false;
+  void togglePetBottleCustomer(bool value) {
+    isPetBottleCustomer = value;
+    notifyListeners();
+  }
+
+  bool isCorporateCreditCustomer = false;
+  void cororateCreditCustomer(bool value) {
+    isCorporateCreditCustomer = value;
+    notifyListeners();
+  }
+
+
+
   String watchmanMobileNumber = '';
   String watchmanWhatsappNumber = '';
   bool isSameAsWatchmanMobile = false;

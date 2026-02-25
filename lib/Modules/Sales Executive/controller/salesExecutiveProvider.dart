@@ -300,6 +300,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       focMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      focMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       focMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       focMap["SAME_AS_MOBILE"] = isSameAsMobile;
       focMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -424,6 +425,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       focMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      focMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       focMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       focMap["SAME_AS_MOBILE"] = isSameAsMobile;
       focMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -1641,6 +1643,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isPetBottleCustomer = false;
+  void togglePetBottleCustomer(bool value) {
+    isPetBottleCustomer = value;
+    notifyListeners();
+  }
+
   bool isCreditCustomer = false;
   void creditCustomer(bool value) {
     isCreditCustomer = value;
@@ -2378,6 +2386,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      customerMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       customerMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       if (isCreditCustomer) {
@@ -2791,6 +2800,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      customerMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       customerMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       if (isCreditCustomer) {
@@ -3142,6 +3152,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      customerMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       customerMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       if (isCreditCustomer) {
@@ -3412,6 +3423,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerDetails.whatsappNumber == customerDetails.customerPhone;
     isBachelor = customerDetails.isBachelor == "YES";
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
+    isPetBottleCustomer = customerDetails.isPetBottleCustomer == "YES";
     isCreditCustomer = customerDetails.isCreditCustomer == "YES";
     enquiryCustomerDeliveryDayCt.text = customerDetails.serviceDay;
     selectedCustomerCategory = customerDetails.classification;
@@ -3474,6 +3486,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     selectedCoupons.clear();
     isEnquiryLoading = false;
     isExistingCustomer = false;
+    isPetBottleCustomer = false;
     isCreditCustomer = false;
     phoneExistsMap.clear();
 
