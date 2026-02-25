@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
 
 class CustomerCareCouponStatus extends StatefulWidget {
   final Map<String, dynamic> couponsData;
@@ -18,6 +19,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
 
   @override
   Widget build(BuildContext context) {
+    log("Coupon dataaaaa ${widget.couponsData}");
     // Check if couponsData is empty
     if (widget.couponsData.isEmpty) {
       return Padding(
@@ -117,16 +119,37 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
 
           // Display all visible coupons
           ...couponsToShow.map((entry) {
-            final couponData = entry.value as Map<String, dynamic>;
+            // Handle both CouponModel objects and raw Map data
+            String imageUrl = '';
+            String name = 'Unknown Coupon';
+            int leafCount = 0;
+            double price = 0;
+            int currentStockInLeaf = 0;
 
-            // Extract coupon fields with safe defaults
-            final imageUrl = couponData['IMAGE_URL']?.toString() ?? '';
-            log("Imaheeeeeeeeege url $imageUrl");
-            final name = couponData['NAME']?.toString() ?? 'Unknown Coupon';
-            final leafCount = couponData['LEAF_COUNT'] ?? 0;
-            final price = couponData['PRICE'] ?? 0;
-            final usedLeafCount = couponData['USED_LEAF_COUNT'] ?? 0;
-            final balance = leafCount - usedLeafCount;
+            final value = entry.value;
+            if (value is CouponModel) {
+              // Data comes as CouponModel (e.g. from subcollection fetch)
+              imageUrl = value.imageUrl;
+              name = value.name;
+              price = value.price;
+              leafCount = value.totalLeaf;
+              currentStockInLeaf = value.currentStock;
+            } else if (value is Map<String, dynamic>) {
+              // Data comes as raw Map (e.g. from Firestore directly)
+              imageUrl = value['IMAGE_URL']?.toString() ?? '';
+              name = value['NAME']?.toString() ?? 'Unknown Coupon';
+              leafCount = (value['TOTAL_LEAF'] ?? 0) is int
+                  ? value['TOTAL_LEAF']
+                  : int.tryParse(value['TOTAL_LEAF'].toString()) ?? 0;
+              price = (value['PRICE'] ?? 0).toDouble();
+              currentStockInLeaf = (value['CURRENT_STOCK'] ?? 0) is int
+                  ? value['CURRENT_STOCK']
+                  : int.tryParse(value['CURRENT_STOCK'].toString()) ?? 0;
+            }
+            final usedLeafCount = leafCount - currentStockInLeaf;
+            final balance = currentStockInLeaf;
+
+            log("Coupon: $name, Price: $price, Leaf Count: $leafCount, Used: $usedLeafCount, Balance: $balance");
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),

@@ -35,6 +35,69 @@ class DiscountPriceScreen extends StatelessWidget {
           children: [
             sizedBoxHT10,
             Consumer<SalesManagerHomeScreenProvider>(
+              builder: (context, salesManagerPro, child) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          salesManagerPro.setSelectedDiscountPriceType('WATER_PRICE');
+                          // _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                        },
+                        child: Container(
+                          width: width/2.5,
+
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+                          decoration: BoxDecoration(
+                            color: salesManagerPro.selectedDiscountPriceType == 'WATER_PRICE' ? blue3F9D : whiteFFFF,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: blue3F9D),
+                          ),
+                          child: Center(
+                            child: Text(
+                              'Water Price',
+                              style: TextStyle(
+                                color: salesManagerPro.selectedDiscountPriceType == 'WATER_PRICE' ? whiteFFFF : blue3F9D,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      InkWell(
+                        onTap: () {
+                          salesManagerPro.setSelectedDiscountPriceType('PET_BOTTLE');
+                          // _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                        },
+                        child: Container(
+                          width: width/2.5,
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+                          decoration: BoxDecoration(
+                            color: salesManagerPro.selectedDiscountPriceType == 'PET_BOTTLE' ? blue3F9D : whiteFFFF,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: blue3F9D),
+                          ),
+                          child: Center(
+                            child: Text(
+                              'Pet Bottle',
+                              style: TextStyle(
+                                color: salesManagerPro.selectedDiscountPriceType == 'PET_BOTTLE' ? whiteFFFF : blue3F9D,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            sizedBoxHT10,
+            Consumer<SalesManagerHomeScreenProvider>(
               builder: (context2,smHPro,child) {
                 return CustomTabBarForSm(
                   categories: const ['Pending', 'Approved', 'Reject'],

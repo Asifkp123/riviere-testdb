@@ -2561,6 +2561,7 @@ class SalesManProvider extends ChangeNotifier {
   }) {
     // Reset all key counters
     dsrReturnCount = 0;
+    positiveOnlyGrandTotal=0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
     soldMfocBottles = 0;
@@ -5228,7 +5229,7 @@ class SalesManProvider extends ChangeNotifier {
 
     int couponBottleCount = selectedCoupons.fold(
       0,
-          (sum, c) => sum + c.redeemedCount,
+      (sum, c) => sum + c.redeemedCount,
     );
 
     int normalBottleCount = dsrSaleCount - couponBottleCount;
@@ -5238,7 +5239,7 @@ class SalesManProvider extends ChangeNotifier {
         (normalBottleCount * customerData.customerPrice) +
             selectedCoupons.fold(
               0.0,
-                  (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+              (sum, c) => sum + (c.leafPrice * c.redeemedCount),
             );
 
     List<double> allComponents = [
@@ -5256,11 +5257,13 @@ class SalesManProvider extends ChangeNotifier {
 
     print("----- ALL COMPONENTS START -----");
 
-    print("Customer Price × DSR Sale Count: ${customerData.customerPrice} × $dsrSaleCount = ${customerData.customerPrice * dsrSaleCount}");
+    print(
+        "Customer Price × DSR Sale Count: ${customerData.customerPrice} × $dsrSaleCount = ${customerData.customerPrice * dsrSaleCount}");
     print("Product Total: $productTotal");
     print("Coupon Products Total: $couponProductsTotal");
     print("Extra Agreement Grand Total: $extraAgreementGrandTotal");
-    print("Return Agreement Grand Total (Negative): -$returnAgreementGrandTotal");
+    print(
+        "Return Agreement Grand Total (Negative): -$returnAgreementGrandTotal");
     print("Coupon Discount (Negative): -$couponDiscount");
 
     if (isExcludingTax) {
@@ -5776,7 +5779,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -5942,7 +5946,11 @@ class SalesManProvider extends ChangeNotifier {
       //     ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
       //         totalCouponDiscount;
       print('$positiveOnlyGrandTotal KFRMLFERKFRF ');
-      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
+      if(callType=='LostAdjustment'){
+        salesMap["SALES_AMOUNT_TOTAL_ONLY"] = 0;
+      }else{
+        salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
+      }
       print(
           'Total DSR $dsrSaleCount Totoal Coupons Count $totalCouponsCount And Customer Price ${customerData.customerPrice} - Coupon Price total $totalCouponDiscount');
       List<String> paymentTypeListNew = [];
@@ -6286,19 +6294,29 @@ class SalesManProvider extends ChangeNotifier {
       final existingCouponIds =
           customerCouponList.map((c) => c.couponId).toSet();
 
+      // Track updated totalLeaf values so the redemption block uses correct values
+      Map<String, int> updatedTotalLeafMap = {};
+
       Map<String, dynamic> couponBookDate = {};
+      
       for (var coupon in getSelectedCouponItems()) {
         if (existingCouponIds.contains(coupon.couponId)) {
           log("Existing coupon — add new leafCount to existing totals ${coupon.couponName}");
           // Existing coupon — add new leafCount to existing totals
           final existing = customerCouponList
               .firstWhere((c) => c.couponId == coupon.couponId);
+          final int newTotalLeaf =
+              (existing.totalLeaf + coupon.leafCount).toInt();
+          final int newCurrentStock =
+              (existing.currentStock + coupon.leafCount).toInt();
+          updatedTotalLeafMap[coupon.couponId] = newTotalLeaf;
           couponBookDate[coupon.couponId] = {
-            'TOTAL_LEAF': existing.totalLeaf + coupon.leafCount,
-            'CURRENT_STOCK': existing.currentStock + coupon.leafCount,
+            'TOTAL_LEAF': newTotalLeaf,
+            'CURRENT_STOCK': newCurrentStock,
           };
         } else {
           // New coupon — store the full map
+          updatedTotalLeafMap[coupon.couponId] = coupon.leafCount.toInt();
           couponBookDate[coupon.couponId] = {
             'BOTTLE_COUNT': coupon.numberOfBottles,
             'COUPON_ID': coupon.couponId,
@@ -6370,11 +6388,14 @@ class SalesManProvider extends ChangeNotifier {
         for (final c in selectedCoupons.where((c) => c.isCustomerCoupon)) {
           // Total redeemed from all bills (includes the current bill already saved)
           int totalRedeemed = couponRedeemedSumMap[c.couponId] ?? 0;
-          // CURRENT_STOCK = totalLeaf - totalRedeemed
-          int newCurrentStock = c.totalLeaf - totalRedeemed;
+          // Use updated totalLeaf if this coupon was also added in this sale, otherwise use original
+          int effectiveTotalLeaf =
+              updatedTotalLeafMap[c.couponId] ?? c.totalLeaf;
+          // CURRENT_STOCK = effectiveTotalLeaf - totalRedeemed
+          int newCurrentStock = effectiveTotalLeaf - totalRedeemed;
           if (newCurrentStock < 0) newCurrentStock = 0;
 
-          log("Coupon ${c.couponName}: totalLeaf=${c.totalLeaf}, totalRedeemed=$totalRedeemed, newCurrentStock=$newCurrentStock");
+          log("Coupon ${c.couponName}: effectiveTotalLeaf=$effectiveTotalLeaf (original=${c.totalLeaf}), totalRedeemed=$totalRedeemed, newCurrentStock=$newCurrentStock");
 
           await db
               .collection("CUSTOMERS")
@@ -6936,7 +6957,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
@@ -6962,6 +6984,7 @@ class SalesManProvider extends ChangeNotifier {
       index++;
     }
     productsMapToBills.addAll(cancelProductsMap);
+    salesMap["PRODUCTS"] = productsMapToBills;
     final fiveGallonData = {
       "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
       "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
@@ -7046,7 +7069,8 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  ) async {
+  )
+  async {
     try {
       salesMap["STATUS"] = "COMPLETED";
       if (cancelledFocBottles > 0) {
@@ -7180,7 +7204,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("LOST ONLY  called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -7262,7 +7287,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("processLostAgreement called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -10878,7 +10904,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> decrementInStocks(String routeId, String regionId,
-      String routeNumber, String billId, String userId) async {
+      String routeNumber, String billId, String userId)
+  async {
     if (kDebugMode) {
       print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
@@ -11246,6 +11273,7 @@ class SalesManProvider extends ChangeNotifier {
       int couponPlusCoolerQuantity = 0;
 
       for (var doc in billsSnapshot.docs) {
+        print("Processingddddddddddd bill document: ${doc.id}");
         final data = doc.data() as Map<String, dynamic>;
 
         // Process regular products
@@ -11803,10 +11831,9 @@ class SalesManProvider extends ChangeNotifier {
       print("askaksdkdkdk");
       couponsDataList.clear();
 
-
       for (var element in query.docs) {
         Map<dynamic, dynamic> map = element.data();
-        
+
         couponsDataList.add(CouponDetailsModel(
           map["COUPON_ID"] ?? "",
           map["COUPON_IMAGE"] ?? "",
@@ -11878,7 +11905,7 @@ class SalesManProvider extends ChangeNotifier {
   //   }
   // }
 
-Future<void> fetchCouponsStaff(String salesmanId) async {
+  Future<void> fetchCouponsStaff(String salesmanId) async {
     print("fetchCouponsStaff called for salesmanId: $salesmanId");
     couponsDataList.clear();
     notifyListeners();
@@ -11898,7 +11925,6 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
 
           if (map["COUPON_ID"] != null &&
               map["COUPON_ID"].toString().isNotEmpty) {
-
             couponsDataList.add(CouponDetailsModel(
               map["COUPON_ID"] ?? "",
               map["COUPON_IMAGE"] ?? "",
@@ -11925,6 +11951,7 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
       print("Error fetching salesman coupons: $e");
     }
   }
+
   String dailyClosingStatus = "";
   fetchDailyClosingStatus(String regionId, String routeNumber) async {
     dailyClosingStatus = "";
@@ -14321,9 +14348,11 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
   int inHandFiveGallonQty = 0;
   Map<String, int> inHandProductQty = {};
   void incrementFiveGallon(CustomerDetailsModel customerData) {
-    inHandFiveGallonQty++;
-    cancelGrandTotal(customerData);
-    notifyListeners();
+    if (inHandFiveGallonQty < lostDepositQuantity) {
+      inHandFiveGallonQty++;
+      cancelGrandTotal(customerData);
+      notifyListeners();
+    }
   }
 
   void decrementFiveGallon(CustomerDetailsModel customerData) {
@@ -14339,9 +14368,18 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
     if (!inHandProductQty.containsKey(productId)) {
       inHandProductQty[productId] = 0;
     }
-    inHandProductQty[productId] = inHandProductQty[productId]! + 1;
-    cancelGrandTotal(customerData);
-    notifyListeners();
+    int maxQty = lostAccessoriesList
+        .firstWhere(
+          (item) => item.productId == productId,
+      orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
+    )
+        .salesCount;
+
+    if (inHandProductQty[productId]! < maxQty) {
+      inHandProductQty[productId] = inHandProductQty[productId]! + 1;
+      cancelGrandTotal(customerData);
+      notifyListeners();
+    }
   }
 
   void decrementInHandProduct(
@@ -15573,8 +15611,6 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
         cancelAgreementMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
         cancelAgreementMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
       }
-
-
 
       await db
           .collection("CUSTOMER_CARE_LOGS")
