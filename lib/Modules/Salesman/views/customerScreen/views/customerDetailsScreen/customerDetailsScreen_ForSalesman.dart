@@ -1032,10 +1032,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
               if (fromWhere != 'BRANCH_MANAGER')
 
 
-                Consumer2<Servicerequestcontrollers, CustomerDetailsProvider>(
-                    builder: (context8, pro, customerPro, child) {
+                Consumer3<Servicerequestcontrollers, CustomerDetailsProvider,SalesExecutiveProvider>(
+                    builder: (context8, pro, customerPro,salesExePro, child) {
                       return InkWell(
                         onTap: () async {
+                          salesExePro.fetchFocRequestStatus(customerData.customerId);
+                          salesExePro.fetchMarketingFocRequestStatus(customerData.customerId);
+                          salesExePro.fetchPriceApprovalStatus(customerData.customerId, customerData.enquiryId);
+
                           callNext(UpdateFOCAndPriceScreen(customerData: customerData, addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone), context);
                         },
                         child: Container(
