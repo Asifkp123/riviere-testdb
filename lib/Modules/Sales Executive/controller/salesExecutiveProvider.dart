@@ -6207,43 +6207,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String _previousBottlePrice = "";
 
-  void checkAndResetBottlePrice(BuildContext context, String currentValue, ProductModel item) {
-    if (currentValue.isNotEmpty) {
-      double? enteredPrice = double.tryParse(currentValue);
 
-      if (enteredPrice != null && item.fetchedPrice != null && item.fetchedPrice! > 0) {
-        double minAllowedPrice = item.fetchedPrice! * 0.80; // 20% below fetched price
-
-        if (enteredPrice <= minAllowedPrice) {
-          // Reset controller to minimum allowed price
-          String resetValue = minAllowedPrice.toStringAsFixed(2);
-          item.priceController.text = resetValue;
-          item.priceController.selection = TextSelection.fromPosition(
-            TextPosition(offset: item.priceController.text.length),
-          );
-          item.price = minAllowedPrice;
-          calculateOrderTotal(context);
-
-          ScaffoldMessenger.of(context).clearSnackBars();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Price cannot be less than 20% below the fetched price.\n'
-                    'Minimum allowed price: ${minAllowedPrice.toStringAsFixed(2)} AED',
-              ),
-              backgroundColor: Colors.orange,
-              behavior: SnackBarBehavior.floating,
-              duration: const Duration(seconds: 3),
-            ),
-          );
-        }
-      }
-    }
-
-    _previousBottlePrice = item.priceController.text;
-  }
 
   /// fetch sales executive routes
   int selectedRouteIndex = -1;

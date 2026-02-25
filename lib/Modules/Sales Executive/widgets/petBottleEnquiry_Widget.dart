@@ -162,9 +162,6 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               border: InputBorder.none,
                                             ),
                                             onChanged: (value) {
-                                              Future.delayed(const Duration(milliseconds: 50), () {
-                                                provider.checkAndResetBottlePrice(context, value, item);
-                                              });
                                               double? p =
                                                   double.tryParse(value);
                                               if (p != null) {
