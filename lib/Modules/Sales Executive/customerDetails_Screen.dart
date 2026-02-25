@@ -334,16 +334,16 @@ class CustomerDetailsScreen extends StatelessWidget {
                                               return;
                                             }
                                             await value.saveFocBottleDetails(
-                                              requestedBottles: data!.focBottlesCount!,
-
                                               context: context,
-                                                customerId:
-                                                data!.customerId,
-                                                enquiryId:
-                                                data!.enquiryId,
-                                                userName:addedByName,
-                                                userPhone:addedByPhone,
-                                                userId:addedById,);
+                                              customerId: data!.customerId,
+                                              enquiryId: data!.enquiryId,
+                                              userName: addedByName,
+                                              userPhone: addedByPhone,
+                                              userId: addedById,
+                                              initialFoc: data!.approvedFocBottles,
+                                              initialMfoc: data!.approvedMarketingFocBottles ?? 0,
+                                              initialPrice: data!.customerPrice,
+                                            );
 
                                             // ✅ Then close edit mode
                                             value.toggleFOCEdit(false);
