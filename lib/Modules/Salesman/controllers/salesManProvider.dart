@@ -2561,6 +2561,7 @@ class SalesManProvider extends ChangeNotifier {
   }) {
     // Reset all key counters
     dsrReturnCount = 0;
+    positiveOnlyGrandTotal=0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
     soldMfocBottles = 0;
@@ -5942,7 +5943,11 @@ class SalesManProvider extends ChangeNotifier {
       //     ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
       //         totalCouponDiscount;
       print('$positiveOnlyGrandTotal KFRMLFERKFRF ');
-      salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
+      if(callType=='LostAdjustment'){
+        salesMap["SALES_AMOUNT_TOTAL_ONLY"] = 0;
+      }else{
+        salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
+      }
       print(
           'Total DSR $dsrSaleCount Totoal Coupons Count $totalCouponsCount And Customer Price ${customerData.customerPrice} - Coupon Price total $totalCouponDiscount');
       List<String> paymentTypeListNew = [];
