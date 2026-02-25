@@ -7861,12 +7861,8 @@ print("callType in tableeeeeeeeeeeeeeeeee: $callType");
       }
 
       if (salesmanPro.lostFacilityFiveGallon != 0) {
-        String price = isLostAdjustment
-            ? '0'
-            : customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2);
-        String amount = isLostAdjustment
-            ? '0.0'
-            : (customerData.fiveGallonBottle.depositPrice * salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2);
+        String price = customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2);
+        String amount = (customerData.fiveGallonBottle.depositPrice * salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2);
 
         tableData.add([
           'Five Gallon',
@@ -8515,7 +8511,7 @@ class ServiceAgreementsPdfExportInDb {
     // Add table headers
     bool isLostAdjustment = agreementData.lostProductsNotGiven != null &&
         agreementData.lostProductsNotGiven!.isNotEmpty;
-
+print("iscoming,,,,,,,,,,,,,,,,,,");
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
@@ -8633,10 +8629,24 @@ class ServiceAgreementsPdfExportInDb {
       });
     }
 
+    // double totalAmountCalc = tableData.fold(0.0, (sum, row) {
+    //   double val = double.tryParse(row[4]) ?? 0.0;
+    //   return sum + val;
+    // });
     double totalAmountCalc = tableData.fold(0.0, (sum, row) {
       double val = double.tryParse(row[4]) ?? 0.0;
       return sum + val;
     });
+
+
+    if (agreementType == "Lost" && isLostAdjustment) {
+      double adjustedAmount = 0.0;
+      if (agreementData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {
+        int notGivenQty = agreementData.lostProductsNotGiven!["FIVE_GALLON"]["QUANTITY"] ?? 0;
+        adjustedAmount = notGivenQty * agreementData.fiveGallonBottle.depositPrice;
+      }
+      totalAmountCalc = totalAmountCalc - adjustedAmount;
+    }
 
     // Build PDF Table
     return pw.Table(
@@ -11127,7 +11137,8 @@ class ServiceAgreementsPdfExportInDb {
     required SummaryDetailsModel summaryData,
     required String agreementType,
     bool showDeliveryNote = false,
-  }) async {
+  })
+  async {
     final pdfBytes = await generateInvoicePdfBytes(
         context: context,
         customerData: customerData,
@@ -12139,7 +12150,28 @@ class ServiceAgreementsPdfExportInDb {
         ),
       );
       slNo++;
+      bool isLostAdjustment = summaryData.lostProductsNotGiven != null &&
+          summaryData.lostProductsNotGiven!.isNotEmpty;
+      if (isLostAdjustment && summaryData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {
+        int notGivenQty = summaryData.lostProductsNotGiven!["FIVE_GALLON"]["QUANTITY"] ?? 0;
+        if (notGivenQty > 0) {
+          rows.add(pw.TableRow(
+            children: [
+              _buildTableDataCell(slNo.toString(), font: font),
+              _buildTableDataCell('Five Gallon (Adjusted)', font: font),
+              _buildTableDataCell(notGivenQty.toString(), font: font),
+              _buildTableDataCell('0.00', font: font),
+              _buildTableDataCell('0.00', font: font),
+              _buildTableDataCell('0.00', font: font),
+              _buildTableDataCell('0.00', font: font),
+              _buildTableDataCell('0.00', font: font),
+            ],
+          ));
+          slNo++;
+        }
+      }
     }
+
 
     // Calculate totals
     double totalAmount =
@@ -12325,20 +12357,25 @@ class ServiceAgreementsPdfExportInDb {
       print("====================");
     }
 
-    // DO NOT add coupon amounts to total - coupons are prepaid and should only be listed for transparency
-    // Coupons are already excluded from water quantity calculation above
-// Always add coupon sales to total — these are coupon book purchases, not payments
     for (var coupon in summaryData.couponDataList.values) {
-      total += calculateNetAmount(coupon.price, coupon.qty); // also fix: use coupon.qty not hardcoded 1
+      total += calculateNetAmount(coupon.price, coupon.qty);
       print("Added coupon sale to total: ${coupon.name}, price: ${coupon.price}, qty: ${coupon.qty}");
     }
     if (summaryData.fiveGallonBottle.facility != 0 &&
         summaryData.agreementType == "LOST") {
       double rate = summaryData.fiveGallonBottle.depositPrice;
       int quantity = summaryData.fiveGallonBottle.facility;
+
+      bool isLostAdjustment = summaryData.lostProductsNotGiven != null &&
+          summaryData.lostProductsNotGiven!.isNotEmpty;
+      if (isLostAdjustment && summaryData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {
+        int notGivenQty = summaryData.lostProductsNotGiven!["FIVE_GALLON"]["QUANTITY"] ?? 0;
+        quantity = quantity - notGivenQty;
+        if (quantity < 0) quantity = 0;
+      }
+
       double facilityTotal = calculateNetAmount(rate, quantity);
       total += facilityTotal;
-      print("Added Five Gallon Facility to total: $facilityTotal");
     }
     return total;
   }

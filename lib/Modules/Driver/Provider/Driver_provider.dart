@@ -1920,6 +1920,19 @@ class DriverProvider with ChangeNotifier {
     String? from
   })
   async {
+    print("╔══════════════════════════════════════════════════════════════╗");
+    print("║         incrementReceiverStockDriver STARTED                 ║");
+    print("╚══════════════════════════════════════════════════════════════╝");
+    print("📌 PARAMS:");
+    print("   senderRouteId       : $senderRouteId");
+    print("   senderDriverId      : $senderDriverId");
+    print("   transferToRouteId   : $transferToRouteId");
+    print("   transferToExecutiveId: $transferToExecutiveId");
+    print("   executiveId         : $executiveId");
+    print("   regionId            : $regionId");
+    print("   routeNumber         : $routeNumber");
+    print("   transferToRouteNumber: $transferToRouteNumber");
+    print("   from                : $from");
     try {
       isApprovingDriverApp = true;
       notifyListeners();
@@ -1929,12 +1942,33 @@ class DriverProvider with ChangeNotifier {
       final String routeId = routeIds?.join(",") ?? "";
       final String? userId = prefs.getString('userId');
 
+      print("────────────────────────────────────────────────────────────────");
+      print("📦 SHARED PREFS:");
+      print("   routeIds  : $routeIds");
+      print("   routeId   : $routeId");
+      print("   userId    : $userId");
+
       print("stock transger ......................");
       print("Route ID: $routeId, User ID: $userId, Routenumber$routeNumber");
+
+
 
       final now = DateTime.now();
       final startDate = DateTime(now.year, now.month, now.day);
       final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+
+
+
+      print("────────────────────────────────────────────────────────────────");
+      print("📅 DATE RANGE:");
+      print("   startDate : $startDate");
+      print("   endDate   : $endDate");
+
+      // ─── STOCKS DOC LOOKUP ───────────────────────────────────────────────
+      print("────────────────────────────────────────────────────────────────");
+      print("🔍 Querying STOCKS where TYPE_ID == '$routeId'...");
+
 
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
@@ -1943,10 +1977,14 @@ class DriverProvider with ChangeNotifier {
 
       if (stockDoc.docs.isEmpty) {
         print("No STOCK document found for route $routeId");
+        print("❌ No STOCK document found for routeId: '$routeId' — RETURNING");
+
         return;
       }
 
       final stockDocId = stockDoc.docs.first.id;
+      print("✅ STOCKS doc found — stockDocId: $stockDocId");
+
       final Map<String, int> loadedStock = {};
       final Map<String, int> unloadedStock = {};
       final Map<String, int> sentStock = {};
@@ -1954,6 +1992,18 @@ class DriverProvider with ChangeNotifier {
 
       String? filledBottleId;
       String? emptyBottleId;
+
+
+      // ─── PARALLEL FIRESTORE QUERIES ──────────────────────────────────────
+      print("────────────────────────────────────────────────────────────────");
+      print("🚀 Firing parallel Firestore queries...");
+      print("   [0] LOADED   : STOCK_TRANSFER where TRANSFER_TYPE=LOADED, TRANSFER_TO_ROUTE_ID=$routeId");
+      print("   [1] UNLOADED : STOCK_TRANSFER where TRANSFER_TYPE=UNLOADED, TRANSFER_TO_ROUTE_ID=$routeId");
+      print("   [2] SENT     : STOCK_TRANSFER where ADDED_BY=$userId");
+      print("   [3] DAMAGE   : MARK_DAMAGE where ROUTE_ID arrayContains $transferToRouteId");
+      print("   [4] SALES    : STOCK_TRANSFER where ADDED_BY_DESIGNATION in [SALESMAN,DRIVER], ROUTE_NUMBER=$transferToRouteNumber, REGION_ID=$regionId");
+      print("   [5] SVC_RET  : BILLS where TRANSFER_TYPE=SERVICE_RETURN, ROUTE_NUMBER=$transferToRouteNumber, REGION_ID=$regionId");
+
 
       // PARALLEL FIRESTORE QUERIES -
       final List<Future<QuerySnapshot>> futures = [
@@ -2030,11 +2080,30 @@ class DriverProvider with ChangeNotifier {
       final salesSnapshot = results[4];
       final serviceReturnSnapshot = results[5];
       // LOADED stock processing
+
+
+
+      print("✅ All queries complete:");
+      print("   [0] LOADED docs      : ${loadedSnapshot.docs.length}");
+      print("   [1] UNLOADED docs    : ${unloadedSnapshot.docs.length}");
+      print("   [2] SENT docs        : ${sentSnapshot.docs.length}");
+      print("   [3] DAMAGE docs      : ${damageSnapshot.docs.length}");
+      print("   [4] SALES docs       : ${salesSnapshot.docs.length}");
+      print("   [5] SVC_RETURN docs  : ${serviceReturnSnapshot.docs.length}");
+
+      // ─── LOADED STOCK PROCESSING ─────────────────────────────────────────
+      print("────────────────────────────────────────────────────────────────");
+      print("📥 LOADED STOCK PROCESSING (${loadedSnapshot.docs.length} docs)");
+
+
       for (final d in loadedSnapshot.docs) {
         final data = d.data() as Map<String, dynamic>;
 
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         final currentFilledBottleId = (data['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+
+        print("  FILLED_BOTTLE_ID: '$currentFilledBottleId', qty: $filledQty");
+
 
         if (currentFilledBottleId.isNotEmpty) {
           loadedStock[currentFilledBottleId] = (loadedStock[currentFilledBottleId] ?? 0) + filledQty;
@@ -2097,6 +2166,8 @@ class DriverProvider with ChangeNotifier {
               hasDamageInThisUnload = true;
             }
           }
+          print("💥 DAMAGE STOCK PROCESSING (${damageSnapshot.docs.length} docs)");
+
 
           if (hasDamageInThisUnload && transferId.isNotEmpty) {
             print("Marking damage as UNLOADED for TRANSFER_ID: $transferId");
@@ -2356,6 +2427,12 @@ class DriverProvider with ChangeNotifier {
         batch.update(FirebaseFirestore.instance.collection('STOCKS').doc(stockDocId), mainDocUpdate);
       }
 
+      // ─── PRODUCT SUBCOLLECTION QUERIES ───────────────────────────────────
+      print("────────────────────────────────────────────────────────────────");
+      print("🔍 QUERYING PRODUCTS SUBCOLLECTION for ${finalStock.length} products");
+      print("   Product IDs to update: ${finalStock.keys.toList()}");
+
+
       final productIds = finalStock.keys.toList();
       final productQueries = <Future<QuerySnapshot>>[];
 
@@ -2372,6 +2449,7 @@ class DriverProvider with ChangeNotifier {
 
       if (productQueries.isNotEmpty) {
         final productResults = await Future.wait(productQueries);
+        print("✅ Product queries complete");
 
         for (int i = 0; i < productResults.length; i++) {
           final productQuery = productResults[i];
@@ -2468,21 +2546,40 @@ class DriverProvider with ChangeNotifier {
       await batch.commit();
 
       if (from == "driver") {
+        print("  → calling decrementSenderStockDriver(senderDriverId: $senderDriverId, transferToRouteId: $transferToRouteId, routeNumber: $routeNumber, regionId: $regionId)");
+
         await decrementSenderStockDriver(senderDriverId ?? '', transferToRouteId ?? '', routeNumber ?? '', regionId ?? '');
       } else if (from == "executive") {
+        print("  → calling decrementSenderStockExecutive(executiveId: $executiveId)");
+
         await decrementSenderStockExecutive(executiveId ?? '');
       } else if (from == "region") {
+        print("  → calling decrementSenderStockRegion(regionId: $regionId)");
+
         await decrementSenderStockRegion(regionId ?? '');
       }
 
+      print("╔══════════════════════════════════════════════════════════════╗");
+      print("║     incrementReceiverStockDriver COMPLETED SUCCESSFULLY      ║");
+      print("╚══════════════════════════════════════════════════════════════╝");
+      print("📊 FINAL STOCK SUMMARY:");
+      finalStock.forEach((productId, stock) {
+        print("   $productId → $stock");
+      });
       isApprovingDriverApp = false;
       notifyListeners();
 
       print("Driver stock updated directly with LOADED - (UNLOADED + SENT).");
-    } catch (e) {
+    } catch (e, stackTrace) {
       print("Error in updateDriverDirectStock: $e");
+      print("╔══════════════════════════════════════════════════════════════╗");
+      print("║     ❌ ERROR in incrementReceiverStockDriver                 ║");
+      print("╚══════════════════════════════════════════════════════════════╝");
+      print("Error: $e");
+      print("StackTrace: $stackTrace");
     }
   }
+
   Future<void> decrementSenderStockDriver(String senderDriverId, String transferToRouteId, String routeNumber, String regionId) async {
     try {
       print("decrementSenderStock called with senderDriverId: $senderDriverId, transferToRouteId: $transferToRouteId");
@@ -6175,7 +6272,6 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   bool isRejected = false;
   Future rejectTransfer(StockTransferClass item) async {
     isRejected = true;

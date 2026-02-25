@@ -6163,7 +6163,7 @@ print("kksksksksks");
           Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? '';
+          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
           print("Product: $productName | Category: $categoryName | Stock: $stock");
@@ -6291,7 +6291,7 @@ print("kksksksksks");
           Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? '';
+          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
           print("Product: $productName | Category: $categoryName | Stock: $stock");
@@ -6877,7 +6877,8 @@ print("kksksksksks");
       }
 
       DocumentSnapshot correctStockDoc = stockSnapshot.docs.first;
-
+print(correctStockDoc.id);
+print("correctStockDoc.id");
       QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
           .doc(correctStockDoc.id)
@@ -6909,7 +6910,7 @@ print("kksksksksks");
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
           String subCategoryName = productData['PRODUCT_SUB_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? '';
+          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
           totalProductsProcessed++;
@@ -7691,7 +7692,7 @@ bool isDashLoading = false;
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
         String productId = productData['PRODUCT_ID'] ?? '';
-        String productName = productData['NAME'] ?? '';
+        String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
         String productImage = productData['PRODUCT_IMAGE'] ?? '';
         int stock = productData['STOCK'] ?? 0;

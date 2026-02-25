@@ -17,6 +17,7 @@ class CustomerDetailsModel {
   final String classification;
   final String isBachelor;
   final String isExistingCustomer;
+  final String isPetBottleCustomer;
   final String isCreditCustomer;
   final String approvedCreditCustomer;
   final String creditCustomerStatus;
@@ -83,7 +84,7 @@ class CustomerDetailsModel {
   final int? approvedMarketingFocBottles;
   final String? marketingFocStatus;
   final String? sameCustomerStatus;
-
+  final List<CouponDetailModel> couponDetails;
   // final String? section;
 
   CustomerDetailsModel({
@@ -100,6 +101,7 @@ class CustomerDetailsModel {
     this.classification = 'Residence Customer',
     this.isBachelor = 'NO',
     this.isExistingCustomer = 'NO',
+    this.isPetBottleCustomer = 'NO',
     this.isCreditCustomer = 'NO',
     this.approvedCreditCustomer = 'NO',
     this.creditCustomerStatus = '',
@@ -166,6 +168,7 @@ class CustomerDetailsModel {
     this.approvedMarketingFocBottles,
     this.marketingFocStatus,
     this.sameCustomerStatus,
+    this.couponDetails = const [],
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -217,6 +220,7 @@ class CustomerDetailsModel {
         classification: 'Residence Customer',
         isBachelor: 'NO',
         isExistingCustomer: 'NO',
+        isPetBottleCustomer: 'NO',
         isCreditCustomer: 'NO',
         approvedCreditCustomer: 'NO',
         creditCustomerStatus: '',
@@ -326,6 +330,7 @@ class CustomerDetailsModel {
     String? classification,
     String? isBachelor,
     String? isExistingCustomer,
+    String? isPetBottleCustomer,
     String? isCreditCustomer,
     String? approvedCreditCustomer,
     String? creditCustomerStatus,
@@ -407,6 +412,7 @@ class CustomerDetailsModel {
       classification: classification ?? this.classification,
       isBachelor: isBachelor ?? this.isBachelor,
       isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
+      isPetBottleCustomer: isPetBottleCustomer ?? this.isPetBottleCustomer,
       isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
       approvedCreditCustomer:
           approvedCreditCustomer ?? this.approvedCreditCustomer,
@@ -553,6 +559,7 @@ class CustomerDetailsModel {
       classification: classification,
       isBachelor: isBachelor,
       isExistingCustomer: isExistingCustomer,
+      isPetBottleCustomer: isPetBottleCustomer,
       isCreditCustomer: isCreditCustomer,
       approvedCreditCustomer: approvedCreditCustomer,
       creditCustomerStatus: creditCustomerStatus,
@@ -706,6 +713,16 @@ class CustomerDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
+    List<CouponDetailModel> couponDetails = [];
+    if (map['COUPON_DETAILS'] != null) {
+      try {
+        couponDetails = (map['COUPON_DETAILS'] as List<dynamic>)
+            .map((e) => CouponDetailModel.fromMap(e as Map<String, dynamic>))
+            .toList();
+      } catch (e) {
+        print('Error parsing COUPON_DETAILS: $e');
+      }
+    }
     // Map<String, ProductsModel> products = {};
     // if (map['PRODUCTS'] != null) {
     //   try {
@@ -749,6 +766,7 @@ class CustomerDetailsModel {
               : map["CUSTOMER_CATEGORY"] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
+      isPetBottleCustomer: map['PET_BOTTLE_CUSTOMER'] ?? 'NO',
       isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
       approvedCreditCustomer: map['APPROVED_CREDIT_CUSTOMER'] ?? 'NO',
       creditCustomerStatus: map['CREDIT_CUSTOMER_STATUS'] ?? '',
@@ -862,6 +880,7 @@ class CustomerDetailsModel {
           _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
       marketingFocStatus: map['MARKETING_FOC_STATUS'] ?? '',
       sameCustomerStatus: map['SAME_CUSTOMER_STATUS'] ?? '',
+      couponDetails: couponDetails,
     );
   }
 
@@ -881,6 +900,7 @@ class CustomerDetailsModel {
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
+      'PET_BOTTLE_CUSTOMER': isPetBottleCustomer,
       'CREDIT_CUSTOMER': isCreditCustomer,
       'APPROVED_CREDIT_CUSTOMER': approvedCreditCustomer,
       'CREDIT_CUSTOMER_STATUS': creditCustomerStatus,
@@ -1133,6 +1153,51 @@ class ProductsModel {
 //     );
 //   }
 // }
+
+class CouponDetailModel {
+  final String couponId;
+  final String couponName;
+  final double leafPrice;
+  final int redeemedCount;
+  final double totalAmount;
+
+  CouponDetailModel({
+    required this.couponId,
+    required this.couponName,
+    required this.leafPrice,
+    required this.redeemedCount,
+    required this.totalAmount,
+  });
+
+  factory CouponDetailModel.fromMap(Map<String, dynamic> map) {
+    return CouponDetailModel(
+      couponId: map['coupon_id']?.toString() ?? '',
+      couponName: map['coupon_name']?.toString() ?? '',
+      leafPrice: (map['leaf_price'] ?? 0).toDouble(),
+      redeemedCount: (map['redeemed_count'] ?? 0) is int
+          ? map['redeemed_count']
+          : (map['redeemed_count'] ?? 0).toInt(),
+      totalAmount: (map['total_amount'] ?? 0).toDouble(),
+    );
+  }
+
+  CouponDetailModel clone() => CouponDetailModel(
+    couponId: couponId,
+    couponName: couponName,
+    leafPrice: leafPrice,
+    redeemedCount: redeemedCount,
+    totalAmount: totalAmount,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'coupon_id': couponId,
+    'coupon_name': couponName,
+    'leaf_price': leafPrice,
+    'redeemed_count': redeemedCount,
+    'total_amount': totalAmount,
+  };
+}
+
 class PhoneOrderProducts {
   final String category;
   final String name;

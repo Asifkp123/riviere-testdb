@@ -2561,6 +2561,7 @@ class SalesManProvider extends ChangeNotifier {
   }) {
     // Reset all key counters
     dsrReturnCount = 0;
+    positiveOnlyGrandTotal=0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
     soldMfocBottles = 0;
@@ -5070,6 +5071,7 @@ class SalesManProvider extends ChangeNotifier {
   double vatValue = 0.0;
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
+  double positiveOnlyGrandTotal = 0.0;
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
     // RESET ALL VALUES
     salesDetailsGrandTotal = 0;
@@ -5079,6 +5081,7 @@ class SalesManProvider extends ChangeNotifier {
     vatValue = 0.0;
     depositTotal = 0.0;
     taxableTotal = 0.0;
+    positiveOnlyGrandTotal = 0.0;
 
     bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
         (customerData.customerTaxCategory?.isEmpty ?? true));
@@ -5215,6 +5218,69 @@ class SalesManProvider extends ChangeNotifier {
         productTotal +
         couponProductsTotal +
         extraAgreementGrandTotal;
+
+    // ----------------------------------------
+// ✅ STEP 6b — POSITIVE-ONLY GRAND TOTAL
+// ----------------------------------------
+
+    // ---------------------------------------------
+// FIX — Correct Water + Coupon Amounts
+// ---------------------------------------------
+
+    int couponBottleCount = selectedCoupons.fold(
+      0,
+      (sum, c) => sum + c.redeemedCount,
+    );
+
+    int normalBottleCount = dsrSaleCount - couponBottleCount;
+    if (normalBottleCount < 0) normalBottleCount = 0;
+
+    double waterPositiveTotal =
+        (normalBottleCount * customerData.customerPrice) +
+            selectedCoupons.fold(
+              0.0,
+              (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+            );
+
+    List<double> allComponents = [
+      waterPositiveTotal, // ★ FIXED HERE
+      productTotal,
+      couponProductsTotal,
+      extraAgreementGrandTotal,
+      -returnAgreementGrandTotal,
+      -couponDiscount,
+      if (isExcludingTax) vatAmount,
+      lostAgreementTotalFacility,
+      lostDeposit,
+      lostItemsDeposit,
+    ];
+
+    print("----- ALL COMPONENTS START -----");
+
+    print(
+        "Customer Price × DSR Sale Count: ${customerData.customerPrice} × $dsrSaleCount = ${customerData.customerPrice * dsrSaleCount}");
+    print("Product Total: $productTotal");
+    print("Coupon Products Total: $couponProductsTotal");
+    print("Extra Agreement Grand Total: $extraAgreementGrandTotal");
+    print(
+        "Return Agreement Grand Total (Negative): -$returnAgreementGrandTotal");
+    print("Coupon Discount (Negative): -$couponDiscount");
+
+    if (isExcludingTax) {
+      print("VAT Amount: $vatAmount");
+    }
+
+    print("Lost Agreement Facility Total: $lostAgreementTotalFacility");
+    print("Lost Deposit: $lostDeposit");
+    print("Lost Items Deposit: $lostItemsDeposit");
+
+    print("----- ALL COMPONENTS END -----");
+
+    positiveOnlyGrandTotal = allComponents
+        .where((value) => value > 0)
+        .fold(0.0, (sum, value) => sum + value);
+
+    print('$positiveOnlyGrandTotal Positive Grand Totall...$baseTotal');
 
     // ----------------------------------------
     // 🔄 STEP 7 — totalSalesOnly (For summary)
@@ -5758,6 +5824,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> returnAgreementMap = {};
       Map<String, dynamic> lostAgreementMap = {};
       Map<String, dynamic> cancelAgreementMap = {};
+
       List<String> paymentTypeList = [];
       if (fromWhere == "PHONE_ORDER") {
         salesMap["PHONE_ORDER_ID"] = phoneOrderId;
@@ -5875,10 +5942,15 @@ class SalesManProvider extends ChangeNotifier {
         return sum + (c.redeemedCount * c.leafPrice);
       });
 
-      salesMap["SALES_AMOUNT_TOTAL_ONLY"] =
-          ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
-              totalCouponDiscount;
-
+      // salesMap["SALES_AMOUNT_TOTAL_ONLY"] =
+      //     ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
+      //         totalCouponDiscount;
+      print('$positiveOnlyGrandTotal KFRMLFERKFRF ');
+      if(callType=='LostAdjustment'){
+        salesMap["SALES_AMOUNT_TOTAL_ONLY"] = 0;
+      }else{
+        salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
+      }
       print(
           'Total DSR $dsrSaleCount Totoal Coupons Count $totalCouponsCount And Customer Price ${customerData.customerPrice} - Coupon Price total $totalCouponDiscount');
       List<String> paymentTypeListNew = [];
@@ -5991,9 +6063,7 @@ class SalesManProvider extends ChangeNotifier {
         callType,
         ticketData,
       );
-      if (isCancelAgreement != "YES") {
-        salesMap["TOTAL_BILL_AMOUNT"] = salesDetailsGrandTotal;
-      }
+
       Map<String, dynamic> couponMap = {};
       for (var coupon in couponsDataList.where((item) => item.isSelected)) {
         couponMap[coupon.couponName] = createCouponMap(
@@ -6219,6 +6289,68 @@ class SalesManProvider extends ChangeNotifier {
           .doc("${customerData.route}_$key")
           .set(salesMap, SetOptions(merge: true));
 
+      // update coupon book new added to customer
+      // Check existing customer coupons to decide full store vs partial update
+      final existingCouponIds =
+          customerCouponList.map((c) => c.couponId).toSet();
+
+      // Track updated totalLeaf values so the redemption block uses correct values
+      Map<String, int> updatedTotalLeafMap = {};
+
+      Map<String, dynamic> couponBookDate = {};
+      
+      for (var coupon in getSelectedCouponItems()) {
+        if (existingCouponIds.contains(coupon.couponId)) {
+          log("Existing coupon — add new leafCount to existing totals ${coupon.couponName}");
+          // Existing coupon — add new leafCount to existing totals
+          final existing = customerCouponList
+              .firstWhere((c) => c.couponId == coupon.couponId);
+          final int newTotalLeaf =
+              (existing.totalLeaf + coupon.leafCount).toInt();
+          final int newCurrentStock =
+              (existing.currentStock + coupon.leafCount).toInt();
+          updatedTotalLeafMap[coupon.couponId] = newTotalLeaf;
+          couponBookDate[coupon.couponId] = {
+            'TOTAL_LEAF': newTotalLeaf,
+            'CURRENT_STOCK': newCurrentStock,
+          };
+        } else {
+          // New coupon — store the full map
+          updatedTotalLeafMap[coupon.couponId] = coupon.leafCount.toInt();
+          couponBookDate[coupon.couponId] = {
+            'BOTTLE_COUNT': coupon.numberOfBottles,
+            'COUPON_ID': coupon.couponId,
+            'COUPON_IMAGE': coupon.couponImage,
+            'COUPON_LEAF_CALCULATION_PRICE': coupon.couponOfferPrice,
+            'COUPON_PRICE': coupon.couponPrice,
+            'DESCRIPTION': coupon.description,
+            'LEAF_COUNT': coupon.leafCount,
+            'TOTAL_LEAF': coupon.leafCount,
+            'CURRENT_STOCK': coupon.leafCount,
+            'NAME': coupon.couponName,
+            'REGION': coupon.region,
+            'REGION_ID': coupon.regionId,
+            'SERIAL_NUMBER': coupon.serialNumber,
+            'SYMBOL': coupon.symbol,
+            'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
+            'OFFER': coupon.couponOfferPrice,
+            'PRICE': coupon.couponPrice,
+            'OFFER_PRICE': coupon.couponOfferPrice,
+            'IMAGE_URL': coupon.couponImage,
+            'USED_LEAF_COUNT': 0,
+          };
+        }
+      }
+      // Add coupons to COUPONS subcollection
+      for (var entry in couponBookDate.entries) {
+        await db
+            .collection("CUSTOMERS")
+            .doc(customerData.customerId)
+            .collection("COUPONS")
+            .doc(entry.key)
+            .set(entry.value, SetOptions(merge: true));
+      }
+
       //if payment type contains coupon and only for customer coupon selected
       if (selectedPaymentTypes.contains("Coupon") &&
           selectedCoupons.any((c) => c.isCustomerCoupon)) {
@@ -6256,11 +6388,14 @@ class SalesManProvider extends ChangeNotifier {
         for (final c in selectedCoupons.where((c) => c.isCustomerCoupon)) {
           // Total redeemed from all bills (includes the current bill already saved)
           int totalRedeemed = couponRedeemedSumMap[c.couponId] ?? 0;
-          // CURRENT_STOCK = totalLeaf - totalRedeemed
-          int newCurrentStock = c.totalLeaf - totalRedeemed;
+          // Use updated totalLeaf if this coupon was also added in this sale, otherwise use original
+          int effectiveTotalLeaf =
+              updatedTotalLeafMap[c.couponId] ?? c.totalLeaf;
+          // CURRENT_STOCK = effectiveTotalLeaf - totalRedeemed
+          int newCurrentStock = effectiveTotalLeaf - totalRedeemed;
           if (newCurrentStock < 0) newCurrentStock = 0;
 
-          log("Coupon ${c.couponName}: totalLeaf=${c.totalLeaf}, totalRedeemed=$totalRedeemed, newCurrentStock=$newCurrentStock");
+          log("Coupon ${c.couponName}: effectiveTotalLeaf=$effectiveTotalLeaf (original=${c.totalLeaf}), totalRedeemed=$totalRedeemed, newCurrentStock=$newCurrentStock");
 
           await db
               .collection("CUSTOMERS")
@@ -6713,8 +6848,7 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  )
-  async {
+  ) async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -6823,7 +6957,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
@@ -6849,6 +6984,7 @@ class SalesManProvider extends ChangeNotifier {
       index++;
     }
     productsMapToBills.addAll(cancelProductsMap);
+    salesMap["PRODUCTS"] = productsMapToBills;
     final fiveGallonData = {
       "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
       "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
@@ -6865,6 +7001,7 @@ class SalesManProvider extends ChangeNotifier {
     double finalTotalBillAmount =
         (salesMap['TOTAL_BILL_AMOUNT'] ?? cancelAgreementGrandTotal).toDouble();
     cancelAgreementMap.addAll({
+      "SALES_AMOUNT_TOTAL_ONLY": positiveOnlyGrandTotal,
       "PRODUCTS": cancelProductsMap,
       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,
@@ -6932,7 +7069,8 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  ) async {
+  )
+  async {
     try {
       salesMap["STATUS"] = "COMPLETED";
       if (cancelledFocBottles > 0) {
@@ -7066,7 +7204,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("LOST ONLY  called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -7148,7 +7287,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("processLostAgreement called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -10764,7 +10904,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> decrementInStocks(String routeId, String regionId,
-      String routeNumber, String billId, String userId) async {
+      String routeNumber, String billId, String userId)
+  async {
     if (kDebugMode) {
       print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
@@ -11132,6 +11273,7 @@ class SalesManProvider extends ChangeNotifier {
       int couponPlusCoolerQuantity = 0;
 
       for (var doc in billsSnapshot.docs) {
+        print("Processingddddddddddd bill document: ${doc.id}");
         final data = doc.data() as Map<String, dynamic>;
 
         // Process regular products
@@ -11689,10 +11831,9 @@ class SalesManProvider extends ChangeNotifier {
       print("askaksdkdkdk");
       couponsDataList.clear();
 
-
       for (var element in query.docs) {
         Map<dynamic, dynamic> map = element.data();
-        
+
         couponsDataList.add(CouponDetailsModel(
           map["COUPON_ID"] ?? "",
           map["COUPON_IMAGE"] ?? "",
@@ -11741,7 +11882,7 @@ class SalesManProvider extends ChangeNotifier {
   //             map["COUPON_ID"] ?? "",
   //             map["COUPON_IMAGE"] ?? "",
   //             map["NAME"] ?? "",
-  //             map["SYMBOL"] ?? "",
+  //             mapn["SYMBOL"] ?? "",
   //             map["REGION"] ?? "",
   //             map["REGION_ID"] ?? "",
   //             map["DESCRIPTION"] ?? "",
@@ -11784,7 +11925,6 @@ class SalesManProvider extends ChangeNotifier {
 
           if (map["COUPON_ID"] != null &&
               map["COUPON_ID"].toString().isNotEmpty) {
-
             couponsDataList.add(CouponDetailsModel(
               map["COUPON_ID"] ?? "",
               map["COUPON_IMAGE"] ?? "",
@@ -11811,6 +11951,7 @@ class SalesManProvider extends ChangeNotifier {
       print("Error fetching salesman coupons: $e");
     }
   }
+
   String dailyClosingStatus = "";
   fetchDailyClosingStatus(String regionId, String routeNumber) async {
     dailyClosingStatus = "";
@@ -12014,11 +12155,10 @@ class SalesManProvider extends ChangeNotifier {
     String card = paymentControllers['Card']?.text ?? '0';
     double cardTotal = card.trim().isEmpty ? 0.0 : double.parse(card);
 
-    final hasExtraConditions =
-        extraFiveGallonDepositQty != 0 ||
-            extraFiveGallonFacilityQty != 0 ||
-            (extraAgreementItems.isNotEmpty ||
-                extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
+    final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
+        extraFiveGallonFacilityQty != 0 ||
+        (extraAgreementItems.isNotEmpty ||
+            extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
 
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
 
@@ -12027,7 +12167,6 @@ class SalesManProvider extends ChangeNotifier {
         couponsDataList.any((item) => item.isSelected) ||
         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
         fiveGallonLostFacility > 0;
-
 
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
@@ -12041,7 +12180,8 @@ class SalesManProvider extends ChangeNotifier {
         summary.filledfivegallonbottle > 0 ||
         summary.products.values.any((item) =>
             (item.productCategory == "Accessories" && item.plans == "Sale") ||
-            item.productCategory == "Pet Bottles") ||(summary.agreementType == "LOST") ||
+            item.productCategory == "Pet Bottles") ||
+        (summary.agreementType == "LOST") ||
         summary.couponDataList.values.isNotEmpty);
   }
 
@@ -14208,9 +14348,11 @@ class SalesManProvider extends ChangeNotifier {
   int inHandFiveGallonQty = 0;
   Map<String, int> inHandProductQty = {};
   void incrementFiveGallon(CustomerDetailsModel customerData) {
-    inHandFiveGallonQty++;
-    cancelGrandTotal(customerData);
-    notifyListeners();
+    if (inHandFiveGallonQty < lostDepositQuantity) {
+      inHandFiveGallonQty++;
+      cancelGrandTotal(customerData);
+      notifyListeners();
+    }
   }
 
   void decrementFiveGallon(CustomerDetailsModel customerData) {
@@ -14226,9 +14368,18 @@ class SalesManProvider extends ChangeNotifier {
     if (!inHandProductQty.containsKey(productId)) {
       inHandProductQty[productId] = 0;
     }
-    inHandProductQty[productId] = inHandProductQty[productId]! + 1;
-    cancelGrandTotal(customerData);
-    notifyListeners();
+    int maxQty = lostAccessoriesList
+        .firstWhere(
+          (item) => item.productId == productId,
+      orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
+    )
+        .salesCount;
+
+    if (inHandProductQty[productId]! < maxQty) {
+      inHandProductQty[productId] = inHandProductQty[productId]! + 1;
+      cancelGrandTotal(customerData);
+      notifyListeners();
+    }
   }
 
   void decrementInHandProduct(
@@ -15460,8 +15611,6 @@ class SalesManProvider extends ChangeNotifier {
         cancelAgreementMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
         cancelAgreementMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
       }
-
-
 
       await db
           .collection("CUSTOMER_CARE_LOGS")

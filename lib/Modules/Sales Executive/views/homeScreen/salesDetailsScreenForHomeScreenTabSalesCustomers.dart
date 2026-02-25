@@ -1185,27 +1185,52 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                     dynamic>>
                                                             items = [];
 
-                                                        final bottle = widget
-                                                            .customerData
-                                                            .fiveGallonBottle;
-                                                        final totalCount =
-                                                            bottle.deposit +
-                                                                bottle.facility;
-                                                        final totalWaterPrice =
-                                                            provider.waterPrice *
-                                                                totalCount;
-                                                        items.add({
-                                                          'name': 'Water',
-                                                          'type': 'Sale',
-                                                          'quantity':
-                                                              totalCount,
-                                                          'rate': widget
-                                                              .customerData
-                                                              .customerPrice,
-                                                          'amount':
-                                                              totalWaterPrice
-                                                                  .toString(),
-                                                        });
+                                                        final bottle = widget.customerData.fiveGallonBottle;
+
+                                                        final int totalCount = bottle.deposit + bottle.facility;
+
+                                                        final int totalRedeemedBottles = widget.customerData.couponDetails
+                                                            .fold(0, (sum, coupon) => sum + coupon.redeemedCount);
+
+                                                        final int billableWaterQty =
+                                                        (totalCount - totalRedeemedBottles) < 0
+                                                            ? 0
+                                                            : (totalCount - totalRedeemedBottles);
+
+                                                        final double totalWaterPrice =
+                                                            widget.customerData.customerPrice * billableWaterQty;
+
+                                                        if (billableWaterQty > 0) {
+                                                          items.add({
+                                                            'name': 'Water',
+                                                            'type': 'Sale',
+                                                            'quantity': billableWaterQty,
+                                                            'rate': widget.customerData.customerPrice.toString(),
+                                                            'amount': totalWaterPrice.toString(),
+                                                          });
+                                                        }
+
+                                                        // final bottle = widget
+                                                        //     .customerData
+                                                        //     .fiveGallonBottle;
+                                                        // final totalCount =
+                                                        //     bottle.deposit +
+                                                        //         bottle.facility;
+                                                        // final totalWaterPrice =
+                                                        //     provider.waterPrice *
+                                                        //         totalCount;
+                                                        // items.add({
+                                                        //   'name': 'Water',
+                                                        //   'type': 'Sale',
+                                                        //   'quantity':
+                                                        //       totalCount,
+                                                        //   'rate': widget
+                                                        //       .customerData
+                                                        //       .customerPrice,
+                                                        //   'amount':
+                                                        //       totalWaterPrice
+                                                        //           .toString(),
+                                                        // });
                                                         if (widget.customerData
                                                                 .approvedFocBottles >
                                                             0) {
@@ -1458,27 +1483,51 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                   try {
                                                     List<Map<String, dynamic>>
                                                         items = [];
+                                                    final bottle = widget.customerData.fiveGallonBottle;
 
-                                                    final bottle = widget
-                                                        .customerData
-                                                        .fiveGallonBottle;
-                                                    final totalCount =
-                                                        bottle.deposit +
-                                                            bottle.facility;
-                                                    final totalWaterPrice =
-                                                        provider.waterPrice *
-                                                            totalCount;
-                                                    items.add({
-                                                      'name': 'Water',
-                                                      'type': 'Sale',
-                                                      'quantity': totalCount,
-                                                      // 'rate': '6.5',
-                                                      'rate': widget
-                                                          .customerData
-                                                          .customerPrice,
-                                                      'amount': totalWaterPrice
-                                                          .toString(),
-                                                    });
+                                                    final int totalCount = bottle.deposit + bottle.facility;
+
+                                                    final int totalRedeemedBottles = widget.customerData.couponDetails
+                                                        .fold(0, (sum, coupon) => sum + coupon.redeemedCount);
+
+                                                    final int billableWaterQty =
+                                                    (totalCount - totalRedeemedBottles) < 0
+                                                        ? 0
+                                                        : (totalCount - totalRedeemedBottles);
+
+                                                    final double totalWaterPrice =
+                                                        widget.customerData.customerPrice * billableWaterQty;
+
+                                                    if (billableWaterQty > 0) {
+                                                      items.add({
+                                                        'name': 'Water',
+                                                        'type': 'Sale',
+                                                        'quantity': billableWaterQty,
+                                                        'rate': widget.customerData.customerPrice.toString(),
+                                                        'amount': totalWaterPrice.toString(),
+                                                      });
+                                                    }
+
+                                                    // final bottle = widget
+                                                    //     .customerData
+                                                    //     .fiveGallonBottle;
+                                                    // final totalCount =
+                                                    //     bottle.deposit +
+                                                    //         bottle.facility;
+                                                    // final totalWaterPrice =
+                                                    //     provider.waterPrice *
+                                                    //         totalCount;
+                                                    // items.add({
+                                                    //   'name': 'Water',
+                                                    //   'type': 'Sale',
+                                                    //   'quantity': totalCount,
+                                                    //   // 'rate': '6.5',
+                                                    //   'rate': widget
+                                                    //       .customerData
+                                                    //       .customerPrice,
+                                                    //   'amount': totalWaterPrice
+                                                    //       .toString(),
+                                                    // });
                                                     if (widget.customerData
                                                             .approvedFocBottles >
                                                         0) {
@@ -1729,7 +1778,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                 Row(
                                   children: [
                                     Text_Widget(
-                                      text: 'Order Summary ',
+                                      text: 'Order Summary  ',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),

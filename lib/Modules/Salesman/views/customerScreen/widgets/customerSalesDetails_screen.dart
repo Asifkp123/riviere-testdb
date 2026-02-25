@@ -1,5 +1,7 @@
 // ignore_for_file: curly_braces_in_flow_control_structures, avoid_print, deprecated_member_use
 
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -512,13 +514,9 @@ class _CustomerSalesDetailsScreenState
                                         final int? newVal = int.tryParse(value);
                                         final prefs = await SharedPreferences
                                             .getInstance();
-                                        // final staffRouteId =
-                                        //     prefs.getStringList('routeId');
-                                        // final stockId = staffRouteId!.first;
-
                                         final selectedId =
-                                        await PrefsHelper.getSelectedId();
-
+                                          await PrefsHelper.getSelectedId();
+                                        // final stockId = staffRouteId!.first;
                                         final productId = provider
                                             .fiveGallonList.first.productId;
 
@@ -2109,6 +2107,7 @@ class _CustomerSalesDetailsScreenState
                                     showEditPriceDialog(context, item);
                                   },
                                   onTap: () {
+                                    log("Customer ID: ${widget.customerData.customerId}, Name: ${widget.customerData.customerName}, Phone: ${widget.customerData.customerPhone}");
                                     if (item.stock <= 0) {
                                       print(
                                           "No stock available for ${item.couponName}");

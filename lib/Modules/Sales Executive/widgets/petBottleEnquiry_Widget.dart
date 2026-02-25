@@ -1,0 +1,213 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../views/homeScreen/view/AddEnquiryScreen/petBottleSelectionDialog.dart';
+
+class PetBottleEnquiry_Widget extends StatelessWidget {
+  const PetBottleEnquiry_Widget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<SalesExecutiveProvider>(
+      builder: (context, provider, child) {
+        if (!provider.isPetBottleCustomer) return const SizedBox.shrink();
+
+        var selectedProducts = provider.petBottleList
+            .where((product) => product.isSelected)
+            .toList();
+
+        return Column(
+          children: [
+            if (selectedProducts.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: ListView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: selectedProducts.length,
+                    shrinkWrap: true,
+                    itemBuilder: (BuildContext context, int index) {
+                      var item = selectedProducts[index];
+
+                      return Padding(
+                        key: ValueKey('pet_item_${item.productId}'),
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 13),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text_Widget(
+                                      text: item.productName,
+                                      fontSize: font15,
+                                      fontweight: wt500,
+                                      color: blue3F9D,
+                                    ),
+                                  ),
+                                  IconButton(
+                                      onPressed: () {
+                                        provider.unselectPetBottles(
+                                            item.productName);
+                                        provider.calculateOrderTotal(
+                                            context);
+                                        provider
+                                            .clearPaymentSelections();
+                                      },
+                                      icon: const Icon(
+                                        Icons.close,
+                                      ))
+                                ],
+                              ),
+                              sizedBoxHT5,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                            text: "Required Bottles",
+                                            fontSize: font13,
+                                            fontweight: wt400,
+                                            color: grey5454),
+                                        const SizedBox(height: 5),
+                                        Container(
+                                          key: ValueKey(
+                                              'petbottle_${item.productId}'),
+                                          height: 46,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                                color: Colors.grey.shade300),
+                                            borderRadius:
+                                                BorderRadius.circular(15),
+                                          ),
+                                          child: TextFormField(
+                                            key: ValueKey(
+                                                'field_petbottle_${item.productId}'),
+                                            initialValue:
+                                                item.salesCount.toString(),
+                                            textAlign: TextAlign.center,
+                                            keyboardType: TextInputType.number,
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter
+                                                  .digitsOnly
+                                            ],
+                                            decoration: const InputDecoration(
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.zero,
+                                              border: InputBorder.none,
+                                            ),
+                                            onChanged: (value) {
+                                              int? c = int.tryParse(value);
+                                              if (c != null) {
+                                                item.salesCount = c;
+                                                provider.calculateOrderTotalDebounced(
+                                                    context);
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 15),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                            text: "Bottle Price (AED)",
+                                            fontSize: font13,
+                                            fontweight: wt400,
+                                            color: grey5454),
+                                        const SizedBox(height: 5),
+                                        Container(
+                                          height: 46,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                                color: Colors.grey.shade300),
+                                            borderRadius:
+                                                BorderRadius.circular(15),
+                                          ),
+                                          child: TextFormField(
+                                            key: ValueKey(
+                                                'field_petbottle_price_${item.productId}'),
+                                            controller: item.priceController,
+                                            textAlign: TextAlign.center,
+                                            keyboardType: const TextInputType
+                                                .numberWithOptions(
+                                                decimal: true),
+                                            decoration: const InputDecoration(
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.zero,
+                                              border: InputBorder.none,
+                                            ),
+                                            onChanged: (value) {
+                                              double? p =
+                                                  double.tryParse(value);
+                                              if (p != null) {
+                                                item.price = p;
+                                                provider.calculateOrderTotalDebounced(
+                                                    context);
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              sizedBoxHT5,
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+              ),
+            SizedBox(
+              width: double.infinity,
+              child: PrimaryButton_Widget(
+                text: 'Add Product',
+                onPressed: () {
+                  showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (BuildContext context) {
+                        return const Dialog(
+                            insetPadding: EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 40),
+                            backgroundColor: Colors.transparent,
+                            child: PetBottleSelectionDialog());
+                      });
+                },
+                width: double.infinity,
+                backgroundColor: blueF3FF,
+                textColor: blue3F9D,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
