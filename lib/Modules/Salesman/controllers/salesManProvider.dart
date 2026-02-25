@@ -5228,7 +5228,7 @@ class SalesManProvider extends ChangeNotifier {
 
     int couponBottleCount = selectedCoupons.fold(
       0,
-          (sum, c) => sum + c.redeemedCount,
+      (sum, c) => sum + c.redeemedCount,
     );
 
     int normalBottleCount = dsrSaleCount - couponBottleCount;
@@ -5238,7 +5238,7 @@ class SalesManProvider extends ChangeNotifier {
         (normalBottleCount * customerData.customerPrice) +
             selectedCoupons.fold(
               0.0,
-                  (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+              (sum, c) => sum + (c.leafPrice * c.redeemedCount),
             );
 
     List<double> allComponents = [
@@ -5256,11 +5256,13 @@ class SalesManProvider extends ChangeNotifier {
 
     print("----- ALL COMPONENTS START -----");
 
-    print("Customer Price × DSR Sale Count: ${customerData.customerPrice} × $dsrSaleCount = ${customerData.customerPrice * dsrSaleCount}");
+    print(
+        "Customer Price × DSR Sale Count: ${customerData.customerPrice} × $dsrSaleCount = ${customerData.customerPrice * dsrSaleCount}");
     print("Product Total: $productTotal");
     print("Coupon Products Total: $couponProductsTotal");
     print("Extra Agreement Grand Total: $extraAgreementGrandTotal");
-    print("Return Agreement Grand Total (Negative): -$returnAgreementGrandTotal");
+    print(
+        "Return Agreement Grand Total (Negative): -$returnAgreementGrandTotal");
     print("Coupon Discount (Negative): -$couponDiscount");
 
     if (isExcludingTax) {
@@ -6286,19 +6288,29 @@ class SalesManProvider extends ChangeNotifier {
       final existingCouponIds =
           customerCouponList.map((c) => c.couponId).toSet();
 
+      // Track updated totalLeaf values so the redemption block uses correct values
+      Map<String, int> updatedTotalLeafMap = {};
+
       Map<String, dynamic> couponBookDate = {};
+      
       for (var coupon in getSelectedCouponItems()) {
         if (existingCouponIds.contains(coupon.couponId)) {
           log("Existing coupon — add new leafCount to existing totals ${coupon.couponName}");
           // Existing coupon — add new leafCount to existing totals
           final existing = customerCouponList
               .firstWhere((c) => c.couponId == coupon.couponId);
+          final int newTotalLeaf =
+              (existing.totalLeaf + coupon.leafCount).toInt();
+          final int newCurrentStock =
+              (existing.currentStock + coupon.leafCount).toInt();
+          updatedTotalLeafMap[coupon.couponId] = newTotalLeaf;
           couponBookDate[coupon.couponId] = {
-            'TOTAL_LEAF': existing.totalLeaf + coupon.leafCount,
-            'CURRENT_STOCK': existing.currentStock + coupon.leafCount,
+            'TOTAL_LEAF': newTotalLeaf,
+            'CURRENT_STOCK': newCurrentStock,
           };
         } else {
           // New coupon — store the full map
+          updatedTotalLeafMap[coupon.couponId] = coupon.leafCount.toInt();
           couponBookDate[coupon.couponId] = {
             'BOTTLE_COUNT': coupon.numberOfBottles,
             'COUPON_ID': coupon.couponId,
@@ -6370,11 +6382,14 @@ class SalesManProvider extends ChangeNotifier {
         for (final c in selectedCoupons.where((c) => c.isCustomerCoupon)) {
           // Total redeemed from all bills (includes the current bill already saved)
           int totalRedeemed = couponRedeemedSumMap[c.couponId] ?? 0;
-          // CURRENT_STOCK = totalLeaf - totalRedeemed
-          int newCurrentStock = c.totalLeaf - totalRedeemed;
+          // Use updated totalLeaf if this coupon was also added in this sale, otherwise use original
+          int effectiveTotalLeaf =
+              updatedTotalLeafMap[c.couponId] ?? c.totalLeaf;
+          // CURRENT_STOCK = effectiveTotalLeaf - totalRedeemed
+          int newCurrentStock = effectiveTotalLeaf - totalRedeemed;
           if (newCurrentStock < 0) newCurrentStock = 0;
 
-          log("Coupon ${c.couponName}: totalLeaf=${c.totalLeaf}, totalRedeemed=$totalRedeemed, newCurrentStock=$newCurrentStock");
+          log("Coupon ${c.couponName}: effectiveTotalLeaf=$effectiveTotalLeaf (original=${c.totalLeaf}), totalRedeemed=$totalRedeemed, newCurrentStock=$newCurrentStock");
 
           await db
               .collection("CUSTOMERS")
@@ -11803,10 +11818,9 @@ class SalesManProvider extends ChangeNotifier {
       print("askaksdkdkdk");
       couponsDataList.clear();
 
-
       for (var element in query.docs) {
         Map<dynamic, dynamic> map = element.data();
-        
+
         couponsDataList.add(CouponDetailsModel(
           map["COUPON_ID"] ?? "",
           map["COUPON_IMAGE"] ?? "",
@@ -11878,7 +11892,7 @@ class SalesManProvider extends ChangeNotifier {
   //   }
   // }
 
-Future<void> fetchCouponsStaff(String salesmanId) async {
+  Future<void> fetchCouponsStaff(String salesmanId) async {
     print("fetchCouponsStaff called for salesmanId: $salesmanId");
     couponsDataList.clear();
     notifyListeners();
@@ -11898,7 +11912,6 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
 
           if (map["COUPON_ID"] != null &&
               map["COUPON_ID"].toString().isNotEmpty) {
-
             couponsDataList.add(CouponDetailsModel(
               map["COUPON_ID"] ?? "",
               map["COUPON_IMAGE"] ?? "",
@@ -11925,6 +11938,7 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
       print("Error fetching salesman coupons: $e");
     }
   }
+
   String dailyClosingStatus = "";
   fetchDailyClosingStatus(String regionId, String routeNumber) async {
     dailyClosingStatus = "";
@@ -15573,8 +15587,6 @@ Future<void> fetchCouponsStaff(String salesmanId) async {
         cancelAgreementMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
         cancelAgreementMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
       }
-
-
 
       await db
           .collection("CUSTOMER_CARE_LOGS")
