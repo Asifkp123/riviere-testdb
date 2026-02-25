@@ -240,7 +240,8 @@ class salesReport_dashboardScreen extends StatelessWidget {
                   children: [
                     Consumer<SaleReportScreenProvider>(
                       builder: (context22,reportPro,child) {
-                        double finalAmount = reportPro.totalSalesAmount - reportPro.totalPenalty;
+                        double finalAmount = reportPro.totalSalesAmount;
+                        // double finalAmount = reportPro.totalSalesAmount - reportPro.totalPenalty;
                         return Text_Widget(
                           text: "${amountFormat(finalAmount)} AED",
                           fontSize:font32,
