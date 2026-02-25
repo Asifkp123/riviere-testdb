@@ -7878,6 +7878,76 @@ class CashierProvider with ChangeNotifier {
         }
       }
 
+      if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+        final bottleData = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
+
+        if (agreementType == "NEW" || agreementType == "EXTRA") {
+          double deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
+          double depositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+          final depositName = "Five Gallon Bottle Deposit";
+
+          if (!productMap.containsKey(depositName)) {
+            productMap[depositName] = {
+              'name': depositName,
+              'count': 0.0,
+              'totalAmount': 0.0,
+              'category': 'Five Gallon Deposit',
+              'details': []
+            };
+          }
+
+          productMap[depositName]!['count'] += deposit;
+          productMap[depositName]!['totalAmount'] += deposit * depositPrice;
+          productMap[depositName]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'deposit': deposit,
+            'unitPrice': depositPrice,
+            'amount': deposit * depositPrice,
+          });
+        }
+      }
+
+      // ----------------------------------------------------------
+      // COUPON BOOK SOLD (COUPON_DATA)  ← MOVED INSIDE THE LOOP
+      // ----------------------------------------------------------
+      if (data["COUPON_BOOK"] == "YES" && data["COUPON_DATA"] is Map) {
+        final couponDataMap = Map<String, dynamic>.from(data["COUPON_DATA"] as Map);
+
+        for (var entry in couponDataMap.entries) {
+          final couponEntry = Map<String, dynamic>.from(entry.value as Map);
+
+          final String couponName = (couponEntry["NAME"] ?? "Coupon Book").toString();
+          final int quantity = (couponEntry["QUANTITY"] ?? 0) as int;
+          final double price = (couponEntry["PRICE"] ?? 0).toDouble();
+          final double vatAmount = (couponEntry["COUPON_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+
+          if (quantity <= 0) continue;
+
+          final double lineAmount = vatAmount > 0 ? vatAmount : price * quantity;
+
+          productMap.putIfAbsent(couponName, () => {
+            'name': couponName,
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': "Coupon",
+            'details': []
+          });
+
+          productMap[couponName]!['count'] += quantity.toDouble();
+          productMap[couponName]!['totalAmount'] += lineAmount;
+
+          productMap[couponName]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'quantity': quantity.toDouble(),
+            'unitPrice': price,
+            'amount': lineAmount,
+          });
+        }
+      }
+
       // ----------------------------------------------------------
       // PRODUCTS
       // ----------------------------------------------------------
@@ -7927,7 +7997,8 @@ class CashierProvider with ChangeNotifier {
           });
         }
       }
-    }
+
+    } // ← END OF FOR LOOP
 
     // ----------------------------------------------------------
     // AGGREGATE + RECALCULATE TOTALS (IMPORTANT)
@@ -7972,6 +8043,7 @@ class CashierProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
   Future<void> fetchTotalProductsByRouteFromTotalSales(
       String routeId, regionId) async {
     print("routeId: $routeId");
