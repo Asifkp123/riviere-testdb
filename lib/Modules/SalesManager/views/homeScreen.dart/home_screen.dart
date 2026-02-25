@@ -1337,6 +1337,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                               smHPro.fetchDiscountPrice('PENDING',firstDate,endDate);
                               smHPro.updateDiscountPrice('Pending');
+                              smHPro.setSelectedDiscountPriceType("WATER_PRICE");
                               callNext(const DiscountPriceScreen(), context);
                             },
                             child: Container(
