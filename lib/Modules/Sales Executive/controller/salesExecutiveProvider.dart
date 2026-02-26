@@ -6155,9 +6155,21 @@ class SalesExecutiveProvider with ChangeNotifier {
     taxableTotal = 0.0;
     positiveOnlyGrandTotal = 0.0;
 
-    int totalCouponUnits = selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
+    // int totalCouponUnits = selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
     double waterPrice = double.parse(enquiryCustomerWaterPriceCt.text);
-    double couponDiscount = totalCouponUnits * waterPrice;
+    // double couponDiscount = totalCouponUnits * waterPrice;
+
+    // Total redeemed leaf units
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
+
+// Calculate coupon discount using each coupon's leafPrice
+    double couponDiscount = selectedCoupons.fold(
+      0.0,
+          (sum, c) => sum + (c.redeemedCount * c.leafPrice),
+    );
 
     double fiveGallonTotal = fiveGallonTotalPrize;
 
@@ -6187,7 +6199,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         couponsTotal +
         waterTotal +
         gridCouponTotal  // ✅ Added here
-        - couponDiscount;
+        - (waterPrice*totalCouponUnits);
 
     double fiveGallonDepositAmount = depositQuantity * fiveGallonBottlePrice;
 
@@ -6209,6 +6221,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
 
+    print('$couponDiscount JKFKERJFNREF ');
     // ----------------------------------------
 // ✅ POSITIVE ONLY GRAND TOTAL
 // ----------------------------------------
@@ -6222,16 +6235,28 @@ class SalesExecutiveProvider with ChangeNotifier {
       -couponDiscount,          // NEGATIVE
 
       // Deposits
-      fiveGallonDepositAmount,  // +
+      // fiveGallonDepositAmount,  // +
       accessoriesDepositAmount, // +
 
       // VAT
       vatValue,                 // May be 0 or positive
     ];
+    print("===== COMPONENT BREAKDOWN =====");
+
+    print("Five Gallon Total           : $fiveGallonTotal");
+    print("PET Bottle Total            : $petBottleTotal");
+    print("Accessories Total           : $accessoriesTotal");
+    print("Coupons Total               : $couponsTotal");
+    print("Water Total                 : $waterTotal");
+    print("Grid Coupon Total           : $gridCouponTotal");
+    print("Coupon Discount (NEGATIVE)  : -$couponDiscount");
+    print("Accessories Deposit Amount  : $accessoriesDepositAmount");
+    print("VAT Value                   : $vatValue");
+
 
     positiveOnlyGrandTotal = allComponents
         .where((value) => value > 0)
-        .fold(0.0, (sum, value) => sum + value);
+        .fold(0.0, (sum, value) => sum + value) -  (waterPrice*totalCouponUnits) + (couponDiscount);
 
     print("PositiveOnlyGrandTotal => $positiveOnlyGrandTotal");
 
