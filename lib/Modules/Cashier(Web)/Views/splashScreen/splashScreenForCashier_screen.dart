@@ -38,8 +38,6 @@ class _SplashScreenState extends State<SplashScreenForCashier> {
         authProForCashier.  userAuthorizedForCashier(user, context);
       }
     });
-
-
   }
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
@@ -47,8 +45,7 @@ class _SplashScreenState extends State<SplashScreenForCashier> {
   }
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Center(
