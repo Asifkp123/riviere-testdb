@@ -607,7 +607,7 @@ class CouponSaleForCashier extends StatelessWidget {
                         : GestureDetector(
                       onTap: () {
                         if (provider.isCashSettled) {
-                          showToast("Cash already settled. Cannot edit.");
+                          showToast("Cashier already settled. Cannot edit.");
                           return;
                         }
                         _showReceivedEditDialog(
