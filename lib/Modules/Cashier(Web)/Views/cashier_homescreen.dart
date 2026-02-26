@@ -1868,7 +1868,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                       ),
                       SizedBox(height:10),
                       const Align(
-                          alignment: Alignment.topRight,
+                          // alignment: Alignment.topRight,
                           child: Text("Sale by cash sheet"))
                     ],
                   ),
@@ -4328,17 +4328,24 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
     print('   Payment List: $paymentList');
 
     if (paymentList.isEmpty) {
-      print('   ⚠️ Skipping - No payment type');
-      return;
+      // RETURN bills have empty PAYMENT_TYPE — treat as CASH so delivered bottles still appear
+      List<dynamic> agreementsCheck = billData['AGREEMENTS'] ?? [];
+      if (agreementsCheck.contains('RETURN')) {
+        print('   ℹ️ RETURN bill with empty PAYMENT_TYPE — defaulting to CASH');
+        paymentList = ['CASH'];
+      } else {
+        print('   ⚠️ Skipping - No payment type');
+        return;
+      }
     }
 
     final String billTaxCategory = (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
 
-    // ✅ NEW: Read COUPON_DETAILS array for multi-coupon
+    // Read COUPON_DETAILS array for multi-coupon
     final List<dynamic> couponDetailsList =
         (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
 
-    // ✅ Total redeemed coupon count across all coupons
+    // Total redeemed coupon count across all coupons
     final double couponCount = couponDetailsList.fold(
       0.0,
           (sum, entry) =>
@@ -4378,7 +4385,9 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
 
       print('   Total Qty: $totalQty, Deposit to subtract: $depositQtyToSubtract');
 
-      // ✅ NEW: Handle each coupon entry from COUPON_DETAILS separately
+      // BLOCK 1: Coupon redemptions from COUPON_DETAILS
+      // Creates "FIVE_GALLON_BOTTLE (couponName)" rows with COUPON mode
+      // Uses redeemed_count = how many bottles were delivered via coupon today
       bool hasCoupon = paymentList.any((p) => p.toString().toUpperCase() == 'COUPON');
 
       if (hasCoupon && couponDetailsList.isNotEmpty) {
@@ -4398,9 +4407,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           const double couponVat = 0.0;
           final double couponNet = couponTaxable;
 
-          // ✅ Key uses coupon name so different coupon types are separate rows
           final couponKey = '$itemName-$couponMode-$leafPrice-$couponName';
-          print('   → COUPON: name=$couponName, qty=$couponQty, leafPrice=$leafPrice, total=$totalAmount');
+          print('   → COUPON Redemption: name=$couponName, qty=$couponQty, leafPrice=$leafPrice, total=$totalAmount');
 
           if (groupedData.containsKey(couponKey)) {
             groupedData[couponKey]!['qty'] += couponQty;
@@ -4619,7 +4627,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       }
     }
 
-    // ✅ PRODUCTS
+    // PRODUCTS
     if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
       final productsMap = billData['PRODUCTS'] as Map<String, dynamic>;
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
@@ -4696,11 +4704,14 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       }
     }
 
-    // ✅ NEW: COUPON_DETAILS - coupon products sold (replacing old COUPON_DATA map)
-    if (couponDetailsList.isNotEmpty) {
-      print('   Processing ${couponDetailsList.length} COUPON_DETAILS entries');
+    // BLOCK 2: Coupon booklet SALES from COUPON_DATA map
+    // Each entry key = coupon name (e.g. "A Coupon 10+1")
+    // QUANTITY = how many booklets sold, PRICE = price per booklet
+    // Mode is taken from non-COUPON payment type (CASH/CREDIT)
+    if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
+      final couponDataMap = billData['COUPON_DATA'] as Map<String, dynamic>;
+      print('   Processing ${couponDataMap.length} COUPON_DATA entries (booklet sales)');
 
-      // Find non-COUPON payment type for coupon product rows
       String modeOfSale = 'UNKNOWN';
       for (var payment in paymentList) {
         String mode = payment.toString().toUpperCase();
@@ -4712,22 +4723,16 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       }
 
       if (modeOfSale != 'UNKNOWN') {
-        for (var couponEntry in couponDetailsList) {
-          if (couponEntry is! Map) continue;
+        couponDataMap.forEach((couponKey, couponEntry) {
+          if (couponEntry is! Map) return;
 
-          final String couponName =
-          (couponEntry['coupon_name'] ?? '').toString().trim();
-          final int leafCount = (couponEntry['leaf_count'] ?? 0) as int;
-          final double leafPrice = (couponEntry['leaf_price'] ?? 0).toDouble();
-          final int redeemedCount = (couponEntry['redeemed_count'] ?? 0) as int;
+          final String couponName = (couponEntry['NAME'] ?? couponKey).toString().trim();
+          final double qty = (couponEntry['QUANTITY'] ?? 0).toDouble();
+          final double price = (couponEntry['PRICE'] ?? 0).toDouble();
 
-          // ✅ Coupon product = leaf_count (total leaves sold, not redeemed)
-          final double qty = leafCount.toDouble();
-          final double price = leafPrice;
+          if (qty <= 0 || price <= 0) return;
 
-          if (qty <= 0 || couponName.isEmpty) continue;
-
-          print('   Coupon Product: $couponName, leafCount=$leafCount, leafPrice=$leafPrice, redeemed=$redeemedCount');
+          print('   → COUPON_DATA Sale: name=$couponName, qty=$qty, price=$price, mode=$modeOfSale');
 
           double unitPrice;
           double itemTaxable;
@@ -4746,8 +4751,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
             itemNet = itemTaxable + itemVat;
           }
 
-          final key = '$couponName-$modeOfSale-$price';
-          print('   → Coupon Product Key: $key');
+          final String couponSaleItemName = 'COUPON SALE: $couponName';
+          final key = '$couponSaleItemName-$modeOfSale-$price';
 
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += qty;
@@ -4756,7 +4761,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
             groupedData[key]!['net'] += itemNet;
           } else {
             groupedData[key] = {
-              'item': couponName,
+              'item': couponSaleItemName,
               'mode': modeOfSale,
               'qty': qty,
               'price': unitPrice,
@@ -4765,7 +4770,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
               'net': itemNet,
             };
           }
-        }
+        });
       }
     }
 
@@ -4970,9 +4975,10 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
         !upperItem.contains('DEPOSIT') &&
         !upperItem.contains('FOC')) return 3;
     if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FOC')) return 4;
+    if (upperItem.contains('COUPON_SALE') || upperItem.contains('COUPON SALE')) return 5;
     if (itemName.contains('ml') || itemName.contains('ML') ||
-        itemName.contains('pcs') || itemName.contains('Pcs')) return 5;
-    return 6;
+        itemName.contains('pcs') || itemName.contains('Pcs')) return 6;
+    return 7;
   }
 
   int _getModeOrder(String mode) {
@@ -5049,5 +5055,3 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
     ],
   );
 }
-
-
