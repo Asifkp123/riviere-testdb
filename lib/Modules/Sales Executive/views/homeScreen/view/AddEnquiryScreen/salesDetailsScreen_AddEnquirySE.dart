@@ -3607,8 +3607,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                                     // }
 
                                     if (!hasValidationErrors) {
-                                      if (authPro.fixedOtpList
-                                          .contains("8590022047")) {
+                                      if (authPro.fixedOtpList.contains("8590022047")) {
+                                        print("ifsectoin,,");
                                         callNextReplacement(
                                             NewAgreementOtpScreenForSalesScreen(
                                               phoneNumber: "8590022047",
@@ -3628,6 +3628,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                             ),
                                             context);
                                       } else {
+                                        print('elseeeeeeeeeeeeeee');
                                         salesmanPro.sendOTPForNewAgreement(
                                             context,
                                             provider

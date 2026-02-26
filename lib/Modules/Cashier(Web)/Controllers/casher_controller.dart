@@ -14175,8 +14175,12 @@ class CashierProvider with ChangeNotifier {
     print('Fetching bills for route: $routeNumber, region: $regionId');
     try {
       loaderBool = true;
-      todayBillsMap.clear();
+      print(loaderBool);
+      print("loaderBool");
       notifyListeners();
+      todayBillsMap.clear();
+      todayLostAdjustmentMap.clear();
+
 
       final QuerySnapshot snapshot = await db
           .collection('BILLS')
@@ -17854,12 +17858,12 @@ class CashierProvider with ChangeNotifier {
         salesByCashSummaryTotals = {};
         notifyListeners();
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("No sales data found for today"),
-            duration: Duration(seconds: 2),
-          ),
-        );
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(
+        //     content: Text("No sales data found for today"),
+        //     duration: Duration(seconds: 2),
+        //   ),
+        // );
 
         return;
       }
@@ -18353,7 +18357,8 @@ class CashierProvider with ChangeNotifier {
     String regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     try {
       couponReceivedList.clear();
 

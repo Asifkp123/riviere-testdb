@@ -28,10 +28,12 @@ import '../Admin(web)/controllers/admin_controllers.dart';
 import '../SalesManager/views/Customers/views/Customer HomeScreen/Customer Details/CustomerDetails_Activity.dart';
 import '../Salesman/Dialogs/markVacation.dart';
 import '../Salesman/Dialogs/shiftCustomerLocation.dart';
+import '../Salesman/controllers/ServiceRequestControllers.dart';
 import '../Salesman/controllers/customerDetailScreenController.dart';
 import '../Salesman/views/customerScreen/views/customerDetailsScreen/in_hand_product_for_salesman.dart';
 import '../Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
 import '../Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
+import '../Salesman/views/customerScreen/views/customerDetailsScreen/update_foc_price_screen.dart';
 import 'Dialogs/deactivateCustomersDialog.dart';
 import 'controller/serviceAgreementControllerForSE.dart';
 import 'inhand_products_for_executive.dart';
@@ -144,27 +146,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Spacer(),
-                          Consumer<SalesExecutiveProvider>(
-                            builder: (context, value, child) {
-                              if (value.isEditFOC) return SizedBox();
 
-                              return IconTextButton_Widget(
-                                image: 'assets/icons/edit_Icon.png',
-                                label: 'Edit',
-                                onPressed: () {
-                                  value.setFoc( data!.approvedFocBottles.toString());
-
-                                  value.toggleFOCEdit(true);
-                                },
-                                backgroundColor: blue8ED0,
-                                iconColor: whiteFFFF,
-                                width: 70,
-                                height: 30,
-                                borderRadius: 4,
-                              );
-                            },
-                          ),
                         ],
                       ),
                       Row(
@@ -215,7 +197,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   Consumer<CustomerDetailsProvider>(
                                       builder: (context58, cPro, _) {
                                     return Text_Widget(
-                                      text: cPro.weeklyAverage.toString(),
+                                      text: cPro.weeklyAverage.toStringAsFixed(2),
                                       fontSize: font16,
                                       fontweight: wt700,
                                       color: blue8ED0,
@@ -265,105 +247,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Consumer<SalesExecutiveProvider>(
-                        builder: (context, value4, child) {
-                          if (!value4.isEditFOC) return SizedBox();
 
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                flex: 3,
-                                child: TextFormField_Widget(
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly
-                                  ],
-                                  keyboardType: TextInputType.number,
-                                  controller: value4.enquiryCustomerFOCBottleCt,
-                                  title: "FOC Bottles",
-                                  onChanged: (String value) {
-                                    value4.fetchBottlePriceCalculation(value);
-                                  },
-                                  validator: (value) {
-                                    return null;
-                                  },
-                                ),
-                              ),
-                              SizedBox(width: 15),
-                              Consumer<SalesExecutiveProvider>(
-                                builder: (context, value, child) {
-                                  if (!value.isEditFOC) return const SizedBox();
-
-                                  return Expanded(
-                                    flex: 1,
-                                    child: Column(
-                                      children: [
-                                        const SizedBox(height: 30),
-                                        value.isSavingFOC
-                                            ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.blue,
-                                          ),
-                                        ):IconTextButton_Widget(
-                                          label: value.isSavingFOC ? '' : 'Save',
-                                          onPressed: () async {
-                                            final foc = int.tryParse(value.enquiryCustomerFOCBottleCt.text) ?? 0;
-
-                                            if (foc <= 0) {
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text('Please enter FOC bottle count'),
-                                                  backgroundColor: Colors.red,
-                                                ),
-                                              );
-                                              return;
-                                            }
-
-                                            if (foc == data!.approvedFocBottles) {
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text('This FOC bottle count is already approved'),
-                                                  backgroundColor: Colors.orange,
-                                                  duration: Duration(seconds: 2),
-                                                ),
-                                              );
-                                              return;
-                                            }
-                                            await value.saveFocBottleDetails(
-                                              context: context,
-                                              customerId: data!.customerId,
-                                              enquiryId: data!.enquiryId,
-                                              userName: addedByName,
-                                              userPhone: addedByPhone,
-                                              userId: addedById,
-                                              initialFoc: data!.approvedFocBottles,
-                                              initialMfoc: data!.approvedMarketingFocBottles ?? 0,
-                                              initialPrice: data!.customerPrice,
-                                            );
-
-                                            // ✅ Then close edit mode
-                                            value.toggleFOCEdit(false);
-                                          },
-                                          backgroundColor: blue8ED0,
-                                          iconColor: whiteFFFF,
-                                          width: 70,
-                                          height: 40,
-                                          borderRadius: 4,
-                                          image: 'assets/icons/edit_Icon.png',
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
-                          );
-                        },
-                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -703,24 +587,24 @@ class CustomerDetailsScreen extends StatelessWidget {
                             sizedBoxHT5,
                             Text_Widget(
                                 text: data!.previousSupplier, fontSize: font14),
-                            if (int.tryParse(v10.enquiryCustomerFOCBottleCt.text) !=(data!.approvedFocBottles)) Column(
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Requested Bottles",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                // Text_Widget(
-                                //     text: customerData.focBottlesCount.toString(),
-                                //     fontSize: font14),
-                                Text_Widget(
-                                  text: v10.enquiryCustomerFOCBottleCt.text,
-                                  fontSize: font14,
-                                ),
-
-                              ],
-                            ),
+                            // if (int.tryParse(v10.enquiryCustomerFOCBottleCt.text) !=(data!.approvedFocBottles)) Column(
+                            //   children: [
+                            //     sizedBoxHT10,
+                            //     Text_Widget(
+                            //         text: "Requested Bottles",
+                            //         color: grey9B9B,
+                            //         fontSize: font12),
+                            //     sizedBoxHT5,
+                            //     // Text_Widget(
+                            //     //     text: customerData.focBottlesCount.toString(),
+                            //     //     fontSize: font14),
+                            //     Text_Widget(
+                            //       text: v10.enquiryCustomerFOCBottleCt.text,
+                            //       fontSize: font14,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
                             if (data!.approvedFocBottles > 0)
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -947,8 +831,54 @@ class CustomerDetailsScreen extends StatelessWidget {
                   couponsData: data!.coupons,
                 ),
               ),
-              
               sizedBoxHT8,
+              Consumer3<Servicerequestcontrollers, CustomerDetailsProvider,SalesExecutiveProvider>(
+                  builder: (context8, pro, customerPro,salesExePro, child) {
+                    return InkWell(
+                      onTap: () async {
+                        salesExePro.fetchFocRequestStatus(data!.customerId);
+                        salesExePro.fetchMarketingFocRequestStatus(data!.customerId);
+                        salesExePro.fetchPriceApprovalStatus(data!.customerId, data!.enquiryId);
+
+                        callNext(UpdateFOCAndPriceScreen(customerData: data!, addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone), context);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        padding:
+                        const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          children: [
+                            const CircleAvatar(
+                              backgroundColor: Color(0xFFFFF5EC),
+                              child: ImageIcon(
+                                  AssetImage('assets/editIcons.png'),
+                                  color: red70000,
+                                  size: 20),
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: "Requests",
+                              fontSize: font14,
+                            ),
+                            const Spacer(),
+                            const Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: Icon(
+                                Icons.navigate_next_outlined,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+
+
               Consumer<CustomerDetailsProvider>(
                   builder: (context25, customerPro, child) {
                 return InkWell(

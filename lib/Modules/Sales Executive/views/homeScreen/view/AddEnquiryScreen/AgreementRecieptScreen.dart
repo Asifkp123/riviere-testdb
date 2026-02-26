@@ -102,9 +102,19 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
       print("hasFocInItems: $hasFocInItems");
       provider.updateIndex(hasNewAgreement ? 0 : 1);
       provider.notifyAgreementPdf(hasNewAgreement); // Set isAccessoryGenerated based on agreementItems
+      // if (executiveProvider.saleGrandTotalAmount == 0.0) {
+      //   // If there are FOC items, show the agreement even if total is 0.0
+      //   if (hasFocInItems) {
+      //     provider.notifyAgreementPdf(true);
+      //     provider.updateIndex(0);
+      //   } else {
+      //     provider.notifyAgreementPdf(false);
+      //   }
+      // } else {
+      //   provider.notifyAgreementPdf(true);
+      // }provider.isAccessoryGenerated
       if (executiveProvider.saleGrandTotalAmount == 0.0) {
-        // If there are FOC items, show the agreement even if total is 0.0
-        if (hasFocInItems) {
+        if (hasFocInItems || widget.agreementItems.isNotEmpty) {
           provider.notifyAgreementPdf(true);
           provider.updateIndex(0);
         } else {
@@ -2872,8 +2882,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                               ),
                             ),
                           ),
-                          provider.isAccessoryGenerated
-                              ? Padding(
+                          // provider.isAccessoryGenerated
+                          provider.isAccessoryGenerated &&
+                              widget.items.any((item) => (item['quantity'] is num ? item['quantity'].toDouble() : double.tryParse(item['quantity'].toString()) ?? 0) > 0)
+                              ?  Padding(
                             padding:
                             const EdgeInsets.symmetric(vertical: 15.0),
                             child: Row(
