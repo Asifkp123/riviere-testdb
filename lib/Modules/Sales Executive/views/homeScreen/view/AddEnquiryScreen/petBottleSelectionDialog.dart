@@ -82,8 +82,8 @@ class PetBottleSelectionDialog extends StatelessWidget {
                                   provider.selectPetBottles(item.productName);
                                   Navigator.pop(context);
                                 }
-                                // provider.calculateOrderTotal(context);
-                                // provider.clearPaymentSelections();
+                                provider.calculateOrderTotal(context);
+                                provider.clearPaymentSelections();
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),

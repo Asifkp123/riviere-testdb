@@ -17,6 +17,7 @@ import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/cancelledDSRModelForSalemanager.dart';
 import '../modalClass/deliveryOrdelModel.dart';
 import '../modalClass/discountPriceModel.dart';
+import '../modalClass/discountProductModelClass.dart';
 import '../modalClass/modalClass.dart';
 import '../modalClass/serviceAgreementModelForSalesManager.dart';
 import '../modelsScreen/percentage_Model.dart';
@@ -4147,4 +4148,133 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print('Error adding reject remark: $e');
     }
   }
+
+  List<PetBottleDiscountModel> petBottleDiscountApprovalList = [];
+  bool isFetchingPetBottleDiscounts = false;
+  String petBottleDiscountStatus = "Pending";
+  String pbFromDate = '';
+  String pbToDate = '';
+  DateTime? pbFromDateTime;
+  DateTime? pbToDateTime;
+
+  void updatePetBottleDiscountStatus(String status) {
+    petBottleDiscountStatus = status;
+    notifyListeners();
+  }
+
+  void updateDiscountProductPrice(String docId, int productIndex, double newPrice) {
+    final itemIndex = petBottleDiscountApprovalList.indexWhere((e) => e.docId == docId);
+    if (itemIndex != -1) {
+      petBottleDiscountApprovalList[itemIndex].products[productIndex].productPrice = newPrice;
+    }
+  }
+
+
+  void setPbFromDate(DateTime date) {
+    pbFromDateTime = date;
+    pbFromDate = DateFormat('dd/MM/yyyy').format(date);
+    notifyListeners();
+  }
+
+  void setPbToDate(DateTime date) {
+    pbToDateTime = date;
+    pbToDate = DateFormat('dd/MM/yyyy').format(date);
+    notifyListeners();
+  }
+
+  Future<void> fetchPetBottleDiscountApprovals(
+      String status,
+      DateTime fromDate,
+      DateTime toDate,
+      ) async {
+    try {
+      isFetchingPetBottleDiscounts = true;
+      petBottleDiscountApprovalList.clear();
+      notifyListeners();
+
+      final prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+
+      if (regionId == null || regionId.isEmpty) {
+        debugPrint("Region ID not found in prefs");
+        return;
+      }
+
+      final QuerySnapshot snapshot = await db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("APPROVAL_STATUS", isEqualTo: status)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: toDate)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      petBottleDiscountApprovalList = snapshot.docs.map((doc) {
+        return PetBottleDiscountModel.fromMap(doc.data() as Map<String, dynamic>);
+      }).toList();
+
+      debugPrint("Fetched ${petBottleDiscountApprovalList.length} records");
+    } catch (e) {
+      debugPrint("Error fetching pet bottle discounts: $e");
+    } finally {
+      isFetchingPetBottleDiscounts = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updatePetBottleDiscountApprovalStatus(
+      BuildContext context,
+      String docId,
+      String status,
+      String remarks,
+      ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? loginUserId = prefs.getString('userId');
+      String? loginUserName = prefs.getString('userName');
+
+      final item = petBottleDiscountApprovalList.firstWhere((e) => e.docId == docId);
+
+      List<Map<String, dynamic>> updatedProducts = item.products.map((p) => {
+        "PRODUCT_ID": p.productId,
+        "PRODUCT_NAME": p.productName,
+        "ACTUAL_PRICE": p.actualPrice,
+        "PRODUCT_PRICE": p.productPrice,
+        "DISCOUNT_AMOUNT": p.actualPrice - p.productPrice,
+        "DISCOUNT_PERCENTAGE": p.actualPrice > 0
+            ? (((p.actualPrice - p.productPrice) / p.actualPrice) * 100).toStringAsFixed(2)
+            : '0',
+        "COUNT": p.count,
+        "TOTAL_EDITED_AMOUNT": p.productPrice * p.count,
+        "TOTAL_ACTUAL_AMOUNT": p.actualPrice * p.count,
+      }).toList();
+
+      await db.collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS").doc(docId).update({
+        "APPROVAL_STATUS": status,
+        "PRODUCTS": updatedProducts,
+        "APPROVED_REJECTED_BY_ID": loginUserId ?? '',
+        "APPROVED_REJECTED_BY_NAME": loginUserName ?? '',
+        "APPROVED_REJECTED_REMARKS": remarks,
+        "APPROVED_REJECTED_DATE": FieldValue.serverTimestamp(),
+        "APPROVED_REJECTED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+      });
+
+      petBottleDiscountApprovalList.removeWhere((e) => e.docId == docId);
+      String? changedStatus;
+      status == "APPROVED"?changedStatus = 'Approved':'Rejected';
+      ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+          content: Text("Discount $changedStatus Successfully"),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+        ),
+      );
+      notifyListeners();
+
+      debugPrint("Status updated to $status for docId: $docId");
+    } catch (e) {
+      debugPrint("Error updating status: $e");
+    }
+  }
+
 }
