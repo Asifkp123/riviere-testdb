@@ -840,6 +840,7 @@ void showToast(String message) {
     backgroundColor: Colors.red,
     textColor: Colors.white,
     gravity: ToastGravity.TOP,
+    timeInSecForIosWeb: 3,
     toastLength: Toast.LENGTH_SHORT,
   );
 }
