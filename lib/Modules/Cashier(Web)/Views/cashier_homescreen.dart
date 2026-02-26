@@ -1395,7 +1395,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                     if (cashierPro.isRouteReportSelected) {
                                       // Route-wise fetching
                                       await cashierPro
-                                          .fetchTodayBillsToGlobalMapByRoute(
+                                            .fetchTodayBillsToGlobalMapByRoute(
                                               widget.routeNumber,
                                               widget.regionId,
                                               firstDate,
@@ -1622,7 +1622,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                     ),
                   ),
                   Consumer<CashierProvider>(
-                    builder: (context, cashierPro, child) {
+                    builder: (context32, cashierPro, child) {
                       final isExpanded = cashierPro.isExpanded;
                       final buttonText = isExpanded ? "Hide Report" : "Report";
                       final Color backgroundColor =
@@ -1653,6 +1653,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             shadowColor: Colors.black45,
                           ),
                           onPressed: () async {
+
+                              cashierPro.toggleExpand();
+
                             if (widget.fromWhere != 'SALES_EXECUTIVE') {
                               String? currentlySelectedStaffId;
 
@@ -1682,6 +1685,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
 
                               // IMPORTANT: Check if route-wise report is selected
                               if (cashierPro.isRouteReportSelected) {
+                                print("objectssssssssssssssss");
                                 // Route-wise fetching
                                 await cashierPro
                                     .fetchTodayBillsToGlobalMapByRoute(
@@ -1690,14 +1694,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         startOfDay,
                                         endOfDay);
                               } else if (currentlySelectedStaffId != null) {
-                                cashierPro.fetchTodayBillsToGlobalMap(
+                                await   cashierPro.fetchTodayBillsToGlobalMap(
                                     currentlySelectedStaffId,
                                     startOfDay,
                                     endOfDay);
                               } else {
                                 // Handle the case where no StaffId is selected
                                 try {
-                                  cashierPro.fetchTodayBillsToGlobalMap(
+                                  await  cashierPro.fetchTodayBillsToGlobalMap(
                                       currentlySelectedStaffId!,
                                       startOfDay,
                                       endOfDay);
@@ -1728,7 +1732,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         startOfDay,
                                         endOfDay);
                               } else if (widget.docId != '') {
-                                cashierPro.fetchTodayBillsToGlobalMap(
+                                await   cashierPro.fetchTodayBillsToGlobalMap(
                                     widget.docId, startOfDay, endOfDay);
                               }
                             }
@@ -1757,7 +1761,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             );
 
                             // Toggle the expansion using the correct provider instance
-                            cashierPro.toggleExpand();
+                            // cashierPro.toggleExpand();
+                            print(cashierPro.isExpanded);
+                            print(cashierPro.loaderBool);
+                            print("sssssssssssss");
                           },
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
