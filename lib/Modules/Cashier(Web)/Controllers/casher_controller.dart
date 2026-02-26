@@ -18341,7 +18341,8 @@ class CashierProvider with ChangeNotifier {
     String regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     try {
       couponReceivedList.clear();
 

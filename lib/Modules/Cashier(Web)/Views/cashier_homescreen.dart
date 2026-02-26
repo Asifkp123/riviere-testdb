@@ -1217,6 +1217,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                 );
                               },
                             ),
+                            sizedBoxWT10,
                             Row(
                               children: [
                                 Consumer<CashierProvider>(

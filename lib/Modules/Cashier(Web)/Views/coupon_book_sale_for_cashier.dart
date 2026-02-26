@@ -605,12 +605,18 @@ class CouponSaleForCashier extends StatelessWidget {
                         : alreadyEdited
                         ? const Icon(Icons.check_circle, color: Colors.green, size: 18)
                         : GestureDetector(
-                      onTap: () => _showReceivedEditDialog(
-                        context,
-                        provider,
-                        row,
-                        couponKey,
-                      ),
+                      onTap: () {
+                        if (provider.isCashSettled) {
+                          showToast("Cash already settled. Cannot edit.");
+                          return;
+                        }
+                        _showReceivedEditDialog(
+                          context,
+                          provider,
+                          row,
+                          couponKey,
+                        );
+                      },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
