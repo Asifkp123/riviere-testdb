@@ -5250,7 +5250,7 @@ class SalesManProvider extends ChangeNotifier {
       -returnAgreementGrandTotal,
       -couponDiscount,
       if (isExcludingTax) vatAmount,
-      lostAgreementTotalFacility,
+      // lostAgreementTotalFacility,
       lostDeposit,
       lostItemsDeposit,
     ];
@@ -6961,6 +6961,8 @@ class SalesManProvider extends ChangeNotifier {
   async {
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
+
+
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
     salesMap["RETURN_BOTTLES"] =
         (customerData.dsrBottles - lostDepositQuantity) + cancelledFocBottles;

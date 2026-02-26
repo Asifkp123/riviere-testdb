@@ -13,8 +13,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
+import 'package:riviere/Modules/Cashier(Web)/Services/region_sale_repor_cash_sheet/region_sale_report_cash_sheet_pdf.dart';
+import 'package:riviere/Modules/Cashier(Web)/Services/region_sale_repor_cash_sheet/region_sale_report_cash_sheet_excel.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart';
+import 'package:riviere/Modules/store manager (Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 
@@ -7871,10 +7873,12 @@ class CashierProvider with ChangeNotifier {
 
           final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
           final double unitPrice = (couponMap["leaf_price"] ?? 0).toDouble();
-          final double totalAmount = (couponMap["total_amount"] ?? 0).toDouble();
+          final double totalAmount =
+              (couponMap["total_amount"] ?? 0).toDouble();
 
           // ✅ ADD THESE 2 LINES
-          String couponName = (couponMap["coupon_name"] ?? "").toString().trim();
+          String couponName =
+              (couponMap["coupon_name"] ?? "").toString().trim();
           if (couponName.isEmpty) couponName = "Coupon";
 
           if (redeemedCount <= 0) continue;
@@ -7888,7 +7892,7 @@ class CashierProvider with ChangeNotifier {
             'quantity': redeemedCount.toDouble(),
             'unitPrice': unitPrice,
             'amount': totalAmount,
-            'couponName': couponName,  // ✅ ADD THIS
+            'couponName': couponName, // ✅ ADD THIS
           });
         }
       }
@@ -14185,8 +14189,12 @@ class CashierProvider with ChangeNotifier {
     print('Fetching bills for route: $routeNumber, region: $regionId');
     try {
       loaderBool = true;
-      todayBillsMap.clear();
+      print(loaderBool);
+      print("loaderBool");
       notifyListeners();
+      todayBillsMap.clear();
+      todayLostAdjustmentMap.clear();
+
 
       final QuerySnapshot snapshot = await db
           .collection('BILLS')
@@ -17864,12 +17872,12 @@ class CashierProvider with ChangeNotifier {
         salesByCashSummaryTotals = {};
         notifyListeners();
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("No sales data found for today"),
-            duration: Duration(seconds: 2),
-          ),
-        );
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(
+        //     content: Text("No sales data found for today"),
+        //     duration: Duration(seconds: 2),
+        //   ),
+        // );
 
         return;
       }
@@ -18095,11 +18103,15 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> downloadSalesByCashSummaryPDF(BuildContext context,) async {
+  Future<void> downloadSalesByCashSummaryPDF(
+    BuildContext context,
+  ) async {
     isSalesByCashPdfLoading = true;
     notifyListeners();
     try {
-      await prepareSalesByCashSummaryForScreen( context: context,);
+      await prepareSalesByCashSummaryForScreen(
+        context: context,
+      );
       if (salesByCashSummaryRows.isEmpty) return;
 
       final service = SalesByCashSheetPdfService();
@@ -18117,11 +18129,15 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> downloadSalesByCashSummaryExcel(BuildContext context,) async {
+  Future<void> downloadSalesByCashSummaryExcel(
+    BuildContext context,
+  ) async {
     isSalesByCashExcelLoading = true;
     notifyListeners();
     try {
-      await prepareSalesByCashSummaryForScreen( context: context,);
+      await prepareSalesByCashSummaryForScreen(
+        context: context,
+      );
       if (salesByCashSummaryRows.isEmpty) return;
 
       final service = SalesByCashSheetExcelService();
@@ -18398,6 +18414,419 @@ class CashierProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print('fetchCouponReceivedByStaff error: $e');
+    }
+  }
+
+  /// =========================================================================
+  /// REGION SALES REPORT CASH SHEET EXPORT
+  /// =========================================================================
+  List<Map<String, dynamic>> regionSalesCashSheetSummaryRows = [];
+  Map<String, double> regionSalesCashSheetSummaryTotals = {};
+  bool isRegionSalesCashSheetPdfLoading = false;
+  bool isRegionSalesCashSheetExcelLoading = false;
+
+  Future<void> _prepareRegionSalesCashSheetSummaryData(
+      BuildContext context, String regionId, String? selectedRoute) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? cashierId = prefs.getString("userId");
+
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      DateTime start =
+          headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+      DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+
+      start = DateTime(start.year, start.month, start.day, 0, 0, 0);
+      end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+
+      var billsQuery = db
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("SETTLED_BY", isEqualTo: cashierId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+
+      var lostQuery = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("SETTLED_BY", isEqualTo: cashierId)
+          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+
+      if (selectedRoute != null && selectedRoute.isNotEmpty) {
+        billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+        lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+      }
+
+      final results = await Future.wait([billsQuery.get(), lostQuery.get()]);
+
+      QuerySnapshot<Map<String, dynamic>> billsSnapshot =
+          results[0] as QuerySnapshot<Map<String, dynamic>>;
+      QuerySnapshot<Map<String, dynamic>> lostSnapshot =
+          results[1] as QuerySnapshot<Map<String, dynamic>>;
+
+      // We can't rely strictly on docs.isEmpty and routeList.isEmpty anymore because we pull routes from staff explicitly.
+      // So we just proceed. If it's empty later, it will naturally return an empty list.
+
+      final Map<String, Map<String, dynamic>> salesmanGroups = {};
+
+      void updateSalesmanData(
+          String id, String name, String route, String field, double value) {
+        String uniqueId = "$route-$id";
+
+        if (!salesmanGroups.containsKey(uniqueId)) {
+          salesmanGroups[uniqueId] = {
+            'sl': salesmanGroups.length + 1,
+            'name': name,
+            'route': route,
+            'CASH_SALE_QTY': 0.0,
+            'CARD_SALE_QTY': 0.0,
+            'CR_SALE_QTY': 0.0,
+            'FREE': 0.0,
+            'M_FOC': 0.0,
+            'COUPON_FOC': 0.0,
+            'COUPON_LEAF': 0.0,
+            'TOTAL_BOTTLE': 0.0,
+            'TOTAL_5GLN_CASH': 0.0,
+            'BOTTLE_DEPOSIT': 0.0,
+            'LOSS_CHARGE': 0.0,
+            'COOLER_SALE': 0.0,
+            'PUMP_AMNT': 0.0,
+            'DISPENSER_AMNT': 0.0,
+            'COUPON_BOOK_SALE': 0.0,
+            'PET_TISSUE_AMNT': 0.0,
+            'TOTAL_CASH_NO_VAT': 0.0,
+            'VAT_COLLECTED': 0.0,
+            'CARD_SALES': 0.0,
+            'TOTAL_CASH': 0.0,
+            'ROUND_OFF': 0.0,
+            'EXCESS_SHORT': 0.0,
+          };
+        }
+        salesmanGroups[uniqueId]![field] =
+            (salesmanGroups[uniqueId]![field] ?? 0.0) + value;
+      }
+
+      Map<String, String> executiveNames = {};
+      Map<String, String> executiveIds = {};
+
+      try {
+        final executivesSnapshot = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+            .where("STATUS", isEqualTo: "ACTIVE")
+            .get();
+
+        for (var doc in executivesSnapshot.docs) {
+          final data = doc.data();
+          final name = data['STAFF_NAME']?.toString() ?? '';
+          final sid = data['STAFF_ID']?.toString() ?? '';
+          final routes = data['STAFF_ROUTE'] ?? [];
+
+          if (routes is List) {
+            for (var r in routes) {
+              executiveNames[r.toString()] = name;
+              executiveIds[r.toString()] = sid;
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching executives for region: $e");
+      }
+
+      for (var doc in billsSnapshot.docs) {
+        final billData = doc.data();
+        final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString();
+
+        final String originalId =
+            (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final String originalName =
+            (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
+                .toString();
+
+        final String execId = executiveIds[sroute] ?? '';
+        final String execName = executiveNames[sroute] ?? '';
+
+        final String sid = execId.isNotEmpty ? execId : originalId;
+        final String sname = execName.isNotEmpty ? execName : originalName;
+
+        final List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
+        final String billTaxCategory =
+            (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+        final List<dynamic> couponDetailsList =
+            (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
+
+        bool isCash =
+            paymentList.any((p) => p.toString().toUpperCase() == 'CASH');
+        bool isCredit =
+            paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
+        bool isCard =
+            paymentList.any((p) => p.toString().toUpperCase() == 'CARD');
+
+        double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+        double couponCount = couponDetailsList.fold(
+            0.0,
+            (sum, entry) =>
+                sum +
+                ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
+                    .toDouble());
+        double foc = (billData['FOC_BOTTLES'] ?? 0).toDouble();
+        double mfoc = (billData['M_FOC_BOTTLES'] ?? 0).toDouble();
+
+        if (isCash)
+          updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY',
+              (filled - couponCount).toDouble());
+        if (isCard)
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY',
+              (filled - couponCount).toDouble());
+        if (isCredit)
+          updateSalesmanData(sid, sname, sroute, 'CR_SALE_QTY',
+              (filled - couponCount).toDouble());
+
+        updateSalesmanData(sid, sname, sroute, 'FREE', foc);
+        updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
+        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
+
+        double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+        updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
+
+        if (isCash) {
+          updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH',
+              (billData['CASH'] ?? 0).toDouble());
+          double cash5g = 0;
+          if (billTaxCategory == 'INCLUDING') {
+            cash5g = ((filled - couponCount) *
+                (billData['CUSTOMER_PRICE'] ?? 0) /
+                1.05);
+          } else {
+            cash5g =
+                ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0));
+          }
+          updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
+        }
+
+        if (isCard)
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALES',
+              (billData['CARD'] ?? 0).toDouble());
+
+        if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
+          (billData['PRODUCTS'] as Map).forEach((key, product) {
+            if (product is Map) {
+              String name = (product['NAME'] ?? '').toString().toUpperCase();
+              double vatAmount =
+                  (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+              final category =
+                  (product['CATEGORY'] ?? "").toString().toUpperCase();
+
+              if (name.contains('MANUAL PUMP'))
+                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', vatAmount);
+              else if (name.contains('HOT & COOL DISPENSER'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'COOLER_SALE', vatAmount);
+              else if (name.contains('MINI WATER DISPENSER'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'DISPENSER_AMNT', vatAmount);
+              else if (name.contains('COUPON BOOK'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'COUPON_BOOK_SALE', vatAmount);
+              else if (category.contains('PET BOTTLE') ||
+                  category.contains('TISSUE'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'PET_TISSUE_AMNT', vatAmount);
+            }
+          });
+        }
+
+        if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
+          final couponDataMap = billData['COUPON_DATA'] as Map<String, dynamic>;
+          couponDataMap.forEach((key, value) {
+            if (value is Map) {
+              final price = (value['PRICE'] ?? 0).toDouble();
+              final qty = (value['QUANTITY'] ?? 0).toDouble();
+              updateSalesmanData(
+                  sid, sname, sroute, 'COUPON_BOOK_SALE', price * qty);
+            }
+          });
+        }
+
+        if (billData['FIVE_GALLON_BOTTLE'] != null &&
+            billData['FIVE_GALLON_BOTTLE'] is Map) {
+          final agreementType = (billData['AGREEMENT_TYPE'] ?? "").toString();
+          if (agreementType == "NEW" || agreementType == "EXTRA") {
+            double depQty =
+                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
+            double depPrice =
+                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
+                    .toDouble();
+            updateSalesmanData(
+                sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
+          }
+        }
+      }
+
+      for (var doc in lostSnapshot.docs) {
+        final data = doc.data();
+        final String sroute = (data['ROUTE_NUMBER'] ?? '').toString();
+
+        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final String originalName =
+            (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
+
+        final String execId = executiveIds[sroute] ?? '';
+        final String execName = executiveNames[sroute] ?? '';
+
+        final String sid = execId.isNotEmpty ? execId : originalId;
+        final String sname = execName.isNotEmpty ? execName : originalName;
+
+        updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
+            (data['TOTAL_PRICE'] ?? 0).toDouble());
+      }
+
+      // Post-populate missing routes so they still show up if no bills existed
+      // Post-populate missing routes so they still show up if no bills existed
+      Future<void> _populateMissingRoute(String r) async {
+        bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("$r-"));
+        if (!hasRoute) {
+          String sname = executiveNames[r] ?? '';
+          String sid = executiveIds[r] ?? '';
+
+          updateSalesmanData(sid, sname, r, 'CASH_SALE_QTY', 0);
+        }
+      }
+
+      if (selectedRoute == null || selectedRoute.isEmpty) {
+        final List<String> availableRoutes = headDashPro.routeList.isNotEmpty
+            ? headDashPro.routeList
+            : executiveNames.keys.toList();
+        for (var route in availableRoutes) {
+          await _populateMissingRoute(route);
+        }
+      } else {
+        await _populateMissingRoute(selectedRoute);
+      }
+
+      regionSalesCashSheetSummaryRows = [];
+      regionSalesCashSheetSummaryTotals = {
+        'CASH_SALE_QTY': 0,
+        'CARD_SALE_QTY': 0,
+        'CR_SALE_QTY': 0,
+        'FREE': 0,
+        'M_FOC': 0,
+        'COUPON_FOC': 0,
+        'COUPON_LEAF': 0,
+        'TOTAL_BOTTLE': 0,
+        'TOTAL_5GLN_CASH': 0,
+        'BOTTLE_DEPOSIT': 0,
+        'LOSS_CHARGE': 0,
+        'COOLER_SALE': 0,
+        'PUMP_AMNT': 0,
+        'DISPENSER_AMNT': 0,
+        'COUPON_BOOK_SALE': 0,
+        'PET_TISSUE_AMNT': 0,
+        'TOTAL_CASH_NO_VAT': 0,
+        'VAT_COLLECTED': 0,
+        'CARD_SALES': 0,
+        'TOTAL_CASH': 0,
+      };
+
+      salesmanGroups.forEach((uid, data) {
+        data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
+            data['CARD_SALE_QTY'] +
+            data['CR_SALE_QTY'] +
+            data['FREE'] +
+            data['M_FOC'] +
+            data['COUPON_FOC'] +
+            data['COUPON_LEAF'];
+        data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
+        data['LIQUID_CASH'] = data['TOTAL_CASH'];
+
+        regionSalesCashSheetSummaryRows.add(data);
+        regionSalesCashSheetSummaryTotals.forEach((key, value) {
+          regionSalesCashSheetSummaryTotals[key] = value + (data[key] ?? 0.0);
+        });
+      });
+
+      // Sort rows by route number
+      regionSalesCashSheetSummaryRows.sort((a, b) {
+        String routeA = (a['route'] ?? '').toString();
+        String routeB = (b['route'] ?? '').toString();
+        return routeA.compareTo(routeB);
+      });
+
+      // Reassign serial numbers after sorting
+      for (int i = 0; i < regionSalesCashSheetSummaryRows.length; i++) {
+        regionSalesCashSheetSummaryRows[i]['sl'] = i + 1;
+      }
+    } catch (e) {
+      print("Error preparing Region Sales Cash Sheet summary: $e");
+    }
+  }
+
+  Future<void> downloadRegionSalesReportCashSheetPDF(BuildContext context,
+      {required String regionId, String? selectedRoute}) async {
+    isRegionSalesCashSheetPdfLoading = true;
+    notifyListeners();
+    try {
+      await _prepareRegionSalesCashSheetSummaryData(
+          context, regionId, selectedRoute);
+      if (regionSalesCashSheetSummaryRows.isEmpty) return;
+
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      DateTime start =
+          headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+      DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+      String dateText =
+          "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
+
+      final service = RegionSalesReportCashSheetPdfService();
+      await service.generateRegionSalesReportCashSheetPDF(
+        dateText: dateText,
+        dataRows: regionSalesCashSheetSummaryRows,
+        columnTotals: regionSalesCashSheetSummaryTotals,
+      );
+    } catch (e) {
+      print('Error downloading Region Sales Cash Sheet PDF: $e');
+    } finally {
+      isRegionSalesCashSheetPdfLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadRegionSalesReportCashSheetExcel(BuildContext context,
+      {required String regionId, String? selectedRoute}) async {
+    isRegionSalesCashSheetExcelLoading = true;
+    notifyListeners();
+    try {
+      await _prepareRegionSalesCashSheetSummaryData(
+          context, regionId, selectedRoute);
+      if (regionSalesCashSheetSummaryRows.isEmpty) return;
+
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      DateTime start =
+          headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+      DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+      String dateText =
+          "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
+
+      final service = RegionSalesReportCashSheetExcelService();
+      await service.generateRegionSalesReportCashSheetExcel(
+        dateText: dateText,
+        dataRows: regionSalesCashSheetSummaryRows,
+        columnTotals: regionSalesCashSheetSummaryTotals,
+      );
+    } catch (e) {
+      print('Error downloading Region Sales Cash Sheet Excel: $e');
+    } finally {
+      isRegionSalesCashSheetExcelLoading = false;
+      notifyListeners();
     }
   }
 }
