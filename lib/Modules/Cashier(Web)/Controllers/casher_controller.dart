@@ -9848,7 +9848,8 @@ class CashierProvider with ChangeNotifier {
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
 
     try {
@@ -10137,6 +10138,12 @@ class CashierProvider with ChangeNotifier {
         // (No code needed here — just don't process COUPON_DETAILS as rows.)
         if (agreementType == "RETURN" &&
             (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
+          continue;
+        }
+        if (productsList.isEmpty &&
+            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0 &&
+            (data["CASH"] ?? 0).toDouble() == 0 &&
+            (data["CARD"] ?? 0).toDouble() == 0) {
           continue;
         }
 
@@ -11026,6 +11033,13 @@ class CashierProvider with ChangeNotifier {
             (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
           continue;
         }
+        if (productsList.isEmpty &&
+            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0 &&
+            (data["CASH"] ?? 0).toDouble() == 0 &&
+            (data["CARD"] ?? 0).toDouble() == 0) {
+          continue;
+        }
+
         customersByCashReceivedList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
