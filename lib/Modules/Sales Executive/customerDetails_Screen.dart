@@ -197,7 +197,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   Consumer<CustomerDetailsProvider>(
                                       builder: (context58, cPro, _) {
                                     return Text_Widget(
-                                      text: cPro.weeklyAverage.toString(),
+                                      text: cPro.weeklyAverage.toStringAsFixed(2),
                                       fontSize: font16,
                                       fontweight: wt700,
                                       color: blue8ED0,
@@ -587,24 +587,24 @@ class CustomerDetailsScreen extends StatelessWidget {
                             sizedBoxHT5,
                             Text_Widget(
                                 text: data!.previousSupplier, fontSize: font14),
-                            if (int.tryParse(v10.enquiryCustomerFOCBottleCt.text) !=(data!.approvedFocBottles)) Column(
-                              children: [
-                                sizedBoxHT10,
-                                Text_Widget(
-                                    text: "Requested Bottles",
-                                    color: grey9B9B,
-                                    fontSize: font12),
-                                sizedBoxHT5,
-                                // Text_Widget(
-                                //     text: customerData.focBottlesCount.toString(),
-                                //     fontSize: font14),
-                                Text_Widget(
-                                  text: v10.enquiryCustomerFOCBottleCt.text,
-                                  fontSize: font14,
-                                ),
-
-                              ],
-                            ),
+                            // if (int.tryParse(v10.enquiryCustomerFOCBottleCt.text) !=(data!.approvedFocBottles)) Column(
+                            //   children: [
+                            //     sizedBoxHT10,
+                            //     Text_Widget(
+                            //         text: "Requested Bottles",
+                            //         color: grey9B9B,
+                            //         fontSize: font12),
+                            //     sizedBoxHT5,
+                            //     // Text_Widget(
+                            //     //     text: customerData.focBottlesCount.toString(),
+                            //     //     fontSize: font14),
+                            //     Text_Widget(
+                            //       text: v10.enquiryCustomerFOCBottleCt.text,
+                            //       fontSize: font14,
+                            //     ),
+                            //
+                            //   ],
+                            // ),
                             if (data!.approvedFocBottles > 0)
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -856,7 +856,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                             const CircleAvatar(
                               backgroundColor: Color(0xFFFFF5EC),
                               child: ImageIcon(
-                                  AssetImage('assets/icons/power-service.png'),
+                                  AssetImage('assets/editIcons.png'),
                                   color: red70000,
                                   size: 20),
                             ),
