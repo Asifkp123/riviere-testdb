@@ -19868,6 +19868,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String userPhone,
     required String customerId,
     required String enquiryId,
+
+
     int? initialFoc,
     int? initialMfoc,
     double? initialPrice,
@@ -19916,12 +19918,15 @@ class SalesExecutiveProvider with ChangeNotifier {
 
           // Add other customer details for new request
           focUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
+          focUpdateMap["CUSTOMER_CATEGORY"] = customerData['CUSTOMER_CATEGORY'] ?? '';
           focUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
           focUpdateMap["REGION"] = customerData['REGION'] ?? '';
           focUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
           focUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
           focUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
-          
+          focUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
+          focUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
+
           String key = "FR${DateTime.now().millisecondsSinceEpoch}";
           await db.collection("FOC_REQUESTS").doc(key).set(focUpdateMap);
 
@@ -19952,8 +19957,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           mfocUpdateMap["REGION"] = customerData['REGION'] ?? '';
           mfocUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
           mfocUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
-          
-          String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
+        mfocUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
+        mfocUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
+        mfocUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
+
+        String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
           await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(mfocUpdateMap);
 
         print("✅ Marketing FOC request sent");
