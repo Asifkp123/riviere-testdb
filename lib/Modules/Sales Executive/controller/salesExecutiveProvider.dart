@@ -1378,6 +1378,27 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Add this
+  FocusNode priceFocusNode = FocusNode();
+
+  void validateAndSetPrice(BuildContext context, dynamic item, String value) {
+    double? enteredPrice = double.tryParse(value);
+    double minAllowedPrice = (item.fetchedPrice ?? 0) * 0.80;
+
+    if (enteredPrice != null && enteredPrice >= minAllowedPrice) {
+      // ✅ Valid
+      item.price = enteredPrice;
+      calculateOrderTotal(context);
+    } else {
+      // ❌ Reset to original fetched price
+      item.price = item.fetchedPrice ?? 0;
+      item.priceController.text = item.fetchedPrice!.toStringAsFixed(2);
+      item.priceController.selection = TextSelection.fromPosition(
+        TextPosition(offset: item.priceController.text.length),
+      );
+    }
+    notifyListeners();
+  }
   List<ProductModel> petBottleList = [];
   List<ProductModel> accessoriesList = [];
   List<ProductModel> extraAgreementAccessoriesList = [];
@@ -1443,6 +1464,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             region,
             TextEditingController(), // or preload a value if needed
             TextEditingController(),
+            price,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
 
@@ -3523,6 +3545,36 @@ class SalesExecutiveProvider with ChangeNotifier {
     });
   }
 
+    notifyListeners();
+  }
+
+  void preloadProductsSelectionsWithOriginalPrice(
+      Map<String, dynamic> products) {
+    products.forEach((key, value) {
+      if (value is ProductsModel) {
+        // Check Pet Bottles
+        int petIndex =
+            petBottleList.indexWhere((p) => p.productId == value.productId);
+        if (petIndex != -1) {
+          petBottleList[petIndex].isSelected = true;
+          petBottleList[petIndex].salesCount = value.quantity;
+          petBottleList[petIndex].plans = value.plans;
+          petBottleList[petIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+
+        // Check Accessories
+        int accIndex =
+            accessoriesList.indexWhere((a) => a.productId == value.productId);
+        if (accIndex != -1) {
+          accessoriesList[accIndex].isSelected = true;
+          accessoriesList[accIndex].salesCount = value.quantity;
+          accessoriesList[accIndex].plans = value.plans;
+          accessoriesList[accIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+      }
+    });
     notifyListeners();
   }
 
@@ -6184,6 +6236,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+
+
 
   /// fetch sales executive routes
   int selectedRouteIndex = -1;
@@ -19813,6 +19868,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String userPhone,
     required String customerId,
     required String enquiryId,
+
+
     int? initialFoc,
     int? initialMfoc,
     double? initialPrice,
@@ -19861,12 +19918,15 @@ class SalesExecutiveProvider with ChangeNotifier {
 
           // Add other customer details for new request
           focUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
+          focUpdateMap["CUSTOMER_CATEGORY"] = customerData['CUSTOMER_CATEGORY'] ?? '';
           focUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
           focUpdateMap["REGION"] = customerData['REGION'] ?? '';
           focUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
           focUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
           focUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
-          
+          focUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
+          focUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
+
           String key = "FR${DateTime.now().millisecondsSinceEpoch}";
           await db.collection("FOC_REQUESTS").doc(key).set(focUpdateMap);
 
@@ -19897,8 +19957,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           mfocUpdateMap["REGION"] = customerData['REGION'] ?? '';
           mfocUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
           mfocUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
-          
-          String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
+        mfocUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
+        mfocUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
+        mfocUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
+
+        String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
           await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(mfocUpdateMap);
 
         print("✅ Marketing FOC request sent");

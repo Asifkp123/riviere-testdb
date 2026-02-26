@@ -81,6 +81,7 @@ class ProductModel {
   TextEditingController productSaleQuantity;
   TextEditingController productFacilityQuantity;
   TextEditingController priceController;
+  double? fetchedPrice;
   String? returnProductId;
   double? vatAmount;
 
@@ -99,6 +100,7 @@ class ProductModel {
       this.region,
       this.productSaleQuantity,
       this.productFacilityQuantity,
+      this.fetchedPrice,
       this.returnProductId,
       this.vatAmount,
       ) : editedPrice = price,
@@ -116,6 +118,7 @@ class ProductModel {
     String? productCategory,
     double? offerPrice,
     double? offPrice,
+    double? fetchedPrice,
     String? region,
     TextEditingController? productSaleQuantity,
     TextEditingController? productFacilityQuantity,
@@ -136,6 +139,7 @@ class ProductModel {
       region ?? this.region,
       productSaleQuantity ?? this.productSaleQuantity,
       productFacilityQuantity ?? this.productFacilityQuantity,
+      fetchedPrice ?? this.fetchedPrice,
       returnProductId ?? this.returnProductId,
       vatAmount ?? this.vatAmount,
     )..priceController = priceController ?? this.priceController;

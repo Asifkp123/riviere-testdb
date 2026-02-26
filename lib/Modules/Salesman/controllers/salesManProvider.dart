@@ -12155,17 +12155,22 @@ class SalesManProvider extends ChangeNotifier {
     String card = paymentControllers['Card']?.text ?? '0';
     double cardTotal = card.trim().isEmpty ? 0.0 : double.parse(card);
 
+    // final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
+    //     extraFiveGallonFacilityQty != 0 ||
+    //     (extraAgreementItems.isNotEmpty ||
+    //         extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
     final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
         extraFiveGallonFacilityQty != 0 ||
         (extraAgreementItems.isNotEmpty ||
-            extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
-
+            extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0))
+            && !extraAgreementItems.any((e) => (e.plans == "Sale" || e.plans == "Facility") && e.salesCount > 0);
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
 
     final baseCondition = dsrSaleCount > 0 ||
         getSelectedProductsItems().isNotEmpty ||
         couponsDataList.any((item) => item.isSelected) ||
         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
+        getSelectedExtraAgreementItems().any((item) => item.plans == "Facility") ||
         fiveGallonLostFacility > 0;
 
     // If hasExtraConditions → isMismatch must also be true
