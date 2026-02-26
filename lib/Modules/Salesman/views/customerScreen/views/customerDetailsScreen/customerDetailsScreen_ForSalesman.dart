@@ -1056,7 +1056,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               const CircleAvatar(
                                 backgroundColor: Color(0xFFFFF5EC),
                                 child: ImageIcon(
-                                    AssetImage('assets/icons/power-service.png'),
+                                    AssetImage('assets/editIcons.png'),
                                     color: red70000,
                                     size: 20),
                               ),

@@ -2561,7 +2561,7 @@ class SalesManProvider extends ChangeNotifier {
   }) {
     // Reset all key counters
     dsrReturnCount = 0;
-    positiveOnlyGrandTotal=0;
+    positiveOnlyGrandTotal = 0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
     soldMfocBottles = 0;
@@ -5250,7 +5250,7 @@ class SalesManProvider extends ChangeNotifier {
       -returnAgreementGrandTotal,
       -couponDiscount,
       if (isExcludingTax) vatAmount,
-      lostAgreementTotalFacility,
+      // lostAgreementTotalFacility,
       lostDeposit,
       lostItemsDeposit,
     ];
@@ -5946,9 +5946,9 @@ class SalesManProvider extends ChangeNotifier {
       //     ((dsrSaleCount - totalCouponsCount) * customerData.customerPrice) +
       //         totalCouponDiscount;
       print('$positiveOnlyGrandTotal KFRMLFERKFRF ');
-      if(callType=='LostAdjustment'){
+      if (callType == 'LostAdjustment') {
         salesMap["SALES_AMOUNT_TOTAL_ONLY"] = 0;
-      }else{
+      } else {
         salesMap["SALES_AMOUNT_TOTAL_ONLY"] = positiveOnlyGrandTotal;
       }
       print(
@@ -6298,7 +6298,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, int> updatedTotalLeafMap = {};
 
       Map<String, dynamic> couponBookDate = {};
-      
+
       for (var coupon in getSelectedCouponItems()) {
         if (existingCouponIds.contains(coupon.couponId)) {
           log("Existing coupon — add new leafCount to existing totals ${coupon.couponName}");
@@ -6961,6 +6961,8 @@ class SalesManProvider extends ChangeNotifier {
   async {
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
+
+
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
     salesMap["RETURN_BOTTLES"] =
         (customerData.dsrBottles - lostDepositQuantity) + cancelledFocBottles;
@@ -12037,11 +12039,42 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  List<CouponPurchaseModel> selectedCustomerCoupons = [];
+
   void selectCoupon(String couponId) {
     selectedPaymentTypes.clear();
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         coupon.isSelected = !coupon.isSelected; // Toggle selection
+
+        // Add/remove from customerCouponList as customer coupon
+        if (coupon.isSelected) {
+          final alreadyExists = selectedCustomerCoupons.any(
+            (c) => c.couponId == coupon.couponId && c.isCustomerCoupon,
+          );
+          if (!alreadyExists) {
+            selectedCustomerCoupons.add(
+              CouponPurchaseModel(
+                id: coupon.couponId,
+                couponId: coupon.couponId,
+                couponName: coupon.couponName,
+                price: coupon.couponPrice.toDouble(),
+                leafCount: coupon.leafCount.toInt(),
+                leafCalculationPrice:
+                    coupon.couponLeafCalculationPrice.toDouble(),
+                usedLeafCount: 0,
+                isCustomerCoupon: true,
+                totalLeaf: coupon.leafCount.toInt(),
+                currentStock: coupon.leafCount.toInt(),
+              ),
+            );
+          }
+        } else {
+          selectedCustomerCoupons.removeWhere(
+            (c) => c.couponId == coupon.couponId && c.isCustomerCoupon,
+          );
+        }
+
         break; // Optional: remove if multiple coupons can have same ID
       }
     }
@@ -14376,8 +14409,9 @@ class SalesManProvider extends ChangeNotifier {
     int maxQty = lostAccessoriesList
         .firstWhere(
           (item) => item.productId == productId,
-      orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
-    )
+          orElse: () =>
+              ProductsModel(productId: productId, productName: "", price: 0),
+        )
         .salesCount;
 
     if (inHandProductQty[productId]! < maxQty) {
@@ -15142,12 +15176,13 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  // add enquary for all coupons
   List<CouponPurchaseModel> allCouponsList = [];
   bool _isLoadingAllCoupons = false;
 
   Future<void> getAllCoupons() async {
     print("coupons fetch");
-
+    
     // Prevent multiple simultaneous calls
     if (_isLoadingAllCoupons) {
       return;
@@ -15157,6 +15192,7 @@ class SalesManProvider extends ChangeNotifier {
     if (allCouponsList.isNotEmpty) {
       return;
     }
+    
 
     _isLoadingAllCoupons = true;
     final prefs = await SharedPreferences.getInstance();
