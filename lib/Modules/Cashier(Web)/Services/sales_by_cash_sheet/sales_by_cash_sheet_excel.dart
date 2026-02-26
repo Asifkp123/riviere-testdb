@@ -36,56 +36,57 @@ class SalesByCashSheetExcelService {
       totalStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
       // ------------------ TITLE ------------------
-      sheet.getRangeByName('A1:Y1').merge();
+      sheet.getRangeByName('A1:Z1').merge();
       sheet.getRangeByIndex(1, 1).setText('SALES BY CASH SUMMARY REPORT');
       sheet.getRangeByIndex(1, 1).cellStyle = titleStyle;
 
       sheet.getRangeByIndex(2, 1).setText('Date: $dateText');
       sheet.getRangeByIndex(2, 1).cellStyle.bold = true;
 
-      // ------------------ HEADERS (25 Cols: 1-25) ------------------
+      // ------------------ HEADERS (26 Cols: 1-26) ------------------
       int rowIndex = 4;
       sheet.getRangeByIndex(rowIndex, 1).setText('SL NO');
       sheet.getRangeByIndex(rowIndex, 2).setText('Route No');
       sheet.getRangeByIndex(rowIndex, 3).setText('SALESMAN');
 
       // 5 GALLON Group
-      sheet.getRangeByIndex(rowIndex, 4, rowIndex, 10).merge();
+      sheet.getRangeByIndex(rowIndex, 4, rowIndex, 11).merge();
       sheet.getRangeByIndex(rowIndex, 4).setText('5 GALLON');
       sheet.getRangeByIndex(rowIndex, 4).cellStyle = headerStyle;
 
       sheet.getRangeByIndex(rowIndex + 1, 4).setText('CASH SALE Qty');
-      sheet.getRangeByIndex(rowIndex + 1, 5).setText('CR. SALE Qty');
-      sheet.getRangeByIndex(rowIndex + 1, 6).setText('Free');
-      sheet.getRangeByIndex(rowIndex + 1, 7).setText('M-FOC');
-      sheet.getRangeByIndex(rowIndex + 1, 8).setText('Coupon FOC');
-      sheet.getRangeByIndex(rowIndex + 1, 9).setText('Coupon Leaf');
-      sheet.getRangeByIndex(rowIndex + 1, 10).setText('TOTAL BOTTLE');
+      sheet.getRangeByIndex(rowIndex + 1, 5).setText('CARD SALE Qty');
+      sheet.getRangeByIndex(rowIndex + 1, 6).setText('CR. SALE Qty');
+      sheet.getRangeByIndex(rowIndex + 1, 7).setText('Free');
+      sheet.getRangeByIndex(rowIndex + 1, 8).setText('M-FOC');
+      sheet.getRangeByIndex(rowIndex + 1, 9).setText('Coupon FOC');
+      sheet.getRangeByIndex(rowIndex + 1, 10).setText('Coupon Leaf');
+      sheet.getRangeByIndex(rowIndex + 1, 11).setText('TOTAL BOTTLE');
 
-      sheet.getRangeByIndex(rowIndex, 11).setText('Total 5 Gln Cash');
-      sheet.getRangeByIndex(rowIndex, 12).setText('Bottle Deposit');
-      sheet.getRangeByIndex(rowIndex, 13).setText('Loss Charge');
-      sheet.getRangeByIndex(rowIndex, 14).setText('Cooler Sale');
-      sheet.getRangeByIndex(rowIndex, 15).setText('Manual Pump');
-      sheet.getRangeByIndex(rowIndex, 16).setText('Dispenser');
-      sheet.getRangeByIndex(rowIndex, 17).setText('Coupon Book Sale');
-      sheet.getRangeByIndex(rowIndex, 18).setText('Carton Sale / Tissue');
-      sheet
-          .getRangeByIndex(rowIndex, 19)
-          .setText('Total Cash Collection Without VAT');
+      sheet.getRangeByIndex(rowIndex, 12).setText('Total 5 Gln Cash');
+      sheet.getRangeByIndex(rowIndex, 13).setText('Bottle Deposit');
+      sheet.getRangeByIndex(rowIndex, 14).setText('Loss Charge');
+      sheet.getRangeByIndex(rowIndex, 15).setText('Cooler Sale');
+      sheet.getRangeByIndex(rowIndex, 16).setText('Manual Pump');
+      sheet.getRangeByIndex(rowIndex, 17).setText('Dispenser');
+      sheet.getRangeByIndex(rowIndex, 18).setText('Coupon Book Sale');
+      sheet.getRangeByIndex(rowIndex, 19).setText('Carton Sale / Tissue');
       sheet
           .getRangeByIndex(rowIndex, 20)
+          .setText('Total Cash Collection Without VAT');
+      sheet
+          .getRangeByIndex(rowIndex, 21)
           .setText('VAT Collected from Customer');
-      sheet.getRangeByIndex(rowIndex, 21).setText('Round off');
-      sheet.getRangeByIndex(rowIndex, 22).setText('Card sales from Salesman');
-      sheet.getRangeByIndex(rowIndex, 23).setText('Total Cash Collection');
-      sheet.getRangeByIndex(rowIndex, 24).setText('Liquid Cash from Salesman');
-      sheet.getRangeByIndex(rowIndex, 25).setText('Excess and Short');
+      sheet.getRangeByIndex(rowIndex, 22).setText('Round off');
+      sheet.getRangeByIndex(rowIndex, 23).setText('Card sales from Salesman');
+      sheet.getRangeByIndex(rowIndex, 24).setText('Total Cash Collection');
+      sheet.getRangeByIndex(rowIndex, 25).setText('Liquid Cash from Salesman');
+      sheet.getRangeByIndex(rowIndex, 26).setText('Excess and Short');
 
       // Apply style to top headers
-      for (int i = 1; i <= 25; i++) {
+      for (int i = 1; i <= 26; i++) {
         sheet.getRangeByIndex(rowIndex, i).cellStyle = headerStyle;
-        if (i < 4 || i > 10) {
+        if (i < 4 || i > 11) {
           sheet.getRangeByIndex(rowIndex, i, rowIndex + 1, i).merge();
         } else {
           sheet.getRangeByIndex(rowIndex + 1, i).cellStyle = headerStyle;
@@ -101,7 +102,7 @@ class SalesByCashSheetExcelService {
         sheet.getRangeByIndex(rowIndex, 2).setText(row['route'] ?? '');
         sheet.getRangeByIndex(rowIndex, 3).setText(row['name'] ?? '');
         _setRowNumber(sheet, rowIndex, row);
-        for (int j = 1; j <= 25; j++) {
+        for (int j = 1; j <= 26; j++) {
           sheet.getRangeByIndex(rowIndex, j).cellStyle = dataStyle;
         }
         rowIndex++;
@@ -114,6 +115,7 @@ class SalesByCashSheetExcelService {
 
       final totalKeys = [
         'CASH_SALE_QTY',
+        'CARD_SALE_QTY',
         'CR_SALE_QTY',
         'FREE',
         'M_FOC',
@@ -143,7 +145,7 @@ class SalesByCashSheetExcelService {
             .setNumber(columnTotals[totalKeys[k]] ?? 0.0);
       }
 
-      for (int j = 1; j <= 25; j++) {
+      for (int j = 1; j <= 26; j++) {
         sheet.getRangeByIndex(rowIndex, j).cellStyle = totalStyle;
       }
 
@@ -168,6 +170,7 @@ class SalesByCashSheetExcelService {
       xlsio.Worksheet sheet, int rowIndex, Map<String, dynamic> row) {
     final keys = [
       'CASH_SALE_QTY',
+      'CARD_SALE_QTY',
       'CR_SALE_QTY',
       'FREE',
       'M_FOC',
@@ -190,7 +193,7 @@ class SalesByCashSheetExcelService {
       'LIQUID_CASH',
       'EXCESS_SHORT'
     ];
-    for (int col = 4; col <= 25; col++) {
+    for (int col = 4; col <= 26; col++) {
       final key = keys[col - 4];
       if (row.containsKey(key)) {
         final val = row[key];
