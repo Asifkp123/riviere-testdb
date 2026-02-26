@@ -1217,6 +1217,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                 );
                               },
                             ),
+                            sizedBoxWT10,
                             Row(
                               children: [
                                 Consumer<CashierProvider>(
@@ -1867,7 +1868,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                       ),
                       SizedBox(height:10),
                       const Align(
-                          // alignment: AlignmentGeometry.topRight,
+                          // alignment: Alignment.topRight,
                           child: Text("Sale by cash sheet"))
                     ],
                   ),
