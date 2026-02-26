@@ -447,7 +447,9 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     List details = (row['details'] ?? []).where((d) {
       final qty = (d['quantity'] ?? d['deposit'] ?? 0);
       final amount = (d['amount'] ?? 0);
-      return qty > 0 || amount > 0;
+      final unitPrice = (d['unitPrice'] ?? 0);
+      // ✅ CHANGE: hide rows where both unitPrice and amount are 0
+      return (qty > 0 || amount > 0) && (unitPrice > 0 || amount > 0);
     }).toList();
 
     return Container(

@@ -8960,6 +8960,8 @@ bool isDeliveryLoading = false;
       BuildContext context
       )
   async {
+    print(addedRegion);
+    print(status);
     _isLoadingForFoc = true;
     notifyListeners();
     try {
@@ -9145,6 +9147,8 @@ bool isDeliveryLoading = false;
       BuildContext context
       )
   async {
+    print(addedRegion);
+    print(status);
     _isLoadingForFoc = true;
     notifyListeners();
     try {

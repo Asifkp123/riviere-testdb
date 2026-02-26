@@ -186,6 +186,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositCountCt.text = '0';
     focRequestStatus = "";
     marketingFocRequestStatus = "";
+    priceApprovalStatus = "";
     checkGrandAmountEqual = false;
     isContinueEnquiry = false;
     isExpanded = false;
@@ -203,11 +204,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     for (var element in salesManProvider.couponsDataList) {
       element.isSelected = false;
     }
-    for (var element in accessoriesList) {
-      element.isSelected = false;
-    }
     for (var element in petBottleList) {
-      element.isSelected = false;
+      element.price = element.editedPrice;
+      element.priceController.text = element.editedPrice.toString();
+    }
+    for (var element in accessoriesList) {
+      element.price = element.editedPrice;
+      element.priceController.text = element.editedPrice.toString();
+    }
+    if (regionWaterPrice > 0) {
+      enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
     }
     notifyListeners();
   }
@@ -1372,6 +1378,27 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Add this
+  FocusNode priceFocusNode = FocusNode();
+
+  void validateAndSetPrice(BuildContext context, dynamic item, String value) {
+    double? enteredPrice = double.tryParse(value);
+    double minAllowedPrice = (item.fetchedPrice ?? 0) * 0.80;
+
+    if (enteredPrice != null && enteredPrice >= minAllowedPrice) {
+      // ✅ Valid
+      item.price = enteredPrice;
+      calculateOrderTotal(context);
+    } else {
+      // ❌ Reset to original fetched price
+      item.price = item.fetchedPrice ?? 0;
+      item.priceController.text = item.fetchedPrice!.toStringAsFixed(2);
+      item.priceController.selection = TextSelection.fromPosition(
+        TextPosition(offset: item.priceController.text.length),
+      );
+    }
+    notifyListeners();
+  }
   List<ProductModel> petBottleList = [];
   List<ProductModel> accessoriesList = [];
   List<ProductModel> extraAgreementAccessoriesList = [];
@@ -1437,6 +1464,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             region,
             TextEditingController(), // or preload a value if needed
             TextEditingController(),
+            price,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
 
@@ -2347,6 +2375,28 @@ class SalesExecutiveProvider with ChangeNotifier {
         break;
     }
     print("wsedrftghj");
+
+    Map<String, dynamic> productsMap = {};
+    if (isPetBottleCustomer) {
+      for (var petBottle in petBottleList
+          .where((product) => product.isSelected)
+          .toSet()
+          .toList()) {
+        productsMap[petBottle.productName] = {
+          'PRODUCT_ID': petBottle.productId,
+          'NAME': petBottle.productName,
+          'PRICE': petBottle.price,
+          'QUANTITY': petBottle.salesCount,
+          'PLAN': petBottle.plans,
+          'CATEGORY': petBottle.productCategory,
+        };
+      }
+      enquiryMap["PRODUCTS"] = productsMap;
+      if (addedType == "Continue") {
+        customerMap["PRODUCTS"] = productsMap;
+      }
+    }
+
     if (addedType == "Continue") {
       print("entered to from continue .. ");
       recentlyAdded = "YES";
@@ -2558,7 +2608,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         db.collection("ROOM_NUMBERS").doc(roomId).set(addMap);
       }
     }
-    print('$enquiryId Enquiry IDDD ');
+    log('$enquiryId Enquiry IDDD ');
     await db
         .collection("ENQUIRIES")
         .doc(enquiryId)
@@ -3459,6 +3509,72 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerDetails.marketingFocBottlesCount.toString();
     // }
     fetchBottlePriceCalculation(customerDetails.requiredBottles.toString());
+
+  // Preload Products
+  if (customerDetails.products.isNotEmpty) {
+    isPetBottleCustomer = true;
+    customerDetails.products.forEach((key, value) {
+      if (value is ProductsModel) {
+        // Check Pet Bottles
+        int petIndex =
+            petBottleList.indexWhere((p) => p.productId == value.productId);
+        if (petIndex != -1) {
+          petBottleList[petIndex].isSelected = true;
+          petBottleList[petIndex].salesCount = value.quantity;
+          petBottleList[petIndex].plans = value.plans;
+          petBottleList[petIndex].price = value.price;
+          petBottleList[petIndex].priceController.text = value.price.toString();
+          petBottleList[petIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+
+        // Check Accessories
+        int accIndex =
+            accessoriesList.indexWhere((a) => a.productId == value.productId);
+        if (accIndex != -1) {
+          accessoriesList[accIndex].isSelected = true;
+          accessoriesList[accIndex].salesCount = value.quantity;
+          accessoriesList[accIndex].plans = value.plans;
+          accessoriesList[accIndex].price = value.price;
+          accessoriesList[accIndex].priceController.text =
+              value.price.toString();
+          accessoriesList[accIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+      }
+    });
+  }
+
+    notifyListeners();
+  }
+
+  void preloadProductsSelectionsWithOriginalPrice(
+      Map<String, dynamic> products) {
+    products.forEach((key, value) {
+      if (value is ProductsModel) {
+        // Check Pet Bottles
+        int petIndex =
+            petBottleList.indexWhere((p) => p.productId == value.productId);
+        if (petIndex != -1) {
+          petBottleList[petIndex].isSelected = true;
+          petBottleList[petIndex].salesCount = value.quantity;
+          petBottleList[petIndex].plans = value.plans;
+          petBottleList[petIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+
+        // Check Accessories
+        int accIndex =
+            accessoriesList.indexWhere((a) => a.productId == value.productId);
+        if (accIndex != -1) {
+          accessoriesList[accIndex].isSelected = true;
+          accessoriesList[accIndex].salesCount = value.quantity;
+          accessoriesList[accIndex].plans = value.plans;
+          accessoriesList[accIndex].productSaleQuantity.text =
+              value.quantity.toString();
+        }
+      }
+    });
     notifyListeners();
   }
 
@@ -3467,11 +3583,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.isSelected = false;
       element.plans = '';
       element.salesCount = 0;
+      element.price = element.editedPrice;
+      element.priceController.text = element.editedPrice.toString();
     }
     for (var element in accessoriesList) {
       element.isSelected = false;
       element.plans = '';
       element.salesCount = 0;
+      element.price = element.editedPrice;
+      element.priceController.text = element.editedPrice.toString();
     }
     _localSerialNumbers.clear();
     notifyListeners();
@@ -6018,6 +6138,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
   double positiveOnlyGrandTotal = 0.0;
+  Timer? _calculationDebounce;
+  void calculateOrderTotalDebounced(BuildContext context) {
+    _calculationDebounce?.cancel();
+    _calculationDebounce = Timer(const Duration(milliseconds: 500), () {
+      calculateOrderTotal(context);
+    });
+  }
+
   void calculateOrderTotal(BuildContext context) {
     // Reset totals
     saleGrandTotalAmount = 0;
@@ -6108,6 +6236,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+
+
 
   /// fetch sales executive routes
   int selectedRouteIndex = -1;
@@ -6912,32 +7043,43 @@ class SalesExecutiveProvider with ChangeNotifier {
   int numberOfMarketingFocBottles = 0;
   StreamSubscription? marketingFocSubscription;
 
+  /// Price Approval
+  String priceApprovalStatus = "";
+  double priceApprovalValue = 0.0;
+  StreamSubscription? priceApprovalSubscription;
+
+  // Lists for Recent Requests
+  List<Map<String, dynamic>> focRequestsList = [];
+  List<Map<String, dynamic>> marketingFocRequestsList = [];
+  List<Map<String, dynamic>> priceApprovalRequestsList = [];
+
   void fetchFocRequestStatus(String customerId) {
     // Cancel previous subscription if exists
     focSubscription?.cancel();
-
+    focRequestsList.clear();
     focSubscription = db
         .collection("FOC_REQUESTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
+        .orderBy("ADDED_DATE", descending: true)
         .snapshots()
         .listen((querySnapshot) {
+      focRequestsList = querySnapshot.docs.map((doc) => doc.data()).toList();
       if (querySnapshot.docs.isNotEmpty) {
         final Map<String, dynamic> map = querySnapshot.docs.first.data();
 
         numberOfFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
         approvedFocBottles = map["APPROVED_FOC_BOTTLES"] ?? 0;
         focRequestStatus = map["STATUS"] ?? "";
-
-        print("FOC Status Updated: $focRequestStatus");
-        print("FOC Status Updated: $map");
       } else {
         numberOfFocBottles = 0;
         approvedFocBottles = 0;
         focRequestStatus = "";
       }
+      print(focRequestsList);
       notifyListeners();
     }, onError: (e) {
       print("Error listening to FOC request status: $e");
+      focRequestsList = [];
       numberOfFocBottles = 0;
       approvedFocBottles = 0;
       focRequestStatus = "";
@@ -6952,8 +7094,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     marketingFocSubscription = db
         .collection("MARKETING_FOC_REQUESTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
+        .orderBy("ADDED_DATE", descending: true)
         .snapshots()
         .listen((querySnapshot) {
+      marketingFocRequestsList =
+          querySnapshot.docs.map((doc) => doc.data()).toList();
       if (querySnapshot.docs.isNotEmpty) {
         final Map<String, dynamic> map = querySnapshot.docs.first.data();
 
@@ -6967,9 +7112,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
 
         marketingFocRequestStatus = map["STATUS"] ?? "";
-
-        print("Marketing FOC Status Updated: $marketingFocRequestStatus");
-        print("Marketing FOC Data: $map");
       } else {
         numberOfMarketingFocBottles = 0;
         approvedMarketingFocBottles = 0;
@@ -6978,9 +7120,43 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }, onError: (e) {
       print("Error listening to Marketing FOC request status: $e");
+      marketingFocRequestsList = [];
       numberOfMarketingFocBottles = 0;
       approvedMarketingFocBottles = 0;
       marketingFocRequestStatus = "";
+      notifyListeners();
+    });
+  }
+
+  void fetchPriceApprovalStatus(String customerId, String enquiryId) {
+    // Cancel previous subscription if exists
+    priceApprovalSubscription?.cancel();
+
+    priceApprovalSubscription = db
+        .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .orderBy("ADDED_DATE", descending: true)
+        .snapshots()
+        .listen((querySnapshot) {
+      priceApprovalRequestsList =
+          querySnapshot.docs.map((doc) => doc.data()).toList();
+      if (querySnapshot.docs.isNotEmpty) {
+        var map = querySnapshot.docs.first.data();
+
+        priceApprovalValue = (map["DISCOUNT_PRICE"] ?? 0.0).toDouble();
+        priceApprovalStatus = map["APPROVAL_STATUS"] ?? "";
+
+        print("Price Approval Status Updated: $priceApprovalStatus");
+      } else {
+        priceApprovalValue = 0.0;
+        priceApprovalStatus = "";
+      }
+      notifyListeners();
+    }, onError: (e) {
+      print("Error listening to Price Approval status: $e");
+      priceApprovalRequestsList = [];
+      priceApprovalValue = 0.0;
+      priceApprovalStatus = "";
       notifyListeners();
     });
   }
@@ -19692,20 +19868,31 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String userPhone,
     required String customerId,
     required String enquiryId,
+
+
     int? initialFoc,
     int? initialMfoc,
     double? initialPrice,
   }) async {
+    if (customerId.isEmpty) {
+      print("Error: customerId is empty");
+      return;
+    }
+
     try {
       isSavingFOC = true;
       notifyListeners();
 
       int newFoc = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
       int newMfoc = int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
-      double newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+      // Using the correct controller for price update request
+      double newPrice = double.tryParse(enquiryCustomerPriceUpdateRequestCt.text) ?? 0;
 
-      final enquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
-      final enquiryMap = enquiryDoc.data() ?? {};
+      Map<String, dynamic> enquiryMap = {};
+      // if (enquiryId.isNotEmpty) {
+      //   final enquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
+      //   enquiryMap = enquiryDoc.data() ?? {};
+      // }
 
       final customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
       final customerData = customerDoc.data() ?? {};
@@ -19714,11 +19901,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       /// 1️⃣ FOC REQUEST (FOC_REQUESTS)
       /// ---------------------------------------------------
       if (initialFoc == null || newFoc != initialFoc) {
-        final queryByEnquiry = await db
-            .collection("FOC_REQUESTS")
-            .where("ENQUIRY_ID", isEqualTo: enquiryId)
-            .where("CUSTOMER_ID", isEqualTo: customerId)
-            .get();
+
 
         final Map<String, dynamic> focUpdateMap = {};
         focUpdateMap["NUMBER_OF_BOTTLES"] = newFoc;
@@ -19732,23 +19915,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         focUpdateMap["ADDED_BY_PHONE"] = userPhone;
         focUpdateMap["REMARKS"] = customerData['REMARKS'] ?? '';
 
-        if (queryByEnquiry.docs.isNotEmpty) {
-          await db
-              .collection("FOC_REQUESTS")
-              .doc(queryByEnquiry.docs.first.id)
-              .set(focUpdateMap, SetOptions(merge: true));
-        } else {
+
           // Add other customer details for new request
           focUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
+          focUpdateMap["CUSTOMER_CATEGORY"] = customerData['CUSTOMER_CATEGORY'] ?? '';
           focUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
           focUpdateMap["REGION"] = customerData['REGION'] ?? '';
           focUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
           focUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
           focUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
-          
+          focUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
+          focUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
+
           String key = "FR${DateTime.now().millisecondsSinceEpoch}";
           await db.collection("FOC_REQUESTS").doc(key).set(focUpdateMap);
-        }
+
         print("✅ FOC request sent");
       }
 
@@ -19756,11 +19937,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       /// 2️⃣ MARKETING FOC REQUEST (MARKETING_FOC_REQUESTS)
       /// ---------------------------------------------------
       if (initialMfoc == null || newMfoc != initialMfoc) {
-        final queryByEnquiry = await db
-            .collection("MARKETING_FOC_REQUESTS")
-            .where("ENQUIRY_ID", isEqualTo: enquiryId)
-            .where("CUSTOMER_ID", isEqualTo: customerId)
-            .get();
+
 
         final Map<String, dynamic> mfocUpdateMap = {};
         mfocUpdateMap["NUMBER_OF_BOTTLES"] = newMfoc;
@@ -19774,21 +19951,19 @@ class SalesExecutiveProvider with ChangeNotifier {
         mfocUpdateMap["ADDED_BY_PHONE"] = userPhone;
         mfocUpdateMap["REMARKS"] = watchmanFocRemarkCt.text;
 
-        if (queryByEnquiry.docs.isNotEmpty) {
-          await db
-              .collection("MARKETING_FOC_REQUESTS")
-              .doc(queryByEnquiry.docs.first.id)
-              .set(mfocUpdateMap, SetOptions(merge: true));
-        } else {
+
           mfocUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
           mfocUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
           mfocUpdateMap["REGION"] = customerData['REGION'] ?? '';
           mfocUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
           mfocUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
-          
-          String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
+        mfocUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
+        mfocUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
+        mfocUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
+
+        String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
           await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(mfocUpdateMap);
-        }
+
         print("✅ Marketing FOC request sent");
       }
 
@@ -19796,17 +19971,30 @@ class SalesExecutiveProvider with ChangeNotifier {
       /// 3️⃣ PRICE UPDATE (WATER_PRICE_DISCOUNT_APPROVALS)
       /// ---------------------------------------------------
       if (initialPrice == null || newPrice != initialPrice) {
-        await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
+        String key = "FR${DateTime.now().millisecondsSinceEpoch}";
+        await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(key).set({
           ...enquiryMap,
+          "CUSTOMER_ID": customerId,
+          "ENQUIRY_ID": enquiryId,
           "DISCOUNT_PRICE": newPrice,
           "APPROVAL_STATUS": 'PENDING',
           "ADDED_DATE": DateTime.now(),
           "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+          "ADDED_BY": userId,
+          "ADDED_BY_NAME": userName,
         }, SetOptions(merge: true));
         print("✅ Water price discount request sent");
       }
 
       getCustomerDetailsFromCustomers(customerId);
+      fetchFocRequestStatus(customerId);
+      fetchMarketingFocRequestStatus(customerId);
+      if (enquiryId.isNotEmpty) {
+        fetchPriceApprovalStatus(customerId, enquiryId);
+      } else {
+        fetchPriceApprovalStatus(customerId, customerId);
+      }
+      
       isFocRequestSuccess = true;
       isEditFOC = false;
       notifyListeners();
