@@ -102,9 +102,19 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
       print("hasFocInItems: $hasFocInItems");
       provider.updateIndex(hasNewAgreement ? 0 : 1);
       provider.notifyAgreementPdf(hasNewAgreement); // Set isAccessoryGenerated based on agreementItems
+      // if (executiveProvider.saleGrandTotalAmount == 0.0) {
+      //   // If there are FOC items, show the agreement even if total is 0.0
+      //   if (hasFocInItems) {
+      //     provider.notifyAgreementPdf(true);
+      //     provider.updateIndex(0);
+      //   } else {
+      //     provider.notifyAgreementPdf(false);
+      //   }
+      // } else {
+      //   provider.notifyAgreementPdf(true);
+      // }provider.isAccessoryGenerated
       if (executiveProvider.saleGrandTotalAmount == 0.0) {
-        // If there are FOC items, show the agreement even if total is 0.0
-        if (hasFocInItems) {
+        if (hasFocInItems || widget.agreementItems.isNotEmpty) {
           provider.notifyAgreementPdf(true);
           provider.updateIndex(0);
         } else {
@@ -2872,8 +2882,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                               ),
                             ),
                           ),
-                          provider.isAccessoryGenerated
-                              ? Padding(
+                          // provider.isAccessoryGenerated
+                          provider.isAccessoryGenerated &&
+                              widget.items.any((item) => (item['quantity'] is num ? item['quantity'].toDouble() : double.tryParse(item['quantity'].toString()) ?? 0) > 0)
+                              ?  Padding(
                             padding:
                             const EdgeInsets.symmetric(vertical: 15.0),
                             child: Row(
@@ -2951,57 +2963,15 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                   final fontMedium = await PdfGoogleFonts.interMedium();
                                   final logoImage  = (await rootBundle.load('assets/images/Logo.png')).buffer.asUint8List();
                                   final backImage  = (await rootBundle.load('assets/invoice_backside.png')).buffer.asUint8List();
-                                  //   final bool isInvoice = seProvider.selectedIndex == 0;
-                                  //   final pdfBytes = await (isInvoice
-                                  //     ?  AgreementPDFGenerator.generateAgreementPDF(  // Static call
-                                  //     customerName: widget.customerData.customerName,
-                                  //     address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
-                                  //     buildingName: widget.customerData.buildingName,
-                                  //     buildingNumber: widget.customerData.buildingNumber,
-                                  //     floorNumber: widget.customerData.floor,
-                                  //     roomNumber: widget.customerData.roomNumber,
-                                  //     phone: widget.customerData.customerPhone,
-                                  //     email: widget.customerData.email,
-                                  //     refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
-                                  //     date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-                                  //     serviceDay: widget.customerData.serviceDay,
-                                  //     salesExecutive: widget.customerData.serviceDay,
-                                  //     paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                  //     items: widget.agreementItems,
-                                  //     totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
-                                  //     route: widget.customerData.route,
-                                  //     billid: widget.docId,
-                                  //     region: widget.customerData.region, context: context,
-                                  //   )
-                                  //       :  InvoicePDFGenerator.generateInvoicePDF(  // Static call
-                                  //     customerName: widget.customerData.customerName,
-                                  //     address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
-                                  //     buildingName: widget.customerData.buildingName,
-                                  //     buildingNumber: widget.customerData.buildingNumber,
-                                  //     floorNumber: widget.customerData.floor,
-                                  //     roomNumber: widget.customerData.roomNumber,
-                                  //     phone: widget.customerData.customerPhone,
-                                  //     email: widget.customerData.email,
-                                  //     refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
-                                  //     date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-                                  //     serviceDay: widget.customerData.serviceDay,
-                                  //     salesExecutive: widget.customerData.serviceDay,
-                                  //     paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                  //     items: widget.items,
-                                  //     totalAmount: widget.totalAmount,
-                                  //     route: widget.customerData.route,
-                                  //     billid: widget.docId,
-                                  //     region: widget.customerData.region, context: context,
-                                  //   ));
-                                  //   var random = Random();
-                                  //   int randomNumber = random.nextInt(99);
-                                  //   String filename = isInvoice
-                                  // ? 'agreement_$randomNumber.pdf'
-                                  //       :'invoice_$randomNumber.pdf';
-                                  //
-                                  // await Printing.sharePdf(bytes: pdfBytes, filename: filename);
+
           
-                                  if(seProvider.isAccessoryGenerated){
+                                  // if(seProvider.isAccessoryGenerated){
+                                  final bool hasInvoiceItems = widget.items.any((item) =>
+                                  (item['quantity'] is num
+                                      ? item['quantity'].toDouble()
+                                      : double.tryParse(item['quantity'].toString()) ?? 0) > 0);
+
+                                  if(seProvider.isAccessoryGenerated && hasInvoiceItems){
                                     print("22222222222");
                                     final pdf = pw.Document();
                                     pdf.addPage(
@@ -3092,7 +3062,49 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                     await Printing.sharePdf(bytes: mergedBytes, filename: fileName);
                                     provider.downloadLoaderOff();
                                   }
+                                  else if(seProvider.isAccessoryGenerated && !hasInvoiceItems){
+
+                                    print("44444444444444");
+                                    final pdf = pw.Document();
+                                    pdf.addPage(
+                                      pw.Page(
+                                        pageFormat: PdfPageFormat.a4,
+                                        build: (_) => AgreementPDFGenerator.buildPage(
+                                          font: font,
+                                          fontBold: fontBold,
+                                          fontMedium: fontMedium,
+                                          logoImage: logoImage,
+                                          customerName: widget.customerData.customerName,
+                                          address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
+                                          buildingName: widget.customerData.buildingName,
+                                          buildingNumber: widget.customerData.buildingNumber,
+                                          floorNumber: widget.customerData.floor,
+                                          roomNumber: widget.customerData.roomNumber,
+                                          phone: widget.customerData.customerPhone,
+                                          staffPhone: widget.staffPhone,
+                                          email: widget.customerData.email,
+                                          refNo: widget.customerData.customerId.substring(widget.customerData.customerId.length - 3),
+                                          date: provider.outputDateFormat.format(widget.customerData.createdAt!),
+                                          serviceDay: widget.customerData.serviceDay,
+                                          salesExecutive: widget.customerData.serviceDay,
+                                          paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
+                                          items: widget.agreementItems,
+                                          totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + (double.tryParse(item['amount'].toString()) ?? 0.0)),
+                                          route: widget.customerData.route,
+                                          billid: widget.docId,
+                                          region: widget.customerData.region,
+                                          agreementID: widget.agreementId,
+                                          context: context,
+                                        ),
+                                      ),
+                                    );
+                                    final mergedBytes = await pdf.save();
+                                    final fileName = 'agreement_${Random().nextInt(99)}.pdf';
+                                    await Printing.sharePdf(bytes: mergedBytes, filename: fileName);
+                                    provider.downloadLoaderOff();
+                                  }
                                   else{
+                                    print("33333333333333");
                                     final pdfBytes = await   InvoicePDFGenerator.generateInvoicePDF(  // Static call
                                       customerName: widget.customerData.customerName,
                                       address: '${widget.customerData.region}, Route ${widget.customerData.route}, ${widget.customerData.buildingName},${widget.customerData.buildingNumber},',
