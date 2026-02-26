@@ -6238,8 +6238,30 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
 
+  // Add this method to your provider
+  Timer? _priceValidationDebounce;
 
+  void validateAndSetPetBottlePrice(BuildContext context, ProductModel item, String value) {
+    _priceValidationDebounce?.cancel();
+    _priceValidationDebounce = Timer(const Duration(milliseconds: 800), () {
+      double? p = double.tryParse(value);
+      if (p != null) {
+        double fetched = item.fetchedPrice ?? item.price;
 
+        if (p > fetched) {
+          // item.price = fetched;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            item.priceController.text = fetched.toStringAsFixed(1);
+            item.priceController.selection = TextSelection.fromPosition(
+              TextPosition(offset: item.priceController.text.length),
+            );
+          });
+        } else {
+          item.priceController.text = p.toStringAsFixed(1);
+        }
+      }
+    });
+  }
   /// fetch sales executive routes
   int selectedRouteIndex = -1;
   int selectedHomeRouteIndex = -1;

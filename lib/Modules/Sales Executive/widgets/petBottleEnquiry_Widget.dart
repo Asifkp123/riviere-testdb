@@ -63,10 +63,10 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                       onPressed: () {
                                         provider.unselectPetBottles(
                                             item.productName);
-                                        provider.calculateOrderTotal(
-                                            context);
-                                        provider
-                                            .clearPaymentSelections();
+                                        // provider.calculateOrderTotal(
+                                        //     context);
+                                        // provider
+                                        //     .clearPaymentSelections();
                                       },
                                       icon: const Icon(
                                         Icons.close,
@@ -118,8 +118,8 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               int? c = int.tryParse(value);
                                               if (c != null) {
                                                 item.salesCount = c;
-                                                provider.calculateOrderTotalDebounced(
-                                                    context);
+                                                // provider.calculateOrderTotalDebounced(
+                                                //     context);
                                               }
                                             },
                                           ),
@@ -161,14 +161,18 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               contentPadding: EdgeInsets.zero,
                                               border: InputBorder.none,
                                             ),
+
                                             onChanged: (value) {
-                                              double? p =
-                                                  double.tryParse(value);
-                                              if (p != null) {
-                                                item.price = p;
-                                                provider.calculateOrderTotalDebounced(
-                                                    context);
-                                              }
+                                              provider.validateAndSetPetBottlePrice(context, item, value);
+
+                                              // double? p =
+                                              //     double.tryParse(value);
+                                              // if (p != null) {
+                                              //   item.price = p;
+                                              //   provider.calculateOrderTotalDebounced(
+                                              //       context);
+                                              // }
+                                              //
                                             },
                                           ),
                                         ),
