@@ -12037,6 +12037,8 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  List<CouponPurchaseModel> selectedCustomerCoupons = [];
+
   void selectCoupon(String couponId) {
     selectedPaymentTypes.clear();
     for (var coupon in couponsDataList) {
@@ -12045,11 +12047,11 @@ class SalesManProvider extends ChangeNotifier {
 
         // Add/remove from customerCouponList as customer coupon
         if (coupon.isSelected) {
-          final alreadyExists = customerCouponList.any(
+          final alreadyExists = selectedCustomerCoupons.any(
             (c) => c.couponId == coupon.couponId && c.isCustomerCoupon,
           );
           if (!alreadyExists) {
-            customerCouponList.add(
+            selectedCustomerCoupons.add(
               CouponPurchaseModel(
                 id: coupon.couponId,
                 couponId: coupon.couponId,
@@ -12061,12 +12063,12 @@ class SalesManProvider extends ChangeNotifier {
                 usedLeafCount: 0,
                 isCustomerCoupon: true,
                 totalLeaf: coupon.leafCount.toInt(),
-                currentStock: coupon.stock,
+                currentStock: coupon.leafCount.toInt(),
               ),
             );
           }
         } else {
-          customerCouponList.removeWhere(
+          selectedCustomerCoupons.removeWhere(
             (c) => c.couponId == coupon.couponId && c.isCustomerCoupon,
           );
         }
@@ -15178,7 +15180,7 @@ class SalesManProvider extends ChangeNotifier {
 
   Future<void> getAllCoupons() async {
     print("coupons fetch");
-
+    
     // Prevent multiple simultaneous calls
     if (_isLoadingAllCoupons) {
       return;
@@ -15188,6 +15190,7 @@ class SalesManProvider extends ChangeNotifier {
     if (allCouponsList.isNotEmpty) {
       return;
     }
+    
 
     _isLoadingAllCoupons = true;
     final prefs = await SharedPreferences.getInstance();

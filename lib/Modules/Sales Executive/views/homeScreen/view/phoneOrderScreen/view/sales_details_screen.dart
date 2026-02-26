@@ -80,9 +80,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
      await salesmanPro.fetchCouponsStaff(widget.addedById);
 
-      if (salesmanPro.allCouponsList.isEmpty) {
-        await salesmanPro.getAllCoupons();
-      }
+      // if (salesmanPro.allCouponsList.isEmpty) {
+      //   await salesmanPro.getAllCoupons();
+      // }
 
       loadCoupons();
     });

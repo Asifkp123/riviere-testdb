@@ -84,6 +84,8 @@ class _SalesDetailsScreen_AddEnquirySEState
     // Call async functions after first frame is built
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      salesmanPro.selectedCustomerCoupons.clear();
+      log("Cleared selectedCustomerCoupons in initState of SalesDetailsScreen_AddEnquirySE ${salesmanPro.selectedCustomerCoupons.length}");
       await salesmanPro.fetchCouponsStaff(widget.userId);
 
       if (salesmanPro.allCouponsList.isEmpty) {
@@ -2783,9 +2785,37 @@ class _SalesDetailsScreen_AddEnquirySEState
                                         .contains("Coupon"))
                                       InkWell(
                                         onTap: () async {
-                                          final combinesList = [...salesManPro.allCouponsList, ...salesManPro.customerCouponList];
-                                         
-                                           log("Final Combined List: ${salesManPro.customerCouponList.length}");
+                                          // ----------------------------------------------------
+                                          // Remove stale customer coupons from selectedCoupons:
+                                          // If a coupon is marked isCustomerCoupon but its ID no
+                                          // longer exists in customerCouponList, remove it.
+                                          // ----------------------------------------------------
+                                          if (value1
+                                              .selectedCoupons.isNotEmpty) {
+                                            final validCustomerCouponIds =
+                                                salesManPro
+                                                    .selectedCustomerCoupons
+                                                    .map((c) => c.id)
+                                                    .toSet();
+
+                                            value1.selectedCoupons.removeWhere(
+                                                (selected) =>
+                                                    selected.isCustomerCoupon &&
+                                                    !validCustomerCouponIds
+                                                        .contains(
+                                                            selected.couponId));
+
+                                            value1.calculateOrderTotal(context);
+                                            value1.checkGrandTotalAmount(
+                                                "COUPON_UPDATE", context);
+                                          }
+
+                                          final combinesList = [
+                                            ...salesManPro.allCouponsList,
+                                            ...salesManPro
+                                                .selectedCustomerCoupons
+                                          ];
+
                                           final coupons =
                                               await showMultiCouponDialog(
                                             context,
@@ -3562,6 +3592,23 @@ class _SalesDetailsScreen_AddEnquirySEState
                                     // Validate coupon selection if "Coupon" is selected
                                     if (provider.salesPaymentType
                                         .contains("Coupon")) {
+                                      if (provider.selectedCoupons.isNotEmpty) {
+                                        final validCustomerCouponIds =
+                                            salesmanPro.selectedCustomerCoupons
+                                                .map((c) => c.id)
+                                                .toSet();
+
+                                        provider.selectedCoupons.removeWhere(
+                                            (selected) =>
+                                                selected.isCustomerCoupon &&
+                                                !validCustomerCouponIds
+                                                    .contains(
+                                                        selected.couponId));
+
+                                        provider.calculateOrderTotal(context);
+                                        provider.checkGrandTotalAmount(
+                                            "COUPON_UPDATE", context);
+                                      }
                                       // 1️⃣ No coupon selected
                                       if (provider.selectedCoupons.isEmpty) {
                                         showOverlayNotification(
@@ -3883,6 +3930,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                             if (selectedCoupon!.isCustomerCoupon) {
                               int totalCurrentStock =
                                   selectedCoupon!.currentStock;
+                              log("totalCurrentStock $totalCurrentStock and qty $qty");
 
                               if (qty > totalCurrentStock) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -3899,8 +3947,11 @@ class _SalesDetailsScreen_AddEnquirySEState
                             // PROCEED WITH ADD / UPDATE LOGIC
                             // ---------------------------------------------------
                             if (existingIndex != -1) {
+                              // Update qty AND refresh currentStock from source coupon
                               selectedCoupons[existingIndex].redeemedCount =
                                   qty;
+                              selectedCoupons[existingIndex].currentStock =
+                                  selectedCoupon!.currentStock;
                             } else {
                               selectedCoupons.add(
                                 SelectedCouponModel(
@@ -4026,12 +4077,13 @@ class _SalesDetailsScreen_AddEnquirySEState
                               ),
                             ),
                           );
-                          return; // ❌ Prevent closing dialog
+                          return;
                         }
 
                         // CUSTOMER COUPON STOCK VALIDATION
                         if (selectedCoupon!.isCustomerCoupon) {
                           int totalCurrentStock = selectedCoupon!.currentStock;
+                          log("totalCurrentStock $totalCurrentStock and qty $qty");
 
                           if (qty > totalCurrentStock) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -4046,7 +4098,10 @@ class _SalesDetailsScreen_AddEnquirySEState
 
                         // ADD / UPDATE LOGIC
                         if (existingIndex != -1) {
+                          // Update qty AND refresh currentStock from source coupon
                           selectedCoupons[existingIndex].redeemedCount = qty;
+                          selectedCoupons[existingIndex].currentStock =
+                              selectedCoupon!.currentStock;
                         } else {
                           selectedCoupons.add(
                             SelectedCouponModel(
