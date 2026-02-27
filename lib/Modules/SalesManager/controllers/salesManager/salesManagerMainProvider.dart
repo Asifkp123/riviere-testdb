@@ -5407,7 +5407,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
             .map((d) => d.data())
             .toList();
         filteredRoutesForListing = List.from(routesForListing);
-        await populateCustomerCounts(regionId);
+        // await populateCustomerCounts(regionId);
 
         notifyListeners();
       }
