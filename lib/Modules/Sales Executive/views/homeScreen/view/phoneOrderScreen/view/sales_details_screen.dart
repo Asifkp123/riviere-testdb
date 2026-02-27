@@ -77,8 +77,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      salesmanPro.clearSelectedCouponsInitial();
 
-     await salesmanPro.fetchCouponsStaff(widget.addedById);
+      await salesmanPro.fetchCouponsStaff(widget.addedById);
 
       // if (salesmanPro.allCouponsList.isEmpty) {
       //   await salesmanPro.getAllCoupons();
@@ -183,8 +184,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       folder = 'al_barsha';
     } else if (region.contains('test region')) {
       folder = 'Test_region';
-    }
-    else {
+    } else {
       return 'assets/coupen_Img.png';
     }
 
@@ -232,8 +232,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         return 'assets/coupon_offer_UPDATED/ajman/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/ajman/P-COUPON-AED500.jpeg';
-    }
-    else if (folder == 'al ain') {
+    } else if (folder == 'al ain') {
       if (isType('a'))
         return 'assets/coupon_offer_UPDATED/al ain/A-COUPON-AED60.jpg';
       if (isType('b'))
@@ -259,8 +258,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         return 'assets/coupon_offer_UPDATED/dxb and srj/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/dxb and srj/P-COUPON-AED500.jpeg';
-    }
-    else if (folder == 'fujairah') {
+    } else if (folder == 'fujairah') {
       // ← Changed to lowercase
       if (isType('a'))
         return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
@@ -274,8 +272,51 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-    }
-    else if (folder == 'al_barsha') {
+    } else if (folder == 'al_barsha') {
+      // ← Changed to lowercase
+      print("Entered Al barsha block");
+
+      // if (isType('a')) return 'assets/accessForGrid.png';
+      if (isType('a')) {
+        // String path = 'assets/accessForGrid.png';
+        String path =
+            'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+        print("Returning path for Al barsha A coupon: $path");
+        return path;
+      }
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
+
+      // Heuristic mapping for other types
+      if (isType('m') || isType('t') || isType('y')) {
+        print("Heuristic C triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      }
+      if (isType('l') ||
+          isType('s') ||
+          isType('w') ||
+          isType('x') ||
+          isType('v') ||
+          isType('q')) {
+        print("Heuristic B triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      }
+      if (isType('g') || isType('k') || isType('r') || isType('u')) {
+        print("Heuristic A triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
+      }
+
+      print("Fallthrough for $normalizedName in Al barsha");
+      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+    } else if (folder == 'Test_region') {
       // ← Changed to lowercase
       print("Entered Al barsha block");
 
@@ -320,53 +361,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       print("Fallthrough for $normalizedName in Al barsha");
       return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
     }
-    else if (folder == 'Test_region') {
-      // ← Changed to lowercase
-      print("Entered Al barsha block");
-
-      // if (isType('a')) return 'assets/accessForGrid.png';
-      if (isType('a')) {
-        // String path = 'assets/accessForGrid.png';
-        String path =
-            'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-        print("Returning path for Al barsha A coupon: $path");
-        return path;
-      }
-      if (isType('b'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-      if (isType('c'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-      if (isType('j'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
-      if (isType('n'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
-      if (isType('p'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-
-      // Heuristic mapping for other types
-      if (isType('m') || isType('t') || isType('y')) {
-        print("Heuristic C triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-      }
-      if (isType('l') ||
-          isType('s') ||
-          isType('w') ||
-          isType('x') ||
-          isType('v') ||
-          isType('q')) {
-        print("Heuristic B triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-      }
-      if (isType('g') || isType('k') || isType('r') || isType('u')) {
-        print("Heuristic A triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
-      }
-
-      print("Fallthrough for $normalizedName in Al barsha");
-      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-    }
-
-
 
     print("Returning default generic coupon");
     String defaultPath = 'assets/coupen_Img.png';
@@ -1342,65 +1336,108 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 ),
                                               );
                                             }),
-                                            Consumer<SalesManProvider>(builder: (context58, salesmanPro, child) {
+                                            Consumer<SalesManProvider>(builder:
+                                                (context58, salesmanPro,
+                                                    child) {
                                               return Container(
-                                                key: ValueKey('sales_${item.productId}'),
+                                                key: ValueKey(
+                                                    'sales_${item.productId}'),
                                                 width: 70,
                                                 height: 30,
                                                 alignment: Alignment.center,
                                                 decoration: BoxDecoration(
-                                                  border: Border.all(color: Colors.grey.shade300),
-                                                  borderRadius: BorderRadius.circular(4),
+                                                  border: Border.all(
+                                                      color:
+                                                          Colors.grey.shade300),
+                                                  borderRadius:
+                                                      BorderRadius.circular(4),
                                                 ),
                                                 child: TextFormField(
                                                   key: ValueKey(
                                                     'field_${item.productId}_${item.salesCount}_${salesmanPro.resetTriggers[item.productId] ?? 0}',
                                                   ),
-                                                  initialValue: item.salesCount.toString(),
+                                                  initialValue: item.salesCount
+                                                      .toString(),
                                                   textAlign: TextAlign.center,
-                                                  keyboardType: TextInputType.number,
+                                                  keyboardType:
+                                                      TextInputType.number,
                                                   onChanged: (value) async {
                                                     if (value.isEmpty) return;
-                                                    final newCount = int.tryParse(value);
-                                                    if (newCount == null || newCount < 0) return;
+                                                    final newCount =
+                                                        int.tryParse(value);
+                                                    if (newCount == null ||
+                                                        newCount < 0) return;
 
-                                                    List<String> staffRouteId = [];
-                                                    if (widget.newfrom == 'SALES_EXECUTIVE') {
-                                                      final selectedId = await PrefsHelper.getSelectedId();
-                                                      staffRouteId = [selectedId];
+                                                    List<String> staffRouteId =
+                                                        [];
+                                                    if (widget.newfrom ==
+                                                        'SALES_EXECUTIVE') {
+                                                      final selectedId =
+                                                          await PrefsHelper
+                                                              .getSelectedId();
+                                                      staffRouteId = [
+                                                        selectedId
+                                                      ];
                                                     } else {
-                                                      final prefs = await SharedPreferences.getInstance();
-                                                      staffRouteId = prefs.getStringList('routeId') ?? [];
-                                                      if (staffRouteId.isEmpty) {
-                                                        showWarningSnackBar(context, '⚠️ Route ID not found');
+                                                      final prefs =
+                                                          await SharedPreferences
+                                                              .getInstance();
+                                                      staffRouteId =
+                                                          prefs.getStringList(
+                                                                  'routeId') ??
+                                                              [];
+                                                      if (staffRouteId
+                                                          .isEmpty) {
+                                                        showWarningSnackBar(
+                                                            context,
+                                                            '⚠️ Route ID not found');
                                                         return;
                                                       }
                                                     }
 
-                                                    final availableStock = await salesmanPro.getStockCount(
+                                                    final availableStock =
+                                                        await salesmanPro
+                                                            .getStockCount(
                                                       staffRouteId[0],
                                                       item.productId,
                                                     );
 
-                                                    if (newCount <= availableStock) {
-                                                      item.salesCount = newCount;
-                                                      salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-                                                      salesmanPro.clearPaymentSelections();
-                                                      if (salesmanPro.fiveGallonFocusNode.hasFocus) {
-                                                        salesmanPro.fiveGallonFocusNode.unfocus();
+                                                    if (newCount <=
+                                                        availableStock) {
+                                                      item.salesCount =
+                                                          newCount;
+                                                      salesmanPro
+                                                          .salesDetailsGrandTotalSum(
+                                                              widget
+                                                                  .customerData);
+                                                      salesmanPro
+                                                          .clearPaymentSelections();
+                                                      if (salesmanPro
+                                                          .fiveGallonFocusNode
+                                                          .hasFocus) {
+                                                        salesmanPro
+                                                            .fiveGallonFocusNode
+                                                            .unfocus();
                                                       }
-                                                      FocusScope.of(context).requestFocus(FocusNode());
+                                                      FocusScope.of(context)
+                                                          .requestFocus(
+                                                              FocusNode());
                                                     } else {
-                                                      salesmanPro.updateValidatedCount(item, availableStock);
+                                                      salesmanPro
+                                                          .updateValidatedCount(
+                                                              item,
+                                                              availableStock);
                                                       showWarningSnackBar(
                                                         context,
                                                         '⚠️ Only $availableStock items available in stock',
                                                       );
                                                     }
                                                   },
-                                                  decoration: const InputDecoration(
+                                                  decoration:
+                                                      const InputDecoration(
                                                     isDense: true,
-                                                    contentPadding: EdgeInsets.zero,
+                                                    contentPadding:
+                                                        EdgeInsets.zero,
                                                     border: InputBorder.none,
                                                   ),
                                                 ),
@@ -2049,8 +2086,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         context, item, widget.customerData);
                                   },
                                   onTap: () {
-                                     log("cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
-                                     
+                                    salesManPro.clearSelectedCoupons();
+                                    log("cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
+
                                     if (item.stock <= 0) {
                                       print(
                                           "No stock available for ${item.couponName}");
@@ -2090,7 +2128,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         widget.customerData,
                                         widget.fromWhere);
 
-                                        log("length of selected coupons ${salesManPro.getSelectedCouponItems().length}");
+                                    log("length of selected coupons ${salesManPro.getSelectedCouponItems().length}");
                                   },
                                   child: Container(
                                     decoration: BoxDecoration(
@@ -2351,13 +2389,85 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 .contains("Coupon"))
                                               InkWell(
                                                 onTap: () async {
+                                                  // 1️⃣ Stock lookup from grid-selected coupons
+                                                  //    (selectedCustomerCoupons are always isCustomerCoupon: true)
+                                                  final selectedStockById =
+                                                      <String, int>{
+                                                    for (final sc in salesmanPro
+                                                        .selectedCustomerCoupons)
+                                                      sc.couponId:
+                                                          sc.currentStock,
+                                                  };
+
+                                                  // 2️⃣ Walk combinedFullCoupon as a LIST — never collapse by
+                                                  //    couponId alone (regional + customer can share the same id).
+                                                  //    • regional (isCustomerCoupon: false) → unchanged
+                                                  //    • customer (isCustomerCoupon: true) with grid match
+                                                  //        → rebuild with merged currentStock so the dialog
+                                                  //          validation limit = Firestore stock + grid stock
+                                                  final mappedCoupons =
+                                                      salesmanPro
+                                                          .combinedFullCoupon
+                                                          .map((c) {
+                                                    if (c.isCustomerCoupon &&
+                                                        selectedStockById
+                                                            .containsKey(
+                                                                c.couponId)) {
+                                                      return CouponPurchaseModel(
+                                                        id: c.id,
+                                                        couponId: c.couponId,
+                                                        couponName:
+                                                            c.couponName,
+                                                        price: c.price,
+                                                        leafCount: c.leafCount,
+                                                        leafCalculationPrice: c
+                                                            .leafCalculationPrice,
+                                                        usedLeafCount:
+                                                            c.usedLeafCount,
+                                                        isCustomerCoupon:
+                                                            c.isCustomerCoupon,
+                                                        totalLeaf: c.totalLeaf,
+                                                        currentStock: c
+                                                                .currentStock +
+                                                            selectedStockById[
+                                                                c.couponId]!,
+                                                      );
+                                                    }
+                                                    return c; // regional or unmatched customer → unchanged
+                                                  }).toList();
+
+                                                  // 3️⃣ Append grid coupons whose couponId has NO customer-coupon
+                                                  //    entry in combinedFullCoupon (so they appear in dropdown)
+                                                  final existingCustomerIds =
+                                                      salesmanPro
+                                                          .combinedFullCoupon
+                                                          .where((c) => c
+                                                              .isCustomerCoupon)
+                                                          .map(
+                                                              (c) => c.couponId)
+                                                          .toSet();
+                                                  final extraGridCoupons =
+                                                      salesmanPro
+                                                          .selectedCustomerCoupons
+                                                          .where((sc) =>
+                                                              !existingCustomerIds
+                                                                  .contains(sc
+                                                                      .couponId))
+                                                          .toList();
+
+                                                  final combinedListOfCoupons =
+                                                      [
+                                                    ...mappedCoupons,
+                                                    ...extraGridCoupons,
+                                                  ];
+
+                                                  log("combinedListOfCoupons: ${combinedListOfCoupons.length} extraGridCoupons: ${extraGridCoupons.length} combinedFullCoupon: ${salesmanPro.combinedFullCoupon.length} selectedCustomerCoupons: ${salesmanPro.selectedCustomerCoupons.length}");
                                                   final coupons =
                                                       await showMultiCouponDialog(
                                                     context,
                                                     // salesmanPro
                                                     //     .couponPurchaseList,
-                                                    salesmanPro
-                                                        .combinedFullCoupon,
+                                                    combinedListOfCoupons,
                                                     salesmanPro.selectedCoupons,
                                                     widget.addedById,
                                                     widget.customerData
@@ -3668,7 +3778,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             onPressed: salesManProvider.isProcessing
                                 ? null
                                 : () => salesManProvider.saleRunOnce(() async {
-                                  log("Submit button pressed sales cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
+                                      log("Submit button pressed sales cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
                                       ServiceAgreementProviderForSE
                                           agreementPro = Provider.of<
                                                   ServiceAgreementProviderForSE>(
@@ -3857,8 +3967,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       // )
       if (salesmanPro.selectedPaymentTypes.length == 1 &&
           salesmanPro.selectedPaymentTypes.contains("Coupon") &&
-          salesmanPro.isAgreementGenerated == false)
-      {
+          salesmanPro.isAgreementGenerated == false) {
         final prefs = await SharedPreferences.getInstance();
 
         String? userId = prefs.getString('userId');
@@ -3919,9 +4028,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
               ),
               context);
         }
-      }
-      else {
-
+      } else {
         back(context);
         print(widget.fromWhere);
         print(widget.phoneOrderId);
@@ -3971,7 +4078,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                   );
                 }
                 if (paymentType == 'Coupon') {
-                  provider.removeFullSelectedCoupon();
+                  provider.clearSelectedCoupons();
                   provider.salesDetailsGrandTotalSum(widget.customerData);
 
                   // Then validate payments
