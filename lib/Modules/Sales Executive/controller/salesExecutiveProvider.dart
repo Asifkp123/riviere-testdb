@@ -20094,6 +20094,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   List<SelectedCouponModel> selectedCoupons = [];
 
+  void clearSelectedCouponsList() {
+    selectedCoupons.clear();
+    notifyListeners();
+  }
+
   void addSelectedCoupon(SelectedCouponModel model) {
     selectedCoupons
         .removeWhere((c) => c.couponId == model.couponId); // merge logic

@@ -2497,7 +2497,8 @@ class _SalesDetailsScreen_AddEnquirySEState
 
                                       return;
                                     }
-                                    // salesExPro.selectedCoupons.clear();
+                                    salesExPro.clearSelectedCouponsList();
+                                    
                                     salesManPro.selectCoupon(item.couponId);
                                     bool hasQRProducts =
                                         salesExPro.checkForQRRequiredCoupons(
@@ -2786,30 +2787,30 @@ class _SalesDetailsScreen_AddEnquirySEState
                                         .contains("Coupon"))
                                       InkWell(
                                         onTap: () async {
-                                          // ----------------------------------------------------
-                                          // Remove stale customer coupons from selectedCoupons:
-                                          // If a coupon is marked isCustomerCoupon but its ID no
-                                          // longer exists in customerCouponList, remove it.
-                                          // ----------------------------------------------------
-                                          if (value1
-                                              .selectedCoupons.isNotEmpty) {
-                                            final validCustomerCouponIds =
-                                                salesManPro
-                                                    .selectedCustomerCoupons
-                                                    .map((c) => c.id)
-                                                    .toSet();
+                                          // // ----------------------------------------------------
+                                          // // Remove stale customer coupons from selectedCoupons:
+                                          // // If a coupon is marked isCustomerCoupon but its ID no
+                                          // // longer exists in customerCouponList, remove it.
+                                          // // ----------------------------------------------------
+                                          // if (value1
+                                          //     .selectedCoupons.isNotEmpty) {
+                                          //   final validCustomerCouponIds =
+                                          //       salesManPro
+                                          //           .selectedCustomerCoupons
+                                          //           .map((c) => c.id)
+                                          //           .toSet();
 
-                                            value1.selectedCoupons.removeWhere(
-                                                (selected) =>
-                                                    selected.isCustomerCoupon &&
-                                                    !validCustomerCouponIds
-                                                        .contains(
-                                                            selected.couponId));
+                                          //   value1.selectedCoupons.removeWhere(
+                                          //       (selected) =>
+                                          //           selected.isCustomerCoupon &&
+                                          //           !validCustomerCouponIds
+                                          //               .contains(
+                                          //                   selected.couponId));
 
-                                            value1.calculateOrderTotal(context);
-                                            value1.checkGrandTotalAmount(
-                                                "COUPON_UPDATE", context);
-                                          }
+                                          //   value1.calculateOrderTotal(context);
+                                          //   value1.checkGrandTotalAmount(
+                                          //       "COUPON_UPDATE", context);
+                                          // }
 
                                           final combinesList = [
                                             ...salesManPro.allCouponsList,
@@ -3593,23 +3594,23 @@ class _SalesDetailsScreen_AddEnquirySEState
                                     // Validate coupon selection if "Coupon" is selected
                                     if (provider.salesPaymentType
                                         .contains("Coupon")) {
-                                      if (provider.selectedCoupons.isNotEmpty) {
-                                        final validCustomerCouponIds =
-                                            salesmanPro.selectedCustomerCoupons
-                                                .map((c) => c.id)
-                                                .toSet();
+                                      // if (provider.selectedCoupons.isNotEmpty) {
+                                      //   final validCustomerCouponIds =
+                                      //       salesmanPro.selectedCustomerCoupons
+                                      //           .map((c) => c.id)
+                                      //           .toSet();
 
-                                        provider.selectedCoupons.removeWhere(
-                                            (selected) =>
-                                                selected.isCustomerCoupon &&
-                                                !validCustomerCouponIds
-                                                    .contains(
-                                                        selected.couponId));
+                                      //   provider.selectedCoupons.removeWhere(
+                                      //       (selected) =>
+                                      //           selected.isCustomerCoupon &&
+                                      //           !validCustomerCouponIds
+                                      //               .contains(
+                                      //                   selected.couponId));
 
-                                        provider.calculateOrderTotal(context);
-                                        provider.checkGrandTotalAmount(
-                                            "COUPON_UPDATE", context);
-                                      }
+                                      //   provider.calculateOrderTotal(context);
+                                      //   provider.checkGrandTotalAmount(
+                                      //       "COUPON_UPDATE", context);
+                                      // }
                                       // 1️⃣ No coupon selected
                                       if (provider.selectedCoupons.isEmpty) {
                                         showOverlayNotification(
@@ -4261,6 +4262,7 @@ Widget buildPaymentCheckbox(BuildContext context, String paymentType) {
             value: provider.salesPaymentType.contains(paymentType),
             activeColor: Colors.blue,
             onChanged: (bool? value) {
+              if (paymentType == 'Coupon') provider.clearSelectedCouponsList();
               provider.setSelectedPaymentType(paymentType);
             },
           ),
