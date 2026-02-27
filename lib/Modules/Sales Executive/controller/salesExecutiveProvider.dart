@@ -6421,13 +6421,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<ProductModel> discountedPetBottleList = [];
   // void validateAndSetPetBottlePrice(BuildContext context, ProductModel item, String value) {
   //   _priceValidationDebounce?.cancel();
-  //   _priceValidationDebounce = Timer(const Duration(milliseconds: 800), () {
+  //   _priceValidationDebounce = Timer(const Duration(milliseconds: 1000), () {
   //     double? p = double.tryParse(value);
   //     if (p != null) {
   //       double fetched = item.fetchedPrice ?? item.price;
   //
   //       if (p > fetched) {
-  //         // item.price = fetched;
   //         WidgetsBinding.instance.addPostFrameCallback((_) {
   //           item.priceController.text = fetched.toStringAsFixed(1);
   //           item.priceController.selection = TextSelection.fromPosition(
@@ -6435,11 +6434,43 @@ class SalesExecutiveProvider with ChangeNotifier {
   //           );
   //         });
   //       } else {
+  //         print(item.salesCount);
+  //         print("fabhfahjfadhj");
+  //         item.price = p;
   //         item.priceController.text = p.toStringAsFixed(1);
+  //         double minAllowedPrice = fetched * 0.80;
+  //         if (p < minAllowedPrice) {
+  //           if (!discountedPetBottleList.any((e) => e.productId == item.productId)) {
+  //             discountedPetBottleList.add(item);
+  //           } else {
+  //             int index = discountedPetBottleList.indexWhere((e) => e.productId == item.productId);
+  //             discountedPetBottleList[index] = item;
+  //           }
+  //         } else {
+  //           discountedPetBottleList.removeWhere((e) => e.productId == item.productId);
+  //         }
+  //         notifyListeners();
   //       }
   //     }
   //   });
   // }
+
+  void _syncDiscountList(ProductModel item) {
+    double fetched = item.fetchedPrice ?? item.price;
+    double minAllowedPrice = fetched * 0.80;
+
+    if (item.price < minAllowedPrice) {
+      int index = discountedPetBottleList.indexWhere((e) => e.productId == item.productId);
+      if (index == -1) {
+        discountedPetBottleList.add(item);
+      } else {
+        discountedPetBottleList[index] = item;
+      }
+    } else {
+      discountedPetBottleList.removeWhere((e) => e.productId == item.productId);
+    }
+  }
+
   void validateAndSetPetBottlePrice(BuildContext context, ProductModel item, String value) {
     _priceValidationDebounce?.cancel();
     _priceValidationDebounce = Timer(const Duration(milliseconds: 1000), () {
@@ -6455,26 +6486,24 @@ class SalesExecutiveProvider with ChangeNotifier {
             );
           });
         } else {
-          print(item.salesCount);
-          print("fabhfahjfadhj");
           item.price = p;
           item.priceController.text = p.toStringAsFixed(1);
-          double minAllowedPrice = fetched * 0.80;
-          if (p < minAllowedPrice) {
-            if (!discountedPetBottleList.any((e) => e.productId == item.productId)) {
-              discountedPetBottleList.add(item);
-            } else {
-              int index = discountedPetBottleList.indexWhere((e) => e.productId == item.productId);
-              discountedPetBottleList[index] = item;
-            }
-          } else {
-            discountedPetBottleList.removeWhere((e) => e.productId == item.productId);
-          }
+          _syncDiscountList(item);
+          calculateOrderTotalDebounced(context);
           notifyListeners();
         }
       }
     });
   }
+
+  void validateAndSetPetBottleSalesCount(BuildContext context, ProductModel item, int count) {
+    item.salesCount = count;
+    _syncDiscountList(item);
+    calculateOrderTotalDebounced(context);
+    notifyListeners();
+  }
+
+
   /// fetch sales executive routes
   int selectedRouteIndex = -1;
   int selectedHomeRouteIndex = -1;
