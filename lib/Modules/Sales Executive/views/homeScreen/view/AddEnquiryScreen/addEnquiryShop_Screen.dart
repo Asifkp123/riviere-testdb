@@ -1737,6 +1737,25 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                     customerId,
                                                     logId,
                                                     isFromTask);
+                                                if(value3.discountedPetBottleList.isNotEmpty) {
+                                                  value3
+                                                      .addPetBottleDiscountRequest(
+                                                    context,
+                                                    callType,
+                                                    value3.selectedRoute,
+                                                    region,
+                                                    regionId,
+                                                    userName,
+                                                    userId,
+                                                    userPhone,
+                                                    key,
+                                                    'Save',
+                                                    fromWhere,
+                                                    customerId,
+                                                    logId,
+                                                    isFromTask,
+                                                  );
+                                                }
                                               }
                                             } else {
                                               showSnackbar(context,

@@ -48,11 +48,12 @@ class CashierProvider with ChangeNotifier {
 
   bool isLoading = false;
 
+
   /// for headCash total fetch home page
   // Future<void> fetchTotalProductsFromTotalSalesForHC(String regionId,BuildContext context) async {
   //   final Map<String, Map<String, dynamic>> productMap = {};
   //   double totalDeposit = 0.0;
-  //   double totalDepositPrice = 0.0;
+  //   double totalDepositPrice = 0.0/;
   //   double totalFacility = 0.0;
   //   double totalDsrBottles=0.0;
   //   double totalDsrBottlesAmount=0.0;
@@ -14195,7 +14196,6 @@ class CashierProvider with ChangeNotifier {
       todayBillsMap.clear();
       todayLostAdjustmentMap.clear();
 
-
       final QuerySnapshot snapshot = await db
           .collection('BILLS')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
@@ -18371,8 +18371,7 @@ class CashierProvider with ChangeNotifier {
     String regionId,
     DateTime startDate,
     DateTime endDate,
-  )
-  async {
+  ) async {
     try {
       couponReceivedList.clear();
 
@@ -18828,5 +18827,51 @@ class CashierProvider with ChangeNotifier {
       isRegionSalesCashSheetExcelLoading = false;
       notifyListeners();
     }
+  }
+
+  /// fetch sales executive
+  List<StaffModel> RegionsalesExecutiveList = [];
+
+  // ✅ Default = All
+  String selectedSalesExecutiveId = "";
+
+  void setSelectedSalesExecutiveId(String id) {
+    selectedSalesExecutiveId = id;
+    notifyListeners();
+  }
+
+  String selectedRegionId = "All";
+
+  Future<void> fetchSalesExecutive(String regionId) async {
+    try {
+      Query query = db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
+
+      // ✅ Apply region filter only if not All
+      if (regionId != "All") {
+        query = query.where("STAFF_REGION_ID", isEqualTo: regionId);
+      }
+
+      final querySnapshot = await query.get();
+
+      RegionsalesExecutiveList.clear();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final staff = StaffModel.fromJson(data);
+
+        if (staff.staffId.isNotEmpty &&
+            staff.staffName.isNotEmpty) {
+          RegionsalesExecutiveList.add(staff);
+        }
+      }
+
+      debugPrint("Fetched ${RegionsalesExecutiveList.length} Sales Executives");
+    } catch (e) {
+      debugPrint("Error fetching staff: $e");
+    }
+
+    notifyListeners();
   }
 }
