@@ -81,7 +81,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         fetchAllProductForFilter(),
       ]);
 
-      print('SalesExecutiveProvider initialized successfully');
+      print('SalesExecutiveProvider initialized successfully111');
     } catch (e) {
       print('Error initializing SalesExecutiveProvider: $e');
       // Continue even if some operations fail
@@ -6455,6 +6455,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             );
           });
         } else {
+          print(item.salesCount);
+          print("fabhfahjfadhj");
           item.price = p;
           item.priceController.text = p.toStringAsFixed(1);
           double minAllowedPrice = fetched * 0.80;
