@@ -1188,7 +1188,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                           sizedBoxHT10,
                           BottleInputWidget(
                             controller:
-                                value1.unloadedEmptyFiveGallonBottleController,
+                            value1.unloadedEmptyFiveGallonBottleController,
                             backgroundColor: redD0CA,
                             bottleImagePath: 'assets/bottleEmpty_Img.png',
                             quantityBoxColor: redDFDB,

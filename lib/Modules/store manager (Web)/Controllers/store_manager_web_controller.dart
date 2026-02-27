@@ -15632,6 +15632,8 @@ bool isLoadingExport =false;
 
           ProductStock product = ProductStock.fromMap(productData);
 
+          print("DEBUG: Processing Product: $productName (ID: ${product.productId}), Category: $categoryName, Stock: $stock");
+
           switch (categoryName) {
             case "Pet Bottles":
               petBottleStockList.add(product);
@@ -15647,11 +15649,15 @@ bool isLoadingExport =false;
 
             case "Five Gallon Bottle":
               if (productName.contains("Filled")) {
+                print("DEBUG: Updating unloadedFiveGallonBottleController. Prev: ${unloadedFiveGallonBottleController.text}, New: $stock");
                 totalFilledCount += stock;
                 unloadedFiveGallonBottleController.text = stock.toString();
+                print("DEBUG: Resulting Value: ${unloadedFiveGallonBottleController.text} (Total: $totalFilledCount)");
               } else if (productName.contains("Empty")) {
+                print("DEBUG: Updating unloadedEmptyFiveGallonBottleController. Prev: ${unloadedEmptyFiveGallonBottleController.text}, New: $stock");
                 totalEmptyCountt += stock;
                 unloadedEmptyFiveGallonBottleController.text = stock.toString();
+                print("DEBUG: Resulting Value: ${unloadedEmptyFiveGallonBottleController.text} (Total: $totalEmptyCountt)");
               }
               break;
 
@@ -15661,7 +15667,7 @@ bool isLoadingExport =false;
 
             default:
               otherStockList.add(product);
-              print("Unknown category '$categoryName' - Added to Others: $productName (Stock: $stock)");
+              print("DEBUG: Unknown category '$categoryName' - Added to Others: $productName (Stock: $stock)");
               break;
           }
 
@@ -15897,6 +15903,7 @@ bool isLoadingExport =false;
   void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
     for (var unloadedItem in unloadedList) {
       if (unloadedItem.productId == product.productId) {
+        print("DEBUG: _populateUnloadedFields matching ${unloadedItem.productName} (ID: ${unloadedItem.productId}). Setting controller to: ${product.stock}");
         unloadedItem.controller.text = product.stock.toString();
         unloadedItem.quantity = product.stock;
         break;
