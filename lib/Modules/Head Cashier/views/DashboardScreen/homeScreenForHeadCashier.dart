@@ -431,6 +431,20 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           child: Container(
                               width: context.width / 7,
                               color: clFFFFFF,
+                              child: routeSaleExecutiveDropdown("Executive",
+                                  context, adminRegionId, adminRegion)))
+                      : SizedBox.shrink(),
+                  sidebarProvider.selectedIndex == 0
+                      ? SizedBox(
+                          width: 10,
+                        )
+                      : SizedBox.shrink(),
+                  sidebarProvider.selectedIndex == 0
+                      ? Material(
+                          color: Colors.transparent,
+                          child: Container(
+                              width: context.width / 7,
+                              color: clFFFFFF,
                               child: routeWiseDropdown("Routes", context,
                                   adminRegionId, adminRegion)))
                       : SizedBox.shrink(),
@@ -1252,8 +1266,10 @@ Widget routeWiseDropdown(
                   999);
 
               headMainPro.setSelectedRoute(value);
+
               headMainPro.fetchSeOrRouteSalesReportForHeadCashier(regionId,
                   firstDate, endDate, headMainPro.selectedSalesReportRoute);
+
               headDashPro.fetchSettlementCountForDateForCash(
                   headDashPro.startDateForRegionSalesReport!,
                   headDashPro.endDateForRegionSalesReport!,
@@ -1269,6 +1285,121 @@ Widget routeWiseDropdown(
                   headMainPro.selectedSalesReportRoute);
             },
             isExpanded: true,
+            icon: const Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+Widget routeSaleExecutiveDropdown(
+  String hint,
+  BuildContext context,
+  String regionId,
+  String regionName,
+) {
+  return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
+      CashierProvider>(
+    builder: (context1, headDashPro, headMainPro, pro, _) {
+      return Container(
+        height: 50,
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            isExpanded: true,
+
+            // ✅ Default value = ""
+            value: pro.selectedSalesExecutiveId,
+
+            hint: Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: Text(
+                hint,
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+
+            // ✅ Add "All" option first
+            items: [
+              const DropdownMenuItem<String>(
+                value: "",
+                child: Padding(
+                  padding: EdgeInsets.only(left: 12),
+                  child: Text("All"),
+                ),
+              ),
+              ...pro.RegionsalesExecutiveList.map((staff) {
+                return DropdownMenuItem<String>(
+                  value: staff.staffId,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(staff.staffName),
+                  ),
+                );
+              }).toList(),
+            ],
+
+            onChanged: (value) async {
+              if (value == null) return;
+              final firstDate = DateTime(
+                  headDashPro.selectedDate.year,
+                  headDashPro.selectedDate.month,
+                  headDashPro.selectedDate.day,
+                  0,
+                  0,
+                  0);
+              final endDate = DateTime(
+                  headDashPro.selectedDate.year,
+                  headDashPro.selectedDate.month,
+                  headDashPro.selectedDate.day,
+                  23,
+                  59,
+                  59,
+                  999);
+
+              pro.setSelectedSalesExecutiveId(value);
+
+              String staffId = value;
+
+              headMainPro.setSelectedRoute(headMainPro.selectedSalesReportRoute ?? "");
+
+              headMainPro.fetchSeOrRouteSalesReportForHeadCashier(regionId,
+                  firstDate, endDate, headMainPro.selectedSalesReportRoute,
+                  staffId: staffId);
+
+              headMainPro.fetchCouponSalesForHeadCashierNew(regionId, firstDate,
+                  endDate, headMainPro.selectedSalesReportRoute,
+                  staffId: staffId);
+
+              // ✅ Settlement Count
+              headDashPro.fetchSettlementCountForDateForCash(
+                headDashPro.startDateForRegionSalesReport!,
+                headDashPro.endDateForRegionSalesReport!,
+                regionId,
+                headMainPro.selectedSalesReportRoute ?? "",
+                staffId: staffId,
+              );
+
+              // ✅ Coupon Sales
+              headMainPro.fetchCouponSalesForHeadCashier(
+                regionId,
+                headDashPro.startDateForRegionSalesReport!,
+                headDashPro.endDateForRegionSalesReport!,
+                headMainPro.selectedSalesReportRoute ?? "",
+                staffId: staffId,
+              );
+            },
+
             icon: const Padding(
               padding: EdgeInsets.only(right: 12),
               child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
