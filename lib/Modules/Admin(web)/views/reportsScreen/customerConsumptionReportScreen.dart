@@ -613,6 +613,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                             return InkWell(
                               onTap: () {
                                 adPro.fetchInitialCustomerConsumptionReport(
+                                  foc: adPro.selectedFocForReport,
+                                    mFoc: adPro.selectedMFocForReport,
                                     queryText: adPro
                                         .customerConsumptionReportSearchQuery
                                         .text,
@@ -833,6 +835,56 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                   }),
                             );
                           })),
+                      sizedBoxWT10,
+                      Consumer<AdminProvider>(
+                        builder: (context, adminPro, _) {
+                          return Container(
+                            width: width / 8.7,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: DropdownButtonExample(
+                              options: adminPro.focListForReport,
+                              initialValue: adminPro.selectedFocForReport,
+                              onChanged: (value) =>
+                                  adminPro.onFocChanged(value),
+                            ),
+                          );
+                        },
+                      ),
+                      sizedBoxWT10,
+                      Consumer<AdminProvider>(
+                        builder: (context, adminPro, _) {
+                          return Container(
+                            width: width / 8.7,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: DropdownButtonExample(
+                              options: adminPro.mFocListForReport,
+                              initialValue: adminPro.selectedMFocForReport,
+                              onChanged: (value) =>
+                                  adminPro.onMFocChanged(value),
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -894,6 +946,8 @@ class paginationWidget extends StatelessWidget {
                 regionQuery: provider.selectedRegionForCustomerReport,
                 routeQuery: provider.selectedRouteNoForReport,
                 serviceDay: provider.selectedServiceDayForReport,
+                foc: provider.selectedFocForReport,
+                mFoc: provider.selectedMFocForReport,
                 // staffType: provider.selectedStaffTypeReport,
                 // productName: cust.selectedProductName.value?.productId,
                 fromDate: provider.fromCustomerReportDate,
@@ -910,6 +964,8 @@ class paginationWidget extends StatelessWidget {
                 regionQuery: provider.selectedRegionForCustomerReport,
                 routeQuery: provider.selectedRouteNoForReport,
                 serviceDay: provider.selectedServiceDayForReport,
+                foc: provider.selectedFocForReport,
+                mFoc: provider.selectedMFocForReport,
                 // staffType: provider.selectedStaffTypeReport,
                 // productName: cust.selectedProductName.value?.productId,
                 fromDate: provider.fromCustomerReportDate,
@@ -926,6 +982,8 @@ class paginationWidget extends StatelessWidget {
                 regionQuery: provider.selectedRegionForCustomerReport,
                 routeQuery: provider.selectedRouteNoForReport,
                 serviceDay: provider.selectedServiceDayForReport,
+                foc: provider.selectedFocForReport,
+                mFoc: provider.selectedMFocForReport,
                 // staffType: provider.selectedStaffTypeReport,
                 // productName: cust.selectedProductName.value?.productId,
                 fromDate: provider.fromCustomerReportDate,

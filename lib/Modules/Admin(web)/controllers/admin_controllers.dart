@@ -50,6 +50,7 @@ class AdminProvider with ChangeNotifier {
     fetchAllRegions();
     // getBuildingDetails();
     getRegionsForAdmin();
+    fetchFocAndMFocFromBills();
     getCustomerType();
 
     // getStaffDetails();
@@ -16966,7 +16967,63 @@ String _searchQuery='';
     notifyListeners();
   }
 
+// 🔹 FOC Dropdown
+  List<String> focListForReport = ['FOC'];
+  String selectedFocForReport = 'FOC';
 
+// 🔹 MFOC Dropdown
+  List<String> mFocListForReport = ['MFOC'];
+  String selectedMFocForReport = 'MFOC';
+  Future<void> fetchFocAndMFocFromBills() async {
+    print("Fetching FOC & MFOC from BILLS...");
+
+    final snapshot = await db.collection('BILLS').get();
+
+    print("TOTAL BILLS DOCS : ${snapshot.docs.length}");
+
+    // Reset lists
+    focListForReport = ['FOC'];
+    mFocListForReport = ['MFOC'];
+
+    // Use Set to remove duplicates
+    Set<String> focSet = {};
+    Set<String> mFocSet = {};
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+
+      final foc = data['FOC_BOTTLES'];
+      final mFoc = data['M_FOC_BOTTLES'];
+
+      // ✅ Check FOC > 0
+      if (foc != null && foc is num && foc > 0) {
+        focSet.add(foc.toString());
+      }
+
+      // ✅ Check MFOC > 0
+      if (mFoc != null && mFoc is num && mFoc > 0) {
+        mFocSet.add(mFoc.toString());
+      }
+    }
+
+    // Add unique values to list
+    focListForReport.addAll(focSet);
+    mFocListForReport.addAll(mFocSet);
+
+    print("FOC LIST: $focListForReport");
+    print("MFOC LIST: $mFocListForReport");
+
+    notifyListeners();
+  }
+  void onFocChanged(String value) {
+    selectedFocForReport = value;
+    notifyListeners();
+  }
+
+  void onMFocChanged(String value) {
+    selectedMFocForReport = value;
+    notifyListeners();
+  }
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
     fetchAndAddSalesExecutiveNames();
@@ -21638,6 +21695,8 @@ String _searchQuery='';
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? foc,
+    String? mFoc,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21648,6 +21707,8 @@ String _searchQuery='';
       routeQuery,
       customerTypeQuery,
       serviceDay,
+      foc,
+      mFoc,
       fromDate,
       toDate,
       consumptionStatus,
@@ -21660,6 +21721,8 @@ String _searchQuery='';
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? foc,
+    String? mFoc,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21674,6 +21737,8 @@ String _searchQuery='';
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
         serviceDay: serviceDay,
+        mFoc: mFoc,
+        foc: foc,
         fromDate: fromDate,
         toDate: toDate,
         consumptionStatus: consumptionStatus,
@@ -21698,6 +21763,8 @@ String _searchQuery='';
           fromDate: fromDate,
           toDate: toDate,
           serviceDay: serviceDay,
+          mFoc: mFoc,
+          foc: foc,
           consumptionStatus: consumptionStatus,
           page: 0,
         );
@@ -21719,7 +21786,7 @@ String _searchQuery='';
     String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
-    String? serviceDay,
+    String? serviceDay, String? foc, String? mFoc,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21738,6 +21805,8 @@ String _searchQuery='';
         regionQuery: regionQuery,
         routeQuery: routeQuery,
         serviceDay: serviceDay,
+        mFoc: mFoc,
+        foc: foc,
         customerTypeQuery: customerTypeQuery,
         fromDate: fromDate,
         toDate: toDate,
@@ -21771,6 +21840,8 @@ String _searchQuery='';
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? foc,
+    String? mFoc,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21787,6 +21858,14 @@ String _searchQuery='';
             (customerTypeQuery == null || customerTypeQuery == "Customer Type")
                 ? null
                 : customerTypeQuery,
+        'M_FOC_BOTTLES':
+            (mFoc == null || mFoc == "MFOC")
+                ? null
+                : mFoc,
+        'FOC_BOTTLES':
+            (foc == null || foc == "FOC")
+                ? null
+                : foc,
         'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
             ? null
             : serviceDay,
