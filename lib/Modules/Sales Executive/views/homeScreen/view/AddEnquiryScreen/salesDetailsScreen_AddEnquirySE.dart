@@ -2497,6 +2497,7 @@ class _SalesDetailsScreen_AddEnquirySEState
 
                                       return;
                                     }
+                                    // salesExPro.selectedCoupons.clear();
                                     salesManPro.selectCoupon(item.couponId);
                                     bool hasQRProducts =
                                         salesExPro.checkForQRRequiredCoupons(
