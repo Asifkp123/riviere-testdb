@@ -586,6 +586,7 @@ class AuthProviderForHC with ChangeNotifier {
       String? staffRegion = prefs.getString('staffRegion');
       String? staffRegionId = prefs.getString('staffRegionId');
       String? staffName = prefs.getString('staffName');
+
       DateTime today = DateTime.now();
       DateTime startDate = DateTime(today.year, today.month, today.day); // Start of today
       DateTime endDate = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);

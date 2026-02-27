@@ -4462,9 +4462,15 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   List<String> routeList = [];
   String? selectedSalesReportRoute;
+  String? selectedSalesReportExecutiveId;
 
   Future<void> setSelectedRoute(String? value) async {
     selectedSalesReportRoute = value;
+    notifyListeners();
+  }
+
+  void setSelectedSalesReportExecutiveId(String? staffId) {
+    selectedSalesReportExecutiveId = staffId;
     notifyListeners();
   }
 
@@ -4886,16 +4892,24 @@ class HeadCashierMainProvider with ChangeNotifier {
 //     }
 //   }
 
-  Future<void> fetchSeOrRouteSalesReportForHeadCashier(String regionId,
-      DateTime startDate, DateTime endDate, String? routeNumber) async {
-    if (isFetchingSalesReport) {
-      return;
-    }
-    print("staring.............${regionId} ${startDate} ${endDate}");
+  Future<void> fetchSeOrRouteSalesReportForHeadCashier(
+      String regionId,
+      DateTime startDate,
+      DateTime endDate,
+      String? routeNumber, {
+        String? staffId,
+      }) async {
+    selectedSalesReportExecutiveId = staffId;
+
+    if (isFetchingSalesReport) return;
+
     try {
+      isFetchingSalesReport = true;
+
+      // Reset values
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
-      isFetchingSalesReport = true;
+
       totalSalesAmount = 0;
       depositReturnedAmount = 0;
       totalSalesByCardAmount = 0;
@@ -4918,8 +4932,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalLostAmount = 0;
       totalDepositReturnBottles = 0;
       saleByCouponAmount = 0;
-// print(totalSalesAmount);
-// print("totalSalesAmounttotalSalesAmount");
+
+      // -----------------------------
+      // BASE QUERY BUILDERS
+      // -----------------------------
 
       Query<Map<String, dynamic>> billsQuery() {
         Query<Map<String, dynamic>> q = db
@@ -4931,6 +4947,11 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
         }
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+
         return q;
       }
 
@@ -4944,6 +4965,11 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
         }
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+
         return q;
       }
 
@@ -4957,6 +4983,11 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
         }
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY", isEqualTo: staffId);
+        }
+
         return q;
       }
 
@@ -4971,8 +5002,34 @@ class HeadCashierMainProvider with ChangeNotifier {
           q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
         }
 
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("STAFF_ID", isEqualTo: staffId);
+        }
+
         return q;
       }
+
+      // -----------------------------
+      // FIXED STAFF COUNT QUERY
+      // -----------------------------
+
+      Query<Map<String, dynamic>> staffCountQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE",
+            whereIn: ["Sales Executive", "Salesman", "Driver"]);
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("STAFF_ID", isEqualTo: staffId);
+        }
+
+        return q;
+      }
+
+      // -----------------------------
+      // FUTURE WAIT
+      // -----------------------------
 
       final results = await Future.wait([
         billsQuery().aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
@@ -5000,16 +5057,10 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .count()
             .get(),
-        db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE",
-                whereIn: ["Sales Executive", "Salesman", "Driver"])
-            .count()
-            .get(),
+        staffCountQuery().count().get(), // ✅ FIXED
         cashierSettlementQuery()
             .where("STAFF_JOB_ROLE",
-                whereIn: ["Sales Executive", "Salesman", "Driver"])
+            whereIn: ["Sales Executive", "Salesman", "Driver"])
             .count()
             .get(),
         serviceAgreementQuery()
@@ -5019,8 +5070,6 @@ class HeadCashierMainProvider with ChangeNotifier {
             .get(),
         serviceAgreementQuery()
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            // .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('TOTAL_PRICE'))
             .count()
             .get(),
         billsQuery()
@@ -5050,168 +5099,46 @@ class HeadCashierMainProvider with ChangeNotifier {
             .get(),
       ]);
 
-      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await billsQuery()
-          .where("PAYMENT_TYPE", arrayContains: "COUPON")
-          .get();
+      // -----------------------------
+      // ASSIGN RESULTS
+      // -----------------------------
 
-      for (var doc in couponSaleBills.docs) {
-        final data = doc.data();
-        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
-        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+      totalSalesAmount =
+          results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
 
-        if (couponCount > 0 && unitPrice > 0) {
-          final couponSaleAmount = couponCount * unitPrice;
-          saleByCouponAmount += couponSaleAmount;
-          print(
-              "Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
-        }
-      }
-
-      QuerySnapshot<Map<String, dynamic>> shortageSnapshot =
-          await shortageExcessQuery()
-              .where("TYPE", isEqualTo: "Shortage")
-              .where("APPROVAL_STATUS", isEqualTo: "PENDING")
-              .get();
-
-      for (var doc in shortageSnapshot.docs) {
-        final data = doc.data();
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
-
-        for (var product in otherProducts) {
-          int qty = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-          shortageAmount += price * qty;
-          shortageCount += qty;
-        }
-      }
-
-      QuerySnapshot<Map<String, dynamic>> excessSnapshot =
-          await shortageExcessQuery().where("TYPE", isEqualTo: "Excess").get();
-
-      for (var doc in excessSnapshot.docs) {
-        final data = doc.data();
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
-
-        for (var product in otherProducts) {
-          int qty = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-          excessAmount += price * qty;
-          excessCount += qty;
-        }
-      }
-      debugPrint("==== DEBUG LOST AMOUNT FETCH ====");
-      debugPrint(
-          "Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
-      debugPrint("Lost Amount Count: ${results[8].count}");
-      debugPrint("Assigned totalPenalty: $totalPenalty");
-      debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
-
-// Debug: Fetch and print actual documents
-      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot =
-          await billsQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").get();
-
-      debugPrint("------------------------------------------");
-      debugPrint("Total LOST documents found: ${lostDocsSnapshot.docs.length}");
-
-      for (var doc in lostDocsSnapshot.docs) {
-        final data = doc.data();
-        debugPrint("------------------------------------------");
-        debugPrint("Document ID: ${doc.id}");
-        debugPrint("TOTAL_PRICE: ${data['TOTAL_PRICE']}");
-        debugPrint("AGREEMENT_TYPE: ${data['AGREEMENT_TYPE']}");
-        debugPrint("ADDED_BY_DATE: ${data['ADDED_BY_DATE']}");
-        debugPrint("REGION_ID: ${data['REGION_ID']}");
-      }
-
-      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot =
-          await serviceAgreementQuery()
-              .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-              // .where("RETURN_AMOUNT", isLessThan: 0)
-              .get();
-      for (var doc in depositReturnSnapshot.docs) {
-        final data = doc.data();
-        print("routecaseeeeeeeeeeeeeeeeee: ${doc.id}");
-        int bottleCount = 0;
-
-        if (data["FIVE_GALLON_BOTTLE"] != null &&
-            data["FIVE_GALLON_BOTTLE"] is Map) {
-          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
-          bottleCount = depositValue is int
-              ? depositValue
-              : (depositValue is double
-                  ? depositValue.toInt()
-                  : int.tryParse(depositValue.toString()) ?? 0);
-        }
-
-        totalDepositReturnBottles += 20.0 * bottleCount;
-        print(totalDepositReturnBottles);
-        print("routebasedddddddddddddddddddd");
-      }
-
-      debugPrint("====================================");
-
-      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
-      totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
-      totalSalesByCorporateCustomersCount = results[4].count ?? 0;
+
+      totalSalesByCorporateCustomers =
+          results[3].getSum('GRAND_TOTAL') ?? 0;
+      totalSalesByCorporateCustomersCount =
+          results[4].count ?? 0;
+
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
+
       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
+
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
-      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
-      depositReturnedCount = results[12].count ?? 0;
+
+      depositReturnedAmount =
+          results[11].getSum('RETURN_AMOUNT') ?? 0;
+
       salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
       salesByCreditCountInfo = results[14].count ?? 0;
+
       totalCouponBookSaleCount = results[15].count ?? 0;
-      totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
-      totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
-      totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
-      salesByCreditInfo = (salesByCreditInfo! - totalLostAmount);
-      print(
-          "🧾 totalCouponBookSaleAmount (from aggregate): $totalCouponBookSaleAmount");
+      totalCouponBookSaleAmount =
+          results[16].getSum('COUPON_AMOUNT') ?? 0;
 
-      totalSalesCouponCount = totalCouponBookSaleCount;
-      totalSalesCouponAmount = totalCouponBookSaleAmount;
-      print(
-          "📊 totalSalesCouponAmount (after assign): $totalSalesCouponAmount");
-
-      cashierSalesReportAmountList = [
-        totalSalesAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
-            depositReturnedAmount.abs(),
-        totalSalesByCashAmount,
-        totalSalesByCardAmount,
-        totalPenalty,
-        totalSalesByCorporateCustomers,
-      ];
-      cashierSalesReportCountList = [
-        0,
-        0,
-        totalSalesByCashAmountCount,
-        totalCountByCard,
-        totalPenaltyCount,
-        totalSalesByCorporateCustomersCount,
-      ];
-
-      double totalReceivedDebug =
-          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
-              depositReturnedAmount.abs();
-
-      debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
-      debugPrint("totalSalesByCashAmount: $totalSalesAmount");
-      debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
-      debugPrint("shortageAmount: $shortageAmount");
-      debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
-      debugPrint("------------------------------------------");
-      debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
-      debugPrint("==========================================");
+      totalLostAmount =
+          results[17].getSum('LOST_AMOUNT') ?? 0;
 
       notifyListeners();
     } catch (e) {
-      debugPrint("djjjjjjjjjjjj : " + e.toString());
+      debugPrint("Error: $e");
     } finally {
       isFetchingSalesReport = false;
     }
@@ -5603,18 +5530,24 @@ class HeadCashierMainProvider with ChangeNotifier {
 //     }
 //   }
 
-  Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,
-      DateTime startDate, DateTime endDate, String? routeNumber) async {
-    if (isFetchingSalesReport) {
-      return;
-    }
+  Future<void> fetchSeOrRouteSalesReportForCashier(
+      String regionId,
+      DateTime startDate,
+      DateTime endDate,
+      String? routeNumber,
+      {String? staffId}) async {
+
+    if (isFetchingSalesReport) return;
+
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
-    print("staring.............${regionId} ${startDate} ${endDate}");
+
     try {
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
+
       isFetchingSalesReport = true;
+
       totalSalesAmount = 0;
       depositReturnedAmount = 0;
       totalSalesByCardAmount = 0;
@@ -5639,6 +5572,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       newcouponCount = 0;
       saleByCouponAmount = 0;
 
+      // -------------------------
+      // QUERY BUILDERS
+      // -------------------------
+
       Query<Map<String, dynamic>> billsQuery() {
         Query<Map<String, dynamic>> q = db
             .collection("BILLS")
@@ -5649,6 +5586,9 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+        }
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
         }
         return q;
       }
@@ -5664,6 +5604,9 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
         }
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
         return q;
       }
 
@@ -5678,6 +5621,9 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
         }
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY", isEqualTo: staffId);
+        }
         return q;
       }
 
@@ -5689,203 +5635,60 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
 
-        // 🔥 apply only if routeNumber exists
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        }
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("STAFF_ID", isEqualTo: staffId);
+        }
+        return q;
+      }
+
+      // 🔥 FIXED STAFF COUNT QUERY (NO let())
+
+      Query<Map<String, dynamic>> staffCountQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE",
+            whereIn: ["Sales Executive", "Salesman", "Driver"]);
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("STAFF_ID", isEqualTo: staffId);
         }
 
         return q;
       }
 
+      // -------------------------
+      // FUTURE WAIT
+      // -------------------------
+
       final results = await Future.wait([
         billsQuery().aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
-        billsQuery()
-            .where("PAYMENT_TYPE", arrayContains: "CARD")
-            .aggregate(sum('CARD'))
-            .get(),
+        billsQuery().where("PAYMENT_TYPE", arrayContains: "CARD").aggregate(sum('CARD')).get(),
         billsQuery().where("CARD", isGreaterThan: 0).count().get(),
-        billsQuery()
-            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-            .aggregate(sum('GRAND_TOTAL'))
-            .get(),
-        billsQuery()
-            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-            .where("GRAND_TOTAL", isNotEqualTo: 0)
-            .count()
-            .get(),
+        billsQuery().where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer").aggregate(sum('GRAND_TOTAL')).get(),
+        billsQuery().where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer").where("GRAND_TOTAL", isNotEqualTo: 0).count().get(),
         billsQuery().aggregate(sum('CASH')).get(),
         billsQuery().where("CASH", isGreaterThan: 0).count().get(),
-        serviceAgreementQuery()
-            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .aggregate(sum('TOTAL_PRICE'))
-            .get(),
-        serviceAgreementQuery()
-            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .count()
-            .get(),
-        db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE",
-                whereIn: ["Sales Executive", "Salesman", "Driver"])
-            .count()
-            .get(),
-        cashierSettlementQuery()
-            .where("STAFF_JOB_ROLE",
-                whereIn: ["Sales Executive", "Salesman", "Driver"])
-            .count()
-            .get(),
-        serviceAgreementQuery()
-            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
-            .get(),
-        serviceAgreementQuery()
-            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT'))
-            .count()
-            .get(),
-        billsQuery()
-            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-            .aggregate(sum('CREDIT'))
-            .get(),
-        billsQuery()
-            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-            .count()
-            .get(),
-        billsQuery()
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("COUPON_AMOUNT", isGreaterThan: 0)
-            .count()
-            .get(),
-        billsQuery()
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .aggregate(sum('COUPON_AMOUNT'))
-            .get(),
-        billsQuery()
-            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .aggregate(sum('LOST_AMOUNT'))
-            .get(),
-        billsQuery()
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("COUPON", isGreaterThan: 0)
-            .count()
-            .get(),
+        serviceAgreementQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").aggregate(sum('TOTAL_PRICE')).get(),
+        serviceAgreementQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").count().get(),
+        staffCountQuery().count().get(), // ✅ FIXED
+        cashierSettlementQuery().where("STAFF_JOB_ROLE", whereIn: ["Sales Executive", "Salesman", "Driver"]).count().get(),
+        serviceAgreementQuery().where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]).where("RETURN_AMOUNT", isLessThan: 0).aggregate(sum('RETURN_AMOUNT')).get(),
+        serviceAgreementQuery().where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]).where("RETURN_AMOUNT", isLessThan: 0).aggregate(sum('RETURN_AMOUNT')).count().get(),
+        billsQuery().where("CREDIT_CUSTOMER", isEqualTo: "YES").where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES").aggregate(sum('CREDIT')).get(),
+        billsQuery().where("CREDIT_CUSTOMER", isEqualTo: "YES").where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES").count().get(),
+        billsQuery().where("STATUS", isEqualTo: "COMPLETED").where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
+        billsQuery().where("STATUS", isEqualTo: "COMPLETED").aggregate(sum('COUPON_AMOUNT')).get(),
+        billsQuery().where("CREDIT_CUSTOMER", isEqualTo: "YES").where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES").where("AGREEMENT_TYPE", isEqualTo: "LOST").aggregate(sum('LOST_AMOUNT')).get(),
+        billsQuery().where("STATUS", isEqualTo: "COMPLETED").where("COUPON", isGreaterThan: 0).count().get(),
       ]);
 
-      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
-          .collection("BILLS")
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("PAYMENT_TYPE", arrayContains: "COUPON")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .get();
-
-      for (var doc in couponSaleBills.docs) {
-        final data = doc.data();
-        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
-        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
-
-        if (couponCount > 0 && unitPrice > 0) {
-          final couponSaleAmount = couponCount * unitPrice;
-          saleByCouponAmount += couponSaleAmount;
-          print(
-              "Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
-        }
-      }
-
-      QuerySnapshot<Map<String, dynamic>> shortageSnapshot =
-          await shortageExcessQuery()
-              .where("TYPE", isEqualTo: "Shortage")
-              .where("APPROVAL_STATUS", isEqualTo: "PENDING")
-              .get();
-
-      for (var doc in shortageSnapshot.docs) {
-        final data = doc.data();
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
-
-        for (var product in otherProducts) {
-          int qty = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-          shortageAmount += price * qty;
-          shortageCount += qty;
-        }
-      }
-
-      QuerySnapshot<Map<String, dynamic>> excessSnapshot =
-          await shortageExcessQuery().where("TYPE", isEqualTo: "Excess").get();
-
-      for (var doc in excessSnapshot.docs) {
-        final data = doc.data();
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
-
-        for (var product in otherProducts) {
-          int qty = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-          excessAmount += price * qty;
-          excessCount += qty;
-        }
-      }
-      debugPrint("==== DEBUG LOST AMOUNT FETCH ====");
-      debugPrint(
-          "Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
-      debugPrint("Lost Amount Count: ${results[8].count}");
-      debugPrint("Assigned totalPenalty: $totalPenalty");
-      debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
-
-// Debug: Fetch and print actual documents
-      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot =
-          await billsQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").get();
-
-      debugPrint("------------------------------------------");
-      debugPrint("Total LOST documents found: ${lostDocsSnapshot.docs.length}");
-
-      for (var doc in lostDocsSnapshot.docs) {
-        final data = doc.data();
-        debugPrint("------------------------------------------");
-        debugPrint("Document ID: ${doc.id}");
-        debugPrint("TOTAL_PRICE: ${data['TOTAL_PRICE']}");
-        debugPrint("AGREEMENT_TYPE: ${data['AGREEMENT_TYPE']}");
-        debugPrint("ADDED_BY_DATE: ${data['ADDED_BY_DATE']}");
-        debugPrint("REGION_ID: ${data['REGION_ID']}");
-      }
-
-      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot =
-          await serviceAgreementQuery()
-              .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-              .where("RETURN_AMOUNT", isLessThan: 0)
-              .get();
-      for (var doc in depositReturnSnapshot.docs) {
-        final data = doc.data();
-
-        int bottleCount = 0;
-
-        if (data["FIVE_GALLON_BOTTLE"] != null &&
-            data["FIVE_GALLON_BOTTLE"] is Map) {
-          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
-          bottleCount = depositValue is int
-              ? depositValue
-              : (depositValue is double
-                  ? depositValue.toInt()
-                  : int.tryParse(depositValue.toString()) ?? 0);
-        } else {
-          var dsrValue = data["DSR_BOTTLES"];
-          bottleCount = dsrValue is int
-              ? dsrValue
-              : (dsrValue is double
-                  ? dsrValue.toInt()
-                  : int.tryParse(dsrValue.toString()) ?? 0);
-        }
-
-        totalDepositReturnBottles += 20.0 * bottleCount;
-      }
-
-      debugPrint("====================================");
+      // -------------------------
+      // RESULT ASSIGNMENTS (UNCHANGED)
+      // -------------------------
 
       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
@@ -5906,46 +5709,17 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
       totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
       newcouponCount = results[18].count ?? 0;
+
       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
       salesByCreditInfo = (salesByCreditInfo! - totalLostAmount);
 
       totalSalesCouponCount = totalCouponBookSaleCount;
       totalSalesCouponAmount = totalCouponBookSaleAmount;
 
-      cashierSalesReportAmountList = [
-        totalSalesAmount + saleByCouponAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
-            depositReturnedAmount.abs(),
-        totalSalesByCashAmount,
-        totalSalesByCardAmount,
-        totalPenalty,
-        totalSalesByCorporateCustomers,
-      ];
-      cashierSalesReportCountList = [
-        0,
-        0,
-        totalSalesByCashAmountCount,
-        totalCountByCard,
-        totalPenaltyCount,
-        totalSalesByCorporateCustomersCount,
-      ];
-
-      double totalReceivedDebug =
-          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
-              depositReturnedAmount.abs();
-
-      debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
-      debugPrint("totalSalesByCashAmount: $totalSalesAmount");
-      debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
-      debugPrint("shortageAmount: $shortageAmount");
-      debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
-      debugPrint("------------------------------------------");
-      debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
-      debugPrint("==========================================");
-
       notifyListeners();
+
     } catch (e) {
-      debugPrint("djjjjjjjjjjjj : " + e.toString());
+      debugPrint("Error: $e");
     } finally {
       isFetchingSalesReport = false;
     }
@@ -6167,7 +5941,8 @@ class HeadCashierMainProvider with ChangeNotifier {
   // }
 
   Future<void> fetchCouponSalesForHeadCashier(String regionId,
-      DateTime startDate, DateTime endDate, String? routeNumber) async {
+      DateTime startDate, DateTime endDate, String? routeNumber,
+      {String? staffId}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -6186,8 +5961,11 @@ class HeadCashierMainProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
-      if (routeNumber != null) {
+      if (routeNumber != null && routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+      if (staffId != null && staffId.isNotEmpty) {
+        query = query.where("ADDED_BY_ID", isEqualTo: staffId);
       }
 
       // Fetch documents
@@ -6265,7 +6043,8 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCouponSalesForHeadCashierNew(String regionId,
-      DateTime startDate, DateTime endDate, String? routeNumber) async {
+      DateTime startDate, DateTime endDate, String? routeNumber,
+      {String? staffId}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -6283,8 +6062,11 @@ class HeadCashierMainProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
-      if (routeNumber != null) {
+      if (routeNumber != null && routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+      if (staffId != null && staffId.isNotEmpty) {
+        query = query.where("ADDED_BY_ID", isEqualTo: staffId);
       }
 
       // Fetch documents
@@ -6324,7 +6106,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   Future<void> fetchCustomersByPaymentTypeForHeadCashier(
       String fromWhere, String regionId, DateTime startDate, DateTime endDate,
-      {String? routeNumber}) async {
+      {String? routeNumber, String? staffId}) async {
     print(fromWhere + ' FRHJB RHJFR ');
     customersByPaymentTypeList.clear();
 
@@ -6340,6 +6122,9 @@ class HeadCashierMainProvider with ChangeNotifier {
       if (routeNumber != null && routeNumber.isNotEmpty) {
         q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
       }
+      if (staffId != null && staffId.isNotEmpty) {
+        q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+      }
       return q;
     }
 
@@ -6352,6 +6137,9 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       if (routeNumber != null && routeNumber.isNotEmpty) {
         q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+      if (staffId != null && staffId.isNotEmpty) {
+        q = q.where("ADDED_BY_ID", isEqualTo: staffId);
       }
       return q;
     }
