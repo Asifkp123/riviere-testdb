@@ -27,6 +27,7 @@ import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../Branch Manager (web)/views/sales/Sales Executives/models/BranchExecutiveModel.dart';
 import '../../Driver/Provider/Driver_provider.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../SalesManager/modalClass/discountProductModelClass.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import '../../Salesman/models/selectedCoupon_model.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
@@ -1399,6 +1400,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
   List<ProductModel> petBottleList = [];
   List<ProductModel> accessoriesList = [];
   List<ProductModel> extraAgreementAccessoriesList = [];
@@ -1427,6 +1429,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       petBottleList.clear();
       productsList.clear();
       accessoriesList.clear();
+      discountedPetBottleList.clear();
       extraAgreementAccessoriesList.clear();
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
@@ -2736,6 +2739,155 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+
+  addPetBottleDiscountRequest(
+      BuildContext context,
+      String callType,
+      String route,
+      String region,
+      String regionId,
+      String userName,
+      String userId,
+      String userPhone,
+      String docId,
+      String addedType,
+      String fromWhere,
+      String custId,
+      String logId,
+      bool isFromTask,
+      ) async {
+
+    final prefs = await SharedPreferences.getInstance();
+
+    String? loginUserId = prefs.getString('userId');
+    String? loginUserName = prefs.getString('userName');
+    String? loginPhoneNumber = prefs.getString('phoneNumber');
+    String? loginJobRole = prefs.getString('job_role');
+    String enquiryId = "";
+    String? customerId;
+    if (isFromTask && fromWhere == "NEW_CONNECTION") {
+      // ✅ For NEW_CONNECTION, CUSTOMER_ID = DOC_ID (same as docId/enquiryId)
+      customerId = docId;
+      print("NEW_CONNECTION: Setting CUSTOMER_ID = DOC_ID: $customerId");
+    } else if (isFromTask && custId.isNotEmpty) {
+      // ✅ Use actual customer ID when provided (for other task-based flows like ENQUIRY)
+      customerId = custId;
+      print("Using custId from task: $customerId");
+    } else {
+      // Fallback: derive from docId (for normal cases where docId starts with "EN" or "CCE")
+      String newCode = docId.replaceFirst("CCE", "").replaceFirst("EN", "");
+      customerId = "CT$newCode";
+      print("Fallback customerId: $customerId");
+    }
+
+    enquiryId = docId;
+    if (discountedPetBottleList.isNotEmpty) {
+      List<Map<String, dynamic>> productsMap = discountedPetBottleList.map((item) {
+        return {
+          "PRODUCT_ID": item.productId,
+          "PRODUCT_NAME": item.productName,
+          "ACTUAL_PRICE": item.fetchedPrice ?? item.price,
+          "PRODUCT_PRICE": item.price,
+          "DISCOUNT_AMOUNT": (item.fetchedPrice ?? item.price) - item.price,
+          "DISCOUNT_PERCENTAGE": (((item.fetchedPrice ?? item.price) - item.price) /
+              (item.fetchedPrice ?? item.price) *
+              100)
+              .toStringAsFixed(2),
+          "COUNT": item.salesCount,
+          "TOTAL_EDITED_AMOUNT": item.price * item.salesCount,
+          "TOTAL_ACTUAL_AMOUNT": (item.fetchedPrice ?? item.price) * item.salesCount,
+        };
+      }).toList();
+
+      HashMap<String, dynamic> discountRequestMap = HashMap();
+      discountRequestMap["PRODUCTS"] = productsMap;
+      discountRequestMap["DOC_ID"] = docId;
+      discountRequestMap["CUSTOMER_ID"] = customerId!;
+      // discountRequestMap["LOG_ID"] = logId;
+      discountRequestMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      discountRequestMap["REGION"] = region;
+      discountRequestMap["REGION_ID"] = regionId;
+      discountRequestMap["ROUTE_NUMBER"] = route;
+      discountRequestMap["ADDED_BY_JOBROLE"] = loginJobRole!;
+      discountRequestMap["ADDED_BY_ID"] = loginUserId!;
+      discountRequestMap["ADDED_BY_NAME"] = loginUserName!;
+      discountRequestMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
+      discountRequestMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+      discountRequestMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+      discountRequestMap["APPROVAL_STATUS"] = "PENDING";
+      discountRequestMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      discountRequestMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
+      List<String> phoneNumbers = customerPhoneControllers
+          .map((controller) => controller.text.trim())
+          .toList();
+      discountRequestMap["CUSTOMER_PHONE"] = phoneNumbers.first.toString();
+      discountRequestMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
+      discountRequestMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
+      discountRequestMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
+      discountRequestMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      discountRequestMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+      discountRequestMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
+      if (isCreditCustomer) {
+        discountRequestMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
+        discountRequestMap["HEAD_CASHIER_APPROVAL"] = "PENDING";
+      }
+      discountRequestMap["SAME_AS_MOBILE"] = isSameAsMobile;
+      if (roomExists || hasAnyPhoneConflict) {
+        discountRequestMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
+      }
+      discountRequestMap['SEARCHABLE_FIELD'] = generateSearchKeywords(
+        enquiryCustomerNameCt.text.toLowerCase(),
+        phoneNumbers.first,
+        customerId!.toLowerCase(),
+      );
+
+      if (isSameAsMobile) {
+        discountRequestMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
+      } else {
+        discountRequestMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
+      }
+
+      discountRequestMap["TRN_NUMBER"] = enquiryTrnNumberController.text;
+      discountRequestMap["REGION"] = region;
+      discountRequestMap["REGION_ID"] = regionId;
+      discountRequestMap["ROUTE_NUMBER"] = route;
+      discountRequestMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
+      discountRequestMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
+      discountRequestMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
+      discountRequestMap["BUILDING_NAME"] = enquiryCustomerBuildingNameCt.text.isEmpty
+          ? "NIL"
+          : enquiryCustomerBuildingNameCt.text;
+      discountRequestMap["BUILDING_NAME_SEARCH"] =
+          enquiryCustomerBuildingNameCt.text.toLowerCase();
+      discountRequestMap["BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
+      discountRequestMap["SECTION"] = enquiryCustomerBuildingSectionCt.text;
+      discountRequestMap["BUILDING_ID"] = enquiryCustomerBuildingIdCt.text;
+      discountRequestMap["REQUIRED_BOTTLES"] =
+      enquiryCustomerRequiredBottleCt.text.isEmpty
+          ? 0
+          : int.parse(enquiryCustomerRequiredBottleCt.text);
+      discountRequestMap["FLOOR"] = enquiryCustomerFloorCt.text.toUpperCase();
+      discountRequestMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.toUpperCase();
+      discountRequestMap["LOCATION"] = enquiryCustomerLocationCt.text;
+      discountRequestMap["CUSTOMER_PRICE"] = double.parse(enquiryCustomerWaterPriceCt.text);
+      discountRequestMap["LATITUDE"] = enquiryBuildingLocationLatitude;
+      discountRequestMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
+      discountRequestMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
+      discountRequestMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+
+
+      await db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .doc(docId)
+          .set(discountRequestMap,SetOptions(merge: true));
+
+      debugPrint("PetBottle Discount Request Added => $docId");
+    }
+
+    notifyListeners();
+  }
+
   Future<void> addEnquiryToPendingTasks(
       String enquiryId, Map<String, dynamic> enquiryMap) async {
     final docRef = db.collection("CUSTOMER_CARE_LOGS").doc(enquiryId);
@@ -3510,40 +3662,41 @@ class SalesExecutiveProvider with ChangeNotifier {
     // }
     fetchBottlePriceCalculation(customerDetails.requiredBottles.toString());
 
-  // Preload Products
-  if (customerDetails.products.isNotEmpty) {
-    isPetBottleCustomer = true;
-    customerDetails.products.forEach((key, value) {
-      if (value is ProductsModel) {
-        // Check Pet Bottles
-        int petIndex =
-            petBottleList.indexWhere((p) => p.productId == value.productId);
-        if (petIndex != -1) {
-          petBottleList[petIndex].isSelected = true;
-          petBottleList[petIndex].salesCount = value.quantity;
-          petBottleList[petIndex].plans = value.plans;
-          petBottleList[petIndex].price = value.price;
-          petBottleList[petIndex].priceController.text = value.price.toString();
-          petBottleList[petIndex].productSaleQuantity.text =
-              value.quantity.toString();
-        }
+    // Preload Products
+    if (customerDetails.products.isNotEmpty) {
+      isPetBottleCustomer = true;
+      customerDetails.products.forEach((key, value) {
+        if (value is ProductsModel) {
+          // Check Pet Bottles
+          int petIndex =
+              petBottleList.indexWhere((p) => p.productId == value.productId);
+          if (petIndex != -1) {
+            petBottleList[petIndex].isSelected = true;
+            petBottleList[petIndex].salesCount = value.quantity;
+            petBottleList[petIndex].plans = value.plans;
+            petBottleList[petIndex].price = value.price;
+            petBottleList[petIndex].priceController.text =
+                value.price.toString();
+            petBottleList[petIndex].productSaleQuantity.text =
+                value.quantity.toString();
+          }
 
-        // Check Accessories
-        int accIndex =
-            accessoriesList.indexWhere((a) => a.productId == value.productId);
-        if (accIndex != -1) {
-          accessoriesList[accIndex].isSelected = true;
-          accessoriesList[accIndex].salesCount = value.quantity;
-          accessoriesList[accIndex].plans = value.plans;
-          accessoriesList[accIndex].price = value.price;
-          accessoriesList[accIndex].priceController.text =
-              value.price.toString();
-          accessoriesList[accIndex].productSaleQuantity.text =
-              value.quantity.toString();
+          // Check Accessories
+          int accIndex =
+              accessoriesList.indexWhere((a) => a.productId == value.productId);
+          if (accIndex != -1) {
+            accessoriesList[accIndex].isSelected = true;
+            accessoriesList[accIndex].salesCount = value.quantity;
+            accessoriesList[accIndex].plans = value.plans;
+            accessoriesList[accIndex].price = value.price;
+            accessoriesList[accIndex].priceController.text =
+                value.price.toString();
+            accessoriesList[accIndex].productSaleQuantity.text =
+                value.quantity.toString();
+          }
         }
-      }
-    });
-  }
+      });
+    }
 
     notifyListeners();
   }
@@ -3872,7 +4025,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       };
     }
     print("likuyjthgrfsdfghjkjhgf $loginRegionId");
-
+    //coupon map
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
       couponMap[coupon.couponId] = {
         'BOTTLE_COUNT': coupon.numberOfBottles,
@@ -3931,11 +4084,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     final oldAdminType = oldData?["ADDED_ADMIN_TYPE"];
     print(oldAdminType);
     print("oldAdminType");
+    log("Customer ddddddddddddoc id $newCode");
     if (oldAdminType == "Customer Care") {
       print(oldAdminType);
-
-      log("Customer ddddddddddddoc id $newCode");
-
       await db
           .collection("CUSTOMERS")
           .doc(newCode)
@@ -3953,10 +4104,21 @@ class SalesExecutiveProvider with ChangeNotifier {
       for (var entry in couponMap.entries) {
         await db
             .collection("CUSTOMERS")
-            .doc(newCode)
+            .doc(customerId)
             .collection("COUPONS")
             .doc(entry.key)
             .set(entry.value, SetOptions(merge: true));
+      }
+      for (final c in selectedCoupons.where((c) => c.isCustomerCoupon)) {
+        log("Adding coupon if ${c.couponId} to customer $customerId with stock ${c.currentStock - c.redeemedCount} and redeemed count ${c.redeemedCount}");
+        db
+            .collection("CUSTOMERS")
+            .doc(customerId)
+            .collection("COUPONS")
+            .doc(c.couponId)
+            .set({
+          'CURRENT_STOCK': c.currentStock - c.redeemedCount,
+        }, SetOptions(merge: true));
       }
     } else {
       print(oldAdminType);
@@ -3983,6 +4145,17 @@ class SalesExecutiveProvider with ChangeNotifier {
             .collection("COUPONS")
             .doc(entry.key)
             .set(entry.value, SetOptions(merge: true));
+      }
+      for (final c in selectedCoupons.where((c) => c.isCustomerCoupon)) {
+        log("Adding coupon else ${c.couponId} to customer $customerId with stock ${c.currentStock - c.redeemedCount} and redeemed count ${c.redeemedCount}");
+        db
+            .collection("CUSTOMERS")
+            .doc(customerId)
+            .collection("COUPONS")
+            .doc(c.couponId)
+            .set({
+          'CURRENT_STOCK': c.currentStock - c.redeemedCount,
+        }, SetOptions(merge: true));
       }
     }
     filterEnquiriesList.removeWhere((element) => element.enquiryId == key);
@@ -4205,7 +4378,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 // Coupon discount = Units × Water Price
     double couponDiscount = totalCouponUnitsNew * customerData.customerPrice;
     print(' FIRJFJRF $totalCouponUnitsNew');
-    salesMap["COUPON_AMOUNT"] =  salesManProvider.couponsDataList
+    salesMap["COUPON_AMOUNT"] = salesManProvider.couponsDataList
         .where((item) => item.isSelected)
         .fold<double>(0.0, (total, product) {
       return total + product.couponPrice.toDouble();
@@ -4411,10 +4584,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
       "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
-      "SALES_AMOUNT_TOTAL_ONLY":positiveOnlyGrandTotal,
-          // (((depositQuantity + facilityQuantity) - totalCouponUnits) *
-          //         customerData.customerPrice) +
-          //     totalCouponDiscount,
+      "SALES_AMOUNT_TOTAL_ONLY": positiveOnlyGrandTotal,
+      // (((depositQuantity + facilityQuantity) - totalCouponUnits) *
+      //         customerData.customerPrice) +
+      //     totalCouponDiscount,
       "TOTAL_BILL_AMOUNT": saleGrandTotalAmount,
       "TOTAL_PRICE": saleGrandTotalAmount,
       "AGREEMENT_TYPE": "NEW",
@@ -4430,8 +4603,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       "VAT_AMOUNT": vatValue,
       "DEPOSIT_TOTAL": depositTotal,
       "TAXABLE_TOTAL": taxableTotal,
-      "COUPON_AMOUNT":  salesManProvider.couponsDataList
-        .where((item) => item.isSelected).fold<double>(0.0, (total, product) {return total + product.couponPrice.toDouble();}),
+      "COUPON_AMOUNT": salesManProvider.couponsDataList
+          .where((item) => item.isSelected)
+          .fold<double>(0.0, (total, product) {
+        return total + product.couponPrice.toDouble();
+      }),
       "COUPON": couponDiscount,
       "NUMBER_OF_COUPONS": totalCouponUnitsNew, // NEW
       "COUPON_TOTAL_UNITS": totalCouponUnitsNew, // NEW
@@ -4466,10 +4642,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         .collection("SERVICE_AGREEMENTS")
         .doc("Nw$documentId")
         .set(serviceAgreementMap);
-    await db
-        .collection("ENQUIRIES")
-        .doc(enquiryId)
-        .update({
+    await db.collection("ENQUIRIES").doc(enquiryId).update({
       "AGREEMENT_ID": "Nw$documentId",
       "COUPON_DETAILS": couponDetailsList,
     });
@@ -6155,7 +6328,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     taxableTotal = 0.0;
     positiveOnlyGrandTotal = 0.0;
 
-    int totalCouponUnits = selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
+    int totalCouponUnits =
+        selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
     double waterPrice = double.parse(enquiryCustomerWaterPriceCt.text);
     double couponDiscount = totalCouponUnits * waterPrice;
 
@@ -6175,7 +6349,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     double waterTotal = waterPrice * (facilityQuantity + depositQuantity);
 
-    SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    SalesManProvider salesmanPro =
+        Provider.of<SalesManProvider>(context, listen: false);
     // ✅ NEW: Sum selected coupon grid items (couponsDataList)
     double gridCouponTotal = salesmanPro.couponsDataList
         .where((c) => c.isSelected)
@@ -6186,8 +6361,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         accessoriesTotal +
         couponsTotal +
         waterTotal +
-        gridCouponTotal  // ✅ Added here
-        - couponDiscount;
+        gridCouponTotal // ✅ Added here
+        -
+        couponDiscount;
 
     double fiveGallonDepositAmount = depositQuantity * fiveGallonBottlePrice;
 
@@ -6200,7 +6376,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     taxableTotal = saleGrandTotalAmount - depositTotal;
     if (taxableTotal < 0) taxableTotal = 0;
 
-    bool isExcluding = _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
+    bool isExcluding =
+        _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
     if (isExcluding && taxableTotal > 0) {
       vatValue = taxableTotal * 0.05;
     } else {
@@ -6213,20 +6390,20 @@ class SalesExecutiveProvider with ChangeNotifier {
 // ✅ POSITIVE ONLY GRAND TOTAL
 // ----------------------------------------
     List<double> allComponents = [
-      fiveGallonTotal,          // +
-      petBottleTotal,           // +
-      accessoriesTotal,         // +
-      couponsTotal,             // +
-      waterTotal,               // +
-      gridCouponTotal,          // +
-      -couponDiscount,          // NEGATIVE
+      fiveGallonTotal, // +
+      petBottleTotal, // +
+      accessoriesTotal, // +
+      couponsTotal, // +
+      waterTotal, // +
+      gridCouponTotal, // +
+      -couponDiscount, // NEGATIVE
 
       // Deposits
-      fiveGallonDepositAmount,  // +
+      fiveGallonDepositAmount, // +
       accessoriesDepositAmount, // +
 
       // VAT
-      vatValue,                 // May be 0 or positive
+      vatValue, // May be 0 or positive
     ];
 
     positiveOnlyGrandTotal = allComponents
@@ -6239,8 +6416,63 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
 
+  // Add this method to your provider
+  Timer? _priceValidationDebounce;
+  List<ProductModel> discountedPetBottleList = [];
+  // void validateAndSetPetBottlePrice(BuildContext context, ProductModel item, String value) {
+  //   _priceValidationDebounce?.cancel();
+  //   _priceValidationDebounce = Timer(const Duration(milliseconds: 800), () {
+  //     double? p = double.tryParse(value);
+  //     if (p != null) {
+  //       double fetched = item.fetchedPrice ?? item.price;
+  //
+  //       if (p > fetched) {
+  //         // item.price = fetched;
+  //         WidgetsBinding.instance.addPostFrameCallback((_) {
+  //           item.priceController.text = fetched.toStringAsFixed(1);
+  //           item.priceController.selection = TextSelection.fromPosition(
+  //             TextPosition(offset: item.priceController.text.length),
+  //           );
+  //         });
+  //       } else {
+  //         item.priceController.text = p.toStringAsFixed(1);
+  //       }
+  //     }
+  //   });
+  // }
+  void validateAndSetPetBottlePrice(BuildContext context, ProductModel item, String value) {
+    _priceValidationDebounce?.cancel();
+    _priceValidationDebounce = Timer(const Duration(milliseconds: 1000), () {
+      double? p = double.tryParse(value);
+      if (p != null) {
+        double fetched = item.fetchedPrice ?? item.price;
 
-
+        if (p > fetched) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            item.priceController.text = fetched.toStringAsFixed(1);
+            item.priceController.selection = TextSelection.fromPosition(
+              TextPosition(offset: item.priceController.text.length),
+            );
+          });
+        } else {
+          item.price = p;
+          item.priceController.text = p.toStringAsFixed(1);
+          double minAllowedPrice = fetched * 0.80;
+          if (p < minAllowedPrice) {
+            if (!discountedPetBottleList.any((e) => e.productId == item.productId)) {
+              discountedPetBottleList.add(item);
+            } else {
+              int index = discountedPetBottleList.indexWhere((e) => e.productId == item.productId);
+              discountedPetBottleList[index] = item;
+            }
+          } else {
+            discountedPetBottleList.removeWhere((e) => e.productId == item.productId);
+          }
+          notifyListeners();
+        }
+      }
+    });
+  }
   /// fetch sales executive routes
   int selectedRouteIndex = -1;
   int selectedHomeRouteIndex = -1;
@@ -7185,6 +7417,38 @@ class SalesExecutiveProvider with ChangeNotifier {
     isNotFollowUp = value;
     print("vagagggggdggdgdg : $value");
     notifyListeners();
+  }
+
+  List<PetBottleDiscountModel> petBottleDiscountApprovalList = [];
+  PetBottleDiscountModel? selectedPetBottleDiscount;
+
+  Future<void> fetchPetBottleDiscountByCustomerId(
+      String customerId,
+      ) async {
+    try {
+      selectedPetBottleDiscount = null;
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        selectedPetBottleDiscount = PetBottleDiscountModel.fromMap(
+          snapshot.docs.first.data() as Map<String, dynamic>,
+        );
+
+        debugPrint("Fetched single discount for $customerId");
+      } else {
+        debugPrint("No discount found for $customerId");
+      }
+    } catch (e) {
+      debugPrint("Error fetching pet bottle discount: $e");
+    } finally {
+      notifyListeners();
+    }
   }
 
   /// agreement receipt
@@ -19869,8 +20133,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String userPhone,
     required String customerId,
     required String enquiryId,
-
-
     int? initialFoc,
     int? initialMfoc,
     double? initialPrice,
@@ -19887,7 +20149,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       int newFoc = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
       int newMfoc = int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
       // Using the correct controller for price update request
-      double newPrice = double.tryParse(enquiryCustomerPriceUpdateRequestCt.text) ?? 0;
+      double newPrice =
+          double.tryParse(enquiryCustomerPriceUpdateRequestCt.text) ?? 0;
 
       Map<String, dynamic> enquiryMap = {};
       // if (enquiryId.isNotEmpty) {
@@ -19895,41 +20158,41 @@ class SalesExecutiveProvider with ChangeNotifier {
       //   enquiryMap = enquiryDoc.data() ?? {};
       // }
 
-      final customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      final customerDoc =
+          await db.collection("CUSTOMERS").doc(customerId).get();
       final customerData = customerDoc.data() ?? {};
 
       /// ---------------------------------------------------
       /// 1️⃣ FOC REQUEST (FOC_REQUESTS)
       /// ---------------------------------------------------
       if (initialFoc == null || newFoc != initialFoc) {
-
-
         final Map<String, dynamic> focUpdateMap = {};
         focUpdateMap["NUMBER_OF_BOTTLES"] = newFoc;
         focUpdateMap["ENQUIRY_ID"] = enquiryId;
         focUpdateMap["CUSTOMER_ID"] = customerId;
         focUpdateMap["STATUS"] = "PENDING";
         focUpdateMap["ADDED_DATE"] = DateTime.now();
-        focUpdateMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+        focUpdateMap["ADDED_DATE_MILLI"] =
+            DateTime.now().millisecondsSinceEpoch;
         focUpdateMap["ADDED_BY"] = userId;
         focUpdateMap["ADDED_BY_NAME"] = userName;
         focUpdateMap["ADDED_BY_PHONE"] = userPhone;
         focUpdateMap["REMARKS"] = customerData['REMARKS'] ?? '';
 
+        // Add other customer details for new request
+        focUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
+        focUpdateMap["CUSTOMER_CATEGORY"] =
+            customerData['CUSTOMER_CATEGORY'] ?? '';
+        focUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
+        focUpdateMap["REGION"] = customerData['REGION'] ?? '';
+        focUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
+        focUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
+        focUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
+        focUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
+        focUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
 
-          // Add other customer details for new request
-          focUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
-          focUpdateMap["CUSTOMER_CATEGORY"] = customerData['CUSTOMER_CATEGORY'] ?? '';
-          focUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
-          focUpdateMap["REGION"] = customerData['REGION'] ?? '';
-          focUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
-          focUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
-          focUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
-          focUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
-          focUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
-
-          String key = "FR${DateTime.now().millisecondsSinceEpoch}";
-          await db.collection("FOC_REQUESTS").doc(key).set(focUpdateMap);
+        String key = "FR${DateTime.now().millisecondsSinceEpoch}";
+        await db.collection("FOC_REQUESTS").doc(key).set(focUpdateMap);
 
         print("✅ FOC request sent");
       }
@@ -19938,32 +20201,33 @@ class SalesExecutiveProvider with ChangeNotifier {
       /// 2️⃣ MARKETING FOC REQUEST (MARKETING_FOC_REQUESTS)
       /// ---------------------------------------------------
       if (initialMfoc == null || newMfoc != initialMfoc) {
-
-
         final Map<String, dynamic> mfocUpdateMap = {};
         mfocUpdateMap["NUMBER_OF_BOTTLES"] = newMfoc;
         mfocUpdateMap["ENQUIRY_ID"] = enquiryId;
         mfocUpdateMap["CUSTOMER_ID"] = customerId;
         mfocUpdateMap["STATUS"] = "PENDING";
         mfocUpdateMap["ADDED_DATE"] = DateTime.now();
-        mfocUpdateMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+        mfocUpdateMap["ADDED_DATE_MILLI"] =
+            DateTime.now().millisecondsSinceEpoch;
         mfocUpdateMap["ADDED_BY"] = userId;
         mfocUpdateMap["ADDED_BY_NAME"] = userName;
         mfocUpdateMap["ADDED_BY_PHONE"] = userPhone;
         mfocUpdateMap["REMARKS"] = watchmanFocRemarkCt.text;
 
-
-          mfocUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
-          mfocUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
-          mfocUpdateMap["REGION"] = customerData['REGION'] ?? '';
-          mfocUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
-          mfocUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
+        mfocUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
+        mfocUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
+        mfocUpdateMap["REGION"] = customerData['REGION'] ?? '';
+        mfocUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
+        mfocUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
         mfocUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
         mfocUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
         mfocUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
 
         String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
-          await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(mfocUpdateMap);
+        await db
+            .collection("MARKETING_FOC_REQUESTS")
+            .doc(key)
+            .set(mfocUpdateMap);
 
         print("✅ Marketing FOC request sent");
       }
@@ -19995,7 +20259,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         fetchPriceApprovalStatus(customerId, customerId);
       }
-      
+
       isFocRequestSuccess = true;
       isEditFOC = false;
       notifyListeners();

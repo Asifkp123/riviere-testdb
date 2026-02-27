@@ -1,5 +1,7 @@
 // ignore_for_file: curly_braces_in_flow_control_structures
 
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -82,6 +84,8 @@ class _SalesDetailsScreen_AddEnquirySEState
     // Call async functions after first frame is built
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      salesmanPro.selectedCustomerCoupons.clear();
+      log("Cleared selectedCustomerCoupons in initState of SalesDetailsScreen_AddEnquirySE ${salesmanPro.selectedCustomerCoupons.length}");
       await salesmanPro.fetchCouponsStaff(widget.userId);
 
       if (salesmanPro.allCouponsList.isEmpty) {
@@ -89,11 +93,8 @@ class _SalesDetailsScreen_AddEnquirySEState
       }
 
       loadCoupons();
-
     });
   }
-
-
 
   void loadCoupons() async {
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
@@ -186,8 +187,7 @@ class _SalesDetailsScreen_AddEnquirySEState
       folder = 'al_barsha';
     } else if (region.contains('test region')) {
       folder = 'Test_region';
-    }
-    else {
+    } else {
       return 'assets/coupen_Img.png';
     }
 
@@ -200,7 +200,7 @@ class _SalesDetailsScreen_AddEnquirySEState
           caseSensitive: false);
       Match? match = couponPattern.firstMatch(normalizedName);
       String? couponLetter =
-      (match?.group(1) ?? match?.group(2))?.toLowerCase();
+          (match?.group(1) ?? match?.group(2))?.toLowerCase();
 
       // print("Check isType : $type - coupon letter is '$couponLetter' - match: ${couponLetter == type}");
       return couponLetter == type;
@@ -235,8 +235,7 @@ class _SalesDetailsScreen_AddEnquirySEState
         return 'assets/coupon_offer_UPDATED/ajman/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/ajman/P-COUPON-AED500.jpeg';
-    }
-    else if (folder == 'al ain') {
+    } else if (folder == 'al ain') {
       if (isType('a'))
         return 'assets/coupon_offer_UPDATED/al ain/A-COUPON-AED60.jpg';
       if (isType('b'))
@@ -262,8 +261,7 @@ class _SalesDetailsScreen_AddEnquirySEState
         return 'assets/coupon_offer_UPDATED/dxb and srj/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/dxb and srj/P-COUPON-AED500.jpeg';
-    }
-    else if (folder == 'fujairah') {
+    } else if (folder == 'fujairah') {
       // ← Changed to lowercase
       if (isType('a'))
         return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
@@ -277,8 +275,51 @@ class _SalesDetailsScreen_AddEnquirySEState
         return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
       if (isType('p'))
         return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-    }
-    else if (folder == 'al_barsha') {
+    } else if (folder == 'al_barsha') {
+      // ← Changed to lowercase
+      print("Entered Al barsha block");
+
+      // if (isType('a')) return 'assets/accessForGrid.png';
+      if (isType('a')) {
+        // String path = 'assets/accessForGrid.png';
+        String path =
+            'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+        print("Returning path for Al barsha A coupon: $path");
+        return path;
+      }
+      if (isType('b'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      if (isType('c'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      if (isType('j'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
+      if (isType('n'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
+      if (isType('p'))
+        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
+
+      // Heuristic mapping for other types
+      if (isType('m') || isType('t') || isType('y')) {
+        print("Heuristic C triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      }
+      if (isType('l') ||
+          isType('s') ||
+          isType('w') ||
+          isType('x') ||
+          isType('v') ||
+          isType('q')) {
+        print("Heuristic B triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      }
+      if (isType('g') || isType('k') || isType('r') || isType('u')) {
+        print("Heuristic A triggered for $normalizedName");
+        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
+      }
+
+      print("Fallthrough for $normalizedName in Al barsha");
+      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+    } else if (folder == 'Test_region') {
       // ← Changed to lowercase
       print("Entered Al barsha block");
 
@@ -323,53 +364,6 @@ class _SalesDetailsScreen_AddEnquirySEState
       print("Fallthrough for $normalizedName in Al barsha");
       return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
     }
-    else if (folder == 'Test_region') {
-      // ← Changed to lowercase
-      print("Entered Al barsha block");
-
-      // if (isType('a')) return 'assets/accessForGrid.png';
-      if (isType('a')) {
-        // String path = 'assets/accessForGrid.png';
-        String path =
-            'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-        print("Returning path for Al barsha A coupon: $path");
-        return path;
-      }
-      if (isType('b'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-      if (isType('c'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-      if (isType('j'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
-      if (isType('n'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
-      if (isType('p'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-
-      // Heuristic mapping for other types
-      if (isType('m') || isType('t') || isType('y')) {
-        print("Heuristic C triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-      }
-      if (isType('l') ||
-          isType('s') ||
-          isType('w') ||
-          isType('x') ||
-          isType('v') ||
-          isType('q')) {
-        print("Heuristic B triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-      }
-      if (isType('g') || isType('k') || isType('r') || isType('u')) {
-        print("Heuristic A triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
-      }
-
-      print("Fallthrough for $normalizedName in Al barsha");
-      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-    }
-
-
 
     print("Returning default generic coupon");
     String defaultPath = 'assets/coupen_Img.png';
@@ -1566,9 +1560,9 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     ),
                                                     child: TextFormField(
                                                       key: ValueKey(
-                                                          // 'field_${item.productId}_${item.salesCount}'),
-                                                      'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}',),
-
+                                                        // 'field_${item.productId}_${item.salesCount}'),
+                                                        'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}',
+                                                      ),
                                                       initialValue: item
                                                           .salesCount
                                                           .toString(),
@@ -1619,7 +1613,10 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           salesExePro
                                                               .clearPaymentSelections();
                                                         } else {
-                                                          salesExePro.updateValidatedCount(item, stockCount);
+                                                          salesExePro
+                                                              .updateValidatedCount(
+                                                                  item,
+                                                                  stockCount);
                                                           showWarningSnackBar(
                                                             context,
                                                             '⚠️ Only $stockCount items available in stock',
@@ -1914,7 +1911,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     child: TextFormField(
                                                       key: ValueKey(
                                                           // 'field_${item.productId}_${item.salesCount}'),
-                                                      'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}'),
+                                                          'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}'),
                                                       initialValue: item
                                                           .salesCount
                                                           .toString(),
@@ -1968,7 +1965,10 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           salesExePro
                                                               .clearPaymentSelections();
                                                         } else {
-                                                          salesExePro.updateValidatedCount(item, stockCount);
+                                                          salesExePro
+                                                              .updateValidatedCount(
+                                                                  item,
+                                                                  stockCount);
                                                           showWarningSnackBar(
                                                             context,
                                                             '⚠️ Only $stockCount items available in stock',
@@ -2564,10 +2564,10 @@ class _SalesDetailsScreen_AddEnquirySEState
                                               width: double.infinity,
                                               decoration: BoxDecoration(
                                                 borderRadius:
-                                                BorderRadius.circular(8),
+                                                    BorderRadius.circular(8),
                                                 image: DecorationImage(
                                                   image: AssetImage(couponImages[
-                                                  item.couponId] ??
+                                                          item.couponId] ??
                                                       'assets/coupen_Img.png'),
                                                   fit: BoxFit.fill,
                                                 ),
@@ -2580,22 +2580,22 @@ class _SalesDetailsScreen_AddEnquirySEState
                                             flex: 2,
                                             child: Column(
                                               crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.start,
                                               mainAxisAlignment:
-                                              MainAxisAlignment.spaceEvenly,
+                                                  MainAxisAlignment.spaceEvenly,
                                               children: [
                                                 Text_Widget(
                                                   text: item.couponName,
                                                   maxLine: 2,
                                                   textOverflow:
-                                                  TextOverflow.ellipsis,
+                                                      TextOverflow.ellipsis,
                                                   fontSize: font12,
                                                 ),
                                                 Row(
                                                   children: [
                                                     Text_Widget(
                                                       text:
-                                                      "${item.couponPrice} ${item.symbol}",
+                                                          "${item.couponPrice} ${item.symbol}",
                                                       fontSize: font12,
                                                       fontweight: wt500,
                                                     ),
@@ -2605,7 +2605,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                       Expanded(
                                                         child: TextLine_Widget(
                                                           text:
-                                                          "${item.couponOfferPrice} ${item.symbol}",
+                                                              "${item.couponOfferPrice} ${item.symbol}",
                                                           fontSize: font11,
                                                         ),
                                                       ),
@@ -2639,7 +2639,6 @@ class _SalesDetailsScreen_AddEnquirySEState
                                           //     ],
                                           //   ),
                                           // ),
-
                                         ],
                                       ),
                                     ),
@@ -2786,11 +2785,42 @@ class _SalesDetailsScreen_AddEnquirySEState
                                         .contains("Coupon"))
                                       InkWell(
                                         onTap: () async {
+                                          // ----------------------------------------------------
+                                          // Remove stale customer coupons from selectedCoupons:
+                                          // If a coupon is marked isCustomerCoupon but its ID no
+                                          // longer exists in customerCouponList, remove it.
+                                          // ----------------------------------------------------
+                                          if (value1
+                                              .selectedCoupons.isNotEmpty) {
+                                            final validCustomerCouponIds =
+                                                salesManPro
+                                                    .selectedCustomerCoupons
+                                                    .map((c) => c.id)
+                                                    .toSet();
+
+                                            value1.selectedCoupons.removeWhere(
+                                                (selected) =>
+                                                    selected.isCustomerCoupon &&
+                                                    !validCustomerCouponIds
+                                                        .contains(
+                                                            selected.couponId));
+
+                                            value1.calculateOrderTotal(context);
+                                            value1.checkGrandTotalAmount(
+                                                "COUPON_UPDATE", context);
+                                          }
+
+                                          final combinesList = [
+                                            ...salesManPro.allCouponsList,
+                                            ...salesManPro
+                                                .selectedCustomerCoupons
+                                          ];
+
                                           final coupons =
                                               await showMultiCouponDialog(
                                             context,
-                                            salesManPro
-                                                .allCouponsList, // All available coupons
+                                            // salesManPro.allCouponsList, // All available coupons
+                                            combinesList, // All available coupons
                                             value1.selectedCoupons,
                                             widget.customerTaxCategory,
                                             salesmanPro,
@@ -3562,6 +3592,23 @@ class _SalesDetailsScreen_AddEnquirySEState
                                     // Validate coupon selection if "Coupon" is selected
                                     if (provider.salesPaymentType
                                         .contains("Coupon")) {
+                                      if (provider.selectedCoupons.isNotEmpty) {
+                                        final validCustomerCouponIds =
+                                            salesmanPro.selectedCustomerCoupons
+                                                .map((c) => c.id)
+                                                .toSet();
+
+                                        provider.selectedCoupons.removeWhere(
+                                            (selected) =>
+                                                selected.isCustomerCoupon &&
+                                                !validCustomerCouponIds
+                                                    .contains(
+                                                        selected.couponId));
+
+                                        provider.calculateOrderTotal(context);
+                                        provider.checkGrandTotalAmount(
+                                            "COUPON_UPDATE", context);
+                                      }
                                       // 1️⃣ No coupon selected
                                       if (provider.selectedCoupons.isEmpty) {
                                         showOverlayNotification(
@@ -3721,13 +3768,66 @@ class _SalesDetailsScreen_AddEnquirySEState
                         ),
                       ),
                       value: selectedCoupon,
-                      items: couponList.map((coupon) {
-                        return DropdownMenuItem(
-                          value: coupon,
-                          child:
-                              Text("${coupon.couponName} (₹${coupon.price})"),
-                        );
-                      }).toList(),
+                      items: () {
+                        final customerCoupons = couponList
+                            .where((c) => c.isCustomerCoupon)
+                            .toList();
+                        final regionCoupons = couponList
+                            .where((c) => !c.isCustomerCoupon)
+                            .toList();
+                        final List<DropdownMenuItem<CouponPurchaseModel>>
+                            items = [];
+
+                        if (customerCoupons.isNotEmpty) {
+                          items.add(const DropdownMenuItem<CouponPurchaseModel>(
+                            enabled: false,
+                            value: null,
+                            child: Text(
+                              "── Customer Coupons ──",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blueGrey,
+                                  fontSize: 13),
+                            ),
+                          ));
+                          for (final coupon in customerCoupons) {
+                            items.add(DropdownMenuItem(
+                              value: coupon,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Text(
+                                    "${coupon.couponName} (₹${coupon.price})"),
+                              ),
+                            ));
+                          }
+                        }
+
+                        if (regionCoupons.isNotEmpty) {
+                          items.add(const DropdownMenuItem<CouponPurchaseModel>(
+                            enabled: false,
+                            value: null,
+                            child: Text(
+                              "── Region Coupons ──",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blueGrey,
+                                  fontSize: 13),
+                            ),
+                          ));
+                          for (final coupon in regionCoupons) {
+                            items.add(DropdownMenuItem(
+                              value: coupon,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Text(
+                                    "${coupon.couponName} (₹${coupon.price})"),
+                              ),
+                            ));
+                          }
+                        }
+
+                        return items;
+                      }(),
                       onChanged: (value) {
                         setState(() {
                           selectedCoupon = value;
@@ -3826,11 +3926,33 @@ class _SalesDetailsScreen_AddEnquirySEState
                             }
 
                             // ---------------------------------------------------
+                            // CUSTOMER COUPON STOCK VALIDATION
+                            // ---------------------------------------------------
+                            if (selectedCoupon!.isCustomerCoupon) {
+                              int totalCurrentStock =
+                                  selectedCoupon!.currentStock;
+                              log("totalCurrentStock $totalCurrentStock and qty $qty");
+
+                              if (qty > totalCurrentStock) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
+                                  ),
+                                );
+                                return;
+                              }
+                            }
+
+                            // ---------------------------------------------------
                             // PROCEED WITH ADD / UPDATE LOGIC
                             // ---------------------------------------------------
                             if (existingIndex != -1) {
+                              // Update qty AND refresh currentStock from source coupon
                               selectedCoupons[existingIndex].redeemedCount =
                                   qty;
+                              selectedCoupons[existingIndex].currentStock =
+                                  selectedCoupon!.currentStock;
                             } else {
                               selectedCoupons.add(
                                 SelectedCouponModel(
@@ -3842,6 +3964,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                                       salesManProvider.calculateLeafPrice(
                                           selectedCoupon!, customerTaxCategory),
                                   redeemedCount: qty,
+                                  isCustomerCoupon:
+                                      selectedCoupon!.isCustomerCoupon,
                                   currentStock: selectedCoupon!.currentStock,
                                   totalLeaf: selectedCoupon!.totalLeaf,
                                 ),
@@ -3954,12 +4078,31 @@ class _SalesDetailsScreen_AddEnquirySEState
                               ),
                             ),
                           );
-                          return; // ❌ Prevent closing dialog
+                          return;
+                        }
+
+                        // CUSTOMER COUPON STOCK VALIDATION
+                        if (selectedCoupon!.isCustomerCoupon) {
+                          int totalCurrentStock = selectedCoupon!.currentStock;
+                          log("totalCurrentStock $totalCurrentStock and qty $qty");
+
+                          if (qty > totalCurrentStock) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
+                              ),
+                            );
+                            return;
+                          }
                         }
 
                         // ADD / UPDATE LOGIC
                         if (existingIndex != -1) {
+                          // Update qty AND refresh currentStock from source coupon
                           selectedCoupons[existingIndex].redeemedCount = qty;
+                          selectedCoupons[existingIndex].currentStock =
+                              selectedCoupon!.currentStock;
                         } else {
                           selectedCoupons.add(
                             SelectedCouponModel(
@@ -3970,6 +4113,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                               leafPrice: salesManProvider.calculateLeafPrice(
                                   selectedCoupon!, customerTaxCategory),
                               redeemedCount: qty,
+                              isCustomerCoupon:
+                                  selectedCoupon!.isCustomerCoupon,
                               currentStock: selectedCoupon!.currentStock,
                               totalLeaf: selectedCoupon!.totalLeaf,
                             ),

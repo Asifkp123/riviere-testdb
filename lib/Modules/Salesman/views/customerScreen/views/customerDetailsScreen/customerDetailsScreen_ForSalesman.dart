@@ -1570,52 +1570,52 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   ),
                 );
               }),
-              if (fromWhere != 'BRANCH_MANAGER')
-                InkWell(
-                  onTap: () {
-                    callNext(
-                        UpdateFOCAndPriceScreen(
-                          customerData: customerData,
-                          addedById: addedById,
-                          addedByName: addedByName,
-                          addedByPhone: addedByPhone,
-                        ),
-                        context);
-                  },
-                  child: Container(
-                    margin:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: whiteFFFF,
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          backgroundColor: Color(0xFFE3F2FD),
-                          child: Icon(
-                            Icons.edit_note,
-                            color: Colors.blue,
-                            size: 24,
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Text_Widget(
-                          text: "Update FOC & Price",
-                          fontSize: font14,
-                        ),
-                        const Spacer(),
-                        const Padding(
-                          padding: EdgeInsets.all(8.0),
-                          child: Icon(
-                            Icons.navigate_next_outlined,
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
+              // if (fromWhere != 'BRANCH_MANAGER')
+              //   InkWell(
+              //     onTap: () {
+              //       callNext(
+              //           UpdateFOCAndPriceScreen(
+              //             customerData: customerData,
+              //             addedById: addedById,
+              //             addedByName: addedByName,
+              //             addedByPhone: addedByPhone,
+              //           ),
+              //           context);
+              //     },
+              //     child: Container(
+              //       margin:
+              //           const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              //       padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+              //       decoration: BoxDecoration(
+              //         borderRadius: BorderRadius.circular(8),
+              //         color: whiteFFFF,
+              //       ),
+              //       child: Row(
+              //         children: [
+              //           const CircleAvatar(
+              //             backgroundColor: Color(0xFFE3F2FD),
+              //             child: Icon(
+              //               Icons.edit_note,
+              //               color: Colors.blue,
+              //               size: 24,
+              //             ),
+              //           ),
+              //           sizedBoxWT10,
+              //           Text_Widget(
+              //             text: "Update FOC & Price",
+              //             fontSize: font14,
+              //           ),
+              //           const Spacer(),
+              //           const Padding(
+              //             padding: EdgeInsets.all(8.0),
+              //             child: Icon(
+              //               Icons.navigate_next_outlined,
+              //             ),
+              //           )
+              //         ],
+              //       ),
+              //     ),
+              //   ),
               if (fromWhere != 'BRANCH_MANAGER')
                 InkWell(
                   onTap: () {
