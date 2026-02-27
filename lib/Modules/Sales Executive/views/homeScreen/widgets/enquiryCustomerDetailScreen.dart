@@ -1288,6 +1288,116 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                           );
                         }
                     ),
+                  sizedBoxHT8,
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context, provider, _) {
+                      final discount = provider.selectedPetBottleDiscount;
+
+                      if (discount == null) return const SizedBox();
+
+                      Color statusColor;
+                      IconData statusIcon;
+                      switch (discount.approvalStatus.toUpperCase()) {
+                        case 'APPROVED':
+                          statusColor = Colors.green;
+                          statusIcon = Icons.check_circle_rounded;
+                          break;
+                        case 'REJECTED':
+                          statusColor = Colors.red;
+                          statusIcon = Icons.cancel_rounded;
+                          break;
+                        default:
+                          statusColor = Colors.orange;
+                          statusIcon = Icons.access_time_rounded;
+                      }
+
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 10),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0.5,
+                              blurRadius: 1,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+
+                            Text_Widget(
+                              text: "Pet Bottle Request Status",
+                              fontSize: font16,
+                              fontweight: wt500,
+                            ),
+                            sizedBoxHT8,
+
+                            // Product List
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: discount.products.length,
+                              separatorBuilder: (_, __) =>
+                                  Divider(color: grey.withOpacity(0.15), height: 10),
+                              itemBuilder: (context, index) {
+                                final product = discount.products[index];
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text_Widget(
+                                        text: product.productName,
+                                        fontSize: font13,
+                                        fontweight: wt400,
+                                      ),
+                                    ),
+                                    Text_Widget(
+                                      text: "x${product.count}",
+                                      fontSize: font13,
+                                      fontweight: wt400,
+                                      color: grey,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text_Widget(
+                                      text: "AED ${product.productPrice.toStringAsFixed(2)}",
+                                      fontSize: font13,
+                                      fontweight: wt500,
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+
+                            sizedBoxHT8,
+                            Divider(color: grey.withOpacity(0.2), height: 1),
+                            sizedBoxHT8,
+
+                            Container(
+                              alignment: Alignment.center,
+                              decoration:  BoxDecoration(
+                                  color: discount.approvalStatus =="APPROVED"?greenFFE0:
+                                  discount.approvalStatus=="PENDING"?blue9CFE:redEE2E0,
+                                  borderRadius: const BorderRadius.all(Radius.circular(80))
+                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
+                              margin: const EdgeInsets.only(right: 5,bottom: 5),
+                              child:   Text_Widget(text: discount.approvalStatus,
+                                  color: discount.approvalStatus=="APPROVED"?Colors.black87:
+                                  discount.approvalStatus=="PENDING"?Colors.white:Colors.redAccent,
+                                  fontSize: font13),
+                            )
+
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

@@ -22,15 +22,18 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
-  void backcredit(){
+
+  void backcredit() {
     showCreditSheetScreen = false;
     notifyListeners();
   }
+
   bool showCreditSheetScreen = false;
   void showCreditSheet() {
     showCreditSheetScreen = true;
     notifyListeners();
   }
+
   String _selectedCity = 'All';
 
   String get selectedCity => _selectedCity;
@@ -48,10 +51,12 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     _selectedDate = newDate;
     notifyListeners();
   }
+
   void clearDate() {
     _selectedDate = DateTime.now();
     notifyListeners();
   }
+
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
   bool? showPenaltyDetailScreenHC;
@@ -87,7 +92,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
 
   CustomerEnquiry? selectedCorporateRequest;
 
-  void showCorporateRequestsDetail( CustomerEnquiry modelList ) {
+  void showCorporateRequestsDetail(CustomerEnquiry modelList) {
     showCorporateRequestsDetailScreen = true;
     selectedCorporateRequest = modelList;
     notifyListeners();
@@ -152,12 +157,16 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     showHeadCashierTotalSalesScreen = true;
     notifyListeners();
   }
+
   StaffDetailsClass? selectedStaff;
-  void showHeadCashierInfo(StaffDetailsClass staff,) {
+  void showHeadCashierInfo(
+    StaffDetailsClass staff,
+  ) {
     selectedStaff = staff;
     showHeadCashierInfoScreen = true;
     notifyListeners();
   }
+
   void showBackHeadCashierInfo() {
     showHeadCashierInfoScreen = false;
     showHeadCashierTotalReceivedScreen = false;
@@ -166,10 +175,9 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     showHeadCashierTotalSalesScreen = false;
     showCorporateCustomersDetailScreenHC = false;
     showTotalReceivedDetailScreen = false;
-    _selectedIndex=1;
+    _selectedIndex = 1;
     notifyListeners();
   }
-
 
   void showBackHeadCashierInfoRc() {
     showHeadCashierTotalSalesScreen = false;
@@ -177,9 +185,10 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   StaffDetailsClass? edit;
-  void showHeadCashierEditPagee(StaffDetailsClass staff,) {
+  void showHeadCashierEditPagee(
+    StaffDetailsClass staff,
+  ) {
     edit = staff;
     showHeadCashierEditPage = true;
     notifyListeners();
@@ -188,30 +197,26 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   CorporateCustomerModel? customerPayment;
   void showPaymentHistory(CorporateCustomerModel id) {
     showPaymentHistoryScreen = true;
-    customerPayment=id;
+    customerPayment = id;
     notifyListeners();
   }
-String customerId="";
+
+  String customerId = "";
   CorporateCustomerModel? customer;
-  void showCorporateCustomer2Screen(String id,CorporateCustomerModel cop) {
+  void showCorporateCustomer2Screen(String id, CorporateCustomerModel cop) {
     customer = cop;
     showCorporateCustomer2DetailScreen = true;
-    customerId=id;
+    customerId = id;
 
     notifyListeners();
   }
-   CustomerDetailsModel? customerData;
+
+  CustomerDetailsModel? customerData;
   void showCorporateInvoiceScreen(CustomerDetailsModel customerDatas) {
-    customerData=customerDatas;
-    showCorporateCustomerInvoiceScreen= true;
+    customerData = customerDatas;
+    showCorporateCustomerInvoiceScreen = true;
     notifyListeners();
   }
-
-
-
-
-
-
 
   void showSalesByCardScreenHC() {
     showSalesByCardHC = true;
@@ -222,6 +227,7 @@ String customerId="";
     showSalesByCashHC = true;
     notifyListeners();
   }
+
   void showSalesByCashScreenHCBck() {
     showSalesByCashHC = false;
     showSalesByCardHC = false;
@@ -229,7 +235,6 @@ String customerId="";
     showCorporateCustomersDetailScreenHC = false;
     notifyListeners();
   }
-
 
   void showPenaltyScreenHC() {
     showPenaltyDetailScreenHC = true;
@@ -270,15 +275,17 @@ String customerId="";
     showCouponBookSaleDetailScreenHC = true;
     notifyListeners();
   }
-String regionId="";
+
+  String regionId = "";
   void showCouponBookSaleScreen(String regionIdH) {
     showCouponBookSaleDetailScreen = true;
-    regionId=regionIdH;
+    regionId = regionIdH;
     notifyListeners();
   }
+
   void showSaleByCoupenScreen(String regionIdH) {
     showSalesByCoupen = true;
-    regionId=regionIdH;
+    regionId = regionIdH;
     notifyListeners();
   }
 
@@ -345,17 +352,19 @@ String regionId="";
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
     showCorporateCustomerInvoiceScreen = false;
-   // showCorporateCustomerInvoiceScreen = true;
+    // showCorporateCustomerInvoiceScreen = true;
     showCouponBookSaleDetailScreen = false;
     showSalesByCoupen = false;
     showHeadCashierTotalReceivedScreen = false;
     notifyListeners();
   }
-   void backInfoScreen(){
-     showHeadCashierTotalSalesScreen = false;
-     showTotalSalesAmountDetailScreen = false;
-     notifyListeners();
-   }
+
+  void backInfoScreen() {
+    showHeadCashierTotalSalesScreen = false;
+    showTotalSalesAmountDetailScreen = false;
+    notifyListeners();
+  }
+
   double _toDouble(dynamic value) {
     if (value == null) return 0.0;
     if (value is int) return value.toDouble();
@@ -377,7 +386,7 @@ String regionId="";
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
 
-    if(region==null){
+    if (region == null) {
       region = prefs.getString('region');
     }
     print(region.toString() + "region ,region");
@@ -451,7 +460,8 @@ String regionId="";
 
       filterrouteSettlementList = List.from(routeSettlementList);
 
-      print("Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
+      print(
+          "Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
 
       selectedActivityRoute.value = null;
       notifyListeners();
@@ -459,6 +469,7 @@ String regionId="";
       print("Error fetching route details for region $region.toString(): $e");
     }
   }
+
   Future fetchHeadCashierRoutesByRegionForCash(String region) async {
     print(' RFNRFNRUF ');
 
@@ -532,7 +543,8 @@ String regionId="";
 
       filterrouteSettlementList = List.from(routeSettlementList);
 
-      print("Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
+      print(
+          "Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
 
       selectedActivityRoute.value = null;
       notifyListeners();
@@ -540,6 +552,7 @@ String regionId="";
       print("Error fetching route details for region $region.toString(): $e");
     }
   }
+
   int totalExecutiveCount = 0;
   int executiveClosedCount = 0;
   int executivePendingCount = 0;
@@ -576,12 +589,11 @@ String regionId="";
         return;
       }
 
-      // Note: executiveClosedCount and executivePendingCount are now set by 
+      // Note: executiveClosedCount and executivePendingCount are now set by
       // fetchSettlementCountsByRegionAndDate from DAILY_CLOSING collection
       // So we only update totalExecutiveCount here, not the closed/pending counts
       // Removed the code that was overwriting executiveClosedCount and executivePendingCount
       // These counts should come from DAILY_CLOSING collection via fetchSettlementCountsByRegionAndDate
-
     } catch (e) {
       print("Error fetching executive details: $e");
     } finally {
@@ -589,6 +601,7 @@ String regionId="";
       notifyListeners();
     }
   }
+
   Future fetchExecutiveDetailsByRegionForCash(String region) async {
     isExecutiveLoading = true;
     notifyListeners();
@@ -617,12 +630,11 @@ String regionId="";
         return;
       }
 
-      // Note: executiveClosedCount and executivePendingCount are now set by 
+      // Note: executiveClosedCount and executivePendingCount are now set by
       // fetchSettlementCountsByRegionAndDateForCash from DAILY_CLOSING collection
       // So we only update totalExecutiveCount here, not the closed/pending counts
       // Removed the code that was overwriting executiveClosedCount and executivePendingCount
       // These counts should come from DAILY_CLOSING collection via fetchSettlementCountsByRegionAndDateForCash
-
     } catch (e) {
       print("Error fetching executive details: $e");
     } finally {
@@ -630,7 +642,6 @@ String regionId="";
       notifyListeners();
     }
   }
-
 
   DateTime? _startDateForRegionSalesReport;
   DateTime? _endDateForRegionSalesReport;
@@ -640,49 +651,43 @@ String regionId="";
 
   String selectedDateRangeText = '';
 
-  Future <void> setDateRange(DateTime start, DateTime end)async{
+  Future<void> setDateRange(DateTime start, DateTime end) async {
     _startDateForRegionSalesReport = start;
     _endDateForRegionSalesReport = end;
-    selectedDateRangeText =
-    "${start.day}/${start.month}/${start.year}"
+    selectedDateRangeText = "${start.day}/${start.month}/${start.year}"
         " - "
         "${end.day}/${end.month}/${end.year}";
 
     notifyListeners();
   }
 
-  Future <void> clearDateAndSetTodayForRegionReport() async{
+  Future<void> clearDateAndSetTodayForRegionReport() async {
     final now = DateTime.now();
     final todayStart = DateTime(now.year, now.month, now.day);
     final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
     selectedDateRangeText =
-    "${todayStart.day}/${todayStart.month}/${todayStart.year}"
+        "${todayStart.day}/${todayStart.month}/${todayStart.year}"
         " - "
         "${todayEnd.day}/${todayEnd.month}/${todayEnd.year}";
     _startDateForRegionSalesReport = todayStart;
     _endDateForRegionSalesReport = todayEnd;
   }
 
-
-
-
-
   int _completedSettlementCount = 0;
   int _pendingSettlementCount = 0;
   int get completedSettlementCount => _completedSettlementCount;
   int get pendingSettlementCount => _pendingSettlementCount;
-  int settlementCount=0;
+  int settlementCount = 0;
   Future<void> fetchSettlementCountForDate(
-      DateTime startDate,
-      DateTime endDate, )
-  async {
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     try {
       print("fucntion called1111111111");
 
-    final result = await fetchSettlementCountsByRegionAndDate(
+      final result = await fetchSettlementCountsByRegionAndDate(
         startDate: startDate,
         endDate: endDate,
-
       );
       print("fucntion called222222222222");
 
@@ -708,14 +713,15 @@ String regionId="";
   }
 
   Future<void> fetchSettlementCountForDateForCash(
-      DateTime startDate,
-      DateTime endDate,String regionId,String routeNumber )
-  async {
+      DateTime startDate, DateTime endDate, String regionId, String routeNumber,
+      {String? staffId}) async {
     try {
       final result = await fetchSettlementCountsByRegionAndDateForCash(
         startDate: startDate,
-        endDate: endDate,region: regionId,routeNumber: routeNumber,
-
+        endDate: endDate,
+        region: regionId,
+        routeNumber: routeNumber,
+        staffId: staffId,
       );
 
       _completedSettlementCount = result['settlementCount']!;
@@ -743,8 +749,7 @@ String regionId="";
   Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({
     required DateTime startDate,
     required DateTime endDate,
-  })
-  async {
+  }) async {
     print("fucntion called");
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegionId');
@@ -764,7 +769,8 @@ String regionId="";
       final querySnapshot = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_BY_REGION_ID", isEqualTo: region)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
 
@@ -781,10 +787,13 @@ String regionId="";
         final status = (data['STATUS']?.toString() ?? '').trim();
         final executiveId = data['ADDED_EXECUTIVE_ID'];
         final routeId = data['ADDED_ROUTE_ID'];
-        final hasExecutiveId = executiveId != null && executiveId.toString().trim().isNotEmpty;
-        final hasRouteId = routeId != null && routeId.toString().trim().isNotEmpty;
+        final hasExecutiveId =
+            executiveId != null && executiveId.toString().trim().isNotEmpty;
+        final hasRouteId =
+            routeId != null && routeId.toString().trim().isNotEmpty;
 
-        print("Doc ID: ${doc.id}, STATUS: '$status', hasRouteId: $hasRouteId, hasExecutiveId: $hasExecutiveId");
+        print(
+            "Doc ID: ${doc.id}, STATUS: '$status', hasRouteId: $hasRouteId, hasExecutiveId: $hasExecutiveId");
 
         // Count routes separately - only if document has ADDED_ROUTE_ID
         if (hasRouteId) {
@@ -809,8 +818,10 @@ String regionId="";
         }
       }
 
-      print("Final counts - Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
-      print("Final counts - Closed Executives: $executiveClosedCount, Pending Executives: $executivePendingCount");
+      print(
+          "Final counts - Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
+      print(
+          "Final counts - Closed Executives: $executiveClosedCount, Pending Executives: $executivePendingCount");
 
       return {
         'settlementCount': closedRouteCount,
@@ -878,12 +889,13 @@ String regionId="";
 //     }
 //   }
 
-
   Future<Map<String, int>> fetchSettlementCountsByRegionAndDateForCash({
     required DateTime startDate,
-    required DateTime endDate,required String region,required String routeNumber,
-  })
-  async {
+    required DateTime endDate,
+    required String region,
+    required String routeNumber,
+    String? staffId,
+  }) async {
     print("fucntion called");
     // final prefs = await SharedPreferences.getInstance();
     // String? region = prefs.getString('staffRegion');
@@ -907,17 +919,22 @@ String regionId="";
     // QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
     // final uniqueRouteNumbers = <dynamic>{};
 
-
     try {
       print("jakakaiaiow");
-      var query =  db
+      var query = db
           .collection("DAILY_CLOSING")
           .where("ADDED_BY_REGION_ID", isEqualTo: region)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where("ADDED_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endDate));
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         query = query.where("ADDED_ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+
+      if (staffId != null && staffId.isNotEmpty) {
+        query = query.where("ADDED_BY_ID", isEqualTo: staffId);
       }
 
       final querySnapshot = await query.get();
@@ -935,10 +952,13 @@ String regionId="";
         final status = (data['STATUS']?.toString() ?? '').trim();
         final executiveId = data['ADDED_EXECUTIVE_ID'];
         final routeId = data['ADDED_ROUTE_ID'];
-        final hasExecutiveId = executiveId != null && executiveId.toString().trim().isNotEmpty;
-        final hasRouteId = routeId != null && routeId.toString().trim().isNotEmpty;
+        final hasExecutiveId =
+            executiveId != null && executiveId.toString().trim().isNotEmpty;
+        final hasRouteId =
+            routeId != null && routeId.toString().trim().isNotEmpty;
 
-        print("Doc ID: ${doc.id}, STATUS: '$status', hasRouteId: $hasRouteId, hasExecutiveId: $hasExecutiveId");
+        print(
+            "Doc ID: ${doc.id}, STATUS: '$status', hasRouteId: $hasRouteId, hasExecutiveId: $hasExecutiveId");
 
         // Count routes separately - only if document has ADDED_ROUTE_ID
         if (hasRouteId) {
@@ -963,8 +983,10 @@ String regionId="";
         }
       }
 
-      print("Final counts - Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
-      print("Final counts - Closed Executives: $executiveClosedCount, Pending Executives: $executivePendingCount");
+      print(
+          "Final counts - Closed Routes: $closedRouteCount, Pending Routes: $pendingRouteCount");
+      print(
+          "Final counts - Closed Executives: $executiveClosedCount, Pending Executives: $executivePendingCount");
 
       return {
         'settlementCount': closedRouteCount,
@@ -983,7 +1005,6 @@ String regionId="";
     }
   }
 
-
   TextEditingController searchRouteCT = TextEditingController();
   void searchRouteHC(String query) {
     filterrouteSettlementList = routeSettlementList.where((customer) {
@@ -999,12 +1020,17 @@ String regionId="";
     }).toList();
     notifyListeners();
   }
- bool routeloader=false;
-  Future<List<RouteSettlement>> fetchRouteDateWiseRequests(DateTime startDate, DateTime endDate,) async {
+
+  bool routeloader = false;
+  Future<List<RouteSettlement>> fetchRouteDateWiseRequests(
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
-    DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+    DateTime end = DateTime(endDate.year, endDate.month, endDate.day)
+        .add(Duration(days: 1));
 
     print("Querying from $start to $end");
 
@@ -1027,7 +1053,8 @@ String regionId="";
 
       // Add the fetched data to the routeSettlementList
       for (var doc in snapshot.docs) {
-        routeSettlementList.add(RouteSettlement.fromMap(doc.data() as Map<String, dynamic>));
+        routeSettlementList
+            .add(RouteSettlement.fromMap(doc.data() as Map<String, dynamic>));
       }
 
       // Update the filter list after data is fetched
@@ -1035,7 +1062,6 @@ String regionId="";
 
       // Return the fetched data
       return routeSettlementList;
-
     } catch (e) {
       print('Error fetching routes: $e');
       return []; // Return empty list in case of error
@@ -1074,7 +1100,8 @@ String regionId="";
                         padding: const pw.EdgeInsets.all(4),
                         child: pw.Text(
                           'Route Name',
-                          style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+                          style: pw.TextStyle(
+                              fontSize: 20, fontWeight: pw.FontWeight.bold),
                         ),
                       ),
                       pw.Padding(
@@ -1110,7 +1137,7 @@ String regionId="";
 
                   // Data rows
                   ...filterrouteSettlementList.map(
-                        (route) => pw.TableRow(
+                    (route) => pw.TableRow(
                       children: [
                         pw.Padding(
                           padding: const pw.EdgeInsets.all(4),
@@ -1155,15 +1182,13 @@ String regionId="";
     // html.Url.revokeObjectUrl(url);
   }
 
-
   Future<void> downloadRouteExcel() async {
     final excel = Excel.createExcel();
     final sheet = excel['Route Report'];
 
     // Title
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Route Report';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Route Report';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .cellStyle = CellStyle(bold: true, fontSize: 14);
@@ -1175,30 +1200,34 @@ String regionId="";
       'Received Amount',
       'Credit Amount',
       'Received By',
-
     ];
 
     for (var i = 0; i < headers.length; i++) {
-      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      final cell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
       cell.value = headers[i];
-      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      cell.cellStyle =
+          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
     }
 
     // Data Rows
     int row = 3;
     for (var route in filterrouteSettlementList) {
-
-
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
-          route.routeNo;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
-      '${route.salesmanName}';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-          route.cashReceived.toString() ;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-          route.creditAmount.toString() ;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
-      '${route.cashierName}';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = route.routeNo;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = '${route.salesmanName}';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = route.cashReceived.toString();
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = route.creditAmount.toString();
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = '${route.cashierName}';
 
       row++;
     }
@@ -1229,14 +1258,15 @@ String regionId="";
     }
   }
 
-  bool loaderOn=false;
+  bool loaderOn = false;
 
-  void buttonLoaderOn(){
-    loaderOn=true;
+  void buttonLoaderOn() {
+    loaderOn = true;
     notifyListeners();
   }
-  void buttonLoaderOff(){
-    loaderOn=false;
+
+  void buttonLoaderOff() {
+    loaderOn = false;
     notifyListeners();
   }
 }

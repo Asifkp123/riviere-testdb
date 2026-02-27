@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Cashier(Web)/Controllers/cashierSettlementProvider.dart';
@@ -52,6 +53,7 @@ class _SplashScreenForHeadCashierState
         savedRegionId.isNotEmpty &&
         staffJobRole == "Head Cashier") {
       final headCashierProvider = Provider.of<HeadCashierMainProvider>(context, listen: false);
+      final pro = Provider.of<CashierProvider>(context, listen: false);
       final headCashierDashboardProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
       final cashPro = Provider.of<CashierSettlementProvider>(context, listen: false);
       await headCashierProvider.loadCurrentUserHeadCashierData();
@@ -60,6 +62,7 @@ class _SplashScreenForHeadCashierState
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
       headCashierProvider.fetchSeOrRouteSalesReportForHeadCashier(savedRegionId,firstDate,endDate,null);
+      await pro.fetchSalesExecutive(savedRegionId);
 
       pushAndRemoveUntil(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: savedRegion.toString(), adminRegionId: savedRegionId, ), context);
     } else {
