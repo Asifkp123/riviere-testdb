@@ -71,7 +71,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
     final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     final size = MediaQuery.of(context).size;
     final width = MediaQuery.of(context).size.width;
-    TextEditingController routeController = TextEditingController();
+
     var height = MediaQuery.of(context).size.height;
     if (storeManagerProvider.focusNodes.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
