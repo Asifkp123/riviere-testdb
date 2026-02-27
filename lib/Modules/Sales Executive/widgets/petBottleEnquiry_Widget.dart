@@ -161,14 +161,18 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               contentPadding: EdgeInsets.zero,
                                               border: InputBorder.none,
                                             ),
+
                                             onChanged: (value) {
-                                              double? p =
-                                                  double.tryParse(value);
-                                              if (p != null) {
-                                                item.price = p;
-                                                provider.calculateOrderTotalDebounced(
-                                                    context);
-                                              }
+                                              provider.validateAndSetPetBottlePrice(context, item, value);
+
+                                              // double? p =
+                                              //     double.tryParse(value);
+                                              // if (p != null) {
+                                              //   item.price = p;
+                                              //   provider.calculateOrderTotalDebounced(
+                                              //       context);
+                                              // }
+                                              //
                                             },
                                           ),
                                         ),
@@ -186,23 +190,27 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
               ),
             SizedBox(
               width: double.infinity,
-              child: PrimaryButton_Widget(
-                text: 'Add Product',
-                onPressed: () {
-                  showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (BuildContext context) {
-                        return const Dialog(
-                            insetPadding: EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 40),
-                            backgroundColor: Colors.transparent,
-                            child: PetBottleSelectionDialog());
-                      });
-                },
-                width: double.infinity,
-                backgroundColor: blueF3FF,
-                textColor: blue3F9D,
+              child: Consumer<SalesExecutiveProvider>(
+                builder: (context,saleExPro,_) {
+                  return PrimaryButton_Widget(
+                    text: 'Add Product',
+                    onPressed: () {
+                      showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (BuildContext context) {
+                            return const Dialog(
+                                insetPadding: EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 40),
+                                backgroundColor: Colors.transparent,
+                                child: PetBottleSelectionDialog());
+                          });
+                    },
+                    width: double.infinity,
+                    backgroundColor: blueF3FF,
+                    textColor: blue3F9D,
+                  );
+                }
               ),
             ),
           ],

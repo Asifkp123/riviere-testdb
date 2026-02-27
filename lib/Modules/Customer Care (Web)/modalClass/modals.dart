@@ -566,68 +566,6 @@ class ComplaintsReportModel{
   }
 }
 
-class CustomerConsumptionReportModel{
-  int? serialNumber;
-  String region;
-  String route;
-  int totalConsumption;
-  String customerType;
-  String customerName;
-  String customerID;
-  String customerPhone;
-  String serviceDay;
-  int dsrBottles;
-  String buildingName;
-  String buildingNumber;
-  String floor;
-  String roomNumber;
-  DateTime? activeDate;
-
-  CustomerConsumptionReportModel({
-    this.serialNumber,
-    required this.region,
-    required this.route,
-    required this.totalConsumption,
-    required this.customerType,
-    required this.customerName,
-    required this.customerID,
-    required this.customerPhone,
-    required this.serviceDay,
-    required this.dsrBottles,
-    required this.buildingName,
-    required this.buildingNumber,
-    required this.floor,
-    required this.roomNumber,
-    required this.activeDate,
-  });
-
-  factory CustomerConsumptionReportModel.fromMap(Map<String,dynamic>map){
-    DateTime? getDate(dynamic ts) {
-      if (ts == null) return null;
-      if (ts is Timestamp) return ts.toDate();
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
-      if (ts is DateTime) return ts;
-      return null;
-    }
-
-    return CustomerConsumptionReportModel(
-        region: map["REGION"]??'',
-        route: map["ROUTE_NUMBER"]??'',
-        totalConsumption: map["FILLED_FIVE_GALLON_BOTTLE"]??0,
-        customerType: map["CUSTOMER_CATEGORY"]??'',
-        customerName: map["CUSTOMER_NAME"]??'',
-        customerID: map["CUSTOMER_ID"]??'',
-        customerPhone: map["CUSTOMER_PHONE"]??'',
-        serviceDay: map["DELIVERY_DAY"]??"",
-        dsrBottles: map["DSR_BOTTLES"]??'',
-        buildingName: map["BUILDING_NAME"]??'',
-        buildingNumber: map["BUILDING_NUMBER"]??'',
-        floor: map["FLOOR"]??'',
-        roomNumber: map["ROOM_NUMBER"]??'',
-        activeDate:  getDate(map["ADDED_BY_DATE"]),
-    );
-  }
-}
 
 class DepositReportModel {
   int? serialNumber;
@@ -698,3 +636,238 @@ class DepositReportModel {
   }
 }
 
+///customer consumption
+
+/// ================= PRODUCT MODEL =================
+class ProductModel {
+  String name;
+  String imageUrl;
+  int price;
+  int quantity;
+  String productId;
+  int vatAmount;
+
+  ProductModel({
+    required this.name,
+    required this.imageUrl,
+    required this.price,
+    required this.quantity,
+    required this.productId,
+    required this.vatAmount,
+  });
+
+  factory ProductModel.fromMap(Map<String, dynamic> map) {
+    return ProductModel(
+      name: map["NAME"] ?? '',
+      imageUrl: map["IMAGE_URL"] ?? '',
+      price: (map["PRICE"] ?? 0).toInt(),
+      quantity: (map["QUANTITY"] ?? 0).toInt(),
+      productId: map["PRODUCT_ID"] ?? '',
+      vatAmount: (map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toInt(),
+    );
+  }
+}
+
+/// ================= COUPON MODEL =================
+class CouponModelForCustomerConsumption {
+  String couponId;
+  String name;
+  String imageUrl;
+  int price;
+  int quantity;
+  int numberOfBottles;
+  int vatAmount;
+  String region;
+  String symbol;
+  int offer;
+  int offerPrice;
+
+  CouponModelForCustomerConsumption({
+    required this.couponId,
+    required this.name,
+    required this.imageUrl,
+    required this.price,
+    required this.quantity,
+    required this.numberOfBottles,
+    required this.vatAmount,
+    required this.region,
+    required this.symbol,
+    required this.offer,
+    required this.offerPrice,
+  });
+
+  factory CouponModelForCustomerConsumption.fromMap(Map<String, dynamic> map) {
+    return CouponModelForCustomerConsumption(
+      couponId: map["COUPON_ID"] ?? '',
+      name: map["NAME"] ?? '',
+      imageUrl: map["IMAGE_URL"] ?? '',
+      price: (map["PRICE"] ?? 0).toInt(),
+      quantity: (map["QUANTITY"] ?? 0).toInt(),
+      numberOfBottles: (map["NUMBER_OF_BOTTLES"] ?? 0).toInt(),
+      vatAmount: (map["COUPON_VAT_AMOUNT_TOTAL"] ?? 0).toInt(),
+      region: map["REGION"] ?? '',
+      symbol: map["SYMBOL"] ?? '',
+      offer: (map["OFFER"] ?? 0).toInt(),
+      offerPrice: (map["OFFER_PRICE"] ?? 0).toInt(),
+    );
+  }
+}
+
+/// ================= FIVE GALLON MODEL =================
+class FiveGallonBottleModelNew {
+  int deposit;
+  int depositPrice;
+  int facility;
+  int facilityPrice;
+  int totalCount;
+  int totalPrice;
+
+  FiveGallonBottleModelNew({
+    required this.deposit,
+    required this.depositPrice,
+    required this.facility,
+    required this.facilityPrice,
+    required this.totalCount,
+    required this.totalPrice,
+  });
+
+  factory FiveGallonBottleModelNew.fromMap(Map<String, dynamic> map) {
+    return FiveGallonBottleModelNew(
+      deposit: (map["DEPOSIT"] ?? 0).toInt(),
+      depositPrice: (map["DEPOSIT_PRICE"] ?? 0).toInt(),
+      facility: (map["FACILITY"] ?? 0).toInt(),
+      facilityPrice: (map["FACILITY_PRICE"] ?? 0).toInt(),
+      totalCount: (map["TOTAL_COUNT"] ?? 0).toInt(),
+      totalPrice: (map["TOTAL_PRICE"] ?? 0).toInt(),
+    );
+  }
+}
+
+/// ================= MAIN CUSTOMER MODEL =================
+class CustomerConsumptionReportModel {
+  int? serialNumber;
+  String region;
+  String route;
+  int totalConsumption;
+  String customerType;
+  String customerName;
+  String customerID;
+  String customerPhone;
+  String serviceDay;
+  int dsrBottles;
+  String buildingName;
+  String buildingNumber;
+  String floor;
+  String roomNumber;
+  String agreementType;
+  DateTime? activeDate;
+
+  /// 🔥 Outside Five Gallon Map
+  int focBottles;
+  int mFocBottles;
+
+  FiveGallonBottleModelNew? fiveGallonBottle;
+  List<ProductModel> products;
+  List<CouponModelForCustomerConsumption> coupons;
+
+  CustomerConsumptionReportModel({
+    this.serialNumber,
+    required this.region,
+    required this.route,
+    required this.totalConsumption,
+    required this.customerType,
+    required this.customerName,
+    required this.customerID,
+    required this.customerPhone,
+    required this.serviceDay,
+    required this.dsrBottles,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.floor,
+    required this.roomNumber,
+    required this.agreementType,
+    required this.activeDate,
+    required this.focBottles,
+    required this.mFocBottles,
+    required this.fiveGallonBottle,
+    required this.products,
+    required this.coupons,
+  });
+
+  factory CustomerConsumptionReportModel.fromMap(
+      Map<String, dynamic> map) {
+
+    DateTime? getDate(dynamic ts) {
+      if (ts == null) return null;
+      if (ts is Timestamp) return ts.toDate();
+      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is DateTime) return ts;
+      return null;
+    }
+
+    /// ===== Extract PRODUCTS =====
+    List<ProductModel> productList = [];
+    if (map["PRODUCTS"] != null) {
+      Map<String, dynamic> productsMap =
+      Map<String, dynamic>.from(map["PRODUCTS"]);
+
+      productsMap.forEach((key, value) {
+        productList.add(
+          ProductModel.fromMap(
+            Map<String, dynamic>.from(value),
+          ),
+        );
+      });
+    }
+
+    /// ===== Extract COUPON_DATA =====
+    List<CouponModelForCustomerConsumption> couponList = [];
+    if (map["COUPON_DATA"] != null) {
+      Map<String, dynamic> couponMap =
+      Map<String, dynamic>.from(map["COUPON_DATA"]);
+
+      couponMap.forEach((key, value) {
+        couponList.add(
+          CouponModelForCustomerConsumption.fromMap(
+            Map<String, dynamic>.from(value),
+          ),
+        );
+      });
+    }
+
+    /// ===== Extract FIVE_GALLON_BOTTLE =====
+    FiveGallonBottleModelNew? fiveGallon;
+    if (map["FIVE_GALLON_BOTTLE"] != null) {
+      fiveGallon = FiveGallonBottleModelNew.fromMap(
+        Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]),
+      );
+    }
+
+    return CustomerConsumptionReportModel(
+      agreementType: map["AGREEMENT_TYPE"] ?? '',
+      region: map["REGION"] ?? '',
+      route: map["ROUTE_NUMBER"] ?? '',
+      totalConsumption:
+      (map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toInt(),
+      customerType: map["CUSTOMER_CATEGORY"] ?? '',
+      customerName: map["CUSTOMER_NAME"] ?? '',
+      customerID: map["CUSTOMER_ID"] ?? '',
+      customerPhone: map["CUSTOMER_PHONE"] ?? '',
+      serviceDay: map["DELIVERY_DAY"] ?? '',
+      dsrBottles: (map["DSR_BOTTLES"] ?? 0).toInt(),
+      buildingName: map["BUILDING_NAME"] ?? '',
+      buildingNumber: map["BUILDING_NUMBER"] ?? '',
+      floor: map["FLOOR"] ?? '',
+      roomNumber: map["ROOM_NUMBER"] ?? '',
+      activeDate: getDate(map["ADDED_BY_DATE"]),
+
+      /// 🔥 OUTSIDE VALUES
+      focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
+      mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
+
+      fiveGallonBottle: fiveGallon,
+      products: productList,
+      coupons: couponList,
+    );
+  }
+}
