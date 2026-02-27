@@ -759,6 +759,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 '⚠️ You can return up to $maxPossible bottles only');
                                             salesManPro
                                                 .resetSaleAndReturnCounts();
+                                            salesManPro.selectedSaleAgreements = [];
                                           }
                                         },
                                         decoration: const InputDecoration(
@@ -873,6 +874,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               salesManPro
                                                       .isIncrementSaleLoading =
                                                   false;
+                                              salesManPro.salesDetailsGrandTotal = 0;
+                                              salesManPro.selectedSaleAgreements = [];
                                               salesManPro.notifyListeners();
                                               return;
                                             }
@@ -914,6 +917,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 '⚠️ You can return up to $maxPossible bottles only');
                                             salesManPro.isIncrementSaleLoading =
                                                 false;
+                                            salesManPro.salesDetailsGrandTotal = 0;
+                                            salesManPro.selectedSaleAgreements = [];
                                             salesManPro.notifyListeners();
                                           }
                                         } catch (e) {
@@ -1720,6 +1725,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesmanPro.clearInHandControllers();
                                 salesmanPro.clearCouponSelection();
                                 salesmanPro.resetSaleAndReturnCounts();
+                                salesmanPro.cancelledFocBottles = 0;
                                 salesmanPro.salesDetailsGrandTotalSum(
                                     widget.customerData);
                                 callNext(
@@ -3703,28 +3709,43 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         }
                                       }
 
-                                      if (salesManProvider
-                                              .itemSelectedOrNot() &&
-                                          salesManProvider
-                                              .selectedSaleAgreements.isEmpty &&
-                                          widget.customerData
-                                                  .approvedFocBottles <=
-                                              0) {
-                                        print(widget
-                                            .customerData.approvedFocBottles);
-                                        print(
-                                            "widget.customerData.focBottlesCount");
-                                        showSnackbar(context,
-                                            "Please select a product or agreement");
-                                        return;
-                                      }
+                                  final int focCount = int.tryParse(
+                                      salesManProvider.focSelectedCountCT.text) ?? 0;
 
-                                      if (widget.customerData.customerStatus ==
-                                          "VACATION") {
-                                        showSnackbar(context,
-                                            "The customer is on vacation");
-                                        return;
-                                      }
+                                  // if (salesManProvider
+                                  //     .itemSelectedOrNot() &&
+                                  //     salesManProvider
+                                  //         .selectedSaleAgreements.isEmpty &&
+                                  //     widget.customerData
+                                  //         .approvedFocBottles <=
+                                  //         0 &&
+                                  //     focCount <= 0) {
+                                  //   print(widget
+                                  //       .customerData.approvedFocBottles);
+                                  //   print(
+                                  //       "widget.customerData.focBottlesCount");
+                                  //   showSnackbar(context,
+                                  //       "Please select a product or agreement");
+                                  //   return;
+                                  // }
+                                  // print("🔴 itemSelectedOrNot: ${salesManProvider.itemSelectedOrNot()}");
+                                  // print("🔴 selectedSaleAgreements: ${salesManProvider.selectedSaleAgreements.length}");
+                                  // print("🔴 approvedFocBottles: ${widget.customerData.approvedFocBottles}");
+                                  // print("🔴 focCount: $focCount");
+                                  // print("🔴 focSelectedCountCT text: ${salesManProvider.focSelectedCountCT.text}");
+                                  if (salesManProvider
+                                      .itemSelectedOrNot() &&
+                                      salesManProvider
+                                          .selectedSaleAgreements.isEmpty &&
+                                      focCount <= 0) {
+                                    print(widget
+                                        .customerData.approvedFocBottles);
+                                    print(
+                                        "widget.customerData.focBottlesCount");
+                                    showSnackbar(context,
+                                        "Please select a product or agreement");
+                                    return;
+                                  }
 
                                       await handleSale(context);
                                     }),

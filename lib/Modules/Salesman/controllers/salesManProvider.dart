@@ -2570,7 +2570,7 @@ class SalesManProvider extends ChangeNotifier {
     extraFiveGallonDepositQty = 0;
     lostDepositQuantity = 0;
     numberOfCoupons = 0;
-
+    salesDetailsGrandTotal = 0;
     fiveGallonReturnDeposit = 0;
     fiveGallonReturnFacility = 0;
     fiveGallonLostDeposit = 0;
