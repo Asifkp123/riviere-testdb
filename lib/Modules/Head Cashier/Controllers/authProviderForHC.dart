@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 // import 'package:universal_html/js.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Cashier(Web)/Controllers/casher_controller.dart';
+import '../../Cashier(Web)/Controllers/cashierSettlementProvider.dart';
 import 'HeadCashierMainProvider.dart';
 import 'headCashierDashboardScreenController.dart';
 
@@ -590,6 +592,9 @@ class AuthProviderForHC with ChangeNotifier {
       DateTime today = DateTime.now();
       DateTime startDate = DateTime(today.year, today.month, today.day); // Start of today
       DateTime endDate = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
+      final pro = Provider.of<CashierProvider>(context, listen: false);
+
+      await pro.fetchSalesExecutive( staffRegionId.toString(),);
 
       callNextReplacement(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: staffRegion.toString(), adminRegionId: staffRegionId.toString(),), context);
     } else {
