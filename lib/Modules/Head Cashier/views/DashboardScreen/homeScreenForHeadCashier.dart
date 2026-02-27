@@ -183,6 +183,115 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ),
                     ],
                   ),
+                  sidebarProvider.selectedIndex == 0
+                      ? SizedBox(
+                          width: 110,
+                        )
+                      : SizedBox.shrink(),
+                  sidebarProvider.selectedIndex == 0
+                      ? Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Consumer2<CashierProvider,
+                                        HeadCashierMainProvider>(
+                                    builder: (context, cashierPro, headMainPro,
+                                        child) {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      headMainPro.downloadSaleByCashSheetPDF(
+                                          context,
+                                          regionId: adminRegionId);
+                                    },
+                                    child: Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color:
+                                                Colors.black.withOpacity(0.2),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 8,
+                                            spreadRadius: 0,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Center(
+                                          child:
+                                                  headMainPro
+                                                      .cashSheetPdfLoading
+                                              ? const Padding(
+                                                  padding: EdgeInsets.all(8.0),
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                  ),
+                                                )
+                                              : Image.asset(
+                                                  "assets/images/vscode-icons_file-type-pdf2.png",
+                                                  scale: 4,
+                                                )),
+                                    ),
+                                  );
+                                }),
+                                SizedBox(
+                                  width: 15,
+                                ),
+                                Consumer2<CashierProvider,
+                                        HeadCashierMainProvider>(
+                                    builder: (context, cashierPro, headMainPro,
+                                        child) {
+                                  return GestureDetector(
+                                    onTap: () {
+                                      headMainPro.downloadSaleByCashSheetExcel(
+                                          context,
+                                          regionId: adminRegionId);
+                                    },
+                                    child: Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color:
+                                                Colors.black.withOpacity(0.2),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 8,
+                                            spreadRadius: 0,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Center(
+                                          child:headMainPro.cashSheetExcelLoading
+                                              ? const Padding(
+                                                  padding: EdgeInsets.all(8.0),
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                  ),
+                                                )
+                                              : Image.asset(
+                                                  "assets/images/vscode-icons_file-type-excel.png",
+                                                  scale: 4,
+                                                )),
+                                    ),
+                                  );
+                                }),
+                              ],
+                            ),
+                            SizedBox(
+                              height: 10,
+                            ),
+                            const Text('cash sheet')
+                          ],
+                        )
+                      : SizedBox.shrink(),
                   const Spacer(),
                   sidebarProvider.selectedIndex == 0 ||
                           sidebarProvider.selectedIndex == 4 &&
@@ -1371,7 +1480,8 @@ Widget routeSaleExecutiveDropdown(
 
               String staffId = value;
 
-              headMainPro.setSelectedRoute(headMainPro.selectedSalesReportRoute ?? "");
+              headMainPro
+                  .setSelectedRoute(headMainPro.selectedSalesReportRoute ?? "");
 
               headMainPro.fetchSeOrRouteSalesReportForHeadCashier(regionId,
                   firstDate, endDate, headMainPro.selectedSalesReportRoute,

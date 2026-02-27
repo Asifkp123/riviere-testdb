@@ -28,7 +28,7 @@ import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../CouponPage/DriverCouponReportPage.dart';
 
-class HomeScreen_Driver extends StatelessWidget {
+class HomeScreen_Driver extends StatefulWidget {
   String userId;
   String userName;
   String userPhone;
@@ -50,174 +50,66 @@ class HomeScreen_Driver extends StatelessWidget {
   });
 
   @override
+  State<HomeScreen_Driver> createState() => _HomeScreen_DriverState();
+}
+
+class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
+  String? cachedRegion;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRegion();
+  }
+
+  Future<void> _loadRegion() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      cachedRegion = prefs.getString("region") ?? widget.userRegion;
+    });
+  }
+
+  String getProductAssetImage(String productName, String categoryName) {
+    String name = productName.toLowerCase();
+    String category = categoryName.toLowerCase();
+    if (category == 'accessories') {
+      if (name.contains("hot") && name.contains("cool")) return 'assets/hotandcool.png';
+      if (name.contains("manual") && name.contains("pump")) return 'assets/manual pump.png';
+      if (name.contains("mini")) return 'assets/miniwaterdispenser.png';
+      if (name.contains("rack") || name.contains("stand")) return 'assets/bottleRak.png';
+      if (name.contains("gallon")) return 'assets/bottleFilled_Img.png';
+      if (name.contains("cup")) return 'assets/cupholder.png';
+    }
+    return 'assets/petBottles/petBottle.png';
+  }
+
+  String getSyncCouponImage(String couponName) {
+    if (cachedRegion == null) return 'assets/coupen_Img.png';
+
+    String region = cachedRegion!.toLowerCase();
+    String normalizedName = couponName.toLowerCase();
+    String folder = '';
+    if (region.contains('abu dhabi')) folder = 'abudhabi';
+    else if (region.contains('ajman')) folder = 'ajman';
+    else if (region.contains('al ain')) folder = 'al ain';
+    else if (region.contains('dubai') || region.contains('sharjah')) folder = 'dxb and srj';
+    else if (region.contains('fujairah')) folder = 'fujairah';
+    else if (region.contains('al barsha')) folder = 'al_barsha';
+    else return 'assets/coupen_Img.png';
+
+    RegExp couponPattern = RegExp(r'([a-z])\s+coupon|coupon\s+([a-z])', caseSensitive: false);
+    Match? match = couponPattern.firstMatch(normalizedName);
+    String letter = (match?.group(1) ?? match?.group(2) ?? 'a').toLowerCase();
+    if (folder == 'al_barsha') {
+      if (['m', 't', 'y'].contains(letter)) return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
+      if (['l', 's', 'w', 'x', 'v', 'q'].contains(letter)) return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
+      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
+    }
+
+    return 'assets/coupon_offer_UPDATED/$folder/${letter.toUpperCase()}-COUPON.jpg';
+  }
+  @override
   Widget build(BuildContext context) {
-    String getProductAssetImage(String productName, String categoryName) {
-      String name = productName.toLowerCase();
-      String category = categoryName.toLowerCase();
-
-      if (category == 'accessories') {
-
-        if (name.contains("hot") && name.contains("cool") && name.contains("dispenser")) {
-          return 'assets/hotandcool.png';
-        }
-        if (name.contains("manual") && name.contains("pump")) {
-          return 'assets/manual pump.png';
-        }
-        if (name.contains("mini") && name.contains("water") && name.contains("dispenser")) {
-          return 'assets/miniwaterdispenser.png';
-        }
-        if (name.contains("bottle") && name.contains("rack")) {
-          return 'assets/bottleRak.png';
-        }
-        if (name.contains("bottle") && name.contains("stand")) {
-          return 'assets/bottleRak.png';
-        }
-        if (name.contains("gallon") && name.contains("bottle")) {
-          return 'assets/bottleFilled_Img.png';
-        }
-        if (name.contains("cup") && name.contains("holder")) {
-          return 'assets/cupholder.png';
-        }
-
-
-        return 'assets/petBottles/petBottle.png';
-      }
-
-      if (category == 'others') {
-        if (name.contains("tissue")) {
-          return 'assets/RiviereTissue.png';
-        }
-        return 'assets/others/default.png';
-      }
-
-      // Default fallback
-      return 'assets/petBottles/petBottle.png';
-    }
-
-    Future<String> getCouponAssetImage(String couponName, String regionName) async {
-
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-
-      String? regionShared = prefs.getString("region");
-
-      String region = (regionShared ?? regionName).toLowerCase();
-      String normalizedName = couponName.toLowerCase();
-      print(region);
-      print(normalizedName);
-      print("couponName1234");
-
-      // Normalize region to folder name
-      String folder = '';
-      if (region.contains('abu dhabi')) {
-        folder = 'abudhabi';
-      } else if (region.contains('ajman')) {
-        folder = 'ajman';
-      } else if (region.contains('al ain')) {
-        folder = 'al ain';
-      } else if (region.contains('dubai') || region.contains('sharjah') || region.contains('dxb') || region.contains('srj')) {
-        folder = 'dxb and srj';
-      } else if (region.contains('fujairah')) {
-        folder = 'fujairah';  // ← Changed to lowercase
-      } else if (region.contains('al barsha')) {
-        folder = 'al_barsha';  // ← Changed to lowercase
-      }
-      else if (region.contains('test region')) {
-        folder = 'Test_region';
-      }else {
-        return 'assets/coupen_Img.png';
-      }
-
-      // Helper to check for coupon type letter only
-      bool isType(String type) {
-        // Look for pattern: single letter followed by space and "coupon"
-        // OR "coupon" followed by space and single letter
-        RegExp couponPattern = RegExp(r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)', caseSensitive: false);
-        Match? match = couponPattern.firstMatch(normalizedName);
-        String? couponLetter = (match?.group(1) ?? match?.group(2))?.toLowerCase();
-
-        // print("Check isType : $type - coupon letter is '$couponLetter' - match: ${couponLetter == type}");
-        return couponLetter == type;
-      }
-
-      // print("Region: $region");
-      // print("Folder value: '$folder'");
-
-      if (folder == 'abudhabi') {
-        if (isType('a')) return 'assets/coupon_offer_UPDATED/abudhabi/A-COUPON-AED65.jpg';
-        if (isType('b')) return 'assets/coupon_offer_UPDATED/abudhabi/B-COUPON-AED160.jpg';
-        if (isType('c')) return 'assets/coupon_offer_UPDATED/abudhabi/C-COUPON-AED320.jpg';
-        if (isType('j')) return 'assets/coupon_offer_UPDATED/abudhabi/J-COUPON-AED425.jpg';
-        if (isType('n')) return 'assets/coupon_offer_UPDATED/abudhabi/N-COUPON-AED250.jpeg';
-        if (isType('p')) return 'assets/coupon_offer_UPDATED/abudhabi/P-COUPON-AED500.jpeg';
-      } else if (folder == 'ajman') {
-        if (isType('a')) return 'assets/coupon_offer_UPDATED/ajman/A-COUPON-AED70.jpg';
-        if (isType('b')) return 'assets/coupon_offer_UPDATED/ajman/B-COUPON-AED170.jpg';
-        if (isType('c')) return 'assets/coupon_offer_UPDATED/ajman/C-COUPON-AED320.jpg';
-        if (isType('j')) return 'assets/coupon_offer_UPDATED/ajman/J-COUPON-AED425.jpg';
-        if (isType('n')) return 'assets/coupon_offer_UPDATED/ajman/N-COUPON-AED250.jpeg';
-        if (isType('p')) return 'assets/coupon_offer_UPDATED/ajman/P-COUPON-AED500.jpeg';
-      } else if (folder == 'al ain') {
-        if (isType('a')) return 'assets/coupon_offer_UPDATED/al ain/A-COUPON-AED60.jpg';
-        if (isType('b')) return 'assets/coupon_offer_UPDATED/al ain/B-COUPON-AED150.jpg';
-        if (isType('c')) return 'assets/coupon_offer_UPDATED/al ain/C-COUPON-AED300.jpg';
-        if (isType('j')) return 'assets/coupon_offer_UPDATED/al ain/J-COUPON-AED375.jpg';
-        if (isType('n')) return 'assets/coupon_offer_UPDATED/al ain/N-COUPON-AED250.jpeg';
-        if (isType('p')) return 'assets/coupon_offer_UPDATED/al ain/P-COUPON-AED500.jpeg';
-      } else if (folder == 'dxb and srj') {
-        if (isType('a')) return 'assets/coupon_offer_UPDATED/dxb and srj/A-COUPON-AED70.jpg';
-        if (isType('b')) return 'assets/coupon_offer_UPDATED/dxb and srj/B-COUPON-AED175.jpeg';
-        if (isType('c')) return 'assets/coupon_offer_UPDATED/dxb and srj/C-COUPON-AED350.jpg';
-        if (isType('j')) return 'assets/coupon_offer_UPDATED/dxb and srj/J-COUPON-AED425.jpg';
-        if (isType('n')) return 'assets/coupon_offer_UPDATED/dxb and srj/N-COUPON-AED250.jpeg';
-        if (isType('p')) return 'assets/coupon_offer_UPDATED/dxb and srj/P-COUPON-AED500.jpeg';
-      } else if (folder == 'fujairah') {  // ← Changed to lowercase
-        if (isType('a')) return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
-        if (isType('b')) return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-        if (isType('c')) return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-        if (isType('j')) return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
-        if (isType('n')) return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
-        if (isType('p')) return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-      } else if (folder == 'al_barsha') {  // ← Changed to lowercase
-        print("Entered Al barsha block");
-
-        // if (isType('a')) return 'assets/accessForGrid.png';
-        if (isType('a')) {
-
-          // String path = 'assets/accessForGrid.png';
-          String path = 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-          print("Returning path for Al barsha A coupon: $path");
-          return path;
-        }
-        if (isType('b')) return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-        if (isType('c')) return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-        if (isType('j')) return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
-        if (isType('n')) return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
-        if (isType('p')) return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-
-        // Heuristic mapping for other types
-        if (isType('m') || isType('t') || isType('y')) {
-          print("Heuristic C triggered for $normalizedName");
-          return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-        }
-        if (isType('l') || isType('s') || isType('w') || isType('x') || isType('v') || isType('q')) {
-          print("Heuristic B triggered for $normalizedName");
-          return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-        }
-        if (isType('g') || isType('k') || isType('r') || isType('u')) {
-          print("Heuristic A triggered for $normalizedName");
-          return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
-        }
-
-        print("Fallthrough for $normalizedName in Al barsha");
-      }
-
-      print("Returning default Al barsha A coupon");
-      String defaultPath = 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-      print("Default path: $defaultPath");
-      return defaultPath;
-    }
-
-
 
 
     int phoneOrderCount = 11;
@@ -726,20 +618,20 @@ class HomeScreen_Driver extends StatelessWidget {
                               DateTime endDate =
                               firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                               salesManPro.updatePhoneOrderDate(now);
-                              await salesManPro.fetchPhoneOrdersForSalesMan(userRegionId,userDesignation,userRoute, "PENDING",firstDate,endDate);
+                              await salesManPro.fetchPhoneOrdersForSalesMan(widget.userRegionId,widget.userDesignation,widget.userRoute, "PENDING",firstDate,endDate);
                               salesHomePro.selectCategoryPhoneOrder('Pending');
-                              print("$userRegionId  dckmdckmdc $userRouteId");
+                              print("${widget.userRegionId}  dckmdckmdc ${widget.userRouteId}");
                               callNext(
                                   PhoneOrderScreen(
-                                    addedByName: userName,
-                                    addedById: userId,
-                                    addedByPhone: userPhone,
-                                    userRouteNumber: userRoute,
+                                    addedByName: widget.userName,
+                                    addedById: widget.userId,
+                                    addedByPhone: widget.userPhone,
+                                    userRouteNumber: widget.userRoute,
                                     fromWhere: 'DRIVER',
-                                    userDesignation: userDesignation,
+                                    userDesignation: widget.userDesignation,
                                   ),
                                   context);
-                              await salesManPro.markOrdersAsViewed(userId);
+                              await salesManPro.markOrdersAsViewed(widget.userId);
                             },
                             child: Container(
                               width: width / 1,
@@ -769,7 +661,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                     width: 5,
                                   ),
                                   StreamBuilder<int>(
-                                      stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(userRoute,userRegionId,userId),
+                                      stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(widget.userRoute,widget.userRegionId,widget.userId),
                                       initialData: 0,
                                       builder: (context, snapshot) {
                                         int notViewedCount =
@@ -1247,7 +1139,6 @@ class HomeScreen_Driver extends StatelessWidget {
                                               height: 40,
                                               width: 50,
                                               margin: EdgeInsets.only(right: 10),
-                                              // padding: EdgeInsets.all(6),
                                               decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(5),
                                                 boxShadow: const [
@@ -1259,26 +1150,10 @@ class HomeScreen_Driver extends StatelessWidget {
                                                 ],
                                                 color: whiteFFFF,
                                               ),
-                                              child: FutureBuilder<String>(
-                                                future: getCouponAssetImage(coupon.name, driverPro.driverCurrentStatus?.regionName ?? ""),
-                                                builder: (context, snapshot) {
-                                                  if (snapshot.hasData) {
-                                                    String assetPath = snapshot.data!;
-                                                    // print("Loading coupon asset: $assetPath");
-                                                    return Image.asset(
-                                                      assetPath,
-                                                      // fit: BoxFit.cover,
-                                                      errorBuilder: (context, error, stackTrace) {
-                                                        // print("❌ Error loading asset: $assetPath");
-                                                        // print("Error details: $error");
-                                                        // print("Stack trace: $stackTrace");
-                                                        return Image.asset(
-                                                          'assets/coupen_Img.png',
-                                                          fit: BoxFit.cover,
-                                                        );
-                                                      },
-                                                    );
-                                                  }
+
+                                              child: Image.asset(
+                                                getSyncCouponImage(coupon.name),
+                                                errorBuilder: (context, error, stackTrace) {
                                                   return Image.asset(
                                                     'assets/coupen_Img.png',
                                                     fit: BoxFit.cover,
@@ -1361,8 +1236,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                           List<String>? routeId = prefs.getStringList('routeId')??[];
                                           print(routeId);
                                           print("routeId11");
-                                          salesReportPro.fetchProductCounts(userId: userId,startDate:firstDate ,endDate: endDate, routeId: routeId.first);
-                                          callNext(ProductWiseSaleScreen(userId: userId, routeId: routeId.first,), context);
+                                          salesReportPro.fetchProductCounts(userId: widget.userId,startDate:firstDate ,endDate: endDate, routeId: routeId.first);
+                                          callNext(ProductWiseSaleScreen(userId: widget.userId, routeId: routeId.first,), context);
                                         },
                                         child: Container(
                                           margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -1410,7 +1285,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                           driver.driverSelectedReportCoupon = 'All';
                                           driver.driverFilteredReportData.clear();
                                           driver.driverReportCouponList.clear();
-                                          callNext(DriverCouponReportPage(driverId: userId), context);
+                                          callNext(DriverCouponReportPage(driverId: widget.userId), context);
                                         },
                                         child: Container(
                                           margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -1502,23 +1377,6 @@ class HomeScreen_Driver extends StatelessWidget {
   }
 
   // void SpecialOrderDialog(BuildContext context) {
-  //   showDialog(
-  //     context: context,
-  //     builder: (context) {
-  //       return AlertDialog(
-  //         backgroundColor: greyF3F3,
-  //         insetPadding: const EdgeInsets.symmetric(horizontal: 15),
-  //         shape: RoundedRectangleBorder(
-  //           borderRadius: BorderRadius.circular(20),
-  //         ),
-  //         content: CustomAlertDialog1(
-  //           onSubmit: () {},
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-
   void markStorageDialog(BuildContext context) {
     showDialog(
       context: context,

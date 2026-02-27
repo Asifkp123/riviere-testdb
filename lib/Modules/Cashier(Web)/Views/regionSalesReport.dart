@@ -216,7 +216,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                     SizedBox(
                       height: 10,
                     ),
-                    Text(
+                    const Text(
                       "Cash sheet",
                       style: TextStyle(fontSize: 9, color: Colors.black),
                     )
@@ -1295,10 +1295,8 @@ Widget routeSaleExecutiveDropdown(
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             isExpanded: true,
-
             // ✅ Default value = ""
             value: pro.selectedSalesExecutiveId,
-
             hint: Padding(
               padding: const EdgeInsets.only(left: 12),
               child: Text(
@@ -1309,7 +1307,6 @@ Widget routeSaleExecutiveDropdown(
                 ),
               ),
             ),
-
             // ✅ Add "All" option first
             items: [
               const DropdownMenuItem<String>(
@@ -1319,7 +1316,6 @@ Widget routeSaleExecutiveDropdown(
                   child: Text("All"),
                 ),
               ),
-
               ...pro.RegionsalesExecutiveList.map((staff) {
                 return DropdownMenuItem<String>(
                   value: staff.staffId,
@@ -1341,7 +1337,7 @@ Widget routeSaleExecutiveDropdown(
               headMainPro.setSelectedRoute(
                   headMainPro.selectedSalesReportRoute ?? "");
 
-              // ✅ Sales Report
+              // Sales Report
               await headMainPro.fetchSeOrRouteSalesReportForCashier(
                 regionId,
                 headDashPro.startDateForRegionSalesReport!,
@@ -1350,7 +1346,6 @@ Widget routeSaleExecutiveDropdown(
                 staffId: staffId,
               );
 
-              // ✅ Settlement Count
               headDashPro.fetchSettlementCountForDateForCash(
                 headDashPro.startDateForRegionSalesReport!,
                 headDashPro.endDateForRegionSalesReport!,
@@ -1359,7 +1354,6 @@ Widget routeSaleExecutiveDropdown(
                 staffId: staffId,
               );
 
-              // ✅ Coupon Sales
               headMainPro.fetchCouponSalesForHeadCashier(
                 regionId,
                 headDashPro.startDateForRegionSalesReport!,
