@@ -838,19 +838,25 @@ class StatsGridForHeadCashier extends StatelessWidget {
         }),
         InkWell(
           onTap: () {
-            final dateProvider =
-                Provider.of<HeadCashierDashboardScreenProvider>(context,
-                    listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            final start = dateProvider.startDateForRegionSalesReport;
+            final end = dateProvider.endDateForRegionSalesReport;
+            if (start == null || end == null) {
+              print("Date range not selected");
+              return;
+            }
+
+            DateTime firstDate = DateTime(start.year, start.month, start.day);
+
             DateTime endDate = DateTime(
-                dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month,
-                dateProvider.selectedDate.day,
-                23,
-                59,
-                59,
-                999);
+              end.year,
+              end.month,
+              end.day,
+              23,
+              59,
+              59,
+              999,
+            );
 
             mainprovider.fetchCustomersByPaymentTypeForCashier(
                 'CASH',
@@ -872,20 +878,25 @@ class StatsGridForHeadCashier extends StatelessWidget {
         ),
         InkWell(
           onTap: () {
-            final dateProvider =
-                Provider.of<HeadCashierDashboardScreenProvider>(context,
-                    listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            final start = dateProvider.startDateForRegionSalesReport;
+            final end = dateProvider.endDateForRegionSalesReport;
+            if (start == null || end == null) {
+              print("Date range not selected");
+              return;
+            }
+
+            DateTime firstDate = DateTime(start.year, start.month, start.day);
+
             DateTime endDate = DateTime(
-                dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month,
-                dateProvider.selectedDate.day,
-                23,
-                59,
-                59,
-                999);
-            ;
+              end.year,
+              end.month,
+              end.day,
+              23,
+              59,
+              59,
+              999,
+            );
             mainprovider.fetchCustomersByPaymentTypeForCashier(
                 'CARD',
                 adminRegionId,
@@ -928,20 +939,25 @@ class StatsGridForHeadCashier extends StatelessWidget {
 
         InkWell(
           onTap: () {
-            final dateProvider =
-                Provider.of<HeadCashierDashboardScreenProvider>(context,
-                    listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            final start = dateProvider.startDateForRegionSalesReport;
+            final end = dateProvider.endDateForRegionSalesReport;
+            if (start == null || end == null) {
+              print("Date range not selected");
+              return;
+            }
+
+            DateTime firstDate = DateTime(start.year, start.month, start.day);
+
             DateTime endDate = DateTime(
-                dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month,
-                dateProvider.selectedDate.day,
-                23,
-                59,
-                59,
-                999);
-            ;
+              end.year,
+              end.month,
+              end.day,
+              23,
+              59,
+              59,
+              999,
+            );
             mainprovider.fetchCustomersByPaymentTypeForCashier(
                 'LOST',
                 adminRegionId,
@@ -963,7 +979,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
         InkWell(
           onTap: () async {
             await mainprovider.fetchShortageOrExcessForCashier(adminRegionId,
-                mainprovider.selectedSalesReportRoute ?? "", 'Shortage');
+                mainprovider.selectedSalesReportRoute ?? "", 'Shortage',context);
             callNext(shortageExcess(fromWhere: 'sale', dataType: 'Shortage'),
                 context);
           },
@@ -995,29 +1011,50 @@ class StatsGridForHeadCashier extends StatelessWidget {
             print(' JR FHJBRHJRF ');
             CashierProvider cashierProvider =
                 Provider.of<CashierProvider>(context, listen: false);
-            final dateProvider =
-                Provider.of<HeadCashierDashboardScreenProvider>(context,
-                    listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            final start = dateProvider.startDateForRegionSalesReport;
+            final end = dateProvider.endDateForRegionSalesReport;
+            if (start == null || end == null) {
+              print("Date range not selected");
+              return;
+            }
+
+            DateTime firstDate = DateTime(start.year, start.month, start.day);
+
             DateTime endDate = DateTime(
-                dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month,
-                dateProvider.selectedDate.day,
-                23,
-                59,
-                59,
-                999);
+              end.year,
+              end.month,
+              end.day,
+              23,
+              59,
+              59,
+              999,
+            );
 
             mainprovider.fetchCouponSalesForCashier(adminRegionId, firstDate,
                 endDate, mainprovider.selectedSalesReportRoute ?? "");
+
             print(dateProvider.selectedDate.toString() + ' FJRFNRJKFRNF ');
 
-            DateTime now = dateProvider.selectedDate;
-            DateTime startOfDay =
-                DateTime(now.year, now.month, now.day, 0, 0, 0);
-            DateTime endOfDay =
-                DateTime(now.year, now.month, now.day, 23, 59, 59);
+            final startday = dateProvider.startDateForRegionSalesReport;
+            final endday = dateProvider.endDateForRegionSalesReport;
+            if (startday == null || endday == null) {
+              print("Date range not selected");
+              return;
+            }
+
+            DateTime startOfDay = DateTime(startday.year, startday.month, startday.day);
+
+            DateTime endOfDay = DateTime(
+              endday.year,
+              endday.month,
+              endday.day,
+              23,
+              59,
+              59,
+              999,
+            );
+
             cashierProvider.fetchCouponReportsByRouteCashier(
                 startOfDay,
                 endOfDay,
@@ -1072,18 +1109,25 @@ class StatsGridForHeadCashier extends StatelessWidget {
                         listen: false);
                 CashierProvider cashierProvider =
                     Provider.of<CashierProvider>(context, listen: false);
-                DateTime firstDate = DateTime(
-                    dateProvider.selectedDate.year,
-                    dateProvider.selectedDate.month,
-                    dateProvider.selectedDate.day);
+                final start = dateProvider.startDateForRegionSalesReport;
+                final end = dateProvider.endDateForRegionSalesReport;
+
+                if (start == null || end == null) {
+                  print("Date range not selected");
+                  return;
+                }
+
+                DateTime firstDate = DateTime(start.year, start.month, start.day);
+
                 DateTime endDate = DateTime(
-                    dateProvider.selectedDate.year,
-                    dateProvider.selectedDate.month,
-                    dateProvider.selectedDate.day,
-                    23,
-                    59,
-                    59,
-                    999);
+                  end.year,
+                  end.month,
+                  end.day,
+                  23,
+                  59,
+                  59,
+                  999,
+                );
 
                 cashierProvider.fetchCouponBookSalesForCashier(
                     adminRegionId,
@@ -1110,7 +1154,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
         InkWell(
           onTap: () async {
             await cash.fetchDepositReturnsCashier(
-                adminRegionId, mainprovider.selectedSalesReportRoute ?? "");
+                adminRegionId, mainprovider.selectedSalesReportRoute ?? "",context);
             callNext(DepositReturn(fromWhere: 'HC'), context);
           },
           child: StatCardForHeadCashier(
@@ -1128,16 +1172,25 @@ class StatsGridForHeadCashier extends StatelessWidget {
             final dateProvider =
                 Provider.of<HeadCashierDashboardScreenProvider>(context,
                     listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            final start = dateProvider.startDateForRegionSalesReport;
+            final end = dateProvider.endDateForRegionSalesReport;
+
+            if (start == null || end == null) {
+              print("Date range not selected");
+              return;
+            }
+
+            DateTime firstDate = DateTime(start.year, start.month, start.day);
+
             DateTime endDate = DateTime(
-                dateProvider.selectedDate.year,
-                dateProvider.selectedDate.month,
-                dateProvider.selectedDate.day,
-                23,
-                59,
-                59,
-                999);
+              end.year,
+              end.month,
+              end.day,
+              23,
+              59,
+              59,
+              999,
+            );
             await cash.fetchCustomersCreditDashForCashier(
                 adminRegionId,
                 mainprovider.selectedSalesReportRoute ?? "",

@@ -95,7 +95,7 @@ class RegionSalesReportCashSheetExcelService {
       'Total Cash Collection Without VAT',
       'VAT Collected from Customer',
       'Round off',
-      'Card sales from Salesman',
+      'Card Sale Qty from Salesman',
       'Total Cash Collection',
       'Liquid Cash from Salesman',
       'Excess and Short'

@@ -50,6 +50,7 @@ class AdminProvider with ChangeNotifier {
     fetchAllRegions();
     // getBuildingDetails();
     getRegionsForAdmin();
+    fetchFiltersFromBills();
     getCustomerType();
 
     // getStaffDetails();
@@ -16966,7 +16967,103 @@ String _searchQuery='';
     notifyListeners();
   }
 
+  List<String> focListForReport = ['FOC', 'All'];
+  String selectedFocForReport = 'FOC';
 
+  List<String> mFocListForReport = ['MFOC', 'All'];
+  String selectedMFocForReport = 'MFOC';
+  List<String> productFilterList = ['Product', 'All'];
+  String selectedProductFilter = 'Product';
+  List<String> productNamesList = [];
+  Future<void> fetchFiltersFromBills() async {
+    print("Fetching Filters from BILLS...");
+
+    final snapshot = await db.collection('BILLS').get();
+
+    // Default values
+    focListForReport = ['FOC', 'All'];
+    mFocListForReport = ['MFOC', 'All'];
+    productFilterList = ['Product', 'All'];
+
+    Set<String> focSet = {};
+    Set<String> mFocSet = {};
+    Set<String> productSet = {};
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+
+      final foc = data['FOC_BOTTLES'];
+      final mFoc = data['M_FOC_BOTTLES'];
+
+      // ✅ FIXED FIELD NAME
+      final fiveGallon = data['FIVE_GALLON_BOTTLE'];
+
+      // ✅ FOC
+      if (foc != null && foc is num && foc > 0) {
+        focSet.add(foc.toString());
+      }
+
+      // ✅ MFOC
+      if (mFoc != null && mFoc is num && mFoc > 0) {
+        mFocSet.add(mFoc.toString());
+      }
+
+      // ✅ Five Gallon
+      if (fiveGallon != null && fiveGallon is num && fiveGallon > 0) {
+        productSet.add("Five Gallon");
+      }
+
+      Set<String> productNameSet = {}; // ✅ Add this
+
+// Inside your PRODUCTS loop:
+      if (data['PRODUCTS'] != null && data['PRODUCTS'] is Map) {
+        Map<String, dynamic> productsMap =
+        Map<String, dynamic>.from(data['PRODUCTS']);
+
+        for (var productEntry in productsMap.entries) {
+          final productName = productEntry.key; // ✅ "Used Mini Water Dispenser"
+          final productData = productEntry.value;
+
+          // existing category collection
+          if (productData['CATEGORY'] != null &&
+              productData['CATEGORY'].toString().trim().isNotEmpty) {
+            productSet.add(productData['CATEGORY'].toString().trim());
+          }
+
+          // ✅ NEW: collect product names
+          if (productName.trim().isNotEmpty) {
+            productNameSet.add(productName.trim());
+          }
+        }
+      }
+
+// After loop add this:
+      productNamesList = ['All', ...productNameSet]; // ✅ store in provider variable
+    }
+
+    // Add sets after loop
+    focListForReport.addAll(focSet);
+    mFocListForReport.addAll(mFocSet);
+    productFilterList.addAll(productSet);
+
+    print("FOC LIST: $focListForReport");
+    print("MFOC LIST: $mFocListForReport");
+    print("PRODUCT LIST: $productFilterList");
+
+    notifyListeners();
+  }
+  void onFocChanged(String value) {
+    selectedFocForReport = value;
+    notifyListeners();
+  }
+
+  void onMFocChanged(String value) {
+    selectedMFocForReport = value;
+    notifyListeners();
+  }void onPdtChanged(String value) {
+    selectedProductFilter = value;
+    notifyListeners();
+  }
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
     fetchAndAddSalesExecutiveNames();
@@ -21638,6 +21735,9 @@ String _searchQuery='';
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21648,6 +21748,9 @@ String _searchQuery='';
       routeQuery,
       customerTypeQuery,
       serviceDay,
+      foc,
+      mFoc,
+      productCategory,
       fromDate,
       toDate,
       consumptionStatus,
@@ -21660,6 +21763,9 @@ String _searchQuery='';
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21674,6 +21780,9 @@ String _searchQuery='';
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
         serviceDay: serviceDay,
+        mFoc: mFoc,
+        foc: foc,
+        productCategory: productCategory,
         fromDate: fromDate,
         toDate: toDate,
         consumptionStatus: consumptionStatus,
@@ -21698,6 +21807,10 @@ String _searchQuery='';
           fromDate: fromDate,
           toDate: toDate,
           serviceDay: serviceDay,
+          productCategory: productCategory,
+
+          mFoc: mFoc,
+          foc: foc,
           consumptionStatus: consumptionStatus,
           page: 0,
         );
@@ -21719,7 +21832,8 @@ String _searchQuery='';
     String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
-    String? serviceDay,
+        String?    productCategory,
+    String? serviceDay, String? foc, String? mFoc,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21738,6 +21852,10 @@ String _searchQuery='';
         regionQuery: regionQuery,
         routeQuery: routeQuery,
         serviceDay: serviceDay,
+        mFoc: mFoc,
+        foc: foc,
+        productCategory: productCategory,
+
         customerTypeQuery: customerTypeQuery,
         fromDate: fromDate,
         toDate: toDate,
@@ -21771,6 +21889,9 @@ String _searchQuery='';
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21787,6 +21908,7 @@ String _searchQuery='';
             (customerTypeQuery == null || customerTypeQuery == "Customer Type")
                 ? null
                 : customerTypeQuery,
+
         'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
             ? null
             : serviceDay,
@@ -21799,7 +21921,39 @@ String _searchQuery='';
           filtersList.add('$key:"$value"');
         }
       });
-
+      /// ✅ FOC FILTER
+      if (foc != null && foc != "FOC") {
+        if (foc == "All") {
+          // Show all documents where FOC_BOTTLES > 0
+          filtersList.add('FOC_BOTTLES > 0');
+        } else {
+          filtersList.add('FOC_BOTTLES:"$foc"');
+        }
+      }
+      /// ✅ PRODUCT FILTER
+      if (productCategory != null && productCategory != "Product") {
+        if (productCategory == "All") {
+          final orFilters = productNamesList
+              .where((name) => name != "All")
+              .map((name) => 'PRODUCTS."$name".CATEGORY:"$productCategory"')
+              .join(' OR ');
+          if (orFilters.isNotEmpty) filtersList.add('($orFilters)');
+        } else {
+          final orFilters = productNamesList
+              .where((name) => name != "All")
+              .map((name) => 'PRODUCTS."$name".CATEGORY:"$productCategory"')
+              .join(' OR ');
+          if (orFilters.isNotEmpty) filtersList.add('($orFilters)');
+        }
+      }
+      /// ✅ MFOC FILTER
+      if (mFoc != null && mFoc != "MFOC") {
+        if (mFoc == "All") {
+          filtersList.add('M_FOC_BOTTLES > 0');
+        } else {
+          filtersList.add('M_FOC_BOTTLES:"$mFoc"');
+        }
+      }
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
@@ -21849,6 +22003,9 @@ String _searchQuery='';
 
   void clearCustomerConsumptionReportModelReports() {
     selectedCustomerTypeForReport = "Customer Type";
+    selectedFocForReport="FOC";
+   selectedMFocForReport="MFOC";
+    selectedProductFilter="Product";
     customerConsumptionReportSearchQuery.clear();
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
@@ -21865,7 +22022,7 @@ String _searchQuery='';
     final csvBuffer = StringBuffer();
 
     // Title
-    csvBuffer.writeln('Customer Consumption Report');
+    csvBuffer.writeln('"Customer Consumption Report"');
     csvBuffer.writeln();
 
     // Headers
@@ -21884,14 +22041,59 @@ String _searchQuery='';
       'Building Number',
       'Floor',
       'Room Number',
-      'Active Date'
+      'Active Date',
+      'Products',
+      'Quantity'
     ];
-    csvBuffer.writeln(headers.join(','));
 
-    // Append rows
+    csvBuffer.writeln(headers.map((e) => '"$e"').join(','));
+
     for (var settlement in filterCustomerConsumptionReportList) {
+
+      List<String> productNames = [];
+      List<String> quantities = [];
+
+      /// ---------------- Five Gallon ----------------
+      final int fiveGallonCount =
+          settlement.fiveGallonBottle?.totalCount ?? 0;
+
+      final int totalConsumption =
+          settlement.totalConsumption ?? 0;
+
+      final int displayValue =
+      fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+
+      if (displayValue > 0) {
+        productNames.add("Five Gallon(${settlement.agreementType ?? ''})");
+        quantities.add(displayValue.toString());
+      }
+
+      /// ---------------- FOC ----------------
+      if (settlement.focBottles > 0) {
+        productNames.add("FOC");
+        quantities.add(settlement.focBottles.toString());
+      }
+
+      /// ---------------- M FOC ----------------
+      if (settlement.mFocBottles > 0) {
+        productNames.add("M FOC");
+        quantities.add(settlement.mFocBottles.toString());
+      }
+
+      /// ---------------- Products ----------------
+      for (var p in settlement.products) {
+        productNames.add(p.name.trim());
+        quantities.add(p.quantity.toString());
+      }
+
+      /// ---------------- Coupons ----------------
+      for (var c in settlement.coupons) {
+        productNames.add(c.name.trim());
+        quantities.add(c.quantity.toString());
+      }
+
       final row = [
-        settlement.serialNumber.toString() ?? '',
+        settlement.serialNumber.toString(),
         settlement.region ?? '',
         settlement.route ?? '',
         settlement.totalConsumption?.toString() ?? '',
@@ -21907,18 +22109,22 @@ String _searchQuery='';
         settlement.roomNumber ?? '',
         settlement.activeDate != null
             ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
-            : ''
+            : '',
+        productNames.join('\n'),   // ✅ Each product new line
+        quantities.join('\n')      // ✅ Each quantity new line
       ];
 
-      // Replace commas to avoid CSV breaking
-      csvBuffer.writeln(row.map((e) => e.toString().replaceAll(',', ';')).join(','));
+      // Wrap every cell with quotes to support newline & commas
+      csvBuffer.writeln(
+        row.map((e) => '"${e.toString().replaceAll('"', '""')}"').join(','),
+      );
     }
 
     try {
       if (kIsWeb) {
         final fileName = "customerConsume_report.csv";
 
-        // Add UTF-8 BOM for Excel support
+        // UTF-8 BOM for Excel support
         final bom = [0xEF, 0xBB, 0xBF];
         final csvBytes = utf8.encode(csvBuffer.toString());
         final bytes = Uint8List.fromList([...bom, ...csvBytes]);
@@ -21936,7 +22142,6 @@ String _searchQuery='';
       print('Error generating CSV: $e');
     }
   }
-
 
   int depositReportPageSize = 10;
   int depositReportCurrentPageIndex = 0;

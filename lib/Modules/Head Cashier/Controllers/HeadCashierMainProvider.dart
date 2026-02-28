@@ -4529,12 +4529,12 @@ class HeadCashierMainProvider with ChangeNotifier {
   List<int> cashierSalesReportCountList = [];
 
   Future<void> fetchSeOrRouteSalesReportForHeadCashier(
-      String regionId,
-      DateTime startDate,
-      DateTime endDate,
-      String? routeNumber, {
-        String? staffId,
-      }) async {
+    String regionId,
+    DateTime startDate,
+    DateTime endDate,
+    String? routeNumber, {
+    String? staffId,
+  }) async {
     selectedSalesReportExecutiveId = staffId;
 
     if (isFetchingSalesReport) return;
@@ -4653,7 +4653,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             .collection("STAFF_DETAILS")
             .where("STAFF_REGION_ID", isEqualTo: regionId)
             .where("STAFF_JOB_ROLE",
-            whereIn: ["Sales Executive", "Salesman", "Driver"]);
+                whereIn: ["Sales Executive", "Salesman", "Driver"]);
 
         if (staffId != null && staffId.isNotEmpty) {
           q = q.where("STAFF_ID", isEqualTo: staffId);
@@ -4697,7 +4697,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         staffCountQuery().count().get(), // ✅ FIXED
         cashierSettlementQuery()
             .where("STAFF_JOB_ROLE",
-            whereIn: ["Sales Executive", "Salesman", "Driver"])
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
             .count()
             .get(),
         serviceAgreementQuery()
@@ -4740,16 +4740,13 @@ class HeadCashierMainProvider with ChangeNotifier {
       // ASSIGN RESULTS
       // -----------------------------
 
-      totalSalesAmount =
-          results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
 
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
 
-      totalSalesByCorporateCustomers =
-          results[3].getSum('GRAND_TOTAL') ?? 0;
-      totalSalesByCorporateCustomersCount =
-          results[4].count ?? 0;
+      totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
+      totalSalesByCorporateCustomersCount = results[4].count ?? 0;
 
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
@@ -4760,18 +4757,15 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
 
-      depositReturnedAmount =
-          results[11].getSum('RETURN_AMOUNT') ?? 0;
+      depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
 
       salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
       salesByCreditCountInfo = results[14].count ?? 0;
 
       totalCouponBookSaleCount = results[15].count ?? 0;
-      totalCouponBookSaleAmount =
-          results[16].getSum('COUPON_AMOUNT') ?? 0;
+      totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
 
-      totalLostAmount =
-          results[17].getSum('LOST_AMOUNT') ?? 0;
+      totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
 
       notifyListeners();
     } catch (e) {
@@ -5299,24 +5293,77 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       final results = await Future.wait([
         billsQuery().aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
-        billsQuery().where("PAYMENT_TYPE", arrayContains: "CARD").aggregate(sum('CARD')).get(),
+        billsQuery()
+            .where("PAYMENT_TYPE", arrayContains: "CARD")
+            .aggregate(sum('CARD'))
+            .get(),
         billsQuery().where("CARD", isGreaterThan: 0).count().get(),
-        billsQuery().where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer").aggregate(sum('GRAND_TOTAL')).get(),
-        billsQuery().where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer").where("GRAND_TOTAL", isNotEqualTo: 0).count().get(),
+        billsQuery()
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+            .aggregate(sum('GRAND_TOTAL'))
+            .get(),
+        billsQuery()
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+            .where("GRAND_TOTAL", isNotEqualTo: 0)
+            .count()
+            .get(),
         billsQuery().aggregate(sum('CASH')).get(),
         billsQuery().where("CASH", isGreaterThan: 0).count().get(),
-        serviceAgreementQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").aggregate(sum('TOTAL_PRICE')).get(),
-        serviceAgreementQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").count().get(),
+        serviceAgreementQuery()
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .aggregate(sum('TOTAL_PRICE'))
+            .get(),
+        serviceAgreementQuery()
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .count()
+            .get(),
         staffCountQuery().count().get(), // ✅ FIXED
-        cashierSettlementQuery().where("STAFF_JOB_ROLE", whereIn: ["Sales Executive", "Salesman", "Driver"]).count().get(),
-        serviceAgreementQuery().where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]).where("RETURN_AMOUNT", isLessThan: 0).aggregate(sum('RETURN_AMOUNT')).get(),
-        serviceAgreementQuery().where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]).where("RETURN_AMOUNT", isLessThan: 0).aggregate(sum('RETURN_AMOUNT')).count().get(),
-        billsQuery().where("CREDIT_CUSTOMER", isEqualTo: "YES").where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES").aggregate(sum('CREDIT')).get(),
-        billsQuery().where("CREDIT_CUSTOMER", isEqualTo: "YES").where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES").count().get(),
-        billsQuery().where("STATUS", isEqualTo: "COMPLETED").where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
-        billsQuery().where("STATUS", isEqualTo: "COMPLETED").aggregate(sum('COUPON_AMOUNT')).get(),
-        billsQuery().where("CREDIT_CUSTOMER", isEqualTo: "YES").where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES").where("AGREEMENT_TYPE", isEqualTo: "LOST").aggregate(sum('LOST_AMOUNT')).get(),
-        billsQuery().where("STATUS", isEqualTo: "COMPLETED").where("COUPON", isGreaterThan: 0).count().get(),
+        cashierSettlementQuery()
+            .where("STAFF_JOB_ROLE",
+                whereIn: ["Sales Executive", "Salesman", "Driver"])
+            .count()
+            .get(),
+        serviceAgreementQuery()
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(),
+        serviceAgreementQuery()
+            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+            .where("RETURN_AMOUNT", isLessThan: 0)
+            .aggregate(sum('RETURN_AMOUNT'))
+            .count()
+            .get(),
+        billsQuery()
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('CREDIT'))
+            .get(),
+        billsQuery()
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .count()
+            .get(),
+        billsQuery()
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("COUPON_AMOUNT", isGreaterThan: 0)
+            .count()
+            .get(),
+        billsQuery()
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .aggregate(sum('COUPON_AMOUNT'))
+            .get(),
+        billsQuery()
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+            .aggregate(sum('LOST_AMOUNT'))
+            .get(),
+        billsQuery()
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("COUPON", isGreaterThan: 0)
+            .count()
+            .get(),
       ]);
 
       // -------------------------
@@ -5438,17 +5485,32 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchShortageOrExcessForCashier(
-      String regionId, String routeNumber, String type) async {
+  Future<void> fetchShortageOrExcessForCashier(String regionId,
+      String routeNumber, String type, BuildContext context) async {
     print("Fetching $type for region: $regionId");
     customersByPaymentTypeList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    final dateProvider =
+        Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+    final start = dateProvider.startDateForRegionSalesReport;
+    final end = dateProvider.endDateForRegionSalesReport;
+    if (start == null || end == null) {
+      print("Date range not selected");
+      return;
+    }
 
+    DateTime firstDate = DateTime(start.year, start.month, start.day);
+
+    DateTime endDate = DateTime(
+      end.year,
+      end.month,
+      end.day,
+      23,
+      59,
+      59,
+      999,
+    );
     try {
       var snapshotQuery = db
           .collection('SHORTAGE_OR_EXCESS')
@@ -5521,7 +5583,8 @@ class HeadCashierMainProvider with ChangeNotifier {
       print("Error fetching $type data: $e");
       print("Stacktrace: $st");
     }
-    print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
+    print(
+        "Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
   }
 
@@ -7490,7 +7553,6 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   /// cash sheet pdf & excel
   Future<void> _prepareRegionSalesCashSheetSummaryData(
     BuildContext context,
@@ -7660,7 +7722,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (isCash)
           updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY',
               (filled - couponCount).toDouble());
-        if (isCard)
+        if (isCard && execId.isNotEmpty)
           updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY',
               (filled - couponCount).toDouble());
         if (isCredit)
@@ -7689,9 +7751,9 @@ class HeadCashierMainProvider with ChangeNotifier {
           updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
         }
 
-        if (isCard)
+        if (isCard && execId.isNotEmpty)
           updateSalesmanData(sid, sname, sroute, 'CARD_SALES',
-              (billData['CARD'] ?? 0).toDouble());
+              (filled - couponCount).toDouble());
 
         if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
           (billData['PRODUCTS'] as Map).forEach((key, product) {
