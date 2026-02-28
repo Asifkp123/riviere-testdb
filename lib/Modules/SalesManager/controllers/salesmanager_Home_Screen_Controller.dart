@@ -4210,15 +4210,28 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final QuerySnapshot snapshot = await db
           .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("APPROVAL_STATUS", isEqualTo: status)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: toDate)
           .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
-      petBottleDiscountApprovalList = snapshot.docs.map((doc) {
-        return PetBottleDiscountModel.fromMap(doc.data() as Map<String, dynamic>);
-      }).toList();
+      List<PetBottleDiscountModel> tempList = [];
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        final model = PetBottleDiscountModel.fromMap(
+          data,
+          status,
+        );
+
+        /// Only add if products exist after filtering
+        if (model.products.isNotEmpty) {
+          tempList.add(model);
+        }
+      }
+
+      petBottleDiscountApprovalList = tempList;
 
       debugPrint("Fetched ${petBottleDiscountApprovalList.length} records");
     } catch (e) {
@@ -4229,9 +4242,64 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> updatePetBottleDiscountApprovalStatus(
+  //     BuildContext context,
+  //     String docId,
+  //     String status,
+  //     String remarks,
+  //     ) async {
+  //   try {
+  //     final prefs = await SharedPreferences.getInstance();
+  //     String? loginUserId = prefs.getString('userId');
+  //     String? loginUserName = prefs.getString('userName');
+  //
+  //     final item = petBottleDiscountApprovalList.firstWhere((e) => e.docId == docId);
+  //
+  //     List<Map<String, dynamic>> updatedProducts = item.products.map((p) => {
+  //       "PRODUCT_ID": p.productId,
+  //       "PRODUCT_NAME": p.productName,
+  //       "ACTUAL_PRICE": p.actualPrice,
+  //       "PRODUCT_PRICE": p.productPrice,
+  //       "DISCOUNT_AMOUNT": p.actualPrice - p.productPrice,
+  //       "DISCOUNT_PERCENTAGE": p.actualPrice > 0
+  //           ? (((p.actualPrice - p.productPrice) / p.actualPrice) * 100).toStringAsFixed(2)
+  //           : '0',
+  //       "COUNT": p.count,
+  //       "TOTAL_EDITED_AMOUNT": p.productPrice * p.count,
+  //       "TOTAL_ACTUAL_AMOUNT": p.actualPrice * p.count,
+  //     }).toList();
+  //
+  //     await db.collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS").doc(docId).update({
+  //       "APPROVAL_STATUS": status,
+  //       "PRODUCTS": updatedProducts,
+  //       "APPROVED_REJECTED_BY_ID": loginUserId ?? '',
+  //       "APPROVED_REJECTED_BY_NAME": loginUserName ?? '',
+  //       "APPROVED_REJECTED_REMARKS": remarks,
+  //       "APPROVED_REJECTED_DATE": FieldValue.serverTimestamp(),
+  //       "APPROVED_REJECTED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+  //     });
+  //
+  //     petBottleDiscountApprovalList.removeWhere((e) => e.docId == docId);
+  //     String? changedStatus;
+  //     status == "APPROVED"?changedStatus = 'Approved':'Rejected';
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //        SnackBar(
+  //         content: Text("Discount $changedStatus Successfully"),
+  //         backgroundColor: Colors.green,
+  //         duration: Duration(seconds: 2),
+  //       ),
+  //     );
+  //     notifyListeners();
+  //
+  //     debugPrint("Status updated to $status for docId: $docId");
+  //   } catch (e) {
+  //     debugPrint("Error updating status: $e");
+  //   }
+  // }
+
   Future<void> updatePetBottleDiscountApprovalStatus(
       BuildContext context,
-      String docId,
+      PetBottleDiscountModel customerData,
       String status,
       String remarks,
       ) async {
@@ -4240,45 +4308,125 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       String? loginUserId = prefs.getString('userId');
       String? loginUserName = prefs.getString('userName');
 
-      final item = petBottleDiscountApprovalList.firstWhere((e) => e.docId == docId);
+      // Map<String, dynamic> updatedProductsMap = {
+      //   for (var product in customerData.products)
+      //     product.productId: {
+      //       "PRODUCT_ID": product.productId,
+      //       "PRODUCT_NAME": product.productName,
+      //       "ACTUAL_PRICE": product.actualPrice,
+      //       "PRODUCT_PRICE":
+      //       double.tryParse(product.priceController.text) ??
+      //           product.productPrice,
+      //       "DISCOUNT_AMOUNT":
+      //       product.actualPrice -
+      //           (double.tryParse(product.priceController.text) ??
+      //               product.productPrice),
+      //       "DISCOUNT_PERCENTAGE": product.actualPrice > 0
+      //           ? (((product.actualPrice -
+      //           (double.tryParse(product.priceController.text) ??
+      //               product.productPrice)) /
+      //           product.actualPrice) *
+      //           100)
+      //           .toStringAsFixed(2)
+      //           : "0",
+      //       "COUNT": product.count,
+      //       "TOTAL_EDITED_AMOUNT":
+      //       (double.tryParse(product.priceController.text) ??
+      //           product.productPrice) *
+      //           product.count,
+      //       "TOTAL_ACTUAL_AMOUNT":
+      //       product.actualPrice * product.count,
+      //       "APPROVAL_STATUS": status,
+      //     }
+      // };
+      //
+      // await db
+      //     .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+      //     .doc(customerData.docId)
+      //     .update({
+      //   "PRODUCTS": updatedProductsMap,
+      //   "APPROVED_REJECTED_BY_ID": loginUserId ?? '',
+      //   "APPROVED_REJECTED_BY_NAME": loginUserName ?? '',
+      //   "APPROVED_REJECTED_REMARKS": remarks,
+      //   "APPROVED_REJECTED_DATE": FieldValue.serverTimestamp(),
+      //   "APPROVED_REJECTED_DATE_MILLIS":
+      //   DateTime.now().millisecondsSinceEpoch,
+      // });
 
-      List<Map<String, dynamic>> updatedProducts = item.products.map((p) => {
-        "PRODUCT_ID": p.productId,
-        "PRODUCT_NAME": p.productName,
-        "ACTUAL_PRICE": p.actualPrice,
-        "PRODUCT_PRICE": p.productPrice,
-        "DISCOUNT_AMOUNT": p.actualPrice - p.productPrice,
-        "DISCOUNT_PERCENTAGE": p.actualPrice > 0
-            ? (((p.actualPrice - p.productPrice) / p.actualPrice) * 100).toStringAsFixed(2)
-            : '0',
-        "COUNT": p.count,
-        "TOTAL_EDITED_AMOUNT": p.productPrice * p.count,
-        "TOTAL_ACTUAL_AMOUNT": p.actualPrice * p.count,
-      }).toList();
+      Map<String, Map<String, dynamic>> enquiryProductsMap = {
+        for (var petBottle in customerData.products)
+          petBottle.productName: {
+            'PRODUCT_ID': petBottle.productId,
+            'NAME': petBottle.productName,
+            'PRICE': petBottle.productPrice,
+            'PLAN': petBottle.plan,
+            'QUANTITY': petBottle.count,
+            'CATEGORY': 'Pet Bottles',
+          }
+      };
+      Map<String, Map<String, dynamic>> productsMap = {
+        for (var product in customerData.products)
+          product.productId: {
+            "PRODUCT_ID": product.productId,
+            "PRODUCT_NAME": product.productName,
+            "ACTUAL_PRICE": product.actualPrice,
+            "PRODUCT_PRICE":
+            double.tryParse(product.priceController.text) ??
+                product.productPrice,
+            "DISCOUNT_AMOUNT":
+            product.actualPrice -
+                (double.tryParse(product.priceController.text) ??
+                    product.productPrice),
+            "DISCOUNT_PERCENTAGE": product.actualPrice > 0
+                ? (((product.actualPrice -
+                (double.tryParse(product.priceController.text) ??
+                    product.productPrice)) /
+                product.actualPrice) *
+                100)
+                .toStringAsFixed(2)
+                : "0",
+            "COUNT": product.count,
+            "TOTAL_EDITED_AMOUNT":
+            (double.tryParse(product.priceController.text) ??
+                product.productPrice) *
+                product.count,
+            "TOTAL_ACTUAL_AMOUNT":
+            product.actualPrice * product.count,
+            "APPROVAL_STATUS": status,
+            "APPROVED_REJECTED_BY_ID": loginUserId ?? '',
+            "APPROVED_REJECTED_BY_NAME": loginUserName ?? '',
+            "APPROVED_REJECTED_REMARKS": remarks,
+            "APPROVED_REJECTED_DATE": FieldValue.serverTimestamp(),
+            "APPROVED_REJECTED_DATE_MILLIS":
+            DateTime.now().millisecondsSinceEpoch,
+          }
+      };
 
-      await db.collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS").doc(docId).update({
-        "APPROVAL_STATUS": status,
-        "PRODUCTS": updatedProducts,
-        "APPROVED_REJECTED_BY_ID": loginUserId ?? '',
-        "APPROVED_REJECTED_BY_NAME": loginUserName ?? '',
-        "APPROVED_REJECTED_REMARKS": remarks,
-        "APPROVED_REJECTED_DATE": FieldValue.serverTimestamp(),
-        "APPROVED_REJECTED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-      });
+      await db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .doc(customerData.docId)
+          .set({
+        "PRODUCTS": productsMap,
+      }, SetOptions(merge: true));
 
-      petBottleDiscountApprovalList.removeWhere((e) => e.docId == docId);
-      String? changedStatus;
-      status == "APPROVED"?changedStatus = 'Approved':'Rejected';
+      await db
+          .collection("ENQUIRIES")
+          .doc(customerData.docId)
+          .set({"PRODUCTS": enquiryProductsMap,}, SetOptions(merge: true));
+
+      petBottleDiscountApprovalList
+          .removeWhere((e) => e.docId == customerData.docId);
+
       ScaffoldMessenger.of(context).showSnackBar(
-         SnackBar(
-          content: Text("Discount $changedStatus Successfully"),
+        SnackBar(
+          content: Text(
+              "Discount ${status == "APPROVED" ? "Approved" : "Rejected"} Successfully"),
           backgroundColor: Colors.green,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
-      notifyListeners();
 
-      debugPrint("Status updated to $status for docId: $docId");
+      notifyListeners();
     } catch (e) {
       debugPrint("Error updating status: $e");
     }
