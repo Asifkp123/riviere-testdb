@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -19,27 +20,30 @@ import '../../../Controllers/headCashierDashboardScreenController.dart';
 import '../../Corporate Customers/widgets/custom_tabs_for_FM.dart';
 
 class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
-
   const SalesByCouponDetailScreenForHeadCashier({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-        builder: (context, BoxConstraints constraints) {
-          final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
-          return Scaffold(
-            backgroundColor: whiteFFFF,
-            body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: Column(
+    return LayoutBuilder(builder: (context, BoxConstraints constraints) {
+      final dashboardProvider =
+          Provider.of<HeadCashierDashboardScreenProvider>(context);
+      return Scaffold(
+        backgroundColor: whiteFFFF,
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     children: [
                       InkWell(
                         onTap: () {
-                          provider.backToPreviousScreen();
+                          dashboardProvider.backToPreviousScreen();
                         },
-                        child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                        child: const Icon(Icons.arrow_back_ios_new,
+                            size: 18, color: black1B1F),
                       ),
                       sizedBoxWT10,
                       Text_Widget(
@@ -50,56 +54,163 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
                       ),
                     ],
                   ),
-                  sizedBoxHT20,
-                  Container(
-                    // width: 500,
-                    padding: EdgeInsets.symmetric(horizontal: 20,vertical: 10),
-                    alignment: Alignment.topRight,
-                    child: Consumer<CashierProvider>(
-                        builder: (context21,cashierPro,child) {
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.toList().length}', 'Count'),
-                              _buildSummaryColumn('${cashierPro.totalCouponQuantity}', 'Qty'),
-                              _buildSummaryColumn('${cashierPro.totalCouponPrice}', 'Price'),
-                              _buildSummaryColumn('${cashierPro.totalUniqueCustomers}', 'Customers'),
-                              // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Consumer2<HeadCashierMainProvider,
+                              HeadCashierDashboardScreenProvider>(
+                          builder: (context, headMainPro, dashboardPro, child) {
+                        return Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                offset: Offset(0, 4),
+                                blurRadius: 8,
+                                spreadRadius: 0,
+                              ),
                             ],
-                          );
-                        }
-                    ),
-                  ),
-
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            offset: const Offset(0, 4),
-                            blurRadius: 10,
-                            spreadRadius: -2,
-                            color: Colors.black.withOpacity(0.1),
                           ),
-                        ],
+                          child: Center(
+                            child: InkWell(
+                              onTap: () {
+                                String dateText = DateFormat('dd-MM-yyyy')
+                                    .format(dashboardPro.selectedDate);
+                                String routeNumber =
+                                    headMainPro.selectedRouteNumber.isEmpty
+                                        ? '-'
+                                        : headMainPro.selectedRouteNumber;
+
+                                headMainPro.downloadSaleByCouponPDF(
+                                  context,
+                                  dateText: dateText,
+                                  routeNumber: routeNumber,
+                                );
+                              },
+                              child: headMainPro.isCouponPdfLoading
+                                  ? const Padding(
+                                      padding: EdgeInsets.all(8.0),
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Image.asset(
+                                      "assets/images/vscode-icons_file-type-pdf2.png",
+                                      scale: 4,
+                                    ),
+                            ),
+                          ),
+                        );
+                      }),
+                      SizedBox(
+                        width: 15,
                       ),
-                      child: Column(
-                        children: [
-                          Expanded(child: buildCouponReportTable(context)),
-                        ],
-                      ),
-                    ),
+                      Consumer2<HeadCashierMainProvider,
+                              HeadCashierDashboardScreenProvider>(
+                          builder: (context, headMainPro, dashboardPro, child) {
+                        return GestureDetector(
+                          onTap: () async {
+                            String dateText = DateFormat('dd-MM-yyyy')
+                                .format(dashboardPro.selectedDate);
+                            String routeNumber =
+                                headMainPro.selectedRouteNumber.isEmpty
+                                    ? '-'
+                                    : headMainPro.selectedRouteNumber;
+
+                            await headMainPro.downloadSaleByCouponExcel(
+                              context,
+                              dateText: dateText,
+                              routeNumber: routeNumber,
+                            );
+                          },
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 8,
+                                  spreadRadius: 0,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                                child: headMainPro.isCouponExcelLoading
+                                    ? const Padding(
+                                        padding: EdgeInsets.all(8.0),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Image.asset(
+                                        "assets/images/vscode-icons_file-type-excel.png",
+                                        scale: 4,
+                                      )),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                 ],
               ),
-            ),
-          );
-        }
-    );
+              sizedBoxHT20,
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                alignment: Alignment.topRight,
+                child: Consumer<HeadCashierMainProvider>(
+                    builder: (context21, headMainPro, child) {
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildSummaryColumn(
+                          '${headMainPro.couponLeafWiseReportMap.values.toList().length}',
+                          'Count'),
+                      _buildSummaryColumn(
+                          '${headMainPro.totalCouponQuantity}', 'Qty'),
+                      _buildSummaryColumn(
+                          '${headMainPro.totalCouponPrice.toStringAsFixed(2)}',
+                          'Price'),
+                      _buildSummaryColumn(
+                          '${headMainPro.totalUniqueCustomers}', 'Customers'),
+                    ],
+                  );
+                }),
+              ),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        offset: const Offset(0, 4),
+                        blurRadius: 10,
+                        spreadRadius: -2,
+                        color: Colors.black.withOpacity(0.1),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Expanded(child: buildCouponReportTable(context)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
-
 
   Widget _buildSummaryColumn(String value, String label) {
     return Column(
@@ -126,7 +237,7 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
   }
 
   Widget buildCouponReportTable(BuildContext context) {
-    return Consumer<CashierProvider>(
+    return Consumer<HeadCashierMainProvider>(
       builder: (context, provider, child) {
         if (provider.couponLeafWiseReportMap.isEmpty) {
           return Center(
@@ -138,7 +249,7 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
         }
 
         final List<CouponReportModelNew> couponList =
-        provider.couponLeafWiseReportMap.values.toList();
+            provider.couponLeafWiseReportMap.values.toList();
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 50.0),
@@ -292,13 +403,12 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
     );
   }
 
-
   Widget buildCouponTableRow(
-      BuildContext context,
-      CouponReportModelNew row,
-      int index,
-      bool isExpanded,
-      ) {
+    BuildContext context,
+    CouponReportModelNew row,
+    int index,
+    bool isExpanded,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
@@ -357,7 +467,6 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
     );
   }
 
-
   Widget buildCouponTableHeader() {
     return Container(
       color: Colors.blue.shade50,
@@ -365,14 +474,13 @@ class SalesByCouponDetailScreenForHeadCashier extends StatelessWidget {
       child: Row(
         children: const [
           Expanded(flex: 1, child: Text("SL", textAlign: TextAlign.center)),
-          Expanded(flex: 2, child: Text("Coupon Name")), // Changed from 3 to 2
-          Expanded(flex: 2, child: Text("Unit Price", textAlign: TextAlign.right)),
+          Expanded(flex: 2, child: Text("Coupon Name")),
+          Expanded(
+              flex: 2, child: Text("Unit Price", textAlign: TextAlign.right)),
           Expanded(flex: 2, child: Text("Qty", textAlign: TextAlign.center)),
           Expanded(flex: 2, child: Text("Total", textAlign: TextAlign.right)),
         ],
       ),
     );
   }
-
-
 }

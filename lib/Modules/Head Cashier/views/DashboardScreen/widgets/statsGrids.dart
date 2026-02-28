@@ -231,8 +231,9 @@ class StatsGridForHeadCashier extends StatelessWidget {
                 59,
                 999);
 
-            mainprovider.fetchCouponSalesForHeadCashier(adminRegionId,
-                firstDate, endDate, mainprovider.selectedSalesReportRoute);
+            // mainprovider.fetchCouponSalesForHeadCashier(adminRegionId,
+            //     firstDate, endDate, mainprovider.selectedSalesReportRoute);
+
             print(dateProvider.selectedDate.toString() + ' FJRFNRJKFRNF ');
 
             DateTime now = dateProvider.selectedDate;
@@ -240,6 +241,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
                 DateTime(now.year, now.month, now.day, 0, 0, 0);
             DateTime endOfDay =
                 DateTime(now.year, now.month, now.day, 23, 59, 59);
+
             cashierProvider.fetchCouponReportsByRouteHeadCashier(
                 startOfDay, endOfDay, adminRegionId, 'CASHIER');
             provider.showSaleByCoupenScreen(adminRegionId);
