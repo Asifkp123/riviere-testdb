@@ -98,106 +98,106 @@ class CouponSaleForCashier extends StatelessWidget {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     SizedBox(),
-                                    Container(
-                                      width: 150,
-                                      height: 35,
-                                      decoration: BoxDecoration(
-                                        color: yellowEB,
-                                        borderRadius: BorderRadius.circular(16),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: grey.withOpacity(0.2),
-                                            spreadRadius: 1,
-                                            blurRadius: 4,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Center(
-                                        child: Consumer<CashierProvider>(
-                                            builder:
-                                                (context58, casheirPro, child) {
-                                          return InkWell(
-                                            onTap: () async {
-                                              DateTime? pickedDate =
-                                                  await showDatePicker(
-                                                context: context,
-                                                initialDate: DateTime.now(),
-                                                firstDate: DateTime(2000),
-                                                lastDate: DateTime.now(),
-                                                builder: (context, child) {
-                                                  return Theme(
-                                                    data: Theme.of(context).copyWith(
-                                                        colorScheme:
-                                                            ColorScheme.light(
-                                                                primary:
-                                                                    blue3F9D)),
-                                                    child: child!,
-                                                  );
-                                                },
-                                              );
-                                              if (pickedDate != null) {
-                                                DateTime now = pickedDate;
-                                                DateTime startOfDay = DateTime(
-                                                    now.year,
-                                                    now.month,
-                                                    now.day);
-                                                DateTime endOfDay = startOfDay
-                                                    .add(Duration(days: 1));
-                                                casheirPro
-                                                    .setFilterDate(pickedDate);
-                                                if (fromWhere == 'FINANCE') {
-                                                  casheirPro
-                                                      .fetchCouponReportsByRouteHeadCashier(
-                                                          startOfDay,
-                                                          endOfDay,
-                                                          '',
-                                                          'FM');
-                                                } else {
-                                                  casheirPro
-                                                      .fetchCouponReportsByRoute2(
-                                                          casheirPro
-                                                                  .searchStaffRoute[
-                                                              0],
-                                                          startOfDay,
-                                                          endOfDay,
-                                                          casheirPro
-                                                              .searchStaffId,
-                                                          routeSelected);
-                                                }
-                                              }
-                                            },
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 6,
-                                                      horizontal: 12),
-                                              width: 150,
-                                              child: Center(
-                                                child: Row(
-                                                  children: [
-                                                    Icon(Icons.calendar_month),
-                                                    SizedBox(
-                                                      width: 5,
-                                                    ),
-                                                    Text(
-                                                      casheirPro.showFilterDate,
-                                                      style:
-                                                          GoogleFonts.poppins(
-                                                        fontSize: 14,
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          );
-                                        }),
-                                      ),
-                                    ),
+                                    // Container(
+                                    //   width: 150,
+                                    //   height: 35,
+                                    //   decoration: BoxDecoration(
+                                    //     color: yellowEB,
+                                    //     borderRadius: BorderRadius.circular(16),
+                                    //     boxShadow: [
+                                    //       BoxShadow(
+                                    //         color: grey.withOpacity(0.2),
+                                    //         spreadRadius: 1,
+                                    //         blurRadius: 4,
+                                    //         offset: const Offset(0, 1),
+                                    //       ),
+                                    //     ],
+                                    //   ),
+                                    //   child: Center(
+                                    //     child: Consumer<CashierProvider>(
+                                    //         builder:
+                                    //             (context58, casheirPro, child) {
+                                    //       return InkWell(
+                                    //         onTap: () async {
+                                    //           DateTime? pickedDate =
+                                    //               await showDatePicker(
+                                    //             context: context,
+                                    //             initialDate: DateTime.now(),
+                                    //             firstDate: DateTime(2000),
+                                    //             lastDate: DateTime.now(),
+                                    //             builder: (context, child) {
+                                    //               return Theme(
+                                    //                 data: Theme.of(context).copyWith(
+                                    //                     colorScheme:
+                                    //                         ColorScheme.light(
+                                    //                             primary:
+                                    //                                 blue3F9D)),
+                                    //                 child: child!,
+                                    //               );
+                                    //             },
+                                    //           );
+                                    //           if (pickedDate != null) {
+                                    //             DateTime now = pickedDate;
+                                    //             DateTime startOfDay = DateTime(
+                                    //                 now.year,
+                                    //                 now.month,
+                                    //                 now.day);
+                                    //             DateTime endOfDay = startOfDay
+                                    //                 .add(Duration(days: 1));
+                                    //             casheirPro
+                                    //                 .setFilterDate(pickedDate);
+                                    //             if (fromWhere == 'FINANCE') {
+                                    //               casheirPro
+                                    //                   .fetchCouponReportsByRouteHeadCashier(
+                                    //                       startOfDay,
+                                    //                       endOfDay,
+                                    //                       '',
+                                    //                       'FM');
+                                    //             } else {
+                                    //               casheirPro
+                                    //                   .fetchCouponReportsByRoute2(
+                                    //                       casheirPro
+                                    //                               .searchStaffRoute[
+                                    //                           0]
+                                    //                       startOfDay,
+                                    //                       endOfDay,
+                                    //                       casheirPro
+                                    //                           .searchStaffId,
+                                    //                       routeSelected);
+                                    //             }
+                                    //           }
+                                    //         },
+                                    //         child: Container(
+                                    //           padding:
+                                    //               const EdgeInsets.symmetric(
+                                    //                   vertical: 6,
+                                    //                   horizontal: 12),
+                                    //           width: 150,
+                                    //           child: Center(
+                                    //             child: Row(
+                                    //               children: [
+                                    //                 Icon(Icons.calendar_month),
+                                    //                 SizedBox(
+                                    //                   width: 5,
+                                    //                 ),
+                                    //                 Text(
+                                    //                   casheirPro.showFilterDate,
+                                    //                   style:
+                                    //                       GoogleFonts.poppins(
+                                    //                     fontSize: 14,
+                                    //                     color: Colors.black,
+                                    //                     fontWeight:
+                                    //                         FontWeight.w400,
+                                    //                   ),
+                                    //                 ),
+                                    //               ],
+                                    //             ),
+                                    //           ),
+                                    //         ),
+                                    //       );
+                                    //     }),
+                                    //   ),
+                                    // ),
                                     Row(
                                       children: [
                                         Consumer<CashierProvider>(builder:
@@ -265,7 +265,8 @@ class CouponSaleForCashier extends StatelessWidget {
                                         SizedBox(
                                           width: 15,
                                         ),
-                                        Consumer<CashierProvider>(builder:
+                                        Consumer<CashierProvider>(
+                                            builder:
                                             (context, cashierPro, child) {
                                           return GestureDetector(
                                             onTap: () {
