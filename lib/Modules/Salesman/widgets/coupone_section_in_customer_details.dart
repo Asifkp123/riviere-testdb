@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
@@ -114,24 +113,27 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
         // Display all visible coupons
         ...couponsToShow.map((entry) {
           // Handle both CouponModel objects and raw Map data
-          String imageUrl = '';
           String name = 'Unknown Coupon';
           int leafCount = 0;
           double price = 0;
           int currentStockInLeaf = 0;
+          String region = '';
+          String serialNumber = '';
 
           final value = entry.value;
           if (value is CouponModel) {
             // Data comes as CouponModel (e.g. from CustomerDetailsModel)
-            imageUrl = value.imageUrl;
             name = value.name;
             price = value.price;
             leafCount = value.totalLeaf;
             currentStockInLeaf = value.currentStock;
-            
+            region = value.region;
+            // Try to extract serial number from coupon name (first character)
+            serialNumber = name.isNotEmpty
+                ? name.trim().substring(0, 1).toUpperCase()
+                : '';
           } else if (value is Map<String, dynamic>) {
             // Data comes as raw Map (e.g. from Firestore directly)
-            imageUrl = value['IMAGE_URL']?.toString() ?? '';
             name = value['NAME']?.toString() ?? 'Unknown Coupon';
             leafCount = (value['TOTAL_LEAF'] ?? 0) is int
                 ? value['TOTAL_LEAF']
@@ -140,13 +142,17 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
             currentStockInLeaf = (value['CURRENT_STOCK'] ?? 0) is int
                 ? value['CURRENT_STOCK']
                 : int.tryParse(value['CURRENT_STOCK'].toString()) ?? 0;
-           
+            region = value['REGION']?.toString() ?? '';
+            serialNumber =
+                value['SERIAL_NUMBER']?.toString().trim().toUpperCase() ?? '';
           }
-          final usedLeafCount = leafCount - currentStockInLeaf; 
+          final usedLeafCount = leafCount - currentStockInLeaf;
 
           final balance = currentStockInLeaf;
 
           log("Coupon: $name, Price: $price, Leaf Count: $leafCount, Used: $usedLeafCount, Balance: $balance");
+
+          final assetPath = _getCouponAssetPath(region, serialNumber);
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -164,7 +170,7 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
                   Expanded(
                     flex: 3,
                     child: _buildCouponCard(
-                      imageUrl: imageUrl,
+                      assetPath: assetPath,
                       title: name,
                       totalLeafs: '$leafCount Coupons',
                       price: '$price AED',
@@ -188,8 +194,94 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
     );
   }
 
+  /// Returns the normalized folder name for a given region string.
+  /// E.g. "Al Barsha" → "al_barsha", "Abu Dhabi" → "abudhabi".
+  static String _normalizeCouponRegion(String region) {
+    final r = region.trim().toLowerCase();
+    const regionMap = {
+      'al barsha': 'al_barsha',
+      'al_barsha': 'al_barsha',
+      'abu dhabi': 'abudhabi',
+      'abudhabi': 'abudhabi',
+      'abu-dhabi': 'abudhabi',
+      'ajman': 'ajman',
+      'al ain': 'al ain',
+      'al-ain': 'al ain',
+      'alain': 'al ain',
+      'dxb and srj': 'dxb and srj',
+      'dxb & srj': 'dxb and srj',
+      'dubai and sharjah': 'dxb and srj',
+      'sharjah': 'dxb and srj',
+      'dubai': 'dxb and srj',
+      'fujairah': 'Fujairah',
+    };
+    return regionMap[r] ?? r;
+  }
+
+  /// Lookup table: maps (folderName, serialLetter) → asset path.
+  /// Built from all known files in assets/coupon_offer_UPDATED/.
+  static const Map<String, Map<String, String>> _couponAssets = {
+    'al_barsha': {
+      'A': 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg',
+      'B': 'assets/coupon_offer_UPDATED/al_barsha/B-COUPON-AED155.jpeg',
+      'C': 'assets/coupon_offer_UPDATED/al_barsha/C-COUPON-AED315.jpeg',
+      'J': 'assets/coupon_offer_UPDATED/al_barsha/J-COUPON-AED425.jpeg',
+      'N': 'assets/coupon_offer_UPDATED/al_barsha/N-COUPON-AED250.jpeg',
+      'P': 'assets/coupon_offer_UPDATED/al_barsha/P-COUPON-AED500.jpeg',
+    },
+    'abudhabi': {
+      'A': 'assets/coupon_offer_UPDATED/abudhabi/A-COUPON-AED65.jpg',
+      'B': 'assets/coupon_offer_UPDATED/abudhabi/B-COUPON-AED160.jpg',
+      'C': 'assets/coupon_offer_UPDATED/abudhabi/C-COUPON-AED320.jpg',
+      'J': 'assets/coupon_offer_UPDATED/abudhabi/J-COUPON-AED425.jpg',
+      'N': 'assets/coupon_offer_UPDATED/abudhabi/N-COUPON-AED250.jpeg',
+      'P': 'assets/coupon_offer_UPDATED/abudhabi/P-COUPON-AED500.jpeg',
+    },
+    'ajman': {
+      'A': 'assets/coupon_offer_UPDATED/ajman/A-COUPON-AED70.jpg',
+      'B': 'assets/coupon_offer_UPDATED/ajman/B-COUPON-AED170.jpg',
+      'C': 'assets/coupon_offer_UPDATED/ajman/C-COUPON-AED320.jpg',
+      'J': 'assets/coupon_offer_UPDATED/ajman/J-COUPON-AED425.jpg',
+      'N': 'assets/coupon_offer_UPDATED/ajman/N-COUPON-AED250.jpeg',
+      'P': 'assets/coupon_offer_UPDATED/ajman/P-COUPON-AED500.jpeg',
+    },
+    'al ain': {
+      'A': 'assets/coupon_offer_UPDATED/al ain/A-COUPON-AED60.jpg',
+      'B': 'assets/coupon_offer_UPDATED/al ain/B-COUPON-AED150.jpg',
+      'C': 'assets/coupon_offer_UPDATED/al ain/C-COUPON-AED300.jpg',
+      'J': 'assets/coupon_offer_UPDATED/al ain/J-COUPON-AED375.jpg',
+      'N': 'assets/coupon_offer_UPDATED/al ain/N-COUPON-AED250.jpeg',
+      'P': 'assets/coupon_offer_UPDATED/al ain/P-COUPON-AED500.jpeg',
+    },
+    'dxb and srj': {
+      'A': 'assets/coupon_offer_UPDATED/dxb and srj/A-COUPON-AED70.jpg',
+      'B': 'assets/coupon_offer_UPDATED/dxb and srj/B-COUPON-AED175.jpeg',
+      'C': 'assets/coupon_offer_UPDATED/dxb and srj/C-COUPON-AED350.jpg',
+      'J': 'assets/coupon_offer_UPDATED/dxb and srj/J-COUPON-AED425.jpg',
+      'N': 'assets/coupon_offer_UPDATED/dxb and srj/N-COUPON-AED250.jpeg',
+      'P': 'assets/coupon_offer_UPDATED/dxb and srj/P-COUPON-AED500.jpeg',
+    },
+    'Fujairah': {
+      'A': 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg',
+      'B': 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg',
+      'C': 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg',
+      'J': 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg',
+      'N': 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg',
+      'P': 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg',
+    },
+  };
+
+  /// Returns the local asset path for a coupon, or null if not found.
+  static String? _getCouponAssetPath(String region, String serialNumber) {
+    if (region.isEmpty || serialNumber.isEmpty) return null;
+    final folder = _normalizeCouponRegion(region);
+    final serial = serialNumber.trim().toUpperCase();
+    log('CouponAsset lookup → folder: "$folder", serial: "$serial"');
+    return _couponAssets[folder]?[serial];
+  }
+
   Widget _buildCouponCard({
-    required String imageUrl,
+    required String? assetPath,
     required String title,
     required String totalLeafs,
     required String price,
@@ -205,14 +297,21 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: CachedNetworkImage(
-              imageUrl: imageUrl,
-              fit: BoxFit.cover,
-              errorWidget: (context, url, error) => Container(
-                color: Colors.grey[300],
-                child: const Icon(Icons.image, size: 20, color: Colors.grey),
-              ),
-            ),
+            child: assetPath != null
+                ? Image.asset(
+                    assetPath,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: Colors.grey[300],
+                      child:
+                          const Icon(Icons.image, size: 20, color: Colors.grey),
+                    ),
+                  )
+                : Container(
+                    color: Colors.grey[300],
+                    child:
+                        const Icon(Icons.image, size: 20, color: Colors.grey),
+                  ),
           ),
         ),
         const SizedBox(width: 10),
