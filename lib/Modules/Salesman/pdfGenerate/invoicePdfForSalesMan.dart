@@ -12155,6 +12155,23 @@ print("iscoming,,,,,,,,,,,,,,,,,,");
         ),
       );
       slNo++;
+      if (summaryData.fiveGallonBottle.deposit != 0 && summaryData.agreementType == "LOST") {
+        rows.add(
+          pw.TableRow(
+            children: [
+              _buildTableDataCell(slNo.toString(), font: font),
+              _buildTableDataCell('Five Gallon (Lost)(Deposit)', font: font),
+              _buildTableDataCell(summaryData.fiveGallonBottle.deposit.toString(), font: font),
+              _buildTableDataCell('0.00', font: font),  // ← 0
+              _buildTableDataCell('0.00', font: font),  // ← 0
+              _buildTableDataCell('5%', font: font),
+              _buildTableDataCell('0.00', font: font),  // ← 0
+              _buildTableDataCell('0.00', font: font),  // ← 0
+            ],
+          ),
+        );
+        slNo++;
+      }
       bool isLostAdjustment = summaryData.lostProductsNotGiven != null &&
           summaryData.lostProductsNotGiven!.isNotEmpty;
       if (isLostAdjustment && summaryData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {

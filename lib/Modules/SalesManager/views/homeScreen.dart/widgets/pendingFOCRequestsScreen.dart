@@ -373,6 +373,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     bool isApproved = focProvider.getApprovalStatus(id);
 
+    print('${customerType.customerId} FRFRKFMRFMRF ');
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
@@ -539,7 +541,6 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
               ),
               Consumer<RouteProvider>(
                   builder: (context58, routeProvider, child) {
-
                     return Consumer<SalesManagerMainProvider>(
                         builder: (context32,salesManagerPro,child) {
                           return Expanded(
@@ -584,7 +585,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                                   addedByName,
                                   addedByPhone,
                                 );
-                                await salesManagerPro.removeApprovedItem(id, index, context);
+                                // await salesManagerPro.removeApprovedItem(id, index, context);
                                 // routeProvider.resetIncrementValue(index);
                                 focProvider.clearApprovalStatus(id);
 
