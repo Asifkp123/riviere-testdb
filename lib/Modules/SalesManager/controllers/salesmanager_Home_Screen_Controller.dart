@@ -1540,6 +1540,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         cancelled: buildingData['cancelled'] ?? 0,
       ),
     ];
+    // print("🏢 buildingData raw: $buildingData");
+    // print("🏢 delivered: ${buildingData['delivered']}");
+    // print("🏢 pending: ${buildingData['pending']}");
+    // print("🏢 cancelled: ${buildingData['cancelled']}");
+    // print("🏢 total: ${buildingData['total']}");
     totalBuildings = buildingData['total'] ??
         ((buildingData['delivered'] ?? 0) +
             (buildingData['pending'] ?? 0) +

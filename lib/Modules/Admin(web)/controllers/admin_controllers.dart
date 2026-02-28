@@ -50,6 +50,7 @@ class AdminProvider with ChangeNotifier {
     fetchAllRegions();
     // getBuildingDetails();
     getRegionsForAdmin();
+    fetchFiltersFromBills();
     getCustomerType();
 
     // getStaffDetails();
@@ -16966,7 +16967,119 @@ String _searchQuery='';
     notifyListeners();
   }
 
+  List<String> focListForReport = ['FOC', 'All'];
+  String selectedFocForReport = 'FOC';
 
+  List<String> mFocListForReport = ['MFOC', 'All'];
+  String selectedMFocForReport = 'MFOC';
+  List<String> productFilterList = ['Product', 'All'];
+  String selectedProductFilter = 'Product';
+  List<String> productNamesList = [];
+  Future<void> fetchFiltersFromBills() async {
+    print("Fetching Filters from BILLS...");
+
+    // 🔹 Fetch BILLS
+    final billsSnapshot = await db.collection('BILLS').get();
+
+    // 🔹 Fetch PRODUCTS collection
+    final productsSnapshot = await db.collection('PRODUCTS').get();
+
+    // 🔹 Fetch COUPONS collection
+    final couponsSnapshot = await db.collection('COUPONS').get();
+
+    focListForReport = ['FOC', 'All'];
+    mFocListForReport = ['MFOC', 'All'];
+    productFilterList = ['Product', 'All'];
+
+    Set<String> focSet = {};
+    Set<String> mFocSet = {};
+    Set<String> productSet = {};
+
+    // =========================
+    // ✅ LOOP BILLS (Only for FOC, MFOC, Five Gallon)
+    // =========================
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+
+      final foc = data['FOC_BOTTLES'];
+      final mFoc = data['M_FOC_BOTTLES'];
+      final fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'];
+
+      // ✅ FOC
+      if (foc != null && foc is num && foc > 0) {
+        focSet.add(foc.toString());
+      }
+
+      // ✅ MFOC
+      if (mFoc != null && mFoc is num && mFoc > 0) {
+        mFocSet.add(mFoc.toString());
+      }
+
+      // ✅ Five Gallon
+      if (fiveGallon != null && fiveGallon is num && fiveGallon > 0) {
+        productSet.add("FILLED_FIVE_GALLON_BOTTLE");
+      }
+    }
+
+    // =========================
+    // ✅ PRODUCTS COLLECTION → PRODUCT_NAME
+    // =========================
+    for (var doc in productsSnapshot.docs) {
+      final data = doc.data();
+      final productName = data['PRODUCT_NAME'];
+
+      if (productName != null &&
+          productName is String &&
+          productName.trim().isNotEmpty) {
+        productSet.add(productName.trim());
+      }
+    }
+
+    // =========================
+    // ✅ COUPONS COLLECTION → NAME
+    // =========================
+    for (var doc in couponsSnapshot.docs) {
+      final data = doc.data();
+      final couponName = data['NAME'];
+
+      if (couponName != null &&
+          couponName is String &&
+          couponName.trim().isNotEmpty) {
+        productSet.add(couponName.trim());
+      }
+    }
+
+    // =========================
+    // ✅ ADD TO LIST
+    // =========================
+    focListForReport.addAll(focSet);
+    mFocListForReport.addAll(mFocSet);
+    productFilterList.addAll(productSet);
+
+    print("PRODUCT FILTER LIST: $productFilterList");
+
+    notifyListeners();
+  }
+  void onFocChanged(String value) {
+    selectedFocForReport = value;
+    notifyListeners();
+  }
+
+  void onMFocChanged(String value) {
+    selectedMFocForReport = value;
+    notifyListeners();
+  }void onPdtChanged(String displayValue) {
+
+    switch (displayValue) {
+      case "Five Gallon":
+        selectedProductFilter = "FILLED_FIVE_GALLON_BOTTLE";
+        break;
+      default:
+        selectedProductFilter = displayValue;
+    }
+
+    notifyListeners();
+  }
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
     fetchAndAddSalesExecutiveNames();
@@ -21638,20 +21751,33 @@ String _searchQuery='';
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
   }) {
-    return [
-      queryText,
-      regionQuery,
-      routeQuery,
-      customerTypeQuery,
-      serviceDay,
-      fromDate,
-      toDate,
-      consumptionStatus,
-    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+
+    return (queryText != null && queryText.trim().isNotEmpty) ||
+
+        (regionQuery != null && regionQuery != "Region") ||
+
+        (routeQuery != null && routeQuery != "Route") ||
+
+        (customerTypeQuery != null && customerTypeQuery != "Customer Type") ||
+
+        (serviceDay != null && serviceDay != "Service Day") ||
+
+        (foc != null && foc != "FOC") ||
+
+        (mFoc != null && mFoc != "MFOC") ||
+
+        (productCategory != null && productCategory != "Product") ||
+
+        (fromDate != null && toDate != null) ||
+
+        (consumptionStatus == true);
   }
 
   Future<void> fetchInitialCustomerConsumptionReport({
@@ -21660,6 +21786,9 @@ String _searchQuery='';
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21674,6 +21803,9 @@ String _searchQuery='';
         routeQuery: routeQuery,
         customerTypeQuery: customerTypeQuery,
         serviceDay: serviceDay,
+        mFoc: mFoc,
+        foc: foc,
+        productCategory: productCategory,
         fromDate: fromDate,
         toDate: toDate,
         consumptionStatus: consumptionStatus,
@@ -21698,6 +21830,10 @@ String _searchQuery='';
           fromDate: fromDate,
           toDate: toDate,
           serviceDay: serviceDay,
+          productCategory: productCategory,
+
+          mFoc: mFoc,
+          foc: foc,
           consumptionStatus: consumptionStatus,
           page: 0,
         );
@@ -21719,7 +21855,8 @@ String _searchQuery='';
     String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
-    String? serviceDay,
+        String?    productCategory,
+    String? serviceDay, String? foc, String? mFoc,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21738,6 +21875,10 @@ String _searchQuery='';
         regionQuery: regionQuery,
         routeQuery: routeQuery,
         serviceDay: serviceDay,
+        mFoc: mFoc,
+        foc: foc,
+        productCategory: productCategory,
+
         customerTypeQuery: customerTypeQuery,
         fromDate: fromDate,
         toDate: toDate,
@@ -21765,12 +21906,15 @@ String _searchQuery='';
   );
 
   Future<List<CustomerConsumptionReportModel>>
-      searchAllCustomerConsumptionReport({
+  searchAllCustomerConsumptionReport({
     String? queryText,
     String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
+    String? foc,
+    String? mFoc,
+    String? productCategory,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -21779,43 +21923,79 @@ String _searchQuery='';
     try {
       final filterableFields = {
         'ROUTE_NUMBER':
-            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
+        (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION':
+        (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
         'CUSTOMER_CATEGORY':
-            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-                ? null
-                : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
+        (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+            ? null
+            : customerTypeQuery,
+        'DELIVERY_DAY':
+        (serviceDay == null || serviceDay == "Service Day")
             ? null
             : serviceDay,
         'CONSUMPTION_STATUS': (consumptionStatus == true) ? 'LOW' : null,
       };
 
       List<String> filtersList = [];
+
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
           filtersList.add('$key:"$value"');
         }
       });
 
+      /// ✅ FOC FILTER
+      if (foc != null && foc != "FOC") {
+        if (foc == "All") {
+          filtersList.add('FOC_BOTTLES > 0');
+        } else {
+          filtersList.add('FOC_BOTTLES:"$foc"');
+        }
+      }
+
+      /// ✅ MFOC FILTER
+      if (mFoc != null && mFoc != "MFOC") {
+        if (mFoc == "All") {
+          filtersList.add('M_FOC_BOTTLES > 0');
+        } else {
+          filtersList.add('M_FOC_BOTTLES:"$mFoc"');
+        }
+      }
+      /// ✅ PRODUCT CATEGORY FILTER
+      if (productCategory != null && productCategory != "Product") {
+
+        if (productCategory == "All") {
+          filtersList.add('PRODUCT_COUNT > 0');
+        } else {
+          filtersList.add('PRODUCT_CATEGORIES:"$productCategory"');
+        }
+      }
+
+      /// ✅ DATE FILTER
       if (fromDate != null && toDate != null) {
         filtersList.add(
-          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
+              'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
+      /// Always filter completed if any filter applied
       if (filtersList.isNotEmpty ||
           (queryText != null && queryText.trim().isNotEmpty)) {
-        filtersList.insert(0, 'STATUS :"COMPLETED"');
+        filtersList.insert(0, 'STATUS:"COMPLETED"');
       }
 
-      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+      final filters =
+      filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      if (filters == null &&
+          (queryText == null || queryText.trim().isEmpty)) {
         print("No filters and no queryText — skipping Algolia request.");
         return [];
       }
+
+      print("Algolia Filters Sent: $filters");
 
       final searchParams = SearchForHits(
         indexName: 'bills filter',
@@ -21825,30 +22005,124 @@ String _searchQuery='';
         filters: filters,
       );
 
-      SearchResponses response = await _customerConsumptionReport.search(
-        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      SearchResponses response =
+      await _customerConsumptionReport.search(
+        searchMethodParams:
+        SearchMethodParams(requests: [searchParams]),
       );
-      print(response);
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
-      customerConsumptionReportTotalPages = result['nbPages'] ?? 1;
-      customerConsumptionReportCurrentPageIndex = result['page'] ?? 0;
-      return hits
-          .map((hit) => CustomerConsumptionReportModel.fromMap(
-              Map<String, dynamic>.from(hit as Map)))
-          .toList();
+      customerConsumptionReportDocCount =
+          result['nbHits'] ?? hits.length;
+      customerConsumptionReportTotalPages =
+          result['nbPages'] ?? 1;
+      customerConsumptionReportCurrentPageIndex =
+          result['page'] ?? 0;
+      return hits.map((hit) {
+        final data = Map<String, dynamic>.from(hit as Map);
+        data.forEach((key, value) {
+          if (value is List) {
+            print("LIST FIELD FOUND -> $key : $value");
+          }
+        });
+        return CustomerConsumptionReportModel.fromMap(data);
+      }).toList();
+
     } catch (e, st) {
       debugPrint(
           "Algolia search error for CustomerConsumptionReportModel: $e\n$st");
       return [];
     }
   }
+  Future<void> updateProductCategoriesForAllBills() async {
+    try {
+      print("Starting PRODUCT_CATEGORIES update...");
 
+      final snapshot = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: "1757318619480000")
+          .where("ROUTE_NUMBER", isEqualTo: "9048")
+          .get();
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        List<String> productCategories = [];
+
+        // ==============================
+        // 1️⃣ PRODUCTS → CATEGORY VALUE
+        // ==============================
+        if (data["PRODUCTS"] != null &&
+            data["PRODUCTS"] is Map<String, dynamic>) {
+
+          Map<String, dynamic> products =
+          Map<String, dynamic>.from(data["PRODUCTS"]);
+
+          for (var product in products.values) {
+            if (product is Map &&
+                product["CATEGORY"] != null &&
+                product["CATEGORY"].toString().trim().isNotEmpty) {
+
+              productCategories.add(
+                  product["CATEGORY"].toString());
+            }
+          }
+        }
+
+        // ==============================
+        // 2️⃣ COUPON_DATA → KEY NAME
+        // ==============================
+        if (data["COUPON_DATA"] != null &&
+            data["COUPON_DATA"] is Map<String, dynamic>) {
+
+          Map<String, dynamic> coupons =
+          Map<String, dynamic>.from(data["COUPON_DATA"]);
+
+          for (var couponKey in coupons.keys) {
+            if (couponKey.toString().trim().isNotEmpty) {
+              productCategories.add(couponKey.toString());
+            }
+          }
+        }
+
+        // ==============================
+        // 3️⃣ FILLED FIVE GALLON → KEY NAME
+        // ==============================
+        if ((data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0) > 0) {
+          productCategories.add("FILLED_FIVE_GALLON_BOTTLE");
+        }
+
+        // Remove duplicates
+        productCategories = productCategories.toSet().toList();
+
+        if (productCategories.isEmpty) {
+          print("Skipped (No product type found): ${doc.id}");
+          continue;
+        }
+
+        await FirebaseFirestore.instance
+            .collection('BILLS')
+            .doc(doc.id)
+            .set({
+          "PRODUCT_CATEGORIES": productCategories,
+          "PRODUCT_COUNT": productCategories.length,
+        }, SetOptions(merge: true));
+
+        print("Updated: ${doc.id}");
+      }
+
+      print("Process completed ✅");
+    } catch (e) {
+      print("Error updating PRODUCT_CATEGORIES: $e");
+    }
+  }
   void clearCustomerConsumptionReportModelReports() {
     selectedCustomerTypeForReport = "Customer Type";
+    selectedFocForReport="FOC";
+   selectedMFocForReport="MFOC";
+    selectedProductFilter="Product";
     customerConsumptionReportSearchQuery.clear();
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
@@ -21865,7 +22139,7 @@ String _searchQuery='';
     final csvBuffer = StringBuffer();
 
     // Title
-    csvBuffer.writeln('Customer Consumption Report');
+    csvBuffer.writeln('"Customer Consumption Report"');
     csvBuffer.writeln();
 
     // Headers
@@ -21884,14 +22158,59 @@ String _searchQuery='';
       'Building Number',
       'Floor',
       'Room Number',
-      'Active Date'
+      'Active Date',
+      'Products',
+      'Quantity'
     ];
-    csvBuffer.writeln(headers.join(','));
 
-    // Append rows
+    csvBuffer.writeln(headers.map((e) => '"$e"').join(','));
+
     for (var settlement in filterCustomerConsumptionReportList) {
+
+      List<String> productNames = [];
+      List<String> quantities = [];
+
+      /// ---------------- Five Gallon ----------------
+      final int fiveGallonCount =
+          settlement.fiveGallonBottle?.totalCount ?? 0;
+
+      final int totalConsumption =
+          settlement.totalConsumption ?? 0;
+
+      final int displayValue =
+      fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+
+      if (displayValue > 0) {
+        productNames.add("Five Gallon(${settlement.agreementType ?? ''})");
+        quantities.add(displayValue.toString());
+      }
+
+      /// ---------------- FOC ----------------
+      if (settlement.focBottles > 0) {
+        productNames.add("FOC");
+        quantities.add(settlement.focBottles.toString());
+      }
+
+      /// ---------------- M FOC ----------------
+      if (settlement.mFocBottles > 0) {
+        productNames.add("M FOC");
+        quantities.add(settlement.mFocBottles.toString());
+      }
+
+      /// ---------------- Products ----------------
+      for (var p in settlement.products) {
+        productNames.add(p.name.trim());
+        quantities.add(p.quantity.toString());
+      }
+
+      /// ---------------- Coupons ----------------
+      for (var c in settlement.coupons) {
+        productNames.add(c.name.trim());
+        quantities.add(c.quantity.toString());
+      }
+
       final row = [
-        settlement.serialNumber.toString() ?? '',
+        settlement.serialNumber.toString(),
         settlement.region ?? '',
         settlement.route ?? '',
         settlement.totalConsumption?.toString() ?? '',
@@ -21907,18 +22226,22 @@ String _searchQuery='';
         settlement.roomNumber ?? '',
         settlement.activeDate != null
             ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
-            : ''
+            : '',
+        productNames.join('\n'),   // ✅ Each product new line
+        quantities.join('\n')      // ✅ Each quantity new line
       ];
 
-      // Replace commas to avoid CSV breaking
-      csvBuffer.writeln(row.map((e) => e.toString().replaceAll(',', ';')).join(','));
+      // Wrap every cell with quotes to support newline & commas
+      csvBuffer.writeln(
+        row.map((e) => '"${e.toString().replaceAll('"', '""')}"').join(','),
+      );
     }
 
     try {
       if (kIsWeb) {
         final fileName = "customerConsume_report.csv";
 
-        // Add UTF-8 BOM for Excel support
+        // UTF-8 BOM for Excel support
         final bom = [0xEF, 0xBB, 0xBF];
         final csvBytes = utf8.encode(csvBuffer.toString());
         final bytes = Uint8List.fromList([...bom, ...csvBytes]);
@@ -21936,7 +22259,6 @@ String _searchQuery='';
       print('Error generating CSV: $e');
     }
   }
-
 
   int depositReportPageSize = 10;
   int depositReportCurrentPageIndex = 0;

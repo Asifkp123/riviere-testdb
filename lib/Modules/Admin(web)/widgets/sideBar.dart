@@ -686,6 +686,8 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 sidebarProvider.setSelectedReportIndex(4);
                 adminPro.clearCustomerConsumptionReportModelReports();
                 adminPro.fetchInitialCustomerConsumptionReport();
+                // adminPro.updateProductCategoriesForAllBills();
+
               },
             ),
             ReportSidebarItemForAdmin(

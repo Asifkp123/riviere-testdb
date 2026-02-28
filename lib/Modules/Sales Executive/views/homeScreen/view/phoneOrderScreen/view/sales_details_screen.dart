@@ -1140,6 +1140,45 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               ],
                             ),
                           ),
+                        sizedBoxHT20,
+                        if (widget.customerData.approvedMarketingFocBottles! >
+                            0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Row(
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Icon(
+                                      CupertinoIcons.tag,
+                                      size: 24,
+                                      color: black0000,
+                                    ),
+                                    sizedBoxWT10,
+                                    Text_Widget(
+                                      text: 'M-FOC',
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context3, provider, child) {
+                                      return SizedBox(
+                                          width: width * .228,
+                                          child: Text_Widget(
+                                              text: provider
+                                                  .approvedMarketingFocBottles
+                                                  .toString(),
+                                              fontweight: FontWeight.w500,
+                                              fontSize: 16));
+                                    }),
+                              ],
+                            ),
+                          ),
                         // Padding(
                         //   padding: const EdgeInsets.only(top: 18),
                         //   child: Row(
@@ -2293,6 +2332,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       },
                     ),
                   ),
+
 
                   if (salesmanPro.bankTransferAmount > 0)
                     Consumer<SalesManProvider>(
