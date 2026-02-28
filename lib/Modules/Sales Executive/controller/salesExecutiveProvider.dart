@@ -81,7 +81,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         fetchAllProductForFilter(),
       ]);
 
-      print('SalesExecutiveProvider initialized successfully');
+      print('SalesExecutiveProvider initialized successfully111');
     } catch (e) {
       print('Error initializing SalesExecutiveProvider: $e');
       // Continue even if some operations fail
@@ -2381,26 +2381,26 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     print("wsedrftghj");
 
-    Map<String, dynamic> productsMap = {};
-    if (isPetBottleCustomer) {
-      for (var petBottle in petBottleList
-          .where((product) => product.isSelected)
-          .toSet()
-          .toList()) {
-        productsMap[petBottle.productName] = {
-          'PRODUCT_ID': petBottle.productId,
-          'NAME': petBottle.productName,
-          'PRICE': petBottle.price,
-          'QUANTITY': petBottle.salesCount,
-          'PLAN': petBottle.plans,
-          'CATEGORY': petBottle.productCategory,
-        };
-      }
-      enquiryMap["PRODUCTS"] = productsMap;
-      if (addedType == "Continue") {
-        customerMap["PRODUCTS"] = productsMap;
-      }
-    }
+    // Map<String, dynamic> productsMap = {};
+    // if (isPetBottleCustomer) {
+    //   for (var petBottle in petBottleList
+    //       .where((product) => product.isSelected)
+    //       .toSet()
+    //       .toList()) {
+    //     productsMap[petBottle.productName] = {
+    //       'PRODUCT_ID': petBottle.productId,
+    //       'NAME': petBottle.productName,
+    //       'PRICE': petBottle.price,
+    //       'QUANTITY': petBottle.salesCount,
+    //       'PLAN': petBottle.plans,
+    //       'CATEGORY': petBottle.productCategory,
+    //     };
+    //   }
+    //   enquiryMap["PRODUCTS"] = productsMap;
+    //   if (addedType == "Continue") {
+    //     customerMap["PRODUCTS"] = productsMap;
+    //   }
+    // }
 
     if (addedType == "Continue") {
       print("entered to from continue .. ");
@@ -2766,6 +2766,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? loginUserName = prefs.getString('userName');
     String? loginPhoneNumber = prefs.getString('phoneNumber');
     String? loginJobRole = prefs.getString('job_role');
+    String enqId = DateTime.now().millisecondsSinceEpoch.toString();
     String enquiryId = "";
     String? customerId;
     if (isFromTask && fromWhere == "NEW_CONNECTION") {
@@ -2785,26 +2786,29 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     enquiryId = docId;
     if (discountedPetBottleList.isNotEmpty) {
-      List<Map<String, dynamic>> productsMap = discountedPetBottleList.map((item) {
-        return {
-          "PRODUCT_ID": item.productId,
-          "PRODUCT_NAME": item.productName,
-          "ACTUAL_PRICE": item.fetchedPrice ?? item.price,
-          "PRODUCT_PRICE": item.price,
-          "DISCOUNT_AMOUNT": (item.fetchedPrice ?? item.price) - item.price,
-          "DISCOUNT_PERCENTAGE": (((item.fetchedPrice ?? item.price) - item.price) /
-              (item.fetchedPrice ?? item.price) *
-              100)
-              .toStringAsFixed(2),
-          "COUNT": item.salesCount,
-          "TOTAL_EDITED_AMOUNT": item.price * item.salesCount,
-          "TOTAL_ACTUAL_AMOUNT": (item.fetchedPrice ?? item.price) * item.salesCount,
+        Map<String, Map<String, dynamic>> productsMap = {
+          for (var item in discountedPetBottleList)
+            item.productId: {
+              "PRODUCT_ID": item.productId,
+              "PRODUCT_NAME": item.productName,
+              "ACTUAL_PRICE": item.fetchedPrice ?? item.price,
+              "PRODUCT_PRICE": item.price,
+              "APPROVAL_STATUS": "PENDING",
+              "DISCOUNT_AMOUNT": (item.fetchedPrice ?? item.price) - item.price,
+              "DISCOUNT_PERCENTAGE": (((item.fetchedPrice ?? item.price) - item.price) /
+                  (item.fetchedPrice ?? item.price) *
+                  100)
+                  .toStringAsFixed(2),
+              "COUNT": item.salesCount,
+              "TOTAL_EDITED_AMOUNT": item.price * item.salesCount,
+              "TOTAL_ACTUAL_AMOUNT": (item.fetchedPrice ?? item.price) * item.salesCount,
+            }
         };
-      }).toList();
 
       HashMap<String, dynamic> discountRequestMap = HashMap();
       discountRequestMap["PRODUCTS"] = productsMap;
-      discountRequestMap["DOC_ID"] = docId;
+      discountRequestMap["DOC_ID"] = enqId;
+      discountRequestMap["ENQUIRY_ID"] = docId;
       discountRequestMap["CUSTOMER_ID"] = customerId!;
       // discountRequestMap["LOG_ID"] = logId;
       discountRequestMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
@@ -2881,10 +2885,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       await db
           .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
-          .doc(docId)
+          .doc(enqId)
           .set(discountRequestMap,SetOptions(merge: true));
 
-      debugPrint("PetBottle Discount Request Added => $docId");
+      debugPrint("PetBottle Discount Request Added => $enqId");
     }
 
     notifyListeners();
@@ -6448,13 +6452,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<ProductModel> discountedPetBottleList = [];
   // void validateAndSetPetBottlePrice(BuildContext context, ProductModel item, String value) {
   //   _priceValidationDebounce?.cancel();
-  //   _priceValidationDebounce = Timer(const Duration(milliseconds: 800), () {
+  //   _priceValidationDebounce = Timer(const Duration(milliseconds: 1000), () {
   //     double? p = double.tryParse(value);
   //     if (p != null) {
   //       double fetched = item.fetchedPrice ?? item.price;
   //
   //       if (p > fetched) {
-  //         // item.price = fetched;
   //         WidgetsBinding.instance.addPostFrameCallback((_) {
   //           item.priceController.text = fetched.toStringAsFixed(1);
   //           item.priceController.selection = TextSelection.fromPosition(
@@ -6462,11 +6465,43 @@ class SalesExecutiveProvider with ChangeNotifier {
   //           );
   //         });
   //       } else {
+  //         print(item.salesCount);
+  //         print("fabhfahjfadhj");
+  //         item.price = p;
   //         item.priceController.text = p.toStringAsFixed(1);
+  //         double minAllowedPrice = fetched * 0.80;
+  //         if (p < minAllowedPrice) {
+  //           if (!discountedPetBottleList.any((e) => e.productId == item.productId)) {
+  //             discountedPetBottleList.add(item);
+  //           } else {
+  //             int index = discountedPetBottleList.indexWhere((e) => e.productId == item.productId);
+  //             discountedPetBottleList[index] = item;
+  //           }
+  //         } else {
+  //           discountedPetBottleList.removeWhere((e) => e.productId == item.productId);
+  //         }
+  //         notifyListeners();
   //       }
   //     }
   //   });
   // }
+
+  void _syncDiscountList(ProductModel item) {
+    double fetched = item.fetchedPrice ?? item.price;
+    double minAllowedPrice = fetched * 0.80;
+
+    if (item.price < minAllowedPrice) {
+      int index = discountedPetBottleList.indexWhere((e) => e.productId == item.productId);
+      if (index == -1) {
+        discountedPetBottleList.add(item);
+      } else {
+        discountedPetBottleList[index] = item;
+      }
+    } else {
+      discountedPetBottleList.removeWhere((e) => e.productId == item.productId);
+    }
+  }
+
   void validateAndSetPetBottlePrice(BuildContext context, ProductModel item, String value) {
     _priceValidationDebounce?.cancel();
     _priceValidationDebounce = Timer(const Duration(milliseconds: 1000), () {
@@ -6484,22 +6519,22 @@ class SalesExecutiveProvider with ChangeNotifier {
         } else {
           item.price = p;
           item.priceController.text = p.toStringAsFixed(1);
-          double minAllowedPrice = fetched * 0.80;
-          if (p < minAllowedPrice) {
-            if (!discountedPetBottleList.any((e) => e.productId == item.productId)) {
-              discountedPetBottleList.add(item);
-            } else {
-              int index = discountedPetBottleList.indexWhere((e) => e.productId == item.productId);
-              discountedPetBottleList[index] = item;
-            }
-          } else {
-            discountedPetBottleList.removeWhere((e) => e.productId == item.productId);
-          }
+          _syncDiscountList(item);
+          calculateOrderTotalDebounced(context);
           notifyListeners();
         }
       }
     });
   }
+
+  void validateAndSetPetBottleSalesCount(BuildContext context, ProductModel item, int count) {
+    item.salesCount = count;
+    _syncDiscountList(item);
+    calculateOrderTotalDebounced(context);
+    notifyListeners();
+  }
+
+
   /// fetch sales executive routes
   int selectedRouteIndex = -1;
   int selectedHomeRouteIndex = -1;
@@ -20120,6 +20155,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   List<SelectedCouponModel> selectedCoupons = [];
+
+  void clearSelectedCouponsList() {
+    selectedCoupons.clear();
+    notifyListeners();
+  }
 
   void addSelectedCoupon(SelectedCouponModel model) {
     selectedCoupons

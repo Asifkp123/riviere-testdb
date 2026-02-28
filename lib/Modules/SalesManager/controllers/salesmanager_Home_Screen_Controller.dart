@@ -1463,7 +1463,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   String regionId,
   DateTime startDate,
   DateTime endDate,
-) async {
+)
+  async {
   try {
     log("Fetching from backend...");
 
@@ -1532,7 +1533,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     // ===============================
 
     final buildingData = data['buildingOverView'] ?? {};
-
     buildingOverView = [
       ChartData(
         delivered: buildingData['delivered'] ?? 0,
@@ -1540,6 +1540,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         cancelled: buildingData['cancelled'] ?? 0,
       ),
     ];
+    totalBuildings = buildingData['total'] ??
+        ((buildingData['delivered'] ?? 0) +
+            (buildingData['pending'] ?? 0) +
+            (buildingData['cancelled'] ?? 0));
+    totalDeliveredBuilding = buildingData['delivered'] ?? 0;
+    totalPendingBuilding = buildingData['pending'] ?? 0;
+    totalCancelledBuildings = buildingData['cancelled'] ?? 0;
 
     // ===============================
     // PROGRESS ARRAYS

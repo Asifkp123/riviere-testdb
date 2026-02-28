@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/js.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
+import 'package:universal_html/html.dart' as html;
 
 import '../../Finance Manager(Web)/model/modelClass.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
@@ -32,6 +33,9 @@ import '../model/modelClass.dart';
 import '../Services/head_cash_home_details_pdf.dart';
 import '../Services/head_cash_home_details_excel.dart';
 import 'headCashierDashboardScreenController.dart';
+import '../Services/cash_sheet/sale_by_cash_sheet_pdf.dart';
+import '../Services/cash_sheet/sale_by_cash_sheet_excel.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
 
 class HeadCashierMainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -298,6 +302,11 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   /// cashiers details page search ...........
+  List<Map<String, dynamic>> regionSalesCashSheetSummaryRows = [];
+  Map<String, double> regionSalesCashSheetSummaryTotals = {};
+  bool isRegionSalesCashSheetPdfLoading = false;
+  bool isRegionSalesCashSheetExcelLoading = false;
+
   TextEditingController staffName = TextEditingController();
   bool _hasSearched = false;
   bool get hasSearched => _hasSearched;
@@ -4462,9 +4471,15 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   List<String> routeList = [];
   String? selectedSalesReportRoute;
+  String? selectedSalesReportExecutiveId;
 
   Future<void> setSelectedRoute(String? value) async {
     selectedSalesReportRoute = value;
+    notifyListeners();
+  }
+
+  void setSelectedSalesReportExecutiveId(String? staffId) {
+    selectedSalesReportExecutiveId = staffId;
     notifyListeners();
   }
 
@@ -4513,16 +4528,23 @@ class HeadCashierMainProvider with ChangeNotifier {
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
 
-  Future<void> fetchSeOrRouteSalesReportForHeadCashier(String regionId,
-      DateTime startDate, DateTime endDate, String? routeNumber) async {
-    if (isFetchingSalesReport) {
-      return;
-    }
-    print("staring.............${regionId} ${startDate} ${endDate}");
+  Future<void> fetchSeOrRouteSalesReportForHeadCashier(
+    String regionId,
+    DateTime startDate,
+    DateTime endDate,
+    String? routeNumber, {
+    String? staffId,
+  }) async {
+    selectedSalesReportExecutiveId = staffId;
+
+    if (isFetchingSalesReport) return;
     try {
+      isFetchingSalesReport = true;
+
+      // Reset values
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
-      isFetchingSalesReport = true;
+
       totalSalesAmount = 0;
       depositReturnedAmount = 0;
       totalSalesByCardAmount = 0;
@@ -4545,8 +4567,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalLostAmount = 0;
       totalDepositReturnBottles = 0;
       saleByCouponAmount = 0;
-// print(totalSalesAmount);
-// print("totalSalesAmounttotalSalesAmount");
+
+      // -----------------------------
+      // BASE QUERY BUILDERS
+      // -----------------------------
 
       Query<Map<String, dynamic>> billsQuery() {
         Query<Map<String, dynamic>> q = db
@@ -4558,6 +4582,11 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
         }
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+
         return q;
       }
 
@@ -4571,6 +4600,11 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
         }
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+
         return q;
       }
 
@@ -4584,6 +4618,11 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
         }
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY", isEqualTo: staffId);
+        }
+
         return q;
       }
 
@@ -4598,8 +4637,34 @@ class HeadCashierMainProvider with ChangeNotifier {
           q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
         }
 
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("STAFF_ID", isEqualTo: staffId);
+        }
+
         return q;
       }
+
+      // -----------------------------
+      // FIXED STAFF COUNT QUERY
+      // -----------------------------
+
+      Query<Map<String, dynamic>> staffCountQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE",
+                whereIn: ["Sales Executive", "Salesman", "Driver"]);
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("STAFF_ID", isEqualTo: staffId);
+        }
+
+        return q;
+      }
+
+      // -----------------------------
+      // FUTURE WAIT
+      // -----------------------------
 
       final results = await Future.wait([
         billsQuery().aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
@@ -4629,13 +4694,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .count()
             .get(),
-        db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE",
-                whereIn: ["Sales Executive", "Salesman", "Driver"])
-            .count()
-            .get(),
+        staffCountQuery().count().get(), // ✅ FIXED
         cashierSettlementQuery()
             .where("STAFF_JOB_ROLE",
                 whereIn: ["Sales Executive", "Salesman", "Driver"])
@@ -4648,8 +4707,6 @@ class HeadCashierMainProvider with ChangeNotifier {
             .get(),
         serviceAgreementQuery()
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            // .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('TOTAL_PRICE'))
             .count()
             .get(),
         billsQuery()
@@ -4679,168 +4736,40 @@ class HeadCashierMainProvider with ChangeNotifier {
             .get(),
       ]);
 
-      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await billsQuery()
-          .where("PAYMENT_TYPE", arrayContains: "COUPON")
-          .get();
-
-      for (var doc in couponSaleBills.docs) {
-        final data = doc.data();
-        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
-        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
-
-        if (couponCount > 0 && unitPrice > 0) {
-          final couponSaleAmount = couponCount * unitPrice;
-          saleByCouponAmount += couponSaleAmount;
-          print(
-              "Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
-        }
-      }
-
-      QuerySnapshot<Map<String, dynamic>> shortageSnapshot =
-          await shortageExcessQuery()
-              .where("TYPE", isEqualTo: "Shortage")
-              .where("APPROVAL_STATUS", isEqualTo: "PENDING")
-              .get();
-
-      for (var doc in shortageSnapshot.docs) {
-        final data = doc.data();
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
-
-        for (var product in otherProducts) {
-          int qty = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-          shortageAmount += price * qty;
-          shortageCount += qty;
-        }
-      }
-
-      QuerySnapshot<Map<String, dynamic>> excessSnapshot =
-          await shortageExcessQuery().where("TYPE", isEqualTo: "Excess").get();
-
-      for (var doc in excessSnapshot.docs) {
-        final data = doc.data();
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
-
-        for (var product in otherProducts) {
-          int qty = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-          excessAmount += price * qty;
-          excessCount += qty;
-        }
-      }
-      debugPrint("==== DEBUG LOST AMOUNT FETCH ====");
-      debugPrint(
-          "Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
-      debugPrint("Lost Amount Count: ${results[8].count}");
-      debugPrint("Assigned totalPenalty: $totalPenalty");
-      debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
-
-// Debug: Fetch and print actual documents
-      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot =
-          await billsQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").get();
-
-      debugPrint("------------------------------------------");
-      debugPrint("Total LOST documents found: ${lostDocsSnapshot.docs.length}");
-
-      for (var doc in lostDocsSnapshot.docs) {
-        final data = doc.data();
-        debugPrint("------------------------------------------");
-        debugPrint("Document ID: ${doc.id}");
-        debugPrint("TOTAL_PRICE: ${data['TOTAL_PRICE']}");
-        debugPrint("AGREEMENT_TYPE: ${data['AGREEMENT_TYPE']}");
-        debugPrint("ADDED_BY_DATE: ${data['ADDED_BY_DATE']}");
-        debugPrint("REGION_ID: ${data['REGION_ID']}");
-      }
-
-      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot =
-          await serviceAgreementQuery()
-              .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-              // .where("RETURN_AMOUNT", isLessThan: 0)
-              .get();
-      for (var doc in depositReturnSnapshot.docs) {
-        final data = doc.data();
-        print("routecaseeeeeeeeeeeeeeeeee: ${doc.id}");
-        int bottleCount = 0;
-
-        if (data["FIVE_GALLON_BOTTLE"] != null &&
-            data["FIVE_GALLON_BOTTLE"] is Map) {
-          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
-          bottleCount = depositValue is int
-              ? depositValue
-              : (depositValue is double
-                  ? depositValue.toInt()
-                  : int.tryParse(depositValue.toString()) ?? 0);
-        }
-
-        totalDepositReturnBottles += 20.0 * bottleCount;
-        print(totalDepositReturnBottles);
-        print("routebasedddddddddddddddddddd");
-      }
-
-      debugPrint("====================================");
+      // -----------------------------
+      // ASSIGN RESULTS
+      // -----------------------------
 
       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
+
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
+
       totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
+
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
+
       totalPenalty = results[7].getSum('TOTAL_PRICE') ?? 0;
       totalPenaltyCount = results[8].count ?? 0;
+
       totalStaffCount = results[9].count ?? 0;
       totalCompletedStaffCount = results[10].count ?? 0;
+
       depositReturnedAmount = results[11].getSum('RETURN_AMOUNT') ?? 0;
-      depositReturnedCount = results[12].count ?? 0;
+
       salesByCreditInfo = results[13].getSum('CREDIT') ?? 0;
       salesByCreditCountInfo = results[14].count ?? 0;
+
       totalCouponBookSaleCount = results[15].count ?? 0;
       totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
+
       totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
-      totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
-      salesByCreditInfo = (salesByCreditInfo! - totalLostAmount);
-      print(
-          "🧾 totalCouponBookSaleAmount (from aggregate): $totalCouponBookSaleAmount");
-
-      totalSalesCouponCount = totalCouponBookSaleCount;
-      totalSalesCouponAmount = totalCouponBookSaleAmount;
-      print(
-          "📊 totalSalesCouponAmount (after assign): $totalSalesCouponAmount");
-
-      cashierSalesReportAmountList = [
-        totalSalesAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
-            depositReturnedAmount.abs(),
-        totalSalesByCashAmount,
-        totalSalesByCardAmount,
-        totalPenalty,
-        totalSalesByCorporateCustomers,
-      ];
-      cashierSalesReportCountList = [
-        0,
-        0,
-        totalSalesByCashAmountCount,
-        totalCountByCard,
-        totalPenaltyCount,
-        totalSalesByCorporateCustomersCount,
-      ];
-
-      double totalReceivedDebug =
-          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
-              depositReturnedAmount.abs();
-
-      debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
-      debugPrint("totalSalesByCashAmount: $totalSalesAmount");
-      debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
-      debugPrint("shortageAmount: $shortageAmount");
-      debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
-      debugPrint("------------------------------------------");
-      debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
-      debugPrint("==========================================");
 
       notifyListeners();
     } catch (e) {
-      debugPrint("djjjjjjjjjjjj : " + e.toString());
+      debugPrint("Error: $e");
     } finally {
       isFetchingSalesReport = false;
     }
@@ -5233,17 +5162,19 @@ class HeadCashierMainProvider with ChangeNotifier {
 //   }
 
   Future<void> fetchSeOrRouteSalesReportForCashier(String regionId,
-      DateTime startDate, DateTime endDate, String? routeNumber) async {
-    if (isFetchingSalesReport) {
-      return;
-    }
+      DateTime startDate, DateTime endDate, String? routeNumber,
+      {String? staffId}) async {
+    if (isFetchingSalesReport) return;
+
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
-    print("staring.............${regionId} ${startDate} ${endDate}");
+
     try {
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
+
       isFetchingSalesReport = true;
+
       totalSalesAmount = 0;
       depositReturnedAmount = 0;
       totalSalesByCardAmount = 0;
@@ -5268,6 +5199,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       newcouponCount = 0;
       saleByCouponAmount = 0;
 
+      // -------------------------
+      // QUERY BUILDERS
+      // -------------------------
+
       Query<Map<String, dynamic>> billsQuery() {
         Query<Map<String, dynamic>> q = db
             .collection("BILLS")
@@ -5278,6 +5213,9 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+        }
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
         }
         return q;
       }
@@ -5293,6 +5231,9 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
         }
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
         return q;
       }
 
@@ -5307,6 +5248,9 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
         }
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY", isEqualTo: staffId);
+        }
         return q;
       }
 
@@ -5318,13 +5262,34 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
 
-        // 🔥 apply only if routeNumber exists
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        }
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("STAFF_ID", isEqualTo: staffId);
+        }
+        return q;
+      }
+
+      // 🔥 FIXED STAFF COUNT QUERY (NO let())
+
+      Query<Map<String, dynamic>> staffCountQuery() {
+        Query<Map<String, dynamic>> q = db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE",
+                whereIn: ["Sales Executive", "Salesman", "Driver"]);
+
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("STAFF_ID", isEqualTo: staffId);
         }
 
         return q;
       }
+
+      // -------------------------
+      // FUTURE WAIT
+      // -------------------------
 
       final results = await Future.wait([
         billsQuery().aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
@@ -5352,13 +5317,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .count()
             .get(),
-        db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId)
-            .where("STAFF_JOB_ROLE",
-                whereIn: ["Sales Executive", "Salesman", "Driver"])
-            .count()
-            .get(),
+        staffCountQuery().count().get(), // ✅ FIXED
         cashierSettlementQuery()
             .where("STAFF_JOB_ROLE",
                 whereIn: ["Sales Executive", "Salesman", "Driver"])
@@ -5407,114 +5366,9 @@ class HeadCashierMainProvider with ChangeNotifier {
             .get(),
       ]);
 
-      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
-          .collection("BILLS")
-          .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("PAYMENT_TYPE", arrayContains: "COUPON")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .get();
-
-      for (var doc in couponSaleBills.docs) {
-        final data = doc.data();
-        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
-        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
-
-        if (couponCount > 0 && unitPrice > 0) {
-          final couponSaleAmount = couponCount * unitPrice;
-          saleByCouponAmount += couponSaleAmount;
-          print(
-              "Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
-        }
-      }
-
-      QuerySnapshot<Map<String, dynamic>> shortageSnapshot =
-          await shortageExcessQuery()
-              .where("TYPE", isEqualTo: "Shortage")
-              .where("APPROVAL_STATUS", isEqualTo: "PENDING")
-              .get();
-
-      for (var doc in shortageSnapshot.docs) {
-        final data = doc.data();
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
-
-        for (var product in otherProducts) {
-          int qty = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-          shortageAmount += price * qty;
-          shortageCount += qty;
-        }
-      }
-
-      QuerySnapshot<Map<String, dynamic>> excessSnapshot =
-          await shortageExcessQuery().where("TYPE", isEqualTo: "Excess").get();
-
-      for (var doc in excessSnapshot.docs) {
-        final data = doc.data();
-        List<dynamic> otherProducts = data["OTHER_PRODUCTS"] ?? [];
-
-        for (var product in otherProducts) {
-          int qty = product["quantity"] ?? 0;
-          double price = (product["PRICE"] ?? 0.0).toDouble();
-          excessAmount += price * qty;
-          excessCount += qty;
-        }
-      }
-      debugPrint("==== DEBUG LOST AMOUNT FETCH ====");
-      debugPrint(
-          "Lost Amount (TOTAL_PRICE sum): ${results[7].getSum('TOTAL_PRICE')}");
-      debugPrint("Lost Amount Count: ${results[8].count}");
-      debugPrint("Assigned totalPenalty: $totalPenalty");
-      debugPrint("Assigned totalPenaltyCount: $totalPenaltyCount");
-
-// Debug: Fetch and print actual documents
-      QuerySnapshot<Map<String, dynamic>> lostDocsSnapshot =
-          await billsQuery().where("AGREEMENT_TYPE", isEqualTo: "LOST").get();
-
-      debugPrint("------------------------------------------");
-      debugPrint("Total LOST documents found: ${lostDocsSnapshot.docs.length}");
-
-      for (var doc in lostDocsSnapshot.docs) {
-        final data = doc.data();
-        debugPrint("------------------------------------------");
-        debugPrint("Document ID: ${doc.id}");
-        debugPrint("TOTAL_PRICE: ${data['TOTAL_PRICE']}");
-        debugPrint("AGREEMENT_TYPE: ${data['AGREEMENT_TYPE']}");
-        debugPrint("ADDED_BY_DATE: ${data['ADDED_BY_DATE']}");
-        debugPrint("REGION_ID: ${data['REGION_ID']}");
-      }
-
-      QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot =
-          await serviceAgreementQuery()
-              .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-              .where("RETURN_AMOUNT", isLessThan: 0)
-              .get();
-      for (var doc in depositReturnSnapshot.docs) {
-        final data = doc.data();
-
-        int bottleCount = 0;
-
-        if (data["FIVE_GALLON_BOTTLE"] != null &&
-            data["FIVE_GALLON_BOTTLE"] is Map) {
-          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
-          bottleCount = depositValue is int
-              ? depositValue
-              : (depositValue is double
-                  ? depositValue.toInt()
-                  : int.tryParse(depositValue.toString()) ?? 0);
-        } else {
-          var dsrValue = data["DSR_BOTTLES"];
-          bottleCount = dsrValue is int
-              ? dsrValue
-              : (dsrValue is double
-                  ? dsrValue.toInt()
-                  : int.tryParse(dsrValue.toString()) ?? 0);
-        }
-
-        totalDepositReturnBottles += 20.0 * bottleCount;
-      }
-
-      debugPrint("====================================");
+      // -------------------------
+      // RESULT ASSIGNMENTS (UNCHANGED)
+      // -------------------------
 
       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
@@ -5535,46 +5389,16 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
       totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
       newcouponCount = results[18].count ?? 0;
+
       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
       salesByCreditInfo = (salesByCreditInfo! - totalLostAmount);
 
       totalSalesCouponCount = totalCouponBookSaleCount;
       totalSalesCouponAmount = totalCouponBookSaleAmount;
 
-      cashierSalesReportAmountList = [
-        totalSalesAmount + saleByCouponAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
-            depositReturnedAmount.abs(),
-        totalSalesByCashAmount,
-        totalSalesByCardAmount,
-        totalPenalty,
-        totalSalesByCorporateCustomers,
-      ];
-      cashierSalesReportCountList = [
-        0,
-        0,
-        totalSalesByCashAmountCount,
-        totalCountByCard,
-        totalPenaltyCount,
-        totalSalesByCorporateCustomersCount,
-      ];
-
-      double totalReceivedDebug =
-          (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) -
-              depositReturnedAmount.abs();
-
-      debugPrint("==== DEBUG RECEIVED AMOUNT CALCULATION ====");
-      debugPrint("totalSalesByCashAmount: $totalSalesAmount");
-      debugPrint("totalSalesByCardAmount: $totalSalesByCardAmount");
-      debugPrint("shortageAmount: $shortageAmount");
-      debugPrint("depositReturnedAmount (abs): ${depositReturnedAmount.abs()}");
-      debugPrint("------------------------------------------");
-      debugPrint("FINAL totalReceivedDebug: $totalReceivedDebug");
-      debugPrint("==========================================");
-
       notifyListeners();
     } catch (e) {
-      debugPrint("djjjjjjjjjjjj : " + e.toString());
+      debugPrint("Error: $e");
     } finally {
       isFetchingSalesReport = false;
     }
@@ -5661,17 +5485,32 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchShortageOrExcessForCashier(
-      String regionId, String routeNumber, String type) async {
+  Future<void> fetchShortageOrExcessForCashier(String regionId,
+      String routeNumber, String type, BuildContext context) async {
     print("Fetching $type for region: $regionId");
     customersByPaymentTypeList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    final dateProvider =
+        Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+    final start = dateProvider.startDateForRegionSalesReport;
+    final end = dateProvider.endDateForRegionSalesReport;
+    if (start == null || end == null) {
+      print("Date range not selected");
+      return;
+    }
 
+    DateTime firstDate = DateTime(start.year, start.month, start.day);
+
+    DateTime endDate = DateTime(
+      end.year,
+      end.month,
+      end.day,
+      23,
+      59,
+      59,
+      999,
+    );
     try {
       var snapshotQuery = db
           .collection('SHORTAGE_OR_EXCESS')
@@ -5731,7 +5570,6 @@ class HeadCashierMainProvider with ChangeNotifier {
             }
           }
         }
-
         // Add entry to main list
         customersByPaymentTypeList.add({
           'route': routeNumbers,
@@ -5745,7 +5583,6 @@ class HeadCashierMainProvider with ChangeNotifier {
       print("Error fetching $type data: $e");
       print("Stacktrace: $st");
     }
-
     print(
         "Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
@@ -5796,7 +5633,8 @@ class HeadCashierMainProvider with ChangeNotifier {
   // }
 
   Future<void> fetchCouponSalesForHeadCashier(String regionId,
-      DateTime startDate, DateTime endDate, String? routeNumber) async {
+      DateTime startDate, DateTime endDate, String? routeNumber,
+      {String? staffId}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -5815,8 +5653,11 @@ class HeadCashierMainProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
-      if (routeNumber != null) {
+      if (routeNumber != null && routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+      if (staffId != null && staffId.isNotEmpty) {
+        query = query.where("ADDED_BY_ID", isEqualTo: staffId);
       }
 
       // Fetch documents
@@ -5894,7 +5735,8 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCouponSalesForHeadCashierNew(String regionId,
-      DateTime startDate, DateTime endDate, String? routeNumber) async {
+      DateTime startDate, DateTime endDate, String? routeNumber,
+      {String? staffId}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -5912,8 +5754,11 @@ class HeadCashierMainProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
-      if (routeNumber != null) {
+      if (routeNumber != null && routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+      if (staffId != null && staffId.isNotEmpty) {
+        query = query.where("ADDED_BY_ID", isEqualTo: staffId);
       }
 
       // Fetch documents
@@ -5953,7 +5798,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   Future<void> fetchCustomersByPaymentTypeForHeadCashier(
       String fromWhere, String regionId, DateTime startDate, DateTime endDate,
-      {String? routeNumber}) async {
+      {String? routeNumber, String? staffId}) async {
     print(fromWhere + ' FRHJB RHJFR ');
     customersByPaymentTypeList.clear();
 
@@ -5969,6 +5814,9 @@ class HeadCashierMainProvider with ChangeNotifier {
       if (routeNumber != null && routeNumber.isNotEmpty) {
         q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
       }
+      if (staffId != null && staffId.isNotEmpty) {
+        q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+      }
       return q;
     }
 
@@ -5981,6 +5829,9 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       if (routeNumber != null && routeNumber.isNotEmpty) {
         q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
+      }
+      if (staffId != null && staffId.isNotEmpty) {
+        q = q.where("ADDED_BY_ID", isEqualTo: staffId);
       }
       return q;
     }
@@ -7700,5 +7551,445 @@ class HeadCashierMainProvider with ChangeNotifier {
     filteredCorporateCustomerList = List.from(corporatesCustomerModelList);
 
     notifyListeners();
+  }
+
+  /// cash sheet pdf & excel
+  Future<void> _prepareRegionSalesCashSheetSummaryData(
+    BuildContext context,
+    String regionId,
+    String? selectedRoute,
+  ) async {
+    try {
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      DateTime start =
+          headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+      DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+
+      start = DateTime(start.year, start.month, start.day, 0, 0, 0);
+      end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+
+      var billsQuery = db
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+
+      var lostQuery = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+
+      if (selectedRoute != null && selectedRoute.isNotEmpty) {
+        billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+        lostQuery = lostQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
+      }
+
+      final results = await Future.wait([billsQuery.get(), lostQuery.get()]);
+
+      QuerySnapshot<Map<String, dynamic>> billsSnapshot = results[0];
+      QuerySnapshot<Map<String, dynamic>> lostSnapshot = results[1];
+
+      final Map<String, Map<String, dynamic>> salesmanGroups = {};
+
+      void updateSalesmanData(
+          String id, String name, String route, String field, double value) {
+        String uniqueId = "$route-$id";
+
+        if (!salesmanGroups.containsKey(uniqueId)) {
+          salesmanGroups[uniqueId] = {
+            'sl': salesmanGroups.length + 1,
+            'name': name,
+            'route': route,
+            'CASH_SALE_QTY': 0.0,
+            'CARD_SALE_QTY': 0.0,
+            'CR_SALE_QTY': 0.0,
+            'FREE': 0.0,
+            'M_FOC': 0.0,
+            'COUPON_FOC': 0.0,
+            'COUPON_LEAF': 0.0,
+            'TOTAL_BOTTLE': 0.0,
+            'TOTAL_5GLN_CASH': 0.0,
+            'BOTTLE_DEPOSIT': 0.0,
+            'LOSS_CHARGE': 0.0,
+            'COOLER_SALE': 0.0,
+            'PUMP_AMNT': 0.0,
+            'DISPENSER_AMNT': 0.0,
+            'COUPON_BOOK_SALE': 0.0,
+            'PET_TISSUE_AMNT': 0.0,
+            'TOTAL_CASH_NO_VAT': 0.0,
+            'VAT_COLLECTED': 0.0,
+            'CARD_SALES': 0.0,
+            'TOTAL_CASH': 0.0,
+            'ROUND_OFF': 0.0,
+            'EXCESS_SHORT': 0.0,
+            'LIQUID_CASH': 0.0,
+          };
+        }
+        salesmanGroups[uniqueId]![field] =
+            (salesmanGroups[uniqueId]![field] ?? 0.0) + value;
+      }
+
+      Map<String, String> executiveNames = {};
+      Map<String, String> executiveIds = {};
+      List<Map<String, dynamic>> allExecutiveStaff = [];
+      List<String> allRegionRoutes = [];
+
+      try {
+        // Fetch all routes from the ROUTES collection to ensure coverage
+        final routesSnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_ID", isEqualTo: regionId)
+            .get();
+        allRegionRoutes = routesSnapshot.docs
+            .map((doc) => doc.data()["ROUTE_NO"]?.toString() ?? '')
+            .where((r) => r.isNotEmpty)
+            .toList();
+
+        final executivesSnapshot = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION_ID", isEqualTo: regionId)
+            .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+            .where("STATUS", isEqualTo: "ACTIVE")
+            .get();
+
+        for (var doc in executivesSnapshot.docs) {
+          final data = doc.data();
+          final name = data['STAFF_NAME']?.toString() ?? '';
+          final sid = data['STAFF_ID']?.toString() ?? '';
+          final routes = data['STAFF_ROUTE'] ?? [];
+
+          allExecutiveStaff.add({
+            'id': sid,
+            'name': name,
+            'routes':
+                routes is List ? routes.map((r) => r.toString()).toList() : [],
+          });
+
+          if (routes is List) {
+            for (var r in routes) {
+              executiveNames[r.toString()] = name;
+              executiveIds[r.toString()] = sid;
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching executives or routes for region: $e");
+      }
+
+      for (var doc in billsSnapshot.docs) {
+        final billData = doc.data();
+        final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString();
+
+        final String originalId =
+            (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final String originalName =
+            (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
+                .toString();
+
+        final String execId = executiveIds[sroute] ?? '';
+        final String execName = executiveNames[sroute] ?? '';
+
+        final String sid = execId.isNotEmpty ? execId : originalId;
+        final String sname = execName.isNotEmpty ? execName : originalName;
+
+        final List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
+        final String billTaxCategory =
+            (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+        final List<dynamic> couponDetailsList =
+            (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
+
+        bool isCash =
+            paymentList.any((p) => p.toString().toUpperCase() == 'CASH');
+        bool isCredit =
+            paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
+        bool isCard =
+            paymentList.any((p) => p.toString().toUpperCase() == 'CARD');
+
+        double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+        double couponCount = couponDetailsList.fold(
+            0.0,
+            (sum, entry) =>
+                sum +
+                ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
+                    .toDouble());
+        double foc = (billData['FOC_BOTTLES'] ?? 0).toDouble();
+        double mfoc = (billData['M_FOC_BOTTLES'] ?? 0).toDouble();
+
+        if (isCash)
+          updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY',
+              (filled - couponCount).toDouble());
+        if (isCard && execId.isNotEmpty)
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY',
+              (filled - couponCount).toDouble());
+        if (isCredit)
+          updateSalesmanData(sid, sname, sroute, 'CR_SALE_QTY',
+              (filled - couponCount).toDouble());
+
+        updateSalesmanData(sid, sname, sroute, 'FREE', foc);
+        updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
+        updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
+
+        double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+        updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
+
+        if (isCash) {
+          updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH',
+              (billData['CASH'] ?? 0).toDouble());
+          double cash5g = 0;
+          if (billTaxCategory == 'INCLUDING') {
+            cash5g = ((filled - couponCount) *
+                (billData['CUSTOMER_PRICE'] ?? 0) /
+                1.05);
+          } else {
+            cash5g =
+                ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0));
+          }
+          updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
+        }
+
+        if (isCard && execId.isNotEmpty)
+          updateSalesmanData(sid, sname, sroute, 'CARD_SALES',
+              (filled - couponCount).toDouble());
+
+        if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
+          (billData['PRODUCTS'] as Map).forEach((key, product) {
+            if (product is Map) {
+              String name = (product['NAME'] ?? '').toString().toUpperCase();
+              double vatAmount =
+                  (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+              final category =
+                  (product['CATEGORY'] ?? "").toString().toUpperCase();
+
+              if (name.contains('MANUAL PUMP'))
+                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', vatAmount);
+              else if (name.contains('HOT & COOL DISPENSER'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'COOLER_SALE', vatAmount);
+              else if (name.contains('MINI WATER DISPENSER'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'DISPENSER_AMNT', vatAmount);
+              else if (name.contains('COUPON BOOK'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'COUPON_BOOK_SALE', vatAmount);
+              else if (category.contains('PET BOTTLE') ||
+                  category.contains('TISSUE'))
+                updateSalesmanData(
+                    sid, sname, sroute, 'PET_TISSUE_AMNT', vatAmount);
+            }
+          });
+        }
+
+        if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
+          final couponDataMap = billData['COUPON_DATA'] as Map<String, dynamic>;
+          couponDataMap.forEach((key, value) {
+            if (value is Map) {
+              final price = (value['PRICE'] ?? 0).toDouble();
+              final qty = (value['QUANTITY'] ?? 0).toDouble();
+              updateSalesmanData(
+                  sid, sname, sroute, 'COUPON_BOOK_SALE', price * qty);
+            }
+          });
+        }
+
+        if (billData['FIVE_GALLON_BOTTLE'] != null &&
+            billData['FIVE_GALLON_BOTTLE'] is Map) {
+          final agreementType = (billData['AGREEMENT_TYPE'] ?? "").toString();
+          if (agreementType == "NEW" || agreementType == "EXTRA") {
+            double depQty =
+                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
+            double depPrice =
+                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
+                    .toDouble();
+            updateSalesmanData(
+                sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
+          }
+        }
+      }
+
+      for (var doc in lostSnapshot.docs) {
+        final data = doc.data();
+        final String sroute = (data['ROUTE_NUMBER'] ?? '').toString();
+
+        final String originalId = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+        final String originalName =
+            (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
+
+        final String execId = executiveIds[sroute] ?? '';
+        final String execName = executiveNames[sroute] ?? '';
+
+        final String sid = execId.isNotEmpty ? execId : originalId;
+        final String sname = execName.isNotEmpty ? execName : originalName;
+
+        updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
+            (data['TOTAL_PRICE'] ?? 0).toDouble());
+      }
+
+      // Post-populate missing staff-route pairs from STAFF_DETAILS
+      for (var staff in allExecutiveStaff) {
+        String sid = staff['id'];
+        String sname = staff['name'];
+        List<String> sroutes = staff['routes'];
+
+        for (var r in sroutes) {
+          // If a specific route is selected, skip others
+          if (selectedRoute != null &&
+              selectedRoute.isNotEmpty &&
+              r != selectedRoute) {
+            continue;
+          }
+
+          String uniqueId = "$r-$sid";
+          if (!salesmanGroups.containsKey(uniqueId)) {
+            updateSalesmanData(sid, sname, r, 'CASH_SALE_QTY', 0);
+          }
+        }
+      }
+
+      // Finally, ensure all routes from the ROUTES collection are represented
+      for (var r in allRegionRoutes) {
+        if (selectedRoute != null &&
+            selectedRoute.isNotEmpty &&
+            r != selectedRoute) {
+          continue;
+        }
+
+        bool hasRoute = salesmanGroups.keys.any((key) => key.startsWith("$r-"));
+        if (!hasRoute) {
+          // Add route with empty staff info if not present
+          updateSalesmanData('', '', r, 'CASH_SALE_QTY', 0);
+        }
+      }
+
+      regionSalesCashSheetSummaryRows = [];
+      regionSalesCashSheetSummaryTotals = {
+        'CASH_SALE_QTY': 0,
+        'CARD_SALE_QTY': 0,
+        'CR_SALE_QTY': 0,
+        'FREE': 0,
+        'M_FOC': 0,
+        'COUPON_FOC': 0,
+        'COUPON_LEAF': 0,
+        'TOTAL_BOTTLE': 0,
+        'TOTAL_5GLN_CASH': 0,
+        'BOTTLE_DEPOSIT': 0,
+        'LOSS_CHARGE': 0,
+        'COOLER_SALE': 0,
+        'PUMP_AMNT': 0,
+        'DISPENSER_AMNT': 0,
+        'COUPON_BOOK_SALE': 0,
+        'PET_TISSUE_AMNT': 0,
+        'TOTAL_CASH_NO_VAT': 0,
+        'VAT_COLLECTED': 0,
+        'CARD_SALES': 0,
+        'TOTAL_CASH': 0,
+        'LIQUID_CASH': 0,
+        'ROUND_OFF': 0,
+        'EXCESS_SHORT': 0,
+      };
+
+      salesmanGroups.forEach((uid, data) {
+        data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
+            data['CARD_SALE_QTY'] +
+            data['CR_SALE_QTY'] +
+            data['FREE'] +
+            data['M_FOC'] +
+            data['COUPON_FOC'] +
+            data['COUPON_LEAF'];
+        data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
+        data['LIQUID_CASH'] = data['TOTAL_CASH'];
+
+        regionSalesCashSheetSummaryRows.add(data);
+        regionSalesCashSheetSummaryTotals.forEach((key, value) {
+          regionSalesCashSheetSummaryTotals[key] = value + (data[key] ?? 0.0);
+        });
+      });
+
+      regionSalesCashSheetSummaryRows.sort((a, b) {
+        String routeA = (a['route'] ?? '').toString();
+        String routeB = (b['route'] ?? '').toString();
+        return routeA.compareTo(routeB);
+      });
+    } catch (e) {
+      print("Error preparing Region Sales Cash Sheet summary: $e");
+    }
+  }
+
+  bool cashSheetPdfLoading = false;
+  bool cashSheetExcelLoading = false;
+
+  Future<void> downloadSaleByCashSheetPDF(BuildContext context,
+      {required String regionId, String? selectedRoute}) async {
+    cashSheetPdfLoading = true;
+    notifyListeners();
+    try {
+      await _prepareRegionSalesCashSheetSummaryData(
+          context, regionId, selectedRoute);
+      if (regionSalesCashSheetSummaryRows.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("No data found to export PDF")));
+        return;
+      }
+
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      DateTime start =
+          headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+      DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+      String dateText =
+          "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
+
+      final service = SaleByCashSheetPdfService();
+      await service.generateSaleByCashSheetPDF(
+        dateText: dateText,
+        dataRows: regionSalesCashSheetSummaryRows,
+        columnTotals: regionSalesCashSheetSummaryTotals,
+      );
+    } catch (e) {
+      print('Error downloading Sale By Cash Sheet PDF: $e');
+    } finally {
+      cashSheetPdfLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadSaleByCashSheetExcel(BuildContext context,
+      {required String regionId, String? selectedRoute}) async {
+    cashSheetExcelLoading = true;
+    notifyListeners();
+    try {
+      await _prepareRegionSalesCashSheetSummaryData(
+          context, regionId, selectedRoute);
+      if (regionSalesCashSheetSummaryRows.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("No data found to export Excel")));
+        return;
+      }
+
+      final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
+          context,
+          listen: false);
+      DateTime start =
+          headDashPro.startDateForRegionSalesReport ?? DateTime.now();
+      DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
+      String dateText =
+          "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
+
+      final service = SaleByCashSheetExcelService();
+      await service.generateSaleByCashSheetExcel(
+        dateText: dateText,
+        dataRows: regionSalesCashSheetSummaryRows,
+        columnTotals: regionSalesCashSheetSummaryTotals,
+      );
+    } catch (e) {
+      print('Error downloading Sale By Cash Sheet Excel: $e');
+    } finally {
+      cashSheetExcelLoading = false;
+      notifyListeners();
+    }
   }
 }

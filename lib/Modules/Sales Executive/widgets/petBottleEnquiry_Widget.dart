@@ -118,8 +118,9 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               int? c = int.tryParse(value);
                                               if (c != null) {
                                                 item.salesCount = c;
-                                                provider.calculateOrderTotalDebounced(
-                                                    context);
+                                                provider.validateAndSetPetBottleSalesCount(context, item, c);
+                                                // provider.calculateOrderTotalDebounced(
+                                                //     context);
                                               }
                                             },
                                           ),

@@ -11421,7 +11421,8 @@ print("iscoming,,,,,,,,,,,,,,,,,,");
     required SummaryDetailsModel summaryData,
     required String agreementType,
     bool showDeliveryNote = false,
-  }) async {
+  })
+  async {
     print(summaryData);
     print("summary121212");
     final pdf = pw.Document();
@@ -11892,6 +11893,8 @@ print("iscoming,,,,,,,,,,,,,,,,,,");
     required pw.Font fontBold,
     required pw.Font fontMedium,
   }) {
+    print(" _buildVATTableForCompleteSale agreementType: $agreementType");
+    print(" summaryData.agreementType: ${summaryData.agreementType}");
     final taxCategory = customerData.customerTaxCategory ?? "EXCLUDING";
     final vatRate = 0.05; // 5% VAT
 
@@ -12002,9 +12005,11 @@ print("iscoming,,,,,,,,,,,,,,,,,,");
 
 
       // Skip Facility plan items (except tissue and except for LOST agreements)
-      if (item.productCategory == "Accessories" && item.plans == "Facility" && !isTissue) {
-        print("SKIPPING: Accessories with Facility plan - ${item.productName}");
-        continue; // Skip this item
+      if (item.productCategory == "Accessories" &&
+          item.plans == "Facility" &&
+          !isTissue &&
+          agreementType.toUpperCase() != "LOST") {
+        continue;
       }
 
       // Include products based on category and plan
@@ -12012,7 +12017,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,");
 
       if (item.productCategory == "Accessories") {
         // Include Accessories with Sale plan OR Tissue (regardless of plan)
-        shouldInclude = item.plans == "Sale" || isTissue;
+        shouldInclude = item.plans == "Sale" || isTissue || agreementType.toUpperCase() == "LOST";
         print("Accessories - shouldInclude: $shouldInclude (plan: ${item.plans}, isTissue: $isTissue)");
       } else if (item.productCategory == "Pet Bottles") {
         // Include all Pet Bottles (which includes tissue)
@@ -12331,7 +12336,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,");
 
       if (item.productCategory == "Accessories") {
         // Include Accessories with Sale plan OR Tissue (regardless of plan)
-        shouldInclude = item.plans == "Sale" || isTissue;
+        shouldInclude = item.plans == "Sale" || isTissue || summaryData.agreementType == "LOST";
         print("Accessories - shouldInclude: $shouldInclude (plan: ${item.plans}, isTissue: $isTissue)");
       } else if (item.productCategory == "Pet Bottles") {
         // Include all Pet Bottles (which includes tissue)

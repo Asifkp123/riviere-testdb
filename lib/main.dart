@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -228,7 +227,7 @@ void main() async {
   } else {
     await Firebase.initializeApp();
     FirebaseDatabase.instance.databaseURL =
-    "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
 
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
     bool weWantFatalErrorRecording = true;
@@ -251,116 +250,303 @@ void main() async {
     // NotificationService notificationService = NotificationService();
     // await notificationService.initialize();
     FirebaseFirestore.instance.settings =
-    const Settings(persistenceEnabled: false);
+        const Settings(persistenceEnabled: false);
   }
 
-  runApp(
-      MultiProvider(
-          providers: [
-            ChangeNotifierProvider(create: (context) => PaginationProvider(),),
-            ChangeNotifierProvider(create: (context) => ReportsProvider(),),
-            ChangeNotifierProvider(create: (context) => MainProvider(),),
-            ChangeNotifierProvider(create: (context) => SalesExecutiveProvider(),),
-            ChangeNotifierProvider(create: (context) => SalesmenHomescreenProvider(),),
-            ChangeNotifierProvider(create: (context) => ServiceAgreementProviderForSalesMan(),),
-            ChangeNotifierProvider(create: (context) => SaleReportScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => PaginationScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => StoreManagerProvider(),),
-            ChangeNotifierProvider(create: (context) => CustomerStatusScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => CustomerDetailsProvider(),),
-            ChangeNotifierProvider(create: (context) => SalesExecutiveHomeScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => SalesmanProvider_SalesManager(),),
-            ChangeNotifierProvider(create: (context) => SalesExecutiveScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => RouteProvider(),),
-            ChangeNotifierProvider(create: (context) => ServiceTechProvider(),),
-            ChangeNotifierProvider(create: (context) => SalesManagerHomeScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => DriverProviderForSalesManager(),),
-            ChangeNotifierProvider(create: (context) => NotificationScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => FinanceManagerProvider(),),
-            ChangeNotifierProvider(create: (context) => DashboardScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => CashierProvider(),),
-            ChangeNotifierProvider(create: (context) => LoginScreenProviderFM(),),
-            ChangeNotifierProvider(create: (context) => HeadCashierDashboardScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => HeadCashierProvider(),),
-            ChangeNotifierProvider(create: (context) => StoreManagerWebProvider(),),
-            ChangeNotifierProvider(create: (context) => DashboardScreenProviderForStoreManager(),),
-            ChangeNotifierProvider(create: (context) => InventoryScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => AdminProvider(),),
-            ChangeNotifierProvider(create: (context) => DashboardScreenProviderForAdmin(),),
-            ChangeNotifierProvider(create: (context) => AdminWebProvider(),),
-            ChangeNotifierProvider(create: (context) => AdminProviderTwo(),),
-            ChangeNotifierProvider(create: (context) => HomeScreenProviderForCC(),),
-            ChangeNotifierProvider(create: (context) => HomeScreenProvider(),),
-            ChangeNotifierProvider(create: (context) => BranchProvider(),),
-            ChangeNotifierProvider(create: (context) => InventoryProvider(),),
-            ChangeNotifierProvider(create: (context) => ServiceAgreementProviderForSalesMan(),),
-            ChangeNotifierProvider(create: (context) => DashboardScreenProviderForBM(),),
-            ChangeNotifierProvider(create: (context) => SideBarProvider(),),
-            ChangeNotifierProvider(create: (context) => SalesProvider(),),
-            ChangeNotifierProvider(create: (context) => CRMProvider(),),
-            ChangeNotifierProvider(create: (context) => CustomerProvider(),),
-            ChangeNotifierProvider(create: (context) => ServiceArgmntProvider(),),
-            ChangeNotifierProvider(create: (context) => SubscriberProvider(),),
-        ChangeNotifierProvider(create: (context) => ServiceArgmntProvider(),),
-            ChangeNotifierProvider(create: (context) => ServiceAgreementSEProvider(),),
-            ChangeNotifierProvider(create: (context) => GeneralProvider(),),
-            ChangeNotifierProvider(create: (context) => DashboardScreenProviderForGM(),),
-            ChangeNotifierProvider(create: (context) => LoginProvider(),),
-            ChangeNotifierProvider(create: (context) => SalesProviderGM(),),
-            ChangeNotifierProvider(create: (context) => SideBarProviderForGM(),),
-            ChangeNotifierProvider(create: (context) => ServiceAgreementProviderGM(),),
-            ChangeNotifierProvider(create: (context) => CreatephoneorderscreenProvider(),),
-            ChangeNotifierProvider(create: (context) => DriverProvider(),),
-            ChangeNotifierProvider(create: (context) => SaleReportScreenProviderForDriver(),),
-            ChangeNotifierProvider(create: (context) => StoreOperator_provider(),),
-            ChangeNotifierProvider(create: (context) => ServiceAgreementProviderForSE(),),
-            ChangeNotifierProvider(create: (context) => PendingTaskProviderNew(),),
-            // ChangeNotifierProvider(
-            //   create: (context) => DatabaseFunctionProvider(),
-            // ),
-            ChangeNotifierProvider(create: (context) => SalesManagerReportProvider(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForRiviere()),
-            ChangeNotifierProvider(create: (context) => AuthProviderForAdmin(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForSE(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForSalesMan(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForDriver(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForServiceTechnician(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForStoreOperator(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForSalesManager(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForBM(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForFM(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForGM(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForHC(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForStoreManager(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForCashier(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForCustomerCare(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForCustomerCareManager(),),
-            ChangeNotifierProvider(create: (context) => CustomerCareManagerDashboardProvider(),),
-            ChangeNotifierProvider(create: (context) => CustomerCareWebMainProvider(),),
-            //copy of customer care web main provider
-            ChangeNotifierProvider(create: (context) => CustomerCareWebProvider(),),
-            ChangeNotifierProvider(create: (context) => SalesManagerMainProvider(),),
-            ChangeNotifierProvider(create: (context) => PaginationProviderTest(),),
-            ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()), update: (context, salesExecutiveProvider, previous) => previous!..update(salesExecutiveProvider),),
-            ChangeNotifierProvider(create: (_) => MobileNumberProvider(),),
-            ChangeNotifierProvider(create: (context) => DbProviderForStoreOperator(),),
-            ChangeNotifierProvider(create: (context) => ActivityLogsProvider(),),
-            ChangeNotifierProvider(create: (context) => DBProviderForStoreManager(),),
-            ChangeNotifierProvider(create: (context) => PendingTasksProvider(),),
-            ChangeNotifierProvider(create: (context) => ServiceAgreementProvider(),),
-            ChangeNotifierProvider(create: (context) => HeadCashierMainProvider(),),
-            ChangeNotifierProvider(create: (context) => CashierSettlementProvider(),),
-            ChangeNotifierProvider(create: (context) => AuthProviderForServiceTechnician(),),
-            ChangeNotifierProvider(create: (context) => MapProvider(),),
-            ChangeNotifierProvider(create: (context) => Servicerequestcontrollers(),),
-            ChangeNotifierProvider(create: (context) => FinanaceManagerMainProvider(),),
-            ChangeNotifierProvider(create: (context) => StoreManagerNotificationProvider(),),
-            ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
-            ChangeNotifierProvider(create: (context) => ForTestProvider()),
-            ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
-            ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
-            ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
-          ], child: const MyApp()));
+  runApp(MultiProvider(providers: [
+    ChangeNotifierProvider(
+      create: (context) => PaginationProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ReportsProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => MainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesExecutiveProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesmenHomescreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ServiceAgreementProviderForSalesMan(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SaleReportScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => PaginationScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => StoreManagerProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CustomerStatusScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CustomerDetailsProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesExecutiveHomeScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesmanProvider_SalesManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesExecutiveScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => RouteProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ServiceTechProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesManagerHomeScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DriverProviderForSalesManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => NotificationScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => FinanceManagerProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DashboardScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CashierProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => LoginScreenProviderFM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => HeadCashierDashboardScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => HeadCashierProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => StoreManagerWebProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DashboardScreenProviderForStoreManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => InventoryScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AdminProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DashboardScreenProviderForAdmin(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AdminWebProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AdminProviderTwo(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => HomeScreenProviderForCC(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => HomeScreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => BranchProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => InventoryProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ServiceAgreementProviderForSalesMan(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DashboardScreenProviderForBM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SideBarProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CRMProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CustomerProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ServiceArgmntProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SubscriberProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ServiceArgmntProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ServiceAgreementSEProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => GeneralProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DashboardScreenProviderForGM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => LoginProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesProviderGM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SideBarProviderForGM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ServiceAgreementProviderGM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CreatephoneorderscreenProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DriverProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SaleReportScreenProviderForDriver(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => StoreOperator_provider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ServiceAgreementProviderForSE(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => PendingTaskProviderNew(),
+    ),
+    // ChangeNotifierProvider(
+    //   create: (context) => DatabaseFunctionProvider(),
+    // ),
+    ChangeNotifierProvider(
+      create: (context) => SalesManagerReportProvider(),
+    ),
+    ChangeNotifierProvider(create: (context) => AuthProviderForRiviere()),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForAdmin(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForSE(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForSalesMan(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForDriver(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForServiceTechnician(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForStoreOperator(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForSalesManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForBM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForFM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForGM(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForHC(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForStoreManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForCashier(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForCustomerCare(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForCustomerCareManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CustomerCareManagerDashboardProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CustomerCareWebMainProvider(),
+    ),
+    //copy of customer care web main provider
+    ChangeNotifierProvider(
+      create: (context) => CustomerCareWebProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesManagerMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => PaginationProviderTest(),
+    ),
+    ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(
+      create: (context) =>
+          SalesManProvider(context.read<SalesExecutiveProvider>()),
+      update: (context, salesExecutiveProvider, previous) =>
+          previous!..update(salesExecutiveProvider),
+    ),
+    ChangeNotifierProvider(
+      create: (_) => MobileNumberProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DbProviderForStoreOperator(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ActivityLogsProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DBProviderForStoreManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => PendingTasksProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ServiceAgreementProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => HeadCashierMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CashierSettlementProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForServiceTechnician(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => MapProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => Servicerequestcontrollers(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => FinanaceManagerMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => StoreManagerNotificationProvider(),
+    ),
+    ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
+    ChangeNotifierProvider(create: (context) => ForTestProvider()),
+    ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
+    ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
+    ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
+  ], child: const MyApp()));
 }
 
 class MyApp extends StatefulWidget {
@@ -382,8 +568,6 @@ class _MyAppState extends State<MyApp> {
     ConnectivityService().listen();
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
@@ -395,9 +579,16 @@ class _MyAppState extends State<MyApp> {
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
-              return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.0)), child: child!,);
+              return MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(1.0)),
+                child: child!,
+              );
             },
-            theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple), useMaterial3: true,),
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+              useMaterial3: true,
+            ),
             //storeoperator
             //salesexecutive
             //salesmanl;
@@ -407,7 +598,7 @@ class _MyAppState extends State<MyApp> {
             //Riviere
             //
             // home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
+            home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
@@ -424,8 +615,10 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCashier(),
             //   home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
+
             home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
+
             // home:SplashScreenForFinanceManager(),
             // home:SplashScreenForGM(),
             // home: LoginScreen(),
@@ -437,7 +630,7 @@ class _MyAppState extends State<MyApp> {
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
-            //  home: SplashScreenForAdmin(),
+             home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),
@@ -452,11 +645,9 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceT/echnician(),
-
           );
         });
   }
-
 }
 
 class NoBouncingScrollBehavior extends ScrollBehavior {
@@ -480,12 +671,12 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
 
   @override
   Set<PointerDeviceKind> get dragDevices => {
-    PointerDeviceKind.touch,
-    PointerDeviceKind.mouse,
-    PointerDeviceKind.stylus,
-    PointerDeviceKind.trackpad,
-    PointerDeviceKind.unknown,
-  };
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.unknown,
+      };
 
   @override
   Widget buildOverscrollIndicator(
