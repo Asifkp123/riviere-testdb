@@ -641,6 +641,7 @@ class DepositReportModel {
 /// ================= PRODUCT MODEL =================
 class ProductModel {
   String name;
+  String category;
   String imageUrl;
   int price;
   int quantity;
@@ -649,6 +650,7 @@ class ProductModel {
 
   ProductModel({
     required this.name,
+    required this.category,
     required this.imageUrl,
     required this.price,
     required this.quantity,
@@ -659,6 +661,7 @@ class ProductModel {
   factory ProductModel.fromMap(Map<String, dynamic> map) {
     return ProductModel(
       name: map["NAME"] ?? '',
+      category: map["CATEGORY"] ?? '',
       imageUrl: map["IMAGE_URL"] ?? '',
       price: (map["PRICE"] ?? 0).toInt(),
       quantity: (map["QUANTITY"] ?? 0).toInt(),

@@ -9302,6 +9302,13 @@ bool isDeliveryLoading = false;
     notifyListeners();
 
   }
+
+  void removeFocFromList(String id) {
+    combinedList.removeWhere((item) => item.id == id);
+    _filteredList.removeWhere((item) => item.id == id);
+    notifyListeners();
+  }
+
   Future<void> changeStatusOfFocReject(
       String enquiryId,
       String id,
@@ -9318,13 +9325,18 @@ bool isDeliveryLoading = false;
       'REJECTED_TIME':DateTime.now(),
     },SetOptions(merge: true));
 
-    db.collection("ENQUIRIES").doc(enquiryId).set({
-      'FOC_STATUS':'REJECTED',
-    },SetOptions(merge: true));
+    if(enquiryId!=''){
+      db.collection("ENQUIRIES").doc(enquiryId).set({
+        'FOC_STATUS':'REJECTED',
+      },SetOptions(merge: true));
+    }
+
+
+    removeFocFromList(id);
 
   }
 
-  Future<void> changeStatusOfMarketingFocPending(
+  Future changeStatusOfMarketingFocPending(
       String enquiryId,
       String id,
       String addedbyId,
@@ -9335,32 +9347,70 @@ bool isDeliveryLoading = false;
       int finalBottleCount,
       String customerId,
       ) async {
+    print('Marketing FOC ID $id');
 
+    // ── 0. Check if already approved ────────────────────────────────────────
+    var focDoc = await db.collection("MARKETING_FOC_REQUESTS").doc(id).get();
+
+    if (focDoc.exists && focDoc.data()?['STATUS'] == 'APPROVED') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This request has already been approved.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return; // ✅ Stop execution here
+    }
+
+    // ── 1. Approve the FOC request doc ──────────────────────────────────────
     db.collection("MARKETING_FOC_REQUESTS").doc(id).set({
-      'STATUS':'APPROVED',
-      'APPROVED_BY_ID':addedbyId,
-      'APPROVED_BY_NAME':addedByName,
-      'APPROVED_BY_PHONE':addedByPhone,
-      'APPROVED_TIME':DateTime.now(),
+      'STATUS': 'APPROVED',
+      'APPROVED_BY_ID': addedbyId,
+      'APPROVED_BY_NAME': addedByName,
+      'APPROVED_BY_PHONE': addedByPhone,
+      'APPROVED_TIME': DateTime.now(),
       'REQUIRED_BOTTLES': finalBottleCount,
       'APPROVED_FOC_BOTTLES': finalBottleCount,
-    },SetOptions(merge: true));
+    }, SetOptions(merge: true));
 
+    // ── 2. Fetch existing count & sum ────────────────────────────────────────
     var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+
     if (customerDoc.exists) {
+      int existingBottleCount = 0;
+      if (customerDoc.data() != null) {
+        existingBottleCount =
+        (customerDoc.data()!['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+      }
+      int totalBottleCount = existingBottleCount + finalBottleCount;
+
       db.collection("CUSTOMERS").doc(customerId).set({
-        'APPROVED_MARKETING_FOC_BOTTLES': finalBottleCount,
+        'APPROVED_MARKETING_FOC_BOTTLES': totalBottleCount,
         'MARKETING_FOC_STATUS': 'APPROVED',
       }, SetOptions(merge: true));
+
     } else {
+      var enquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
+      int existingBottleCount = 0;
+      if (enquiryDoc.exists && enquiryDoc.data() != null) {
+        existingBottleCount =
+        (enquiryDoc.data()!['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+      }
+      int totalBottleCount = existingBottleCount + finalBottleCount;
+
       db.collection("ENQUIRIES").doc(enquiryId).set({
-        'APPROVED_MARKETING_FOC_BOTTLES': finalBottleCount,
+        'APPROVED_MARKETING_FOC_BOTTLES': totalBottleCount,
         'MARKETING_FOC_STATUS': 'APPROVED',
       }, SetOptions(merge: true));
     }
 
+    removeMarketingFocFromList(id);
     notifyListeners();
-
+  }
+  void removeMarketingFocFromList(String id) {
+    marketingCombinedList.removeWhere((item) => item.id == id);
+    _marketingFilteredList.removeWhere((item) => item.id == id);
+    notifyListeners();
   }
 
   Future<void> changeStatusOfMarketingFocReject(
@@ -9382,7 +9432,7 @@ bool isDeliveryLoading = false;
     db.collection("ENQUIRIES").doc(enquiryId).set({
       'MARKETING_FOC_STATUS':'REJECTED',
     },SetOptions(merge: true));
-
+    removeMarketingFocFromList(id);
     notifyListeners();
 
   }
