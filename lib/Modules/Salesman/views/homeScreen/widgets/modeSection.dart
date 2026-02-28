@@ -14,24 +14,55 @@ class Modesection extends StatelessWidget {
       children: [
         Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
           builder: (context55,salesManPro,salesHomePro,child) {
-            return salesManPro.isExpanding? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(color: blue0DED,)):
+            return
+
               InkWell(
-              onTap: () {
-                if(salesManPro.salesBuildingsData!.buildings.isNotEmpty){
-                  if(salesHomePro.selectedMode == "Expand"){
-                    salesManPro.collapseAllBuildings();
-                    salesHomePro.toggleModeBuildingList();
-                  }else{
-                    salesManPro.expandAllBuildings();
-                    salesHomePro.toggleMode();
+                onTap: () async {
+                  if (salesManPro.salesBuildingsData!.buildings.isNotEmpty) {
 
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (dialogContext) => Center(
+                        child: Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: const Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircularProgressIndicator(
+                                color: blue3F9D,
+                                strokeWidth: 3,
+                              ),
+                              SizedBox(height: 15),
+                              Text(
+                                "Loading...",
+                                style: TextStyle(fontSize: 13, color: Colors.black),
+                              )
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+
+                    await Future.delayed(const Duration(milliseconds: 100));
+
+                    if (salesHomePro.selectedMode == "Expand") {
+                      salesManPro.collapseAllBuildings();
+                      salesHomePro.toggleModeBuildingList();
+                    } else {
+                      salesManPro.expandAllBuildings();
+                      salesHomePro.toggleMode();
+                    }
+
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                    }
                   }
-                }
-
-              },
+                },
               child: Container(
                   decoration: BoxDecoration(
                       border: Border.all(color: blue3F9D, width: 0.5),

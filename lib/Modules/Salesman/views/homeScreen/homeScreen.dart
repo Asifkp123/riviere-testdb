@@ -298,8 +298,15 @@ class HomeScreenForSalesMan extends StatelessWidget {
                   }
                 ),
                 sizedBoxHT10,
-                CustomTabBar(onCategorySelected: salesHomePro.selectCategory,
-                  listLength:'',),
+                // CustomTabBar(onCategorySelected: salesHomePro.selectCategory,
+                //   listLength:'',),
+                CustomTabBar(
+                  onCategorySelected: (category) {
+                    salesHomePro.selectCategory(category);
+                    salesHomePro.toggleModeBuildingList();
+                  },
+                  listLength: '',
+                ),
                 Expanded(
                   child: ListView(
                     shrinkWrap: true,
