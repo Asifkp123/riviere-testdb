@@ -1169,6 +1169,7 @@ class SalesManProvider extends ChangeNotifier {
           regionId, routeNumber, today, section, todayDate);
 
       final results = await Future.wait([
+
         db
             .collection('CUSTOMERS')
             .where("DELIVERY_DAY", isEqualTo: today)
