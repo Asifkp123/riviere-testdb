@@ -765,9 +765,12 @@ class CustomerConsumptionReportModel {
   String agreementType;
   DateTime? activeDate;
 
-  /// 🔥 Outside Five Gallon Map
   int focBottles;
   int mFocBottles;
+
+  // ✅ New fields
+  List<String> productCategories;
+  int productCount;
 
   FiveGallonBottleModelNew? fiveGallonBottle;
   List<ProductModel> products;
@@ -792,13 +795,14 @@ class CustomerConsumptionReportModel {
     required this.activeDate,
     required this.focBottles,
     required this.mFocBottles,
+    required this.productCategories, // ✅
+    required this.productCount,       // ✅
     required this.fiveGallonBottle,
     required this.products,
     required this.coupons,
   });
 
-  factory CustomerConsumptionReportModel.fromMap(
-      Map<String, dynamic> map) {
+  factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
 
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
@@ -808,18 +812,15 @@ class CustomerConsumptionReportModel {
       return null;
     }
 
+
+
     /// ===== Extract PRODUCTS =====
     List<ProductModel> productList = [];
     if (map["PRODUCTS"] != null) {
       Map<String, dynamic> productsMap =
       Map<String, dynamic>.from(map["PRODUCTS"]);
-
       productsMap.forEach((key, value) {
-        productList.add(
-          ProductModel.fromMap(
-            Map<String, dynamic>.from(value),
-          ),
-        );
+        productList.add(ProductModel.fromMap(Map<String, dynamic>.from(value)));
       });
     }
 
@@ -828,13 +829,9 @@ class CustomerConsumptionReportModel {
     if (map["COUPON_DATA"] != null) {
       Map<String, dynamic> couponMap =
       Map<String, dynamic>.from(map["COUPON_DATA"]);
-
       couponMap.forEach((key, value) {
-        couponList.add(
-          CouponModelForCustomerConsumption.fromMap(
-            Map<String, dynamic>.from(value),
-          ),
-        );
+        couponList.add(CouponModelForCustomerConsumption.fromMap(
+            Map<String, dynamic>.from(value)));
       });
     }
 
@@ -842,31 +839,51 @@ class CustomerConsumptionReportModel {
     FiveGallonBottleModelNew? fiveGallon;
     if (map["FIVE_GALLON_BOTTLE"] != null) {
       fiveGallon = FiveGallonBottleModelNew.fromMap(
-        Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]),
-      );
+          Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]));
     }
 
     return CustomerConsumptionReportModel(
+
+
+      productCategories: map['PRODUCT_CATEGORIES'] is List
+          ? List<String>.from(map['PRODUCT_CATEGORIES'])
+          : [],
+
+
+
+
+
+
       agreementType: map["AGREEMENT_TYPE"] ?? '',
       region: map["REGION"] ?? '',
-      route: map["ROUTE_NUMBER"] ?? '',
-      totalConsumption:
-      (map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toInt(),
+      route: map["ROUTE_NUMBER"] is List
+          ? (map["ROUTE_NUMBER"] as List).first.toString()
+          : map["ROUTE_NUMBER"] ?? '',
+      totalConsumption: (map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toInt(),
       customerType: map["CUSTOMER_CATEGORY"] ?? '',
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerID: map["CUSTOMER_ID"] ?? '',
       customerPhone: map["CUSTOMER_PHONE"] ?? '',
-      serviceDay: map["DELIVERY_DAY"] ?? '',
+      serviceDay: map['DELIVERY_DAY'] is List
+          ? (map['DELIVERY_DAY'] as List).join(', ')
+          : map['DELIVERY_DAY']?.toString() ?? "",
       dsrBottles: (map["DSR_BOTTLES"] ?? 0).toInt(),
       buildingName: map["BUILDING_NAME"] ?? '',
-      buildingNumber: map["BUILDING_NUMBER"] ?? '',
-      floor: map["FLOOR"] ?? '',
-      roomNumber: map["ROOM_NUMBER"] ?? '',
+      buildingNumber: map["BUILDING_NUMBER"] is List
+          ? (map["BUILDING_NUMBER"] as List).first.toString()
+          : map["BUILDING_NUMBER"] ?? '',
+      floor: map["FLOOR"] is List
+          ? (map["FLOOR"] as List).first.toString()
+          : map["FLOOR"] ?? '',
+      roomNumber: map["ROOM_NUMBER"] is List
+          ? (map["ROOM_NUMBER"] as List).first.toString()
+          : map["ROOM_NUMBER"] ?? '',
       activeDate: getDate(map["ADDED_BY_DATE"]),
-
-      /// 🔥 OUTSIDE VALUES
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
+
+
+      productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
 
       fiveGallonBottle: fiveGallon,
       products: productList,
