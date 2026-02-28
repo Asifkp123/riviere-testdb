@@ -6,9 +6,11 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:intl/intl.dart'; // Added for DateFormat
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/my_functions.dart';
+import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../../Controllers/HeadCashierMainProvider.dart';
 import '../../../Controllers/headCashierDashboardScreenController.dart';
@@ -16,7 +18,8 @@ import '../../../Controllers/headCashierDashboardScreenController.dart';
 class CouponBookSaleDetailScreenForHeadCashier extends StatefulWidget {
   final String adminRegionId;
 
-  const CouponBookSaleDetailScreenForHeadCashier({super.key, required this.adminRegionId});
+  const CouponBookSaleDetailScreenForHeadCashier(
+      {super.key, required this.adminRegionId});
 
   @override
   State<CouponBookSaleDetailScreenForHeadCashier> createState() =>
@@ -29,227 +32,324 @@ class _CouponBookSaleDetailScreenForHeadCashierState
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-        builder: (context, BoxConstraints constraints) {
-          final dashProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    return LayoutBuilder(builder: (context, BoxConstraints constraints) {
+      final dashProvider =
+          Provider.of<HeadCashierDashboardScreenProvider>(context);
 
-          final hcProvider = Provider.of<HeadCashierMainProvider>(context);
+      final hcProvider = Provider.of<HeadCashierMainProvider>(context);
 
-          final summaries =
-              _buildCouponSummaries(hcProvider.couponReportListForHC);
+      final summaries = _buildCouponSummaries(hcProvider.couponReportListForHC);
 
-          // Calculate total from summaries (includes VAT for EXCLUDING items)
-          final double totalAmountWithVat = summaries.fold<double>(
-            0.0,
-            (sum, summary) => sum + summary.totalAmount,
-          );
+      // Calculate total from summaries (includes VAT for EXCLUDING items)
+      final double totalAmountWithVat = summaries.fold<double>(
+        0.0,
+        (sum, summary) => sum + summary.totalAmount,
+      );
 
-          if (_selectedCouponName != null &&
-              summaries.every(
-                  (element) => element.couponName != _selectedCouponName)) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                setState(() {
-                  _selectedCouponName = null;
-                });
-              }
+      if (_selectedCouponName != null &&
+          summaries
+              .every((element) => element.couponName != _selectedCouponName)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            setState(() {
+              _selectedCouponName = null;
             });
           }
+        });
+      }
 
-          return Scaffold(
-            backgroundColor: whiteFFFF,
-            body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: Column(
+      return Scaffold(
+        backgroundColor: whiteFFFF,
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween ,
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          dashProvider.backToPreviousScreen();
-                        },
-                        child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Coupon Book Sale',
-                        fontSize: 16,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                      const Spacer(),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          // _buildOverviewValue(
-                          //   '${hcProvider.totalSalesCouponCount}',
-                          //   'Total Count',
-                          // ),
-                          // Text(
-                          //   "",
-                          //   textAlign: TextAlign.center,
-                          //   style: GoogleFonts.poppins(
-                          //
-                          //     textStyle: const TextStyle(
-                          //
-                          //       fontSize: 24,
-                          //       fontWeight: FontWeight.w600,
-                          //       color: violet13A2,
-                          //     ),
-                          //   ),
-                          // ),
-                          _buildOverviewValue(
-                            '${amountFormat(totalAmountWithVat)} AED',
-                            'Payments',
-                          ),
-                        ],
-                      ),
-
-                    ],
+                  InkWell(
+                    onTap: () {
+                      dashProvider.backToPreviousScreen();
+                    },
+                    child: const Icon(Icons.arrow_back_ios_new,
+                        size: 18, color: black1B1F),
                   ),
-                  sizedBoxHT20,
+                  sizedBoxWT10,
+                  Text_Widget(
+                    text: 'Coupon Book Sale',
+                    fontSize: 16,
+                    fontweight: wt600,
+                    color: black1111,
+                  ),
+                  const Spacer(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              offset: Offset(0, 4),
+                              blurRadius: 8,
+                              spreadRadius: 0,
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: InkWell(
+                            onTap: () {
+                              try {
+                                // 1. Get Date
+                                String dateText = DateFormat('dd-MM-yyyy')
+                                    .format(dashProvider.selectedDate);
 
-                  Expanded(
-                    child: Row(
-                      children: [
-                        // constraints.maxWidth > 1000
-                        //     ? Expanded(
-                        //         flex: 1,
-                        //         child: _buildSummarySection(hcProvider),
-                        //       )
-                        //     : _buildSummarySection(hcProvider),
-                        sizedBoxWT10,
-                        Expanded(
-                          flex: 3,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            offset: const Offset(0, 4),
-                            blurRadius: 10,
-                            spreadRadius: -2,
-                            color: Colors.black.withOpacity(0.1),
-                          ),
-                        ],
-                              borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: [
-                                _buildSummaryTableHeader(),
-                                sizedBoxHT10,
-                                Expanded(
-                                  child: summaries.isEmpty
-                                      ? Center(
-                                          child: Text_Widget(
-                                            text:
-                                                'No coupon book sales found',
-                                            fontSize: 14,
-                                            fontweight: wt500,
-                                            color: grey5454,
-                                          ),
-                                        )
-                                      : ListView.separated(
-                                          itemCount: summaries.length,
-                                          separatorBuilder: (_, __) =>
-                                              const Divider(
-                                                  color: greyDADA, height: 1),
-                                          itemBuilder: (context, index) {
-                                            final summary = summaries[index];
-                                            final isSelected = summary
-                                                    .couponName ==
-                                                _selectedCouponName;
-                                            return Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.stretch,
-                                              children: [
-                                                InkWell(
-                                                  onTap: () {
-                                                    setState(() {
-                                                      _selectedCouponName =
-                                                          isSelected
-                                                              ? null
-                                                              : summary
-                                                                  .couponName;
-                                                    });
-                                                  },
-                                                  child: Container(
-                                                    padding: const EdgeInsets
-                                                            .symmetric(
-                                                        vertical: 12,
-                                                        horizontal: 12),
-                                                    decoration: BoxDecoration(
-                                                      color: isSelected
-                                                          ? blueE0F4
-                                                              .withOpacity(0.45)
-                                                          : Colors.white,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12),
-                                                    ),
-                                                    child: Row(
-                                                      children: [
-                                                        _buildSummaryCell(
-                                                          '${index + 1}',
-                                                          flex: 0.6,
-                                                          center: true,
-                                                        ),
-                                                        _buildSummaryCell(
-                                                          summary.couponName,
-                                                          flex: 2,
-                                                          left: true,
-                                                        ),
-                                                        _buildSummaryCell(
-                                                          summary.customerCount
-                                                              .toString(),
-                                                          flex: 1.2,
-                                                          center: true,
-                                                        ),
-                                                        _buildSummaryCell(
-                                                          _formatNumber(summary
-                                                              .totalQuantity),
-                                                          flex: 1.4,
-                                                          right: true,
-                                                        ),
-                                                        _buildSummaryCell(
-                                                          '${amountFormat(summary.totalAmount)} AED',
-                                                          flex: 1.4,
-                                                          right: true,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                                if (isSelected &&
-                                                    summary
-                                                        .details.isNotEmpty) ...[
-                                                  sizedBoxHT10,
-                                                  // _buildDetailHeader(summary),
-                                                  const SizedBox(height: 12),
-                                                  _buildDetailTable(
-                                                      summary.details),
-                                                ],
-                                              ],
-                                            );
-                                          },
-                                        ),
-                                ),
-                              ],
+                                // 2. Get Route (Optional/Fallback)
+                                String routeNumber = 'All Routes';
+
+                                // 3. Generate PDF
+                                hcProvider.generateCouponBookSalePDF(
+                                  dateText: dateText,
+                                  routeNumber: routeNumber,
+                                );
+                              } catch (e) {
+                                print("Error generating PDF: $e");
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content:
+                                          Text('Error generating PDF: $e')),
+                                );
+                              }
+                            },
+                            child: Image.asset(
+                              "assets/images/vscode-icons_file-type-pdf2.png",
+                              scale: 4,
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      SizedBox(
+                        width: 15,
+                      ),
+                      Consumer<CashierProvider>(
+                          builder: (context, cashierPro, child) {
+                        return GestureDetector(
+                          onTap: () async {
+                            try {
+                              // 1. Get Date
+                              String dateText = DateFormat('dd-MM-yyyy')
+                                  .format(dashProvider.selectedDate);
+
+                              // 2. Get Route
+                              String routeNumber = 'All Routes';
+
+                              await hcProvider.generateCouponBookSaleExcel(
+                                dateText: dateText,
+                                routeNumber: routeNumber,
+                              );
+                            } catch (e) {
+                              print("Error generating Excel: $e");
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                    content:
+                                        Text('Error generating Excel: $e')),
+                              );
+                            }
+                          },
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 8,
+                                  spreadRadius: 0,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                                child: Image.asset(
+                              "assets/images/vscode-icons_file-type-excel.png",
+                              scale: 4,
+                            )),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                  SizedBox(
+                    width: 15,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // _buildOverviewValue(
+                      //   '${hcProvider.totalSalesCouponCount}',
+                      //   'Total Count',
+                      // ),
+                      // Text(
+                      //   "",
+                      //   textAlign: TextAlign.center,
+                      //   style: GoogleFonts.poppins(
+                      //
+                      //     textStyle: const TextStyle(
+                      //
+                      //       fontSize: 24,
+                      //       fontWeight: FontWeight.w600,
+                      //       color: violet13A2,
+                      //     ),
+                      //   ),
+                      // ),
+                      _buildOverviewValue(
+                        '${amountFormat(totalAmountWithVat)} AED',
+                        'Payments',
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ),
-          );
-        }
-    );
+              sizedBoxHT20,
+              Expanded(
+                child: Row(
+                  children: [
+                    // constraints.maxWidth > 1000
+                    //     ? Expanded(
+                    //         flex: 1,
+                    //         child: _buildSummarySection(hcProvider),
+                    //       )
+                    //     : _buildSummarySection(hcProvider),
+                    sizedBoxWT10,
+                    Expanded(
+                      flex: 3,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              offset: const Offset(0, 4),
+                              blurRadius: 10,
+                              spreadRadius: -2,
+                              color: Colors.black.withOpacity(0.1),
+                            ),
+                          ],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          children: [
+                            _buildSummaryTableHeader(),
+                            sizedBoxHT10,
+                            Expanded(
+                              child: summaries.isEmpty
+                                  ? Center(
+                                      child: Text_Widget(
+                                        text: 'No coupon book sales found',
+                                        fontSize: 14,
+                                        fontweight: wt500,
+                                        color: grey5454,
+                                      ),
+                                    )
+                                  : ListView.separated(
+                                      itemCount: summaries.length,
+                                      separatorBuilder: (_, __) =>
+                                          const Divider(
+                                              color: greyDADA, height: 1),
+                                      itemBuilder: (context, index) {
+                                        final summary = summaries[index];
+                                        final isSelected = summary.couponName ==
+                                            _selectedCouponName;
+                                        return Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            InkWell(
+                                              onTap: () {
+                                                setState(() {
+                                                  _selectedCouponName =
+                                                      isSelected
+                                                          ? null
+                                                          : summary.couponName;
+                                                });
+                                              },
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 12,
+                                                        horizontal: 12),
+                                                decoration: BoxDecoration(
+                                                  color: isSelected
+                                                      ? blueE0F4
+                                                          .withOpacity(0.45)
+                                                      : Colors.white,
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    _buildSummaryCell(
+                                                      '${index + 1}',
+                                                      flex: 0.6,
+                                                      center: true,
+                                                    ),
+                                                    _buildSummaryCell(
+                                                      summary.couponName,
+                                                      flex: 2,
+                                                      left: true,
+                                                    ),
+                                                    _buildSummaryCell(
+                                                      summary.customerCount
+                                                          .toString(),
+                                                      flex: 1.2,
+                                                      center: true,
+                                                    ),
+                                                    _buildSummaryCell(
+                                                      _formatNumber(summary
+                                                          .totalQuantity),
+                                                      flex: 1.4,
+                                                      right: true,
+                                                    ),
+                                                    _buildSummaryCell(
+                                                      '${amountFormat(summary.totalAmount)} AED',
+                                                      flex: 1.4,
+                                                      right: true,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                            if (isSelected &&
+                                                summary.details.isNotEmpty) ...[
+                                              sizedBoxHT10,
+                                              // _buildDetailHeader(summary),
+                                              const SizedBox(height: 12),
+                                              _buildDetailTable(
+                                                  summary.details),
+                                            ],
+                                          ],
+                                        );
+                                      },
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   Widget _buildSummarySection(HeadCashierMainProvider provider) {
@@ -326,9 +426,9 @@ class _CouponBookSaleDetailScreenForHeadCashierState
                   Text(
                     'Coupon Book Sale',
                     style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            fontSize: 14,
-                            fontWeight: wt600,
+                      textStyle: TextStyle(
+                        fontSize: 14,
+                        fontWeight: wt600,
                         color: black1111,
                       ),
                     ),
@@ -338,7 +438,6 @@ class _CouponBookSaleDetailScreenForHeadCashierState
             ),
           ),
           const SizedBox(height: 15),
-
         ],
       ),
     );
@@ -348,20 +447,17 @@ class _CouponBookSaleDetailScreenForHeadCashierState
     final isAED = value.contains('AED');
     return Column(
       children: [
-
-             Text(
-            value,
-                textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-
-              textStyle: const TextStyle(
-
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                color: violet13A2,
-              ),
-                ),
-              ),
+        Text(
+          value,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
+              color: violet13A2,
+            ),
+          ),
+        ),
         const SizedBox(height: 8),
         // Text(
         //   label,
@@ -398,26 +494,26 @@ class _CouponBookSaleDetailScreenForHeadCashierState
 
   Widget _buildHeaderCell(String text,
       {required double flex, bool left = false, bool right = false}) {
-          return Expanded(
+    return Expanded(
       flex: (flex * 10).round(),
-            child: Align(
+      child: Align(
         alignment: left
             ? Alignment.centerLeft
             : right
                 ? Alignment.centerRight
                 : Alignment.center,
-              child: Text(
+        child: Text(
           text,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: black1111,
-                  ),
-                ),
-              ),
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: black1111,
             ),
-          );
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildSummaryCell(String text,
@@ -433,17 +529,17 @@ class _CouponBookSaleDetailScreenForHeadCashierState
             : right
                 ? Alignment.centerRight
                 : Alignment.center,
-            child: Text(
+        child: Text(
           text,
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+          style: GoogleFonts.poppins(
+            textStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
               color: black1111,
-                ),
-              ),
             ),
           ),
+        ),
+      ),
     );
   }
 
@@ -457,27 +553,27 @@ class _CouponBookSaleDetailScreenForHeadCashierState
       child: Row(
         children: [
           Expanded(
-              child: Text(
+            child: Text(
               'Customers – ${summary.couponName}',
-                style: GoogleFonts.poppins(
+              style: GoogleFonts.poppins(
                 textStyle: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: black1111,
-                  ),
                 ),
               ),
             ),
+          ),
           Text(
             'Total Qty: ${_formatNumber(summary.totalQuantity)}  |  Amount: ${amountFormat(summary.totalAmount)} AED',
-                style: GoogleFonts.poppins(
+            style: GoogleFonts.poppins(
               textStyle: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 color: black1111,
-                  ),
-                ),
               ),
+            ),
+          ),
         ],
       ),
     );
@@ -537,7 +633,7 @@ class _CouponBookSaleDetailScreenForHeadCashierState
                   children: [
                     _buildDetailCell(
                       detail.customerName,
-            flex: 2,
+                      flex: 2,
                       left: true,
                     ),
                     _buildDetailCell(
@@ -574,23 +670,23 @@ class _CouponBookSaleDetailScreenForHeadCashierState
       {required double flex, bool left = false, bool right = false}) {
     return Expanded(
       flex: (flex * 10).round(),
-            child: Align(
+      child: Align(
         alignment: left
             ? Alignment.centerLeft
             : right
                 ? Alignment.centerRight
                 : Alignment.center,
-              child: Text(
+        child: Text(
           text,
-                style: GoogleFonts.poppins(
+          style: GoogleFonts.poppins(
             textStyle: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: black1111,
-                  ),
-                ),
-              ),
             ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -598,23 +694,23 @@ class _CouponBookSaleDetailScreenForHeadCashierState
       {required double flex, bool left = false, bool right = false}) {
     return Expanded(
       flex: (flex * 10).round(),
-            child: Align(
+      child: Align(
         alignment: left
             ? Alignment.centerLeft
             : right
                 ? Alignment.centerRight
                 : Alignment.center,
-              child: Text(
+        child: Text(
           text,
-                style: GoogleFonts.poppins(
+          style: GoogleFonts.poppins(
             textStyle: const TextStyle(
-                    fontSize: 14,
+              fontSize: 14,
               fontWeight: FontWeight.w500,
               color: black1111,
-                  ),
-                ),
-              ),
             ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -629,8 +725,8 @@ class _CouponBookSaleDetailScreenForHeadCashierState
       double couponSubtotal = 0;
       for (final entry in couponMap.entries) {
         final couponData = Map<String, dynamic>.from(entry.value);
-        couponSubtotal += _toDouble(couponData['QUANTITY']) *
-            _toDouble(couponData['PRICE']);
+        couponSubtotal +=
+            _toDouble(couponData['QUANTITY']) * _toDouble(couponData['PRICE']);
       }
 
       final String taxCategory = report.taxCategory.toUpperCase();
@@ -655,8 +751,8 @@ class _CouponBookSaleDetailScreenForHeadCashierState
         }
         final double lineTotal = lineAmount + lineVat;
 
-        final summary =
-            summaryMap.putIfAbsent(name, () => _CouponSummary(couponName: name));
+        final summary = summaryMap.putIfAbsent(
+            name, () => _CouponSummary(couponName: name));
         summary.customerCount += 1;
         summary.totalQuantity += quantity;
         summary.totalAmount += lineTotal;

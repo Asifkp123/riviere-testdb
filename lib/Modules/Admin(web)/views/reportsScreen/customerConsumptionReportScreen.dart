@@ -901,7 +901,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            child: DropdownButtonExample(
+                            child: DropdownButtonExampleNew(
                               options: adminPro.productFilterList,
                               initialValue: adminPro.selectedProductFilter,
                               onChanged: (value) =>
@@ -1031,5 +1031,13 @@ class paginationWidget extends StatelessWidget {
         );
       },
     );
+  }
+}
+String getDisplayProductName(String value) {
+  switch (value) {
+    case "FILLED_FIVE_GALLON_BOTTLE":
+      return "Five Gallon";
+    default:
+      return value;
   }
 }

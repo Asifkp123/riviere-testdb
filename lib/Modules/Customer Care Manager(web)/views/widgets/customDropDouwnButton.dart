@@ -4,6 +4,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 
 import '../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../Admin(web)/views/reportsScreen/customerConsumptionReportScreen.dart';
 
 class DropdownButtonExample extends StatelessWidget {
   final List<String> options;
@@ -50,6 +51,57 @@ class DropdownButtonExample extends StatelessWidget {
           return DropdownMenuItem<String>(
             value: value,
             child: Text(value),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+class DropdownButtonExampleNew extends StatelessWidget {
+  final List<String> options;
+  final String initialValue;
+  final ValueChanged<String>? onChanged;
+
+  const DropdownButtonExampleNew({
+    Key? key,
+    required this.options,
+    required this.initialValue,
+    this.onChanged,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: grey9B9B),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: DropdownButton<String>(
+        dropdownColor: whiteFFFF,
+        value: initialValue,
+        onChanged: (String? value) {
+          if (value != null && onChanged != null) {
+            onChanged!(value);
+          }
+        },
+        underline: const SizedBox(),
+        isExpanded: true,
+        style: const TextStyle(color: Colors.black),
+        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+        selectedItemBuilder: (BuildContext context) {
+          return options.map((String value) {
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: Text(getDisplayProductName(value))
+            );
+          }).toList();
+        },
+        items: options.map<DropdownMenuItem<String>>((String value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(getDisplayProductName(value))
           );
         }).toList(),
       ),

@@ -359,6 +359,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      focMap["REQUEST_FROM"] = 'ENQUIRY';
       await db.collection("FOC_REQUESTS").doc(key).set(focMap);
       // showSuccessSnackBar(context, 'FOC bottle request sent successfully');
       isFocRequestSuccess = true;
@@ -398,6 +399,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         updateMap["ADDED_BY_NAME"] = addedName;
         updateMap["ADDED_BY_PHONE"] = addedPhone;
         updateMap["REMARKS"] = watchmanFocRemarkCt.text;
+        updateMap["REQUEST_FROM"] = 'ENQUIRY';
 
         await db
             .collection("MARKETING_FOC_REQUESTS")
@@ -486,7 +488,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
-
+      focMap["REQUEST_FROM"] = 'ENQUIRY';
       await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(focMap);
       isMarketingFocRequestSuccess = true;
       notifyListeners();
@@ -6332,10 +6334,22 @@ class SalesExecutiveProvider with ChangeNotifier {
     taxableTotal = 0.0;
     positiveOnlyGrandTotal = 0.0;
 
-    int totalCouponUnits =
+    // int totalCouponUnits =
         selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
     double waterPrice = double.parse(enquiryCustomerWaterPriceCt.text);
-    double couponDiscount = totalCouponUnits * waterPrice;
+    // double couponDiscount = totalCouponUnits * waterPrice;
+
+    // Total redeemed leaf units
+    int totalCouponUnits = selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
+
+// Calculate coupon discount using each coupon's leafPrice
+    double couponDiscount = selectedCoupons.fold(
+      0.0,
+          (sum, c) => sum + (c.redeemedCount * c.leafPrice),
+    );
 
     double fiveGallonTotal = fiveGallonTotalPrize;
 
@@ -6367,7 +6381,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         waterTotal +
         gridCouponTotal // ✅ Added here
         -
-        couponDiscount;
+        (waterPrice*totalCouponUnits);
 
     double fiveGallonDepositAmount = depositQuantity * fiveGallonBottlePrice;
 
@@ -6390,6 +6404,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
 
+    print('$couponDiscount JKFKERJFNREF ');
     // ----------------------------------------
 // ✅ POSITIVE ONLY GRAND TOTAL
 // ----------------------------------------
@@ -6403,16 +6418,28 @@ class SalesExecutiveProvider with ChangeNotifier {
       -couponDiscount, // NEGATIVE
 
       // Deposits
-      fiveGallonDepositAmount, // +
+      // fiveGallonDepositAmount, // +
       accessoriesDepositAmount, // +
 
       // VAT
       vatValue, // May be 0 or positive
     ];
+    print("===== COMPONENT BREAKDOWN =====");
+
+    print("Five Gallon Total           : $fiveGallonTotal");
+    print("PET Bottle Total            : $petBottleTotal");
+    print("Accessories Total           : $accessoriesTotal");
+    print("Coupons Total               : $couponsTotal");
+    print("Water Total                 : $waterTotal");
+    print("Grid Coupon Total           : $gridCouponTotal");
+    print("Coupon Discount (NEGATIVE)  : -$couponDiscount");
+    print("Accessories Deposit Amount  : $accessoriesDepositAmount");
+    print("VAT Value                   : $vatValue");
+
 
     positiveOnlyGrandTotal = allComponents
         .where((value) => value > 0)
-        .fold(0.0, (sum, value) => sum + value);
+        .fold(0.0, (sum, value) => sum + value) -  (waterPrice*totalCouponUnits) + (couponDiscount);
 
     print("PositiveOnlyGrandTotal => $positiveOnlyGrandTotal");
 
@@ -20188,112 +20215,123 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       int newFoc = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
       int newMfoc = int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
-      // Using the correct controller for price update request
       double newPrice =
           double.tryParse(enquiryCustomerPriceUpdateRequestCt.text) ?? 0;
 
-      Map<String, dynamic> enquiryMap = {};
-      // if (enquiryId.isNotEmpty) {
-      //   final enquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
-      //   enquiryMap = enquiryDoc.data() ?? {};
-      // }
-
       final customerDoc =
-          await db.collection("CUSTOMERS").doc(customerId).get();
-      final customerData = customerDoc.data() ?? {};
+      await db.collection("CUSTOMERS").doc(customerId).get();
+      final c = customerDoc.data() ?? {};
 
-      /// ---------------------------------------------------
-      /// 1️⃣ FOC REQUEST (FOC_REQUESTS)
-      /// ---------------------------------------------------
+      // Shared map builder for repeated fields
+      Map<String, dynamic> buildBaseMap(int bottles, String remarks) {
+        return {
+          "REQUEST_FROM":"EXTRA_FOC",
+          "NUMBER_OF_BOTTLES": bottles,
+          "ENQUIRY_ID": enquiryId,
+          "CUSTOMER_ID": customerId,
+          "STATUS": "PENDING",
+          "ADDED_DATE": DateTime.now(),
+          "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+          "ADDED_BY": userId,
+          "ADDED_BY_NAME": userName,
+          "ADDED_BY_PHONE": userPhone,
+          "REMARKS": remarks,
+
+          // ---- ADDING FULL CUSTOMER DETAILS ----
+          "CUSTOMER_NAME": c["CUSTOMER_NAME"] ?? "",
+          "CUSTOMER_PHONE": c["CUSTOMER_PHONE"] ?? "",
+          "CUSTOMER_PHONE_NUMBERS": c["CUSTOMER_PHONE_NUMBERS"] ?? [],
+          "CUSTOMER_CATEGORY": c["CUSTOMER_CATEGORY"] ?? "",
+          "CUSTOMER_PRICE": c["CUSTOMER_PRICE"] ?? 0,
+          "CUSTOMER_TAX_CATEGORY": c["CUSTOMER_TAX_CATEGORY"] ?? "",
+          "CUSTOMER_WHATSAP": c["CUSTOMER_WHATSAP"] ?? "",
+          "CUSTOMER_WHATSAPP_NUMBERS": c["CUSTOMER_WHATSAPP_NUMBERS"] ?? [],
+          "CUSTOMER_STATUS": c["CUSTOMER_STATUS"] ?? "",
+          "CUSTOMER_BACHELOR": c["CUSTOMER_BACHELOR"] ?? "",
+          "CUSTOMER_EXISTING_CUSTOMER": c["CUSTOMER_EXISTING_CUSTOMER"] ?? "",
+
+          "REGION": c["REGION"] ?? "",
+          "REGION_ID": c["REGION_ID"] ?? "",
+          "ROUTE_NUMBER": c["ROUTE_NUMBER"] ?? "",
+          "ROUTE_ID": c["ROUTE_ID"] ?? "",
+          "DELIVERY_DAY": c["DELIVERY_DAY"] ?? "",
+
+          "BUILDING_ID": c["BUILDING_ID"] ?? "",
+          "BUILDING_NAME": c["BUILDING_NAME"] ?? "",
+          "BUILDING_NAME_SEARCH": c["BUILDING_NAME_SEARCH"] ?? "",
+          "BUILDING_NUMBER": c["BUILDING_NUMBER"] ?? "",
+          "BUILDING_LOCATION": c["BUILDING_LOCATION"] ?? "",
+          "BUILDING_LOCATION_LOWERCASE": c["BUILDING_LOCATION_LOWERCASE"] ?? "",
+
+          "ROOM_NUMBER": c["ROOM_NUMBER"] ?? "",
+          "FLOOR": c["FLOOR"] ?? "",
+          "LAND_MARK": c["LAND_MARK"] ?? "",
+          "MAIN_ROAD": c["MAIN_ROAD"] ?? "",
+          "LOCATION": c["LOCATION"] ?? "",
+          "LOCATION_LOWERCASE": c["LOCATION_LOWERCASE"] ?? "",
+          "LATITUDE": c["LATITUDE"] ?? 0,
+          "LONGITUDE": c["LONGITUDE"] ?? 0,
+          "STREET_NAME": c["STREET_NAME"] ?? "",
+
+          "CREDIT_CUSTOMER": c["CREDIT_CUSTOMER"] ?? "",
+          "APPROVED_CREDIT_CUSTOMER": c["APPROVED_CREDIT_CUSTOMER"] ?? "",
+          "CURRENT_PRICE": c["CURRENT_PRICE"] ?? 0,
+          "CURRENT_SUPPLIER": c["CURRENT_SUPPLIER"] ?? "",
+          "CURRENT_SUPPLIER_ID": c["CURRENT_SUPPLIER_ID"] ?? "",
+          "CURRENT_WEEKLY_CONSUMPTION": c["CURRENT_WEEKLY_CONSUMPTION"] ?? 0,
+          "WEEKLY_CONSUMPTION": c["WEEKLY_CONSUMPTION"] ?? "",
+
+          "DND_STATUS": c["DND_STATUS"] ?? "",
+          "SAME_AS_MOBILE": c["SAME_AS_MOBILE"] ?? false,
+          "VACATION_STATUS": c["VACATION_STATUS"] ?? "",
+          "URGENT_ORDER": c["URGENT_ORDER"] ?? false,
+
+          "ENQUIRY_STATUS": c["ENQUIRY_STATUS"] ?? "",
+          "ENQUIRY_DATE": c["ENQUIRY_DATE"] ?? "",
+          "FOLLOW_UP_DATE": c["FOLLOW_UP_DATE"] ?? "",
+          "FOLLOW_UP_DATE_MILLIS": c["FOLLOW_UP_DATE_MILLIS"] ?? "",
+          "SALE_DATE": c["SALE_DATE"] ?? "",
+          "SALE_DATE_MILLI": c["SALE_DATE_MILLI"] ?? 0,
+          "WHATSAPP_NUMBER": c["WHATSAPP_NUMBER"] ?? '',
+        };
+      }
+
+      /// 1️⃣ SAVE FOC REQUEST -------------------------------------
       if (initialFoc == null || newFoc != initialFoc) {
-        final Map<String, dynamic> focUpdateMap = {};
-        focUpdateMap["NUMBER_OF_BOTTLES"] = newFoc;
-        focUpdateMap["ENQUIRY_ID"] = enquiryId;
-        focUpdateMap["CUSTOMER_ID"] = customerId;
-        focUpdateMap["STATUS"] = "PENDING";
-        focUpdateMap["ADDED_DATE"] = DateTime.now();
-        focUpdateMap["ADDED_DATE_MILLI"] =
-            DateTime.now().millisecondsSinceEpoch;
-        focUpdateMap["ADDED_BY"] = userId;
-        focUpdateMap["ADDED_BY_NAME"] = userName;
-        focUpdateMap["ADDED_BY_PHONE"] = userPhone;
-        focUpdateMap["REMARKS"] = customerData['REMARKS'] ?? '';
-
-        // Add other customer details for new request
-        focUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
-        focUpdateMap["CUSTOMER_CATEGORY"] =
-            customerData['CUSTOMER_CATEGORY'] ?? '';
-        focUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
-        focUpdateMap["REGION"] = customerData['REGION'] ?? '';
-        focUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
-        focUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
-        focUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
-        focUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
-        focUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
-
+        final focUpdateMap = buildBaseMap(newFoc, c["REMARKS"] ?? "");
         String key = "FR${DateTime.now().millisecondsSinceEpoch}";
         await db.collection("FOC_REQUESTS").doc(key).set(focUpdateMap);
-
-        print("✅ FOC request sent");
+        print("✅ FOC request sent $key");
       }
 
-      /// ---------------------------------------------------
-      /// 2️⃣ MARKETING FOC REQUEST (MARKETING_FOC_REQUESTS)
-      /// ---------------------------------------------------
+      /// 2️⃣ SAVE MARKETING FOC REQUEST ---------------------------
       if (initialMfoc == null || newMfoc != initialMfoc) {
-        final Map<String, dynamic> mfocUpdateMap = {};
-        mfocUpdateMap["NUMBER_OF_BOTTLES"] = newMfoc;
-        mfocUpdateMap["ENQUIRY_ID"] = enquiryId;
-        mfocUpdateMap["CUSTOMER_ID"] = customerId;
-        mfocUpdateMap["STATUS"] = "PENDING";
-        mfocUpdateMap["ADDED_DATE"] = DateTime.now();
-        mfocUpdateMap["ADDED_DATE_MILLI"] =
-            DateTime.now().millisecondsSinceEpoch;
-        mfocUpdateMap["ADDED_BY"] = userId;
-        mfocUpdateMap["ADDED_BY_NAME"] = userName;
-        mfocUpdateMap["ADDED_BY_PHONE"] = userPhone;
-        mfocUpdateMap["REMARKS"] = watchmanFocRemarkCt.text;
-
-        mfocUpdateMap["CUSTOMER_NAME"] = customerData['CUSTOMER_NAME'] ?? '';
-        mfocUpdateMap["CUSTOMER_PHONE"] = customerData['CUSTOMER_PHONE'] ?? '';
-        mfocUpdateMap["REGION"] = customerData['REGION'] ?? '';
-        mfocUpdateMap["REGION_ID"] = customerData['REGION_ID'] ?? '';
-        mfocUpdateMap["ROUTE_NUMBER"] = customerData['ROUTE_NUMBER'] ?? '';
-        mfocUpdateMap["BUILDING_NAME"] = customerData['BUILDING_NAME'] ?? '';
-        mfocUpdateMap["ROOM_NUMBER"] = customerData['ROOM_NUMBER'] ?? '';
-        mfocUpdateMap["CUSTOMER_PRICE"] = customerData['CUSTOMER_PRICE'] ?? '';
-
+        final mfocUpdateMap = buildBaseMap(newMfoc, watchmanFocRemarkCt.text);
         String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
-        await db
-            .collection("MARKETING_FOC_REQUESTS")
-            .doc(key)
-            .set(mfocUpdateMap);
-
-        print("✅ Marketing FOC request sent");
+        await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(mfocUpdateMap);
+        print("✅ Marketing FOC request sent $key");
       }
 
-      /// ---------------------------------------------------
-      /// 3️⃣ PRICE UPDATE (WATER_PRICE_DISCOUNT_APPROVALS)
-      /// ---------------------------------------------------
+      /// 3️⃣ PRICE UPDATE -----------------------------------------
       if (initialPrice == null || newPrice != initialPrice) {
-        String key = "FR${DateTime.now().millisecondsSinceEpoch}";
+        String key = "PR${DateTime.now().millisecondsSinceEpoch}";
         await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(key).set({
-          ...enquiryMap,
           "CUSTOMER_ID": customerId,
           "ENQUIRY_ID": enquiryId,
           "DISCOUNT_PRICE": newPrice,
-          "APPROVAL_STATUS": 'PENDING',
+          "APPROVAL_STATUS": "PENDING",
           "ADDED_DATE": DateTime.now(),
           "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
           "ADDED_BY": userId,
           "ADDED_BY_NAME": userName,
         }, SetOptions(merge: true));
-        print("✅ Water price discount request sent");
+        print("✅ Price discount request sent");
       }
 
       getCustomerDetailsFromCustomers(customerId);
       fetchFocRequestStatus(customerId);
       fetchMarketingFocRequestStatus(customerId);
+
       if (enquiryId.isNotEmpty) {
         fetchPriceApprovalStatus(customerId, enquiryId);
       } else {
@@ -20313,7 +20351,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   /// Executive coupon approve .............
 
   List<TransferModel> executiveCouponPendingList = [];
