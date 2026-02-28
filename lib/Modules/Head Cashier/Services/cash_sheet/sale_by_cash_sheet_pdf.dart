@@ -131,7 +131,7 @@ class SaleByCashSheetPdfService {
                 height: 35, size: 4.5),
             _cell('Round\noff', columnWidths[20], boldFont,
                 height: 35, size: 5),
-            _cell('Card sales\nfrom\nSalesman', columnWidths[21], boldFont,
+            _cell('Card Sale\nQty from\nSalesman', columnWidths[21], boldFont,
                 height: 35, size: 4.5),
             _cell('Total Cash\nCollection', columnWidths[22], boldFont,
                 height: 35, size: 5),
