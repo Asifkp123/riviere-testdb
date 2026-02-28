@@ -36,9 +36,26 @@ import 'headCashierDashboardScreenController.dart';
 import '../Services/cash_sheet/sale_by_cash_sheet_pdf.dart';
 import '../Services/cash_sheet/sale_by_cash_sheet_excel.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import '../Services/coupon_book_sale/coupon_book_sale_pdf.dart';
+import '../Services/coupon_book_sale/coupon_book_sale_excel.dart';
+import '../Services/sale_by_coupon/sale_by_coupon_excel.dart';
+import '../Services/sale_by_coupon/sale_by_coupon_pdf.dart';
+import 'package:riviere/Modules/Cashier(Web)/models/CouponReportModel.dart';
 
 class HeadCashierMainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  // coupon leaf wise reports ........
+  Map<String, CouponReportModelNew> couponLeafWiseReportMap = {};
+  int totalCouponQuantity = 0;
+  double totalCouponPrice = 0.0;
+  int totalUniqueCustomers = 0;
+  int? expandedCouponIndex;
+
+  bool isCouponPdfLoading = false;
+  bool isCouponExcelLoading = false;
+
+  String selectedRouteNumber = '';
 
   /// lode Details............
   loadCurrentUserHeadCashierData() async {
@@ -879,6 +896,249 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       print("Error fetching cashier settlement data: $e");
       notifyListeners();
+    }
+  }
+
+  void toggleCouponExpansion(int index) {
+    expandedCouponIndex = expandedCouponIndex == index ? null : index;
+    notifyListeners();
+  }
+
+  Future<void> fetchCouponReportsByRouteHeadCashier(DateTime startOfDay,
+      DateTime endOfDay, String regionID, String from) async {
+    try {
+      print("fome$from");
+      print("regionId............$regionID");
+      couponLeafWiseReportMap.clear();
+
+      // ✅ Reset totals
+      totalCouponQuantity = 0;
+      totalCouponPrice = 0.0;
+      totalUniqueCustomers = 0;
+
+      // ✅ Set to track unique customers
+      Set<String> uniqueCustomerPhones = {};
+      QuerySnapshot snap;
+      if (from == 'CASHIER') {
+        snap = await FirebaseFirestore.instance
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionID)
+            .where("COUPON_COUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThan: endOfDay)
+            .get();
+      } else if (from == 'sale') {
+        snap = await FirebaseFirestore.instance
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionID)
+            .where("COUPON_COUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThan: endOfDay)
+            .get();
+      } else if (from == 'bmcash') {
+        snap = await FirebaseFirestore.instance
+            .collection("BILLS")
+            .where("SETTLED_BY", isEqualTo: regionID)
+            .where("COUPON_COUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThan: endOfDay)
+            .get();
+      } else {
+        snap = await FirebaseFirestore.instance
+            .collection("BILLS")
+            .where("COUPON_COUNT", isGreaterThan: 0)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThan: endOfDay)
+            .get();
+      }
+
+      for (var doc in snap.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        final String customerPhone =
+            (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
+
+        final DateTime saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
+
+        if (customerPhone.isNotEmpty) {
+          uniqueCustomerPhones.add(customerPhone);
+        }
+
+        // ✅ MULTI COUPON SUPPORT
+        final List<dynamic> couponDetailsList =
+            (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
+
+        if (couponDetailsList.isEmpty) {
+          // Fallback for single coupon support if applicable
+          final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
+          final String couponName =
+              (data["COUPON_NAME"]?.toString() ?? "").trim();
+          final int couponCount = (data["COUPON_COUNT"] ?? 0);
+          final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+
+          if (couponCount > 0 && couponName.isNotEmpty) {
+            final double lineTotal = couponCount * unitPrice;
+            final billDetail = BillDetail(
+              customerName: data["CUSTOMER_NAME"] ?? "Unknown",
+              customerPhone: customerPhone,
+              quantity: couponCount,
+              totalPrice: lineTotal,
+              time: saleDate,
+            );
+
+            final String key =
+                "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(4)}";
+
+            if (couponLeafWiseReportMap.containsKey(key)) {
+              final existing = couponLeafWiseReportMap[key]!;
+              couponLeafWiseReportMap[key] = CouponReportModelNew(
+                billId: existing.billId,
+                couponId: existing.couponId,
+                couponName: existing.couponName,
+                unitPrice: existing.unitPrice,
+                couponCount: existing.couponCount + couponCount,
+                totalPrice: existing.totalPrice + lineTotal,
+                saleDate: saleDate,
+                billDetails: [...existing.billDetails, billDetail],
+              );
+            } else {
+              couponLeafWiseReportMap[key] = CouponReportModelNew(
+                billId: data["BILL_ID"] ?? "",
+                couponId: couponId,
+                couponName: couponName,
+                unitPrice: unitPrice,
+                couponCount: couponCount,
+                totalPrice: lineTotal,
+                saleDate: saleDate,
+                billDetails: [billDetail],
+              );
+            }
+          }
+        } else {
+          for (var couponEntry in couponDetailsList) {
+            final Map<String, dynamic> coupon =
+                couponEntry as Map<String, dynamic>;
+
+            final String couponId =
+                (coupon["coupon_id"]?.toString() ?? "").trim();
+
+            final String couponName =
+                (coupon["coupon_name"]?.toString() ?? "").trim();
+
+            final int redeemedCount = (coupon["redeemed_count"] ?? 0);
+
+            final double unitPrice = (coupon["leaf_price"] ?? 0).toDouble();
+
+            if (redeemedCount <= 0 || couponName.isEmpty) continue;
+
+            final double lineTotal = redeemedCount * unitPrice;
+
+            final billDetail = BillDetail(
+              customerName: data["CUSTOMER_NAME"] ?? "Unknown",
+              customerPhone: customerPhone,
+              quantity: redeemedCount,
+              totalPrice: lineTotal,
+              time: saleDate,
+            );
+
+            final String key =
+                "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(4)}";
+
+            if (couponLeafWiseReportMap.containsKey(key)) {
+              final existing = couponLeafWiseReportMap[key]!;
+
+              couponLeafWiseReportMap[key] = CouponReportModelNew(
+                billId: existing.billId,
+                couponId: existing.couponId,
+                couponName: existing.couponName,
+                unitPrice: existing.unitPrice,
+                couponCount: existing.couponCount + redeemedCount,
+                totalPrice: existing.totalPrice + lineTotal,
+                saleDate: saleDate,
+                billDetails: [...existing.billDetails, billDetail],
+              );
+            } else {
+              couponLeafWiseReportMap[key] = CouponReportModelNew(
+                billId: data["BILL_ID"] ?? "",
+                couponId: couponId,
+                couponName: couponName,
+                unitPrice: unitPrice,
+                couponCount: redeemedCount,
+                totalPrice: lineTotal,
+                saleDate: saleDate,
+                billDetails: [billDetail],
+              );
+            }
+          }
+        }
+      }
+
+      // ✅ Totals
+      totalCouponQuantity = couponLeafWiseReportMap.values
+          .fold(0, (sum, item) => sum + item.couponCount);
+
+      totalCouponPrice = couponLeafWiseReportMap.values
+          .fold(0.0, (sum, item) => sum + item.totalPrice);
+
+      totalUniqueCustomers = uniqueCustomerPhones.length;
+
+      notifyListeners();
+    } catch (e) {
+      print("❌ FETCH COUPON REPORT ERROR: $e");
+    }
+  }
+
+  Future<void> downloadSaleByCouponPDF(
+    BuildContext context, {
+    required String dateText,
+    required String routeNumber,
+  }) async {
+    try {
+      isCouponPdfLoading = true;
+      notifyListeners();
+
+      await SaleByCouponPdfService().generatePDF(
+        data: couponLeafWiseReportMap,
+        dateText: dateText,
+        routeNumber: routeNumber,
+      );
+
+      isCouponPdfLoading = false;
+      notifyListeners();
+    } catch (e) {
+      isCouponPdfLoading = false;
+      notifyListeners();
+      print("Error generating PDF: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error generating PDF: $e')),
+      );
+    }
+  }
+
+  Future<void> downloadSaleByCouponExcel(
+    BuildContext context, {
+    required String dateText,
+    required String routeNumber,
+  }) async {
+    try {
+      isCouponExcelLoading = true;
+      notifyListeners();
+
+      await SaleByCouponExcelService().generateExcel(
+        data: couponLeafWiseReportMap,
+        dateText: dateText,
+        routeNumber: routeNumber,
+      );
+
+      isCouponExcelLoading = false;
+      notifyListeners();
+    } catch (e) {
+      isCouponExcelLoading = false;
+      notifyListeners();
+      print("Error generating Excel: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error generating Excel: $e')),
+      );
     }
   }
 
@@ -5656,6 +5916,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       if (routeNumber != null && routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
       }
+
       if (staffId != null && staffId.isNotEmpty) {
         query = query.where("ADDED_BY_ID", isEqualTo: staffId);
       }
@@ -5784,6 +6045,28 @@ class HeadCashierMainProvider with ChangeNotifier {
     } catch (e) {
       debugPrint("Error fetching coupon sales for Head Cashier: $e");
     }
+  }
+
+  Future<void> generateCouponBookSalePDF({
+    required String dateText,
+    required String routeNumber,
+  }) async {
+    await CouponBookSalePdfServiceHC().generateCouponBookSalePDF(
+      reports: couponReportListForHC,
+      dateText: dateText,
+      routeNumber: routeNumber,
+    );
+  }
+
+  Future<void> generateCouponBookSaleExcel({
+    required String dateText,
+    required String routeNumber,
+  }) async {
+    await CouponBookSaleExcelServiceHC().generateCouponBookSaleExcel(
+      reports: couponReportListForHC,
+      dateText: dateText,
+      routeNumber: routeNumber,
+    );
   }
 
   // String selectedCashierDate = '';

@@ -6219,7 +6219,46 @@ class SalesManProvider extends ChangeNotifier {
           "LOST_ONLY",
         );
       }
+     ///
 
+      List<String> productCategories = [];
+      if (salesMap["PRODUCTS"] != null &&
+          salesMap["PRODUCTS"] is Map) {
+
+        final products =
+        Map<String, dynamic>.from(salesMap["PRODUCTS"]);
+
+        for (var entry in products.entries) {
+          final productName = entry.key;
+
+          if (productName.trim().isNotEmpty) {
+            productCategories.add(productName.trim());
+          }
+        }
+      }
+      if (salesMap["COUPON_DATA"] != null &&
+          salesMap["COUPON_DATA"] is Map) {
+
+        final coupons =
+        Map<String, dynamic>.from(salesMap["COUPON_DATA"]);
+
+        for (var entry in coupons.entries) {
+          final couponName = entry.key;
+
+          if (couponName.trim().isNotEmpty) {
+            productCategories.add(couponName.trim());
+          }
+        }
+      }
+      if ((salesMap["FILLED_FIVE_GALLON_BOTTLE"] ?? 0) > 0) {
+        productCategories.add("FILLED_FIVE_GALLON_BOTTLE");
+      }
+      productCategories = productCategories.toSet().toList();
+      salesMap["PRODUCT_CATEGORIES"] = productCategories;
+      salesMap["PRODUCT_COUNT"] = productCategories.length;
+
+      print("FINAL PRODUCT_CATEGORIES: $productCategories");
+      ///
       print("${customerData.route}_$key" '  KFKRFRFRJFRF ');
 
       String routeNumberForBill = customerData.route;
