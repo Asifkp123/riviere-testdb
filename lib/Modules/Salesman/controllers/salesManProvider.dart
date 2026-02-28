@@ -5143,12 +5143,15 @@ class SalesManProvider extends ChangeNotifier {
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
 
     // LOST AGREEMENT — DEPOSIT
-    double lostDeposit =
-        fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+    // double lostDeposit =
+    //     fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+    //
+    // double lostItemsDeposit = getSelectedLostAgreementItems()
+    //     .where((item) => item.plans == "Deposit")
+    //     .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+     double lostDeposit = 0;
 
-    double lostItemsDeposit = getSelectedLostAgreementItems()
-        .where((item) => item.plans == "Deposit")
-        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+    double lostItemsDeposit = 0;
 
     // LOST AGREEMENT — FACILITY (Taxable)
     double lostFacility =
