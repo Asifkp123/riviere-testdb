@@ -4857,55 +4857,50 @@ resetFocDate(){
             .where("REGION_ID", isEqualTo: regionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('TOTAL_SALES_AMOUNT'))
+            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
 
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('LOST_AMOUNT'))
-            .get(),
-
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('DEPOSIT_TOTAL'))
-            .get(),
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("PAYMENT_TYPE", arrayContains: "COUPON")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('COUPON_COUNT'))
-            .get(),
-
-        db.collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("PAYMENT_TYPE", arrayContains: "COUPON")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('COUPON_LEAF_PRICE'))
-            .get(),
+        // db
+        //     .collection("BILLS")
+        //     .where("REGION_ID", isEqualTo: regionId)
+        //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        //     .aggregate(sum('LOST_AMOUNT'))
+        //     .get(),
+        //
+        // db
+        //     .collection("BILLS")
+        //     .where("REGION_ID", isEqualTo: regionId)
+        //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        //     .aggregate(sum('DEPOSIT_TOTAL'))
+        //     .get(),
+        // db.collection("BILLS")
+        //     .where("REGION_ID", isEqualTo: regionId)
+        //     .where("PAYMENT_TYPE", arrayContains: "COUPON")
+        //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        //     .aggregate(sum('COUPON_COUNT'))
+        //     .get(),
+        //
+        // db.collection("BILLS")
+        //     .where("REGION_ID", isEqualTo: regionId)
+        //     .where("PAYMENT_TYPE", arrayContains: "COUPON")
+        //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        //     .aggregate(sum('COUPON_LEAF_PRICE'))
+        //     .get(),
       ]);
 
-      double totalSalesAmount = futures[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
-      double totalLostAmount = futures[1].getSum('LOST_AMOUNT') ?? 0.0;
-      double totalDepositAmount = futures[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
-      double totalCouponCount = futures[3].getSum('COUPON_COUNT') ?? 0.0;
-      double totalCouponPrice = futures[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
-      double couponSaleAmount = totalCouponCount * totalCouponPrice;
-      double totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
-      debugPrint("TOTAL_SALES_AMOUNT : $totalSalesAmount");
-      debugPrint("LOST_AMOUNT        : $totalLostAmount");
-      debugPrint("DEPOSIT_TOTAL      : $totalDepositAmount");
-      debugPrint("COUPON_COUNT       : $totalCouponCount");
-      debugPrint("COUPON_LEAF_PRICE  : $totalCouponPrice");
-      debugPrint("COUPON_SALE_AMOUNT : $couponSaleAmount");
-      double finalTotal = totalSalesWithCoupon - totalLostAmount - totalDepositAmount;
+      double totalSalesAmount = futures[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0.0;
+      // double totalLostAmount = futures[1].getSum('LOST_AMOUNT') ?? 0.0;
+      // double totalDepositAmount = futures[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+      // double totalCouponCount = futures[3].getSum('COUPON_COUNT') ?? 0.0;
+      // double totalCouponPrice = futures[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      // double couponSaleAmount = totalCouponCount * totalCouponPrice;
+      // double totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      debugPrint("SALES_AMOUNT_TOTAL_ONLY : $totalSalesAmount");
+      double finalTotal = totalSalesAmount;
       //
       // debugPrint(" FINAL = $totalSalesAmount - $totalLostAmount - $totalDepositAmount = $finalTotal");
       // debugPrint("fetchTotalProductSalesAmount END");

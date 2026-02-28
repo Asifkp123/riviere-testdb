@@ -4,7 +4,6 @@
 // import 'package:riviere/Constants/myColors.dart';
 // import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 // import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
-// import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/otpVerificationSalesManScreen.dart';
 // import 'package:riviere/Modules/Admin(web)/views/updateAgreement/view/admin_subservice_agreement_cancel.dart';
 // import 'package:riviere/Modules/Admin(web)/views/updateAgreement/view/admin_subservice_agreement_extra.dart';
 // import 'package:riviere/Modules/Admin(web)/views/updateAgreement/view/admin_subservice_agreement_lost.dart';
@@ -13,7 +12,6 @@
 // import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 // import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 // import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
-// import 'package:riviere/Widgets/common_appbar_widget.dart';
 //
 // import '../../../../../../../Constants/my_functions.dart';
 //
@@ -45,15 +43,15 @@
 //         Provider.of<SalesExecutiveProvider>(context, listen: false);
 //
 //     WidgetsBinding.instance.addPostFrameCallback((_) async {
-//       salesmanPro.setStockReturnCheck(widget.fromShiftLocation);
-//       print("widget.fromShiftLocation${widget.fromShiftLocation}");
-//       salesmanPro.clearExtraAgreementSelections();
-//       salesExPro.resetAccessoriesSelection();
-//       salesmanPro.clearServiceAgreementData();
-//       Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false)
-//           .onCategorySelected("Extra");
-//       await salesExPro.fetchExtraAgreementAccessories(context);
-//       await salesmanPro.fetchAllAccessoriesForServiceAgreement(context);
+//       // salesmanPro.setStockReturnCheck(widget.fromShiftLocation);
+//       // print("widget.fromShiftLocation${widget.fromShiftLocation}");
+//       // salesmanPro.clearExtraAgreementSelections();
+//       // salesExPro.resetAccessoriesSelection();
+//       // salesmanPro.clearServiceAgreementData();
+//       // Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false)
+//       //     .onCategorySelected("Extra");
+//       // await salesExPro.fetchExtraAgreementAccessories(context);
+//       // await salesmanPro.fetchAllAccessoriesForServiceAgreement(context);
 //     });
 //   }
 //

@@ -2570,7 +2570,7 @@ class SalesManProvider extends ChangeNotifier {
     extraFiveGallonDepositQty = 0;
     lostDepositQuantity = 0;
     numberOfCoupons = 0;
-
+    salesDetailsGrandTotal = 0;
     fiveGallonReturnDeposit = 0;
     fiveGallonReturnFacility = 0;
     fiveGallonLostDeposit = 0;
@@ -5779,8 +5779,7 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  })
-  async {
+  }) async {
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -6957,11 +6956,9 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId)
-  async {
+      String phoneOrderId) async {
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
-
 
     // salesMap["RETURN_BOTTLES"] = customerData.dsrBottles-lostDepositQuantity;
     salesMap["RETURN_BOTTLES"] =
@@ -7071,8 +7068,7 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  )
-  async {
+  ) async {
     try {
       salesMap["STATUS"] = "COMPLETED";
       if (cancelledFocBottles > 0) {
@@ -7206,8 +7202,7 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  )
-  async {
+  ) async {
     print("LOST ONLY  called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -7289,8 +7284,7 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  )
-  async {
+  ) async {
     print("processLostAgreement called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -10906,8 +10900,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> decrementInStocks(String routeId, String regionId,
-      String routeNumber, String billId, String userId)
-  async {
+      String routeNumber, String billId, String userId) async {
     if (kDebugMode) {
       print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
@@ -12195,15 +12188,19 @@ class SalesManProvider extends ChangeNotifier {
     final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
         extraFiveGallonFacilityQty != 0 ||
         (extraAgreementItems.isNotEmpty ||
-            extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0))
-            && !extraAgreementItems.any((e) => (e.plans == "Sale" || e.plans == "Facility") && e.salesCount > 0);
+                extraAgreementItems
+                    .any((e) => e.isSelected && e.salesCount != 0)) &&
+            !extraAgreementItems.any((e) =>
+                (e.plans == "Sale" || e.plans == "Facility") &&
+                e.salesCount > 0);
     final isMismatch = extraFiveGallonTotalPrice != (cashTotal + cardTotal);
 
     final baseCondition = dsrSaleCount > 0 ||
         getSelectedProductsItems().isNotEmpty ||
         couponsDataList.any((item) => item.isSelected) ||
         getSelectedExtraAgreementItems().any((item) => item.plans == "Sale") ||
-        getSelectedExtraAgreementItems().any((item) => item.plans == "Facility") ||
+        getSelectedExtraAgreementItems()
+            .any((item) => item.plans == "Facility") ||
         fiveGallonLostFacility > 0;
 
     // If hasExtraConditions → isMismatch must also be true
@@ -15145,6 +15142,9 @@ class SalesManProvider extends ChangeNotifier {
   List<CouponPurchaseModel> combinedFullCoupon = [];
   Future<void> getCustomerCoupons(String region,
       {required String customerId}) async {
+    combinedFullCoupon.clear();
+    customerCouponList.clear();
+    couponPurchaseList.clear();
     log("Fetching coupons for customerId: $customerId");
     try {
       final snapshot = await FirebaseFirestore.instance
@@ -15182,7 +15182,7 @@ class SalesManProvider extends ChangeNotifier {
 
   Future<void> getAllCoupons() async {
     print("coupons fetch");
-    
+
     // Prevent multiple simultaneous calls
     if (_isLoadingAllCoupons) {
       return;
@@ -15192,7 +15192,6 @@ class SalesManProvider extends ChangeNotifier {
     if (allCouponsList.isNotEmpty) {
       return;
     }
-    
 
     _isLoadingAllCoupons = true;
     final prefs = await SharedPreferences.getInstance();
@@ -16105,6 +16104,16 @@ class SalesManProvider extends ChangeNotifier {
 
   void clearSelectedCoupons() {
     selectedCoupons.clear();
+    notifyListeners();
+  }
+
+  void clearSelectedCouponsInitial() {
+    selectedCoupons.clear();
+    selectedCustomerCoupons.clear();
+    // Deselect all grid coupon tiles
+    for (final c in couponsDataList) {
+      c.isSelected = false;
+    }
     notifyListeners();
   }
 
