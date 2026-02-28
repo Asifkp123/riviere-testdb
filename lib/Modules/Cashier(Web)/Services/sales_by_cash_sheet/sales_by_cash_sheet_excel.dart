@@ -78,7 +78,9 @@ class SalesByCashSheetExcelService {
           .getRangeByIndex(rowIndex, 21)
           .setText('VAT Collected from Customer');
       sheet.getRangeByIndex(rowIndex, 22).setText('Round off');
-      sheet.getRangeByIndex(rowIndex, 23).setText('Card sales from Salesman');
+      sheet
+          .getRangeByIndex(rowIndex, 23)
+          .setText('Card Sale Qty from Salesman');
       sheet.getRangeByIndex(rowIndex, 24).setText('Total Cash Collection');
       sheet.getRangeByIndex(rowIndex, 25).setText('Liquid Cash from Salesman');
       sheet.getRangeByIndex(rowIndex, 26).setText('Excess and Short');
