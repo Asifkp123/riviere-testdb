@@ -3110,7 +3110,8 @@ class SalesManProvider extends ChangeNotifier {
 
   Future<CustomerDetailsModel?> getCustomerDetails(
     String customerId,
-  ) async {
+  )
+  async {
     try {
       debugPrint('Customer id $customerId');
       // fetchPhoneOrderProducts(phoneOrderId!);
@@ -15866,7 +15867,8 @@ class SalesManProvider extends ChangeNotifier {
     String? floor,
     String? room,
     int page = 0,
-  }) async {
+  })
+  async {
     print(location);
     print(serviceDayQuery);
     print(buildingName);
@@ -15875,7 +15877,11 @@ class SalesManProvider extends ChangeNotifier {
     print(room);
 
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+print("Region ID for Algolia Search: $regionId");
       final filterableFields = {
+        'REGION_ID':regionId,
         // Service Day
         'DELIVERY_DAY':
             (serviceDayQuery == null || serviceDayQuery == "Service Day")
@@ -15988,7 +15994,8 @@ class SalesManProvider extends ChangeNotifier {
     String? buildingNumber,
     String? floor,
     String? room,
-  }) async {
+  })
+  async {
     print(location);
     print(serviceDayQuery);
     print(buildingName);
@@ -16039,7 +16046,8 @@ class SalesManProvider extends ChangeNotifier {
     String? buildingNumber,
     String? floor,
     String? room,
-  }) async {
+  })
+  async {
     if (isLoadingMoreCustomers) return;
     if (!hasMoreCustomers) return;
     if (pageIndex >= customersTotalPages) return;
@@ -16122,7 +16130,8 @@ class SalesManProvider extends ChangeNotifier {
 
   List<PhoneOrderProductModel> allProductListForRegionVicePhoneOrder = [];
 
-  Future<void> getAllProductsForPhoneOrder(String region) async {
+  Future<void> getAllProductsForPhoneOrder(String region)
+  async {
     try {
       allProductListForRegionVicePhoneOrder.clear();
 
