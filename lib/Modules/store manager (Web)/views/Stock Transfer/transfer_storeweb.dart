@@ -1113,7 +1113,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                               Spacer(),
                               Expanded(
                                 child: Consumer<StoreManagerWebProvider>(
-                                  builder: (context, provider, child) {
+                                  builder: (context22, provider, child) {
                                     return GestureDetector(
                                       onTap: provider.isLoadingStock
                                           ? null

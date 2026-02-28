@@ -6600,6 +6600,7 @@ bool isLoadingExport =false;
 // Unloaded Controllers
   TextEditingController unloadedFiveGallonBottleController = TextEditingController();
   TextEditingController unloadedEmptyFiveGallonBottleController = TextEditingController();
+  TextEditingController unloadedEmptyFiveGallon2BottleController = TextEditingController();
 
 
   TextEditingController remarckController = TextEditingController();
@@ -9673,7 +9674,6 @@ bool isLoadingExport =false;
 
   void clearFormFields() {
     filledFiveGallonBottle.clear();
-    unloadedEmptyFiveGallonBottleController.clear();
     emptyFiveGallonBottle.clear();
     noonElectronics.clear();
     remarckController.clear();
@@ -15395,7 +15395,7 @@ bool isLoadingExport =false;
       FocusManager.instance.primaryFocus?.unfocus();
     }
 
-    notifyListeners();
+    // notifyListeners();
   }
 
   Future<bool> isRouteClosedToday(String routeNumber) async {

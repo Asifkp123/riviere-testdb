@@ -16974,6 +16974,7 @@ String _searchQuery='';
   String selectedMFocForReport = 'MFOC';
   List<String> productFilterList = ['Product', 'All'];
   String selectedProductFilter = 'Product';
+  List<String> productNamesList = [];
   Future<void> fetchFiltersFromBills() async {
     print("Fetching Filters from BILLS...");
 
@@ -17012,20 +17013,32 @@ String _searchQuery='';
         productSet.add("Five Gallon");
       }
 
-      // ✅ PRODUCTS is MAP (NOT LIST)
+      Set<String> productNameSet = {}; // ✅ Add this
+
+// Inside your PRODUCTS loop:
       if (data['PRODUCTS'] != null && data['PRODUCTS'] is Map) {
         Map<String, dynamic> productsMap =
         Map<String, dynamic>.from(data['PRODUCTS']);
 
         for (var productEntry in productsMap.entries) {
+          final productName = productEntry.key; // ✅ "Used Mini Water Dispenser"
           final productData = productEntry.value;
 
+          // existing category collection
           if (productData['CATEGORY'] != null &&
               productData['CATEGORY'].toString().trim().isNotEmpty) {
             productSet.add(productData['CATEGORY'].toString().trim());
           }
+
+          // ✅ NEW: collect product names
+          if (productName.trim().isNotEmpty) {
+            productNameSet.add(productName.trim());
+          }
         }
       }
+
+// After loop add this:
+      productNamesList = ['All', ...productNameSet]; // ✅ store in provider variable
     }
 
     // Add sets after loop
@@ -21919,11 +21932,18 @@ String _searchQuery='';
       }
       /// ✅ PRODUCT FILTER
       if (productCategory != null && productCategory != "Product") {
-
         if (productCategory == "All") {
-          filtersList.add('HAS_PRODUCT:true');
+          final orFilters = productNamesList
+              .where((name) => name != "All")
+              .map((name) => 'PRODUCTS."$name".CATEGORY:"$productCategory"')
+              .join(' OR ');
+          if (orFilters.isNotEmpty) filtersList.add('($orFilters)');
         } else {
-          filtersList.add('CATEGORY:"$productCategory"');
+          final orFilters = productNamesList
+              .where((name) => name != "All")
+              .map((name) => 'PRODUCTS."$name".CATEGORY:"$productCategory"')
+              .join(' OR ');
+          if (orFilters.isNotEmpty) filtersList.add('($orFilters)');
         }
       }
       /// ✅ MFOC FILTER
