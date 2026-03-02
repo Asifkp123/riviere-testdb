@@ -16468,8 +16468,9 @@ class CashierProvider with ChangeNotifier {
   }
 
   void filterReportData() {
-    filteredReportData = allReportData.where((data) {
+    List<Map<String, dynamic>> tempFiltered = allReportData.where((data) {
       bool tabMatch = true;
+
 
       if (selectedReportTab == 'Warehouse') {
         tabMatch = data['jobRole'] == 'Store Manager';
@@ -16496,6 +16497,29 @@ class CashierProvider with ChangeNotifier {
       return tabMatch && couponMatch;
     }).toList();
 
+    // STEP 2: GROUP DATA
+    Map<String, Map<String, dynamic>> groupedMap = {};
+
+    for (var item in tempFiltered) {
+
+      String key =
+          "${item['date']}_${item['time']}_${item['staffId']}";
+
+      if (!groupedMap.containsKey(key)) {
+        groupedMap[key] = {
+          'date': item['date'],
+          'time': item['time'],
+          'particular': item['particular'],
+          'coupons': <String, dynamic>{}
+        };
+      }
+
+      groupedMap[key]!['coupons'][item['couponId']] =
+          item['count'] ?? 0;
+    }
+
+    // STEP 3: ASSIGN GROUPED RESULT
+    filteredReportData = groupedMap.values.toList();
     notifyListeners();
   }
 
