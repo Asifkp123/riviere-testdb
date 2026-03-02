@@ -22022,6 +22022,11 @@ String _searchQuery='';
           result['nbPages'] ?? 1;
       customerConsumptionReportCurrentPageIndex =
           result['page'] ?? 0;
+      print("Requested Page Size: $customerConsumptionReportPageSize");
+      print("Actual hits returned: ${hits.length}");
+      print("nbHits: ${result['nbHits']}");
+      print("nbPages: ${result['nbPages']}");
+      print("page: ${result['page']}");
       return hits.map((hit) {
         final data = Map<String, dynamic>.from(hit as Map);
         data.forEach((key, value) {

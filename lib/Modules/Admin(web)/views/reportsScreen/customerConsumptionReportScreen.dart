@@ -48,7 +48,6 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
       ) {
     final paginationProvider = Provider.of<PaginationProvider>(context);
     final adminPro = Provider.of<AdminProvider>(context);
-    final paginatedRows = paginationProvider.getPaginatedData(rows);
 
     final DateFormat fmt = DateFormat('dd/MM/yyyy');
 
@@ -121,9 +120,9 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
               )
                   .toList(),
               rows: List.generate(
-                paginatedRows.length,
+                rows.length,
                     (index) {
-                  final model = paginatedRows[index];
+                  final model = rows[index];
 
                   return DataRow(
                     color: MaterialStateProperty.all(
