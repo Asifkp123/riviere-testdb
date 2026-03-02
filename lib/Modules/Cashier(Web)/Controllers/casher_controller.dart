@@ -7361,13 +7361,28 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<bool> cashSettledOrNot(
-      String staffId, DateTime startDate, DateTime endDate) async {
+      String staffId, DateTime startDate, DateTime endDate)
+  async {
+    // Convert to UTC to match Firestore timestamps
+    DateTime utcStart = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0).toUtc();
+    DateTime utcEnd = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999).toUtc();
+
+    print("🔴 cashSettledOrNot staffId: $staffId");
+    print("🔴 startDate original: $startDate");
+    print("🔴 endDate original: $endDate");
+    print("🔴 utcStart: $utcStart");
+    print("🔴 utcEnd: $utcEnd");
+
     final snapshot = await db
         .collection('CASHIER_SETTLEMENT')
         .where('STAFF_ID', isEqualTo: staffId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: utcStart)
+        .where('ADDED_DATE', isLessThanOrEqualTo: utcEnd)
         .get();
+
+    print("🔴 snapshot docs count: ${snapshot.docs.length}");
+    print("🔴 isSettled: ${snapshot.docs.isNotEmpty}");
+
     return snapshot.docs.isNotEmpty;
   }
 

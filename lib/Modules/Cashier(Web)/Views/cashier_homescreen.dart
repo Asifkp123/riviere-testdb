@@ -1609,8 +1609,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       }
                                     }
 
-                                    cashierPro.checkSettlementStatus(
-                                        widget.docId, firstDate, endDate);
+                                    cashierPro.checkSettlementStatus(currentlySelectedStaffId??'', firstDate, endDate);
                                   },
                                 );
                               },
