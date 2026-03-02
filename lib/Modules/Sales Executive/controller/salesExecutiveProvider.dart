@@ -8776,6 +8776,26 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  final Set<int> expandedReportsItems = {};
+
+  void toggleExpandedReports(int index) {
+    if (expandedReportsItems.contains(index)) {
+      expandedReportsItems.remove(index);
+    } else {
+      expandedReportsItems.add(index);
+    }
+    notifyListeners();
+  }
+
+  bool isExpandedReports(int index) {
+    return expandedReportsItems.contains(index);
+  }
+
+  void clearExpandedReports(){
+    expandedReportsItems.clear();
+    notifyListeners();
+  }
+
   Map<String, Map<String, dynamic>> aggregateProducts(
       List<SalesReportModelForSe> salesList) {
     Map<String, Map<String, dynamic>> aggregatedProducts = {};
@@ -8797,6 +8817,203 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     return aggregatedProducts;
   }
+
+  void aggregateProductsFromSalesByCashOrCard() {
+    aggregatedProductsList.clear();
+    notifyListeners();
+
+    final Map<String, Map<String, dynamic>> productMap = {};
+
+    for (var sale in filterSalesReportListForSe) {
+      for (var product in sale.productsList) {
+        final String name = product['productName'] ?? '';
+        if (name.isEmpty) continue;
+
+        final double qty = (product['qty'] ?? 0).toDouble();
+        final double price = (product['price'] ?? 0).toDouble();
+        final String category = product['category'] ?? '';
+        final String agreement = product['agreementType'] ?? '';
+        final String plan = product['plan'] ?? '';
+        final double productVatTotal = (product['productVatTotal'] ?? 0) is double
+            ? product['productVatTotal'] ?? 0.0
+            : (product['productVatTotal'] ?? 0).toDouble();
+
+        // Skip facility accessories
+        if (category == "Accessories" && plan == "Facility") continue;
+        // For non-water products, apply agreement filter
+        if (name != "Water" &&
+            !(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL" || agreement == '')) continue;
+
+        double lineAmount = (category.toLowerCase() == "facility" || plan.toLowerCase() == "facility")
+            ? 0
+            : (name == "Water" ? qty * price : productVatTotal);
+
+        if (!productMap.containsKey(name)) {
+          productMap[name] = {
+            'name': name,
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': category,
+            'details': [],
+          };
+        }
+
+        productMap[name]!['count'] += qty;
+        productMap[name]!['totalAmount'] += lineAmount;
+        productMap[name]!['details'].add({
+          'quantity': qty,
+          'unitPrice': price,
+          'amount': lineAmount,
+        });
+      }
+
+      // ---- COUPON DATA ----
+      if (sale.couponData.isNotEmpty) {
+        sale.couponData.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            final String name = value['NAME'] ?? '';
+            if (name.isEmpty) return;
+
+            final double qty = (value['QUANTITY'] ?? 0).toDouble();
+            final double price = (value['PRICE'] ?? 0).toDouble();
+            final double couponVat = (value['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+            final double amount = couponVat > 0 ? couponVat : qty * price;
+
+            if (!productMap.containsKey(name)) {
+              productMap[name] = {
+                'name': name,
+                'count': 0.0,
+                'totalAmount': 0.0,
+                'category': 'Coupon',
+                'details': [],
+              };
+            }
+
+            productMap[name]!['count'] += qty;
+            productMap[name]!['totalAmount'] += amount;
+            productMap[name]!['details'].add({
+              'quantity': qty,
+              'unitPrice': price,
+              'amount': amount,
+            });
+          }
+        });
+      }
+
+      // ---- FOC BOTTLES ----
+      if (sale.focBottles > 0) {
+        const name = "FOC Bottles";
+        if (!productMap.containsKey(name)) {
+          productMap[name] = {
+            'name': name,
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': 'FOC',
+            'details': [],
+          };
+        }
+        productMap[name]!['count'] += sale.focBottles.toDouble();
+        productMap[name]!['details'].add({
+          'quantity': sale.focBottles.toDouble(),
+          'unitPrice': 0.0,
+          'amount': 0.0,
+        });
+      }
+
+      // ---- M-FOC BOTTLES ----
+      if (sale.mfocBottles > 0) {
+        const name = "M-FOC Bottles";
+        if (!productMap.containsKey(name)) {
+          productMap[name] = {
+            'name': name,
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': 'M-FOC',
+            'details': [],
+          };
+        }
+        productMap[name]!['count'] += sale.mfocBottles.toDouble();
+        productMap[name]!['details'].add({
+          'quantity': sale.mfocBottles.toDouble(),
+          'unitPrice': 0.0,
+          'amount': 0.0,
+        });
+      }
+
+      // ---- FIVE GALLON BOTTLE DEPOSIT ----
+      final bottle = sale.fiveGallonBottle;
+      if ((sale.agreementType == "NEW" || sale.agreementType == "EXTRA") && bottle.deposit > 0) {
+        const name = "Five Gallon Bottle Deposit";
+        if (!productMap.containsKey(name)) {
+          productMap[name] = {
+            'name': name,
+            'count': 0.0,
+            'totalAmount': 0.0,
+            'category': 'Five Gallon Deposit',
+            'details': [],
+          };
+        }
+        final double depositAmt = bottle.deposit * bottle.depositPrice;
+        productMap[name]!['count'] += bottle.deposit;
+        productMap[name]!['totalAmount'] += depositAmt;
+        productMap[name]!['details'].add({
+          'deposit': bottle.deposit,
+          'unitPrice': bottle.depositPrice,
+          'amount': depositAmt,
+        });
+      }
+    }
+
+    // Aggregate details by unit price
+    productMap.forEach((key, item) {
+      List details = item['details'] ?? [];
+      if (details.isNotEmpty) {
+        item['details'] = aggregateDetailsByUnitPrice(details);
+      }
+    });
+
+    // Filter out zeros and build list
+    aggregatedProductsList = productMap.values
+        .where((item) => (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
+        .toList();
+
+    // Add Total row
+    aggregatedProductsList.add({
+      'name': 'Total',
+      'count': aggregatedProductsList.fold(0.0, (a, b) => a + (b['count'] ?? 0.0)),
+      'totalAmount': aggregatedProductsList.fold(0.0, (a, b) => a + (b['totalAmount'] ?? 0.0)),
+      'category': 'Total',
+      'details': [],
+    });
+
+    notifyListeners();
+  }
+
+  List<Map<String, dynamic>> aggregateDetailsByUnitPrice(List details) {
+    final Map<String, Map<String, dynamic>> grouped = {};
+
+    for (var d in details) {
+      final String couponName = (d['couponName'] ?? "").toString();
+      final priceKey = "${(d['unitPrice'] ?? 0).toString()}_$couponName";
+
+      if (!grouped.containsKey(priceKey)) {
+        grouped[priceKey] = {
+          'unitPrice': d['unitPrice'],
+          'quantity': 0.0,
+          'amount': 0.0,
+          'couponName': couponName,
+        };
+      }
+
+      grouped[priceKey]!['quantity'] +=
+          (d['quantity'] ?? d['deposit'] ?? 0).toDouble();
+      grouped[priceKey]!['amount'] += (d['amount'] ?? 0).toDouble();
+    }
+
+    return grouped.values.toList();
+  }
+
+
 
   Map<String, Map<String, dynamic>> aggregateCouponsForCash(
       List<SalesReportModelForSe> salesList) {
@@ -8830,24 +9047,24 @@ class SalesExecutiveProvider with ChangeNotifier {
     return aggregatedCoupons;
   }
 
-  void aggregateProductsFromSalesByCashOrCard() {
-    aggregatedProductsList.clear();
-    notifyListeners();
-
-    Map<String, Map<String, dynamic>> aggregatedProducts =
-        aggregateProducts(filterSalesReportListForSe);
-
-    Map<String, Map<String, dynamic>> aggregateCoupons =
-        aggregateCouponsForCash(filterSalesReportListForSe);
-
-    aggregatedProductsList = [
-      ...aggregatedProducts.values,
-      ...aggregateCoupons.values,
-    ];
-    aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
-
-    notifyListeners();
-  }
+  // void aggregateProductsFromSalesByCashOrCard() {
+  //   aggregatedProductsList.clear();
+  //   notifyListeners();
+  //
+  //   Map<String, Map<String, dynamic>> aggregatedProducts =
+  //       aggregateProducts(filterSalesReportListForSe);
+  //
+  //   Map<String, Map<String, dynamic>> aggregateCoupons =
+  //       aggregateCouponsForCash(filterSalesReportListForSe);
+  //
+  //   aggregatedProductsList = [
+  //     ...aggregatedProducts.values,
+  //     ...aggregateCoupons.values,
+  //   ];
+  //   aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+  //
+  //   notifyListeners();
+  // }
 
   bool showSalesByCashOrCardProductList = false;
 
@@ -8998,23 +9215,72 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  // Map<String, Map<String, dynamic>> aggregateCoupons(
+  //     List<SalesReportModelForSe> salesList) {
+  //   Map<String, Map<String, dynamic>> aggregatedCoupons = {};
+  //
+  //   for (var sale in salesList) {
+  //     for (var detail in sale.couponDetails) {
+  //       String couponName = detail['couponName'] ?? '';
+  //       int redeemedQty = (detail['redeemedCount'] ?? 0).toInt();
+  //       double leafPrice = (detail['leafPrice'] ?? 0).toDouble();
+  //       double totalAmount = (detail['totalAmount'] ?? 0).toDouble();
+  //       String couponId = detail['couponId'] ?? '';
+  //
+  //       if (couponName.isEmpty) continue;
+  //
+  //       if (aggregatedCoupons.containsKey(couponName)) {
+  //         aggregatedCoupons[couponName]!['qty'] += redeemedQty;
+  //         aggregatedCoupons[couponName]!['totalAmount'] += totalAmount;
+  //       } else {
+  //         aggregatedCoupons[couponName] = {
+  //           'couponId': couponId,
+  //           'name': couponName,
+  //           'price': leafPrice,
+  //           'qty': redeemedQty,
+  //           'totalAmount': totalAmount,
+  //         };
+  //       }
+  //     }
+  //   }
+  //
+  //   return aggregatedCoupons;
+  // }
+
   Map<String, Map<String, dynamic>> aggregateCoupons(
       List<SalesReportModelForSe> salesList) {
+
     Map<String, Map<String, dynamic>> aggregatedCoupons = {};
 
     for (var sale in salesList) {
-      for (var detail in sale.couponDetails) {
-        String couponName = detail['couponName'] ?? '';
-        int redeemedQty = (detail['redeemedCount'] ?? 0).toInt();
-        double leafPrice = (detail['leafPrice'] ?? 0).toDouble();
-        double totalAmount = (detail['totalAmount'] ?? 0).toDouble();
-        String couponId = detail['couponId'] ?? '';
 
-        if (couponName.isEmpty) continue;
+      final String customerName = sale.customerName ?? 'Unknown';
+      final String customerPhone = sale.phone ?? '';
+      final DateTime saleDate = sale.saleDate ?? DateTime.now();
+
+      for (var detail in sale.couponDetails) {
+
+        final String couponName = (detail['couponName'] ?? '').toString().trim();
+        final int redeemedQty = (detail['redeemedCount'] ?? 0).toInt();
+        final double leafPrice = (detail['leafPrice'] ?? 0).toDouble();
+        final double totalAmount = (detail['totalAmount'] ?? 0).toDouble();
+        final String couponId = detail['couponId'] ?? '';
+
+        if (couponName.isEmpty || redeemedQty == 0) continue;
+
+        final Map<String, dynamic> detailEntry = {
+          'customerName': customerName,
+          'customerPhone': customerPhone,
+          'quantity': redeemedQty,
+          'amount': totalAmount,
+          'unitPrice': leafPrice,
+          'date': saleDate,
+        };
 
         if (aggregatedCoupons.containsKey(couponName)) {
           aggregatedCoupons[couponName]!['qty'] += redeemedQty;
           aggregatedCoupons[couponName]!['totalAmount'] += totalAmount;
+          (aggregatedCoupons[couponName]!['details'] as List).add(detailEntry);
         } else {
           aggregatedCoupons[couponName] = {
             'couponId': couponId,
@@ -9022,6 +9288,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             'price': leafPrice,
             'qty': redeemedQty,
             'totalAmount': totalAmount,
+            'details': [detailEntry],
           };
         }
       }
@@ -9030,18 +9297,52 @@ class SalesExecutiveProvider with ChangeNotifier {
     return aggregatedCoupons;
   }
 
+  final Set<int> expandedCouponItems = {};
+
+  void toggleCouponExpanded(int index) {
+    if (expandedCouponItems.contains(index)) {
+      expandedCouponItems.remove(index);
+    } else {
+      expandedCouponItems.add(index);
+    }
+    notifyListeners();
+  }
+
+  bool isCouponExpanded(int index) {
+    return expandedCouponItems.contains(index);
+  }
+  void clearExpandedCouponItems(){
+    expandedCouponItems.clear();
+    notifyListeners();
+  }
+
   List<Map<String, dynamic>> aggregatedCouponsList = [];
   bool showCouponsList = false;
 
   void aggregateCouponsFromSales() {
+    aggregatedCouponsList.clear();
+    notifyListeners();
+
     Map<String, Map<String, dynamic>> aggregated =
-        aggregateCoupons(filterSalesCouponReportListForSe);
+    aggregateCoupons(filterSalesCouponReportListForSe);
+
     aggregatedCouponsList = aggregated.values.toList();
 
     aggregatedCouponsList.sort((a, b) => b['qty'].compareTo(a['qty']));
 
     notifyListeners();
   }
+
+
+  // void aggregateCouponsFromSales() {
+  //   Map<String, Map<String, dynamic>> aggregated =
+  //       aggregateCoupons(filterSalesCouponReportListForSe);
+  //   aggregatedCouponsList = aggregated.values.toList();
+  //
+  //   aggregatedCouponsList.sort((a, b) => b['qty'].compareTo(a['qty']));
+  //
+  //   notifyListeners();
+  // }
 
   void toggleCouponsList() {
     showCouponsList = !showCouponsList;

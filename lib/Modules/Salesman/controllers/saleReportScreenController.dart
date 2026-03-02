@@ -1190,7 +1190,6 @@ print(1111111111111);
     final Map<String, Map<String, dynamic>> productMap = {};
 
     for (var sale in filterSalesByCashList) {
-      // ---- PRODUCTS (including Water) ----
       for (var product in sale.productsList) {
         final String name = product['productName'] ?? '';
         if (name.isEmpty) continue;
@@ -2387,7 +2386,7 @@ for(var item in filterCorporateReportList){
         filterCouponBookSaleReportList.addAll(couponBookSaleReportList);
         print("Coupon Book Sale List Length: ${filterCouponBookSaleReportList.length}");
       } else {
-        print("No coupon book sales found in this range.");
+        // print("No coupon book sales found in this range.");
       }
     } catch (e) {
       print("Error fetching coupon book sale data: $e");
