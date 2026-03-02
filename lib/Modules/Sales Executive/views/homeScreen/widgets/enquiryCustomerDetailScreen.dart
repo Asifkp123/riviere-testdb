@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
+import '../../../../SalesManager/modalClass/discountProductModelClass.dart';
 import '../../../../Salesman/views/customerScreen/widgets/customerSalesDetails_screen.dart';
 import '../../../models/customerDetailsModel.dart';
 import '../view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
@@ -203,7 +204,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           await provider.fetchSuppliers();
                                           final prefs = await SharedPreferences.getInstance();
                                           String jobRole= prefs.getString('job_role') ?? '';
-                                          provider.getCustomerDetailsFromEnquiries(customerData.enquiryId).then((customerDetailsModel)  {
+                                          provider.getCustomerDetailsFromEnquiriesDepositPrice(customerData.enquiryId).then((customerDetailsModel)  {
                                             if (customerDetailsModel != null) {
                                               provider.initializeControllers(customerDetailsModel);
 
@@ -1290,111 +1291,24 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     ),
                   sizedBoxHT8,
                   Consumer<SalesExecutiveProvider>(
-                    builder: (context, provider, _) {
-                      final discount = provider.selectedPetBottleDiscount;
+                    builder: (context1, provider, _) {
+                      final pending = provider.pendingPetBottleDiscount;
+                      final approved = provider.approvedPetBottleDiscount;
+                      final rejected = provider.rejectedPetBottleDiscount;
 
-                      if (discount == null) return const SizedBox();
-
-                      Color statusColor;
-                      IconData statusIcon;
-                      switch (discount.approvalStatus.toUpperCase()) {
-                        case 'APPROVED':
-                          statusColor = Colors.green;
-                          statusIcon = Icons.check_circle_rounded;
-                          break;
-                        case 'REJECTED':
-                          statusColor = Colors.red;
-                          statusIcon = Icons.cancel_rounded;
-                          break;
-                        default:
-                          statusColor = Colors.orange;
-                          statusIcon = Icons.access_time_rounded;
+                      if (pending == null && approved == null && rejected == null) {
+                        return const SizedBox();
                       }
 
-                      return Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 10),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: grey.withOpacity(0.1),
-                              spreadRadius: 0.5,
-                              blurRadius: 1,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-
-                            Text_Widget(
-                              text: "Pet Bottle Request Status",
-                              fontSize: font16,
-                              fontweight: wt500,
-                            ),
-                            sizedBoxHT8,
-
-                            // Product List
-                            ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: discount.products.length,
-                              separatorBuilder: (_, __) =>
-                                  Divider(color: grey.withOpacity(0.15), height: 10),
-                              itemBuilder: (context, index) {
-                                final product = discount.products[index];
-                                return Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Text_Widget(
-                                        text: product.productName,
-                                        fontSize: font13,
-                                        fontweight: wt400,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: "x${product.count}",
-                                      fontSize: font13,
-                                      fontweight: wt400,
-                                      color: grey,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text_Widget(
-                                      text: "AED ${product.productPrice.toStringAsFixed(2)}",
-                                      fontSize: font13,
-                                      fontweight: wt500,
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-
-                            sizedBoxHT8,
-                            Divider(color: grey.withOpacity(0.2), height: 1),
-                            sizedBoxHT8,
-
-                            Container(
-                              alignment: Alignment.center,
-                              decoration:  BoxDecoration(
-                                  color: discount.approvalStatus =="APPROVED"?greenFFE0:
-                                  discount.approvalStatus=="PENDING"?blue9CFE:redEE2E0,
-                                  borderRadius: const BorderRadius.all(Radius.circular(80))
-                              ),
-                              padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
-                              margin: const EdgeInsets.only(right: 5,bottom: 5),
-                              child:   Text_Widget(text: discount.approvalStatus,
-                                  color: discount.approvalStatus=="APPROVED"?Colors.black87:
-                                  discount.approvalStatus=="PENDING"?Colors.white:Colors.redAccent,
-                                  fontSize: font13),
-                            )
-
-                          ],
-                        ),
+                      return Column(
+                        children: [
+                          if (pending != null)
+                            _buildDiscountStatusCard(context,pending, Colors.orange, Icons.access_time_rounded),
+                          if (approved != null)
+                            _buildDiscountStatusCard(context,approved, Colors.green, Icons.check_circle_rounded),
+                          if (rejected != null)
+                            _buildDiscountStatusCard(context,rejected, Colors.red, Icons.cancel_rounded),
+                        ],
                       );
                     },
                   ),
@@ -1733,6 +1647,378 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
       ),
     );
   }
+}
+Widget _buildDiscountStatusCard(
+    BuildContext context,
+    PetBottleDiscountModel discount,
+    Color statusColor,
+    IconData statusIcon,
+    ) {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 10),
+    decoration: BoxDecoration(
+      color: whiteFFFF,
+      borderRadius: BorderRadius.circular(16),
+      boxShadow: [
+        BoxShadow(
+          color: grey.withOpacity(0.1),
+          spreadRadius: 0.5,
+          blurRadius: 1,
+          offset: const Offset(0, 1),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        Row(
+          children: [
+            Icon(statusIcon, color: statusColor, size: 18),
+            const SizedBox(width: 6),
+            Text_Widget(
+              text: "Pet Bottle Request - ${discount.approvalStatus == 'PENDING'?'Pending':discount.approvalStatus == 'APPROVED'?'Approved':'Rejected'}",
+              fontSize: font16,
+              fontweight: wt500,
+              color: statusColor,
+            ),
+          ],
+        ),
+        sizedBoxHT8,
+
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: discount.products.length,
+          separatorBuilder: (_, __) =>
+              Divider(color: grey.withOpacity(0.15), height: 10),
+          itemBuilder: (context, index) {
+            final product = discount.products[index];
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text_Widget(
+                    text: product.productName,
+                    fontSize: font13,
+                    fontweight: wt400,
+                  ),
+                ),
+                Text_Widget(
+                  text: "x${product.count}",
+                  fontSize: font13,
+                  fontweight: wt400,
+                  color: grey,
+                ),
+                const SizedBox(width: 12),
+                Text_Widget(
+                  text: "AED ${product.productPrice.toStringAsFixed(2)}",
+                  fontSize: font13,
+                  fontweight: wt500,
+                ),
+               if(discount.approvalStatus == "PENDING"||discount.approvalStatus == "APPROVED") Row(
+                  children: [
+                    const SizedBox(width: 12),
+                    InkWell(
+                      onTap:(){
+                        deleteProductDialogue(
+                            context,
+                            product,
+                            discount,
+                            Provider.of<SalesExecutiveProvider>(context, listen: false));
+                        },
+                        child: Icon(Icons.cancel_outlined,color: grey,size: 25,))
+                  ],
+                )
+              ],
+            );
+          },
+        ),
+
+        sizedBoxHT8,
+        Divider(color: grey.withOpacity(0.2), height: 1),
+        sizedBoxHT8,
+
+        if(discount.approvalStatus == "PENDING")
+          GestureDetector(
+            onTap: discount.approvalStatus == "PENDING"
+                ? () => _showPendingEditDialog(
+              context,
+              discount,
+              Provider.of<SalesExecutiveProvider>(context, listen: false),
+            )
+                : null,
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: discount.approvalStatus == "APPROVED"
+                  ? greenFFE0
+                  : discount.approvalStatus == "PENDING"
+                  ? blue9CFE
+                  : redEE2E0,
+              borderRadius: const BorderRadius.all(Radius.circular(80)),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+            margin: const EdgeInsets.only(right: 5, bottom: 5),
+            child: Text_Widget(
+              text: discount.approvalStatus,
+              color: discount.approvalStatus == "APPROVED"
+                  ? Colors.black87
+                  : discount.approvalStatus == "PENDING"
+                  ? Colors.white
+                  : Colors.redAccent,
+              fontSize: font13,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+void _showPendingEditDialog(
+    BuildContext context,
+    PetBottleDiscountModel discount,
+    SalesExecutiveProvider provider,
+    ) {
+
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Text_Widget(
+              text: "Edit Pending Products",
+              fontSize: font16,
+              fontweight: wt600,
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Text_Widget(
+                      text: "Product",
+                      fontSize: font13,
+                      fontweight: wt600,
+                      color: grey,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: Text_Widget(
+                      text: "Qty",
+                      fontSize: font13,
+                      fontweight: wt600,
+                      color: grey,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text_Widget(
+                      text: "Price (AED)",
+                      fontSize: font13,
+                      fontweight: wt600,
+                      color: grey,
+                    ),
+                  ),
+                ],
+              ),
+              Divider(color: grey.withOpacity(0.2)),
+
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: discount.products.length,
+                separatorBuilder: (_, __) =>
+                    Divider(color: grey.withOpacity(0.1), height: 10),
+                itemBuilder: (context, index) {
+                  final product = discount.products[index];
+                  return Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Text_Widget(
+                          text: product.productName,
+                          fontSize: font13,
+                          fontweight: wt400,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 1,
+                        child: Text_Widget(
+                          text: "x${product.count}",
+                          fontSize: font13,
+                          fontweight: wt400,
+                          color: grey,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: TextFormField(
+                          controller: product.priceController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          style: TextStyle(fontSize: font13),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(color: grey.withOpacity(0.3)),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: blue3F9D),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text_Widget(text: "Cancel", fontSize: font13, color: grey),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: blue3F9D,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () async {
+              bool isValid = discount.products.every(
+                    (p) => double.tryParse(p.priceController.text.trim()) != null,
+              );
+
+              if (!isValid) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Please enter valid prices")),
+                );
+                return;
+              }
+
+              Navigator.pop(ctx);
+
+              await provider.updatePendingProductPrices(
+                docId: discount.docId,
+                custId: discount.customerId,
+                products: discount.products,
+              );
+            },
+            child: Text_Widget(text: "Save", fontSize: font13, color: whiteFFFF),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+void deleteProductDialogue(
+    BuildContext context,
+    DiscountedProductModel product,
+    PetBottleDiscountModel discount,
+    SalesExecutiveProvider provider,
+    ) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Text_Widget(
+              text: "Delete Product",
+              fontSize: font16,
+              fontweight: wt600,
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text_Widget(
+              text: "Are you sure you want to remove this product from the request?",
+              fontSize: font13,
+              color: black5454,
+            ),
+            sizedBoxHT8,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: redEE2E0.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: product.productName,
+                    fontSize: font13,
+                    fontweight: wt600,
+                  ),
+                  const SizedBox(height: 4),
+                  Text_Widget(
+                    text: "Qty: x${product.count}  |  AED ${product.productPrice.toStringAsFixed(2)}",
+                    fontSize: font12,
+                    color: black5454,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text_Widget(text: "Cancel", fontSize: font13, color: black5454),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: red40000,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              product.approvalStatus == 'PENDING'?
+              await provider.deletePendingProduct(
+                docId: discount.docId,
+                customerId: discount.customerId,
+                productId: product.productId,
+              ):
+              await provider.deleteApprovedProduct(
+                docId: discount.docId,
+                customerId: discount.customerId,
+                productId: product.productId,
+                productName: product.productName,
+              );
+            },
+            child: Text_Widget(text: "Delete", fontSize: font13, color: whiteFFFF),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 class EnableSwitch_Widget1 extends StatefulWidget {

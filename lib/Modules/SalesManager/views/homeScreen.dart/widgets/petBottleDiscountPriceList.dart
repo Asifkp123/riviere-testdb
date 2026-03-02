@@ -706,7 +706,7 @@ class DetailCardForPb extends StatelessWidget {
                             onTap: () {
                               smHPro.updatePetBottleDiscountApprovalStatus(
                                 context,
-                                customerType.docId,
+                                customerType,
                                 "REJECTED",
                                 "",
                               );
@@ -732,7 +732,7 @@ class DetailCardForPb extends StatelessWidget {
                             onTap: () {
                               smHPro.updatePetBottleDiscountApprovalStatus(
                                 context,
-                                customerType.docId,
+                                customerType,
                                 "APPROVED",
                                 "",
                               );
@@ -792,14 +792,6 @@ class DetailCardForPb extends StatelessWidget {
                         ],
                       ),
                     )),
-                    if (customerType.approvedRejectedByName.isNotEmpty) ...[
-                      const Divider(),
-                      Text_Widget(
-                        text: "Approved by: ${customerType.approvedRejectedByName}",
-                        fontSize: font12,
-                        color: grey5A5A,
-                      ),
-                    ]
                   ],
                 );
               }
@@ -838,20 +830,6 @@ class DetailCardForPb extends StatelessWidget {
                         ],
                       ),
                     )),
-                    if (customerType.approvedRejectedByName.isNotEmpty) ...[
-                      const Divider(),
-                      Text_Widget(
-                        text: "Rejected by: ${customerType.approvedRejectedByName}",
-                        fontSize: font12,
-                        color: grey5A5A,
-                      ),
-                      if (customerType.approvedRejectedRemarks.isNotEmpty)
-                        Text_Widget(
-                          text: "Remarks: ${customerType.approvedRejectedRemarks}",
-                          fontSize: font12,
-                          color: grey5A5A,
-                        ),
-                    ],
                   ],
                 );
               }

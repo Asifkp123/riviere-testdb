@@ -48,7 +48,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
       appBar: Appbar_Widget(
         height: 66,
         onBackPressed: () {
-          Navigator.pop(context);
+          back(context);
         },
         title: "Phone Orders",
       ),

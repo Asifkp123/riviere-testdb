@@ -973,23 +973,20 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        // FILLED FIVE GALLON BOTTLE
+        // ---- FIVE GALLON BOTTLE ----
+        final int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+        final int coupon = (data["COUPON_COUNT"] ?? 0).toInt();
+        final int foc = (data["FOC_BOTTLES"] ?? 0).toInt();
+        final int mfoc = (data["M_FOC_BOTTLES"] ?? 0).toInt();
+        final double waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
-        final int filled =
-        (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+        final int netFilled = filled - coupon;
+        double waterLineAmount = netFilled * waterPrice;
 
-        final int coupon =
-        (data["COUPON_COUNT"] ?? 0).toInt();
+// Total = paid + foc + mfoc all under one entry
+        final int totalWaterQty = netFilled + foc + mfoc;
 
-        final double vatAmount =
-        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
-
-        // Prevent negative
-        final int netFilled =
-        (filled - coupon) > 0 ? (filled - coupon) : 0;
-
-        if (filled > 0) {
-
+        if (totalWaterQty > 0 || filled > 0) {
           productData.putIfAbsent("Filled Five Gallon Bottle", () => {
             'totalQuantity': 0,
             'facilityQuantity': 0,
@@ -997,35 +994,64 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
             'totalAmount': 0.0,
           });
 
-          //  Calculate unit price safely
-          final double unitPrice =
-          filled > 0 ? vatAmount / filled : 0;
+          // Total = paid + free
+          productData["Filled Five Gallon Bottle"]!['totalQuantity'] += totalWaterQty;
 
-          //  Split amounts properly
-          final double normalAmount = netFilled * unitPrice;
-          final double couponAmount = coupon * unitPrice;
+          // Normal = paid bottles only
+          productData["Filled Five Gallon Bottle"]!['normalQuantity'] += netFilled;
 
-          productData["Filled Five Gallon Bottle"]!['totalQuantity'] += filled;
-          productData["Filled Five Gallon Bottle"]!['normalQuantity'] += filled;
+          // Facility = foc + mfoc (free bottles)
+          productData["Filled Five Gallon Bottle"]!['facilityQuantity'] += (foc + mfoc);
 
-          productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
-          (normalAmount + couponAmount);
+          // Amount = only paid bottles
+          productData["Filled Five Gallon Bottle"]!['totalAmount'] += waterLineAmount;
         }
 
-        // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-        //   int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
-        //   if (totalCount > 0) {
-        //     productQuantities["Filled Five Gallon Bottle"] =
-        //         (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
-        //   }
-        // }
-        if (data['FOC_BOTTLES'] != null) {
-          int focCount = (data['FOC_BOTTLES'] ?? 0).toInt();
-          if (focCount > 0) {
-            productQuantities["Filled Five Gallon Bottle"] =
-                (productQuantities["Filled Five Gallon Bottle"] ?? 0) + focCount;
+// Coupon bottles — add count + amount back into same entry
+        if (data["PAYMENT_TYPE"] != null &&
+            (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+          final List<dynamic> couponDetailsList =
+              (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
+
+          for (var couponEntry in couponDetailsList) {
+            if (couponEntry is Map<String, dynamic>) {
+              final int redeemedCount = (couponEntry["redeemed_count"] ?? 0) as int;
+              final double couponEntryAmount = (couponEntry["total_amount"] ?? 0).toDouble();
+
+              if (redeemedCount <= 0) continue;
+
+              productData.putIfAbsent("Filled Five Gallon Bottle", () => {
+                'totalQuantity': 0,
+                'facilityQuantity': 0,
+                'normalQuantity': 0,
+                'totalAmount': 0.0,
+              });
+
+              productData["Filled Five Gallon Bottle"]!['totalQuantity'] += redeemedCount;
+              productData["Filled Five Gallon Bottle"]!['normalQuantity'] += redeemedCount;
+              productData["Filled Five Gallon Bottle"]!['totalAmount'] += couponEntryAmount;
+            }
           }
         }
+
+// // ❌ REMOVE the old duplicate FOC block below — delete this entirely:
+// // if (data['FOC_BOTTLES'] != null) {
+// //   productQuantities["Filled Five Gallon Bottle"] += focCount;  // was double counting
+// // }
+//         // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+//         //   int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+//         //   if (totalCount > 0) {
+//         //     productQuantities["Filled Five Gallon Bottle"] =
+//         //         (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
+//         //   }
+//         // }
+//         if (data['FOC_BOTTLES'] != null) {
+//           int focCount = (data['FOC_BOTTLES'] ?? 0).toInt();
+//           if (focCount > 0) {
+//             productQuantities["Filled Five Gallon Bottle"] =
+//                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + focCount;
+//           }
+//         }
         if (data['PRODUCTS'] != null) {
           final products = data['PRODUCTS'] as Map<String, dynamic>;
           products.forEach((key, value) {
@@ -1443,26 +1469,24 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       Map<String, int> productQuantities = {};
 
       Map<String, Map<String, dynamic>> productData = {};
-
+      double totalFocBottles = 0.0;
+      double totalMfocBottles = 0.0;
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        // FILLED FIVE GALLON BOTTLE
+        // ---- FIVE GALLON BOTTLE ----
+        final int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+        final int coupon = (data["COUPON_COUNT"] ?? 0).toInt();
+        final int foc = (data["FOC_BOTTLES"] ?? 0).toInt();
+        final int mfoc = (data["M_FOC_BOTTLES"] ?? 0).toInt();
+        final double waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
-        final int filled =
-        (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
+        final int netFilled = filled - coupon;
+        double waterLineAmount = netFilled * waterPrice;
 
-        final int coupon =
-        (data["COUPON_COUNT"] ?? 0).toInt();
+// Total = paid + foc + mfoc all under one entry
+        final int totalWaterQty = netFilled + foc + mfoc;
 
-        final double vatAmount =
-        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
-
-        // Prevent negative
-        final int netFilled =
-        (filled - coupon) > 0 ? (filled - coupon) : 0;
-
-        if (filled > 0) {
-
+        if (totalWaterQty > 0 || filled > 0) {
           productData.putIfAbsent("Filled Five Gallon Bottle", () => {
             'totalQuantity': 0,
             'facilityQuantity': 0,
@@ -1470,19 +1494,44 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
             'totalAmount': 0.0,
           });
 
-          //  Calculate unit price safely
-          final double unitPrice =
-          filled > 0 ? vatAmount / filled : 0;
+          // Total = paid + free
+          productData["Filled Five Gallon Bottle"]!['totalQuantity'] += totalWaterQty;
 
-          //  Split amounts properly
-          final double normalAmount = netFilled * unitPrice;
-          final double couponAmount = coupon * unitPrice;
+          // Normal = paid bottles only
+          productData["Filled Five Gallon Bottle"]!['normalQuantity'] += netFilled;
 
-          productData["Filled Five Gallon Bottle"]!['totalQuantity'] += filled;
-          productData["Filled Five Gallon Bottle"]!['normalQuantity'] += filled;
+          // Facility = foc + mfoc (free bottles)
+          productData["Filled Five Gallon Bottle"]!['facilityQuantity'] += (foc + mfoc);
 
-          productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
-          (normalAmount + couponAmount);
+          // Amount = only paid bottles
+          productData["Filled Five Gallon Bottle"]!['totalAmount'] += waterLineAmount;
+        }
+
+// Coupon bottles — add count + amount back into same entry
+        if (data["PAYMENT_TYPE"] != null &&
+            (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+          final List<dynamic> couponDetailsList =
+              (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
+
+          for (var couponEntry in couponDetailsList) {
+            if (couponEntry is Map<String, dynamic>) {
+              final int redeemedCount = (couponEntry["redeemed_count"] ?? 0) as int;
+              final double couponEntryAmount = (couponEntry["total_amount"] ?? 0).toDouble();
+
+              if (redeemedCount <= 0) continue;
+
+              productData.putIfAbsent("Filled Five Gallon Bottle", () => {
+                'totalQuantity': 0,
+                'facilityQuantity': 0,
+                'normalQuantity': 0,
+                'totalAmount': 0.0,
+              });
+
+              productData["Filled Five Gallon Bottle"]!['totalQuantity'] += redeemedCount;
+              productData["Filled Five Gallon Bottle"]!['normalQuantity'] += redeemedCount;
+              productData["Filled Five Gallon Bottle"]!['totalAmount'] += couponEntryAmount;
+            }
+          }
         }
 
 
@@ -1493,13 +1542,13 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         //         (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
         //   }
         // }
-        if (data['FOC_BOTTLES'] != null) {
-          int focCount = (data['FOC_BOTTLES'] ?? 0).toInt();
-          if (focCount > 0) {
-            productQuantities["Filled Five Gallon Bottle"] =
-                (productQuantities["Filled Five Gallon Bottle"] ?? 0) + focCount;
-          }
-        }
+        // if (data['FOC_BOTTLES'] != null) {
+        //   int focCount = (data['FOC_BOTTLES'] ?? 0).toInt();
+        //   if (focCount > 0) {
+        //     productQuantities["Filled Five Gallon Bottle"] =
+        //         (productQuantities["Filled Five Gallon Bottle"] ?? 0) + focCount;
+        //   }
+        // }
 
         if (data['PRODUCTS'] != null) {
           final products = data['PRODUCTS'] as Map<String, dynamic>;
