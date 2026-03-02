@@ -2379,28 +2379,27 @@ class SalesExecutiveProvider with ChangeNotifier {
       default:
         break;
     }
-    print("wsedrftghj");
 
-    // Map<String, dynamic> productsMap = {};
-    // if (isPetBottleCustomer) {
-    //   for (var petBottle in petBottleList
-    //       .where((product) => product.isSelected)
-    //       .toSet()
-    //       .toList()) {
-    //     productsMap[petBottle.productName] = {
-    //       'PRODUCT_ID': petBottle.productId,
-    //       'NAME': petBottle.productName,
-    //       'PRICE': petBottle.price,
-    //       'QUANTITY': petBottle.salesCount,
-    //       'PLAN': petBottle.plans,
-    //       'CATEGORY': petBottle.productCategory,
-    //     };
-    //   }
-    //   enquiryMap["PRODUCTS"] = productsMap;
-    //   if (addedType == "Continue") {
-    //     customerMap["PRODUCTS"] = productsMap;
-    //   }
-    // }
+    Map<String, dynamic> productsMap = {};
+    if (isPetBottleCustomer) {
+      for (var petBottle in petBottleList
+          .where((product) => product.isSelected)
+          .toSet()
+          .toList()) {
+        productsMap[petBottle.productName] = {
+          'PRODUCT_ID': petBottle.productId,
+          'NAME': petBottle.productName,
+          'PRICE': petBottle.price,
+          'QUANTITY': petBottle.salesCount,
+          'PLAN': petBottle.plans,
+          'CATEGORY': petBottle.productCategory,
+        };
+      }
+      if (addedType == "Continue") {
+        customerMap["PRODUCTS"] = productsMap;
+        enquiryMap["PRODUCTS"] = productsMap;
+      }
+    }
 
     if (addedType == "Continue") {
       print("entered to from continue .. ");
@@ -2766,7 +2765,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? loginUserName = prefs.getString('userName');
     String? loginPhoneNumber = prefs.getString('phoneNumber');
     String? loginJobRole = prefs.getString('job_role');
-    String enqId = DateTime.now().millisecondsSinceEpoch.toString();
     String enquiryId = "";
     String? customerId;
     if (isFromTask && fromWhere == "NEW_CONNECTION") {
@@ -2791,6 +2789,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             item.productId: {
               "PRODUCT_ID": item.productId,
               "PRODUCT_NAME": item.productName,
+              "PLAN": item.plans,
               "ACTUAL_PRICE": item.fetchedPrice ?? item.price,
               "PRODUCT_PRICE": item.price,
               "APPROVAL_STATUS": "PENDING",
@@ -2807,7 +2806,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       HashMap<String, dynamic> discountRequestMap = HashMap();
       discountRequestMap["PRODUCTS"] = productsMap;
-      discountRequestMap["DOC_ID"] = enqId;
+      discountRequestMap["DOC_ID"] = docId;
       discountRequestMap["ENQUIRY_ID"] = docId;
       discountRequestMap["CUSTOMER_ID"] = customerId!;
       // discountRequestMap["LOG_ID"] = logId;
@@ -2821,7 +2820,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
       discountRequestMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
       discountRequestMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
-      discountRequestMap["APPROVAL_STATUS"] = "PENDING";
+      // discountRequestMap["APPROVAL_STATUS"] = "PENDING";
       discountRequestMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
       discountRequestMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
       List<String> phoneNumbers = customerPhoneControllers
@@ -2885,10 +2884,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       await db
           .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
-          .doc(enqId)
+          .doc(docId)
           .set(discountRequestMap,SetOptions(merge: true));
 
-      debugPrint("PetBottle Discount Request Added => $enqId");
+      debugPrint("PetBottle Discount Request Added => $docId");
     }
 
     notifyListeners();
@@ -4634,7 +4633,46 @@ class SalesExecutiveProvider with ChangeNotifier {
         "total_amount": (c.leafPrice * c.redeemedCount),
       };
     }).toList();
+    ///
 
+    List<String> productCategories = [];
+    if (salesMap["PRODUCTS"] != null &&
+        salesMap["PRODUCTS"] is Map) {
+
+      final products =
+      Map<String, dynamic>.from(salesMap["PRODUCTS"]);
+
+      for (var entry in products.entries) {
+        final productName = entry.key;
+
+        if (productName.trim().isNotEmpty) {
+          productCategories.add(productName.trim());
+        }
+      }
+    }
+    if (salesMap["COUPON_DATA"] != null &&
+        salesMap["COUPON_DATA"] is Map) {
+
+      final coupons =
+      Map<String, dynamic>.from(salesMap["COUPON_DATA"]);
+
+      for (var entry in coupons.entries) {
+        final couponName = entry.key;
+
+        if (couponName.trim().isNotEmpty) {
+          productCategories.add(couponName.trim());
+        }
+      }
+    }
+    if ((salesMap["FILLED_FIVE_GALLON_BOTTLE"] ?? 0) > 0) {
+      productCategories.add("FILLED_FIVE_GALLON_BOTTLE");
+    }
+    productCategories = productCategories.toSet().toList();
+    salesMap["PRODUCT_CATEGORIES"] = productCategories;
+    salesMap["PRODUCT_COUNT"] = productCategories.length;
+
+    print("FINAL PRODUCT_CATEGORIES: $productCategories");
+    ///
     // Save to Firestore...
     await db
         .collection("BILLS")
@@ -7101,6 +7139,161 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<CustomerDetailsModel?> getCustomerDetailsFromEnquiriesDepositPrice(
+      String enquiryId) async {
+    debugPrint('Customer enquiryid $enquiryId');
+    try {
+      final docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
+      if (docSnapshot.exists) {
+        debugPrint('Customer with phone $enquiryId exist');
+        try {
+          CustomerDetailsModel customerModel =
+          CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+          customerModel = customerModel.copyWith(products: {});
+
+          // Fetch coupons from COUPONS subcollection
+          try {
+            final customerId = customerModel.customerId;
+            if (customerId.isNotEmpty) {
+              final couponSnapshot = await db
+                  .collection('CUSTOMERS')
+                  .doc(customerId)
+                  .collection('COUPONS')
+                  .get();
+
+              if (couponSnapshot.docs.isNotEmpty) {
+                Map<String, dynamic> couponsMap = {};
+                for (var doc in couponSnapshot.docs) {
+                  couponsMap[doc.id] = CouponModel.fromJson(doc.data());
+                }
+                customerModel = customerModel.copyWith(coupons: couponsMap);
+                debugPrint(
+                    'Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+              }
+            }
+          } catch (e) {
+            debugPrint('Error fetching coupons subcollection: $e');
+          }
+
+          return customerModel;
+        } catch (e) {
+          debugPrint("${e}wwwwwwwwwwwwwwwwwwwww");
+        }
+      } else {
+        debugPrint('Customer with phone $enquiryId does not exist');
+        return null;
+      }
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+      return null;
+    }
+    return null;
+  }
+
+  Future<void> updatePendingProductPrices({
+    required String custId,
+    required String docId,
+    required List<DiscountedProductModel> products,
+  }) async {
+    try {
+
+      Map<String, Map<String, dynamic>> productsMap = {
+        for (var product in products)
+          product.productId: {
+            "PRODUCT_ID": product.productId,
+            "PRODUCT_NAME": product.productName,
+            "ACTUAL_PRICE": product.actualPrice,
+            "PRODUCT_PRICE":
+            double.tryParse(product.priceController.text) ??
+                product.productPrice,
+            "DISCOUNT_AMOUNT":
+            product.actualPrice -
+                (double.tryParse(product.priceController.text) ??
+                    product.productPrice),
+            "DISCOUNT_PERCENTAGE": product.actualPrice > 0
+                ? (((product.actualPrice -
+                (double.tryParse(product.priceController.text) ??
+                    product.productPrice)) /
+                product.actualPrice) *
+                100)
+                .toStringAsFixed(2)
+                : "0",
+            "COUNT": product.count,
+            "TOTAL_EDITED_AMOUNT":
+            (double.tryParse(product.priceController.text) ??
+                product.productPrice) *
+                product.count,
+            "TOTAL_ACTUAL_AMOUNT":
+            product.actualPrice * product.count,
+          }
+      };
+
+
+      await db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .doc(docId)
+          .set({"PRODUCTS": productsMap,}, SetOptions(merge: true));
+
+      debugPrint("Updated prices for doc: $docId");
+
+      await fetchPetBottleDiscountByCustomerId(
+        custId,
+      );
+    } catch (e) {
+      debugPrint("Error updating product prices: $e");
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  Future<void> deletePendingProduct({
+    required String docId,
+    required String customerId,
+    required String productId,
+  }) async {
+    try {
+      await db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .doc(docId)
+          .update({
+        "PRODUCTS.$productId": FieldValue.delete(),
+      });
+      fetchPetBottleDiscountByCustomerId(customerId);
+      // pendingPetBottleDiscount?.products.removeWhere((e)=>e.productId == productId);
+    } catch (e) {
+      debugPrint("Error deleting product: $e");
+    } finally {
+      notifyListeners();
+    }
+  }
+  Future<void> deleteApprovedProduct({
+    required String docId,
+    required String customerId,
+    required String productId,
+    required String productName,
+  }) async {
+    try {
+      await db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .doc(docId)
+          .update({
+        "PRODUCTS.$productId": FieldValue.delete(),
+      });
+      await db
+          .collection("ENQUIRIES")
+          .doc(docId)
+          .update({
+        "PRODUCTS.$productName": FieldValue.delete(),
+      });
+      fetchPetBottleDiscountByCustomerId(customerId);
+      // approvedPetBottleDiscount?.products.removeWhere((e)=>e.productId == productId);
+    } catch (e) {
+      debugPrint("Error deleting product: $e");
+    } finally {
+      notifyListeners();
+    }
+  }
+
   Future<CustomerDetailsModel?> getCustomerDetailsFromEnquiries(
       String enquiryId) async {
     debugPrint('Customer enquiryid $enquiryId');
@@ -7483,12 +7676,16 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   List<PetBottleDiscountModel> petBottleDiscountApprovalList = [];
   PetBottleDiscountModel? selectedPetBottleDiscount;
+  PetBottleDiscountModel? pendingPetBottleDiscount;
+  PetBottleDiscountModel? approvedPetBottleDiscount;
+  PetBottleDiscountModel? rejectedPetBottleDiscount;
 
-  Future<void> fetchPetBottleDiscountByCustomerId(
-      String customerId,
-      ) async {
+  Future<void> fetchPetBottleDiscountByCustomerId(String customerId) async {
     try {
       selectedPetBottleDiscount = null;
+      pendingPetBottleDiscount = null;
+      approvedPetBottleDiscount = null;
+      rejectedPetBottleDiscount = null;
       notifyListeners();
 
       final QuerySnapshot snapshot = await db
@@ -7498,11 +7695,24 @@ class SalesExecutiveProvider with ChangeNotifier {
           .get();
 
       if (snapshot.docs.isNotEmpty) {
-        selectedPetBottleDiscount = PetBottleDiscountModel.fromMap(
-          snapshot.docs.first.data() as Map<String, dynamic>,
-        );
+        final data = snapshot.docs.first.data() as Map<String, dynamic>;
 
-        debugPrint("Fetched single discount for $customerId");
+        /// Full model with all products (no status filter)
+        selectedPetBottleDiscount = PetBottleDiscountModel.fromMap(data, '');
+
+        /// Categorized by status
+        final pending = PetBottleDiscountModel.fromMap(data, 'PENDING');
+        final approved = PetBottleDiscountModel.fromMap(data, 'APPROVED');
+        final rejected = PetBottleDiscountModel.fromMap(data, 'REJECTED');
+
+        if (pending.products.isNotEmpty) pendingPetBottleDiscount = pending;
+        if (approved.products.isNotEmpty) approvedPetBottleDiscount = approved;
+        if (rejected.products.isNotEmpty) rejectedPetBottleDiscount = rejected;
+
+        debugPrint("Fetched discount for $customerId");
+        debugPrint("PENDING products: ${pendingPetBottleDiscount?.products.length ?? 0}");
+        debugPrint("APPROVED products: ${approvedPetBottleDiscount?.products.length ?? 0}");
+        debugPrint("REJECTED products: ${rejectedPetBottleDiscount?.products.length ?? 0}");
       } else {
         debugPrint("No discount found for $customerId");
       }

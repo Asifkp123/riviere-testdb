@@ -17031,6 +17031,8 @@ String _searchQuery='';
       if (productName != null &&
           productName is String &&
           productName.trim().isNotEmpty) {
+        productSet.remove("Filled Five Gallon Bottle");
+        productSet.remove("Empty Five Gallon Bottle");
         productSet.add(productName.trim());
       }
     }
@@ -21699,7 +21701,7 @@ String _searchQuery='';
   //   notifyListeners();
   // }
 
-  int customerConsumptionReportPageSize = 10;
+  int customerConsumptionReportPageSize = 30;
   int customerConsumptionReportCurrentPageIndex = 0;
   int customerConsumptionReportTotalPages = 0;
   int customerConsumptionReportDocCount = 0;
@@ -22020,6 +22022,11 @@ String _searchQuery='';
           result['nbPages'] ?? 1;
       customerConsumptionReportCurrentPageIndex =
           result['page'] ?? 0;
+      print("Requested Page Size: $customerConsumptionReportPageSize");
+      print("Actual hits returned: ${hits.length}");
+      print("nbHits: ${result['nbHits']}");
+      print("nbPages: ${result['nbPages']}");
+      print("page: ${result['page']}");
       return hits.map((hit) {
         final data = Map<String, dynamic>.from(hit as Map);
         data.forEach((key, value) {
