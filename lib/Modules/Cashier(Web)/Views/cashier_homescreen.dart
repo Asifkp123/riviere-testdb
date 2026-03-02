@@ -3629,12 +3629,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                         ),
                                                                         textAlign: TextAlign.center,
                                                                         onChanged: (text) {
-                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +cashierPro.couponReceivedCash +
                                                                               cashierPro.totalCreditAmountForStaff.abs() +
                                                                               (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
-                                                                          if (receivableAmount >
-                                                                              0) {
+                                                                          if (receivableAmount > 0) {
                                                                             if (text.isNotEmpty &&
                                                                                 double.tryParse(text) != null &&
                                                                                 double.parse(text) > receivableAmount) {
@@ -3654,6 +3653,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                                 ),
                                                                               );
                                                                               cashierPro.receiveAmountCt.clear();
+                                                                              return;
                                                                             }
                                                                             cashierPro.calculateDailySettlementPendingAmount(text);
                                                                           }
