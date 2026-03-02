@@ -1655,7 +1655,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // syncCouponsToRegions("1764238712236000");
 
-                      clearStockById("Route1770024332723");
+                      clearStockById("1768996457188");
                       // syncCouponsToProducts("1757318619480000");
                       // syncCouponsToStaffProducts("1757318619480000","1757396838949");
                       // syncCouponsToAllStaffInRegion("1739871741817000",);
