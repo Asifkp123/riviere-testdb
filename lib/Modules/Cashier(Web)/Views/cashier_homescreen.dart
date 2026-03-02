@@ -280,16 +280,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   .notifySelectedSearchTab(
                                                       index);
                                               DateTime day = DateTime.now();
-                                              DateTime firstDate = DateTime(
-                                                  day.year, day.month, day.day);
-                                              DateTime endDate = DateTime(
-                                                  day.year,
-                                                  day.month,
-                                                  day.day,
-                                                  23,
-                                                  59,
-                                                  59,
-                                                  999);
+                                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: false,
@@ -1614,8 +1606,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       }
                                     }
 
-                                    cashierPro.checkSettlementStatus(
-                                        widget.docId, firstDate, endDate);
+                                    cashierPro.checkSettlementStatus(currentlySelectedStaffId??'', firstDate, endDate);
                                   },
                                 );
                               },

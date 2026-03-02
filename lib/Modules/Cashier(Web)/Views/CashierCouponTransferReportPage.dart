@@ -67,7 +67,8 @@ class _CashierCouponTransferReportPageState
                               onTap: () async {
                                 await provider.generateCouponDistributionPDF(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
                               },
-                              child:Container(
+                              child:Container(                                margin: EdgeInsets.only(bottom: 4),
+
                                 width: 44,
                                 height: 44,
                                 decoration: BoxDecoration(
@@ -97,7 +98,7 @@ class _CashierCouponTransferReportPageState
                                 await provider.generateCouponDistributionExcel(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
                               },
                               child:Container(
-                                margin: EdgeInsets.only(bottom: 5),
+                                margin: EdgeInsets.only(bottom: 4),
                                 width: 44,
                                 height: 44,
                                 decoration: BoxDecoration(
@@ -244,7 +245,7 @@ class _CashierCouponTransferReportPageState
                       .format(provider.selectedReportDate!)
                       : 'Select Date',
                   style: GoogleFonts.poppins(
-                    fontSize: 14,
+                    fontSize: 13,
                     color: provider.selectedReportDate != null
                         ? black1111
                         : Colors.grey,
@@ -372,7 +373,7 @@ class _CashierCouponTransferReportPageState
                       ).staffName,
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        fontSize: 13,
                       ),
                     ),
                     SizedBox(height: 2),
@@ -389,7 +390,7 @@ class _CashierCouponTransferReportPageState
                           staffRegion: '',
                         ),
                       ).staffPhoneNumber,
-                      style: GoogleFonts.poppins(color: Colors.grey, fontSize: 14),
+                      style: GoogleFonts.poppins(color: Colors.grey, fontSize: 13),
                     ),
                   ],
                 ),
@@ -427,7 +428,7 @@ class _CashierCouponTransferReportPageState
               focusNode: focusNode,
               decoration: InputDecoration(
                 hintText: 'Search $tabType by name...',
-                hintStyle: GoogleFonts.poppins(color: Colors.grey),
+                hintStyle: GoogleFonts.poppins(color: Colors.grey,fontSize: 13),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -476,7 +477,7 @@ class _CashierCouponTransferReportPageState
                         ),
                         subtitle: Text(
                           staff.staffPhoneNumber,
-                          style: GoogleFonts.poppins(fontSize: 14),
+                          style: GoogleFonts.poppins(fontSize: 13),
                         ),
                         onTap: () => onSelected(staff),
                         hoverColor: Colors.blue.shade50,
@@ -584,7 +585,7 @@ class _CashierCouponTransferReportPageState
               focusNode: focusNode,
               decoration: InputDecoration(
                 hintText: 'Search coupon by name...',
-                hintStyle: GoogleFonts.poppins(color: Colors.grey),
+                hintStyle: GoogleFonts.poppins(color: Colors.grey,fontSize: 13),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -644,7 +645,7 @@ class _CashierCouponTransferReportPageState
                           coupon['name'] ?? 'Unknown',
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w500,
-                            fontSize: 14,
+                            fontSize: 13,
                           ),
                         ),
                         onTap: () => onSelected(coupon),
