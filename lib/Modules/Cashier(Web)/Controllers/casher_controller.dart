@@ -18111,6 +18111,7 @@ class CashierProvider with ChangeNotifier {
     try {
       await prepareSalesByCashSummaryForScreen(
         context: context,
+
       );
       if (salesByCashSummaryRows.isEmpty) return;
 

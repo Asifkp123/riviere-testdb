@@ -964,7 +964,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               item.staffId, firstDate, endDate);
                                           cashierPro
                                               .setSalesmanSelectionItemWiseSr(
-                                                  item.staffId);
+                                              item.staffId);
                                           cashierPro.selectCashierDate(day);
                                           // cashierPro.makeExpandableFalse();
                                           // Fetch coupon book sales using the selected salesman's ID
@@ -1353,6 +1353,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             children: [
                               Padding(
                                 padding: const EdgeInsets.only(top: 15),
+
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
@@ -2309,11 +2310,17 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
 
                                             print("DEMKFLMRFLRFASASASASASA");
                                             print("111111111111111111111");
-                                            DateTime now = DateTime.now();
-                                            DateTime startOfDay = DateTime(
-                                                now.year, now.month, now.day);
-                                            DateTime endOfDay = startOfDay
-                                                .add(const Duration(days: 1));
+
+                                            final startOfDay = DateTime(
+                                                cashierPro
+                                                    .cashierModeOfsaleDateFilterTime.year,
+                                                cashierPro
+                                                    .cashierModeOfsaleDateFilterTime.month,
+                                                cashierPro
+                                                    .cashierModeOfsaleDateFilterTime.day);
+                                            final endOfDay =
+                                            startOfDay.add(const Duration(days: 1));
+
                                             await Future.wait([
                                               cashierPro
                                                   .fetchCouponReportsForRoutes(
