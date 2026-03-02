@@ -25,7 +25,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:pdf/pdf.dart';
 import 'dart:io';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
     // fetchCurrentStockStatus();
@@ -5001,17 +5001,17 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
     final bytes = await pdf.save();
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    html.AnchorElement(href: url)
-      ..setAttribute(
-        "download",
-        "Product_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
-      )
-      ..click();
-
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //     "download",
+    //     "Product_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
+    //   )
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
   }
   Future<void> generateProductsReportExcel() async {
     var excel = excelLib.Excel.createExcel();
@@ -5121,17 +5121,17 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     final bytes = excel.encode();
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    html.AnchorElement(href: url)
-      ..setAttribute(
-        "download",
-        "Product_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx",
-      )
-      ..click();
-
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //     "download",
+    //     "Product_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx",
+    //   )
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
   }
   // Future<void> loadMoreRoutesTable() async {
   //   if (isLoadingMore || !hasMoreRoutes || lastRouteDocument == null) return;
@@ -6371,12 +6371,12 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
 
-    final bytes = excel.encode();
-      final blob = html.Blob([bytes]);
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      html.AnchorElement(href: url)
-        ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
-        ..click(); html.Url.revokeObjectUrl(url);
+    // final bytes = excel.encode();
+    //   final blob = html.Blob([bytes]);
+    //   final url = html.Url.createObjectUrlFromBlob(blob);
+    //   html.AnchorElement(href: url)
+    //     ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
+    //     ..click(); html.Url.revokeObjectUrl(url);
   }
 
 
@@ -6557,15 +6557,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     //
     final bytes = await pdf.save();
 
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    html.AnchorElement(href: url)
-      ..setAttribute("download",
-          "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.pdf")
-      ..click();
-
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute("download",
+    //       "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.pdf")
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
   }
 
 
