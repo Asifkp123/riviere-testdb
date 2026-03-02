@@ -7367,11 +7367,11 @@ class CashierProvider with ChangeNotifier {
     DateTime utcStart = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0).toUtc();
     DateTime utcEnd = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999).toUtc();
 
-    print("🔴 cashSettledOrNot staffId: $staffId");
-    print("🔴 startDate original: $startDate");
-    print("🔴 endDate original: $endDate");
-    print("🔴 utcStart: $utcStart");
-    print("🔴 utcEnd: $utcEnd");
+    // print("🔴 cashSettledOrNot staffId: $staffId");
+    // print("🔴 startDate original: $startDate");
+    // print("🔴 endDate original: $endDate");
+    // print("🔴 utcStart: $utcStart");
+    // print("🔴 utcEnd: $utcEnd");
 
     final snapshot = await db
         .collection('CASHIER_SETTLEMENT')
@@ -7380,8 +7380,8 @@ class CashierProvider with ChangeNotifier {
         .where('ADDED_DATE', isLessThanOrEqualTo: utcEnd)
         .get();
 
-    print("🔴 snapshot docs count: ${snapshot.docs.length}");
-    print("🔴 isSettled: ${snapshot.docs.isNotEmpty}");
+    // print("🔴 snapshot docs count: ${snapshot.docs.length}");
+    // print("🔴 isSettled: ${snapshot.docs.isNotEmpty}");
 
     return snapshot.docs.isNotEmpty;
   }
