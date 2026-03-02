@@ -5783,7 +5783,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
