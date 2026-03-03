@@ -1354,7 +1354,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ),
                           Column(
                             children: [
-                              Row(crossAxisAlignment: CrossAxisAlignment.start,
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     Consumer<CashierProvider>(
@@ -1362,14 +1363,17 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       return GestureDetector(
                                         onTap: () {
                                           cashierPro
-                                              .downloadSalesByCashSummaryPDF(
-                                            context,
-                                            staffName: widget.staffName,
-                                            fromWhere: widget.fromWhere,
-                                            staffId: widget.docId,
-                                            routeNumber: widget.routeNumber,
-                                            regionId: widget.regionId,
-                                          );
+                                              .downloadSalesByCashSummaryPDF();
+                                          // cashierPro
+                                          //     .downloadSalesByCashSummaryPDF(
+                                          //   context,
+                                          //   staffName: widget.staffName,
+                                          //   fromWhere: widget.fromWhere,
+                                          //   staffId: widget.docId,
+                                          //   routeNumber: widget.routeNumber,
+                                          //   regionId: widget.regionId,
+                                          // );
+
                                         },
                                         child: Container(
                                           width: 44,
@@ -1415,13 +1419,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         onTap: () {
                                           cashierPro
                                               .downloadSalesByCashSummaryExcel(
-                                            context,
-                                          staffName: widget.staffName,
-                                            fromWhere: widget.fromWhere,
-                                            staffId: widget.docId,
-                                            routeNumber: widget.routeNumber,
-                                            regionId: widget.regionId,
+
+
                                           );
+
                                         },
                                         child: Container(
                                           width: 44,
@@ -1879,8 +1880,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             await cashierPro.prepareSalesByCashSummaryForScreen(
                                 staffName: sName,
                                 staffRoutes: sRoutes,
-                                staffId: sId,
-                                context: context);
+                                // staffId: sId,
+                                // context: context
+                            );
 
                             // Toggle the expansion using the correct provider instance
                             // cashierPro.toggleExpand();
