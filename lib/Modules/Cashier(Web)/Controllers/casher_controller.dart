@@ -4427,11 +4427,38 @@ class CashierProvider with ChangeNotifier {
   }
 
 // Clear selected filter
-  Future<void> downloadCashierHomePDF(BuildContext context) async {
+  Future<void> downloadCashierHomePDF(BuildContext context,
+      {String? staffName,
+      String? fromWhere,
+      String? staffId,
+      String? regionId}) async {
     isLoading = true;
     notifyListeners();
     try {
-      if (searchedSalesMansList.isEmpty) {
+      List<SearchSalesmanDetailsModel> staffToProcess;
+      if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+        staffToProcess = [
+          SearchSalesmanDetailsModel(
+              staffId, // docId
+              staffId, // staffId (numeric)
+              staffName ?? "",
+              "", // phone
+              [], // route
+              [], // routeIds
+              "", // region
+              regionId ?? "", // regionId
+              true, // isSelected
+              0, // creditLimit
+              "" // jobRole
+              )
+        ];
+      } else {
+        staffToProcess = isRouteReportSelected
+            ? searchedSalesMansList
+            : searchedSalesMansList.where((s) => s.isSelected).toList();
+      }
+
+      if (staffToProcess.isEmpty) {
         // showSnackBar(context, 'No data available to download');
         isLoading = false;
         notifyListeners();
@@ -4449,19 +4476,25 @@ class CashierProvider with ChangeNotifier {
           59,
           59,
           999);
-      List<String> staffIds =
-          searchedSalesMansList.map((e) => e.staffId).toList();
-      String? regionId = searchedSalesMansList.isNotEmpty
-          ? searchedSalesMansList.first.regionId
-          : null;
+      List<String> staffIds = staffToProcess.map((e) => e.staffId).toList();
+      String? actualRegionId = regionId ??
+          (staffToProcess.isNotEmpty ? staffToProcess.first.regionId : null);
 
       QuerySnapshot<Map<String, dynamic>> snapshot;
 
-      if (regionId != null && regionId.isNotEmpty) {
+      if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+        // Sales Executive Specific Query (Don't filter by designation)
+        snapshot = await db
+            .collection('BILLS')
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_ID", isEqualTo: staffId)
+            .get();
+      } else if (actualRegionId != null && actualRegionId.isNotEmpty) {
         // Best case: Query by Region for the day
         snapshot = await db
             .collection('BILLS')
-            .where("REGION_ID", isEqualTo: regionId)
+            .where("REGION_ID", isEqualTo: actualRegionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
             .where('ADDED_BY_DESIGNATION',
@@ -4472,9 +4505,7 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
             .where('ADDED_BY_DESIGNATION',
-                whereIn: ['SALESMAN', 'DRIVER']) // Added filter
-            // .where("ADDED_BY_ID", whereIn: staffIds) // Limitations apply
-            .get();
+                whereIn: ['SALESMAN', 'DRIVER']).get();
       }
 
       // 2. Process Data
@@ -4484,7 +4515,7 @@ class CashierProvider with ChangeNotifier {
       Set<String> allCoupons = {}; // Track unique coupon names
       Set<String> allCouponBookHeaders = {}; // Track unique coupon book headers
 
-      for (var staff in searchedSalesMansList) {
+      for (var staff in staffToProcess) {
         // Initialize new fields
         staffData[staff.staffId] = {
           'staffName': staff.staffName,
@@ -4524,7 +4555,7 @@ class CashierProvider with ChangeNotifier {
       // Process Lost Agreements
       for (var doc in lostSnapshot.docs) {
         final data = doc.data();
-        final String staffId = data['ADDED_BY_ID'] ?? '';
+        final String staffId = data['ADDED_BY_ID']?.toString() ?? '';
         if (!staffData.containsKey(staffId)) continue;
 
         double depositCount = 0;
@@ -4545,7 +4576,7 @@ class CashierProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        final String staffId = data['ADDED_BY_ID'] ?? '';
+        final String staffId = data['ADDED_BY_ID']?.toString() ?? '';
 
         // Only process if this staff is in our list
         if (!staffData.containsKey(staffId)) continue;
@@ -4811,7 +4842,7 @@ class CashierProvider with ChangeNotifier {
       columnTotals['PET_TISSUE_AMNT'] = 0;
       columnTotals['TOTAL_SALES'] = 0;
 
-      for (var staff in searchedSalesMansList) {
+      for (var staff in staffToProcess) {
         final entry = staffData[staff.staffId];
         if (entry == null) continue;
 
@@ -4939,13 +4970,46 @@ class CashierProvider with ChangeNotifier {
   }
 
   bool isExcelLoading = false;
-  Future<void> downloadCashierHomeExcel() async {
+  Future<void> downloadCashierHomeExcel(
+      {String? staffName,
+      String? fromWhere,
+      String? staffId,
+      String? regionId}) async {
     try {
       if (selectedCashierDateTime == null) return;
       isExcelLoading = true;
       notifyListeners();
 
       // 1. Fetch Data
+      List<SearchSalesmanDetailsModel> staffToProcess;
+      if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+        staffToProcess = [
+          SearchSalesmanDetailsModel(
+              staffId, // docId
+              staffId, // staffId (numeric)
+              staffName ?? "",
+              "", // phone
+              [], // route
+              [], // routeIds
+              "", // region
+              regionId ?? "", // regionId
+              true, // isSelected
+              0, // creditLimit
+              "" // jobRole
+              )
+        ];
+      } else {
+        staffToProcess = isRouteReportSelected
+            ? searchedSalesMansList
+            : searchedSalesMansList.where((s) => s.isSelected).toList();
+      }
+
+      if (staffToProcess.isEmpty) {
+        isExcelLoading = false;
+        notifyListeners();
+        return;
+      }
+
       final dateText = DateFormat('dd/MM/yyyy').format(selectedCashierDateTime);
       DateTime start = DateTime(selectedCashierDateTime.year,
           selectedCashierDateTime.month, selectedCashierDateTime.day);
@@ -4957,18 +5021,23 @@ class CashierProvider with ChangeNotifier {
           59,
           59,
           999);
-      List<String> staffIds =
-          searchedSalesMansList.map((e) => e.staffId).toList();
-      String? regionId = searchedSalesMansList.isNotEmpty
-          ? searchedSalesMansList.first.regionId
-          : null;
+      List<String> staffIds = staffToProcess.map((e) => e.staffId).toList();
+      String? actualRegionId = regionId ??
+          (staffToProcess.isNotEmpty ? staffToProcess.first.regionId : null);
 
       QuerySnapshot<Map<String, dynamic>> snapshot;
 
-      if (regionId != null && regionId.isNotEmpty) {
+      if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
         snapshot = await db
             .collection('BILLS')
-            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
+            .where("ADDED_BY_ID", isEqualTo: staffId)
+            .get();
+      } else if (actualRegionId != null && actualRegionId.isNotEmpty) {
+        snapshot = await db
+            .collection('BILLS')
+            .where("REGION_ID", isEqualTo: actualRegionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
             .where('ADDED_BY_DESIGNATION',
@@ -4988,7 +5057,7 @@ class CashierProvider with ChangeNotifier {
       Set<String> allCoupons = {};
       Set<String> allCouponBookHeaders = {};
 
-      for (var staff in searchedSalesMansList) {
+      for (var staff in staffToProcess) {
         staffData[staff.staffId] = {
           'staffName': staff.staffName,
           'route': staff.routeNumber.join(', '),
@@ -5026,7 +5095,7 @@ class CashierProvider with ChangeNotifier {
 
       for (var doc in lostSnapshot.docs) {
         final data = doc.data();
-        final String staffId = data['ADDED_BY_ID'] ?? '';
+        final String staffId = data['ADDED_BY_ID']?.toString() ?? '';
         if (!staffData.containsKey(staffId)) continue;
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
@@ -5200,7 +5269,7 @@ class CashierProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        final String staffId = data['ADDED_BY_ID'] ?? '';
+        final String staffId = data['ADDED_BY_ID']?.toString() ?? '';
 
         if (!staffData.containsKey(staffId)) continue;
         var staffEntry = staffData[staffId]!;
@@ -5435,7 +5504,7 @@ class CashierProvider with ChangeNotifier {
       columnTotals['PET_TISSUE_AMNT'] = 0;
       columnTotals['TOTAL_SALES'] = 0;
 
-      for (var staff in searchedSalesMansList) {
+      for (var staff in staffToProcess) {
         final entry = staffData[staff.staffId];
         if (entry == null) continue;
 
@@ -14830,7 +14899,7 @@ class CashierProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         final String customerPhone =
-        (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
+            (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
         final DateTime saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
 
@@ -14844,13 +14913,13 @@ class CashierProvider with ChangeNotifier {
 
         for (var couponEntry in couponDetailsList) {
           final Map<String, dynamic> coupon =
-          couponEntry as Map<String, dynamic>;
+              couponEntry as Map<String, dynamic>;
 
           final String couponId =
-          (coupon["coupon_id"]?.toString() ?? "").trim();
+              (coupon["coupon_id"]?.toString() ?? "").trim();
 
           final String couponName =
-          (coupon["coupon_name"]?.toString() ?? "").trim();
+              (coupon["coupon_name"]?.toString() ?? "").trim();
 
           final int redeemedCount = (coupon["redeemed_count"] ?? 0);
 
@@ -17862,24 +17931,33 @@ class CashierProvider with ChangeNotifier {
     required BuildContext context,
     String? staffName,
     List<String>? staffRoutes,
+    String? staffId,
+    String? fromWhere,
   }) async {
     if (staffName != null) searchStaffName = staffName;
     if (staffRoutes != null) searchStaffRoute = staffRoutes;
 
     try {
-      if (todayBillsMap.isEmpty && todayLostAdjustmentMap.isEmpty) {
-        salesByCashSummaryRows = [];
-        salesByCashSummaryTotals = {};
-        notifyListeners();
-
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   const SnackBar(
-        //     content: Text("No sales data found for today"),
-        //     duration: Duration(seconds: 2),
-        //   ),
-        // );
-
-        return;
+      // Normalize searchStaffId to the numeric STAFF_ID used in bills
+      String? targetNumericId;
+      if (fromWhere == "ROUTE" || isRouteReportSelected) {
+        searchStaffId = "All";
+        searchStaffName = "All";
+      } else if (staffId != null) {
+        // Try to find the numeric ID from the searched list
+        final staff = searchedSalesMansList
+            .cast<SearchSalesmanDetailsModel?>()
+            .firstWhere(
+                (item) => item?.staffId == staffId || item?.docId == staffId,
+                orElse: () => null);
+        if (staff != null) {
+          targetNumericId = staff.staffId;
+          searchStaffId = staff.staffId; // Use numeric ID for consistency
+          searchStaffName = staff.staffName;
+        } else {
+          targetNumericId = staffId;
+          searchStaffId = staffId;
+        }
       }
 
       // Grouping data by salesman UID
@@ -17921,9 +17999,35 @@ class CashierProvider with ChangeNotifier {
             (salesmanGroups[id]![field] ?? 0.0) + value;
       }
 
+      // Pre-populate if in Route mode to show everyone even with 0 sales
+      if (searchStaffId == "All" || isRouteReportSelected) {
+        for (var staff in searchedSalesMansList) {
+          updateSalesmanData(staff.staffId, staff.staffName,
+              staff.routeNumber.join(","), "", 0.0);
+        }
+      } else if (targetNumericId != null) {
+        // Find the specific staff details for pre-population
+        final staff = searchedSalesMansList
+            .cast<SearchSalesmanDetailsModel?>()
+            .firstWhere((item) => item?.staffId == targetNumericId,
+                orElse: () => null);
+        if (staff != null) {
+          updateSalesmanData(staff.staffId, staff.staffName,
+              staff.routeNumber.join(","), "", 0.0);
+        } else {
+          updateSalesmanData(targetNumericId, searchStaffName,
+              searchStaffRoute.join(","), "", 0.0);
+        }
+      }
+
       // Processing Bills
       todayBillsMap.forEach((billId, billData) {
         final String sid = (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
+
+        // Filter by specific staff if not in Route mode
+        if (searchStaffId != "All" && sid != targetNumericId) {
+          return;
+        }
         final String sname =
             (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
                 .toString();
@@ -18049,6 +18153,12 @@ class CashierProvider with ChangeNotifier {
       // Processing Lost Adjustments
       todayLostAdjustmentMap.forEach((id, data) {
         final sid = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+
+        // Filter by specific staff if not in Route mode
+        if (searchStaffId != "All" && sid != targetNumericId) {
+          return;
+        }
+
         final sname = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
         final sroute = (data['ROUTE_NUMBER'] ?? '').toString();
         updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
@@ -18080,7 +18190,13 @@ class CashierProvider with ChangeNotifier {
         'TOTAL_CASH': 0,
       };
 
+      int slCount = 1;
       salesmanGroups.forEach((sid, data) {
+        // Filter by staff if provided
+        if (searchStaffId.isNotEmpty && searchStaffId != "All") {
+          if (sid != targetNumericId) return;
+        }
+        data['sl'] = slCount++;
         data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
             data['CARD_SALE_QTY'] +
             data['CR_SALE_QTY'] +
@@ -18104,16 +18220,49 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> downloadSalesByCashSummaryPDF(
-    BuildContext context,
-  ) async {
+    BuildContext context, {
+    String? staffName,
+    String? fromWhere,
+    String? staffId,
+    String? routeNumber,
+    String? regionId,
+  }) async {
     isSalesByCashPdfLoading = true;
     notifyListeners();
     try {
+      DateTime now = cashierModeOfsaleDateFilterTime;
+      DateTime start = DateTime(now.year, now.month, now.day);
+      DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      // Normalize staffId to numeric if provided
+      String? effectiveStaffId = staffId;
+      if (staffId != null && !isRouteReportSelected) {
+        final staff = searchedSalesMansList
+            .cast<SearchSalesmanDetailsModel?>()
+            .firstWhere(
+                (item) => item?.staffId == staffId || item?.docId == staffId,
+                orElse: () => null);
+        if (staff != null) effectiveStaffId = staff.staffId;
+      }
+
+      if (isRouteReportSelected && routeNumber != null && regionId != null) {
+        await fetchTodayBillsToGlobalMapByRoute(
+            routeNumber, regionId, start, end);
+      } else if (!isRouteReportSelected && effectiveStaffId != null) {
+        await fetchTodayBillsToGlobalMap(effectiveStaffId, start, end);
+      }
+
       await prepareSalesByCashSummaryForScreen(
         context: context,
-
+        staffName: staffName,
+        staffId: staffId,
+        fromWhere: fromWhere,
       );
-      if (salesByCashSummaryRows.isEmpty) return;
+      if (salesByCashSummaryRows.isEmpty) {
+        isSalesByCashPdfLoading = false;
+        notifyListeners();
+        return;
+      }
 
       final service = SalesByCashSheetPdfService();
       await service.generateSalesByCashPDF(
@@ -18131,15 +18280,49 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> downloadSalesByCashSummaryExcel(
-    BuildContext context,
-  ) async {
+    BuildContext context, {
+    String? staffName,
+    String? fromWhere,
+    String? staffId,
+    String? routeNumber,
+    String? regionId,
+  }) async {
     isSalesByCashExcelLoading = true;
     notifyListeners();
     try {
+      DateTime now = cashierModeOfsaleDateFilterTime;
+      DateTime start = DateTime(now.year, now.month, now.day);
+      DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      // Normalize staffId to numeric if provided
+      String? effectiveStaffId = staffId;
+      if (staffId != null && !isRouteReportSelected) {
+        final staff = searchedSalesMansList
+            .cast<SearchSalesmanDetailsModel?>()
+            .firstWhere(
+                (item) => item?.staffId == staffId || item?.docId == staffId,
+                orElse: () => null);
+        if (staff != null) effectiveStaffId = staff.staffId;
+      }
+
+      if (isRouteReportSelected && routeNumber != null && regionId != null) {
+        await fetchTodayBillsToGlobalMapByRoute(
+            routeNumber, regionId, start, end);
+      } else if (!isRouteReportSelected && effectiveStaffId != null) {
+        await fetchTodayBillsToGlobalMap(effectiveStaffId, start, end);
+      }
+
       await prepareSalesByCashSummaryForScreen(
         context: context,
+        staffName: staffName,
+        staffId: staffId,
+        fromWhere: fromWhere,
       );
-      if (salesByCashSummaryRows.isEmpty) return;
+      if (salesByCashSummaryRows.isEmpty) {
+        isSalesByCashExcelLoading = false;
+        notifyListeners();
+        return;
+      }
 
       final service = SalesByCashSheetExcelService();
       await service.generateSalesByCashExcel(
