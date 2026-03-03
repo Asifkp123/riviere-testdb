@@ -9869,7 +9869,8 @@ class CashierProvider with ChangeNotifier {
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
 
     try {
@@ -9912,6 +9913,7 @@ class CashierProvider with ChangeNotifier {
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
         final billType = data["BILL_TYPE"] ?? "";
 
+        if (agreementType == "CANCEL") continue;
         if (agreementType != "NEW" &&
             agreementType != "EXTRA" &&
             billType != "SALE") {
@@ -10156,6 +10158,7 @@ class CashierProvider with ChangeNotifier {
         // in 'by coupon' below via data["COUPON"] and shown in the
         // Coupon column on the Water row in the UI.
         // (No code needed here — just don't process COUPON_DETAILS as rows.)
+
         if (agreementType == "RETURN" &&
             (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
           continue;
@@ -10277,7 +10280,7 @@ class CashierProvider with ChangeNotifier {
                 final productName = product["NAME"] ?? "";
                 final category = product["CATEGORY"] ?? "";
 
-                if (category == "Accessories" && plan == "Facility") {
+                if (category == "Accessories" && plan == "Facility" && agreementType != "LOST") {
                   return;
                 }
                 existingProducts.add({
@@ -10647,8 +10650,7 @@ class CashierProvider with ChangeNotifier {
           }
         }
 
-        final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+        final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
                 ? Map<String, dynamic>.from(data["PRODUCTS"])
                 : {};
 
@@ -10659,7 +10661,7 @@ class CashierProvider with ChangeNotifier {
             final productName = product["NAME"] ?? "";
             final category = product["CATEGORY"] ?? "";
 
-            if (category == "Accessories" && plan == "Facility") {
+            if (category == "Accessories" && plan == "Facility" && agreementType != "CANCEL") {
               return;
             }
             final displayName = agreementType == "CANCEL"
@@ -10667,6 +10669,10 @@ class CashierProvider with ChangeNotifier {
                 : agreementType == "LOST"
                     ? "$productName(Lost)"
                     : productName;
+
+            final qty = (product["QUANTITY"] ?? 0).toDouble();
+            if (agreementType == "CANCEL" && qty <= 0) return;
+
             productsList.add({
               'productName': displayName,
               'category': product["CATEGORY"] ?? "",
@@ -10677,7 +10683,7 @@ class CashierProvider with ChangeNotifier {
                   : (plan == "Facility"
                       ? 0.0
                       : (product["PRICE"] ?? 0).toDouble()),
-              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'qty': qty,
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
               'productId': product["PRODUCT_ID"] ?? "",
@@ -10740,7 +10746,10 @@ class CashierProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'by coupon': 0.0,
-          'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          // 'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          'totalAmount': agreementType == "CANCEL"
+              ? 0.0
+              : (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
               : DateTime.now(),
