@@ -211,6 +211,7 @@ class _RegionsalesreportState extends State<RegionsalesReport> {
                             ),
                           );
                         }),
+
                       ],
                     ),
                     SizedBox(
@@ -1031,10 +1032,11 @@ class StatsGridForHeadCashier extends StatelessWidget {
               999,
             );
 
+
             mainprovider.fetchCouponSalesForCashier(adminRegionId, firstDate,
                 endDate, mainprovider.selectedSalesReportRoute ?? "");
 
-            print(dateProvider.selectedDate.toString() + ' FJRFNRJKFRNF ');
+            print(dateProvider.startDateForRegionSalesReport.toString() + ' FJRFNRJKFRNF ');
 
             final startday = dateProvider.startDateForRegionSalesReport;
             final endday = dateProvider.endDateForRegionSalesReport;

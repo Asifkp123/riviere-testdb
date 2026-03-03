@@ -56,7 +56,25 @@ class PetBottleDiscountModel {
     required this.products,
   });
 
-  factory PetBottleDiscountModel.fromMap(Map<String, dynamic> map) {
+  factory PetBottleDiscountModel.fromMap(
+      Map<String, dynamic> map,
+      String status,
+      ) {
+    Map<String, dynamic> productsMap =
+    Map<String, dynamic>.from(map['PRODUCTS'] ?? {});
+
+    List<DiscountedProductModel> filteredProducts = [];
+
+    productsMap.forEach((key, value) {
+      final productData = Map<String, dynamic>.from(value);
+
+      if (productData['APPROVAL_STATUS'] == status) {
+        filteredProducts.add(
+          DiscountedProductModel.fromMap(productData),
+        );
+      }
+    });
+
     return PetBottleDiscountModel(
       docId: map['DOC_ID'] ?? '',
       customerId: map['CUSTOMER_ID'] ?? '',
@@ -78,16 +96,13 @@ class PetBottleDiscountModel {
       addedByName: map['ADDED_BY_NAME'] ?? '',
       addedByPhone: map['ADDED_BY_PHONE'] ?? '',
       addedByDate: (map['ADDED_BY_DATE'] as Timestamp?)?.toDate(),
-      approvalStatus: map['APPROVAL_STATUS'] ?? '',
+      approvalStatus: status,
       addedByDateMillis: map['ADDED_BY_DATE_MILLIS'] ?? 0,
       approvedRejectedByName: map['APPROVED_REJECTED_BY_NAME'] ?? '',
       approvedRejectedRemarks: map['APPROVED_REJECTED_REMARKS'] ?? '',
-      products: (map['PRODUCTS'] as List<dynamic>? ?? [])
-          .map((e) => DiscountedProductModel.fromMap(e as Map<String, dynamic>))
-          .toList(),
+      products: filteredProducts,
     );
-  }
-}
+  }}
 
 class DiscountedProductModel {
   final String productId;
@@ -99,6 +114,9 @@ class DiscountedProductModel {
   int count;
   final double totalEditedAmount;
   final double totalActualAmount;
+  final String plan;
+  final String approvalStatus;
+
   late TextEditingController priceController;
 
   DiscountedProductModel({
@@ -111,8 +129,11 @@ class DiscountedProductModel {
     required this.count,
     required this.totalEditedAmount,
     required this.totalActualAmount,
+    required this.plan,
+    required this.approvalStatus,
   }) {
-    priceController = TextEditingController(text: productPrice.toStringAsFixed(1));
+    priceController =
+        TextEditingController(text: productPrice.toStringAsFixed(2));
   }
 
   factory DiscountedProductModel.fromMap(Map<String, dynamic> map) {
@@ -126,6 +147,9 @@ class DiscountedProductModel {
       count: map['COUNT'] ?? 0,
       totalEditedAmount: (map['TOTAL_EDITED_AMOUNT'] ?? 0).toDouble(),
       totalActualAmount: (map['TOTAL_ACTUAL_AMOUNT'] ?? 0).toDouble(),
+      plan: map['PLAN'] ?? '',
+      approvalStatus: map['APPROVAL_STATUS'] ?? '',
     );
   }
+
 }

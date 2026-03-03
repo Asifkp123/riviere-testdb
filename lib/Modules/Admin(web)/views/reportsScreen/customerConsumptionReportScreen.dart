@@ -48,7 +48,6 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
       ) {
     final paginationProvider = Provider.of<PaginationProvider>(context);
     final adminPro = Provider.of<AdminProvider>(context);
-    final paginatedRows = paginationProvider.getPaginatedData(rows);
 
     final DateFormat fmt = DateFormat('dd/MM/yyyy');
 
@@ -121,9 +120,9 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
               )
                   .toList(),
               rows: List.generate(
-                paginatedRows.length,
+                rows.length,
                     (index) {
-                  final model = paginatedRows[index];
+                  final model = rows[index];
 
                   return DataRow(
                     color: MaterialStateProperty.all(
@@ -901,7 +900,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            child: DropdownButtonExample(
+                            child: DropdownButtonExampleNew(
                               options: adminPro.productFilterList,
                               initialValue: adminPro.selectedProductFilter,
                               onChanged: (value) =>
@@ -1031,5 +1030,13 @@ class paginationWidget extends StatelessWidget {
         );
       },
     );
+  }
+}
+String getDisplayProductName(String value) {
+  switch (value) {
+    case "FILLED_FIVE_GALLON_BOTTLE":
+      return "Five Gallon";
+    default:
+      return value;
   }
 }

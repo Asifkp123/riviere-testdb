@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -30,7 +31,7 @@ class _CashierCouponTransferReportPageState
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar: AppBar(
-        title: Text('Coupon Transfer Report'),
+        title: Text('Coupon Transfer Report',style: GoogleFonts.poppins(),),
         backgroundColor: whiteFFFF,
         elevation: 0,
       ),
@@ -45,86 +46,85 @@ class _CashierCouponTransferReportPageState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
+                        Expanded(flex: 4,
+                            child:       _buildTabSelection(provider)),
+                        SizedBox(width: 10),
+                        Expanded(flex: 1,child: _buildDatePicker(provider)),
+                        SizedBox(width: 10),
+                        if (provider.selectedReportTab != 'All' &&
+                            provider.selectedReportTab != 'Warehouse')
+                          Expanded(flex: 1,child: _buildStaffDropdown(provider)),
+                        if (provider.selectedReportTab != 'All' &&
+                            provider.selectedReportTab != 'Warehouse')
+                          SizedBox(width: 10),
+                        Expanded(flex: 1,child: _buildCouponDropdown(provider)),
+                        SizedBox(width: 10),
+                        Row(crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
 
-                        InkWell(
-                          onTap: () async {
-                            await provider.generateCouponDistributionPDF(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
-                          },
-                          child:Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 8,
-                                  spreadRadius: 0,
+                            InkWell(
+                              onTap: () async {
+                                await provider.generateCouponDistributionPDF(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
+                              },
+                              child:Container(                                margin: EdgeInsets.only(bottom: 4),
+
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
                                 ),
-                              ],
+                                child: Center(
+                                    child: Image.asset(
+                                      "assets/images/vscode-icons_file-type-pdf2.png",
+                                      scale: 4,
+                                    )),
+                              ),
                             ),
-                            child: Center(
-                                child: Image.asset(
-                                  "assets/images/vscode-icons_file-type-pdf2.png",
-                                  scale: 4,
-                                )),
-                          ),
+
+                            const SizedBox(width: 15),
+
+                            InkWell(
+                              onTap: () async {
+                                await provider.generateCouponDistributionExcel(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
+                              },
+                              child:Container(
+                                margin: EdgeInsets.only(bottom: 4),
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 8,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                    child: Image.asset(
+                                      "assets/images/vscode-icons_file-type-excel.png",
+                                      scale: 4,
+                                    )
+                            ))),
+
+                          ],
                         ),
-
-                        const SizedBox(width: 15),
-
-                        InkWell(
-                          onTap: () async {
-                            await provider.generateCouponDistributionExcel(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
-                          },
-                          child:Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 8,
-                                  spreadRadius: 0,
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                                child: Image.asset(
-                                  "assets/images/vscode-icons_file-type-excel.png",
-                                  scale: 4,
-                                )
-                        ))),
-
                       ],
                     ),
                     SizedBox(height: 20),
-
-                    _buildDatePicker(provider),
-
-                    SizedBox(height: 20),
-
-                    _buildTabSelection(provider),
-
-                    SizedBox(height: 20),
-                    if (provider.selectedReportTab != 'All' &&
-                        provider.selectedReportTab != 'Warehouse')
-                      _buildStaffDropdown(provider),
-
-                    if (provider.selectedReportTab != 'All' &&
-                        provider.selectedReportTab != 'Warehouse')
-                      SizedBox(height: 20),
-
-                    _buildCouponDropdown(provider),
-
-                    SizedBox(height: 30),
 
                     if (provider.filteredReportData.isNotEmpty) ...[
                       _buildReportResults(provider),
@@ -134,8 +134,8 @@ class _CashierCouponTransferReportPageState
                           padding: EdgeInsets.all(40),
                           child: Text(
                             'No data available',
-                            style: TextStyle(
-                              fontSize: 16,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
                               color: Colors.grey,
                             ),
                           ),
@@ -167,7 +167,7 @@ class _CashierCouponTransferReportPageState
                             SizedBox(height: 16),
                             Text(
                               'Loading Report...',
-                              style: TextStyle(
+                              style: GoogleFonts.poppins(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
                                 color: black1111,
@@ -192,8 +192,8 @@ class _CashierCouponTransferReportPageState
       children: [
         Text(
           'Select Date',
-          style: TextStyle(
-            fontSize: 14,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
             color: grey5454,
             fontWeight: FontWeight.w400,
           ),
@@ -230,7 +230,7 @@ class _CashierCouponTransferReportPageState
             }
           },
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(8),
@@ -244,8 +244,8 @@ class _CashierCouponTransferReportPageState
                       ? DateFormat('dd MMM yyyy')
                       .format(provider.selectedReportDate!)
                       : 'Select Date',
-                  style: TextStyle(
-                    fontSize: 15,
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
                     color: provider.selectedReportDate != null
                         ? black1111
                         : Colors.grey,
@@ -273,8 +273,8 @@ class _CashierCouponTransferReportPageState
       children: [
         Text(
           'Filter by Type',
-          style: TextStyle(
-            fontSize: 14,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
             color: grey5454,
             fontWeight: FontWeight.w400,
           ),
@@ -302,7 +302,7 @@ class _CashierCouponTransferReportPageState
                 ),
                 child: Text(
                   tab,
-                  style: TextStyle(
+                  style:GoogleFonts.poppins(
                     color: isSelected ? Colors.white : black1111,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
@@ -335,8 +335,8 @@ class _CashierCouponTransferReportPageState
       children: [
         Text(
           'Select $tabType',
-          style: TextStyle(
-            fontSize: 14,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
             color: grey5454,
             fontWeight: FontWeight.w400,
           ),
@@ -371,9 +371,9 @@ class _CashierCouponTransferReportPageState
                           staffRegion: '',
                         ),
                       ).staffName,
-                      style: TextStyle(
+                      style: GoogleFonts.poppins(
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: 13,
                       ),
                     ),
                     SizedBox(height: 2),
@@ -390,7 +390,7 @@ class _CashierCouponTransferReportPageState
                           staffRegion: '',
                         ),
                       ).staffPhoneNumber,
-                      style: TextStyle(color: Colors.grey, fontSize: 13),
+                      style: GoogleFonts.poppins(color: Colors.grey, fontSize: 13),
                     ),
                   ],
                 ),
@@ -428,7 +428,7 @@ class _CashierCouponTransferReportPageState
               focusNode: focusNode,
               decoration: InputDecoration(
                 hintText: 'Search $tabType by name...',
-                hintStyle: TextStyle(color: Colors.grey),
+                hintStyle: GoogleFonts.poppins(color: Colors.grey,fontSize: 13),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -470,14 +470,14 @@ class _CashierCouponTransferReportPageState
                       return ListTile(
                         title: Text(
                           staff.staffName,
-                          style: TextStyle(
+                          style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w500,
-                            fontSize: 15,
+                            fontSize: 14,
                           ),
                         ),
                         subtitle: Text(
                           staff.staffPhoneNumber,
-                          style: TextStyle(fontSize: 13),
+                          style: GoogleFonts.poppins(fontSize: 13),
                         ),
                         onTap: () => onSelected(staff),
                         hoverColor: Colors.blue.shade50,
@@ -500,8 +500,8 @@ class _CashierCouponTransferReportPageState
       children: [
         Text(
           'Select Coupon',
-          style: TextStyle(
-            fontSize: 14,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
             color: grey5454,
             fontWeight: FontWeight.w400,
           ),
@@ -543,9 +543,9 @@ class _CashierCouponTransferReportPageState
                         (c) => c['couponId'] == provider.selectedReportCoupon,
                     orElse: () => {'name': 'Unknown'},
                   )['name'] ?? 'Unknown',
-                  style: TextStyle(
+                  style: GoogleFonts.poppins(
                     fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                    fontSize: 14,
                   ),
                 ),
               ),
@@ -585,7 +585,7 @@ class _CashierCouponTransferReportPageState
               focusNode: focusNode,
               decoration: InputDecoration(
                 hintText: 'Search coupon by name...',
-                hintStyle: TextStyle(color: Colors.grey),
+                hintStyle: GoogleFonts.poppins(color: Colors.grey,fontSize: 13),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -643,9 +643,9 @@ class _CashierCouponTransferReportPageState
                         ),
                         title: Text(
                           coupon['name'] ?? 'Unknown',
-                          style: TextStyle(
+                          style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w500,
-                            fontSize: 15,
+                            fontSize: 13,
                           ),
                         ),
                         onTap: () => onSelected(coupon),
@@ -691,8 +691,8 @@ class _CashierCouponTransferReportPageState
           children: [
             Text(
               'Report Results',
-              style: TextStyle(
-                fontSize: 18,
+              style: GoogleFonts.poppins(
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: black1111,
               ),
@@ -705,7 +705,7 @@ class _CashierCouponTransferReportPageState
               ),
               child: Text(
                 '${provider.filteredReportData.length} Records',
-                style: TextStyle(
+                style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: blue3F9D,
@@ -737,7 +737,7 @@ class _CashierCouponTransferReportPageState
                 DataColumn(
                   label: Text(
                     'Date',
-                    style: TextStyle(
+                    style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                       color: black1111,
@@ -747,7 +747,7 @@ class _CashierCouponTransferReportPageState
                 DataColumn(
                   label: Text(
                     'Time',
-                    style: TextStyle(
+                    style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                       color: black1111,
@@ -757,7 +757,7 @@ class _CashierCouponTransferReportPageState
                 DataColumn(
                   label: Text(
                     'Particular',
-                    style: TextStyle(
+                    style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                       color: black1111,
@@ -768,10 +768,10 @@ class _CashierCouponTransferReportPageState
                 ...couponColumns.map(
                       (couponName) => DataColumn(
                     label: Container(
-                      constraints: BoxConstraints(maxWidth: 120),
+                      constraints: BoxConstraints(maxWidth: 130),
                       child: Text(
                         couponName,
-                        style: TextStyle(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                           color: Colors.purple,
@@ -789,21 +789,21 @@ class _CashierCouponTransferReportPageState
                     DataCell(
                       Text(
                         reportItem['date'] ?? 'N/A',
-                        style: TextStyle(fontSize: 13),
+                        style: GoogleFonts.poppins(fontSize: 13),
                       ),
                     ),
                     // Time Cell
                     DataCell(
                       Text(
                         reportItem['time'] ?? 'N/A',
-                        style: TextStyle(fontSize: 13),
+                        style:GoogleFonts.poppins(fontSize: 13),
                       ),
                     ),
                     // Particular Cell (Staff Name or Store Manager)
                     DataCell(
                       Text(
                         reportItem['particular'] ?? 'N/A',
-                        style: TextStyle(
+                        style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
@@ -813,8 +813,18 @@ class _CashierCouponTransferReportPageState
                     ...couponColumns.map((couponName) {
                       // Check if this row has this coupon
                       String count = '0';
-                      if (reportItem['couponName'] == couponName) {
-                        count = reportItem['count'].toString();
+
+// find couponId from coupon name
+                      var coupon = provider.reportCouponList.firstWhere(
+                            (c) => c['name'] == couponName,
+                      );
+
+                      var couponId = coupon['couponId'];
+
+// now read from grouped coupons map
+                      if (reportItem['coupons'] != null &&
+                          reportItem['coupons'][couponId] != null) {
+                        count = reportItem['coupons'][couponId].toString();
                       }
                       return DataCell(
                         Center(
@@ -831,7 +841,7 @@ class _CashierCouponTransferReportPageState
                             ),
                             child: Text(
                               count,
-                              style: TextStyle(
+                              style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: count != '0'
                                     ? FontWeight.bold

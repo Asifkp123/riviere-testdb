@@ -7118,12 +7118,18 @@ class CashierProvider with ChangeNotifier {
     int penaltyCount,
     double receivedAmount,
     DateTime now,
-  ) async {
+  )
+  async {
     try {
       notifyLoader(true);
+      print("Adding daily settlement for staff ID: $searchStaffId");
       final currentDate = DateFormat('dd/MM/yyyy').format(now);
       final currentTime = DateFormat('hh:mm a').format(now);
       final millisEpoch = now.millisecondsSinceEpoch.toString();
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
 
       final prefs = await SharedPreferences.getInstance();
       final cashierName = prefs.getString('userName') ?? "Unknown";
@@ -7205,7 +7211,8 @@ class CashierProvider with ChangeNotifier {
             searchStaffId);
       }
 
-      await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
+      final docId = searchStaffId;
+      await db.collection('CASHIER_SETTLEMENT').doc(docId).set(baseData);
 
       if (salesPendingAmount > 0) {
         final creditData = {
@@ -7226,9 +7233,10 @@ class CashierProvider with ChangeNotifier {
         settlementDate: now,
       );
       await fetchSettlementDetails(searchStaffId, now);
+      checkSettlementStatus(searchStaffId, firstDate,endDate);
       notifyLoader(false);
       finish(context);
-      finish(context);
+      // finish(context);
     } catch (e) {
       print("❌ Error adding settlement report: $e");
     }
@@ -7239,7 +7247,8 @@ class CashierProvider with ChangeNotifier {
     required String cashierId,
     required String cashierName,
     required DateTime settlementDate,
-  }) async {
+  })
+  async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -7352,13 +7361,28 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<bool> cashSettledOrNot(
-      String staffId, DateTime startDate, DateTime endDate) async {
+      String staffId, DateTime startDate, DateTime endDate)
+  async {
+    // Convert to UTC to match Firestore timestamps
+    DateTime utcStart = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0).toUtc();
+    DateTime utcEnd = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999).toUtc();
+
+    // print("🔴 cashSettledOrNot staffId: $staffId");
+    // print("🔴 startDate original: $startDate");
+    // print("🔴 endDate original: $endDate");
+    // print("🔴 utcStart: $utcStart");
+    // print("🔴 utcEnd: $utcEnd");
+
     final snapshot = await db
         .collection('CASHIER_SETTLEMENT')
         .where('STAFF_ID', isEqualTo: staffId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: utcStart)
+        .where('ADDED_DATE', isLessThanOrEqualTo: utcEnd)
         .get();
+
+    // print("🔴 snapshot docs count: ${snapshot.docs.length}");
+    // print("🔴 isSettled: ${snapshot.docs.isNotEmpty}");
+
     return snapshot.docs.isNotEmpty;
   }
 
@@ -14829,63 +14853,77 @@ class CashierProvider with ChangeNotifier {
       for (var doc in snap.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
-        final String couponId = (data["COUPON_ID"]?.toString() ?? "").trim();
-        final String couponName =
-            (data["COUPON_NAME"]?.toString() ?? "").trim();
-        final int couponCount = (data["COUPON_COUNT"] ?? 0);
-        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
         final String customerPhone =
-            (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
+        (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
-        if (couponCount == 0 || couponName.isEmpty) continue;
+        final DateTime saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
 
-        final double lineTotal = couponCount * unitPrice;
-        final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
-
-        // ✅ Add to unique customers set
         if (customerPhone.isNotEmpty) {
           uniqueCustomerPhones.add(customerPhone);
         }
 
-        // ✅ Create bill detail
-        final billDetail = BillDetail(
-          customerName: data["CUSTOMER_NAME"] ?? "Unknown",
-          customerPhone: customerPhone,
-          quantity: couponCount,
-          totalPrice: lineTotal,
-          time: saleDate,
-        );
+        // ✅ MULTI COUPON SUPPORT
+        final List<dynamic> couponDetailsList =
+            (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
 
-        final String key =
-            "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
+        for (var couponEntry in couponDetailsList) {
+          final Map<String, dynamic> coupon =
+          couponEntry as Map<String, dynamic>;
 
-        if (couponLeafWiseReportMap.containsKey(key)) {
-          final existing = couponLeafWiseReportMap[key]!;
-          couponLeafWiseReportMap[key] = CouponReportModelNew(
-            billId: existing.billId,
-            couponId: existing.couponId,
-            couponName: existing.couponName,
-            unitPrice: existing.unitPrice,
-            couponCount: existing.couponCount + couponCount,
-            totalPrice: existing.totalPrice + lineTotal,
-            saleDate: saleDate,
-            billDetails: [...existing.billDetails, billDetail],
-          );
-        } else {
-          couponLeafWiseReportMap[key] = CouponReportModelNew(
-            billId: data["BILL_ID"] ?? "",
-            couponId: couponId,
-            couponName: couponName,
-            unitPrice: unitPrice,
-            couponCount: couponCount,
+          final String couponId =
+          (coupon["coupon_id"]?.toString() ?? "").trim();
+
+          final String couponName =
+          (coupon["coupon_name"]?.toString() ?? "").trim();
+
+          final int redeemedCount = (coupon["redeemed_count"] ?? 0);
+
+          final double unitPrice = (coupon["leaf_price"] ?? 0).toDouble();
+
+          if (redeemedCount <= 0 || couponName.isEmpty) continue;
+
+          final double lineTotal = redeemedCount * unitPrice;
+
+          final billDetail = BillDetail(
+            customerName: data["CUSTOMER_NAME"] ?? "Unknown",
+            customerPhone: customerPhone,
+            quantity: redeemedCount,
             totalPrice: lineTotal,
-            saleDate: saleDate,
-            billDetails: [billDetail],
+            time: saleDate,
           );
+
+          final String key =
+              "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(4)}";
+
+          if (couponLeafWiseReportMap.containsKey(key)) {
+            final existing = couponLeafWiseReportMap[key]!;
+
+            couponLeafWiseReportMap[key] = CouponReportModelNew(
+              billId: existing.billId,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              unitPrice: existing.unitPrice,
+              couponCount: existing.couponCount + redeemedCount,
+              totalPrice: existing.totalPrice + lineTotal,
+              saleDate: saleDate,
+              billDetails: [...existing.billDetails, billDetail],
+            );
+          } else {
+            couponLeafWiseReportMap[key] = CouponReportModelNew(
+              billId: data["BILL_ID"] ?? "",
+              couponId: couponId,
+              couponName: couponName,
+              unitPrice: unitPrice,
+              couponCount: redeemedCount,
+              totalPrice: lineTotal,
+              saleDate: saleDate,
+              billDetails: [billDetail],
+            );
+          }
         }
       }
 
-      // ✅ Calculate totals from aggregated data
+      // ✅ Totals
       totalCouponQuantity = couponLeafWiseReportMap.values
           .fold(0, (sum, item) => sum + item.couponCount);
 
@@ -14893,11 +14931,6 @@ class CashierProvider with ChangeNotifier {
           .fold(0.0, (sum, item) => sum + item.totalPrice);
 
       totalUniqueCustomers = uniqueCustomerPhones.length;
-
-      print(
-          "✅ Aggregated ${snap.docs.length} bills into ${couponLeafWiseReportMap.length} unique coupons");
-      print(
-          "📊 Total Qty: $totalCouponQuantity | Total Price: ${totalCouponPrice.toStringAsFixed(2)} | Unique Customers: $totalUniqueCustomers");
 
       notifyListeners();
     } catch (e) {
@@ -16435,8 +16468,9 @@ class CashierProvider with ChangeNotifier {
   }
 
   void filterReportData() {
-    filteredReportData = allReportData.where((data) {
+    List<Map<String, dynamic>> tempFiltered = allReportData.where((data) {
       bool tabMatch = true;
+
 
       if (selectedReportTab == 'Warehouse') {
         tabMatch = data['jobRole'] == 'Store Manager';
@@ -16463,6 +16497,29 @@ class CashierProvider with ChangeNotifier {
       return tabMatch && couponMatch;
     }).toList();
 
+    // STEP 2: GROUP DATA
+    Map<String, Map<String, dynamic>> groupedMap = {};
+
+    for (var item in tempFiltered) {
+
+      String key =
+          "${item['date']}_${item['time']}_${item['staffId']}";
+
+      if (!groupedMap.containsKey(key)) {
+        groupedMap[key] = {
+          'date': item['date'],
+          'time': item['time'],
+          'particular': item['particular'],
+          'coupons': <String, dynamic>{}
+        };
+      }
+
+      groupedMap[key]!['coupons'][item['couponId']] =
+          item['count'] ?? 0;
+    }
+
+    // STEP 3: ASSIGN GROUPED RESULT
+    filteredReportData = groupedMap.values.toList();
     notifyListeners();
   }
 
@@ -18102,6 +18159,7 @@ class CashierProvider with ChangeNotifier {
     try {
       await prepareSalesByCashSummaryForScreen(
         context: context,
+
       );
       if (salesByCashSummaryRows.isEmpty) return;
 

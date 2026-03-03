@@ -76,6 +76,8 @@ class DiscountPriceScreen extends StatelessWidget {
                           DateTime now = DateTime.now();
                           DateTime fromDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
                           DateTime toDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                          salesManagerPro.setPbFromDate(fromDate);
+                          salesManagerPro.setPbTODate(toDate);
                           salesManagerPro.updatePetBottleDiscountStatus("Pending");
                           salesManagerPro.fetchPetBottleDiscountApprovals("PENDING", fromDate, toDate);
 

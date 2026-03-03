@@ -280,16 +280,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   .notifySelectedSearchTab(
                                                       index);
                                               DateTime day = DateTime.now();
-                                              DateTime firstDate = DateTime(
-                                                  day.year, day.month, day.day);
-                                              DateTime endDate = DateTime(
-                                                  day.year,
-                                                  day.month,
-                                                  day.day,
-                                                  23,
-                                                  59,
-                                                  59,
-                                                  999);
+                                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: false,
@@ -899,7 +891,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
               child: Column(
                 children: [
-                  Row(
+                  Row(crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Visibility(
@@ -964,7 +956,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               item.staffId, firstDate, endDate);
                                           cashierPro
                                               .setSalesmanSelectionItemWiseSr(
-                                                  item.staffId);
+                                              item.staffId);
                                           cashierPro.selectCashierDate(day);
                                           // cashierPro.makeExpandableFalse();
                                           // Fetch coupon book sales using the selected salesman's ID
@@ -1306,7 +1298,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ],
                         ),
                       ),
-                      Row(
+                      Row(crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Consumer<CashierProvider>(
                               builder: (context32, cashierPro, child) {
@@ -1351,7 +1343,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ),
                           Column(
                             children: [
-                              Row(
+                              Row(crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   Consumer<CashierProvider>(
@@ -1437,7 +1429,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   child: Text("Cash sheet"))
                             ],
                           ),
-                          SizedBox(height:10),
+                          SizedBox(width:15),
 
                           Consumer<CashierProvider>(
                               builder: (context58, cashierPro, child) {
@@ -1614,8 +1606,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       }
                                     }
 
-                                    cashierPro.checkSettlementStatus(
-                                        widget.docId, firstDate, endDate);
+                                    cashierPro.checkSettlementStatus(currentlySelectedStaffId??'', firstDate, endDate);
                                   },
                                 );
                               },
@@ -2303,13 +2294,20 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                     fromWhere: 'CASHIER'),
                                                 context);
                                           } else if (index == 6) {
+
                                             print("DEMKFLMRFLRFASASASASASA");
                                             print("111111111111111111111");
-                                            DateTime now = DateTime.now();
-                                            DateTime startOfDay = DateTime(
-                                                now.year, now.month, now.day);
-                                            DateTime endOfDay = startOfDay
-                                                .add(const Duration(days: 1));
+
+                                            final startOfDay = DateTime(
+                                                cashierPro
+                                                    .cashierModeOfsaleDateFilterTime.year,
+                                                cashierPro
+                                                    .cashierModeOfsaleDateFilterTime.month,
+                                                cashierPro
+                                                    .cashierModeOfsaleDateFilterTime.day);
+                                            final endOfDay =
+                                            startOfDay.add(const Duration(days: 1));
+
                                             await Future.wait([
                                               cashierPro
                                                   .fetchCouponReportsForRoutes(
@@ -2554,12 +2552,21 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                     fromWhere: 'CASHIER'),
                                                 context);
                                           } else if (index == 6) {
+
+
+
                                             print("DEMKFLMRFLRF");
-                                            DateTime now = DateTime.now();
+                                            DateTime selectedDate = cashierPro.selectedCashierDateTime;
+
                                             DateTime startOfDay = DateTime(
-                                                now.year, now.month, now.day);
-                                            DateTime endOfDay = startOfDay
-                                                .add(const Duration(days: 1));
+                                              selectedDate.year,
+                                              selectedDate.month,
+                                              selectedDate.day,
+                                            );
+
+                                            DateTime endOfDay = startOfDay.add(const Duration(days: 1));
+
+
                                             await Future.wait([
                                               cashierPro
                                                   .fetchCouponReportsByRoute(
@@ -3622,12 +3629,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                         ),
                                                                         textAlign: TextAlign.center,
                                                                         onChanged: (text) {
-                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +cashierPro.couponReceivedCash +
                                                                               cashierPro.totalCreditAmountForStaff.abs() +
                                                                               (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
-                                                                          if (receivableAmount >
-                                                                              0) {
+                                                                          if (receivableAmount > 0) {
                                                                             if (text.isNotEmpty &&
                                                                                 double.tryParse(text) != null &&
                                                                                 double.parse(text) > receivableAmount) {
@@ -3647,6 +3653,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                                 ),
                                                                               );
                                                                               cashierPro.receiveAmountCt.clear();
+                                                                              return;
                                                                             }
                                                                             cashierPro.calculateDailySettlementPendingAmount(text);
                                                                           }
