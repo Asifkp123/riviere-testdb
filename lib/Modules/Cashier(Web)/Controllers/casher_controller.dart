@@ -12415,10 +12415,10 @@ class CashierProvider with ChangeNotifier {
           }
 
           final String taxCategory =
-              (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
-                  .toUpperCase();
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
-          final double vatAmount = itemAmount * 0.05;
+          final double vatAmount = report.vatAmount;
 
           if (isExcluding && itemAmount > 0 && vatAmount > 0) {
             totalAmountWithVat += itemAmount + vatAmount;
@@ -12521,8 +12521,8 @@ class CashierProvider with ChangeNotifier {
           }
 
           final String taxCategory =
-              (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
-                  .toUpperCase();
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
           final bool isExcluding = taxCategory == 'EXCLUDING';
           final double vatAmount = report.vatAmount;
 
