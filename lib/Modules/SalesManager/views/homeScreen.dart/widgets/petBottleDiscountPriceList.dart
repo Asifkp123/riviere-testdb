@@ -30,24 +30,17 @@ class PetBottleDiscountPriceWidget extends StatelessWidget {
                 selectedCategory: smHPro.petBottleDiscountStatus,
                 onCategorySelected: (subTab) {
                   smHPro.updatePetBottleDiscountStatus(subTab);
-                  DateTime day=DateTime.now();
-                  smHPro.setDpFromDate(day);
-                  smHPro.setDpTODate(day);
+                  DateTime day= DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  smHPro.setPbFromDate(firstDate);
+                  smHPro.setPbTODate(endDate);
                   if(subTab=="Pending"){
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     smHPro.fetchPetBottleDiscountApprovals('PENDING',firstDate,endDate);
                   }
                   else if(subTab=="Approved"){
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     smHPro.fetchPetBottleDiscountApprovals('APPROVED',firstDate,endDate);
                   }else{
-                    DateTime day = DateTime.now();
-                    DateTime firstDate = DateTime(day.year, day.month, day.day);
-                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     smHPro.fetchPetBottleDiscountApprovals('REJECTED',firstDate,endDate);
                   }
                 },
@@ -105,7 +98,7 @@ class PetBottleDiscountPriceWidget extends StatelessWidget {
                                   children: [
                                     Text_Widget(text:
                                     smHPro.pbFromDate.isNotEmpty?
-                                    smHPro.pbToDate:
+                                    smHPro.pbFromDate:
                                     "From Date", fontSize: font13),
                                     const SizedBox(width: 7,),
                                     const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
@@ -133,7 +126,7 @@ class PetBottleDiscountPriceWidget extends StatelessWidget {
                                   onDateSelected: (DateTime selectedDate) async {
                                     if (smHPro.pbFromDateTime != null) {
                                       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                                      smHPro.setPbFromDate(selectedDate);
+                                      smHPro.setPbTODate(selectedDate);
                                       if(smHPro.petBottleDiscountStatus=="Pending"){
                                         smHPro.fetchPetBottleDiscountApprovals('PENDING',smHPro.pbFromDateTime!,endDate);
                                       }

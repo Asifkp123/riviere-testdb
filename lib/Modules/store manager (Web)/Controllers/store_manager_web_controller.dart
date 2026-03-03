@@ -3280,20 +3280,65 @@ class StoreManagerWebProvider with ChangeNotifier {
         final designation = data['ADDED_BY_DESIGNATION']?.toString();
         if (designation == 'SALES EXECUTIVE') continue;
 
-        final sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
-        final billAmount = (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
-        final totalSaleWithFoc = sales + foc;
+        final int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final int couponCount = (data["COUPON_COUNT"] as num?)?.toInt() ?? 0;
+        final int foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
+        final int mfoc = (data['M_FOC_BOTTLES'] as num?)?.toInt() ?? 0;
+        final double waterPrice = (data["CUSTOMER_PRICE"] as num?)?.toDouble() ?? 0.0;
+        final int netFilled = filled - couponCount;
 
-        totalSalesSum += totalSaleWithFoc;
-        totalSalesAmountSum += billAmount;
+        double waterAmount = netFilled * waterPrice;
+
+        int totalQty = netFilled + foc + mfoc;
+
+        double couponAmount = 0.0;
+        int couponRedeemedQty = 0;
+
+        if (data["PAYMENT_TYPE"] != null &&
+            (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+
+          final List<dynamic> couponDetailsList =
+              (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
+
+          for (var couponEntry in couponDetailsList) {
+            if (couponEntry is Map<String, dynamic>) {
+              final int redeemedCount =
+              (couponEntry["redeemed_count"] ?? 0) as int;
+              final double entryAmount =
+              (couponEntry["total_amount"] ?? 0).toDouble();
+
+              couponRedeemedQty += redeemedCount;
+              couponAmount += entryAmount;
+            }
+          }
+        }
+
+       // Add coupon qty into total
+        totalQty += couponRedeemedQty;
+
+       // Add coupon amount into total amount
+        double totalWaterAmount = waterAmount + couponAmount;
+
+        totalSalesSum += totalQty;
+        totalSalesAmountSum += totalWaterAmount;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
 
         if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['totalSales'] += totalSaleWithFoc;
-          routeDataMap[routeNumber]!['totalSalesAmount'] += billAmount;
+          routeDataMap[routeNumber]!['totalSales'] += totalQty;
+          routeDataMap[routeNumber]!['totalSalesAmount'] += totalWaterAmount;
         }
+        // final totalSaleWithFoc = sales + foc;
+        //
+        // totalSalesSum += totalSaleWithFoc;
+        // totalSalesAmountSum += billAmount;
+        //
+        // final routeNumber = data['ROUTE_NUMBER']?.toString();
+        //
+        // if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+        //   routeDataMap[routeNumber]!['totalSales'] += totalSaleWithFoc;
+        //   routeDataMap[routeNumber]!['totalSalesAmount'] += billAmount;
+        // }
 
         // Process deposits
         final bottleData = data["FIVE_GALLON_BOTTLE"];
@@ -3722,19 +3767,67 @@ class StoreManagerWebProvider with ChangeNotifier {
         final designation = data['ADDED_BY_DESIGNATION']?.toString();
         if (designation == 'SALES EXECUTIVE') continue;
 
-        final sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
-        final billAmount = (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
-        final totalSaleWithFoc = sales + foc;
+        // final sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        // final foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
+        // final billAmount = (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
+        // final totalSaleWithFoc = sales + foc;
+        //
+        // totalSalesSum += totalSaleWithFoc;
+        // totalSalesAmountSum += billAmount;
+        //
+        // final routeNumber = data['ROUTE_NUMBER']?.toString();
+        //
+        // if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+        //   routeDataMap[routeNumber]!['totalSales'] += totalSaleWithFoc;
+        //   routeDataMap[routeNumber]!['totalSalesAmount'] += billAmount;
+        // }
+        final int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final int couponCount = (data["COUPON_COUNT"] as num?)?.toInt() ?? 0;
+        final int foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
+        final int mfoc = (data['M_FOC_BOTTLES'] as num?)?.toInt() ?? 0;
+        final double waterPrice = (data["CUSTOMER_PRICE"] as num?)?.toDouble() ?? 0.0;
+        final int netFilled = filled - couponCount;
 
-        totalSalesSum += totalSaleWithFoc;
-        totalSalesAmountSum += billAmount;
+        double waterAmount = netFilled * waterPrice;
+
+        int totalQty = netFilled + foc + mfoc;
+
+        double couponAmount = 0.0;
+        int couponRedeemedQty = 0;
+
+        if (data["PAYMENT_TYPE"] != null &&
+            (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+
+          final List<dynamic> couponDetailsList =
+              (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
+
+          for (var couponEntry in couponDetailsList) {
+            if (couponEntry is Map<String, dynamic>) {
+              final int redeemedCount =
+              (couponEntry["redeemed_count"] ?? 0) as int;
+              final double entryAmount =
+              (couponEntry["total_amount"] ?? 0).toDouble();
+
+              couponRedeemedQty += redeemedCount;
+              couponAmount += entryAmount;
+            }
+          }
+        }
+
+        // Add coupon qty into total
+        totalQty += couponRedeemedQty;
+
+        // Add coupon amount into total amount
+        double totalWaterAmount = waterAmount + couponAmount;
+
+        totalSalesSum += totalQty;
+        totalSalesAmountSum += totalWaterAmount;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
 
         if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['totalSales'] += totalSaleWithFoc;
-          routeDataMap[routeNumber]!['totalSalesAmount'] += billAmount;
+          routeDataMap[routeNumber]!['totalSales'] += totalQty;
+          routeDataMap[routeNumber]!['totalSalesAmount'] += totalWaterAmount;
         }
 
         // Process deposits
@@ -4907,7 +5000,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     );
 
 
-    // final bytes = await pdf.save();
+    final bytes = await pdf.save();
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     //
@@ -5027,7 +5120,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       sheet.setColWidth(i, 18);
     }
 
-    // final bytes = excel.encode();
+    final bytes = excel.encode();
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     //
@@ -6278,12 +6371,12 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
 
-    final bytes = excel.encode();
-    //   // final blob = html.Blob([bytes]);
-    //   // final url = html.Url.createObjectUrlFromBlob(blob);
-    //   // html.AnchorElement(href: url)
-    //   //   ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
-    //   //   ..click(); html.Url.revokeObjectUrl(url);
+    // final bytes = excel.encode();
+    //   final blob = html.Blob([bytes]);
+    //   final url = html.Url.createObjectUrlFromBlob(blob);
+    //   html.AnchorElement(href: url)
+    //     ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
+    //     ..click(); html.Url.revokeObjectUrl(url);
   }
 
 
@@ -6462,8 +6555,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       ),
     );
     //
-    // final bytes = await pdf.save();
-    //
+    final bytes = await pdf.save();
+
     // final blob = html.Blob([bytes]);
     // final url = html.Url.createObjectUrlFromBlob(blob);
     //

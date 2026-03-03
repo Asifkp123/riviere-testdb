@@ -280,16 +280,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   .notifySelectedSearchTab(
                                                       index);
                                               DateTime day = DateTime.now();
-                                              DateTime firstDate = DateTime(
-                                                  day.year, day.month, day.day);
-                                              DateTime endDate = DateTime(
-                                                  day.year,
-                                                  day.month,
-                                                  day.day,
-                                                  23,
-                                                  59,
-                                                  59,
-                                                  999);
+                                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: false,
@@ -899,7 +891,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
               child: Column(
                 children: [
-                  Row(
+                  Row(crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Visibility(
@@ -1317,7 +1309,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ],
                         ),
                       ),
-                      Row(
+                      Row(crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Consumer<CashierProvider>(
                               builder: (context32, cashierPro, child) {
@@ -1362,9 +1354,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ),
                           Column(
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 15),
-                                child: Row(
+                              Row(crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     Consumer<CashierProvider>(
@@ -1426,7 +1416,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           cashierPro
                                               .downloadSalesByCashSummaryExcel(
                                             context,
-                                            staffName: widget.staffName,
+                                          staffName: widget.staffName,
                                             fromWhere: widget.fromWhere,
                                             staffId: widget.docId,
                                             routeNumber: widget.routeNumber,
@@ -1469,7 +1459,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       );
                                     }),
                                   ],
-                                ),
+
                               ),
                               SizedBox(height: 10),
                               const Align(
@@ -1653,8 +1643,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       }
                                     }
 
-                                    cashierPro.checkSettlementStatus(
-                                        widget.docId, firstDate, endDate);
+                                    cashierPro.checkSettlementStatus(currentlySelectedStaffId??'', firstDate, endDate);
                                   },
                                 );
                               },
@@ -3687,12 +3676,11 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                         ),
                                                                         textAlign: TextAlign.center,
                                                                         onChanged: (text) {
-                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +cashierPro.couponReceivedCash +
                                                                               cashierPro.totalCreditAmountForStaff.abs() +
                                                                               (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
-                                                                          if (receivableAmount >
-                                                                              0) {
+                                                                          if (receivableAmount > 0) {
                                                                             if (text.isNotEmpty &&
                                                                                 double.tryParse(text) != null &&
                                                                                 double.parse(text) > receivableAmount) {
@@ -3712,6 +3700,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                                 ),
                                                                               );
                                                                               cashierPro.receiveAmountCt.clear();
+                                                                              return;
                                                                             }
                                                                             cashierPro.calculateDailySettlementPendingAmount(text);
                                                                           }

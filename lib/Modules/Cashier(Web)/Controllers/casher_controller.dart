@@ -7187,12 +7187,18 @@ class CashierProvider with ChangeNotifier {
     int penaltyCount,
     double receivedAmount,
     DateTime now,
-  ) async {
+  )
+  async {
     try {
       notifyLoader(true);
+      print("Adding daily settlement for staff ID: $searchStaffId");
       final currentDate = DateFormat('dd/MM/yyyy').format(now);
       final currentTime = DateFormat('hh:mm a').format(now);
       final millisEpoch = now.millisecondsSinceEpoch.toString();
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
 
       final prefs = await SharedPreferences.getInstance();
       final cashierName = prefs.getString('userName') ?? "Unknown";
@@ -7274,7 +7280,8 @@ class CashierProvider with ChangeNotifier {
             searchStaffId);
       }
 
-      await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
+      final docId = searchStaffId;
+      await db.collection('CASHIER_SETTLEMENT').doc(docId).set(baseData);
 
       if (salesPendingAmount > 0) {
         final creditData = {
@@ -7295,9 +7302,10 @@ class CashierProvider with ChangeNotifier {
         settlementDate: now,
       );
       await fetchSettlementDetails(searchStaffId, now);
+      checkSettlementStatus(searchStaffId, firstDate,endDate);
       notifyLoader(false);
       finish(context);
-      finish(context);
+      // finish(context);
     } catch (e) {
       print("❌ Error adding settlement report: $e");
     }
@@ -7308,7 +7316,8 @@ class CashierProvider with ChangeNotifier {
     required String cashierId,
     required String cashierName,
     required DateTime settlementDate,
-  }) async {
+  })
+  async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -7421,13 +7430,28 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<bool> cashSettledOrNot(
-      String staffId, DateTime startDate, DateTime endDate) async {
+      String staffId, DateTime startDate, DateTime endDate)
+  async {
+    // Convert to UTC to match Firestore timestamps
+    DateTime utcStart = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0).toUtc();
+    DateTime utcEnd = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999).toUtc();
+
+    // print("🔴 cashSettledOrNot staffId: $staffId");
+    // print("🔴 startDate original: $startDate");
+    // print("🔴 endDate original: $endDate");
+    // print("🔴 utcStart: $utcStart");
+    // print("🔴 utcEnd: $utcEnd");
+
     final snapshot = await db
         .collection('CASHIER_SETTLEMENT')
         .where('STAFF_ID', isEqualTo: staffId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: utcStart)
+        .where('ADDED_DATE', isLessThanOrEqualTo: utcEnd)
         .get();
+
+    // print("🔴 snapshot docs count: ${snapshot.docs.length}");
+    // print("🔴 isSettled: ${snapshot.docs.isNotEmpty}");
+
     return snapshot.docs.isNotEmpty;
   }
 
@@ -16513,8 +16537,9 @@ class CashierProvider with ChangeNotifier {
   }
 
   void filterReportData() {
-    filteredReportData = allReportData.where((data) {
+    List<Map<String, dynamic>> tempFiltered = allReportData.where((data) {
       bool tabMatch = true;
+
 
       if (selectedReportTab == 'Warehouse') {
         tabMatch = data['jobRole'] == 'Store Manager';
@@ -16541,6 +16566,29 @@ class CashierProvider with ChangeNotifier {
       return tabMatch && couponMatch;
     }).toList();
 
+    // STEP 2: GROUP DATA
+    Map<String, Map<String, dynamic>> groupedMap = {};
+
+    for (var item in tempFiltered) {
+
+      String key =
+          "${item['date']}_${item['time']}_${item['staffId']}";
+
+      if (!groupedMap.containsKey(key)) {
+        groupedMap[key] = {
+          'date': item['date'],
+          'time': item['time'],
+          'particular': item['particular'],
+          'coupons': <String, dynamic>{}
+        };
+      }
+
+      groupedMap[key]!['coupons'][item['couponId']] =
+          item['count'] ?? 0;
+    }
+
+    // STEP 3: ASSIGN GROUPED RESULT
+    filteredReportData = groupedMap.values.toList();
     notifyListeners();
   }
 

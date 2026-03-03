@@ -31,10 +31,6 @@ class AdminSubserviceScreenTabbar extends StatelessWidget {
               children: [
                 Expanded(child: buildTab("Extra", provider)),
                 const SizedBox(width: 5),
-                Expanded(child: buildTab("Return", provider)),
-                const SizedBox(width: 5),
-                Expanded(child: buildTab("Lost", provider)),
-                const SizedBox(width: 5),
                 Expanded(child: buildTab("Cancel", provider)),
               ],
             ),

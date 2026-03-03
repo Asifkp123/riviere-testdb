@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -8,7 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Customer Care (Web)/Widgets/ProductStatus_ViewMore.dart';
-import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
+import 'view/admin_service_agreement_subscreen.dart';
 import '../../models/adminModels.dart';
 import '../reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Modules/Sales Executive/models/customerDetailsModel.dart';
@@ -301,16 +302,44 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                                     ),
                                   )),
                               InkWell(
-                                onTap: () {
-                                  // Convert CustomerReportModel to CustomerDetailsModel
-                                  CustomerDetailsModel customerDetails = CustomerDetailsModel.fromMap(customer.toMap(), customer.customerId);
-                                  
-                                  // callNext(AdminServiceAgreementSubscreen(
-                                  //   customerData: customerDetails,
-                                  //   fromWhere: "Admin",
-                                  //   phoneOrderId: "",
-                                  //   fromShiftLocation: "",
-                                  // ), context);
+                                onTap: () async {
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (context) => const Center(
+                                      child: CircularProgressIndicator(color: blue3F9D),
+                                    ),
+                                  );
+                                  try {
+                                    final doc = await FirebaseFirestore.instance
+                                        .collection('CUSTOMERS')
+                                        .doc(customer.customerId)
+                                        .get();
+                                    Navigator.pop(context); // hide loading
+
+                                    if (doc.exists && doc.data() != null) {
+                                      CustomerDetailsModel customerDetails = 
+                                          CustomerDetailsModel.fromMap(doc.data()!, customer.customerId);
+                                      print(customerDetails.couponDetails as List<CouponDetailModel>);
+                                      print(customerDetails.customerId);
+                                      print("customerDetails");
+                                      callNext(AdminServiceAgreementSubscreen(
+                                        customerData: customerDetails,
+                                        fromWhere: "Admin",
+                                        phoneOrderId: "",
+                                        fromShiftLocation: "",
+                                      ), context);
+                                    } else {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Customer not found in Firestore')),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (context.mounted) Navigator.pop(context);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('Error fetching customer: $e')),
+                                    );
+                                  }
                                 },
                                 child: Container(
                                     padding: const EdgeInsets.symmetric(

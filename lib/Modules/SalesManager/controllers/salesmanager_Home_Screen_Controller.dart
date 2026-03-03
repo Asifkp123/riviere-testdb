@@ -4174,6 +4174,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  setPbFromDate(DateTime date) {
+    pbToDate = "";
+    pbFromDateTime = date;
+    pbFromDate = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  setPbTODate(DateTime date) {
+    pbToDate = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
   void updateDiscountProductPrice(String docId, int productIndex, double newPrice) {
     final itemIndex = petBottleDiscountApprovalList.indexWhere((e) => e.docId == docId);
     if (itemIndex != -1) {
@@ -4181,18 +4193,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
-
-  void setPbFromDate(DateTime date) {
-    pbFromDateTime = date;
-    pbFromDate = DateFormat('dd/MM/yyyy').format(date);
-    notifyListeners();
-  }
-
-  void setPbToDate(DateTime date) {
-    pbToDateTime = date;
-    pbToDate = DateFormat('dd/MM/yyyy').format(date);
-    notifyListeners();
-  }
 
   Future<void> fetchPetBottleDiscountApprovals(
       String status,

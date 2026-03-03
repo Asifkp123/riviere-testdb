@@ -1169,6 +1169,7 @@ class SalesManProvider extends ChangeNotifier {
           regionId, routeNumber, today, section, todayDate);
 
       final results = await Future.wait([
+
         db
             .collection('CUSTOMERS')
             .where("DELIVERY_DAY", isEqualTo: today)
@@ -5783,7 +5784,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;

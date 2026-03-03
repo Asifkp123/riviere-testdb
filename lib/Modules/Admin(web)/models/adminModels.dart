@@ -1079,9 +1079,14 @@ class CustomerReportModel {
       "ADDED_DATE": addedDate,
       "CUSTOMER_STATUS": customerStatus,
       'TAX_CATEGORY':taxCategory,
-      'DEPOSIT_ BOTTLES':depositCount,
-      'FACILITY_BOTTLES':facilityCount,
-      'HOT_AND_COOL_DISPENSOR':hotAndCoolDispenserCount,
+      'FIVE_GALLON_BOTTLE': {
+        'DEPOSIT': depositCount,
+        'FACILITY': facilityCount,
+        'TOTAL_COUNT': (depositCount + facilityCount).toDouble(),
+        'HOT_AND_COOL_DISPENSOR': hotAndCoolDispenserCount,
+      },
+      'PRODUCTS': products,
+      'COUPON_DATA': couponData,
     };
   }
 }
