@@ -37,6 +37,8 @@ class SalesByCashSheetPdfService {
     required String dateText,
     required List<Map<String, dynamic>> dataRows,
     required Map<String, double> columnTotals,
+    String? staffName,
+    String? fromWhere,
   }) async {
     final pdf = pw.Document();
     final font = pw.Font.helvetica();
@@ -49,17 +51,46 @@ class SalesByCashSheetPdfService {
         header: (context) => pw.Column(children: [
           pw.Container(
             width: double.infinity,
-            padding: const pw.EdgeInsets.all(5),
+            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
             decoration: pw.BoxDecoration(border: pw.Border.all()),
-            child: pw.Stack(
-              alignment: pw.Alignment.center,
+            child: pw.Row(
               children: [
-                pw.Text('SALES BY CASH SUMMARY REPORT',
-                    style: pw.TextStyle(font: boldFont, fontSize: 11)),
-                pw.Positioned(
-                  right: 0,
-                  child: pw.Text('Date: $dateText',
-                      style: pw.TextStyle(font: font, fontSize: 8)),
+                /// LEFT STAFF NAME (if from SALES_EXECUTIVE)
+                pw.Expanded(
+                  child: pw.Align(
+                    alignment: pw.Alignment.centerLeft,
+                    child: fromWhere == "SALES_EXECUTIVE" && staffName != null
+                        ? pw.Text(
+                            'Sales Executive : $staffName',
+                            style: pw.TextStyle(
+                              font: boldFont,
+                              fontSize: 8,
+                            ),
+                          )
+                        : pw.Container(),
+                  ),
+                ),
+
+                /// CENTER TITLE
+                pw.Expanded(
+                  flex: 2,
+                  child: pw.Center(
+                    child: pw.Text(
+                      'SALES BY CASH SUMMARY REPORT',
+                      style: pw.TextStyle(font: boldFont, fontSize: 11),
+                    ),
+                  ),
+                ),
+
+                /// RIGHT DATE
+                pw.Expanded(
+                  child: pw.Align(
+                    alignment: pw.Alignment.centerRight,
+                    child: pw.Text(
+                      'Date: $dateText',
+                      style: pw.TextStyle(font: font, fontSize: 8),
+                    ),
+                  ),
                 ),
               ],
             ),
