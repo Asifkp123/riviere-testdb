@@ -247,7 +247,7 @@ Widget _buildActiveCustomerTable(
                     customer.customerId,
                     formattedJoinedDate,
                     customer.mobilenumber,
-                    customer.serviceDay,
+                    customer.serviceDay.join(', '),
                     // "Monday",
                     customer.dsrBottleCount.toString(),
                     customer.location,

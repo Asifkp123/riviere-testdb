@@ -390,7 +390,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: customerData.serviceDay, fontSize: font14),
+                                              text: customerData.serviceDay.join(', '), fontSize: font14),
                                         ],
                                       ),
                                     ),

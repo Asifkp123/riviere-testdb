@@ -22,7 +22,7 @@ class ServiceAgreementModelForSalesman {
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, AgreementProductModel> products;
   bool isExpanded;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String email;
   int focBottles;
   int filledFiveGallonBottle;
@@ -147,7 +147,7 @@ class ServiceAgreementModelForSalesman {
           ? (map["TOTAL_SALES_AMOUNT"] as int).toDouble()
           : (map["TOTAL_SALES_AMOUNT"] as num).toDouble())
           : 0.0,
-      serviceDay: map["DELIVERY_DAY"] ?? '',
+      serviceDay: map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] is String ? map["DELIVERY_DAY"].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       email: map["EMAIL_ID"] ?? '',
       focBottles: map["FOC_BOTTLES"] ?? 0,
       filledFiveGallonBottle: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
@@ -274,7 +274,7 @@ class PhoneOrderModelForSalesManager{
 int fiveGallonBottle;
   final Map<String, dynamic> products;
   bool isExpanded;
-  String  serviceDay;
+  List<dynamic>  serviceDay;
   String  email;
   int  focBottles;
   PhoneOrderModelForSalesManager({

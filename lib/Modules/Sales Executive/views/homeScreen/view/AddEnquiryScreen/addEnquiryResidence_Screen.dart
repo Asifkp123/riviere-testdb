@@ -35,6 +35,7 @@ import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
+import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
   String callType;
@@ -467,36 +468,26 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   //   },
                   // ),
                 ),
-                Consumer<SalesExecutiveProvider>(
-                    builder: (context12, provider, child) {
-                  return Expanded(
-                    flex: 1,
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        left: 15.0,
-                      ),
-                      child: TextFormField2_Widget(
-                        onPressed: () {
-                          showWeekBottomSheet(context,
-                              provider.enquiryCustomerDeliveryDayCt.text);
-                        },
-                        readOnly: true,
-                        controller: provider.enquiryCustomerDeliveryDayCt,
-                        showMandatoryIcon: true,
-                        title: "Delivery day",
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please select your Delivery day",';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                  );
-                }),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 15.0),
+                    child: Consumer<SalesExecutiveProvider>(
+                        builder: (context12, provider, child) {
+                      return DeliveryDaySelectionButton_Widget(
+                        provider: provider,
+                      );
+                    }),
+                  ),
+                ),
               ],
             );
           }),
+          Consumer<SalesExecutiveProvider>(
+            builder: (context, provider, child) {
+              return SelectedDeliveryDaysChips_Widget(provider: provider);
+            },
+          ),
+          const SizedBox(height: 10),
           Consumer<SalesExecutiveProvider>(builder: (context14, value3, child) {
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1627,6 +1618,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                       child: SecondaryButton_Widget(
                                           text: 'Save as Enquiry',
                                           onPressed: () {
+                                              if(value3.selectedDeliveryDays.isEmpty) {
+                                   showSnackbar(context, "Please select delivery days");
+                                   return;
+                                   }
                                         if (formKey.currentState!.validate()) {
                                           if (value3
                                                   .enquiryCustomerBuildingNameCt
@@ -1785,6 +1780,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',
                                                 onPressed: () async {
+                                                     if(value3.selectedDeliveryDays.isEmpty) {
+                                   showSnackbar(context, "Please select delivery days");
+                                   return;
+                                   }
                                                   if (formKey.currentState!
                                                       .validate()) {
                                                     if (value3

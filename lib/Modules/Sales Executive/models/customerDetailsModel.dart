@@ -40,7 +40,7 @@ class CustomerDetailsModel {
   final String streetName;
   final String mainRoad;
   final String landMark;
-  final String serviceDay;
+  final List<dynamic> serviceDay;
   final double latitude;
   final double longitude;
   final int requiredBottles;
@@ -124,7 +124,7 @@ class CustomerDetailsModel {
     this.streetName = '',
     this.mainRoad = '',
     this.landMark = '',
-    this.serviceDay = '',
+    this.serviceDay = const [],
     this.latitude = 0,
     this.longitude = 0,
     this.requiredBottles = 0,
@@ -197,7 +197,7 @@ class CustomerDetailsModel {
       createdAt: order.addedDate,
       email: order.email,
       followUpDate: order.addedDate.add(const Duration(days: 7)),
-      serviceDay: order.serviceDay,
+      serviceDay: _parseList(order.serviceDay),
       landMark: order.landMark,
       requiredBottles: 0,
       customerPrice: 0,
@@ -242,7 +242,7 @@ class CustomerDetailsModel {
         streetName: 'Marina Promenade',
         mainRoad: 'Sheikh Zayed Road',
         landMark: 'Near Marina Mall',
-        serviceDay: 'Monday',
+        serviceDay: ['Monday'],
         latitude: 25.0657,
         longitude: 55.1417,
         requiredBottles: 8,
@@ -353,7 +353,7 @@ class CustomerDetailsModel {
     String? streetName,
     String? mainRoad,
     String? landMark,
-    String? serviceDay,
+    List<dynamic>? serviceDay,
     double? latitude,
     double? longitude,
     int? requiredBottles,
@@ -794,7 +794,7 @@ class CustomerDetailsModel {
       streetName: map['STREET_NAME'] ?? '',
       mainRoad: map['MAIN_ROAD'] ?? '',
       landMark: map['LAND_MARK'] ?? '',
-      serviceDay: map['DELIVERY_DAY'] ?? '',
+      serviceDay: _parseList(map['DELIVERY_DAY']),
       latitude: _toDoubleSafe(map['LATITUDE']),
       longitude: _toDoubleSafe(map['LONGITUDE']),
       // longitude: (map['LONGITUDE'] ?? 0).toDouble(),
@@ -882,6 +882,16 @@ class CustomerDetailsModel {
       sameCustomerStatus: map['SAME_CUSTOMER_STATUS'] ?? '',
       couponDetails: couponDetails,
     );
+  }
+
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(', ').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return value != null ? [value.toString()] : [];
   }
 
   // Convert CustomerModel to a map for storing in Firestore

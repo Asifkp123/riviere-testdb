@@ -419,7 +419,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: customerData?.serviceDay??'test', fontSize: font14),
+                                            text: customerData?.serviceDay.join(',')??'test', fontSize: font14),
                                       ],
                                     ),
                                   ),
@@ -1338,7 +1338,7 @@ class CustomerDetailScreenForSalesExecutive3TabInfo extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: customer.serviceDay, fontSize: font14),
+                                          text: customer.serviceDay.join(','), fontSize: font14),
                                     ],
                                   ),
                                 ),

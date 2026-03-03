@@ -14,7 +14,7 @@ class BulkChangeModel {
   final String fromRoute;
   final String fromLocation;
   final String fromBuilding;
-  final String fromServiceDay;
+  final List<dynamic> fromServiceDay;
   final String fromSalesExecutive;
   final String fromSalesMan;
 
@@ -23,7 +23,7 @@ class BulkChangeModel {
   final String toRoute;
   final String toLocation;
   final String toBuilding;
-  final String toServiceDay;
+  final List<dynamic> toServiceDay;
   final String toSalesExecutive;
   final String toSalesMan;
 
@@ -64,7 +64,7 @@ class BulkChangeModel {
       fromRoute: _s(map['from']?['ROUTE']),
       fromLocation: _s(map['from']?['LOCATION']),
       fromBuilding: _s(map['from']?['BUILDING']),
-      fromServiceDay: _s(map['from']?['DELIVERY_DAY']),
+      fromServiceDay: _parseList(map['from']?['DELIVERY_DAY']),
       fromSalesExecutive: _s(map['from']?['SALES_EXECUTIVE']),
       fromSalesMan: _s(map['from']?['SALES_MAN']),
 
@@ -72,13 +72,23 @@ class BulkChangeModel {
       toRoute: _s(map['to']?['ROUTE']),
       toLocation: _s(map['to']?['LOCATION']),
       toBuilding: _s(map['to']?['BUILDING']),
-      toServiceDay: _s(map['to']?['DELIVERY_DAY']),
+      toServiceDay: _parseList(map['to']?['DELIVERY_DAY']),
       toSalesExecutive: _s(map['to']?['SALES_EXECUTIVE']),
       toSalesMan: _s(map['to']?['SALES_MAN']),
     );
   }
 
   static String _s(dynamic v) => v?.toString() ?? '';
+
+  static List<dynamic> _parseList(dynamic v) {
+    if (v == null) return [];
+    if (v is List) return v;
+    if (v is String) {
+      if (v.isEmpty) return [];
+      return v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [v.toString()];
+  }
   static int _i(dynamic v) {
     if (v == null) return 0;
     if (v is int) return v;

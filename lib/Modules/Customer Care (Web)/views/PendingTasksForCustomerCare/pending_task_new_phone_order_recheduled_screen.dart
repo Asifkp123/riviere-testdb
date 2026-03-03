@@ -201,7 +201,7 @@ class _PendingTaskCancelledOrdersForCCState extends State<PendingTaskNewPhoneOrd
                                                                               : "",
                                                                           width / 9, width, height
                                                                       ),
-                                                                      _buildDataCell(activity.deliveryDay, width / 9.5, width, height),
+                                                                        _buildDataCell(activity.deliveryDay.join(', '), width / 9.5, width, height),
                                                                       _buildDataCell(activity.customerBuildingName, width / 9.5, width, height),
                                                                       _buildDataCell(activity.customerFloorNo, width / 9, width, height),
                                                                       _buildDataCell(activity.customerRoomNo, width / 8, width, height),

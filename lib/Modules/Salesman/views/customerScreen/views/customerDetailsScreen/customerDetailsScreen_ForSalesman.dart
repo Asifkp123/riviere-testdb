@@ -644,7 +644,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: customerData.serviceDay,
+                                          text: customerData.serviceDay.join(", "),
                                           fontSize: font14),
                                     ],
                                   ),
@@ -5156,7 +5156,7 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: customerData.serviceDay,
+                                          text: customerData.serviceDay.join(", "),
                                           fontSize: font14),
                                     ],
                                   ),

@@ -196,7 +196,7 @@ class AdminWebProvider with ChangeNotifier {
     buildingLocationController.text = map["BUILDING_LOCATION"] ?? "";
     landmarkController.text = map["LAND_MARK"] ?? "";
     mainRoadController.text = map["MAIN_ROAD"] ?? "";
-    serviceDayController.text = map["DELIVERY_DAY"] ?? "";
+    serviceDayController.text = (map["DELIVERY_DAY"] is List) ? (map["DELIVERY_DAY"] as List).join(', ') : (map["DELIVERY_DAY"]?.toString() ?? "");
     remarkController.text = map["REMARKS"] ?? "";
     // currentSupplierController.text = map["CUSTOMER_STATUS"] ?? "";
     currentSupplierController.text = map["CURRENT_SUPPLIER"] ?? "";
@@ -670,7 +670,7 @@ class AdminWebProvider with ChangeNotifier {
       'BUILDING_LOCATION': buildingLocationController.text.trim(),
       'LAND_MARK': landmarkController.text.trim(),
       'MAIN_ROAD': mainRoadController.text.trim(),
-      'DELIVERY_DAY': serviceDayController.text.trim(),
+      'DELIVERY_DAY': serviceDayController.text.trim().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
       'REMARKS': remarkController.text.trim(),
       'LAST_EDITED_AT': FieldValue.serverTimestamp(),
       'CURRENT_WEEKLY_CONSUMPTION':int.tryParse(currentWeeklyConsumptionController.text.trim()) ?? 0,
@@ -715,7 +715,7 @@ class AdminWebProvider with ChangeNotifier {
           DateTime.now(),
           filteradminEnquiriesList[index].followUpDate,
           whatsappNumberController.text.trim(),
-          serviceDayController.text.trim(),
+          serviceDayController.text.trim().isEmpty ? [] : serviceDayController.text.trim().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
           emailController.text.trim(),
           locationController.text.trim(),
           streetNameController.text.trim(),
@@ -899,7 +899,7 @@ class AdminWebProvider with ChangeNotifier {
           enquiryDate,
           followUpDate,
           map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
+          map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
           map["EMAIL_ID"] ?? "",
           map["LOCATION"] ?? "",
           map["STREET_NAME"] ?? "",
@@ -1484,7 +1484,7 @@ class AdminWebProvider with ChangeNotifier {
           enquiryDate,
           followUpDate,
           map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
+          map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
           map["EMAIL_ID"] ?? "",
           map["LOCATION"] ?? "",
           map["STREET_NAME"] ?? "",
@@ -1656,7 +1656,7 @@ class AdminWebProvider with ChangeNotifier {
           enquiryDate,
           followUpDate,
           map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
+          map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
           map["EMAIL_ID"] ?? "",
           map["LOCATION"] ?? "",
           map["STREET_NAME"] ?? "",
@@ -2323,7 +2323,7 @@ class AdminWebProvider with ChangeNotifier {
             data["ROUTE_NUMBER"] ?? "",
             data["BUILDING_LOCATION"] ?? "",
             data["LOCATION"] ?? "",
-            data["DELIVERY_DAY"] ?? "",
+            data["DELIVERY_DAY"] is List ? data["DELIVERY_DAY"] : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"].toString()] : []),
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
             latitude,

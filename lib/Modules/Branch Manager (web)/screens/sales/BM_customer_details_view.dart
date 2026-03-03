@@ -422,7 +422,7 @@ class BMCustomerDetailsScreenForSalesman extends StatelessWidget {
                                       sizedBoxHT5,
                                       Text_Widget(
                                           text:
-                                          customerData.serviceDay,
+                                          customerData.serviceDay.join(', '),
                                           fontSize: font14),
                                     ],
                                   ),

@@ -515,7 +515,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                           sizedBoxHT5,
                                           Text_Widget(
                                               text: widget
-                                                  .customerData.serviceDay,
+                                                  .customerData.serviceDay.join(", "),
                                               fontSize: font14),
                                         ],
                                       ),
@@ -1386,10 +1386,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                   .createdAt!),
                                                           serviceDay: widget
                                                               .customerData
-                                                              .serviceDay,
+                                                              .serviceDay.join(", "),
                                                           salesExecutive: widget
                                                               .customerData
-                                                              .serviceDay,
+                                                              .serviceDay.join(", "),
                                                           paymentType: widget
                                                               .customerData
                                                               .paymentType
@@ -1671,10 +1671,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                               .createdAt!),
                                                       serviceDay: widget
                                                           .customerData
-                                                          .serviceDay,
+                                                          .serviceDay.join(", "),
                                                       salesExecutive: widget
                                                           .customerData
-                                                          .serviceDay,
+                                                          .serviceDay.join(", "),
                                                       paymentType: widget
                                                           .customerData
                                                           .paymentType
@@ -2332,8 +2332,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
         email: widget.customerData.email,
         refNo: widget.customerData.customerId,
         date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-        serviceDay: widget.customerData.serviceDay,
-        salesExecutive: widget.customerData.serviceDay,
+        serviceDay: widget.customerData.serviceDay.join(", "),
+        salesExecutive: widget.customerData.serviceDay.join(", "),
         paymentType: widget.customerData.paymentType.join(','),
         items: items,
         totalAmount: totalAmount,
@@ -2488,8 +2488,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
         email: widget.customerData.email,
         refNo: widget.customerData.customerId,
         date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-        serviceDay: widget.customerData.serviceDay,
-        salesExecutive: widget.customerData.serviceDay,
+        serviceDay: widget.customerData.serviceDay.join(", "),
+        salesExecutive: widget.customerData.serviceDay.join(", "),
         paymentType: widget.customerData.paymentType.join(','),
         items: items,
         totalAmount: totalAmount,

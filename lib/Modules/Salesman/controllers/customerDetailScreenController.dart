@@ -360,7 +360,7 @@ class CustomerDetailsProvider with ChangeNotifier {
       final shiftData = {
         'CUSTOMER_ID': customerId,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] is List ? customerData['DELIVERY_DAY'] : (customerData['DELIVERY_DAY'] != null ? [customerData['DELIVERY_DAY']] : []),
         'SHIFTED_FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
@@ -517,7 +517,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           products: products,
           isExpanded: false,
           totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
-          serviceDay: map["DELIVERY_DAY"] ?? '',
+          serviceDay: map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
           email: map["EMAIL_ID"] ?? '',
           fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
           focBottles: map["FOC_BOTTLES"] ?? 0,
@@ -574,7 +574,7 @@ class CustomerDetailsProvider with ChangeNotifier {
           products: products,
           isExpanded: false,
           totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
-          serviceDay: map["DELIVERY_DAY"] ?? '',
+          serviceDay: map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
           email: map["EMAIL_ID"] ?? '',
           focBottles: map["FOC_BOTTLES"] ?? 0,
         ));

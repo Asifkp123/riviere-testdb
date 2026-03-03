@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -1603,7 +1604,7 @@ print("dfbuybrgrebyue : $regionId");
             enquiryDate,
             followUpDate,followedUpDate,
             (map["WHATSAPP_NUMBER"] ?? "").toString(),
-            (map["DELIVERY_DAY"] ?? "").toString(),
+            (map["DELIVERY_DAY"] ?? "").toList(),
             (map["EMAIL_ID"] ?? "").toString(),
             (map["LOCATION"] ?? "").toString(),
             (map["STREET_NAME"] ?? "").toString(),
@@ -5453,19 +5454,27 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       final custSnap = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('DELIVERY_DAY', isEqualTo: today)
+          .where('DELIVERY_DAY', arrayContains: today)
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
       if(custSnap.docs.isNotEmpty) {
         for (final doc in custSnap.docs) {
           final data = doc.data();
           final routeNumber = (data['ROUTE_NUMBER'] ?? '').trim();
-          final deliveryDay = (data['DELIVERY_DAY'] ?? '').trim();
-          final shortDay = convertDayToShortFormat(deliveryDay);
+          
+          List<dynamic> deliveryDays = [];
+          if (data['DELIVERY_DAY'] is List) {
+            deliveryDays = data['DELIVERY_DAY'];
+          } else if (data['DELIVERY_DAY'] is String) {
+            deliveryDays = data['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+          }
 
-          final routeMap = routeCustomerCounts[routeNumber];
-          if (routeMap != null && routeMap.containsKey(shortDay)) {
-            routeMap[shortDay] = routeMap[shortDay]! + 1;
+          for (final day in deliveryDays) {
+            final shortDay = convertDayToShortFormat(day.toString().trim());
+            final routeMap = routeCustomerCounts[routeNumber];
+            if (routeMap != null && routeMap.containsKey(shortDay)) {
+              routeMap[shortDay] = routeMap[shortDay]! + 1;
+            }
           }
         }
         notifyListeners();
@@ -5817,7 +5826,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     Query customersOverviewQuery = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: route)
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
     if (form == "salesMen" && userId != null) {
@@ -6115,7 +6124,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     print("Today is: $today");
     Query customersOverviewQuery = db.collection('CUSTOMERS')
         .where("ROUTE_ID", isEqualTo: routeId)
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
     if (form == "salesMen" && userId != null) {
@@ -6361,7 +6370,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   //       .collection('CUSTOMERS')
   //       .where("REGION_ID", isEqualTo: regionId)
   //       .where('ROUTE_NUMBER', isEqualTo: route)
-  //       .where('DELIVERY_DAY', isEqualTo: today)
+  //       .where('DELIVERY_DAY', arrayContains: today)
   //       .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
   //       .get();
   //   if (querySnap.docs.isEmpty) return 0;
@@ -6386,7 +6395,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     Query petBottlesQuery = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: route)
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
 
     if (form == "salesMen" && userId != null) {
@@ -6418,7 +6427,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
     Query petBottlesQuery = db.collection('CUSTOMERS')
         .where("ROUTE_ID", isEqualTo: routeId)
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
 
     if (form == "salesMen" && userId != null) {
@@ -6472,7 +6481,7 @@ bool isDeliveryLoading = false;
     Query customersQuery = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote)
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
     if (form == "salesMen" && userId != null) {
@@ -6482,7 +6491,7 @@ bool isDeliveryLoading = false;
     Query customersQueryForBottles = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote)
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
     if (form == "salesMen" && userId != null) {
@@ -6493,7 +6502,7 @@ bool isDeliveryLoading = false;
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo:  rote)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-        .where("DELIVERY_DAY", isEqualTo: today);
+        .where("DELIVERY_DAY", arrayContains: today);
 
     if (form == "salesMen" && userId != null) {
       customersQueryForGet = customersQueryForGet.where("ADDED_BY_ID", isEqualTo: userId);
@@ -6673,7 +6682,7 @@ bool isDeliveryLoading = false;
 
     Query customersQuery = db.collection('CUSTOMERS')
         .where("ROUTE_ID", isEqualTo: routeId)
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
     if (form == "salesMen" && userId != null) {
@@ -6682,7 +6691,7 @@ bool isDeliveryLoading = false;
 
     Query customersQueryForBottles = db.collection('CUSTOMERS')
         .where("ROUTE_ID", isEqualTo: routeId)
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
     if (form == "salesMen" && userId != null) {
@@ -6692,7 +6701,7 @@ bool isDeliveryLoading = false;
     Query customersQueryForGet = db.collection('CUSTOMERS')
         .where("ROUTE_ID", isEqualTo: routeId)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-        .where("DELIVERY_DAY", isEqualTo: today);
+        .where("DELIVERY_DAY", arrayContains: today);
 
     if (form == "salesMen" && userId != null) {
       customersQueryForGet = customersQueryForGet.where("ADDED_BY_ID", isEqualTo: userId);
@@ -6885,7 +6894,7 @@ bool isDeliveryLoading = false;
     Query customersQuery = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote)
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         // .where("ADDED_BY_ID", isEqualTo: userId)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
     print("DEBUG: customersQuery prepared");
@@ -6893,7 +6902,7 @@ bool isDeliveryLoading = false;
     Query customersQueryForBottles = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote)
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         // .where("ADDED_BY_ID", isEqualTo: userId)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
     print("DEBUG: customersQueryForBottles prepared");
@@ -6903,7 +6912,7 @@ bool isDeliveryLoading = false;
         .where("ROUTE_NUMBER", isEqualTo:  rote)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
         // .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("DELIVERY_DAY", isEqualTo: today);
+        .where("DELIVERY_DAY", arrayContains: today);
     print("DEBUG: customersQueryForGet prepared");
 
     Query billsCompletedQuery = db.collection("BILLS")
@@ -7091,7 +7100,7 @@ bool isDeliveryLoading = false;
   //   Query customersQuery = db.collection('CUSTOMERS')
   //       .where("REGION_ID", isEqualTo: regionId)
   //       .where("ROUTE_NUMBER", isEqualTo: rote)
-  //       .where("DELIVERY_DAY", isEqualTo: today)
+  //       .where("DELIVERY_DAY", arrayContains: today)
   //       .where("ADDED_BY_ID", isEqualTo: userId)
   //       .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
   //
@@ -7102,7 +7111,7 @@ bool isDeliveryLoading = false;
   //   Query customersQueryForBottles = db.collection('CUSTOMERS')
   //       .where("REGION_ID", isEqualTo: regionId)
   //       .where("ROUTE_NUMBER", isEqualTo: rote)
-  //       .where("DELIVERY_DAY", isEqualTo: today)
+  //       .where("DELIVERY_DAY", arrayContains: today)
   //       .where("ADDED_BY_ID", isEqualTo: userId)
   //       .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
   //
@@ -7115,7 +7124,7 @@ bool isDeliveryLoading = false;
   //       .where("ROUTE_NUMBER", isEqualTo:  rote)
   //       .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
   //       .where("ADDED_BY_ID", isEqualTo: userId)
-  //       .where("DELIVERY_DAY", isEqualTo: today);
+  //       .where("DELIVERY_DAY", arrayContains: today);
   //
   //   // if (form == "salesMen") {
   //   //   customersQueryForGet = customersQueryForGet.where("ADDED_BY_ID", isEqualTo: userId);
@@ -7325,7 +7334,7 @@ bool isDeliveryLoading = false;
     Query customersOverviewQuery = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: route)
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         // .where("ADDED_BY_ID", isEqualTo: userId)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
@@ -7555,7 +7564,7 @@ bool isDeliveryLoading = false;
     Query petBottlesSalesMenQuery = db.collection('CUSTOMERS')
         .where("REGION_ID", isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: route)
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         // .where("ADDED_BY_ID", isEqualTo: userId)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
 
@@ -7653,7 +7662,7 @@ bool isDeliveryLoading = false;
 //           .collection('CUSTOMERS')
 //           .where('REGION_ID', isEqualTo: regionId)
 //           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-//           .where('DELIVERY_DAY', isEqualTo: deliveryDay)
+//           .where('DELIVERY_DAY', arrayContains: deliveryDay)
 //           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
 //           .get();
 //
@@ -7784,7 +7793,7 @@ bool isDeliveryLoading = false;
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('DELIVERY_DAY', isEqualTo: deliveryDay)
+          .where('DELIVERY_DAY', arrayContains: deliveryDay)
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
 
@@ -8239,7 +8248,7 @@ bool isDeliveryLoading = false;
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('DELIVERY_DAY', isEqualTo:deliveryDay)
+          .where('DELIVERY_DAY', arrayContains:deliveryDay)
           .get();
 
       Map<String, CustomerModel> uniqueBuildingsMap = {};
@@ -8298,7 +8307,7 @@ bool isDeliveryLoading = false;
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('DELIVERY_DAY', isEqualTo:deliveryDay)
+          .where('DELIVERY_DAY', arrayContains:deliveryDay)
           .get();
 
       Map<String, CustomerModel> uniqueBuildingsMap = {};
@@ -8359,7 +8368,7 @@ bool isDeliveryLoading = false;
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('DELIVERY_DAY', isEqualTo:deliveryDay)
+          .where('DELIVERY_DAY', arrayContains:deliveryDay)
           .get();
 
       Map<String, CustomerModel> uniqueBuildingsMap = {};
@@ -9373,9 +9382,7 @@ bool isDeliveryLoading = false;
       'APPROVED_FOC_BOTTLES': finalBottleCount,
     }, SetOptions(merge: true));
 
-    // ── 2. Fetch existing count & sum ────────────────────────────────────────
     var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
-
     if (customerDoc.exists) {
       int existingBottleCount = 0;
       if (customerDoc.data() != null) {
@@ -9598,6 +9605,8 @@ bool isDeliveryLoading = false;
 
     if (querySnapshot.docs.isNotEmpty) {
       for (var doc in querySnapshot.docs) {
+        try {
+          developer.log("Document Id ${doc.id}");
         var map = doc.data() as Map<String, dynamic>;
         String customerPhone = "";
         if (map["CUSTOMER_PHONE"] is String) {
@@ -9633,7 +9642,7 @@ bool isDeliveryLoading = false;
           (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
+          map["DELIVERY_DAY"] != null ? List<String>.from(map["DELIVERY_DAY"]) : [],
           map["EMAIL_ID"] ?? "",
           map["LOCATION"] ?? "",
           map["STREET_NAME"] ?? "",
@@ -9648,6 +9657,10 @@ bool isDeliveryLoading = false;
           map["PAYMENT_TERM"]??"",
           map["CURRENT_SUPPLIER"]??"",
         ));
+        } catch (e) {
+          developer.log("Error in fetching enquiry: $e");
+          continue;
+        }
       }
 
       filteredEnquirySM = List.from(enquirySM);
@@ -12666,7 +12679,7 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
         final results = await Future.wait([
           // Query 1: Get customers
           db.collection('CUSTOMERS')
-              .where("DELIVERY_DAY", isEqualTo: today)
+              .where("DELIVERY_DAY", arrayContains: today)
               .where("SECTION", isEqualTo: section)
               .where("REGION_ID", isEqualTo: regionId)
               .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -12739,7 +12752,7 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
       // Get ALL customers in this route (no vacation filter to avoid index issues)
       final snapshot = await db
           .collection('CUSTOMERS')
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("SECTION", isEqualTo: section)
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -12877,7 +12890,7 @@ print("ddddddddddddddddddddddddwwwwwwwwwgggggggggggggggggggg");
     final results = await Future.wait([
       // Query 1: Get customers - only fetch required fields
       db.collection('CUSTOMERS')
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("SECTION", isEqualTo: section)
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -13408,7 +13421,7 @@ print("routeNumber1122222");
 
       final results = await Future.wait([
         db.collection("CUSTOMERS")
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("SECTION", isEqualTo: section)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -13442,7 +13455,7 @@ print("routeNumber1122222");
 
         // 4. Total Customers - CUSTOMERS collection
         db.collection('CUSTOMERS')
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("SECTION", isEqualTo: section)
@@ -13498,7 +13511,7 @@ print("routeNumber1122222");
 
         // 9. Total Bottles - CUSTOMERS collection
         db.collection('CUSTOMERS')
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("SECTION", isEqualTo: section)

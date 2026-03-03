@@ -731,7 +731,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.serviceDay.isNotEmpty?customerData.serviceDay:'Nil',
+                                  text: customerData.serviceDay.isNotEmpty?customerData.serviceDay.join(", "):'Nil',
                                   fontSize: font14),
                             ],
                           ),
@@ -1533,7 +1533,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                         for(var element in salesManPro.couponsDataList){
                           element.isSelected=false;
                         }
-                        await provider.fetchPetBottlesAndAccessories(region);
+                        provider.fetchPetBottlesAndAccessories(region);
                         if (customerData.products.isNotEmpty) {
                           provider.preloadProductsSelectionsWithOriginalPrice(
                               customerData.products);

@@ -341,7 +341,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       focMap["VACATION_STATUS"] = "NO";
       focMap["REMARKS"] = enquiryCustomerRemarkCt.text;
-      focMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+      focMap["DELIVERY_DAY"] = selectedDeliveryDays;
       focMap["LOCATION"] = enquiryCustomerLocationCt.text;
       focMap["CUSTOMER_PRICE"] = waterPrice;
       focMap["CURRENT_WEEKLY_CONSUMPTION"] =
@@ -470,7 +470,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       focMap["VACATION_STATUS"] = "NO";
       focMap["REMARKS"] = enquiryCustomerRemarkCt.text;
-      focMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+      focMap["DELIVERY_DAY"] = selectedDeliveryDays;
       focMap["LOCATION"] = enquiryCustomerLocationCt.text;
       focMap["CUSTOMER_PRICE"] = waterPrice;
       focMap["CURRENT_WEEKLY_CONSUMPTION"] =
@@ -1772,6 +1772,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController enquiryCustomerCurrentSupplierIdCt =
       TextEditingController();
   TextEditingController enquiryCustomerDeliveryDayCt = TextEditingController();
+  List<String> selectedDeliveryDays = [];
   TextEditingController existingDepositCt = TextEditingController();
   TextEditingController existingFacilityCt = TextEditingController();
   TextEditingController enquiryTrnNumberController = TextEditingController();
@@ -2083,6 +2084,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
   ) async {
+    log("Document Id : $docId");
     print("Adding enquiry from $fromWhere with docId $docId");
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
@@ -2238,7 +2240,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
     enquiryMap["VACATION_STATUS"] = "NO";
     enquiryMap["REMARKS"] = enquiryCustomerRemarkCt.text;
-    enquiryMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+    enquiryMap["DELIVERY_DAY"] = selectedDeliveryDays;
     enquiryMap["LOCATION"] = enquiryCustomerLocationCt.text;
     // enquiryMap["CUSTOMER_PRICE"]=waterPrice;
     enquiryMap["CUSTOMER_PRICE"] =
@@ -2477,7 +2479,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       customerMap["VACATION_STATUS"] = "NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
-      customerMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+      customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
       // customerMap["CUSTOMER_PRICE"] =waterPrice;
       customerMap["CUSTOMER_PRICE"] =
@@ -2682,7 +2684,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryFollowUpDate,
         DateTime.now().add(const Duration(days: 7)),
         enquiryCustomerWhatsappCt.text,
-        enquiryCustomerDeliveryDayCt.text,
+        selectedDeliveryDays,
         enquiryCustomerEmailCt.text,
         enquiryCustomerBuildingLocationCt.text,
         enquiryCustomerStreetCt.text,
@@ -3042,7 +3044,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       customerMap["VACATION_STATUS"] = "NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
-      customerMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+      customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
       customerMap["CUSTOMER_PRICE"] = waterPrice;
       customerMap["CURRENT_WEEKLY_CONSUMPTION"] =
@@ -3258,7 +3260,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
     enquiryMap["VACATION_STATUS"] = "NO";
     enquiryMap["REMARKS"] = enquiryCustomerRemarkCt.text;
-    enquiryMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+    enquiryMap["DELIVERY_DAY"] = selectedDeliveryDays;
     enquiryMap["LOCATION"] = enquiryCustomerLocationCt.text;
     enquiryMap["CUSTOMER_PRICE"] = waterPrice;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"] =
@@ -3400,7 +3402,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       enquiryMap["VACATION_STATUS"] = "NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
-      customerMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+      customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
       customerMap["CUSTOMER_PRICE"] = waterPrice;
       customerMap["CURRENT_WEEKLY_CONSUMPTION"] =
@@ -3516,7 +3518,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       now,
       enquiryFollowUpDate, DateTime.now().add(const Duration(days: 7)),
       enquiryCustomerWhatsappCt.text,
-      enquiryCustomerDeliveryDayCt.text,
+      selectedDeliveryDays,
       enquiryCustomerEmailCt.text,
       enquiryCustomerBuildingLocationCt.text,
       enquiryCustomerStreetCt.text,
@@ -3632,7 +3634,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
     isPetBottleCustomer = customerDetails.isPetBottleCustomer == "YES";
     isCreditCustomer = customerDetails.isCreditCustomer == "YES";
-    enquiryCustomerDeliveryDayCt.text = customerDetails.serviceDay;
+    enquiryCustomerDeliveryDayCt.text = customerDetails.serviceDay.join(', ');
+    if (customerDetails.serviceDay.isNotEmpty) {
+      selectedDeliveryDays = List<String>.from(customerDetails.serviceDay);
+    } else {
+      selectedDeliveryDays = [];
+    }
     selectedCustomerCategory = customerDetails.classification;
     currentIndexName = customerDetails.classification;
     enquiryBuildingLocationLatitude = customerDetails.latitude;
@@ -3812,6 +3819,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerCurrentSupplierCt.clear();
     enquiryCustomerCurrentSupplierIdCt.clear();
     enquiryCustomerDeliveryDayCt.clear();
+    selectedDeliveryDays.clear();
     existingFacilityCt.text = "0";
     existingDepositCt.text = "0";
     enquiryFollowUpDate = DateTime.now();
@@ -3819,6 +3827,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryBuildingLocationLongitude = 0;
     enquiryBottlePrice = 0;
     enquiryCustomerDeliveryDayCt.text = "";
+    selectedDeliveryDays.clear();
     paymentMode = "";
     paymentTerm = "";
     enquiryDndStatus = false;
@@ -5938,6 +5947,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// select week
   pickWeek(String week) {
     enquiryCustomerDeliveryDayCt.text = week;
+    selectedDeliveryDays = week.isNotEmpty ? week.split(', ').map((e) => e.trim()).toList() : [];
     notifyListeners();
   }
 
@@ -6044,7 +6054,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             data["ROUTE_NUMBER"] ?? "",
             data["BUILDING_LOCATION"] ?? "",
             data["LOCATION"] ?? "",
-            data["DELIVERY_DAY"] ?? "",
+            data["DELIVERY_DAY"] ?? [],
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
             latitude,
@@ -6128,7 +6138,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         route,
         enquiryCustomerBuildingLocationCt.text,
         enquiryCustomerLocationCt.text,
-        enquiryCustomerDeliveryDayCt.text,
+        selectedDeliveryDays,
         region,
         regionId,
         enquiryBuildingLocationLatitude,
@@ -6159,7 +6169,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     addMap["LATITUDE"] = enquiryBuildingLocationLatitude;
     addMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
     addMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
-    addMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+    addMap["DELIVERY_DAY"] = selectedDeliveryDays;
     await db.collection("BUILDINGS").doc(key).set(addMap);
   }
 
@@ -6748,6 +6758,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryStatusCount = 0;
     notifyListeners();
     List<QueryDocumentSnapshot<Map<String, dynamic>>>? querySnapshot = [];
+    
+    try {
 
     switch (enquiryStatus) {
       case "FOLLOW_UP":
@@ -6850,7 +6862,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiriesList.clear();
       enquiryStatusCount = 0;
       for (var element in querySnapshot) {
+        try {
+         log("Enquiry Doc ID: ${element.id}");
         Map<String, dynamic> map = element.data();
+        log("DELIVERY_DAY: ${map['DELIVERY_DAY']}");
         DateTime enquiryDate = DateTime.now();
         DateTime followUpDate = DateTime.now();
         DateTime followedUpDate = DateTime.now();
@@ -6900,7 +6915,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           followUpDate,
           followedUpDate,
           map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
+          map["DELIVERY_DAY"] ?? [],
           map["EMAIL_ID"] ?? "",
           map["LOCATION"] ?? "",
           map["STREET_NAME"] ?? "",
@@ -6920,6 +6935,12 @@ class SalesExecutiveProvider with ChangeNotifier {
           map["PAYMENT_TERM"] ?? "",
           map["CURRENT_SUPPLIER"] ?? "",
         ));
+
+          
+        } catch (e) {
+          log("Error fetching enquiry: $e");
+          continue;
+        }
       }
 
       if (enquiryStatus == "FOLLOW_UP") {
@@ -6974,6 +6995,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       filterEnquiriesList.clear();
       enquiriesList.clear();
+      homeListLoaderOff();
+      isHomeListLoading = false;
+      notifyListeners();
+    }
+
+    } catch (e) {
+      print("Error fetching enquiries: $e");
       homeListLoaderOff();
       isHomeListLoading = false;
       notifyListeners();
@@ -12397,7 +12425,41 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void pickWeekkk(DeliveryModel selectedDay) {
-    enquiryCustomerDeliveryDayCt.text = selectedDay.day;
+    if (selectedDeliveryDays.contains(selectedDay.day)) {
+      selectedDeliveryDays.remove(selectedDay.day);
+    } else {
+      selectedDeliveryDays.add(selectedDay.day);
+    }
+    enquiryCustomerDeliveryDayCt.text = selectedDeliveryDays.join(", ");
+    notifyListeners();
+  }
+
+  void toggleSelectAllDays(List<DeliveryModel> allDays) {
+    if (selectedDeliveryDays.length == allDays.length) {
+      // If all selected → clear all
+      selectedDeliveryDays.clear();
+    } else {
+      // Otherwise select all
+      selectedDeliveryDays =
+          allDays.map((e) => e.day).toList();
+    }
+  
+    enquiryCustomerDeliveryDayCt.text =
+        selectedDeliveryDays.join(", ");
+  
+    notifyListeners();
+  }
+
+  void setSelectedDeliveryDays() {
+    if (enquiryCustomerDeliveryDayCt.text.isNotEmpty) {
+      selectedDeliveryDays = enquiryCustomerDeliveryDayCt.text
+          .split(",")
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    } else {
+      selectedDeliveryDays = [];
+    }
     notifyListeners();
   }
 
@@ -20569,7 +20631,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerRoomNumberCt.text = data['ROOM_NUMBER'] ?? '';
 
     // === Delivery Day ===
-    enquiryCustomerDeliveryDayCt.text = data['DELIVERY_DAY'] ?? '';
+    if (data['DELIVERY_DAY'] is List) {
+      selectedDeliveryDays = List<String>.from(data['DELIVERY_DAY']);
+      enquiryCustomerDeliveryDayCt.text = selectedDeliveryDays.join(', ');
+    } else {
+      enquiryCustomerDeliveryDayCt.text = data['DELIVERY_DAY']?.toString() ?? '';
+      selectedDeliveryDays = enquiryCustomerDeliveryDayCt.text.isNotEmpty ? enquiryCustomerDeliveryDayCt.text.split(', ').map((e) => e.trim()).toList() : [];
+    }
 
     // === Building Location (Map) ===
     enquiryCustomerBuildingLocationCt.text =

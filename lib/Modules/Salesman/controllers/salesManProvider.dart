@@ -1172,7 +1172,7 @@ class SalesManProvider extends ChangeNotifier {
 
         db
             .collection('CUSTOMERS')
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today)
             .where("SECTION", isEqualTo: section)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -1279,7 +1279,7 @@ class SalesManProvider extends ChangeNotifier {
       // Get ALL customers in this route (no vacation filter to avoid index issues)
       final snapshot = await db
           .collection('CUSTOMERS')
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("SECTION", isEqualTo: section)
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -1420,7 +1420,7 @@ class SalesManProvider extends ChangeNotifier {
         // Query 1: Get customers - only fetch required fields
         db
             .collection('CUSTOMERS')
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today)
             .where("SECTION", isEqualTo: section)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -2032,6 +2032,7 @@ class SalesManProvider extends ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
+            
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -13648,7 +13649,7 @@ class SalesManProvider extends ChangeNotifier {
             .where("SECTION", isEqualTo: section)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where("DELIVERY_DAY", whereIn: deliveryDays)
+            .where("DELIVERY_DAY", arrayContainsAny: deliveryDays)
             .get(),
 
         // Query 2: Completed bills in the date range
@@ -13789,7 +13790,7 @@ class SalesManProvider extends ChangeNotifier {
             .where("SECTION", isEqualTo: section)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where("DELIVERY_DAY", whereIn: deliveryDays)
+            .where("DELIVERY_DAY", arrayContainsAny: deliveryDays)
             .get(),
       ]);
 
@@ -13876,7 +13877,7 @@ class SalesManProvider extends ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-            .where("DELIVERY_DAY", whereIn: deliveryDays)
+            .where("DELIVERY_DAY", arrayContainsAny: deliveryDays)
             .get(),
 
         // Stock transfer/bills in date range

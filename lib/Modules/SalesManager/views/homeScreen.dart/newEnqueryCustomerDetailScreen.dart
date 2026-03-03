@@ -22,7 +22,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
   String calculateNextServiceDate() {
     try {
       DateTime now = DateTime.now();
-      String serviceDayLower = enquiry.serviceDay.toLowerCase();
+      String serviceDayLower = enquiry.serviceDay.isNotEmpty ? enquiry.serviceDay.first.toString().toLowerCase() : '';
       Map<String, int> dayMap = {
         'monday': 1,
         'tuesday': 2,
@@ -353,7 +353,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: enquiry.serviceDay, fontSize: font14),
+                                              text: enquiry.serviceDay.join(', '), fontSize: font14),
                                         ],
                                       ),
                                     ),
