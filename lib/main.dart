@@ -640,7 +640,7 @@ class _MyAppState extends State<MyApp> {
             //  home: AdvancedSearch(),
             //  home:/ HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
-            // home:SplashScreenForFinanceManager(),
+            home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
