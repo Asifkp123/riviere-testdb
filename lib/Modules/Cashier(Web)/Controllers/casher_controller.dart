@@ -17985,306 +17985,11 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  //
-  // Future<void> prepareSalesByCashSummaryForScreen({
-  //   required BuildContext context,
-  //   String? staffName,
-  //   List<String>? staffRoutes,
-  //   String? staffId,
-  //   String? fromWhere,
-  // }) async {
-  //   if (staffName != null) searchStaffName = staffName;
-  //   if (staffRoutes != null) searchStaffRoute = staffRoutes;
-  //
-  //   try {
-  //     // Normalize searchStaffId to the numeric STAFF_ID used in bills
-  //     String? targetNumericId;
-  //     if (fromWhere == "ROUTE" || isRouteReportSelected) {
-  //       searchStaffId = "All";
-  //       searchStaffName = "All";
-  //     } else if (staffId != null) {
-  //       if (fromWhere == "SALES_EXECUTIVE") {
-  //         targetNumericId = staffId;
-  //         searchStaffId = staffId;
-  //       } else {
-  //         // Try to find the numeric ID from the searched list
-  //         final staff = searchedSalesMansList
-  //             .cast<SearchSalesmanDetailsModel?>()
-  //             .firstWhere(
-  //                 (item) => item?.staffId == staffId || item?.docId == staffId,
-  //                 orElse: () => null);
-  //         if (staff != null) {
-  //           targetNumericId = staff.staffId;
-  //           searchStaffId = staff.staffId; // Use numeric ID for consistency
-  //           searchStaffName = staff.staffName;
-  //         } else {
-  //           targetNumericId = staffId;
-  //           searchStaffId = staffId;
-  //         }
-  //       }
-  //     }
-  //
-  //     // Grouping data by salesman UID
-  //     final Map<String, Map<String, dynamic>> salesmanGroups = {};
-  //
-  //     // Helper to initialize or update salesman data
-  //     void updateSalesmanData(
-  //         String id, String name, String route, String field, double value) {
-  //       if (!salesmanGroups.containsKey(id)) {
-  //         salesmanGroups[id] = {
-  //           'sl': salesmanGroups.length + 1,
-  //           'name': name,
-  //           'route': route,
-  //           'CASH_SALE_QTY': 0.0,
-  //           'CARD_SALE_QTY': 0.0,
-  //           'CR_SALE_QTY': 0.0,
-  //           'FREE': 0.0,
-  //           'M_FOC': 0.0,
-  //           'COUPON_FOC': 0.0,
-  //           'COUPON_LEAF': 0.0,
-  //           'TOTAL_BOTTLE': 0.0,
-  //           'TOTAL_5GLN_CASH': 0.0,
-  //           'BOTTLE_DEPOSIT': 0.0,
-  //           'LOSS_CHARGE': 0.0,
-  //           'COOLER_SALE': 0.0,
-  //           'PUMP_AMNT': 0.0,
-  //           'DISPENSER_AMNT': 0.0,
-  //           'COUPON_BOOK_SALE': 0.0,
-  //           'PET_TISSUE_AMNT': 0.0,
-  //           'TOTAL_CASH_NO_VAT': 0.0,
-  //           'VAT_COLLECTED': 0.0,
-  //           'CARD_SALES': 0.0,
-  //           'TOTAL_CASH': 0.0,
-  //           'ROUND_OFF': 0.0,
-  //           'EXCESS_SHORT': 0.0,
-  //         };
-  //       }
-  //       salesmanGroups[id]![field] =
-  //           (salesmanGroups[id]![field] ?? 0.0) + value;
-  //     }
-  //
-  //     // Pre-populate if in Route mode to show everyone even with 0 sales
-  //     if (searchStaffId == "All" || isRouteReportSelected) {
-  //       for (var staff in searchedSalesMansList) {
-  //         updateSalesmanData(staff.staffId, staff.staffName,
-  //             staff.routeNumber.join(","), "", 0.0);
-  //       }
-  //     } else if (targetNumericId != null) {
-  //       // Find the specific staff details for pre-population
-  //       final staff = searchedSalesMansList
-  //           .cast<SearchSalesmanDetailsModel?>()
-  //           .firstWhere((item) => item?.staffId == targetNumericId,
-  //               orElse: () => null);
-  //       if (staff != null) {
-  //         updateSalesmanData(staff.staffId, staff.staffName,
-  //             staff.routeNumber.join(","), "", 0.0);
-  //       } else {
-  //         updateSalesmanData(targetNumericId, searchStaffName,
-  //             searchStaffRoute.join(","), "", 0.0);
-  //       }
-  //     }
-  //
-  //     // Processing Bills
-  //     todayBillsMap.forEach((billId, billData) {
-  //       final String sid = (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
-  //
-  //       // Filter by specific staff if not in Route mode
-  //       if (searchStaffId != "All" && sid != targetNumericId) {
-  //         return;
-  //       }
-  //       final String sname =
-  //           (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
-  //               .toString();
-  //       final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString();
-  //
-  //       final List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
-  //       final String billTaxCategory =
-  //           (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
-  //       final List<dynamic> couponDetailsList =
-  //           (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
-  //
-  //       bool isCash =
-  //           paymentList.any((p) => p.toString().toUpperCase() == 'CASH');
-  //       bool isCredit =
-  //           paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
-  //       bool isCard =
-  //           paymentList.any((p) => p.toString().toUpperCase() == 'CARD');
-  //
-  //       // 5 Gallon Quantities
-  //       double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
-  //       double couponCount = couponDetailsList.fold(
-  //           0.0,
-  //           (sum, entry) =>
-  //               sum +
-  //               ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
-  //                   .toDouble());
-  //       double foc = (billData['FOC_BOTTLES'] ?? 0).toDouble();
-  //       double mfoc = (billData['M_FOC_BOTTLES'] ?? 0).toDouble();
-  //
-  //       if (isCash)
-  //         updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY',
-  //             (filled - couponCount).toDouble());
-  //       if (isCard)
-  //         updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY',
-  //             (filled - couponCount).toDouble());
-  //       if (isCredit)
-  //         updateSalesmanData(sid, sname, sroute, 'CR_SALE_QTY',
-  //             (filled - couponCount).toDouble());
-  //       updateSalesmanData(sid, sname, sroute, 'FREE', foc);
-  //       updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
-  //       updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
-  //
-  //       double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
-  //       updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
-  //
-  //       if (isCash) {
-  //         updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH',
-  //             (billData['CASH'] ?? 0).toDouble());
-  //         double cash5g = 0;
-  //         if (billTaxCategory == 'INCLUDING') {
-  //           cash5g = ((filled - couponCount) *
-  //               (billData['CUSTOMER_PRICE'] ?? 0) /
-  //               1.05);
-  //         } else {
-  //           cash5g =
-  //               ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0));
-  //         }
-  //         updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
-  //       }
-  //
-  //       if (isCard)
-  //         updateSalesmanData(sid, sname, sroute, 'CARD_SALES',
-  //             (filled - couponCount).toDouble());
-  //
-  //       // Specific category amounts
-  //       if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
-  //         (billData['PRODUCTS'] as Map).forEach((key, product) {
-  //           if (product is Map) {
-  //             String name = (product['NAME'] ?? '').toString().toUpperCase();
-  //             double vatAmount =
-  //                 (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
-  //             final category =
-  //                 (product['CATEGORY'] ?? "").toString().toUpperCase();
-  //
-  //             if (name.contains('MANUAL PUMP'))
-  //               updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', vatAmount);
-  //             else if (name.contains('HOT & COOL DISPENSER'))
-  //               updateSalesmanData(
-  //                   sid, sname, sroute, 'COOLER_SALE', vatAmount);
-  //             else if (name.contains('MINI WATER DISPENSER'))
-  //               updateSalesmanData(
-  //                   sid, sname, sroute, 'DISPENSER_AMNT', vatAmount);
-  //             else if (name.contains('COUPON BOOK'))
-  //               updateSalesmanData(
-  //                   sid, sname, sroute, 'COUPON_BOOK_SALE', vatAmount);
-  //             else if (category.contains('PET BOTTLE') ||
-  //                 category.contains('TISSUE'))
-  //               updateSalesmanData(
-  //                   sid, sname, sroute, 'PET_TISSUE_AMNT', vatAmount);
-  //           }
-  //         });
-  //       }
-  //
-  //       // Coupon Book from COUPON_DATA (purchases)
-  //       if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
-  //         final couponDataMap = billData['COUPON_DATA'] as Map<String, dynamic>;
-  //         couponDataMap.forEach((key, value) {
-  //           if (value is Map) {
-  //             final price = (value['PRICE'] ?? 0).toDouble();
-  //             final qty = (value['QUANTITY'] ?? 0).toDouble();
-  //             updateSalesmanData(
-  //                 sid, sname, sroute, 'COUPON_BOOK_SALE', price * qty);
-  //           }
-  //         });
-  //       }
-  //
-  //       // Bottle Deposit
-  //       if (billData['FIVE_GALLON_BOTTLE'] != null &&
-  //           billData['FIVE_GALLON_BOTTLE'] is Map) {
-  //         final agreementType = (billData['AGREEMENT_TYPE'] ?? "").toString();
-  //         if (agreementType == "NEW" || agreementType == "EXTRA") {
-  //           double depQty =
-  //               (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
-  //           double depPrice =
-  //               (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
-  //                   .toDouble();
-  //           updateSalesmanData(
-  //               sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
-  //         }
-  //       }
-  //     });
-  //
-  //     // Processing Lost Adjustments
-  //     todayLostAdjustmentMap.forEach((id, data) {
-  //       final sid = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
-  //
-  //       // Filter by specific staff if not in Route mode
-  //       if (searchStaffId != "All" && sid != targetNumericId) {
-  //         return;
-  //       }
-  //
-  //       final sname = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
-  //       final sroute = (data['ROUTE_NUMBER'] ?? '').toString();
-  //       updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
-  //           (data['TOTAL_PRICE'] ?? 0).toDouble());
-  //     });
-  //
-  //     // finalize rows and calculate totals
-  //     salesByCashSummaryRows = [];
-  //     salesByCashSummaryTotals = {
-  //       'CASH_SALE_QTY': 0,
-  //       'CARD_SALE_QTY': 0,
-  //       'CR_SALE_QTY': 0,
-  //       'FREE': 0,
-  //       'M_FOC': 0,
-  //       'COUPON_FOC': 0,
-  //       'COUPON_LEAF': 0,
-  //       'TOTAL_BOTTLE': 0,
-  //       'TOTAL_5GLN_CASH': 0,
-  //       'BOTTLE_DEPOSIT': 0,
-  //       'LOSS_CHARGE': 0,
-  //       'COOLER_SALE': 0,
-  //       'PUMP_AMNT': 0,
-  //       'DISPENSER_AMNT': 0,
-  //       'COUPON_BOOK_SALE': 0,
-  //       'PET_TISSUE_AMNT': 0,
-  //       'TOTAL_CASH_NO_VAT': 0,
-  //       'VAT_COLLECTED': 0,
-  //       'CARD_SALES': 0,
-  //       'TOTAL_CASH': 0,
-  //     };
-  //
-  //     int slCount = 1;
-  //     salesmanGroups.forEach((sid, data) {
-  //       // Filter by staff if provided
-  //       if (searchStaffId.isNotEmpty && searchStaffId != "All") {
-  //         if (sid != targetNumericId) return;
-  //       }
-  //       data['sl'] = slCount++;
-  //       data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
-  //           data['CARD_SALE_QTY'] +
-  //           data['CR_SALE_QTY'] +
-  //           data['FREE'] +
-  //           data['M_FOC'] +
-  //           data['COUPON_FOC'] +
-  //           data['COUPON_LEAF'];
-  //       data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
-  //       data['LIQUID_CASH'] = data['TOTAL_CASH'];
-  //
-  //       salesByCashSummaryRows.add(data);
-  //
-  //       salesByCashSummaryTotals.forEach((key, value) {
-  //         salesByCashSummaryTotals[key] = value + (data[key] ?? 0.0);
-  //       });
-  //     });
-  //     notifyListeners();
-  //   } catch (e) {
-  //     print("Error preparing Sales By Cash summary: $e");
-  //   }
-  // }
   Future<void> prepareSalesByCashSummaryForScreen({
     String? staffName,
     List<String>? staffRoutes,
+    String? fromWhere,
+    String? staffId,
   }) async {
     if (staffName != null) searchStaffName = staffName;
     if (staffRoutes != null) searchStaffRoute = staffRoutes;
@@ -18328,9 +18033,18 @@ class CashierProvider with ChangeNotifier {
       }
 
       // ================= PRELOAD STAFF =================
-      final staffToProcess = isRouteReportSelected
-          ? searchedSalesMansList
-          : searchedSalesMansList.where((s) => s.isSelected).toList();
+      List<SearchSalesmanDetailsModel> staffToProcess = [];
+
+      if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+        // Create a mock staff details object for the single executive
+        final mockStaff = SearchSalesmanDetailsModel(staffId, staffId,
+            searchStaffName, '', [], [], '', '', true, 0.0, '');
+        staffToProcess = [mockStaff];
+      } else {
+        staffToProcess = isRouteReportSelected
+            ? searchedSalesMansList
+            : searchedSalesMansList.where((s) => s.isSelected).toList();
+      }
 
       for (var staff in staffToProcess) {
         final sid = staff.staffId;
@@ -18502,7 +18216,9 @@ class CashierProvider with ChangeNotifier {
       };
 
       salesmanGroups.forEach((sid, data) {
-        if (!isRouteReportSelected &&
+        if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+          if (sid != staffId) return;
+        } else if (!isRouteReportSelected &&
             searchStaffId.isNotEmpty &&
             searchStaffId != "All") {
           if (sid != searchStaffId) return;
@@ -18534,19 +18250,60 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> downloadSalesByCashSummaryPDF() async {
+  Future<void> downloadSalesByCashSummaryPDF({
+    String? staffName,
+    String? fromWhere,
+    String? staffId,
+    String? routeNumber,
+    String? regionId,
+  }) async {
     isSalesByCashPdfLoading = true;
     notifyListeners();
     try {
-      await prepareSalesByCashSummaryForScreen();
-      if (salesByCashSummaryRows.isEmpty) return;
+      DateTime now = selectedCashierDateTime;
+      DateTime start = DateTime(now.year, now.month, now.day);
+      DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      String? effectiveStaffId = staffId;
+      if (staffId != null && !isRouteReportSelected) {
+        if (fromWhere == "SALES_EXECUTIVE") {
+          effectiveStaffId = staffId;
+        } else {
+          try {
+            final staff = searchedSalesMansList
+                .cast<SearchSalesmanDetailsModel>()
+                .firstWhere(
+                    (item) => item.staffId == staffId || item.docId == staffId);
+            effectiveStaffId = staff.staffId;
+          } catch (_) {}
+        }
+      }
+
+      if (isRouteReportSelected && routeNumber != null && regionId != null) {
+        await fetchTodayBillsToGlobalMapByRoute(
+            routeNumber, regionId, start, end);
+      } else if (!isRouteReportSelected && effectiveStaffId != null) {
+        await fetchTodayBillsToGlobalMap(effectiveStaffId, start, end);
+      }
+
+      await prepareSalesByCashSummaryForScreen(
+        staffName: staffName,
+        fromWhere: fromWhere,
+        staffId: staffId,
+      );
+      if (salesByCashSummaryRows.isEmpty) {
+        isSalesByCashPdfLoading = false;
+        notifyListeners();
+        return;
+      }
 
       final service = SalesByCashSheetPdfService();
       await service.generateSalesByCashPDF(
-        dateText:
-            DateFormat('dd-MM-yyyy').format(cashierModeOfsaleDateFilterTime),
+        dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
+        staffName: staffName,
+        fromWhere: fromWhere,
       );
     } catch (e) {
       print("Error exporting PDF: $e");
@@ -18556,19 +18313,60 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> downloadSalesByCashSummaryExcel() async {
+  Future<void> downloadSalesByCashSummaryExcel({
+    String? staffName,
+    String? fromWhere,
+    String? staffId,
+    String? routeNumber,
+    String? regionId,
+  }) async {
     isSalesByCashExcelLoading = true;
     notifyListeners();
     try {
-      await prepareSalesByCashSummaryForScreen();
-      if (salesByCashSummaryRows.isEmpty) return;
+      DateTime now = selectedCashierDateTime;
+      DateTime start = DateTime(now.year, now.month, now.day);
+      DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      String? effectiveStaffId = staffId;
+      if (staffId != null && !isRouteReportSelected) {
+        if (fromWhere == "SALES_EXECUTIVE") {
+          effectiveStaffId = staffId;
+        } else {
+          try {
+            final staff = searchedSalesMansList
+                .cast<SearchSalesmanDetailsModel>()
+                .firstWhere(
+                    (item) => item.staffId == staffId || item.docId == staffId);
+            effectiveStaffId = staff.staffId;
+          } catch (_) {}
+        }
+      }
+
+      if (isRouteReportSelected && routeNumber != null && regionId != null) {
+        await fetchTodayBillsToGlobalMapByRoute(
+            routeNumber, regionId, start, end);
+      } else if (!isRouteReportSelected && effectiveStaffId != null) {
+        await fetchTodayBillsToGlobalMap(effectiveStaffId, start, end);
+      }
+
+      await prepareSalesByCashSummaryForScreen(
+        staffName: staffName,
+        fromWhere: fromWhere,
+        staffId: staffId,
+      );
+      if (salesByCashSummaryRows.isEmpty) {
+        isSalesByCashExcelLoading = false;
+        notifyListeners();
+        return;
+      }
 
       final service = SalesByCashSheetExcelService();
       await service.generateSalesByCashExcel(
-        dateText:
-            DateFormat('dd-MM-yyyy').format(cashierModeOfsaleDateFilterTime),
+        dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
+        staffName: staffName,
+        fromWhere: fromWhere,
       );
     } catch (e) {
       print("Error exporting Excel: $e");
@@ -18577,133 +18375,6 @@ class CashierProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  // Future<void> downloadSalesByCashSummaryPDF(
-  //   BuildContext context, {
-  //   String? staffName,
-  //   String? fromWhere,
-  //   String? staffId,
-  //   String? routeNumber,
-  //   String? regionId,
-  // }) async {
-  //   isSalesByCashPdfLoading = true;
-  //   notifyListeners();
-  //   try {
-  //     DateTime now = cashierModeOfsaleDateFilterTime;
-  //     DateTime start = DateTime(now.year, now.month, now.day);
-  //     DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-  //
-  //     // Normalize staffId to numeric if provided
-  //     String? effectiveStaffId = staffId;
-  //     if (staffId != null && !isRouteReportSelected) {
-  //       if (fromWhere == "SALES_EXECUTIVE") {
-  //         effectiveStaffId = staffId;
-  //       } else {
-  //         final staff = searchedSalesMansList
-  //             .cast<SearchSalesmanDetailsModel?>()
-  //             .firstWhere(
-  //                 (item) => item?.staffId == staffId || item?.docId == staffId,
-  //                 orElse: () => null);
-  //         if (staff != null) effectiveStaffId = staff.staffId;
-  //       }
-  //     }
-  //
-  //     if (isRouteReportSelected && routeNumber != null && regionId != null) {
-  //       await fetchTodayBillsToGlobalMapByRoute(
-  //           routeNumber, regionId, start, end);
-  //     } else if (!isRouteReportSelected && effectiveStaffId != null) {
-  //       await fetchTodayBillsToGlobalMap(effectiveStaffId, start, end);
-  //     }
-  //
-  //     await prepareSalesByCashSummaryForScreen(
-  //       context: context,
-  //       staffName: staffName,
-  //       staffId: staffId,
-  //       fromWhere: fromWhere,
-  //     );
-  //     if (salesByCashSummaryRows.isEmpty) {
-  //       isSalesByCashPdfLoading = false;
-  //       notifyListeners();
-  //       return;
-  //     }
-  //
-  //     final service = SalesByCashSheetPdfService();
-  //     await service.generateSalesByCashPDF(
-  //       dateText:
-  //           DateFormat('dd-MM-yyyy').format(cashierModeOfsaleDateFilterTime),
-  //       dataRows: salesByCashSummaryRows,
-  //       columnTotals: salesByCashSummaryTotals,
-  //     );
-  //   } catch (e) {
-  //     print("Error exporting PDF: $e");
-  //   } finally {
-  //     isSalesByCashPdfLoading = false;
-  //     notifyListeners();
-  //   }
-  // }
-  //
-  // Future<void> downloadSalesByCashSummaryExcel(
-  //   BuildContext context, {
-  //   String? staffName,
-  //   String? fromWhere,
-  //   String? staffId,
-  //   String? routeNumber,
-  //   String? regionId,
-  // }) async {
-  //   isSalesByCashExcelLoading = true;
-  //   notifyListeners();
-  //   try {
-  //     DateTime now = cashierModeOfsaleDateFilterTime;
-  //     DateTime start = DateTime(now.year, now.month, now.day);
-  //     DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-  //
-  //     // Normalize staffId to numeric if provided
-  //     String? effectiveStaffId = staffId;
-  //     if (staffId != null && !isRouteReportSelected) {
-  //       if (fromWhere == "SALES_EXECUTIVE") {
-  //         effectiveStaffId = staffId;
-  //       } else {
-  //         final staff = searchedSalesMansList
-  //             .cast<SearchSalesmanDetailsModel?>()
-  //             .firstWhere(
-  //                 (item) => item?.staffId == staffId || item?.docId == staffId,
-  //                 orElse: () => null);
-  //         if (staff != null) effectiveStaffId = staff.staffId;
-  //       }
-  //     }
-  //
-  //     if (isRouteReportSelected && routeNumber != null && regionId != null) {
-  //       await fetchTodayBillsToGlobalMapByRoute(
-  //           routeNumber, regionId, start, end);
-  //     } else if (!isRouteReportSelected && effectiveStaffId != null) {
-  //       await fetchTodayBillsToGlobalMap(effectiveStaffId, start, end);
-  //     }
-  //
-  //     await prepareSalesByCashSummaryForScreen(
-  //       context: context,
-  //       staffName: staffName,
-  //       staffId: staffId,
-  //       fromWhere: fromWhere,
-  //     );
-  //     if (salesByCashSummaryRows.isEmpty) {
-  //       isSalesByCashExcelLoading = false;
-  //       notifyListeners();
-  //       return;
-  //     }
-  //
-  //     final service = SalesByCashSheetExcelService();
-  //     await service.generateSalesByCashExcel(
-  //       dateText:
-  //           DateFormat('dd-MM-yyyy').format(cashierModeOfsaleDateFilterTime),
-  //       dataRows: salesByCashSummaryRows,
-  //       columnTotals: salesByCashSummaryTotals,
-  //     );
-  //   } catch (e) {
-  //     print("Error exporting Excel: $e");
-  //   } finally {
-  //     isSalesByCashExcelLoading = false;
-  //     notifyListeners();
-  //   }
-  // }
 
   /// Coupon miss funtions.................
 

@@ -280,8 +280,16 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   .notifySelectedSearchTab(
                                                       index);
                                               DateTime day = DateTime.now();
-                                              DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                              DateTime firstDate = DateTime(
+                                                  day.year, day.month, day.day);
+                                              DateTime endDate = DateTime(
+                                                  day.year,
+                                                  day.month,
+                                                  day.day,
+                                                  23,
+                                                  59,
+                                                  59,
+                                                  999);
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: false,
@@ -891,7 +899,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
               child: Column(
                 children: [
-                  Row(crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Visibility(
@@ -1309,7 +1318,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ],
                         ),
                       ),
-                      Row(crossAxisAlignment: CrossAxisAlignment.start,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Consumer<CashierProvider>(
                               builder: (context32, cashierPro, child) {
@@ -1356,111 +1366,108 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             children: [
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    Consumer<CashierProvider>(
-                                        builder: (ctx, cashierPro, child) {
-                                      return GestureDetector(
-                                        onTap: () {
-                                          cashierPro
-                                              .downloadSalesByCashSummaryPDF();
-                                          // cashierPro
-                                          //     .downloadSalesByCashSummaryPDF(
-                                          //   context,
-                                          //   staffName: widget.staffName,
-                                          //   fromWhere: widget.fromWhere,
-                                          //   staffId: widget.docId,
-                                          //   routeNumber: widget.routeNumber,
-                                          //   regionId: widget.regionId,
-                                          // );
-
-                                        },
-                                        child: Container(
-                                          width: 44,
-                                          height: 44,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.black
-                                                    .withOpacity(0.2),
-                                                offset: Offset(0, 4),
-                                                blurRadius: 8,
-                                                spreadRadius: 0,
-                                              ),
-                                            ],
-                                          ),
-                                          child: Center(
-                                              child: cashierPro
-                                                      .isSalesByCashPdfLoading
-                                                  ? const Padding(
-                                                      padding:
-                                                          EdgeInsets.all(8.0),
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                        strokeWidth: 2,
-                                                      ),
-                                                    )
-                                                  : Image.asset(
-                                                      "assets/images/vscode-icons_file-type-pdf2.png",
-                                                      scale: 4,
-                                                    )),
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Consumer<CashierProvider>(
+                                      builder: (ctx, cashierPro, child) {
+                                    return GestureDetector(
+                                      onTap: () {
+                                        cashierPro
+                                            .downloadSalesByCashSummaryPDF(
+                                          staffName: widget.staffName,
+                                          fromWhere: widget.fromWhere,
+                                          staffId: widget.docId,
+                                          routeNumber: widget.routeNumber,
+                                          regionId: widget.regionId,
+                                        );
+                                      },
+                                      child: Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color:
+                                                  Colors.black.withOpacity(0.2),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 8,
+                                              spreadRadius: 0,
+                                            ),
+                                          ],
                                         ),
-                                      );
-                                    }),
-                                    SizedBox(
-                                      width: 15,
-                                    ),
-                                    Consumer<CashierProvider>(
-                                        builder: (ctx, cashierPro, child) {
-                                      return GestureDetector(
-                                        onTap: () {
-                                          cashierPro
-                                              .downloadSalesByCashSummaryExcel(
-
-
-                                          );
-
-                                        },
-                                        child: Container(
-                                          width: 44,
-                                          height: 44,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.black
-                                                    .withOpacity(0.2),
-                                                offset: Offset(0, 4),
-                                                blurRadius: 8,
-                                                spreadRadius: 0,
-                                              ),
-                                            ],
-                                          ),
-                                          child: Center(
-                                              child: cashierPro
-                                                      .isSalesByCashExcelLoading
-                                                  ? const Padding(
-                                                      padding:
-                                                          EdgeInsets.all(8.0),
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                        strokeWidth: 2,
-                                                      ),
-                                                    )
-                                                  : Image.asset(
-                                                      "assets/images/vscode-icons_file-type-excel.png",
-                                                      scale: 4,
-                                                    )),
+                                        child: Center(
+                                            child: cashierPro
+                                                    .isSalesByCashPdfLoading
+                                                ? const Padding(
+                                                    padding:
+                                                        EdgeInsets.all(8.0),
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                    ),
+                                                  )
+                                                : Image.asset(
+                                                    "assets/images/vscode-icons_file-type-pdf2.png",
+                                                    scale: 4,
+                                                  )),
+                                      ),
+                                    );
+                                  }),
+                                  SizedBox(
+                                    width: 15,
+                                  ),
+                                  Consumer<CashierProvider>(
+                                      builder: (ctx, cashierPro, child) {
+                                    return GestureDetector(
+                                      onTap: () {
+                                        cashierPro
+                                            .downloadSalesByCashSummaryExcel(
+                                          staffName: widget.staffName,
+                                          fromWhere: widget.fromWhere,
+                                          staffId: widget.docId,
+                                          routeNumber: widget.routeNumber,
+                                          regionId: widget.regionId,
+                                        );
+                                      },
+                                      child: Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color:
+                                                  Colors.black.withOpacity(0.2),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 8,
+                                              spreadRadius: 0,
+                                            ),
+                                          ],
                                         ),
-                                      );
-                                    }),
-                                  ],
-
+                                        child: Center(
+                                            child: cashierPro
+                                                    .isSalesByCashExcelLoading
+                                                ? const Padding(
+                                                    padding:
+                                                        EdgeInsets.all(8.0),
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                    ),
+                                                  )
+                                                : Image.asset(
+                                                    "assets/images/vscode-icons_file-type-excel.png",
+                                                    scale: 4,
+                                                  )),
+                                      ),
+                                    );
+                                  }),
+                                ],
                               ),
                               SizedBox(height: 10),
                               const Align(
@@ -1644,7 +1651,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       }
                                     }
 
-                                    cashierPro.checkSettlementStatus(currentlySelectedStaffId??'', firstDate, endDate);
+                                    cashierPro.checkSettlementStatus(
+                                        currentlySelectedStaffId ?? '',
+                                        firstDate,
+                                        endDate);
                                   },
                                 );
                               },
@@ -1878,10 +1888,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             }
 
                             await cashierPro.prepareSalesByCashSummaryForScreen(
-                                staffName: sName,
-                                staffRoutes: sRoutes,
-                                // staffId: sId,
-                                // context: context
+                              staffName: sName,
+                              staffRoutes: sRoutes,
+                              // staffId: sId,
+                              // context: context
                             );
 
                             // Toggle the expansion using the correct provider instance
@@ -3678,11 +3688,13 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                         ),
                                                                         textAlign: TextAlign.center,
                                                                         onChanged: (text) {
-                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +cashierPro.couponReceivedCash +
+                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                              cashierPro.couponReceivedCash +
                                                                               cashierPro.totalCreditAmountForStaff.abs() +
                                                                               (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
-                                                                          if (receivableAmount > 0) {
+                                                                          if (receivableAmount >
+                                                                              0) {
                                                                             if (text.isNotEmpty &&
                                                                                 double.tryParse(text) != null &&
                                                                                 double.parse(text) > receivableAmount) {
