@@ -10856,8 +10856,6 @@ class CashierProvider with ChangeNotifier {
           ])
           .get();
 
-      print(billsSnapshot.size);
-      print("dsbhfhbdfhb");
 
       final serviceSnapshot = await db
           .collection('SERVICE_AGREEMENTS')
