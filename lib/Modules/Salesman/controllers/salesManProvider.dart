@@ -12219,7 +12219,13 @@ class SalesManProvider extends ChangeNotifier {
 
   bool shouldShowInvoice() {
     final extraAgreementItems = getSelectedExtraAgreementItems();
-
+    // print("🟡 extraAgreementItems count: ${extraAgreementItems.length}");
+    // for (var e in extraAgreementItems) {
+    //   print("🟡   item: ${e.productName}, plans: ${e.plans}, salesCount: ${e.salesCount}");
+    // }
+    // print("🟡 dsrSaleCount: $dsrSaleCount");
+    // print("🟡 extraFiveGallonFacilityQty: $extraFiveGallonFacilityQty");
+    // print("🟡 extraFiveGallonDepositQty: $extraFiveGallonDepositQty");
     String cash = paymentControllers['Cash']?.text ?? '0';
     double cashTotal = cash.trim().isEmpty ? 0.0 : double.parse(cash);
 
@@ -12231,7 +12237,7 @@ class SalesManProvider extends ChangeNotifier {
     //     (extraAgreementItems.isNotEmpty ||
     //         extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
     final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
-        extraFiveGallonFacilityQty != 0 ||
+        (extraFiveGallonFacilityQty != 0 && extraFiveGallonDepositQty != 0) ||
         (extraAgreementItems.isNotEmpty ||
                 extraAgreementItems
                     .any((e) => e.isSelected && e.salesCount != 0)) &&
@@ -12251,6 +12257,10 @@ class SalesManProvider extends ChangeNotifier {
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
     // return baseCondition;
+    final hasFacilityOnlyExtra = extraAgreementItems.any((e) => e.plans == "Facility" && e.salesCount > 0) &&
+        !extraAgreementItems.any((e) => e.plans == "Sale" && e.salesCount > 0);
+
+    if (hasFacilityOnlyExtra) return true;
     return baseCondition && (!hasExtraConditions || isMismatch);
   }
 
