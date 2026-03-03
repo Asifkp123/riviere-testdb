@@ -171,7 +171,11 @@ class AdminProvider with ChangeNotifier {
             if (isNewOrExtra) {
               depositIssuedCount += deposit;
               facilityIssuedCount += facility;
-            } else {
+            } else if (agreementType == "LOST") {
+              // Decrement from Issued so it doesn't show in Return count
+              depositIssuedCount -= deposit;
+              facilityIssuedCount -= facility;
+            } else if (agreementType == "RETURN" || agreementType == "CANCEL") {
               depositReturnCount += deposit;
               facilityReturnCount += facility;
             }
@@ -194,7 +198,10 @@ class AdminProvider with ChangeNotifier {
               final quantity = (productData["QUANTITY"] ?? 0).toDouble();
               final price = (productData["PRICE"] ?? 0).toDouble();
 
-              if (category == "Accessories" && productName != "Tissue (5pcs)") {
+              // Include Accessories, Pet Bottles, Dispensers and other relevant categories
+              if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES" || 
+                   category == "Water Dispenser" || category == "Dispenser" || category == "Cooler") && 
+                   productName != "Tissue (5pcs)") {
                 // Use product name as the unique key instead of productId to group same products
                 final uniqueKey = productName;
 
@@ -218,13 +225,21 @@ class AdminProvider with ChangeNotifier {
                   }
                 } else {
                   if (planType == "Facility") {
-                    isNewOrExtra
+                    (isNewOrExtra)
                         ? product['facility']['issued'] += quantity
-                        : product['facility']['return'] += quantity;
+                        : (agreementType == "LOST")
+                            ? product['facility']['issued'] -= quantity
+                            : (agreementType == "RETURN" || agreementType == "CANCEL")
+                                ? product['facility']['return'] += quantity
+                                : null;
                   } else if (planType == "Sale") {
-                    isNewOrExtra
+                    (isNewOrExtra)
                         ? product['sale']['issued'] += quantity
-                        : product['sale']['return'] += quantity;
+                        : (agreementType == "LOST")
+                            ? product['sale']['issued'] -= quantity
+                            : (agreementType == "RETURN" || agreementType == "CANCEL")
+                                ? product['sale']['return'] += quantity
+                                : null;
                   }
                 }
               }
@@ -796,24 +811,25 @@ class AdminProvider with ChangeNotifier {
         await db.collection("SERVICE_AGREEMENTS").doc(docId).set(extraMap);
       }
 
-      // 4. Submit Cancel Agreement if any
+      // 4. Submit Lost Agreement if any (used for decrements)
       if (cancelBottlesTotal > 0 || cancelProducts.isNotEmpty) {
-        String docId = "${timestamp}_CANCEL";
-        Map<String, dynamic> cancelMap = {
+        String docId = "${timestamp}_LOST";
+        Map<String, dynamic> lostMap = {
           "AGREEMENT_ID": docId,
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
-          "AGREEMENT_TYPE": "CANCEL",
+          "AGREEMENT_TYPE": "LOST",
           "ADDED_BY_ID": userData["userId"] ?? "",
           "ADDED_BY_NAME": userData["userName"] ?? "",
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
-            "CANCEL_QUANTITY": cancelBottlesTotal,
+            "DEPOSIT": cancelDeposit,
+            "FACILITY": cancelFacility,
           },
           "PRODUCTS": cancelProducts,
           "TOTAL_AMOUNT": cancelAmount,
         };
-        await db.collection("SERVICE_AGREEMENTS").doc(docId).set(cancelMap);
+        await db.collection("SERVICE_AGREEMENTS").doc(docId).set(lostMap);
       }
 
       if ((extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) || 
@@ -833,6 +849,11 @@ class AdminProvider with ChangeNotifier {
           };
         }
 
+        // 6. Recalculate 'inHandProducts' structure which Customer Care widgets rely on
+        // First wait for the new agreement(s) to be fully available (minor delay for safety)
+        await Future.delayed(const Duration(milliseconds: 500));
+        await fetchInHandProducts(customerData.customerId);
+
         await db.collection("CUSTOMERS").doc(customerData.customerId).update({
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": currentFiveGallonDepositAd,
@@ -842,6 +863,7 @@ class AdminProvider with ChangeNotifier {
             "DEPOSIT_PRICE": customerBottlePriceAd,
           },
           "PRODUCTS": updatedProductsMap,
+          "inHandProducts": inHandProductData, // Use the recalculated results
           "UPDATED_AT": FieldValue.serverTimestamp(),
         });
 

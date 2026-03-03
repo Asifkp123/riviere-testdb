@@ -657,7 +657,11 @@ class CustomerDetailsProvider with ChangeNotifier {
           if (isNewOrExtra) {
             depositIssuedCount += deposit;
             facilityIssuedCount += facility;
-          } else {
+          } else if (agreementType == "LOST") {
+            // Decrement from Issued
+            depositIssuedCount -= deposit;
+            facilityIssuedCount -= facility;
+          } else if (agreementType == "RETURN" || agreementType == "CANCEL") {
             depositReturnCount += deposit;
             facilityReturnCount += facility;
           }
@@ -681,7 +685,7 @@ class CustomerDetailsProvider with ChangeNotifier {
             final quantity = (productData["QUANTITY"] ?? 0).toDouble();
             final price = (productData["PRICE"] ?? 0).toDouble();
 
-            if (category == "Accessories" && productName != "Tissue (5pcs)") {
+            if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES") && productName != "Tissue (5pcs)") {
               // Use product name as the unique key instead of productId to group same products
               final uniqueKey = productName;
               
@@ -707,11 +711,19 @@ class CustomerDetailsProvider with ChangeNotifier {
                 if (planType == "Facility") {
                   isNewOrExtra
                       ? product['facility']['issued'] += quantity
-                      : product['facility']['return'] += quantity;
+                      : (agreementType == "LOST")
+                          ? product['facility']['issued'] -= quantity
+                          : (agreementType == "RETURN" || agreementType == "CANCEL")
+                              ? product['facility']['return'] += quantity
+                              : null;
                 } else if (planType == "Sale") {
                   isNewOrExtra
                       ? product['sale']['issued'] += quantity
-                      : product['sale']['return'] += quantity;
+                      : (agreementType == "LOST")
+                          ? product['sale']['issued'] -= quantity
+                          : (agreementType == "RETURN" || agreementType == "CANCEL")
+                              ? product['sale']['return'] += quantity
+                              : null;
                 }
               }
             }

@@ -73,8 +73,8 @@ class _AdminServiceAgreementSubscreenState
                       const SizedBox(height: 10),
                       _buildAccessoriesSection(adminPro, context),
                       const SizedBox(height: 20),
-                      _buildSummarySection(adminPro),
-                      const SizedBox(height: 80), // Space for floating button
+                      // _buildSummarySection(adminPro),
+                      // const SizedBox(height: 80), // Space for floating button
                     ],
                   ),
                 ),
