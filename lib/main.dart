@@ -613,7 +613,7 @@ class _MyAppState extends State<MyApp> {
 
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            //   home:SplashScreenForBranchManager(),
+              home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             //
             // home:SplashScreenForCashier(),
@@ -640,7 +640,7 @@ class _MyAppState extends State<MyApp> {
             //  home: AdvancedSearch(),
             //  home:/ HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
-            home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
