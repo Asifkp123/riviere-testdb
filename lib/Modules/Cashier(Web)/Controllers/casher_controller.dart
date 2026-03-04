@@ -4742,65 +4742,91 @@ class CashierProvider with ChangeNotifier {
 
         // --- Process Other Products ---
         if (data.containsKey("PRODUCTS") && data['PRODUCTS'] is Map) {
-          final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
-          productsMap.forEach((key, value) {
-            print("Product Key: $key, Value: $value");
-            if (value is Map) {
-              final product = Map<String, dynamic>.from(value);
-              final name = (product["NAME"] ?? "").toString().trim();
-              final category = (product["CATEGORY"] ?? "").toString();
-              final agreement =
-                  (product["AGREEMENT_TYPE"] ?? "").toString().toUpperCase();
 
-              // Skip non-Sales agreements if needed?
-              // Existing logic in fetchTotalProducts... only skips specific accessories/facility/agreement types.
-              // Here we want sales.
-              // Assuming "NEW", "EXTRA", "NIL" are sales.
-              if (!(agreement == "NEW" ||
+          staffData.putIfAbsent(staffId, () => {
+            'totalSalesAmount': 0.0,
+            'pumpAmnt': 0.0,
+            'dispenserAmnt': 0.0,
+            'petBottleTissueAmnt': 0.0,
+            'coolerQty': 0.0,
+            'coolerAmnt': 0.0,
+          });
+
+          final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
+
+          productsMap.forEach((key, value) {
+
+            if (value is Map) {
+
+              final product = Map<String, dynamic>.from(value);
+
+              final name =
+              (product["NAME"] ?? "").toString().toUpperCase();
+
+              final category =
+              (product["CATEGORY"] ?? "").toString().toUpperCase();
+
+              final agreement =
+              (product["AGREEMENT_TYPE"] ?? "")
+                  .toString()
+                  .toUpperCase();
+
+              if (agreement == "NEW" ||
                   agreement == "EXTRA" ||
-                  agreement == "NIL")) {
-                // If agreement is e.g. RETURN, ignore?
-                // return; // cannot return from forEach easily
-                // continue equivalent
-              } else {
-                double qty = (product["QUANTITY"] ?? 0).toDouble();
-                double vatAmount =
-                    (product["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                  agreement == "NIL") {
+
+                double qty = 0;
+                double vatAmount = 0;
+
+                var rawQty = product["QUANTITY"];
+                var rawVat = product["PRODUCT_VAT_AMOUNT_TOTAL"];
+
+                if (rawQty != null) {
+                  qty = double.tryParse(rawQty.toString()) ?? 0;
+                }
+
+                if (rawVat != null) {
+                  vatAmount = double.tryParse(rawVat.toString()) ?? 0;
+                }
 
                 var staffEntry = staffData[staffId]!;
 
-                // Accumulate Grand Total
+                // Keep amount for total sales
                 staffEntry['totalSalesAmount'] =
                     (staffEntry['totalSalesAmount'] as double) + vatAmount;
 
-                // Categorize
-                // Categorize
-                final nameUpper = name.toUpperCase();
-                final categoryUpper = category.toUpperCase();
-
-                if (nameUpper.contains("MANUAL PUMP")) {
+                // Pump
+                if (name.contains("MANUAL PUMP")) {
                   staffEntry['pumpAmnt'] =
-                      (staffEntry['pumpAmnt'] as double) + vatAmount;
-                } else if (nameUpper.contains("MINI WATER DISPENSER")) {
-                  // User requested these specific items to populate DISPENSER column
+                      (staffEntry['pumpAmnt'] as double) + qty;
+                }
+
+                // Dispenser
+                else if (name.contains("MINI WATER DISPENSER")) {
                   staffEntry['dispenserAmnt'] =
-                      (staffEntry['dispenserAmnt'] as double) + vatAmount;
-                } else if (categoryUpper.contains("PET BOTTLE") ||
-                    categoryUpper.contains("TISSUE")) {
+                      (staffEntry['dispenserAmnt'] as double) + qty;
+                }
+
+                // PET / Tissue
+                else if (category.replaceAll(" ", "").contains("PETBOTTLE") ||
+                    category.contains("TISSUE")) {
+
                   staffEntry['petBottleTissueAmnt'] =
-                      (staffEntry['petBottleTissueAmnt'] as double) + vatAmount;
-                } else if (nameUpper.contains("HOT & COOL DISPENSER")) {
-                  // Fallback for other coolers if any
+                      (staffEntry['petBottleTissueAmnt'] as double) + qty;
+                }
+
+                // Cooler
+                else if (name.contains("HOT & COOL DISPENSER")) {
                   staffEntry['coolerQty'] =
                       (staffEntry['coolerQty'] as double) + qty;
+
                   staffEntry['coolerAmnt'] =
                       (staffEntry['coolerAmnt'] as double) + vatAmount;
                 }
               }
             }
           });
-        }
-      }
+        }      }
 
       // 3. Prepare for PDF
       List<String> sortedPrices = allPrices.toList();
@@ -18132,8 +18158,8 @@ class CashierProvider with ChangeNotifier {
         }
 
         if (isCard) {
-          updateSalesmanData(sid, sname, sroute, 'CARD_SALES',
-              (billData['CARD'] ?? 0).toDouble());
+          updateSalesmanData(
+              sid, sname, sroute, 'CARD_SALES', filled - couponCount);
         }
 
         // ============ PRODUCT CATEGORY SALES =============
@@ -18143,28 +18169,23 @@ class CashierProvider with ChangeNotifier {
             if (product is Map) {
               String name = (product['NAME'] ?? '').toString().toUpperCase();
 
-              double amount = (product['TOTAL_PRICE'] ??
-                      ((product['QUANTITY'] ?? 0) * (product['PRICE'] ?? 0)))
-                  .toDouble();
+              double qty = (product['QUANTITY'] ?? 0).toDouble();
+              double price = (product['PRICE'] ?? 0).toDouble();
 
               if (name.contains('COOLER')) {
-                updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', amount);
+                updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', qty);
               } else if (name.contains('PUMP')) {
-                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', amount);
+                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', qty);
               } else if (name.contains('DISPENSER')) {
-                updateSalesmanData(
-                    sid, sname, sroute, 'DISPENSER_AMNT', amount);
+                updateSalesmanData(sid, sname, sroute, 'DISPENSER_AMNT', qty);
               } else if (name.contains('COUPON BOOK')) {
-                updateSalesmanData(
-                    sid, sname, sroute, 'COUPON_BOOK_SALE', amount);
-              } else if (name.contains('PET') || name.contains('TISSUE')) {
-                updateSalesmanData(
-                    sid, sname, sroute, 'PET_TISSUE_AMNT', amount);
+                updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', qty);
+              } else if (name.contains('PET') || name.contains('TISSUE') || name.contains('330ML')) {
+                updateSalesmanData(sid, sname, sroute, 'PET_TISSUE_AMNT', qty);
               }
             }
           });
         }
-
         // ============ BOTTLE DEPOSIT =============
 
         if (billData['FIVE_GALLON_BOTTLE'] is Map) {
