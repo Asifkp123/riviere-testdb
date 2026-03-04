@@ -1,6 +1,8 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:universal_html/html.dart' as html;
+import '../models/searchRoute_Model.dart';
 
 class CashierHomeScreenPdfService {
   Future<void> generateCashierHomePDF({
@@ -11,6 +13,8 @@ class CashierHomeScreenPdfService {
     required List<String> focHeaders,
     required List<Map<String, dynamic>> dataRows,
     required Map<String, double> columnTotals,
+    String? staffName,
+    String? fromWhere,
   }) async {
     final pdf = pw.Document();
     // Use standard fonts to avoid asset loading issues for now
@@ -32,7 +36,7 @@ class CashierHomeScreenPdfService {
     final double colWidthCouponBookSection =
         couponBookHeaders.length * colWidthPrice;
 
-    // Calculate total width of FOC Sales section
+    // Calculate total width of Foc Sales section
     final double colWidthFocSection = focHeaders.length * colWidthPrice;
 
     // Calculate total width of Bottle Deposit section
@@ -63,19 +67,56 @@ class CashierHomeScreenPdfService {
                   pw.Container(
                     width: double.infinity,
                     height: 30,
-                    alignment: pw.Alignment.center,
-                    padding: const pw.EdgeInsets.symmetric(horizontal: 5),
-                    decoration: pw.BoxDecoration(border: pw.Border.all()),
-                    child: pw.Stack(
-                      alignment: pw.Alignment.center,
+                    padding: const pw.EdgeInsets.symmetric(horizontal: 8),
+                    decoration: pw.BoxDecoration(
+                      border: pw.Border.all(),
+                    ),
+                    child: pw.Row(
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
                       children: [
-                        pw.Text('RIVIERE MINERAL WATER',
-                            style: pw.TextStyle(font: boldFont, fontSize: 14),
-                            textAlign: pw.TextAlign.center),
-                        pw.Positioned(
-                          right: 0,
-                          child: pw.Text('Date: $dateText',
-                              style: pw.TextStyle(font: font, fontSize: 8)),
+                        /// LEFT STAFF NAME (if from SALES_EXECUTIVE)
+                        pw.Expanded(
+                          child: pw.Align(
+                            alignment: pw.Alignment.centerLeft,
+                            child: fromWhere == "SALES_EXECUTIVE" &&
+                                    staffName != null
+                                ? pw.Text(
+                                    'Sales Executive : $staffName',
+                                    style: pw.TextStyle(
+                                      font: boldFont,
+                                      fontSize: 8,
+                                    ),
+                                  )
+                                : pw.Container(),
+                          ),
+                        ),
+
+                        /// CENTER TITLE
+                        pw.Expanded(
+                          flex: 2,
+                          child: pw.Center(
+                            child: pw.Text(
+                              'RIVIERE MINERAL WATER',
+                              style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        /// RIGHT DATE
+                        pw.Expanded(
+                          child: pw.Align(
+                            alignment: pw.Alignment.centerRight,
+                            child: pw.Text(
+                              'Date: $dateText',
+                              style: pw.TextStyle(
+                                font: font,
+                                fontSize: 8,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -568,6 +609,7 @@ class CashierHomeScreenPdfService {
                     children: [
                       pw.Container(
                           width: colWidthSl,
+                          padding: pw.EdgeInsets.all(8),
                           alignment: pw.Alignment.center,
                           child: pw.Text('${index + 1}',
                               style: pw.TextStyle(font: font, fontSize: 6),
@@ -576,7 +618,7 @@ class CashierHomeScreenPdfService {
                       pw.Container(
                           width: colWidthRoute,
                           alignment: pw.Alignment.centerLeft,
-                          padding: const pw.EdgeInsets.only(left: 2),
+                          padding: pw.EdgeInsets.all(4),
                           child: pw.Text(row['staffName'].toString(),
                               style: pw.TextStyle(font: font, fontSize: 6),
                               textAlign: pw.TextAlign.left)),
@@ -585,6 +627,7 @@ class CashierHomeScreenPdfService {
                       ...priceHeaders.map((h) {
                         final val = row[h] ?? 0;
                         return pw.Container(
+                            padding: pw.EdgeInsets.all(4),
                             width: colWidthPrice,
                             alignment: pw.Alignment.center,
                             child: pw.Text(
@@ -597,6 +640,7 @@ class CashierHomeScreenPdfService {
                       ...couponHeaders.map((h) {
                         final val = row[h] ?? 0;
                         return pw.Container(
+                            padding: pw.EdgeInsets.all(4),
                             width: colWidthPrice,
                             alignment: pw.Alignment.center,
                             child: pw.Text(
@@ -609,6 +653,7 @@ class CashierHomeScreenPdfService {
                       ...focHeaders.map((h) {
                         final val = row[h] ?? 0;
                         return pw.Container(
+                            padding: pw.EdgeInsets.all(4),
                             width: colWidthPrice,
                             alignment: pw.Alignment.center,
                             child: pw.Text(
@@ -621,6 +666,7 @@ class CashierHomeScreenPdfService {
                       ...couponBookHeaders.map((h) {
                         final val = row[h] ?? 0;
                         return pw.Container(
+                            padding: pw.EdgeInsets.all(4),
                             width: colWidthPrice,
                             alignment: pw.Alignment.center,
                             child: pw.Text(
@@ -631,6 +677,7 @@ class CashierHomeScreenPdfService {
 
                       // Deposit QTY
                       pw.Container(
+                          padding: pw.EdgeInsets.all(4),
                           width: colWidthPrice,
                           alignment: pw.Alignment.center,
                           child: pw.Text(
@@ -725,6 +772,7 @@ class CashierHomeScreenPdfService {
                   children: [
                     pw.Container(width: colWidthSl),
                     pw.Container(
+                        padding: pw.EdgeInsets.all(4),
                         width: colWidthRoute,
                         alignment: pw.Alignment.center,
                         child: pw.Text('Total',
@@ -735,6 +783,7 @@ class CashierHomeScreenPdfService {
                     ...priceHeaders.map((h) {
                       final val = columnTotals[h] ?? 0;
                       return pw.Container(
+                          padding: pw.EdgeInsets.all(4),
                           width: colWidthPrice,
                           alignment: pw.Alignment.center,
                           child: pw.Text(val == 0 ? '' : val.toStringAsFixed(0),
@@ -746,6 +795,7 @@ class CashierHomeScreenPdfService {
                     ...couponHeaders.map((h) {
                       final val = columnTotals[h] ?? 0;
                       return pw.Container(
+                          padding: pw.EdgeInsets.all(4),
                           width: colWidthPrice,
                           alignment: pw.Alignment.center,
                           child: pw.Text(val == 0 ? '' : val.toStringAsFixed(0),
@@ -757,6 +807,7 @@ class CashierHomeScreenPdfService {
                     ...focHeaders.map((h) {
                       final val = columnTotals[h] ?? 0;
                       return pw.Container(
+                          padding: pw.EdgeInsets.all(4),
                           width: colWidthPrice,
                           alignment: pw.Alignment.center,
                           child: pw.Text(val == 0 ? '' : val.toStringAsFixed(0),
@@ -768,6 +819,7 @@ class CashierHomeScreenPdfService {
                     ...couponBookHeaders.map((h) {
                       final val = columnTotals[h] ?? 0;
                       return pw.Container(
+                          padding: pw.EdgeInsets.all(4),
                           width: colWidthPrice,
                           alignment: pw.Alignment.center,
                           child: pw.Text(val == 0 ? '' : val.toStringAsFixed(0),
@@ -779,6 +831,7 @@ class CashierHomeScreenPdfService {
                     // QTY
                     pw.Container(
                         width: colWidthPrice,
+                        padding: pw.EdgeInsets.all(4),
                         alignment: pw.Alignment.center,
                         child: pw.Text(
                             (columnTotals['DEPOSIT_QTY'] ?? 0) == 0
@@ -880,7 +933,7 @@ class CashierHomeScreenPdfService {
   pw.Widget _cell(String text, pw.Font font,
       {pw.TextAlign align = pw.TextAlign.left}) {
     return pw.Padding(
-      padding: const pw.EdgeInsets.all(4),
+      padding: const pw.EdgeInsets.only(top: 8),
       child: pw.Text(
         text,
         style: pw.TextStyle(font: font, fontSize: 6),

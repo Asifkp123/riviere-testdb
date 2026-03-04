@@ -280,8 +280,16 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   .notifySelectedSearchTab(
                                                       index);
                                               DateTime day = DateTime.now();
-                                              DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                              DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                              DateTime firstDate = DateTime(
+                                                  day.year, day.month, day.day);
+                                              DateTime endDate = DateTime(
+                                                  day.year,
+                                                  day.month,
+                                                  day.day,
+                                                  23,
+                                                  59,
+                                                  59,
+                                                  999);
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: false,
@@ -891,7 +899,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
               child: Column(
                 children: [
-                  Row(crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Visibility(
@@ -956,7 +965,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               item.staffId, firstDate, endDate);
                                           cashierPro
                                               .setSalesmanSelectionItemWiseSr(
-                                              item.staffId);
+                                                  item.staffId);
                                           cashierPro.selectCashierDate(day);
                                           // cashierPro.makeExpandableFalse();
                                           // Fetch coupon book sales using the selected salesman's ID
@@ -1044,7 +1053,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       child: ElevatedButton(
                                         onPressed: () async {
                                           cashierPro.closeExpandedtoggle();
-                                            print(
+                                          print(
                                               cashierPro.isRouteReportSelected);
                                           print("ffffffffffffffffffffffffffff");
                                           if (cashierPro.isFetchingSalesReport)
@@ -1132,7 +1141,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             const SizedBox(
                               width: 15,
                             ),
-
                             Consumer<CashierProvider>(
                               builder: (context58, cashierPro, child) {
                                 if (widget.fromWhere != "SALES_EXECUTIVE") {
@@ -1217,8 +1225,15 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                     builder: (context, cashierPro, child) {
                                   return GestureDetector(
                                     onTap: () {
-                                      cashierPro
-                                          .downloadCashierHomePDF(context);
+                                      print("from " + widget.fromWhere);
+
+                                      cashierPro.downloadCashierHomePDF(
+                                        context,
+                                        staffName: widget.staffName,
+                                        fromWhere: widget.fromWhere,
+                                        staffId: widget.docId,
+                                        regionId: widget.regionId,
+                                      );
                                     },
                                     child: Container(
                                       width: 44,
@@ -1259,7 +1274,12 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                     builder: (context, cashierPro, child) {
                                   return GestureDetector(
                                     onTap: () {
-                                      cashierPro.downloadCashierHomeExcel();
+                                      cashierPro.downloadCashierHomeExcel(
+                                        staffName: widget.staffName,
+                                        fromWhere: widget.fromWhere,
+                                        staffId: widget.docId,
+                                        regionId: widget.regionId,
+                                      );
                                     },
                                     child: Container(
                                       width: 44,
@@ -1298,7 +1318,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ],
                         ),
                       ),
-                      Row(crossAxisAlignment: CrossAxisAlignment.start,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Consumer<CashierProvider>(
                               builder: (context32, cashierPro, child) {
@@ -1343,94 +1364,118 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           ),
                           Column(
                             children: [
-                              Row(crossAxisAlignment: CrossAxisAlignment.start,
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   Consumer<CashierProvider>(
                                       builder: (ctx, cashierPro, child) {
-                                        return GestureDetector(
-                                          onTap: () {
-                                            cashierPro.downloadSalesByCashSummaryPDF( context,);
-                                          },
-                                          child: Container(
-                                            width: 44,
-                                            height: 44,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(8),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black.withOpacity(0.2),
-                                                  offset: Offset(0, 4),
-                                                  blurRadius: 8,
-                                                  spreadRadius: 0,
-                                                ),
-                                              ],
-                                            ),
-                                            child: Center(
-                                                child: cashierPro.isSalesByCashPdfLoading
-                                                    ? const Padding(
-                                                  padding: EdgeInsets.all(8.0),
-                                                  child: CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                  ),
-                                                )
-                                                    : Image.asset(
-                                                  "assets/images/vscode-icons_file-type-pdf2.png",
-                                                  scale: 4,
-                                                )),
-                                          ),
+                                    return GestureDetector(
+                                      onTap: () {
+                                        cashierPro
+                                            .downloadSalesByCashSummaryPDF(
+                                          staffName: widget.staffName,
+                                          fromWhere: widget.fromWhere,
+                                          staffId: widget.docId,
+                                          routeNumber: widget.routeNumber,
+                                          regionId: widget.regionId,
                                         );
-                                      }),
+                                      },
+                                      child: Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color:
+                                                  Colors.black.withOpacity(0.2),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 8,
+                                              spreadRadius: 0,
+                                            ),
+                                          ],
+                                        ),
+                                        child: Center(
+                                            child: cashierPro
+                                                    .isSalesByCashPdfLoading
+                                                ? const Padding(
+                                                    padding:
+                                                        EdgeInsets.all(8.0),
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                    ),
+                                                  )
+                                                : Image.asset(
+                                                    "assets/images/vscode-icons_file-type-pdf2.png",
+                                                    scale: 4,
+                                                  )),
+                                      ),
+                                    );
+                                  }),
                                   SizedBox(
                                     width: 15,
                                   ),
                                   Consumer<CashierProvider>(
                                       builder: (ctx, cashierPro, child) {
-                                        return GestureDetector(
-                                          onTap: () {
-                                            cashierPro.downloadSalesByCashSummaryExcel(context);
-                                          },
-                                          child: Container(
-                                            width: 44,
-                                            height: 44,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(8),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black.withOpacity(0.2),
-                                                  offset: Offset(0, 4),
-                                                  blurRadius: 8,
-                                                  spreadRadius: 0,
-                                                ),
-                                              ],
-                                            ),
-                                            child: Center(
-                                                child: cashierPro.isSalesByCashExcelLoading
-                                                    ? const Padding(
-                                                  padding: EdgeInsets.all(8.0),
-                                                  child: CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                  ),
-                                                )
-                                                    : Image.asset(
-                                                  "assets/images/vscode-icons_file-type-excel.png",
-                                                  scale: 4,
-                                                )),
-                                          ),
+                                    return GestureDetector(
+                                      onTap: () {
+                                        cashierPro
+                                            .downloadSalesByCashSummaryExcel(
+                                          staffName: widget.staffName,
+                                          fromWhere: widget.fromWhere,
+                                          staffId: widget.docId,
+                                          routeNumber: widget.routeNumber,
+                                          regionId: widget.regionId,
                                         );
-                                      }),
+                                      },
+                                      child: Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color:
+                                                  Colors.black.withOpacity(0.2),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 8,
+                                              spreadRadius: 0,
+                                            ),
+                                          ],
+                                        ),
+                                        child: Center(
+                                            child: cashierPro
+                                                    .isSalesByCashExcelLoading
+                                                ? const Padding(
+                                                    padding:
+                                                        EdgeInsets.all(8.0),
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                    ),
+                                                  )
+                                                : Image.asset(
+                                                    "assets/images/vscode-icons_file-type-excel.png",
+                                                    scale: 4,
+                                                  )),
+                                      ),
+                                    );
+                                  }),
                                 ],
                               ),
-                              SizedBox(height:10),
+                              SizedBox(height: 10),
                               const Align(
                                   alignment: Alignment.topRight,
                                   child: Text("Cash sheet"))
                             ],
                           ),
-                          SizedBox(width:15),
-
+                          SizedBox(width: 15),
                           Consumer<CashierProvider>(
                               builder: (context58, cashierPro, child) {
                             return InkWell(
@@ -1479,7 +1524,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                     if (cashierPro.isRouteReportSelected) {
                                       // Route-wise fetching
                                       await cashierPro
-                                            .fetchTodayBillsToGlobalMapByRoute(
+                                          .fetchTodayBillsToGlobalMapByRoute(
                                               widget.routeNumber,
                                               widget.regionId,
                                               firstDate,
@@ -1606,7 +1651,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       }
                                     }
 
-                                    cashierPro.checkSettlementStatus(currentlySelectedStaffId??'', firstDate, endDate);
+                                    cashierPro.checkSettlementStatus(
+                                        currentlySelectedStaffId ?? '',
+                                        firstDate,
+                                        endDate);
                                   },
                                 );
                               },
@@ -1736,8 +1784,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             shadowColor: Colors.black45,
                           ),
                           onPressed: () async {
-
-                              cashierPro.toggleExpand();
+                            cashierPro.toggleExpand();
 
                             if (widget.fromWhere != 'SALES_EXECUTIVE') {
                               String? currentlySelectedStaffId;
@@ -1777,14 +1824,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         startOfDay,
                                         endOfDay);
                               } else if (currentlySelectedStaffId != null) {
-                                await   cashierPro.fetchTodayBillsToGlobalMap(
+                                await cashierPro.fetchTodayBillsToGlobalMap(
                                     currentlySelectedStaffId,
                                     startOfDay,
                                     endOfDay);
                               } else {
                                 // Handle the case where no StaffId is selected
                                 try {
-                                  await  cashierPro.fetchTodayBillsToGlobalMap(
+                                  await cashierPro.fetchTodayBillsToGlobalMap(
                                       currentlySelectedStaffId!,
                                       startOfDay,
                                       endOfDay);
@@ -1815,7 +1862,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         startOfDay,
                                         endOfDay);
                               } else if (widget.docId != '') {
-                                await   cashierPro.fetchTodayBillsToGlobalMap(
+                                await cashierPro.fetchTodayBillsToGlobalMap(
                                     widget.docId, startOfDay, endOfDay);
                               }
                             }
@@ -1823,6 +1870,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                             // Fetch summary data for the 25-column report
                             String? sName;
                             List<String>? sRoutes;
+                            String? sId;
                             try {
                               final selectedSalesman = cashierPro
                                   .searchedSalesMansList
@@ -1831,16 +1879,19 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                               sRoutes = selectedSalesman.routeNumber
                                   .map((e) => e.toString())
                                   .toList();
+                              sId = selectedSalesman.staffId;
                             } catch (e) {
                               // Fallback if no specific salesman selected
                               sName = widget.staffName;
                               sRoutes = [widget.routeNumber];
+                              sId = widget.docId;
                             }
 
                             await cashierPro.prepareSalesByCashSummaryForScreen(
                               staffName: sName,
                               staffRoutes: sRoutes,
-                              context: context
+                              // staffId: sId,
+                              // context: context
                             );
 
                             // Toggle the expansion using the correct provider instance
@@ -1873,7 +1924,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                       );
                     },
                   ),
-
                   const SizedBox(height: 10),
                   Consumer<CashierProvider>(
                     builder: (context, value, child) {
@@ -2189,12 +2239,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           } else if (index == 1) {
                                             print("khnvknvkjnvkj");
                                             await Future.wait([
-                                              cashierPro.fetchCustomersByRouteCashReceived(
-                                                        widget.routeNumber,
-                                                  widget.regionId,
-                                                        startDate,
-                                                        endDate),
-                                                cashierPro.fetchCouponReceivedByRoute(
+                                              cashierPro
+                                                  .fetchCustomersByRouteCashReceived(
+                                                      widget.routeNumber,
+                                                      widget.regionId,
+                                                      startDate,
+                                                      endDate),
+                                              cashierPro
+                                                  .fetchCouponReceivedByRoute(
                                                       widget.routeNumber,
                                                       widget.regionId,
                                                       startDate,
@@ -2216,11 +2268,13 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 widget.routeNumber,
                                                 'CASH',
                                                 widget.regionId,
-                                              ),cashierPro.fetchCouponReceivedByRoute(
-                                                    widget.routeNumber,
-                                                    widget.regionId,
-                                                    startDate,
-                                                    endDate),
+                                              ),
+                                              cashierPro
+                                                  .fetchCouponReceivedByRoute(
+                                                      widget.routeNumber,
+                                                      widget.regionId,
+                                                      startDate,
+                                                      endDate),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
                                             ]);
@@ -2294,19 +2348,21 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                     fromWhere: 'CASHIER'),
                                                 context);
                                           } else if (index == 6) {
-
                                             print("DEMKFLMRFLRFASASASASASA");
                                             print("111111111111111111111");
 
                                             final startOfDay = DateTime(
                                                 cashierPro
-                                                    .cashierModeOfsaleDateFilterTime.year,
+                                                    .cashierModeOfsaleDateFilterTime
+                                                    .year,
                                                 cashierPro
-                                                    .cashierModeOfsaleDateFilterTime.month,
+                                                    .cashierModeOfsaleDateFilterTime
+                                                    .month,
                                                 cashierPro
-                                                    .cashierModeOfsaleDateFilterTime.day);
-                                            final endOfDay =
-                                            startOfDay.add(const Duration(days: 1));
+                                                    .cashierModeOfsaleDateFilterTime
+                                                    .day);
+                                            final endOfDay = startOfDay
+                                                .add(const Duration(days: 1));
 
                                             await Future.wait([
                                               cashierPro
@@ -2315,12 +2371,13 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 widget.regionId,
                                                 startOfDay,
                                                 endOfDay,
-                                                ),
-                                                cashierPro.fetchCouponReceivedDataRoute(
-                                                  routeNumber: widget.routeNumber,
-                                                  regionId:widget.regionId,
-                                                  startOfDay:  startOfDay,
-                                                  endOfDay:endOfDay,
+                                              ),
+                                              cashierPro
+                                                  .fetchCouponReceivedDataRoute(
+                                                routeNumber: widget.routeNumber,
+                                                regionId: widget.regionId,
+                                                startOfDay: startOfDay,
+                                                endOfDay: endOfDay,
                                               ),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
@@ -2457,12 +2514,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           } else if (index == 1) {
                                             print("khnvknvkjnvkj");
                                             await Future.wait([
-                                              cashierPro.fetchCustomersByCashReceived(
-                                                    cashierPro.searchStaffId,
-                                                  startDate,
-                                                    endDate),
-                                                      cashierPro.fetchCouponReceivedByStaff(
-                                                    cashierPro.searchStaffId,
+                                              cashierPro
+                                                  .fetchCustomersByCashReceived(
+                                                      cashierPro.searchStaffId,
+                                                      startDate,
+                                                      endDate),
+                                              cashierPro
+                                                  .fetchCouponReceivedByStaff(
+                                                      cashierPro.searchStaffId,
                                                       startDate,
                                                       endDate),
                                               Future.delayed(const Duration(
@@ -2472,26 +2531,28 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             callNext(
                                                 TotalReceivedAmountForCashier(
                                                     fromWhere: 'CASHIER'),
-                                                context);}
-                                           else if (index == 2) {
+                                                context);
+                                          } else if (index == 2) {
                                             print("khnvknvkjnvkj2");
                                             await Future.wait([
                                               cashierPro
                                                   .fetchCustomersByPaymentType(
                                                       cashierPro.searchStaffId,
                                                       'CASH'),
-                                              cashierPro.fetchCouponReceivedByStaff(
-                                                    cashierPro.searchStaffId,
-                                                    startDate,
-                                                    endDate),Future.delayed(const Duration(
+                                              cashierPro
+                                                  .fetchCouponReceivedByStaff(
+                                                      cashierPro.searchStaffId,
+                                                      startDate,
+                                                      endDate),
+                                              Future.delayed(const Duration(
                                                   milliseconds: 500)),
                                             ]);
                                             Navigator.pop(context);
                                             callNext(
                                                 SalesByCashForCashier(
                                                     fromWhere: 'CASHIER'),
-                                                context);}
-                                           else if (index == 3) {
+                                                context);
+                                          } else if (index == 3) {
                                             print("khnvknvkjnvkj333");
                                             await Future.wait([
                                               cashierPro
@@ -2552,11 +2613,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                     fromWhere: 'CASHIER'),
                                                 context);
                                           } else if (index == 6) {
-
-
-
                                             print("DEMKFLMRFLRF");
-                                            DateTime selectedDate = cashierPro.selectedCashierDateTime;
+                                            DateTime selectedDate = cashierPro
+                                                .selectedCashierDateTime;
 
                                             DateTime startOfDay = DateTime(
                                               selectedDate.year,
@@ -2564,8 +2623,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               selectedDate.day,
                                             );
 
-                                            DateTime endOfDay = startOfDay.add(const Duration(days: 1));
-
+                                            DateTime endOfDay = startOfDay
+                                                .add(const Duration(days: 1));
 
                                             await Future.wait([
                                               cashierPro
@@ -3491,7 +3550,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             cashierPro, child) {
                                                       return Text_Widget(
                                                         text:
-                                                            "${((cashierPro.totalSalesByCashAmount +cashierPro.couponReceivedCash+ cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
+                                                            "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
                                                         fontSize: 20,
                                                         fontweight: wt600,
                                                         color: whiteFFFF,
@@ -3629,11 +3688,13 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                         ),
                                                                         textAlign: TextAlign.center,
                                                                         onChanged: (text) {
-                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +cashierPro.couponReceivedCash +
+                                                                          double receivableAmount = cashierPro.totalSalesByCashAmount +
+                                                                              cashierPro.couponReceivedCash +
                                                                               cashierPro.totalCreditAmountForStaff.abs() +
                                                                               (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
-                                                                          if (receivableAmount > 0) {
+                                                                          if (receivableAmount >
+                                                                              0) {
                                                                             if (text.isNotEmpty &&
                                                                                 double.tryParse(text) != null &&
                                                                                 double.parse(text) > receivableAmount) {
@@ -4334,7 +4395,10 @@ Widget _buildSettlementRow(String label, String value, Color valueColor) {
   );
 }
 
-Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic> todayLostMap,) {
+Widget _buildItemsTable(
+  Map<String, dynamic> todayBillsMap,
+  Map<String, dynamic> todayLostMap,
+) {
   final Map<String, Map<String, dynamic>> groupedData = {};
 
   print('📊 Processing ${todayBillsMap.length} bills...');
@@ -4357,7 +4421,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       }
     }
 
-    final String billTaxCategory = (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+    final String billTaxCategory =
+        (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
 
     // Read COUPON_DETAILS array for multi-coupon
     final List<dynamic> couponDetailsList =
@@ -4366,8 +4431,10 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
     // Total redeemed coupon count across all coupons
     final double couponCount = couponDetailsList.fold(
       0.0,
-          (sum, entry) =>
-      sum + ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num).toDouble(),
+      (sum, entry) =>
+          sum +
+          ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
+              .toDouble(),
     );
 
     print('   Multi-Coupon Count (total redeemed): $couponCount');
@@ -4379,11 +4446,13 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
         billData['FIVE_GALLON_BOTTLE'] is Map) {
       totalQty = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
       customerPrice = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
-      print('   Found FIVE_GALLON_BOTTLE map: totalQty=$totalQty, customerPrice=$customerPrice');
+      print(
+          '   Found FIVE_GALLON_BOTTLE map: totalQty=$totalQty, customerPrice=$customerPrice');
     } else if (billData['FILLED_FIVE_GALLON_BOTTLE'] != null) {
       totalQty = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
       customerPrice = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
-      print('   Found FILLED_FIVE_GALLON_BOTTLE: totalQty=$totalQty, customerPrice=$customerPrice');
+      print(
+          '   Found FILLED_FIVE_GALLON_BOTTLE: totalQty=$totalQty, customerPrice=$customerPrice');
     }
 
     if (totalQty > 0) {
@@ -4392,7 +4461,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       double depositQtyToSubtract = 0;
       if (billData['FIVE_GALLON_BOTTLE'] != null &&
           billData['FIVE_GALLON_BOTTLE'] is Map) {
-        final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+        final fiveGallonMap =
+            billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
         depositQtyToSubtract = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
 
         List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
@@ -4401,12 +4471,14 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
         }
       }
 
-      print('   Total Qty: $totalQty, Deposit to subtract: $depositQtyToSubtract');
+      print(
+          '   Total Qty: $totalQty, Deposit to subtract: $depositQtyToSubtract');
 
       // BLOCK 1: Coupon redemptions from COUPON_DETAILS
       // Creates "FIVE_GALLON_BOTTLE (couponName)" rows with COUPON mode
       // Uses redeemed_count = how many bottles were delivered via coupon today
-      bool hasCoupon = paymentList.any((p) => p.toString().toUpperCase() == 'COUPON');
+      bool hasCoupon =
+          paymentList.any((p) => p.toString().toUpperCase() == 'COUPON');
 
       if (hasCoupon && couponDetailsList.isNotEmpty) {
         for (var couponEntry in couponDetailsList) {
@@ -4414,8 +4486,10 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
 
           final int redeemedCount = (couponEntry['redeemed_count'] ?? 0) as int;
           final double leafPrice = (couponEntry['leaf_price'] ?? 0).toDouble();
-          final double totalAmount = (couponEntry['total_amount'] ?? 0).toDouble();
-          final String couponName = (couponEntry['coupon_name'] ?? '').toString().trim();
+          final double totalAmount =
+              (couponEntry['total_amount'] ?? 0).toDouble();
+          final String couponName =
+              (couponEntry['coupon_name'] ?? '').toString().trim();
 
           if (redeemedCount <= 0) continue;
 
@@ -4426,7 +4500,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           final double couponNet = couponTaxable;
 
           final couponKey = '$itemName-$couponMode-$leafPrice-$couponName';
-          print('   → COUPON Redemption: name=$couponName, qty=$couponQty, leafPrice=$leafPrice, total=$totalAmount');
+          print(
+              '   → COUPON Redemption: name=$couponName, qty=$couponQty, leafPrice=$leafPrice, total=$totalAmount');
 
           if (groupedData.containsKey(couponKey)) {
             groupedData[couponKey]!['qty'] += couponQty;
@@ -4435,7 +4510,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
             groupedData[couponKey]!['net'] += couponNet;
           } else {
             groupedData[couponKey] = {
-              'item': couponName.isNotEmpty ? '$itemName ($couponName)' : itemName,
+              'item':
+                  couponName.isNotEmpty ? '$itemName ($couponName)' : itemName,
               'mode': couponMode,
               'qty': couponQty,
               'price': leafPrice,
@@ -4447,7 +4523,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
         }
       }
 
-      bool hasCredit = paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
+      bool hasCredit =
+          paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
 
       if (hasCredit) {
         final double creditQty = totalQty - couponCount;
@@ -4542,11 +4619,14 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
     }
 
     /// Process DEPOSIT and FACILITY data
-    if (billData['FIVE_GALLON_BOTTLE'] != null && billData['FIVE_GALLON_BOTTLE'] is Map) {
-      final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+    if (billData['FIVE_GALLON_BOTTLE'] != null &&
+        billData['FIVE_GALLON_BOTTLE'] is Map) {
+      final fiveGallonMap =
+          billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
-      final double depositPrice = (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
+      final double depositPrice =
+          (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
       final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
 
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
@@ -4664,7 +4744,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           bool isFacilityPlan = plan.toUpperCase() == 'FACILITY';
           bool isLostProduct = agreementType == 'LOST';
 
-          if (isFacilityPlan && (hasReturnAgreement || hasLostAgreement)) continue;
+          if (isFacilityPlan && (hasReturnAgreement || hasLostAgreement))
+            continue;
           if (isLostProduct) continue;
 
           String productModeOfSale = 'UNKNOWN';
@@ -4728,7 +4809,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
     // Mode is taken from non-COUPON payment type (CASH/CREDIT)
     if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
       final couponDataMap = billData['COUPON_DATA'] as Map<String, dynamic>;
-      print('   Processing ${couponDataMap.length} COUPON_DATA entries (booklet sales)');
+      print(
+          '   Processing ${couponDataMap.length} COUPON_DATA entries (booklet sales)');
 
       String modeOfSale = 'UNKNOWN';
       for (var payment in paymentList) {
@@ -4744,13 +4826,15 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
         couponDataMap.forEach((couponKey, couponEntry) {
           if (couponEntry is! Map) return;
 
-          final String couponName = (couponEntry['NAME'] ?? couponKey).toString().trim();
+          final String couponName =
+              (couponEntry['NAME'] ?? couponKey).toString().trim();
           final double qty = (couponEntry['QUANTITY'] ?? 0).toDouble();
           final double price = (couponEntry['PRICE'] ?? 0).toDouble();
 
           if (qty <= 0 || price <= 0) return;
 
-          print('   → COUPON_DATA Sale: name=$couponName, qty=$qty, price=$price, mode=$modeOfSale');
+          print(
+              '   → COUPON_DATA Sale: name=$couponName, qty=$qty, price=$price, mode=$modeOfSale');
 
           double unitPrice;
           double itemTaxable;
@@ -4796,11 +4880,14 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
     List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
     bool hasLostAgreement = agreements.contains('LOST');
 
-    if (hasLostAgreement && billData['FIVE_GALLON_BOTTLE'] != null &&
+    if (hasLostAgreement &&
+        billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
-      final fiveGallonMap = billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+      final fiveGallonMap =
+          billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
-      final double lostFacilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
+      final double lostFacilityQty =
+          (fiveGallonMap['FACILITY'] ?? 0).toDouble();
       if (lostFacilityQty > 0) {
         const lostFacilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY) - LOST';
         const facilityMode = 'CASH';
@@ -4847,12 +4934,16 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       }
     }
 
-    if (hasLostAgreement && billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
+    if (hasLostAgreement &&
+        billData['PRODUCTS'] != null &&
+        billData['PRODUCTS'] is Map) {
       final productsMap = billData['PRODUCTS'] as Map<String, dynamic>;
 
       for (var entry in productsMap.entries) {
         final item = entry.value;
-        if (item is Map && item['NAME'] != null && item['AGREEMENT_TYPE'] == 'LOST') {
+        if (item is Map &&
+            item['NAME'] != null &&
+            item['AGREEMENT_TYPE'] == 'LOST') {
           final itemName = '${item['NAME'].toString()} - LOST';
           final double qty = (item['QUANTITY'] ?? 0).toDouble();
           final double price = (item['PRICE'] ?? 0).toDouble();
@@ -4890,7 +4981,7 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       if (lostData['LOST_PRODUCTS_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_GIVEN'] is Map) {
         final lostProductsGiven =
-        lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
+            lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
 
         lostProductsGiven.forEach((productKey, productData) {
           if (productData is Map) {
@@ -4937,13 +5028,13 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
       if (lostData['LOST_PRODUCTS_NOT_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_NOT_GIVEN'] is Map) {
         final lostProductsNotGiven =
-        lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
+            lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
 
         lostProductsNotGiven.forEach((productKey, productData) {
           if (productData is Map) {
             final String productName = productData['PRODUCT_NAME'] ?? '';
             final double notGivenQty =
-            (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
+                (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
 
             if (notGivenQty > 0) {
@@ -4986,28 +5077,41 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
 
   int _getCategoryOrder(String itemName) {
     String upperItem = itemName.toUpperCase().replaceAll(' ', '_');
-    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FACILITY')) return 1;
-    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('DEPOSIT')) return 2;
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FACILITY'))
+      return 1;
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('DEPOSIT'))
+      return 2;
     if (upperItem.contains('FIVE_GALLON') &&
         !upperItem.contains('FACILITY') &&
         !upperItem.contains('DEPOSIT') &&
         !upperItem.contains('FOC')) return 3;
-    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FOC')) return 4;
-    if (upperItem.contains('COUPON_SALE') || upperItem.contains('COUPON SALE')) return 5;
-    if (itemName.contains('ml') || itemName.contains('ML') ||
-        itemName.contains('pcs') || itemName.contains('Pcs')) return 6;
+    if (upperItem.contains('FIVE_GALLON') && upperItem.contains('FOC'))
+      return 4;
+    if (upperItem.contains('COUPON_SALE') || upperItem.contains('COUPON SALE'))
+      return 5;
+    if (itemName.contains('ml') ||
+        itemName.contains('ML') ||
+        itemName.contains('pcs') ||
+        itemName.contains('Pcs')) return 6;
     return 7;
   }
 
   int _getModeOrder(String mode) {
     switch (mode.toUpperCase()) {
-      case 'CASH': return 1;
-      case 'CARD': return 2;
-      case 'COUPON': return 3;
-      case 'CREDIT': return 4;
-      case 'FOC': return 5;
-      case 'FACILITY': return 6;
-      default: return 7;
+      case 'CASH':
+        return 1;
+      case 'CARD':
+        return 2;
+      case 'COUPON':
+        return 3;
+      case 'CREDIT':
+        return 4;
+      case 'FOC':
+        return 5;
+      case 'FACILITY':
+        return 6;
+      default:
+        return 7;
     }
   }
 
@@ -5031,14 +5135,25 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
     headingRowColor: WidgetStateProperty.all(Colors.blue.shade100),
     columnSpacing: 20,
     columns: const [
-      DataColumn(label: Text('S.No', style: TextStyle(fontWeight: FontWeight.bold))),
-      DataColumn(label: Text('Item Name', style: TextStyle(fontWeight: FontWeight.bold))),
-      DataColumn(label: Text('Mode of Sale', style: TextStyle(fontWeight: FontWeight.bold))),
-      DataColumn(label: Text('Qty', style: TextStyle(fontWeight: FontWeight.bold))),
-      DataColumn(label: Text('Price', style: TextStyle(fontWeight: FontWeight.bold))),
-      DataColumn(label: Text('Taxable Amount', style: TextStyle(fontWeight: FontWeight.bold))),
-      DataColumn(label: Text('VAT', style: TextStyle(fontWeight: FontWeight.bold))),
-      DataColumn(label: Text('Net', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
+          label: Text('S.No', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
+          label:
+              Text('Item Name', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
+          label: Text('Mode of Sale',
+              style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
+          label: Text('Qty', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
+          label: Text('Price', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
+          label: Text('Taxable Amount',
+              style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
+          label: Text('VAT', style: TextStyle(fontWeight: FontWeight.bold))),
+      DataColumn(
+          label: Text('Net', style: TextStyle(fontWeight: FontWeight.bold))),
     ],
     rows: [
       ...List.generate(itemDetails.length, (index) {
@@ -5048,10 +5163,14 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           DataCell(Text(data['item'] ?? '')),
           DataCell(Text(data['mode'] ?? '')),
           DataCell(Text(data['qty'].toString())),
-          DataCell(Text(data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2))),
-          DataCell(Text(data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2))),
-          DataCell(Text(data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2))),
-          DataCell(Text(data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2))),
+          DataCell(Text(
+              data['price'] == 0 ? '-' : data['price'].toStringAsFixed(2))),
+          DataCell(Text(
+              data['taxable'] == 0 ? '-' : data['taxable'].toStringAsFixed(2))),
+          DataCell(
+              Text(data['vat'] == 0 ? '-' : data['vat'].toStringAsFixed(2))),
+          DataCell(
+              Text(data['net'] == 0 ? '-' : data['net'].toStringAsFixed(2))),
         ]);
       }),
       DataRow(
@@ -5063,7 +5182,8 @@ Widget _buildItemsTable(Map<String, dynamic> todayBillsMap, Map<String, dynamic>
           const DataCell(Text('')),
           const DataCell(Text('')),
           const DataCell(Text('')),
-          const DataCell(Text('TOTAL:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+          const DataCell(Text('TOTAL:',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
           DataCell(Text(
             totalNetAmount.toStringAsFixed(2),
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),

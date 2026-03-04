@@ -1507,6 +1507,15 @@ Widget routeSaleExecutiveDropdown(
                 headMainPro.selectedSalesReportRoute ?? "",
                 staffId: staffId,
               );
+
+              // ✅ Coupon Reports (Sale By Coupon card count)
+              headMainPro.fetchCouponReportsByRouteHeadCashier(
+                headDashPro.startDateForRegionSalesReport ?? firstDate,
+                headDashPro.endDateForRegionSalesReport ?? endDate,
+                regionId,
+                'CASHIER',
+                staffId: staffId,
+              );
             },
 
             icon: const Padding(

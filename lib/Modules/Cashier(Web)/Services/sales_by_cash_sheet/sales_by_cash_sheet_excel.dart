@@ -6,6 +6,8 @@ class SalesByCashSheetExcelService {
     required String dateText,
     required List<Map<String, dynamic>> dataRows,
     required Map<String, double> columnTotals,
+    String? staffName,
+    String? fromWhere,
   }) async {
     try {
       final xlsio.Workbook workbook = xlsio.Workbook();
@@ -35,16 +37,30 @@ class SalesByCashSheetExcelService {
       totalStyle.backColor = '#E0E0E0';
       totalStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
-      // ------------------ TITLE ------------------
-      sheet.getRangeByName('A1:Z1').merge();
-      sheet.getRangeByIndex(1, 1).setText('SALES BY CASH SUMMARY REPORT');
-      sheet.getRangeByIndex(1, 1).cellStyle = titleStyle;
+      // ------------------ HEADER OFFSET ------------------
+      int headerRowOffset =
+          (fromWhere == "SALES_EXECUTIVE" && staffName != null) ? 1 : 0;
 
-      sheet.getRangeByIndex(2, 1).setText('Date: $dateText');
-      sheet.getRangeByIndex(2, 1).cellStyle.bold = true;
+      // ------------------ TITLE & HEADER ------------------
+      if (headerRowOffset > 0) {
+        sheet.getRangeByName('A1:Z1').merge();
+        sheet.getRangeByIndex(1, 1).setText('Sales Executive : $staffName');
+        sheet.getRangeByIndex(1, 1).cellStyle = headerStyle;
+      }
+
+      sheet
+          .getRangeByIndex(1 + headerRowOffset, 1, 1 + headerRowOffset, 26)
+          .merge();
+      sheet
+          .getRangeByIndex(1 + headerRowOffset, 1)
+          .setText('SALES BY CASH SUMMARY REPORT');
+      sheet.getRangeByIndex(1 + headerRowOffset, 1).cellStyle = titleStyle;
+
+      sheet.getRangeByIndex(2 + headerRowOffset, 1).setText('Date: $dateText');
+      sheet.getRangeByIndex(2 + headerRowOffset, 1).cellStyle.bold = true;
 
       // ------------------ HEADERS (26 Cols: 1-26) ------------------
-      int rowIndex = 4;
+      int rowIndex = 4 + headerRowOffset;
       sheet.getRangeByIndex(rowIndex, 1).setText('SL NO');
       sheet.getRangeByIndex(rowIndex, 2).setText('Route No');
       sheet.getRangeByIndex(rowIndex, 3).setText('SALESMAN');
