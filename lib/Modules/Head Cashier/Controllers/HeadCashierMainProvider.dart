@@ -41,6 +41,7 @@ import '../Services/coupon_book_sale/coupon_book_sale_excel.dart';
 import '../Services/sale_by_coupon/sale_by_coupon_excel.dart';
 import '../Services/sale_by_coupon/sale_by_coupon_pdf.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/CouponReportModel.dart';
+import '../../Cashier(Web)/Controllers/casher_controller.dart';
 
 class HeadCashierMainProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -904,8 +905,9 @@ class HeadCashierMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchCouponReportsByRouteHeadCashier(DateTime startOfDay,
-      DateTime endOfDay, String regionID, String from) async {
+  Future<void> fetchCouponReportsByRouteHeadCashier(
+      DateTime startOfDay, DateTime endOfDay, String regionID, String from,
+      {String? staffId}) async {
     try {
       print("fome$from");
       print("regionId............$regionID");
@@ -920,36 +922,48 @@ class HeadCashierMainProvider with ChangeNotifier {
       Set<String> uniqueCustomerPhones = {};
       QuerySnapshot snap;
       if (from == 'CASHIER') {
-        snap = await FirebaseFirestore.instance
+        Query q = FirebaseFirestore.instance
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionID)
             .where("COUPON_COUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay)
-            .get();
+            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+        snap = await q.get();
       } else if (from == 'sale') {
-        snap = await FirebaseFirestore.instance
+        Query q = FirebaseFirestore.instance
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionID)
             .where("COUPON_COUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay)
-            .get();
+            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+        snap = await q.get();
       } else if (from == 'bmcash') {
-        snap = await FirebaseFirestore.instance
+        Query q = FirebaseFirestore.instance
             .collection("BILLS")
             .where("SETTLED_BY", isEqualTo: regionID)
             .where("COUPON_COUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay)
-            .get();
+            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+        snap = await q.get();
       } else {
-        snap = await FirebaseFirestore.instance
+        Query q = FirebaseFirestore.instance
             .collection("BILLS")
             .where("COUPON_COUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay)
-            .get();
+            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+        snap = await q.get();
       }
 
       for (var doc in snap.docs) {
@@ -7846,6 +7860,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       final headDashPro = Provider.of<HeadCashierDashboardScreenProvider>(
           context,
           listen: false);
+
       DateTime start =
           headDashPro.startDateForRegionSalesReport ?? DateTime.now();
       DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
@@ -7979,7 +7994,10 @@ class HeadCashierMainProvider with ChangeNotifier {
         final String sid = execId.isNotEmpty ? execId : originalId;
         final String sname = execName.isNotEmpty ? execName : originalName;
 
-        final List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
+        final dynamic paymentRaw = billData['PAYMENT_TYPE'];
+        final List<dynamic> paymentList = paymentRaw is List
+            ? paymentRaw
+            : (paymentRaw != null ? [paymentRaw] : []);
         final String billTaxCategory =
             (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
         final List<dynamic> couponDetailsList =
