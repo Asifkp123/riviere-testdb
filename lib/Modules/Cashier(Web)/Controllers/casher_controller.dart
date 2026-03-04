@@ -7895,6 +7895,10 @@ class CashierProvider with ChangeNotifier {
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
       final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
 
+      final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
+
+
       final netFilled = filled - coupon;
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
@@ -7911,8 +7915,11 @@ class CashierProvider with ChangeNotifier {
         };
       }
 
+      // double waterLineAmount = netFilled * waterPrice;
       double waterLineAmount = netFilled * waterPrice;
-
+      if (taxCategory == "EXCLUDING") {
+        waterLineAmount += vatAmount;
+      }
       productMap["Water"]!['count'] += netFilled;
       productMap["Water"]!['totalAmount'] += waterLineAmount;
 
@@ -8227,10 +8234,14 @@ class CashierProvider with ChangeNotifier {
       final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
 
       // ✅ FIX: use qty × price so amount is always consistent with unitPrice
       double waterLineAmount = netFilled * waterPrice;
-
+      if (taxCategory == "EXCLUDING") {
+        waterLineAmount += vatAmount;
+      }
       totalDsrBottles += netFilled;
       totalDsrBottlesAmount += waterLineAmount; // ✅ fixed
       totalFocBottles += foc;
