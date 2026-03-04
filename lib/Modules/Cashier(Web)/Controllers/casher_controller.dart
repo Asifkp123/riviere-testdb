@@ -7196,7 +7196,7 @@ class CashierProvider with ChangeNotifier {
       final currentTime = DateFormat('hh:mm a').format(now);
       final millisEpoch = now.millisecondsSinceEpoch.toString();
 
-      DateTime day = DateTime.now();
+      DateTime day = now;
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
 
@@ -7217,7 +7217,7 @@ class CashierProvider with ChangeNotifier {
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
         'ADDED_DATE': now,
-        'ADDED_BY_DATE': DateTime.now(),
+        'ADDED_BY_DATE': now,
         'DATE': currentDate,
         'ADDED_TIME': currentTime,
         'CASHIER': cashierName,
