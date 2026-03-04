@@ -231,7 +231,6 @@ class StatsGrid extends StatelessWidget {
                       ),
                       InkWell(
                         onTap: () {
-                          print("selectedRegionId $selectedRegionId");
                         DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 

@@ -1225,7 +1225,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                     builder: (context, cashierPro, child) {
                                   return GestureDetector(
                                     onTap: () {
-                                      print("from " + widget.fromWhere);
 
                                       cashierPro.downloadCashierHomePDF(
                                         context,
@@ -2221,8 +2220,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               999);
 
                                           if (index == 0) {
-                                            print(
-                                                ' KJRFNJKRNERF ${widget.docId}');
+                                            print(' KJRFNJKRNERF ${widget.docId}');
                                             await Future.wait([
                                               cashierPro
                                                   .fetchTotalProductsByRouteFromTotalSales(
@@ -2259,7 +2257,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 TotalReceivedAmountForCashier(
                                                     fromWhere: 'CASHIER'),
                                                 context);
-                                          } else if (index == 2) {
+                                          }
+                                          else if (index == 2) {
                                             print("khnvknvkjnvkj2");
                                             print(widget.routeNumber);
                                             print(widget.regionId);
