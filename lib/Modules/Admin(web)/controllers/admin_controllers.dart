@@ -22,6 +22,7 @@ import 'dart:developer';
 import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
+import '../../../Models/productModel.dart' as pm;
 import '../../Sales Executive/models/EnquiryModel.dart' hide CustomerTypeModel;
 import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../SalesManager/modelsScreen/percentage_Model.dart';
@@ -170,7 +171,11 @@ class AdminProvider with ChangeNotifier {
             if (isNewOrExtra) {
               depositIssuedCount += deposit;
               facilityIssuedCount += facility;
-            } else {
+            } else if (agreementType == "LOST") {
+              // Decrement from Issued so it doesn't show in Return count
+              depositIssuedCount -= deposit;
+              facilityIssuedCount -= facility;
+            } else if (agreementType == "RETURN" || agreementType == "CANCEL") {
               depositReturnCount += deposit;
               facilityReturnCount += facility;
             }
@@ -193,7 +198,10 @@ class AdminProvider with ChangeNotifier {
               final quantity = (productData["QUANTITY"] ?? 0).toDouble();
               final price = (productData["PRICE"] ?? 0).toDouble();
 
-              if (category == "Accessories" && productName != "Tissue (5pcs)") {
+              // Include Accessories, Pet Bottles, Dispensers and other relevant categories
+              if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES" || 
+                   category == "Water Dispenser" || category == "Dispenser" || category == "Cooler") && 
+                   productName != "Tissue (5pcs)") {
                 // Use product name as the unique key instead of productId to group same products
                 final uniqueKey = productName;
 
@@ -217,13 +225,21 @@ class AdminProvider with ChangeNotifier {
                   }
                 } else {
                   if (planType == "Facility") {
-                    isNewOrExtra
+                    (isNewOrExtra)
                         ? product['facility']['issued'] += quantity
-                        : product['facility']['return'] += quantity;
+                        : (agreementType == "LOST")
+                            ? product['facility']['issued'] -= quantity
+                            : (agreementType == "RETURN" || agreementType == "CANCEL")
+                                ? product['facility']['return'] += quantity
+                                : null;
                   } else if (planType == "Sale") {
-                    isNewOrExtra
+                    (isNewOrExtra)
                         ? product['sale']['issued'] += quantity
-                        : product['sale']['return'] += quantity;
+                        : (agreementType == "LOST")
+                            ? product['sale']['issued'] -= quantity
+                            : (agreementType == "RETURN" || agreementType == "CANCEL")
+                                ? product['sale']['return'] += quantity
+                                : null;
                   }
                 }
               }
@@ -588,22 +604,315 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  ///increment / decrement count
-  final List<int> _counts = List.generate(4, (index) => 1);
+  /// Unified service agreement state
+  int originalFiveGallonDepositAd = 0;
+  int originalFiveGallonFacilityAd = 0;
+  int currentFiveGallonDepositAd = 0;
+  int currentFiveGallonFacilityAd = 0;
+  
+  List<pm.ProductModel> currentProductsAd = [];
+  double customerBottlePriceAd = 0;
+  Map<String, int> originalProductsMapAd = {};
 
-  List<int> get counts => _counts;
+  void initializeAgreementAd(CustomerDetailsModel customerData) {
+    originalFiveGallonDepositAd = customerData.fiveGallonBottle.deposit.toInt();
+    originalFiveGallonFacilityAd = (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
+    customerBottlePriceAd = customerData.customerPrice;
+    
+    currentFiveGallonDepositAd = originalFiveGallonDepositAd;
+    currentFiveGallonFacilityAd = originalFiveGallonFacilityAd;
 
-  void incrementCount(int index) {
-    _counts[index]++;
+    originalProductsMapAd = {};
+    currentProductsAd = customerData.products.values.map((p) {
+      final prod = p as ProductsModel;
+      originalProductsMapAd[prod.productId] = prod.quantity;
+      return pm.ProductModel(
+        prod.productId,
+        prod.productImage,
+        prod.productName,
+        prod.price,
+        prod.quantity,
+        true, // isSelected
+        prod.plans,
+        prod.productCategory,
+        0.0, // offerPrice
+        0.0, // offPrice
+        customerData.region,
+        TextEditingController(),
+        TextEditingController(),
+        prod.price,
+        prod.returnProductId,
+        0.0, // weight/etc
+      );
+    }).toList();
+    
     notifyListeners();
   }
 
-  void decrementCount(int index) {
-    if (_counts[index] > 0) {
-      _counts[index]--;
+  void incrementAdFiveGallonDeposit() {
+    currentFiveGallonDepositAd++;
+    notifyListeners();
+  }
+
+  void decrementAdFiveGallonDeposit() {
+    if (currentFiveGallonDepositAd > 0) {
+      currentFiveGallonDepositAd--;
       notifyListeners();
     }
   }
+
+  void incrementAdFiveGallonFacility() {
+    currentFiveGallonFacilityAd++;
+    notifyListeners();
+  }
+
+  void decrementAdFiveGallonFacility() {
+    if (currentFiveGallonFacilityAd > 0) {
+      currentFiveGallonFacilityAd--;
+      notifyListeners();
+    }
+  }
+
+  void incrementAdProductQty(pm.ProductModel item) {
+    item.salesCount++;
+    notifyListeners();
+  }
+
+  void decrementAdProductQty(pm.ProductModel item) {
+    if (item.salesCount > 0) {
+      item.salesCount--;
+      notifyListeners();
+    }
+  }
+
+  void addExtraProductAd(ProductClass product, CustomerDetailsModel customerData) {
+    // Check if product already exists in current list
+    int index = currentProductsAd.indexWhere((element) => element.productId == product.productId);
+    if (index != -1) {
+      currentProductsAd[index].salesCount++;
+    } else {
+      final regionalPrice = product.getPriceForRegion(customerData.region);
+      currentProductsAd.add(pm.ProductModel(
+        product.productId,
+        product.productImage,
+        product.productName,
+        regionalPrice?.price ?? 0.0,
+        1,
+        true,
+        'Sale',
+        product.productCategoryName,
+        regionalPrice?.offerPrice ?? 0.0,
+        regionalPrice?.offPrice ?? 0.0,
+        customerData.region,
+        TextEditingController(),
+        TextEditingController(),
+        regionalPrice?.price ?? 0.0,
+        "",
+        0.0,
+      ));
+    }
+    notifyListeners();
+  }
+
+
+  double get totalUnifiedPriceAd {
+    double total = 0;
+    // Extra Five Gallon Deposit
+    if (currentFiveGallonDepositAd > originalFiveGallonDepositAd) {
+      total += (currentFiveGallonDepositAd - originalFiveGallonDepositAd) * customerBottlePriceAd;
+    }
+    
+    for (var item in currentProductsAd) {
+      int initialQty = originalProductsMapAd[item.productId] ?? 0;
+      if (item.salesCount > initialQty) {
+        total += (item.salesCount - initialQty) * item.price;
+      }
+    }
+    return total;
+  }
+
+  Future<void> submitUnifiedAgreementAd(BuildContext context, {
+    required CustomerDetailsModel customerData,
+    String? phoneOrderId,
+  }) async {
+    try {
+      print(customerData.customerId);
+      print("customerData.customerId");
+      final userData = await getUserData();
+      String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
+      
+      // 1. Identify Extra items
+      Map<String, dynamic> extraProducts = {};
+      int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd) ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd) : 0;
+      int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd) ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd) : 0;
+      double extraAmount = 0;
+      
+      // Calculate extra amount for bottles (if applicable)
+      extraAmount += extraDeposit * customerData.customerPrice;
+
+      for (var item in currentProductsAd) {
+        int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        if (item.salesCount > initialQty) {
+          int diff = item.salesCount - initialQty;
+          extraProducts[item.productId] = {
+            "NAME": item.productName,
+            "QUANTITY": diff,
+            "PLAN": item.plans,
+            "PRICE": item.price,
+            "IMAGE_URL": item.productImage,
+            "CATEGORY": item.productCategory,
+          };
+          extraAmount += diff * item.price;
+        }
+      }
+
+      // 2. Identify Cancel items
+      Map<String, dynamic> cancelProducts = {};
+      int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd) ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd) : 0;
+      int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd) ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd) : 0;
+      int cancelBottlesTotal = cancelDeposit + cancelFacility;
+      double cancelAmount = 0;
+
+      for (var item in currentProductsAd) {
+        int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        if (item.salesCount < initialQty) {
+          int diff = initialQty - item.salesCount;
+          cancelProducts[item.productId] = {
+            "NAME": item.productName,
+            "QUANTITY": diff,
+            "PLAN": item.plans,
+            "PRICE": item.price,
+            "IMAGE_URL": item.productImage,
+            "CATEGORY": item.productCategory,
+          };
+          cancelAmount += diff * item.price;
+        }
+      }
+
+      // 3. Submit Extra Agreement if any
+      if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
+        String docId = "${timestamp}_EXTRA";
+        Map<String, dynamic> extraMap = {
+          "AGREEMENT_ID": docId,
+          "CUSTOMER_ID": customerData.customerId,
+          "CUSTOMER_NAME": customerData.customerName,
+          "AGREEMENT_TYPE": "EXTRA",
+          "ADDED_BY_ID": userData["userId"] ?? "",
+          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "STATUS": "COMPLETED",
+          "FIVE_GALLON_BOTTLE": {
+            "DEPOSIT": extraDeposit,
+            "FACILITY": extraFacility,
+            // "DEPOSIT_PRICE": customerData.customerPrice,
+          },
+          "PRODUCTS": extraProducts,
+          "TOTAL_AMOUNT": extraAmount,
+        };
+        await db.collection("SERVICE_AGREEMENTS").doc(docId).set(extraMap);
+      }
+
+      // 4. Submit Lost Agreement if any (used for decrements)
+      if (cancelBottlesTotal > 0 || cancelProducts.isNotEmpty) {
+        String docId = "${timestamp}_LOST";
+        Map<String, dynamic> lostMap = {
+          "AGREEMENT_ID": docId,
+          "CUSTOMER_ID": customerData.customerId,
+          "CUSTOMER_NAME": customerData.customerName,
+          "AGREEMENT_TYPE": "LOST",
+          "ADDED_BY_ID": userData["userId"] ?? "",
+          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "STATUS": "COMPLETED",
+          "FIVE_GALLON_BOTTLE": {
+            "DEPOSIT": cancelDeposit,
+            "FACILITY": cancelFacility,
+          },
+          "PRODUCTS": cancelProducts,
+          "TOTAL_AMOUNT": cancelAmount,
+        };
+        await db.collection("SERVICE_AGREEMENTS").doc(docId).set(lostMap);
+      }
+
+      if ((extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) || 
+          (cancelBottlesTotal > 0 || cancelProducts.isNotEmpty)) {
+        
+        // 5. ALSO Update the CUSTOMERS document to keep it in sync
+        Map<String, dynamic> updatedProductsMap = {};
+        for (var p in currentProductsAd) {
+          updatedProductsMap[p.productId] = {
+            "PRODUCT_ID": p.productId,
+            "NAME": p.productName,
+            "PRICE": p.price,
+            "QUANTITY": p.salesCount,
+            "PLAN": p.plans,
+            "CATEGORY": p.productCategory,
+            "IMAGE_URL": p.productImage,
+          };
+        }
+
+        // 6. Recalculate 'inHandProducts' structure which Customer Care widgets rely on
+        // First wait for the new agreement(s) to be fully available (minor delay for safety)
+        await Future.delayed(const Duration(milliseconds: 500));
+        await fetchInHandProducts(customerData.customerId);
+
+        await db.collection("CUSTOMERS").doc(customerData.customerId).update({
+          "FIVE_GALLON_BOTTLE": {
+            "DEPOSIT": currentFiveGallonDepositAd,
+            "FACILITY": currentFiveGallonFacilityAd,
+            "TOTAL_PRICE": (currentFiveGallonDepositAd + currentFiveGallonFacilityAd) * customerBottlePriceAd,
+            "TOTAL_COUNT": currentFiveGallonDepositAd + currentFiveGallonFacilityAd,
+            "DEPOSIT_PRICE": customerBottlePriceAd,
+          },
+          "PRODUCTS": updatedProductsMap,
+          "inHandProducts": inHandProductData, // Use the recalculated results
+          "UPDATED_AT": FieldValue.serverTimestamp(),
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Agreement updated successfully')),
+        );
+        Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No changes detected')),
+        );
+      }
+      
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update agreement: $e')),
+      );
+    }
+  }
+
+
+  Future<Map<String, String?>> getUserData() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    String? userId = prefs.getString('userId');
+    String? userName = prefs.getString('userName');
+    String? phoneNumber = prefs.getString('phoneNumber');
+    String? route = prefs.getString('route');
+    List<String>? routeId = prefs.getStringList('routeId') ?? [];
+    String? region = prefs.getString('region');
+    String? regionId = prefs.getString('regionId');
+    String? jobRole = prefs.getString('job_role');
+    String? section = prefs.getString('section');
+
+    return {
+      'userId': userId,
+      'userName': userName,
+      'phoneNumber': phoneNumber,
+      'route': route,
+      'routeId': routeId.isNotEmpty ? routeId.first : '',
+      'region': region,
+      'regionId': regionId,
+      'job_role': jobRole,
+      'section': section,
+    };
+  }
+
+
+  ///increment / decrement count
 
   DateTime? _selectedProductWiseFromDate;
   DateTime? _selectedCProductWiseToDate;

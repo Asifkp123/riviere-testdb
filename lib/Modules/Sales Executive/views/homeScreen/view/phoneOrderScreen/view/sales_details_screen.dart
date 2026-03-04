@@ -3946,7 +3946,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    salesmanPro.addDailySales(
+     salesmanPro.addDailySales(
       widget.customerData,
       key,
       widget.fromWhere,
@@ -3982,7 +3982,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       );
     }
     showConfirmationDialog(context);
-
+    salesmanPro.removeCustomerFromFilter(widget.customerData.customerId);
     final categoryProvider =
         Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     categoryProvider.selectCategory("Pending");
@@ -3996,7 +3996,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       String regionId = prefs.getString('regionId') ?? "";
       String section = prefs.getString('section') ?? "";
 
-      salesmanPro.fetchSaleBuildings('pending', firstDate, endDate,
+      await  salesmanPro.fetchSaleBuildings('pending', firstDate, endDate,
           staffRouteId.first, route ?? "", regionId, section);
     }
 
