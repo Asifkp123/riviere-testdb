@@ -7329,6 +7329,9 @@ class CashierProvider with ChangeNotifier {
       );
       await fetchSettlementDetails(searchStaffId, now);
       checkSettlementStatus(searchStaffId, firstDate, endDate);
+      receiveAmountCt.clear();
+
+      notifyListeners();
       notifyLoader(false);
       finish(context);
       // finish(context);
