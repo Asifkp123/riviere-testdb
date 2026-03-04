@@ -7916,10 +7916,10 @@ class CashierProvider with ChangeNotifier {
       }
 
       // double waterLineAmount = netFilled * waterPrice;
-      double waterLineAmount = netFilled * waterPrice;
-      if (taxCategory == "EXCLUDING") {
-        waterLineAmount += vatAmount;
-      }
+      double fiveGallonVat = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+          ? fiveGallonVat
+          : netFilled * waterPrice;
       productMap["Water"]!['count'] += netFilled;
       productMap["Water"]!['totalAmount'] += waterLineAmount;
 
@@ -8238,10 +8238,10 @@ class CashierProvider with ChangeNotifier {
       final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
 
       // ✅ FIX: use qty × price so amount is always consistent with unitPrice
-      double waterLineAmount = netFilled * waterPrice;
-      if (taxCategory == "EXCLUDING") {
-        waterLineAmount += vatAmount;
-      }
+      double fiveGallonVat = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+          ? fiveGallonVat
+          : netFilled * waterPrice;
       totalDsrBottles += netFilled;
       totalDsrBottlesAmount += waterLineAmount; // ✅ fixed
       totalFocBottles += foc;
