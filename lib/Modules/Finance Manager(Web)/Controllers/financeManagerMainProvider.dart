@@ -11848,7 +11848,9 @@ notifyListeners();
         if (depositCount <= 0) continue;
         totalDepositReturnCount += 1;
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
+
         // totalDepositReturnAmount += amount;
+        print("amounttttttttttttttttttt" + amount.toString());
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
