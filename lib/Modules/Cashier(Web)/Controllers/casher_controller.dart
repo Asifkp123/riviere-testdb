@@ -8133,6 +8133,10 @@ class CashierProvider with ChangeNotifier {
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
       final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
 
+      final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
+
+
       final netFilled = filled - coupon;
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
@@ -8149,19 +8153,35 @@ class CashierProvider with ChangeNotifier {
         };
       }
 
-      double waterLineAmount = netFilled * waterPrice;
-
+      // double waterLineAmount = netFilled * waterPrice;
+      double fiveGallonVat = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+          ? fiveGallonVat
+          : netFilled * waterPrice;
+      print("🔵 WATER BILL: $billId");
+      print("🔵   filled: $filled, coupon: $coupon, netFilled: $netFilled");
+      print("🔵   waterPrice: $waterPrice, taxCategory: $taxCategory");
+      print("🔵   vatAmount: $vatAmount");
+      print("🔵   waterLineAmount: $waterLineAmount");
       productMap["Water"]!['count'] += netFilled;
       productMap["Water"]!['totalAmount'] += waterLineAmount;
 
-      productMap["Water"]!['details'].add({
-        'billId': billId,
-        'date': data["ADDED_BY_DATE"],
-        'quantity': netFilled,
-        'unitPrice': waterPrice,
-        'amount': waterLineAmount,
-      });
-
+      // productMap["Water"]!['details'].add({
+      //   'billId': billId,
+      //   'date': data["ADDED_BY_DATE"],
+      //   'quantity': netFilled,
+      //   'unitPrice': waterPrice,
+      //   'amount': waterLineAmount,
+      // });
+      if (netFilled > 0) {
+        productMap["Water"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': netFilled,
+          'unitPrice': waterPrice,
+          'amount': waterLineAmount,
+        });
+      }
       // ----------------------------------------------------------
       // FOC
       // ----------------------------------------------------------
@@ -8393,11 +8413,19 @@ class CashierProvider with ChangeNotifier {
           .toList();
 
       item['details'] = filteredDetails;
-
+      if (key == "Water") {
+        print("🟡 WATER AFTER AGGREGATE:");
+        for (var d in filteredDetails) {
+          print("🟡   qty: ${d['quantity']}, unitPrice: ${d['unitPrice']}, amount: ${d['amount']}");
+        }
+      }
       item['totalAmount'] = filteredDetails.fold(
         0.0,
         (sum, d) => sum + ((d['amount'] ?? 0.0) as num).toDouble(),
       );
+      if (key == "Water") {
+        print("🟢 WATER FINAL totalAmount: ${item['totalAmount']}");
+      }
     });
 
     // ----------------------------------------------------------
@@ -8465,10 +8493,14 @@ class CashierProvider with ChangeNotifier {
       final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
 
       // ✅ FIX: use qty × price so amount is always consistent with unitPrice
-      double waterLineAmount = netFilled * waterPrice;
-
+      double fiveGallonVat = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+          ? fiveGallonVat
+          : netFilled * waterPrice;
       totalDsrBottles += netFilled;
       totalDsrBottlesAmount += waterLineAmount; // ✅ fixed
       totalFocBottles += foc;
@@ -8488,14 +8520,22 @@ class CashierProvider with ChangeNotifier {
       // ---- Add WATER details ----
       productMap["Water"]!['count'] += netFilled;
       productMap["Water"]!['totalAmount'] += waterLineAmount; // ✅ fixed
-      productMap["Water"]!['details'].add({
-        'billId': billId,
-        'date': data["ADDED_BY_DATE"],
-        'quantity': netFilled,
-        'unitPrice': waterPrice,
-        'amount': waterLineAmount, // ✅ fixed: qty × unitPrice = consistent
-      });
-
+      // productMap["Water"]!['details'].add({
+      //   'billId': billId,
+      //   'date': data["ADDED_BY_DATE"],
+      //   'quantity': netFilled,
+      //   'unitPrice': waterPrice,
+      //   'amount': waterLineAmount, // ✅ fixed: qty × unitPrice = consistent
+      // });
+      if (netFilled > 0) {
+        productMap["Water"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': netFilled,
+          'unitPrice': waterPrice,
+          'amount': waterLineAmount,
+        });
+      }
       // ---- ADD FOC BOTTLES TRACKING ----
       if (foc > 0) {
         if (!productMap.containsKey("FOC Bottles")) {
