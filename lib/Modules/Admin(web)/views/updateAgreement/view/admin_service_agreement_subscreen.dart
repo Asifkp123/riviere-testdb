@@ -54,7 +54,7 @@ class _AdminServiceAgreementSubscreenState
       return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-          title: 'Service Agreement',
+          title: 'Update Agreement',
           height: height / 15,
           onBackPressed: () {
             Navigator.pop(context);
@@ -67,14 +67,29 @@ class _AdminServiceAgreementSubscreenState
               const SizedBox(height: 10),
               Expanded(
                 child: SingleChildScrollView(
-                  child: Column(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildFiveGallonSection(adminPro, context),
-                      const SizedBox(height: 10),
-                      _buildAccessoriesSection(adminPro, context),
-                      const SizedBox(height: 20),
-                      // _buildSummarySection(adminPro),
-                      // const SizedBox(height: 80), // Space for floating button
+                      // Column 1: Five Gallon Bottle
+                      Expanded(
+                        child: _buildFiveGallonSection(adminPro, context),
+                      ),
+                      const SizedBox(width: 15),
+                      // Column 2: Accessories and products
+                      Expanded(
+                        child: _buildAccessoriesSection(adminPro, context),
+                      ),
+                      const SizedBox(width: 15),
+                      // Column 3: Coupens related
+                      Expanded(
+                        child: Column(
+                          children: [
+                            _buildCouponsSection(adminPro, context),
+                            const SizedBox(height: 10),
+                            _buildBuyCouponsSection(adminPro, context),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -102,6 +117,7 @@ class _AdminServiceAgreementSubscreenState
   Widget _buildFiveGallonSection(AdminProvider adminPro, BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     return Container(
+      height: 700,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -128,8 +144,7 @@ class _AdminServiceAgreementSubscreenState
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        SizedBox(
-          width: width / 3,
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -162,6 +177,7 @@ class _AdminServiceAgreementSubscreenState
     }
 
     return Container(
+      height: 700,
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -183,65 +199,305 @@ class _AdminServiceAgreementSubscreenState
             ],
           ),
           const Divider(),
-          if (adminPro.currentProductsAd.isEmpty)
-            const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No products added")))
-          else
-            ...groupedProducts.entries.map((group) {
-              final category = group.key;
-              final products = group.value;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: Text_Widget(
-                      text: category,
-                      fontSize: font14,
-                      fontweight: wt600,
-                      color: Colors.grey.shade700,
-                    ),
-                  ),
-                  ...products.map((pm.ProductModel item) {
-                    final originalQty = adminPro.originalProductsMapAd[item.productId] ?? 0;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  if (adminPro.currentProductsAd.isEmpty)
+                    const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No products added")))
+                  else
+                    ...groupedProducts.entries.map((group) {
+                      final category = group.key;
+                      final products = group.value;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(text: item.productName, fontSize: font14, fontweight: wt500),
-                                Text_Widget(text: "Original Qty: $originalQty", fontSize: font10, color: Colors.grey),
-                              ],
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Text_Widget(
+                              text: category,
+                              fontSize: font14,
+                              fontweight: wt600,
+                              color: Colors.grey.shade700,
                             ),
                           ),
-                          Row(
+                          ...products.map((pm.ProductModel item) {
+                            final originalQty = adminPro.originalProductsMapAd[item.productId] ?? 0;
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(text: item.productName, fontSize: font14, fontweight: wt500),
+                                        Text_Widget(text: "Original Qty: $originalQty", fontSize: font10, color: Colors.grey),
+                                      ],
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      IconButton(
+                                        onPressed: () => adminPro.decrementAdProductQty(item),
+                                        icon: const Icon(Icons.remove_circle_outline, color: blue3F9D, size: 20),
+                                      ),
+                                      Container(
+                                        constraints: const BoxConstraints(minWidth: 30),
+                                        alignment: Alignment.center,
+                                        child: Text_Widget(text: item.salesCount.toString(), fontSize: font14, fontweight: wt600),
+                                      ),
+                                      IconButton(
+                                        onPressed: () => adminPro.incrementAdProductQty(item),
+                                        icon: const Icon(Icons.add_circle_outline, color: blue3F9D, size: 20),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                          const Divider(),
+                        ],
+                      );
+                    }).toList(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCouponsSection(AdminProvider adminPro, BuildContext context) {
+    return Container(
+      height: 390,
+      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text_Widget(
+            text: "Customer Coupons",
+            fontSize: font16,
+            fontweight: wt600,
+            color: blue3F9D,
+          ),
+          const SizedBox(height: 15),
+          Expanded(
+            child: adminPro.isLoadingCouponsAd
+                ? const Center(child: CircularProgressIndicator())
+                : adminPro.customerCouponsAd.isEmpty
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 20),
+                          child: Text("No coupons found for this customer"),
+                        ),
+                      )
+                    : ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: adminPro.customerCouponsAd.length,
+                        separatorBuilder: (context, index) => const Divider(),
+                        itemBuilder: (context, index) {
+                          final couponId = adminPro.customerCouponsAd.keys.elementAt(index);
+                          final coupon = adminPro.customerCouponsAd[couponId]!;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Row(
+                              children: [
+                                if (coupon.imageUrl.isNotEmpty)
+                                  Image.network(
+                                    coupon.imageUrl,
+                                    width: 40,
+                                    height: 40,
+                                    errorBuilder: (c, e, s) => const Icon(Icons.confirmation_num_outlined, color: blue3F9D),
+                                  )
+                                else
+                                  const Icon(Icons.confirmation_num_outlined, color: blue3F9D, size: 40),
+                                const SizedBox(width: 15),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: coupon.name,
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text: "Initial Qty: ${coupon.qty}",
+                                        fontSize: font12,
+                                        color: Colors.grey,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          children: [
+                                            Text_Widget(text: "Stock: ${coupon.currentStock}", fontSize: font12, fontweight: wt600, color: blue3F9D),
+                                            Text_Widget(text: "Leaf: ${coupon.totalLeaf}", fontSize: font10, color: Colors.grey),
+                                          ],
+                                        ),
+                                        const SizedBox(width: 10),
+                                        IconButton(
+                                          iconSize: 24,
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                          icon: const Icon(Icons.remove_circle_outline, color: red30000),
+                                          onPressed: () => adminPro.decrementCouponAd(couponId),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        IconButton(
+                                          iconSize: 24,
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                          icon: const Icon(Icons.add_circle_outline, color: greenA500),
+                                          onPressed: () => adminPro.incrementCouponAd(couponId),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBuyCouponsSection(AdminProvider adminPro, BuildContext context) {
+    return Container(
+      height: 245,
+      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text_Widget(
+                text: "Buy Coupon books",
+                fontSize: font16,
+                fontweight: wt600,
+                color: blue3F9D,
+              ),
+              if (adminPro.isLoadingAvailableCouponsAd)
+                const SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+            ],
+          ),
+          const SizedBox(height: 15),
+          Expanded(
+            child: !adminPro.isLoadingAvailableCouponsAd && adminPro.availableCouponsAd.isEmpty
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 10),
+                      child: Text("No coupon books available for this region",
+                          style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    ),
+                  )
+                : ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: adminPro.availableCouponsAd.length,
+                    itemBuilder: (context, index) {
+                      final coupon = adminPro.availableCouponsAd[index];
+                      final isSelected = coupon.isSelected ?? false;
+                      return GestureDetector(
+                        onTap: () =>
+                            adminPro.toggleAvailableCouponSelectionAd(index),
+                        child: Container(
+                          width: 130,
+                          margin: const EdgeInsets.only(right: 12),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color: isSelected ? blue3F9D : Colors.grey.shade200,
+                                width: 1.5),
+                            borderRadius: BorderRadius.circular(12),
+                            color: isSelected
+                                ? blue3F9D.withOpacity(0.05)
+                                : Colors.white,
+                          ),
+                          child: Stack(
                             children: [
-                              IconButton(
-                                onPressed: () => adminPro.decrementAdProductQty(item),
-                                icon: const Icon(Icons.remove_circle_outline, color: blue3F9D, size: 20),
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (coupon.imageUrl.isNotEmpty)
+                                      Image.network(coupon.imageUrl,
+                                          height: 50,
+                                          errorBuilder: (c, e, s) => const Icon(
+                                              Icons.confirmation_num,
+                                              size: 30,
+                                              color: blue3F9D))
+                                    else
+                                      const Icon(Icons.confirmation_num,
+                                          size: 30, color: blue3F9D),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      coupon.name,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                          fontSize: 11, fontWeight: wt600),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      "${coupon.price} AED",
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          color: blue3F9D,
+                                          fontWeight: wt700),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              Container(
-                                constraints: const BoxConstraints(minWidth: 30),
-                                alignment: Alignment.center,
-                                child: Text_Widget(text: item.salesCount.toString(), fontSize: font14, fontweight: wt600),
-                              ),
-                              IconButton(
-                                onPressed: () => adminPro.incrementAdProductQty(item),
-                                icon: const Icon(Icons.add_circle_outline, color: blue3F9D, size: 20),
-                              ),
+                              if (isSelected)
+                                const Positioned(
+                                  top: 5,
+                                  right: 5,
+                                  child: Icon(Icons.check_circle,
+                                      color: blue3F9D, size: 20),
+                                )
+                              else
+                                const Positioned(
+                                  top: 5,
+                                  right: 5,
+                                  child: Icon(Icons.add_circle_outline,
+                                      color: Colors.grey, size: 20),
+                                ),
                             ],
                           ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                  const Divider(),
-                ],
-              );
-            }).toList(),
+                        ),
+                      );
+                    },
+                  ),
+          ),
         ],
       ),
     );
