@@ -616,12 +616,13 @@ class _MyAppState extends State<MyApp> {
             //   home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             //
-            home:SplashScreenForCashier(),
+            // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
 
             // home:SplashScreenForFinanceManager(),
-            // home:SplashScreenForGM(),
+            home:SplashScreenForGM(),
             // home: LoginScreen(),
+
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),

@@ -203,6 +203,7 @@ class StatsGrid extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                           if(fromWhere=="BM"){
                             provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
+
                             callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
                           }
                           else if (fromWhere == "GM") {
