@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
@@ -291,7 +292,7 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                                         // Icon(Icons.edit, size: 14, color: textColor),
                                         const SizedBox(width: 4),
                                         Text(
-                                          'Update Agreement',
+                                          'Products',
                                           style: GoogleFonts.poppins(
                                             color: clFFFFFF,
                                             fontSize: 13,
@@ -301,6 +302,8 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                                       ],
                                     ),
                                   )),
+                              sizedBoxHT10,
+
                               InkWell(
                                 onTap: () async {
                                   showDialog(
@@ -357,7 +360,7 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                                         // Icon(Icons.edit, size: 14, color: textColor),
                                         const SizedBox(width: 4),
                                         Text(
-                                          'Add Products',
+                                          'Update Agreement',
                                           style: GoogleFonts.poppins(
                                             color: clFFFFFF,
                                             fontSize: 13,
