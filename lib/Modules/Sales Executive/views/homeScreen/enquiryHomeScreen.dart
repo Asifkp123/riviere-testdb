@@ -85,7 +85,6 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                       return;
                     }
 
-                    Navigator.pop(context);
 
                     if (customerDetailsModel != null) {
                       final String? rawStatus = customerDetailsModel!.sameCustomerStatus;
@@ -119,10 +118,11 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                         }
                         provider.getCustomerWiseBottlePrice(item.enquiryId, 'ENQUIRY');
                         provider.fetchPetBottlesAndAccessories(region);
-                        provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                        await provider.fetchFocRequestStatus(customerDetailsModel.customerId);
 
                         print("customerDetailsModel.customerId ${customerDetailsModel.customerId}");
 
+                        Navigator.pop(context);
                         callNext(
                           EnquiryCustomerDetailsScreen(
                             customerData: customerDetailsModel,
@@ -139,6 +139,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           context,
                         );
                       } else {
+                        print("ddddddddddddddddddddddd");
                         await  provider.getCouponWiseSaleDetails(customerDetailsModel.customerId);
                         provider.getCustomerWiseBottlePrice(item.customerId, 'SALES');
                         provider.fetchFocRequestStatus(customerDetailsModel.customerId);

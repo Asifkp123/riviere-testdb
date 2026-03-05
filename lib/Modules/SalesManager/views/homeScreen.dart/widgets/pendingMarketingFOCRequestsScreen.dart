@@ -675,7 +675,7 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                               context,
                               addedRegion,
                               updatedBottleCount,
-                              customerType.customerId??"",
+                              customerType.customerId??"",customerType.requestFrom??"",
                             );
                             // await salesManagerPro.removeMarketingApprovedItem(id, index, context);
                             // routeProvider.resetIncrementValue(index);

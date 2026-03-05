@@ -9428,7 +9428,7 @@ bool isDeliveryLoading = false;
 
   }
 
-  Future changeStatusOfMarketingFocPending(
+  Future<void> changeStatusOfMarketingFocPending(
       String enquiryId,
       String id,
       String addedbyId,
@@ -9438,10 +9438,11 @@ bool isDeliveryLoading = false;
       String addedregion,
       int finalBottleCount,
       String customerId,
+      String requestFrom,
       ) async {
-    print('Marketing FOC ID $id');
 
-    // ── 0. Check if already approved ────────────────────────────────────────
+    print('Marketing FOC ID $id $customerId');
+
     var focDoc = await db.collection("MARKETING_FOC_REQUESTS").doc(id).get();
 
     if (focDoc.exists && focDoc.data()?['STATUS'] == 'APPROVED') {
@@ -9451,11 +9452,11 @@ bool isDeliveryLoading = false;
           backgroundColor: Colors.orange,
         ),
       );
-      return; // ✅ Stop execution here
+      return;
     }
 
-    // ── 1. Approve the FOC request doc ──────────────────────────────────────
-    db.collection("MARKETING_FOC_REQUESTS").doc(id).set({
+    // Update request document
+    await db.collection("MARKETING_FOC_REQUESTS").doc(id).set({
       'STATUS': 'APPROVED',
       'APPROVED_BY_ID': addedbyId,
       'APPROVED_BY_NAME': addedByName,
@@ -9465,40 +9466,48 @@ bool isDeliveryLoading = false;
       'APPROVED_FOC_BOTTLES': finalBottleCount,
     }, SetOptions(merge: true));
 
-    // ── 2. Fetch existing count & sum ────────────────────────────────────────
     var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
 
-    if (customerDoc.exists) {
-      int existingBottleCount = 0;
-      if (customerDoc.data() != null) {
-        existingBottleCount =
-        (customerDoc.data()!['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
-      }
-      int totalBottleCount = existingBottleCount + finalBottleCount;
+    int existingBottleCount = 0;
 
-      db.collection("CUSTOMERS").doc(customerId).set({
-        'APPROVED_MARKETING_FOC_BOTTLES': totalBottleCount,
-        'MARKETING_FOC_STATUS': 'APPROVED',
-      }, SetOptions(merge: true));
+    if (customerDoc.exists && customerDoc.data() != null) {
+      existingBottleCount =
+      (customerDoc.data()!['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+    }
 
+    int totalBottleCount = existingBottleCount + finalBottleCount;
+
+    Map<String, dynamic> updateData = {};
+
+    if (requestFrom == "EXTRA_MFOC") {
+      updateData = {
+        'EXTRA_APPROVED_MFOC_COUNT': finalBottleCount,
+        'MARKETING_MFOC_STATUS': 'APPROVED',
+      };
     } else {
-      var enquiryDoc = await db.collection("ENQUIRIES").doc(enquiryId).get();
-      int existingBottleCount = 0;
-      if (enquiryDoc.exists && enquiryDoc.data() != null) {
-        existingBottleCount =
-        (enquiryDoc.data()!['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
-      }
-      int totalBottleCount = existingBottleCount + finalBottleCount;
-
-      db.collection("ENQUIRIES").doc(enquiryId).set({
+      updateData = {
         'APPROVED_MARKETING_FOC_BOTTLES': totalBottleCount,
         'MARKETING_FOC_STATUS': 'APPROVED',
-      }, SetOptions(merge: true));
+      };
+    }
+
+    if (customerDoc.exists) {
+      await db.collection("CUSTOMERS").doc(customerId).set(
+        updateData,
+        SetOptions(merge: true),
+      );
+    } else {
+      await db.collection("ENQUIRIES").doc(enquiryId).set(
+        updateData,
+        SetOptions(merge: true),
+      );
     }
 
     removeMarketingFocFromList(id);
+
     notifyListeners();
   }
+
   void removeMarketingFocFromList(String id) {
     marketingCombinedList.removeWhere((item) => item.id == id);
     _marketingFilteredList.removeWhere((item) => item.id == id);
