@@ -204,11 +204,9 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           await provider.fetchSuppliers();
                                           final prefs = await SharedPreferences.getInstance();
                                           String jobRole= prefs.getString('job_role') ?? '';
-                                          provider.getCustomerDetailsFromEnquiriesDepositPrice(customerData.enquiryId).then((customerDetailsModel)  {
+                                          final customerDetailsModel = await provider.getCustomerDetailsFromEnquiriesDepositPrice(customerData.enquiryId);
                                             if (customerDetailsModel != null) {
                                               provider.initializeControllers(customerDetailsModel);
-
-
                                               callNext(
                                                 EnquiryButtonTabScreen(
                                                   callType: callType ,
@@ -225,7 +223,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                             } else {
                                               print('Customer details not found');
                                             }
-                                          });
+
                                         } catch (e) {
                                           print('Error occurred: $e');
                                         } finally {

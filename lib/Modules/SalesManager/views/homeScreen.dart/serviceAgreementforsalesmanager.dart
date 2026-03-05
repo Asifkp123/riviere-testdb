@@ -32,7 +32,8 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
           sizedBoxHT10,
           Consumer<MainProvider>(
               builder: (context57, provider, child) {
-                return provider.filterserviceAgreementsBySalesManager.isNotEmpty?ListView.builder(
+                return provider.filterserviceAgreementsBySalesManager.isNotEmpty?
+                ListView.builder(
                     itemCount: provider.filterserviceAgreementsBySalesManager.length,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
