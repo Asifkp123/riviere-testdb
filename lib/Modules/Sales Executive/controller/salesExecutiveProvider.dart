@@ -7541,7 +7541,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<Map<String, dynamic>> marketingFocRequestsList = [];
   List<Map<String, dynamic>> priceApprovalRequestsList = [];
 
-  void fetchFocRequestStatus(String customerId) {
+  Future<void> fetchFocRequestStatus(String customerId) async {
     // Cancel previous subscription if exists
     focSubscription?.cancel();
     focRequestsList.clear();
