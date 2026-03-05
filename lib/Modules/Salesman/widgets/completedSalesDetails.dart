@@ -52,6 +52,7 @@ class CompletedSalesDetailsScreen extends StatefulWidget {
 
 class _CompletedSalesDetailsScreenState
     extends State<CompletedSalesDetailsScreen> {
+
   final ValueNotifier<CustomerDetailsModel?> customerNotifier =
       ValueNotifier(null);
   void showCustomLoader(BuildContext context) {
@@ -842,7 +843,7 @@ class _CompletedSalesDetailsScreenState
                                     type.toString().toUpperCase() == "COUPON"))||((summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice)==summary.totalBillAmount);
                                     bool agreementType=summary.agreementType=='CANCEL';
 
-                                    return !agreementType &&!isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData)?
+                                    return (!agreementType &&!isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData))||((summary.fiveGallonBottle.focExtra??0)>0)?
                                     Container(
                                       margin: const EdgeInsets.only(top: 15,bottom: 10),
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
@@ -1029,7 +1030,7 @@ class _CompletedSalesDetailsScreenState
                                 Row(
                                   children: [
                                     Text_Widget(
-                                      text: 'Order Summary ',
+                                      text: 'Order Summary',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),
@@ -2095,12 +2096,12 @@ class _CompletedSalesDetailsScreenState
                           salesmanPro.clearReturnControllers();
                           salesmanPro.clearLostControllers();
                           salesmanPro.clearCancelAgreement();
-                          salesmanPro.clearSaleDetailsControllers();
                           salesmanPro.notifyAgreementPdf(false);
 
                           var fetchedCustomerDetails =
                               await salesmanPro.getCustomerDetails(
                                   widget.customerData.customerId);
+                          salesmanPro.clearSaleDetailsControllers(fetchedCustomerDetails);
 
                           if (fetchedCustomerDetails != null) {
                             final prefs = await SharedPreferences.getInstance();

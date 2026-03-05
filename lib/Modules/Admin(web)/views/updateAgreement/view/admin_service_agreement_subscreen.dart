@@ -223,36 +223,73 @@ class _AdminServiceAgreementSubscreenState
                           ),
                           ...products.map((pm.ProductModel item) {
                             final originalQty = adminPro.originalProductsMapAd[item.productId] ?? 0;
+                            final isNewItem = item.salesCount > originalQty;
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 8.0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(text: item.productName, fontSize: font14, fontweight: wt500),
-                                        Text_Widget(text: "Original Qty: $originalQty", fontSize: font10, color: Colors.grey),
-                                      ],
-                                    ),
-                                  ),
                                   Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      IconButton(
-                                        onPressed: () => adminPro.decrementAdProductQty(item),
-                                        icon: const Icon(Icons.remove_circle_outline, color: blue3F9D, size: 20),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: item.productName, fontSize: font14, fontweight: wt500),
+                                            Text_Widget(text: "Original Qty: $originalQty", fontSize: font10, color: Colors.grey),
+                                          ],
+                                        ),
                                       ),
-                                      Container(
-                                        constraints: const BoxConstraints(minWidth: 30),
-                                        alignment: Alignment.center,
-                                        child: Text_Widget(text: item.salesCount.toString(), fontSize: font14, fontweight: wt600),
-                                      ),
-                                      IconButton(
-                                        onPressed: () => adminPro.incrementAdProductQty(item),
-                                        icon: const Icon(Icons.add_circle_outline, color: blue3F9D, size: 20),
+                                      Row(
+                                        children: [
+                                          IconButton(
+                                            onPressed: () => adminPro.decrementAdProductQty(item),
+                                            icon: const Icon(Icons.remove_circle_outline, color: blue3F9D, size: 20),
+                                          ),
+                                          Container(
+                                            constraints: const BoxConstraints(minWidth: 30),
+                                            alignment: Alignment.center,
+                                            child: Text_Widget(text: item.salesCount.toString(), fontSize: font14, fontweight: wt600),
+                                          ),
+                                          IconButton(
+                                            onPressed: () => adminPro.incrementAdProductQty(item),
+                                            icon: const Icon(Icons.add_circle_outline, color: blue3F9D, size: 20),
+                                          ),
+                                        ],
                                       ),
                                     ],
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 0.0),
+                                    child: Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 100,
+                                          child: RadioListTile<String>(
+                                            title: const Text("Sale", style: TextStyle(fontSize: 12)),
+                                            value: 'Sale',
+                                            groupValue: item.plans.isEmpty ? 'Sale' : item.plans,
+                                            onChanged: (v) => adminPro.setProductPlanAd(item, v!),
+                                            activeColor: blue3F9D,
+                                            contentPadding: EdgeInsets.zero,
+                                            dense: true,
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: 110,
+                                          child: RadioListTile<String>(
+                                            title: const Text("Facility", style: TextStyle(fontSize: 12)),
+                                            value: 'Facility',
+                                            groupValue: item.plans.isEmpty ? 'Sale' : item.plans,
+                                            onChanged: (v) => adminPro.setProductPlanAd(item, v!),
+                                            activeColor: blue3F9D,
+                                            contentPadding: EdgeInsets.zero,
+                                            dense: true,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),

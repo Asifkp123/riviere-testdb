@@ -1111,14 +1111,17 @@ class RouteListManager extends StatelessWidget {
                                           if (status == "YES") {
                                
                                             provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
-                                            provider.fetchAllStockTransferData(routeNumber: item.routeNumber??'');
+                                            provider.fetchAllStockTransferData(routeNumber: item.routeNumber??'',);
                                
                                             // provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
                                             // provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
                                             value2.showDailyClosingPageSecond(regionId: regionId,route: item.routeNumber ?? "");
                                           } else {
-                                            value2.showRouteBottleStoreWebScreen(executive: false,routeNumber: item.routeNumber ?? "",passRouteId: item.routeId ?? "",);
+                                            value2.showRouteBottleStoreWebScreen(executive: false,routeNumber: item.routeNumber ?? "",passRouteId: item.routeId ?? "",selectedDriverId: item.transferToExecutiveId);
                                             print("Route Tapped id: ${item.routeId}");
+                                            print("Route addedBy id: ${item.addedBy}");
+                                            print("Route addedBy id: ${item.addedBy}");
+                                            print("Route transferToExecutiveId id: ${item.transferToExecutiveId}");
                                           }
                                         },
                                         child: Container(

@@ -120,9 +120,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                   children: [
                     salesmanPro.isAgreementGenerated?Column(
                 children: [
-                  provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice()
+                ( provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice() ) ||((provider.selectedIndexforinvoice == 1)&&(widget.customerData.extraRequestedCount??0)> 0)
                       ?
-                  widget.customerData.creditCustomerStatus == "PENDING"||widget.customerData.creditCustomerStatus == ""?
+                  widget.customerData.creditCustomerStatus == "PENDING"||widget.customerData.creditCustomerStatus == ""||(widget.customerData.extraRequestedCount??0)> 0?
 
                   AspectRatio(
                     aspectRatio: 1 / 1.41,
@@ -1869,14 +1869,36 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         ),
                                       );
                                     }
-                                    if (salesManPro.soldFocBottles > 0) {
-
+                                    if (salesManPro.soldFocBottles > 0 && widget.customerData.extraRequestedCount==0) {
                                       tableItems.add(
                                         SalesTableItem(
                                           itemName: 'FOC Water',
                                           saleType: 'Facility',
                                           price: 0.0,
                                           quantity: salesManPro.soldFocBottles,
+                                          amount:0.0,
+                                        ),
+                                      );
+                                    }
+                                    if (salesManPro.soldFocBottles == 0 && (widget.customerData.extraRequestedCount??0)!=0) {
+
+                                      tableItems.add(
+                                        SalesTableItem(
+                                          itemName: 'FOC Water',
+                                          saleType: 'Facility',
+                                          price: 0.0,
+                                          quantity: (widget.customerData.extraRequestedCount??0)!,
+                                          amount:0.0,
+                                        ),
+                                      );
+                                    }
+                                    if (salesManPro.soldFocBottles > 0 && (widget.customerData.extraRequestedCount??0)>0) {
+                                      tableItems.add(
+                                        SalesTableItem(
+                                          itemName: 'FOC Water',
+                                          saleType: 'Facility',
+                                          price: 0.0,
+                                          quantity: (salesManPro.soldFocBottles),
                                           amount:0.0,
                                         ),
                                       );
@@ -2900,10 +2922,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                         )),
 
                     // salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
-                    salesmanPro.isAgreementGenerated &&
+                   (salesmanPro.isAgreementGenerated &&
                         salesmanPro.shouldShowInvoice() &&
                         !(salesmanPro.selectedPaymentTypes.length == 1 &&
-                            salesmanPro.selectedPaymentTypes.contains("Coupon"))?
+                            salesmanPro.selectedPaymentTypes.contains("Coupon"))) ||((widget.customerData.extraRequestedCount??0)>0)?
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(
@@ -2982,11 +3004,11 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                   salesmanPro: salesmanPro,
                                   totalAmount: widget.totalAmount,
                                   userPhone: widget.userPhone,
-                                  agreementType: salesmanPro.serviceAgreementType(),showInvoice: true,
+                                  agreementType: salesmanPro.serviceAgreementType(widget.customerData),showInvoice: true,
                                   showDeliveryNote: showDeliveryNote,
                                 );
                               } else if (salesmanPro.isAgreementGenerated && (salesmanPro.shouldShowInvoice() == false || isOnlyCouponPayment)) {
-                                print("eeeeeee");
+                                print("eeeeeee dnende");
                                 CombinedPdfExport.generateAndShareCombinedPdf(
                                   context: context,
                                   customerData: widget.customerData,
@@ -2994,7 +3016,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                   salesmanPro: salesmanPro,
                                   totalAmount: widget.totalAmount,
                                   userPhone: widget.userPhone,
-                                  agreementType: salesmanPro.serviceAgreementType(),showInvoice: false,
+                                  agreementType: salesmanPro.serviceAgreementType(widget.customerData),showInvoice: (widget.customerData.extraRequestedCount??0)>0?true:false,
                                   showDeliveryNote: showDeliveryNote,
                                 );
 
@@ -3355,13 +3377,24 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                       );
                     }
-                    if (salesManPro.extraFiveGallonFacilityQty != 0) {
+                    if ((salesManPro.extraFiveGallonFacilityQty != 0)) {
                       tableItems.add(
                         SalesTableItem(
                           itemName: 'Five Gallon',
                           saleType: 'Facility',
                           price: 0,
                           quantity: salesManPro.extraFiveGallonFacilityQty,
+                          amount: 0,
+                        ),
+                      );
+                    }
+                    if (salesManPro.extraFiveGallonFacilityQty == 0&& (customerData.extraRequestedCount??0)>0) {
+                      tableItems.add(
+                        SalesTableItem(
+                          itemName: 'Five Gallon',
+                          saleType: 'Facility',
+                          price: 0,
+                          quantity: customerData.extraRequestedCount!,
                           amount: 0,
                         ),
                       );
