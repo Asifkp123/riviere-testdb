@@ -3591,6 +3591,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void initializeControllers(CustomerDetailsModel customerDetails) {
+    print("FOC DEBUG: ${customerDetails.focBottlesCount}");
+    print("MFOC DEBUG: ${customerDetails.marketingFocBottlesCount}");
     enquiryCustomerNameCt.text = customerDetails.customerName;
     enquiryCustomerPhoneCt.text = customerDetails.customerPhone;
     enquiryCustomerEmailCt.text = customerDetails.email;
@@ -3660,10 +3662,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerStaffPhoneCt.text = customerDetails.staffPhone;
     }
     // else if (customerDetails.classification == "Watchman") {
-    enquiryCustomerFOCBottleCt.text =
-        customerDetails.focBottlesCount.toString();
-    enquiryCustomerMarketingFOCBottleCt.text =
-        customerDetails.marketingFocBottlesCount.toString();
+    // enquiryCustomerFOCBottleCt.text = customerDetails.focBottlesCount.toString();
+    enquiryCustomerFOCBottleCt.text = (customerDetails.focBottlesCount != null && customerDetails.focBottlesCount! > 0)
+        ? customerDetails.focBottlesCount.toString()
+        : numberOfFocBottles.toString();
+    enquiryCustomerMarketingFOCBottleCt.text = customerDetails.marketingFocBottlesCount.toString();
     // }
     fetchBottlePriceCalculation(customerDetails.requiredBottles.toString());
 
@@ -7140,7 +7143,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<CustomerDetailsModel?> getCustomerDetailsFromEnquiriesDepositPrice(
-      String enquiryId) async {
+      String enquiryId)
+  async {
     debugPrint('Customer enquiryid $enquiryId');
     try {
       final docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
@@ -7541,10 +7545,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<Map<String, dynamic>> marketingFocRequestsList = [];
   List<Map<String, dynamic>> priceApprovalRequestsList = [];
 
-  void fetchFocRequestStatus(String customerId) {
+  Future<void> fetchFocRequestStatus(String customerId) async {
     // Cancel previous subscription if exists
     focSubscription?.cancel();
     focRequestsList.clear();
+    final completer = Completer<void>();
     focSubscription = db
         .collection("FOC_REQUESTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -7565,6 +7570,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
       print(focRequestsList);
       notifyListeners();
+      if (!completer.isCompleted) completer.complete();
     }, onError: (e) {
       print("Error listening to FOC request status: $e");
       focRequestsList = [];
@@ -7572,7 +7578,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       approvedFocBottles = 0;
       focRequestStatus = "";
       notifyListeners();
+      if (!completer.isCompleted) completer.complete();
     });
+    await completer.future;
   }
 
   void fetchMarketingFocRequestStatus(String customerId) {
