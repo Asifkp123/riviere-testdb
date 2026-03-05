@@ -42,8 +42,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             },
             child: TotalAmountCardForHeadCashier(
                 title: "Total Sales Amount",
-                amount: amountFormat(
-                    mainPro.totalSalesAmount),
+                amount: amountFormat(mainPro.totalSalesAmount),
                 amountColor: blue3F9D),
           );
         }),
@@ -242,8 +241,12 @@ class StatsGridForHeadCashier extends StatelessWidget {
             DateTime endOfDay =
                 DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-            cashierProvider.fetchCouponReportsByRouteHeadCashier(
-                startOfDay, endOfDay, adminRegionId, 'CASHIER');
+            HeadCashierMainProvider headMainPro =
+                Provider.of<HeadCashierMainProvider>(context, listen: false);
+
+            headMainPro.fetchCouponReportsByRouteHeadCashier(
+                startOfDay, endOfDay, adminRegionId, 'CASHIER',
+                staffId: cashierProvider.selectedSalesExecutiveId);
             provider.showSaleByCoupenScreen(adminRegionId);
           },
           child: StatCardForHeadCashier(
@@ -288,6 +291,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
 
             return InkWell(
               onTap: () {
+                CashierProvider cashierProvider =
+                    Provider.of<CashierProvider>(context, listen: false);
                 final dateProvider =
                     Provider.of<HeadCashierDashboardScreenProvider>(context,
                         listen: false);
@@ -304,8 +309,9 @@ class StatsGridForHeadCashier extends StatelessWidget {
                     59,
                     999);
 
-                mainprovider.fetchCouponSalesForHeadCashier(adminRegionId,
-                    firstDate, endDate, mainprovider.selectedSalesReportRoute);
+                mainprovider.fetchCouponSalesForHeadCashierNew(adminRegionId,
+                    firstDate, endDate, mainprovider.selectedSalesReportRoute,
+                    staffId: cashierProvider.selectedSalesExecutiveId);
                 provider.showCouponBookSaleScreen(adminRegionId);
               },
               child: StatCardForHeadCashier(

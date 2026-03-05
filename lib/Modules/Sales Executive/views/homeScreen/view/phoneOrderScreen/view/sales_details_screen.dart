@@ -3932,7 +3932,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         return;
       }
 
-      if (salesmanPro.checkGrandAmountEqual) {
+      if (salesmanPro.checkGrandAmountEqual && widget.customerData.isCreditCustomer !='YES') {
         showSnackbar(
             context, "The entered amount does not match the total amount");
         return;
