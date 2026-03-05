@@ -348,7 +348,7 @@ class _CancelSalesDetailsScreenForBuildingState
                           salesmanPro.clearReturnControllers();
                           salesmanPro.clearLostControllers();
                           salesmanPro.clearCancelAgreement();
-                          salesmanPro.clearSaleDetailsControllers();
+                          salesmanPro.clearSaleDetailsControllers(null);
                           salesmanPro.notifyAgreementPdf(false);
 
                           var fetchedCustomerDetails =

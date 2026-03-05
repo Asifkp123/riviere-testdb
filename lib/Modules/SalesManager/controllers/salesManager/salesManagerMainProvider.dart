@@ -9340,34 +9340,59 @@ bool isDeliveryLoading = false;
       String addedregion,
       int finalBottleCount,
       String customerId,
-      )
-  async {
+      String requestFrom,
+      ) async {
 
-    db.collection("FOC_REQUESTS").doc(id).set({
-      'STATUS':'APPROVED',
-      'APPROVED_BY_ID':addedbyId,
-      'APPROVED_BY_NAME':addedByName,
-      'APPROVED_BY_PHONE':addedByPhone,
-      'APPROVED_TIME':DateTime.now(),
+    // Update FOC_REQUESTS status
+    await db.collection("FOC_REQUESTS").doc(id).set({
+      'STATUS': 'APPROVED',
+      'APPROVED_BY_ID': addedbyId,
+      'APPROVED_BY_NAME': addedByName,
+      'APPROVED_BY_PHONE': addedByPhone,
+      'APPROVED_TIME': DateTime.now(),
       'REQUIRED_BOTTLES': finalBottleCount,
       'APPROVED_FOC_BOTTLES': finalBottleCount,
-    },SetOptions(merge: true));
+    }, SetOptions(merge: true));
 
+    // Check if customer exists
     var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+
+    // Base update map
+    Map<String, dynamic> customerUpdateData = {};
+    if (requestFrom == "EXTRA_FOC") {
+     customerUpdateData = {
+        'EXTRA_APPROVED_FOC_COUNT': finalBottleCount,
+        'FOC_STATUS': 'APPROVED',
+      };
+    }else{
+     customerUpdateData = {
+        'APPROVED_FOC_BOTTLES': finalBottleCount,
+        'FOC_STATUS': 'APPROVED',
+      };
+
+    }
+
+    // 🔥 Add EXTRA_FOC fields when requestFrom == "EXTRA_FOC"
+    if (requestFrom == "EXTRA_FOC") {
+      customerUpdateData.addAll({
+        'EXTRA_FOC_REQUEST_STATUS': 'YES',
+        'EXTRA_FOC_REQUESTED': finalBottleCount,
+      });
+    }
+
     if (customerDoc.exists) {
-      db.collection("CUSTOMERS").doc(customerId).set({
-        'APPROVED_FOC_BOTTLES': finalBottleCount,
-        'FOC_STATUS': 'APPROVED',
-      }, SetOptions(merge: true));
+      await db.collection("CUSTOMERS").doc(customerId).set(
+        customerUpdateData,
+        SetOptions(merge: true),
+      );
     } else {
-      db.collection("ENQUIRIES").doc(enquiryId).set({
-        'APPROVED_FOC_BOTTLES': finalBottleCount,
-        'FOC_STATUS': 'APPROVED',
-      }, SetOptions(merge: true));
+      await db.collection("ENQUIRIES").doc(enquiryId).set(
+        customerUpdateData,
+        SetOptions(merge: true),
+      );
     }
 
     notifyListeners();
-
   }
 
   void removeFocFromList(String id) {

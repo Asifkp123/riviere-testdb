@@ -27,6 +27,7 @@ class FOCCombinedModel {
   final String? customerLat;
   final String? customerLong;
   final String? focStatus;
+  final String? requestFrom;
 
   FOCCombinedModel({
     this.id,
@@ -53,6 +54,7 @@ class FOCCombinedModel {
     this.customerLat,
     this.customerLong,
     this.focStatus,
+    this.requestFrom,
   });
 
   factory FOCCombinedModel.fromData({
@@ -87,6 +89,7 @@ class FOCCombinedModel {
       customerLat: focData?['LATITUDE']?.toString(),
       customerLong: focData?['LONGITUDE']?.toString(),
       focStatus: focData?['STATUS']?.toString(),
+      requestFrom: focData?['REQUEST_FROM']?.toString(),
     );
   }
 

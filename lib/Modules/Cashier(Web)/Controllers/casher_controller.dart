@@ -16745,7 +16745,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> submitCouponTransfer(
-      BuildContext context, String cashierId) async {
+      BuildContext context, String cashierId)
+  async {
     try {
       isSubmittingCouponTransfer = true;
       notifyListeners();
@@ -16828,7 +16829,8 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchSelectedStaffCoupons(String staffId) async {
+  Future<void> fetchSelectedStaffCoupons(String staffId)
+  async {
     if (isFetchingStaffCoupons) return;
 
     try {

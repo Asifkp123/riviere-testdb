@@ -2294,6 +2294,7 @@ class SalesManProvider extends ChangeNotifier {
     try {
       numberOfCoupons = 0;
 
+
       final int stockCount = await getStockCount(routeID, productID);
       if (stockCount <= 0) {
         showWarningSnackBar(context, '❌ Stock not available');
@@ -2327,7 +2328,7 @@ class SalesManProvider extends ChangeNotifier {
       if (agreements.contains(AgreementType.extra)) {
         if (enteredDsrQty < maxSale - extraQty) {
           if (enteredDsrQty >= activeDsr) {
-            setSoldFocCount();
+            setSoldFocCount(customerData);
           } else {
             dsrSaleCount++;
           }
@@ -2398,7 +2399,7 @@ class SalesManProvider extends ChangeNotifier {
       // UI Update
       // -------------------------------
       returnDsrCt.text = dsrReturnCount.toString();
-      updateReturnDsrAndFocController();
+      updateReturnDsrAndFocController(customerData);
       selectedPaymentTypes.clear();
       salesDetailsGrandTotalSum(customerData);
     } finally {
@@ -2407,50 +2408,80 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  void setSoldFocCount() {
+  void setSoldFocCount(CustomerDetailsModel customerData) {
     final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
     soldFocBottles = foc;
-    updateReturnDsrAndFocController(); // Sync the combined controller
+    updateReturnDsrAndFocController(customerData); // Sync the combined controller
     notifyListeners();
   }
 
   /// Updates the returnDsrAndFocCt controller based on actual dsrReturnCount and soldFocBottles values
   /// This ensures the combined Return field shows: dsrReturnCount + soldFocBottles
-  void updateReturnDsrAndFocController() {
-    // Use actual values, not text controllers, to avoid sync issues
-    returnDsrAndFocCt.text = (dsrReturnCount + soldFocBottles).toString();
+  void updateReturnDsrAndFocController(CustomerDetailsModel customerData) {
+    final extra = customerData.extraRequestedCount ?? 0;
+
+    final result = (dsrReturnCount + soldFocBottles) - extra;
+
+    // If result < 0, use 0
+    returnDsrAndFocCt.text = (result < 0 ? 0 : result).toString();
   }
+  int _approvedFocCount = 0;
 
   void setFocSelectedCount(
-      int count, int approvedFocBottles, BuildContext context,
-      {int? activeDsr}) {
-    // Get current FOC count
-    final currentFoc = soldFocBottles;
-    final isIncrementing = count > currentFoc;
+      int count,
+      int approvedFocBottles,
+      int approvedFocCount,
+      BuildContext context, {
+        int? activeDsr,
+      }) {
+    _approvedFocCount = approvedFocCount; // ✅ save for use in return calc
 
-    // Allow FOC to be added in parallel with DSR (no restriction on DSR being at max)
-    // FOC can be incremented independently as long as it's within approved limit
+    final int minAllowed = approvedFocCount > 0 ? approvedFocCount : 0;
+    final int maxAllowed = approvedFocCount > 0
+        ? approvedFocCount + approvedFocBottles
+        : approvedFocBottles;
 
-    // If count is <= 0 → set 0
-    if (count <= 0) {
-      focSelectedCountCT.text = '0';
-      soldFocBottles = 0;
+    // Below minimum
+    if (count < minAllowed) {
+      focSelectedCountCT.text = minAllowed.toString();
+      soldFocBottles = minAllowed;
+
+      if (approvedFocCount > 0) {
+        showWarningSnackBar(
+          context,
+          '⚠️ Minimum allowed FOC is $approvedFocCount.',
+        );
+      }
+
+      returnCountUpdate();
+      notifyListeners();
+      return;
     }
-    // If count is within limit → allow
-    else if (count <= approvedFocBottles) {
+
+    // Within allowed range
+    if (count <= maxAllowed) {
       focSelectedCountCT.text = count.toString();
       soldFocBottles = count;
     }
-    // If count reaches or exceeds limit → cap to approved max & show warning
+    // Above maximum
     else {
-      focSelectedCountCT.text = approvedFocBottles.toString();
-      soldFocBottles = approvedFocBottles;
+      focSelectedCountCT.text = maxAllowed.toString();
+      soldFocBottles = maxAllowed;
+
       showWarningSnackBar(
-          context, '⚠️ You can add up to $approvedFocBottles FOC bottles.');
+        context,
+        '⚠️ Maximum allowed FOC is $maxAllowed.',
+      );
     }
 
-    updateReturnDsrAndFocController(); // Sync the combined controller
+    returnCountUpdate();
     notifyListeners();
+  }
+
+  void returnCountUpdate() {
+    // ✅ Return only increases up to existingFoc (approvedFocCount), not beyond
+    final int focForReturn = soldFocBottles.clamp(0, _approvedFocCount);
+    returnDsrAndFocCt.text = (dsrReturnCount + focForReturn).toString();
   }
 
   void setMfocSelectedCount(
@@ -2529,7 +2560,7 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  clearAgreements() {
+  clearAgreements(CustomerDetailsModel customerData) {
     if (selectedSaleAgreements.isNotEmpty) {
       dsrReturnCount = 0;
       dsrSaleCount = 0;
@@ -2537,13 +2568,13 @@ class SalesManProvider extends ChangeNotifier {
       soldMfocBottles = 0;
       returnDsrCt.text = '0';
       focSelectedCountCT.text = '0';
-      updateReturnDsrAndFocController();
+      updateReturnDsrAndFocController(customerData);
       selectedSaleAgreements.clear();
     }
     notifyListeners();
   }
 
-  clearAgreementsCancel() {
+  clearAgreementsCancel(CustomerDetailsModel customerData) {
     dsrReturnCount = 0;
     dsrSaleCount = 0;
     soldFocBottles = 0;
@@ -2551,12 +2582,14 @@ class SalesManProvider extends ChangeNotifier {
     returnDsrCt.text = '0';
     focSelectedCountCT.text = '0';
     mFocSelectedCountCT.text = '0';
-    updateReturnDsrAndFocController();
+    updateReturnDsrAndFocController(customerData);
     notifyListeners();
   }
 
   /// 🔄 Resets all sale/return values when invalid input (like exceeding stock/max) occurs.
-  void resetSaleAndReturnCounts({
+  void resetSaleAndReturnCounts(
+      CustomerDetailsModel customerData,
+      {
     bool resetTextField = true,
     String? resetValue,
   }) {
@@ -2564,7 +2597,7 @@ class SalesManProvider extends ChangeNotifier {
     dsrReturnCount = 0;
     positiveOnlyGrandTotal = 0;
     dsrSaleCount = 0;
-    soldFocBottles = 0;
+    // soldFocBottles = 0;
     soldMfocBottles = 0;
     fiveGallonReturnQuantity = 0;
     extraFiveGallonFacilityQty = 0;
@@ -2582,8 +2615,17 @@ class SalesManProvider extends ChangeNotifier {
       returnDsrCt.text = resetValue ?? '0';
       focSelectedCountCT.text = '0';
       mFocSelectedCountCT.text = '0';
-      updateReturnDsrAndFocController();
+      updateReturnDsrAndFocController(customerData);
     }
+
+    if ((customerData.extraRequestedCount ?? 0) > 0) {
+      soldFocBottles = (customerData.extraRequestedCount??0);
+      focSelectedCountCT.text = (customerData.extraRequestedCount??0).toString();
+
+    } else {
+      soldFocBottles = 0;
+    }
+
 
     // Optional: clear any temporary selections or flags
     selectedPaymentTypes.clear();
@@ -2673,7 +2715,7 @@ class SalesManProvider extends ChangeNotifier {
 
       // 🔹 Update return field and UI
       returnDsrCt.text = dsrReturnCount.toString();
-      updateReturnDsrAndFocController(); // Sync the combined controller
+      updateReturnDsrAndFocController(customerData); // Sync the combined controller
       selectedPaymentTypes.clear();
       salesDetailsGrandTotalSum(customerData);
 
@@ -2839,11 +2881,8 @@ class SalesManProvider extends ChangeNotifier {
       soldFocBottles = 0;
       focSelectedCountCT.text = '0';
     } else if (agreements.isEmpty) {
-      // enteredReturnCount is the combined value (dsrReturnCount + soldFocBottles)
-      // We need to split it correctly
       int combinedReturn = enteredReturnCount.clamp(0, activeDsr + focBottles);
 
-      // Calculate how much can be DSR return vs FOC
       if (combinedReturn <= activeDsr) {
         // All return is DSR, no FOC
         dsrReturnCount = combinedReturn;
@@ -2894,7 +2933,7 @@ class SalesManProvider extends ChangeNotifier {
 
     // 🔹 Update UI and notify listeners
     returnDsrCt.text = dsrReturnCount.toString();
-    updateReturnDsrAndFocController(); // Sync the combined controller
+    updateReturnDsrAndFocController(customerData); // Sync the combined controller
     selectedPaymentTypes.clear();
     notifyListeners();
 
@@ -2905,9 +2944,9 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   /// Returns the persistent returnDsrAndFocCt controller (updated version of sumOfDsrAndFOC)
-  TextEditingController sumOfDsrAndFOC() {
+  TextEditingController sumOfDsrAndFOC(CustomerDetailsModel customerData) {
     // Update the persistent controller before returning it
-    updateReturnDsrAndFocController();
+    updateReturnDsrAndFocController(customerData);
     return returnDsrAndFocCt;
   }
 
@@ -5001,14 +5040,14 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  clearSaleDetailsControllers() {
+  clearSaleDetailsControllers(CustomerDetailsModel? customerData) {
     selectedCoupons.clear();
     _isProcessing = false;
     phoneOrderPaymentStatus = '';
     bankTransferAmount = 0;
     returnDsrCt.text = "0";
     focSelectedCountCT.text = "0";
-    updateReturnDsrAndFocController();
+    updateReturnDsrAndFocController(customerData!);
     selectedPaymentTypes = [];
     selectedSaleAgreements = [];
     selectedSalePaymentType = '';
@@ -5905,6 +5944,11 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["CARD"] = 0.0;
       salesMap["COUPON"] = 0.0;
 
+      if((customerData.extraRequestedCount??0)>0){
+        salesMap["EXTRA_APPROVED_FOC_COUNT"]=customerData.extraRequestedCount;
+        salesMap["IS_EXTRA_APPROVED_FOC_BILL"]='YES';
+      }
+
       String couponText = paymentControllers['Coupon']?.text ?? '';
       double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
 
@@ -6502,10 +6546,40 @@ class SalesManProvider extends ChangeNotifier {
       print(
           "dsr bottles count ${customerData.dsrBottles}  $extraFiveGallonDepositQty $extraFiveGallonFacilityQty $totalReturnBottles $totalLostBottles");
       print("totalDsrBottles $totalDsrBottles");
-      await db.collection("CUSTOMERS").doc(customerData.customerId).update({
+
+      Map<String, dynamic> customerUpdateMap = {
         'LAST_SERVICE_DATE': DateTime.now(),
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
-      });
+      };
+
+      if ((customerData.extraRequestedCount ?? 0) != 0) {
+        final DocumentSnapshot customerDoc = await db
+            .collection("CUSTOMERS")
+            .doc(customerData.customerId)
+            .get();
+
+        if (customerDoc.exists) {
+          final Map<String, dynamic> latestData =
+          customerDoc.data() as Map<String, dynamic>;
+
+          final int currentApproved =
+          (latestData['APPROVED_FOC_BOTTLES'] ?? 0) as int;
+          final int newApproved =
+              currentApproved + (customerData.extraRequestedCount ?? 0);
+
+          customerUpdateMap.addAll({
+            'EXTRA_FOC_REQUESTED': 0,
+            'EXTRA_FOC_REQUEST_STATUS': 'NO',
+            'APPROVED_FOC_BOTTLES': newApproved,
+          });
+        }
+      }
+
+      await db
+          .collection("CUSTOMERS")
+          .doc(customerData.customerId)
+          .update(customerUpdateMap);
+
       updateCustomerProducts(
         customerData,
         key,
@@ -6574,7 +6648,7 @@ class SalesManProvider extends ChangeNotifier {
           userData["regionId"] ?? "",
           routeForStockCalculation,
           "${customerData.route}_$key",
-          userData["userId"] ?? "",
+          userData["userId"] ?? "",customerData,
         );
       }
 
@@ -6742,10 +6816,14 @@ class SalesManProvider extends ChangeNotifier {
         (int.tryParse(returnDsrCt.text) ?? 0) +
             (int.tryParse(focSelectedCountCT.text) ?? 0));
 
+    print('${(int.tryParse(returnDsrCt.text) ?? 0) +
+        (int.tryParse(focSelectedCountCT.text) ?? 0)} kMKRFMRKFR ');
+
     int totalRedeemedQty = selectedCoupons.fold(
       0,
       (sum, c) => sum + c.redeemedCount,
     );
+
     salesMap["NUMBER_OF_COUPONS"] = totalRedeemedQty;
     salesMap["COUPON_COUNT"] = totalRedeemedQty;
 
@@ -6802,7 +6880,7 @@ class SalesManProvider extends ChangeNotifier {
       String phoneOrderId) async {
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
-    if (selectedSaleAgreements.contains(AgreementType.extra)) {
+    if (selectedSaleAgreements.contains(AgreementType.extra) || (customerData.extraRequestedCount??0)>0) {
       print("sdffffffffffffffff ");
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
@@ -7882,6 +7960,13 @@ class SalesManProvider extends ChangeNotifier {
         salesMap['RETURN_AMOUNT'] = 0;
         agreementMap['GRAND_TOTAL'] = salesDetailsGrandTotal;
         salesMap['GRAND_TOTAL'] = salesDetailsGrandTotal;
+        if((customerData.extraRequestedCount??0)>0){
+          salesMap['EXTRA_APPROVED_FOC_COUNT'] = customerData.extraRequestedCount;
+          salesMap["IS_EXTRA_APPROVED_FOC_BILL"]='YES';
+
+          agreementMap['EXTRA_APPROVED_FOC_COUNT'] = customerData.extraRequestedCount;
+          agreementMap["IS_EXTRA_APPROVED_FOC_BILL"]='YES';
+        }
         break;
 
       case "RETURN":
@@ -7965,6 +8050,7 @@ class SalesManProvider extends ChangeNotifier {
       "FACILITY": facility,
       "TOTAL_PRICE": deposit * customerData.fiveGallonBottle.depositPrice,
       "TOTAL_COUNT": totalCount,
+      'EXTRA_APPROVED_FOC_COUNT' : customerData.extraRequestedCount,
     };
     String couponText = paymentControllers['Coupon']?.text ?? '';
     double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
@@ -10273,7 +10359,7 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  String serviceAgreementType() {
+  String serviceAgreementType(CustomerDetailsModel? customerData) {
     List<String> types = [];
     if (extraFiveGallonDepositQty != 0 ||
         extraFiveGallonFacilityQty != 0 ||
@@ -10296,6 +10382,10 @@ class SalesManProvider extends ChangeNotifier {
 
     if (isCancelAgreement == "YES") {
       types.add("Cancel");
+    }
+
+    if(customerData!=null && (customerData.extraRequestedCount??0)>0){
+      types.add("Foc Extra");
     }
 
     return types.isNotEmpty ? types.join(", ") : "None";
@@ -10945,7 +11035,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> decrementInStocks(String routeId, String regionId,
-      String routeNumber, String billId, String userId) async {
+      String routeNumber, String billId, String userId,CustomerDetailsModel? customerData,) async {
     if (kDebugMode) {
       print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
@@ -11107,6 +11197,20 @@ class SalesManProvider extends ChangeNotifier {
             .where('ADDED_BY_DATE',
                 isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
+
+        // Query: Aggregate total extra FOC count for today (to offset RETURN_BOTTLES)
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('IS_EXTRA_APPROVED_FOC_BILL', isEqualTo: 'YES')
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('EXTRA_APPROVED_FOC_COUNT'))
+            .get(),
+
       ]);
 
       final stockDoc = futures[0] as DocumentSnapshot;
@@ -11123,6 +11227,8 @@ class SalesManProvider extends ChangeNotifier {
       final couponTransferDocs = futures[11] as QuerySnapshot;
       final couponBillDocs = futures[12] as QuerySnapshot;
       final serviceReturnQuery = futures[13] as QuerySnapshot;
+      final AggregateQuerySnapshot totalFocDeductionQuery = futures[14] as AggregateQuerySnapshot;
+
       print("==================DEBUG COUPON QUERIES==================");
 
       print("userId: $userId");
@@ -11301,12 +11407,19 @@ class SalesManProvider extends ChangeNotifier {
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
 
       print(mfocBottleCount);
-      print("mfocBottleCount");
       final int updatedFilledStock = actualFilledGallonStock -
           (filledSoldCount + filledDamage + focBottleCount + mfocBottleCount);
+      print("mfocBottleCount - FOC $focBottleCount ${customerData?.extraRequestedCount!} KRKNF $updatedFilledStock");
+
+      // final int updatedEmptyStock =
+      //     actualEmptyGallonStock + (returnBottleCount - emptyDamage)  - (customerData?.extraRequestedCount??0);
+      final int totalFocDeduction =
+          totalFocDeductionQuery.getSum('EXTRA_APPROVED_FOC_COUNT')?.toInt() ?? 0;
 
       final int updatedEmptyStock =
-          actualEmptyGallonStock + (returnBottleCount - emptyDamage);
+          actualEmptyGallonStock + (returnBottleCount - emptyDamage)
+              - totalFocDeduction;
+      print('Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
 
       Map<String, String> allBillProducts = {};
       Map<String, int> productSalesMap = {};
@@ -11714,21 +11827,6 @@ class SalesManProvider extends ChangeNotifier {
       print("Stock increment completed successfully");
     } catch (e) {
       print("Error while incrementing stock: $e");
-    }
-  }
-
-  Future<void> processStockOperations(String billId, String routeId,
-      String regionId, String routeNumber) async {
-    try {
-      await decrementInStocks(routeId, regionId, routeNumber, billId, '');
-      print("Decrement operation completed successfully");
-
-      await Future.delayed(const Duration(milliseconds: 500));
-
-      await incrementInStocks(billId, routeId, regionId, routeNumber);
-      print("Increment operation completed successfully");
-    } catch (e) {
-      print("Error in stock operations: $e");
     }
   }
 
@@ -13303,7 +13401,7 @@ class SalesManProvider extends ChangeNotifier {
         userData["regionId"] ?? "",
         customerData.route,
         "${customerData.route}_$key",
-        userData["userId"] ?? "",
+        userData["userId"] ?? "",customerData,
       );
     } else {
       await db
@@ -13317,7 +13415,7 @@ class SalesManProvider extends ChangeNotifier {
         userData["regionId"] ?? "",
         customerData.route,
         "${customerData.route}_$key",
-        userData["userId"] ?? "",
+        userData["userId"] ?? "",customerData,
       );
     }
   }
@@ -15229,6 +15327,12 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print("Error fetching coupons: $e");
     }
+  }
+
+  void setApprovedFocCount(int count){
+    focSelectedCountCT.text=count.toString();
+    soldFocBottles = count;
+    notifyListeners();
   }
 
   // add enquary for all coupons

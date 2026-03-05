@@ -1130,7 +1130,7 @@ class Serviceagreementinvoicescreen extends StatelessWidget {
                             AgreementPdfExportSR.generateAndShareAgreementPdf(
                               customerData: customerData,
                               totalAmount: totalAmount,
-                              userPhone: userPhone, salesmanPro: Provider.of<SalesManProvider>(context, listen: false), agreementType: salesmanPro.serviceAgreementType(),
+                              userPhone: userPhone, salesmanPro: Provider.of<SalesManProvider>(context, listen: false), agreementType: salesmanPro.serviceAgreementType(null),
                             );
                           }
 
