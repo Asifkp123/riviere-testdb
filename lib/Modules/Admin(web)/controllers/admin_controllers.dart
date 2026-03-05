@@ -1329,7 +1329,8 @@ class AdminProvider with ChangeNotifier {
   bool isAddingRegion = false;
 
   Future<void> addRegionsForAdmin(
-      BuildContext context, String from, String oldId) async {
+      BuildContext context, String from, String oldId)
+  async {
     try {
       isAddingRegion = true;
 
@@ -1600,7 +1601,8 @@ class AdminProvider with ChangeNotifier {
   /// Delete region
   bool isDeletingRegion = false;
   Future<void> deleteRegionForAdmin(
-      BuildContext context, String regionId) async {
+      BuildContext context, String regionId)
+  async {
     try {
       isDeletingRegion = true;
       notifyListeners();
