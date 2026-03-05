@@ -868,7 +868,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                 double unitPrice;
                                                                 if (widget.customerData.customerTaxCategory == "INCLUDING") {
                                                                   print(rate);
-                                                                  print("raterate111");
+                                                                  print("rateratesssssss111");
                                                                   // Rate includes VAT, extract base price
                                                                   unitPrice = rate / 1.05;
                                                                 } else {

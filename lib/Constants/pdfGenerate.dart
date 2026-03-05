@@ -34,6 +34,7 @@ class InvoicePDFGenerator {
     required CustomerDetailsModel model,
     bool? showDeliveryNote,
   }) async {
+    print("ddddddddddddddddddddddd");
     final bool shouldShowDeliveryNote =
         showDeliveryNote ??
             !(model.creditCustomerStatus == "PENDING" ||
@@ -1077,7 +1078,7 @@ class InvoicePDFGenerator {
     String taxCategory = "INCLUDING",
     bool showDeliveryNote = false,
   }) {
-    print("fbjnfgkjtnjkg");
+    print("fbjnfgkjtnaaaaaaaaaaaaaajkg");
     final outputDateTimeInvoiceFormat = DateFormat('dd-MM-yyyy');
 
     return pw.Container(
@@ -1400,9 +1401,10 @@ class InvoicePDFGenerator {
           pw.SizedBox(height: 10),
 
           // Total Amount
-          showDeliveryNote
-              ? pw.SizedBox()
-              : pw.Row(
+          // showDeliveryNote
+          //     ? pw.SizedBox()
+          //     :
+          pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.end,
             children: [
               pw.Padding(
