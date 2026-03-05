@@ -372,9 +372,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     bool isApproved = focProvider.getApprovalStatus(id);
-
-    print('${customerType.customerId} FRFRKFMRFMRF ');
-
+    
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
@@ -675,7 +673,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                               context,
                               addedRegion,
                               updatedBottleCount,
-                              customerType.customerId??"",
+                              customerType.customerId??"",customerType.requestFrom??"",
 
                             );
                             await salesManagerPro.removeApprovedItem(id, index, context);
@@ -721,7 +719,13 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                 }
               ),
             ],
-          )
+          ),
+          Visibility(
+              visible: customerType.requestFrom=='EXTRA_FOC',
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text('Extra',),
+              ))
         ],
       ),
     );

@@ -547,7 +547,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 listen: false);
                                         salesmanPro.toggleDismiss();
                                         salesmanPro
-                                            .clearSaleDetailsControllers();
+                                            .clearSaleDetailsControllers(customerDetailsModel);
                                         salesmanPro
                                             .clearExtraAgreementControllers();
                                         salesmanPro.clearReturnControllers();
@@ -592,7 +592,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       Navigator.pop(context);
                                       if (customerDetailsModel != null) {
                                         salesmanPro.clearProducts();
-                                        salesmanPro.clearSaleDetailsControllers();
+                                        salesmanPro.clearSaleDetailsControllers(customerDetailsModel);
                                         salesmanPro.clearExtraAgreementControllers();
                                         salesmanPro.clearLostControllers();
                                         salesmanPro.clearCancelAgreement();
@@ -600,7 +600,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         salesmanPro.setReturnAccessoriesList(customerDetailsModel);
                                         salesmanPro.clearReturnControllers();
                                         salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
-                                        salesmanPro.clearAgreements();
+                                        salesmanPro.clearAgreements(customerDetailsModel);
                                         // salesmanPro.clearInHandControllers();
                                         // salesmanPro.clearCouponSelection();
                                         salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
