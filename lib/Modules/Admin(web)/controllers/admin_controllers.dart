@@ -615,6 +615,7 @@ class AdminProvider with ChangeNotifier {
   List<pm.ProductModel> currentProductsAd = [];
   double customerBottlePriceAd = 0;
   Map<String, int> originalProductsMapAd = {};
+  Map<String, String> originalProductsPlanMapAd = {};
   Map<String, CouponModel> customerCouponsAd = {};
   Map<String, Map<String, int>> originalCouponsMapAd = {};
   bool isLoadingCouponsAd = false;
@@ -716,6 +717,7 @@ class AdminProvider with ChangeNotifier {
     currentProductsAd = customerData.products.values.map((p) {
       final prod = p as ProductsModel;
       originalProductsMapAd[prod.productId] = prod.quantity;
+      originalProductsPlanMapAd[prod.productId] = prod.plans.isEmpty ? 'Sale' : prod.plans;
       return pm.ProductModel(
         prod.productId,
         prod.productImage,
@@ -723,7 +725,7 @@ class AdminProvider with ChangeNotifier {
         prod.price,
         prod.quantity,
         true, // isSelected
-        prod.plans,
+        prod.plans.isEmpty ? 'Sale' : prod.plans,
         prod.productCategory,
         0.0, // offerPrice
         0.0, // offPrice
@@ -777,6 +779,11 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  void setProductPlanAd(pm.ProductModel item, String plan) {
+    item.plans = plan;
+    notifyListeners();
+  }
+
   void addExtraProductAd(ProductClass product, CustomerDetailsModel customerData) {
     // Check if product already exists in current list
     int index = currentProductsAd.indexWhere((element) => element.productId == product.productId);
@@ -817,7 +824,8 @@ class AdminProvider with ChangeNotifier {
     for (var item in currentProductsAd) {
       int initialQty = originalProductsMapAd[item.productId] ?? 0;
       if (item.salesCount > initialQty) {
-        total += (item.salesCount - initialQty) * item.price;
+        double price = (item.plans == 'Facility') ? 0.0 : item.price;
+        total += (item.salesCount - initialQty) * price;
       }
     }
     return total;
@@ -854,7 +862,8 @@ class AdminProvider with ChangeNotifier {
             "IMAGE_URL": item.productImage,
             "CATEGORY": item.productCategory,
           };
-          extraAmount += diff * item.price;
+          double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
+          extraAmount += diff * itemPrice;
         }
       }
 
@@ -936,8 +945,19 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      if ((extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) || 
-          (cancelBottlesTotal > 0 || cancelProducts.isNotEmpty) ||
+      bool productsChanged = false;
+      for (var item in currentProductsAd) {
+        int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        String initialPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+        if (item.salesCount != initialQty || item.plans != initialPlan) {
+          productsChanged = true;
+          break;
+        }
+      }
+
+      if ((extraDeposit > 0 || extraFacility > 0) || 
+          (cancelBottlesTotal > 0) ||
+          productsChanged ||
           couponsChanged ||
           availableCouponsAd.any((c) => c.isSelected ?? false)) {
         
@@ -1048,6 +1068,55 @@ class AdminProvider with ChangeNotifier {
           "inHandProducts": inHandProductData, // Use the recalculated results
           "UPDATED_AT": FieldValue.serverTimestamp(),
         });
+
+        // 8. Log the update to UPDATE_AGREEMENTS
+        String updateDocId = "${timestamp}_UPDATE";
+        Map<String, dynamic> updateHistoryMap = {
+          "ENQUIRY_ID": updateDocId,
+          "CUSTOMER_CATEGORY": customerData.classification,
+          "BUILDING_NAME": customerData.buildingName,
+          "BUILDING_ID": customerData.buildingId,
+          "CUSTOMER_NAME": customerData.customerName,
+          "CUSTOMER_PHONE": customerData.customerPhone,
+          "CUSTOMER_ID": customerData.customerId,
+          "ROUTE_NUMBER": customerData.route,
+          "BUILDING_NUMBER": customerData.buildingNumber,
+          "DND_STATUS": customerData.dndStatus,
+          "RECENTLY_ADDED": "NO",
+          "VACATION_STATUS": customerData.vacationRemarks.isNotEmpty ? "YES" : "NO",
+          "ENQUIRY_STATUS": "COMPLETED",
+          "FOLLOWUP_STATUS": "COMPLETED",
+          "ROOM_NUMBER": customerData.roomNumber,
+          "FLOOR": customerData.floor,
+          "REQUIRED_BOTTLES": currentFiveGallonDepositAd,
+          "DSR_BOTTLES": currentFiveGallonFacilityAd,
+          "CUSTOMER_PRICE": customerData.customerPrice,
+          "VAT_AMOUNT": customerData.totalVatAmount,
+          "ENQUIRY_DATE": FieldValue.serverTimestamp(),
+          "FOLLOW_UP_DATE": FieldValue.serverTimestamp(),
+          "ADDED_DATE": FieldValue.serverTimestamp(),
+          "WHATSAPP_NUMBER": customerData.whatsappNumber,
+          "DELIVERY_DAY": customerData.serviceDay,
+          "EMAIL_ID": customerData.email,
+          "LOCATION": customerData.location,
+          "STREET_NAME": customerData.streetName,
+          "MAIN_ROAD": customerData.mainRoad,
+          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_ID": userData["userId"] ?? "",
+          "LATITUDE": customerData.latitude,
+          "LONGITUDE": customerData.longitude,
+          "ADDED_ADMIN_TYPE": userData["job_role"] ?? "Admin",
+          "REGION": customerData.region,
+          "LAND_MARK": customerData.landMark,
+          "REMARKS": customerData.remarks,
+          "SECTION": customerData.section ?? "",
+          "CUSTOMER_STATUS": customerData.customerStatus,
+          "CUSTOMER_TAX_CATEGORY": customerData.customerTaxCategory ?? "",
+          "PRODUCTS": updatedProductsMap,
+          "COUPON_DATA": customerData.coupons,
+          "UPDATED_AT": FieldValue.serverTimestamp(),
+        };
+        await db.collection("UPDATE_AGREEMENTS").doc(updateDocId).set(updateHistoryMap);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Agreement updated successfully')),
@@ -17083,6 +17152,7 @@ String _searchQuery='';
     _selectedCityForUpdate = 'All';
     _selectedRouteNoForUpdate = 'Route';
     _selectedCustomerTypeForUpdate = 'Customer Type';
+    _lastUpdatedCustomerDoc = null;
     
     await fetchInitialUpdatedCustomersReport();
   }
@@ -17165,7 +17235,7 @@ String _searchQuery='';
     int pageSize = 10,
   }) async {
     try {
-      Query query = db.collection('UPDATED_CUSTOMERS');
+      Query query = db.collection('UPDATE_AGREEMENTS');
 
       // 1. apply filters
       if (regionQuery != null && regionQuery != "All" && regionQuery != "Region") {

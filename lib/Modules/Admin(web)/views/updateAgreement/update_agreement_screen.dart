@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -184,11 +185,20 @@ class UpdateAgreementScreen extends StatelessWidget {
                       const SizedBox(height: 10),
                       Row(
                         children: [
+                          Expanded(
+                            child: Text(
+                              "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED",
+                              style: GoogleFonts.poppins(fontSize: 14),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
                           Text(
-                            "${customer.customerPhone} | ${customer
-                                .location} | ${customer.customerPrice
-                                .toStringAsFixed(2)} AED",
-                            style: GoogleFonts.poppins(fontSize: 16),
+                            "Updated By: ${customer.salesman} | ${DateFormat('dd-MM-yyyy hh:mm a').format(customer.addedDate ?? DateTime.now())}",
+                            style: GoogleFonts.poppins(fontSize: 12, color: blue3F9D, fontWeight: FontWeight.w500),
                           ),
                         ],
                       ),
