@@ -25,6 +25,7 @@ class CreatePhoneOrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("edwwwwwwwwwwwwwwwwwwwww");
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: AppBar(
@@ -139,6 +140,7 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                     builder: (context32,salesmanPro,child) {
                       return InkWell(
                         onTap: () async {
+                          print("ddddddddddddddddddddddddddd");
                           salesmanPro.clearAdvanceSearchControllers();
                         callNext(AdvancedCreatePhoneOrderScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
                         },

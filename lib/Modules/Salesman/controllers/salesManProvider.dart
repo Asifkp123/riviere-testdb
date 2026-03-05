@@ -1169,6 +1169,7 @@ class SalesManProvider extends ChangeNotifier {
           regionId, routeNumber, today, section, todayDate);
 
       final results = await Future.wait([
+
         db
             .collection('CUSTOMERS')
             .where("DELIVERY_DAY", isEqualTo: today)
@@ -3149,7 +3150,8 @@ class SalesManProvider extends ChangeNotifier {
 
   Future<CustomerDetailsModel?> getCustomerDetails(
     String customerId,
-  ) async {
+  )
+  async {
     try {
       debugPrint('Customer id $customerId');
       // fetchPhoneOrderProducts(phoneOrderId!);
@@ -5182,12 +5184,15 @@ class SalesManProvider extends ChangeNotifier {
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
 
     // LOST AGREEMENT — DEPOSIT
-    double lostDeposit =
-        fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+    // double lostDeposit =
+    //     fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+    //
+    // double lostItemsDeposit = getSelectedLostAgreementItems()
+    //     .where((item) => item.plans == "Deposit")
+    //     .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+     double lostDeposit = 0;
 
-    double lostItemsDeposit = getSelectedLostAgreementItems()
-        .where((item) => item.plans == "Deposit")
-        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+    double lostItemsDeposit = 0;
 
     // LOST AGREEMENT — FACILITY (Taxable)
     double lostFacility =
@@ -5818,7 +5823,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -6259,7 +6265,46 @@ class SalesManProvider extends ChangeNotifier {
           "LOST_ONLY",
         );
       }
+     ///
 
+      List<String> productCategories = [];
+      if (salesMap["PRODUCTS"] != null &&
+          salesMap["PRODUCTS"] is Map) {
+
+        final products =
+        Map<String, dynamic>.from(salesMap["PRODUCTS"]);
+
+        for (var entry in products.entries) {
+          final productName = entry.key;
+
+          if (productName.trim().isNotEmpty) {
+            productCategories.add(productName.trim());
+          }
+        }
+      }
+      if (salesMap["COUPON_DATA"] != null &&
+          salesMap["COUPON_DATA"] is Map) {
+
+        final coupons =
+        Map<String, dynamic>.from(salesMap["COUPON_DATA"]);
+
+        for (var entry in coupons.entries) {
+          final couponName = entry.key;
+
+          if (couponName.trim().isNotEmpty) {
+            productCategories.add(couponName.trim());
+          }
+        }
+      }
+      if ((salesMap["FILLED_FIVE_GALLON_BOTTLE"] ?? 0) > 0) {
+        productCategories.add("FILLED_FIVE_GALLON_BOTTLE");
+      }
+      productCategories = productCategories.toSet().toList();
+      salesMap["PRODUCT_CATEGORIES"] = productCategories;
+      salesMap["PRODUCT_COUNT"] = productCategories.length;
+
+      print("FINAL PRODUCT_CATEGORIES: $productCategories");
+      ///
       print("${customerData.route}_$key" '  KFKRFRFRJFRF ');
 
       String routeNumberForBill = customerData.route;
@@ -12272,7 +12317,13 @@ class SalesManProvider extends ChangeNotifier {
 
   bool shouldShowInvoice() {
     final extraAgreementItems = getSelectedExtraAgreementItems();
-
+    // print("🟡 extraAgreementItems count: ${extraAgreementItems.length}");
+    // for (var e in extraAgreementItems) {
+    //   print("🟡   item: ${e.productName}, plans: ${e.plans}, salesCount: ${e.salesCount}");
+    // }
+    // print("🟡 dsrSaleCount: $dsrSaleCount");
+    // print("🟡 extraFiveGallonFacilityQty: $extraFiveGallonFacilityQty");
+    // print("🟡 extraFiveGallonDepositQty: $extraFiveGallonDepositQty");
     String cash = paymentControllers['Cash']?.text ?? '0';
     double cashTotal = cash.trim().isEmpty ? 0.0 : double.parse(cash);
 
@@ -12284,7 +12335,7 @@ class SalesManProvider extends ChangeNotifier {
     //     (extraAgreementItems.isNotEmpty ||
     //         extraAgreementItems.any((e) => e.isSelected && e.salesCount != 0));
     final hasExtraConditions = extraFiveGallonDepositQty != 0 ||
-        extraFiveGallonFacilityQty != 0 ||
+        (extraFiveGallonFacilityQty != 0 && extraFiveGallonDepositQty != 0) ||
         (extraAgreementItems.isNotEmpty ||
                 extraAgreementItems
                     .any((e) => e.isSelected && e.salesCount != 0)) &&
@@ -12304,6 +12355,10 @@ class SalesManProvider extends ChangeNotifier {
     // If hasExtraConditions → isMismatch must also be true
     // If NOT hasExtraConditions → just use baseCondition as-is
     // return baseCondition;
+    final hasFacilityOnlyExtra = extraAgreementItems.any((e) => e.plans == "Facility" && e.salesCount > 0) &&
+        !extraAgreementItems.any((e) => e.plans == "Sale" && e.salesCount > 0);
+
+    if (hasFacilityOnlyExtra) return true;
     return baseCondition && (!hasExtraConditions || isMismatch);
   }
 
@@ -15967,7 +16022,8 @@ class SalesManProvider extends ChangeNotifier {
     String? floor,
     String? room,
     int page = 0,
-  }) async {
+  })
+  async {
     print(location);
     print(serviceDayQuery);
     print(buildingName);
@@ -15976,7 +16032,11 @@ class SalesManProvider extends ChangeNotifier {
     print(room);
 
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+print("Region ID for Algolia Search: $regionId");
       final filterableFields = {
+        'REGION_ID':regionId,
         // Service Day
         'DELIVERY_DAY':
             (serviceDayQuery == null || serviceDayQuery == "Service Day")
@@ -16089,7 +16149,8 @@ class SalesManProvider extends ChangeNotifier {
     String? buildingNumber,
     String? floor,
     String? room,
-  }) async {
+  })
+  async {
     print(location);
     print(serviceDayQuery);
     print(buildingName);
@@ -16140,7 +16201,8 @@ class SalesManProvider extends ChangeNotifier {
     String? buildingNumber,
     String? floor,
     String? room,
-  }) async {
+  })
+  async {
     if (isLoadingMoreCustomers) return;
     if (!hasMoreCustomers) return;
     if (pageIndex >= customersTotalPages) return;
@@ -16223,7 +16285,8 @@ class SalesManProvider extends ChangeNotifier {
 
   List<PhoneOrderProductModel> allProductListForRegionVicePhoneOrder = [];
 
-  Future<void> getAllProductsForPhoneOrder(String region) async {
+  Future<void> getAllProductsForPhoneOrder(String region)
+  async {
     try {
       allProductListForRegionVicePhoneOrder.clear();
 

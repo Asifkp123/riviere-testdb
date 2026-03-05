@@ -7794,74 +7794,7 @@ class CombinedPdfExport {
     List<List<String>> tableData = [];
     bool isLostAdjustment = (callType ?? "") == "LostAdjustment";
 print("callType in tableeeeeeeeeeeeeeeeee: $callType");
-    // if (agreementType == "Lost") {
-    //   // Add sales items
-    //   if (salesmanPro.lostDepositFiveGallon != 0) {
-    //     tableData.add([
-    //       'Five Gallon',
-    //       'Deposit',
-    //       '0',
-    //       salesmanPro.lostDepositFiveGallon.toString(),
-    //       '0.0'
-    //     ]);
-    //   }
-    //   // Add facility items
-    //   // if (salesmanPro.lostFacilityFiveGallon != 0) {
-    //   //   tableData.add([
-    //   //     'Five Gallon',
-    //   //     'Facility',
-    //   //     customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
-    //   //     salesmanPro.lostFacilityFiveGallon.toString(),
-    //   //     (customerData.fiveGallonBottle.depositPrice *
-    //   //             salesmanPro.lostFacilityFiveGallon)
-    //   //         .toStringAsFixed(2)
-    //   //   ]);
-    //   // }
-    //   // for (var item in salesmanPro.lostAccessoriesList) {
-    //   //   if (item.salesCount > 0) {
-    //   //     tableData.add([
-    //   //       item.productName,
-    //   //       item.plans,
-    //   //       item.price.toStringAsFixed(2),
-    //   //       item.salesCount.toString(),
-    //   //       (item.salesCount * item.price).toStringAsFixed(2),
-    //   //     ]);
-    //   //   }
-    //   // }
-    //   if (salesmanPro.lostFacilityFiveGallon != 0) {
-    //
-    //     String price = isLostAdjustment
-    //         ? '0'
-    //         : customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2);
-    //
-    //     String amount = isLostAdjustment
-    //         ? '0.0'
-    //         : (customerData.fiveGallonBottle.depositPrice * salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2);
-    //
-    //     tableData.add([
-    //       'Five Gallon',
-    //       'Facility',
-    //       price,
-    //       salesmanPro.lostFacilityFiveGallon.toString(),
-    //       amount,
-    //     ]);
-    //   }
-    //
-    //   for (var item in salesmanPro.lostAccessoriesList) {
-    //     if (item.salesCount > 0) {
-    //       String price = isLostAdjustment ? '0' : item.price.toStringAsFixed(2);
-    //       String amount = isLostAdjustment ? '0.0' : (item.salesCount * item.price).toStringAsFixed(2);
-    //
-    //       tableData.add([
-    //         item.productName,
-    //         item.plans,
-    //         price,
-    //         item.salesCount.toString(),
-    //         amount,
-    //       ]);
-    //     }
-    //   }
-    // }
+
     if (agreementType == "Lost") {
       if (salesmanPro.lostDepositFiveGallon != 0) {
         tableData.add([
@@ -7993,6 +7926,9 @@ print("callType in tableeeeeeeeeeeeeeeeee: $callType");
       double val = double.tryParse(row[4]) ?? 0.0;
       return sum + val;
     });
+    if (agreementType == "Lost" && isLostAdjustment) {
+      totalAmountCalc = salesmanPro.cancelAgreementLostGrandTotal;
+    }
     if (tableData.isEmpty) {
       return pw.SizedBox.shrink();
     }
@@ -12183,6 +12119,23 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra}");
         ),
       );
       slNo++;
+      if (summaryData.fiveGallonBottle.deposit != 0 && summaryData.agreementType == "LOST") {
+        rows.add(
+          pw.TableRow(
+            children: [
+              _buildTableDataCell(slNo.toString(), font: font),
+              _buildTableDataCell('Five Gallon (Lost)(Deposit)', font: font),
+              _buildTableDataCell(summaryData.fiveGallonBottle.deposit.toString(), font: font),
+              _buildTableDataCell('0.00', font: font),  // ← 0
+              _buildTableDataCell('0.00', font: font),  // ← 0
+              _buildTableDataCell('5%', font: font),
+              _buildTableDataCell('0.00', font: font),  // ← 0
+              _buildTableDataCell('0.00', font: font),  // ← 0
+            ],
+          ),
+        );
+        slNo++;
+      }
       bool isLostAdjustment = summaryData.lostProductsNotGiven != null &&
           summaryData.lostProductsNotGiven!.isNotEmpty;
       if (isLostAdjustment && summaryData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {

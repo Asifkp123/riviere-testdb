@@ -203,6 +203,7 @@ class StatsGrid extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                           if(fromWhere=="BM"){
                             provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
+
                             callNext(TotalSalesAmountForCashier(fromWhere: 'BM',), context);
                           }
                           else if (fromWhere == "GM") {
@@ -231,7 +232,6 @@ class StatsGrid extends StatelessWidget {
                       ),
                       InkWell(
                         onTap: () {
-                          print("selectedRegionId $selectedRegionId");
                         DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
@@ -440,7 +440,8 @@ class StatsGrid extends StatelessWidget {
                           cashierProvider.fetchCouponReportsByRouteHeadCashier(firstDate,endDate,'','FM');
                           cashierProvider.resetDateFiltertext();
                           callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
-                        } else if(fromWhere=="GM"){
+                        }
+                        else if(fromWhere=="GM"){
                           if(selectedRegionId=="All"){
                             provider.fetchCouponSales(firstDate,endDate);
                           }else{
@@ -453,17 +454,28 @@ class StatsGrid extends StatelessWidget {
                           cashierProvider.resetDateFiltertext();
 
                           callNext(CouponSaleForCashier(fromWhere: 'GM'), context);
-                        }else{
+                        }
+                        else{
                           if (selectedRegionId == "All") {
-                            provider.fetchCouponSales(firstDate,endDate,);
-                          }else{
-                            provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+                            DateTime now = headProvider.selectedDate;
+                            DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                            DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+                            // provider.fetchCouponSales(firstDate,endDate,);
+                            cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,'','FM');
+                          }
+                          else{
+                            DateTime now = headProvider.selectedDate;
+                            DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                            DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+                            cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,selectedRegionId,'sale');
+                            // provider.fetchCouponSalesForBM(firstDate,endDate,selectedRegionId);
+
                           }
                           print(' FIJRIFRFRFR ${headProvider.selectedDate}');
                           DateTime now = headProvider.selectedDate;
                           DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
                           DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-                          cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,'','FM');
+                          // cashierProvider.fetchCouponReportsByRouteHeadCashier(startOfDay,endOfDay,'','FM');
                           cashierProvider.resetDateFiltertext();
 
                           value2.showCouponSale();

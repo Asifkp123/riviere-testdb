@@ -29,7 +29,7 @@ class CouponListTableScreen extends StatelessWidget {
             return const Center(child: Text('No coupons found.'));
           }
 
-          /// 🔹 Calculate Grand Totals
+          /// Calculate Grand Totals
           int totalQty = 0;
           double totalAmount = 0;
 
@@ -59,7 +59,6 @@ class CouponListTableScreen extends StatelessWidget {
                 ),
               ),
 
-              /// 🔹 Grand Total Footer
               const Divider(color: greyDADA, height: 1),
               _buildGrandTotalRow(totalQty, totalAmount),
             ],
@@ -69,7 +68,6 @@ class CouponListTableScreen extends StatelessWidget {
     );
   }
 
-  // HEADER
   Widget _buildTableHeader() {
     const headers = ['Sl No', 'Coupon Name', 'Qty', 'Total Amount'];
 
@@ -106,7 +104,7 @@ class CouponListTableScreen extends StatelessWidget {
     );
   }
 
-  // MAIN ROW
+  // main row
   Widget _buildCouponRow(
       SaleReportScreenProvider provider,
       Map<String, dynamic> row,
@@ -201,7 +199,6 @@ class CouponListTableScreen extends StatelessWidget {
     );
   }
 
-  // GRAND TOTAL ROW
   Widget _buildGrandTotalRow(int totalQty, double totalAmount) {
     return Container(
       color: Colors.grey.shade200,
@@ -252,7 +249,6 @@ class CouponListTableScreen extends StatelessWidget {
     );
   }
 
-  // EXPANDED DETAILS (unchanged logic)
   Widget _buildExpandedDetails(Map<String, dynamic> row) {
     List details = (row['details'] ?? []).where((d) {
       final qty = (d['quantity'] ?? 0);
@@ -270,7 +266,6 @@ class CouponListTableScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-          /// 🔹 TITLE
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
@@ -286,7 +281,6 @@ class CouponListTableScreen extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          /// 🔹 HEADER ROW
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
@@ -345,7 +339,6 @@ class CouponListTableScreen extends StatelessWidget {
           const SizedBox(height: 8),
           const Divider(color: greyDADA, height: 1),
 
-          /// 🔹 DETAIL ROWS
           ...details.map((d) {
             return Padding(
               padding:

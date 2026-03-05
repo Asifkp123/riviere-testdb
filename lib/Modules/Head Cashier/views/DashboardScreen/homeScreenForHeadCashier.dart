@@ -125,7 +125,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
             adminRegionId, firstDate, endDate, null);
         value.fetchCouponSalesForHeadCashierNew(
             adminRegionId, firstDate, endDate, null);
-        cashPro.fetchCouponReportsByRouteHeadCashier(
+        value.fetchCouponReportsByRouteHeadCashier(
             firstDate, endDate, adminRegionId, 'CASHIER');
         sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
       });
@@ -221,9 +221,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                         ],
                                       ),
                                       child: Center(
-                                          child:
-                                                  headMainPro
-                                                      .cashSheetPdfLoading
+                                          child: headMainPro.cashSheetPdfLoading
                                               ? const Padding(
                                                   padding: EdgeInsets.all(8.0),
                                                   child:
@@ -268,7 +266,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                         ],
                                       ),
                                       child: Center(
-                                          child:headMainPro.cashSheetExcelLoading
+                                          child: headMainPro
+                                                  .cashSheetExcelLoading
                                               ? const Padding(
                                                   padding: EdgeInsets.all(8.0),
                                                   child:
@@ -1506,6 +1505,15 @@ Widget routeSaleExecutiveDropdown(
                 headDashPro.startDateForRegionSalesReport!,
                 headDashPro.endDateForRegionSalesReport!,
                 headMainPro.selectedSalesReportRoute ?? "",
+                staffId: staffId,
+              );
+
+              // ✅ Coupon Reports (Sale By Coupon card count)
+              headMainPro.fetchCouponReportsByRouteHeadCashier(
+                headDashPro.startDateForRegionSalesReport ?? firstDate,
+                headDashPro.endDateForRegionSalesReport ?? endDate,
+                regionId,
+                'CASHIER',
                 staffId: staffId,
               );
             },

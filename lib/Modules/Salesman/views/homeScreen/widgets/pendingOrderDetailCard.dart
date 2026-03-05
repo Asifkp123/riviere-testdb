@@ -698,11 +698,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesmanPro.clearLostControllers();
             salesmanPro.clearCancelAgreement();
             salesmanPro.notifyAgreementPdf(false);
-            var customerDetailsModel = await salesmanPro.getCustomerDetails(
-              customerData.customerId,
-            );
+            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId,);
             salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
-
             salesmanPro.getCustomerCoupons(customerDetailsModel!.region,
                 customerId: customerDetailsModel.customerId);
             final prefs = await SharedPreferences.getInstance();
@@ -1192,10 +1189,17 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
                 salesmanPro.notifyAgreementPdf(false);
-                var customerDetailsModel =
-                    await salesmanPro.getCustomerDetails(items.customerId);
-                salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
-
+                var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
+                if (customerDetailsModel == null) {
+                  await Future.delayed(const Duration(milliseconds: 500));
+                  customerDetailsModel = await salesmanPro
+                      .getCustomerDetails(items.customerId);
+                }
+                if (customerDetailsModel == null) {
+                  await Future.delayed(const Duration(milliseconds: 500));
+                  customerDetailsModel = await salesmanPro
+                      .getCustomerDetails(items.customerId);
+                }
                 if (customerDetailsModel != null) {
                   // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                   salesExecutivePro.clearCouponQRVariables();

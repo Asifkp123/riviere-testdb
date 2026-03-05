@@ -888,6 +888,7 @@ class HeadCashiersInfo extends StatelessWidget {
                                 DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day,);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59),);
                                 cashierProvider.fetchCouponReportsByRouteHeadCashier(firstDate,endDate,value.selectedCashierId??'','bmcash');
+
                                 callNext(CouponSaleForCashier(fromWhere: 'BM',), context);
                                 cashierProvider.resetDateFiltertext();
                               },
