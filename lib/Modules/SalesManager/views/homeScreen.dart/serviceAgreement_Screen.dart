@@ -25,31 +25,39 @@ class ServiceAgreementScreen extends StatelessWidget {
   String userPhone;
   String userRegion;
   String userRegionId;
-   ServiceAgreementScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.userRegion,required this.userRegionId});
+  ServiceAgreementScreen(
+      {super.key,
+      required this.userId,
+      required this.userName,
+      required this.userPhone,
+      required this.userRegion,
+      required this.userRegionId});
 
   Future<void> _selectDate(BuildContext context) async {
-    final dateProvider =
-    Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+    final dateProvider = Provider.of<ServiceAgreementProviderForSalesMan>(
+        context,
+        listen: false);
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
 
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.serviceAgreementDate,
-     builder: (context, child) {
-      return Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(primary: blue3F9D),
-        ),
-        child: child!,
-      );
-    },
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(primary: blue3F9D),
+          ),
+          child: child!,
+        );
+      },
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
     if (picked != null && picked != dateProvider.serviceAgreementDate) {
       dateProvider.initializeServiceAgreementDate(picked);
       DateTime firstDate = DateTime(picked.year, picked.month, picked.day);
-      DateTime endDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
+      DateTime endDate =
+          DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
       final currentCategory = categoryProvider.selectedSalesManagerCategory;
       categoryProvider.fetchServiceAgreementsForSalesManager(
         userRegionId,
@@ -62,7 +70,8 @@ class ServiceAgreementScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<ServiceAgreementProviderForSalesMan>(context);
+    final homeProvider =
+        Provider.of<ServiceAgreementProviderForSalesMan>(context);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -71,36 +80,226 @@ class ServiceAgreementScreen extends StatelessWidget {
     return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-          title: "Service Agreements",
-          fontSize: 16,
-          fontWeight: wt500,
-          onBackPressed: () {
-            Navigator.pop(context);
-          },
-        ),
+            title: "Service Agreements",
+            fontSize: 16,
+            fontWeight: wt500,
+            onBackPressed: () {
+              Navigator.pop(context);
+            },
+            actions: [
+              Consumer<MainProvider>(builder: (context57, provider, child) {
+                return GestureDetector(
+                    onTap: () {
+                      provider.setHideTotalCount(true);
+                    },
+                    child: Icon(Icons.summarize_outlined));
+              }),
+              SizedBox(
+                width: 8,
+              )
+            ]),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
               children: [
+                Consumer<MainProvider>(builder: (context57, provider, child) {
+                  return provider.hideTotalCountBox
+                      ? const SizedBox()
+                      : Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          height: 65,
+                          width: width,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: whiteE6E6),
+                            borderRadius: BorderRadius.circular(10.91),
+                            color: blue3F9D,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Expanded(
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("NEW",
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600)),
+                                      ),
+                                    ),
+                                    VerticalDivider(
+                                        color: Colors.white,
+                                        thickness: 1,
+                                        endIndent: 5,
+                                        indent: 5),
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("EXTRA",
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600)),
+                                      ),
+                                    ),
+                                    VerticalDivider(
+                                        color: Colors.white,
+                                        thickness: 1,
+                                        endIndent: 5,
+                                        indent: 5),
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("RETURN",
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600)),
+                                      ),
+                                    ),
+                                    VerticalDivider(
+                                        color: Colors.white,
+                                        thickness: 1,
+                                        endIndent: 5,
+                                        indent: 5),
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("LOST",
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600)),
+                                      ),
+                                    ),
+                                    VerticalDivider(
+                                        color: Colors.white,
+                                        thickness: 1,
+                                        endIndent: 5,
+                                        indent: 5),
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("CANCEL",
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600)),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("${provider.countNewSA}",
+                                            style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w300)),
+                                      ),
+                                    ),
+                                    const VerticalDivider(
+                                      color: Colors.white,
+                                      thickness: 1,
+                                      endIndent: 5,
+                                      indent: 5,
+                                    ),
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("${provider.countExtraSA}",
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w300)),
+                                      ),
+                                    ),
+                                    const VerticalDivider(
+                                        color: Colors.white,
+                                        thickness: 1,
+                                        endIndent: 5,
+                                        indent: 5),
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("${provider.countReturnSA}",
+                                            style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w300)),
+                                      ),
+                                    ),
+                                    const VerticalDivider(
+                                        color: Colors.white,
+                                        thickness: 1,
+                                        endIndent: 5,
+                                        indent: 5),
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("${provider.countLostSA}",
+                                            style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w300)),
+                                      ),
+                                    ),
+                                    const VerticalDivider(
+                                        color: Colors.white,
+                                        thickness: 1,
+                                        endIndent: 5,
+                                        indent: 5),
+                                    Expanded(
+                                      child: Center(
+                                        child: Text("${provider.countCancelSA}",
+                                            style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w300)),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                }),
+
                 Stack(
                   children: [
                     SalesManagerServiceAgreementScreenTabBar(
                       onCategorySelected: (category) {
-                        DateTime day =DateTime.now();
-                        DateTime firstDate = DateTime(day.year, day.month, day.day);
-                        DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                        final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
+                        final dateProvider =
+                            Provider.of<ServiceAgreementProviderForSalesMan>(
+                                context,
+                                listen: false);
+                        DateTime day = dateProvider.serviceAgreementDate;
+                        DateTime firstDate =
+                            DateTime(day.year, day.month, day.day);
+                        DateTime endDate = DateTime(
+                            day.year, day.month, day.day, 23, 59, 59, 999);
+                        final smPro = Provider.of<SalesManagerMainProvider>(
+                            context,
+                            listen: false);
                         categoryProvider.setSalesManagerCategory(category);
-                        smPro.selectedRoute="All";
-                        categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate);
-          
+                        smPro.selectedRoute = "All";
+                        categoryProvider.fetchServiceAgreementsForSalesManager(
+                            userRegionId,
+                            category.toUpperCase(),
+                            firstDate,
+                            endDate);
                       },
-                      ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,
-                      SerivceExtra: categoryProvider.serviceAgreementsBySalesManager.length,
-                      ServiceReturn: categoryProvider.serviceAgreementsBySalesManager.length,
-                      ServiceLost: categoryProvider.serviceAgreementsBySalesManager.length,
-                      ServiceCancel: categoryProvider.serviceAgreementsBySalesManager.length,
+                      ServiceNew: categoryProvider
+                          .serviceAgreementsBySalesManager.length,
+                      SerivceExtra: categoryProvider
+                          .serviceAgreementsBySalesManager.length,
+                      ServiceReturn: categoryProvider
+                          .serviceAgreementsBySalesManager.length,
+                      ServiceLost: categoryProvider
+                          .serviceAgreementsBySalesManager.length,
+                      ServiceCancel: categoryProvider
+                          .serviceAgreementsBySalesManager.length,
                     ),
                     if (categoryProvider.isLoadingService)
                       Positioned.fill(
@@ -110,7 +309,6 @@ class ServiceAgreementScreen extends StatelessWidget {
                         ),
                       ),
                   ],
-          
                 ),
                 const SizedBox(
                   height: 16,
@@ -178,19 +376,133 @@ class ServiceAgreementScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         color: whiteFFFF,
                       ),
-                      child:Consumer2<MainProvider,SalesManagerMainProvider>(
-                          builder: (context32, mainPro,salesManagerPro, child) {
-                          return Autocomplete<RoutesForSalesManagerModel>(
+                      child:
+                      // Consumer2<MainProvider,SalesManagerMainProvider>(
+                      //     builder: (context32, mainPro,salesManagerPro, child) {
+                      //     return Autocomplete<RoutesForSalesManagerModel>(
+                      //       optionsBuilder: (TextEditingValue textEditingValue) async {
+                      //         // Only show suggestions if no route is selected or text is being typed
+                      //         final pattern = textEditingValue.text;
+                      //         return salesManagerPro.salesManagerRoutes
+                      //             .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                      //             .toList();
+                      //       },
+                      //       displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
+                      //       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+                      //         // Initialize controller with the selected route only if not already set
+                      //         if (controller.text != salesManagerPro.selectedRoute) {
+                      //           controller.text = salesManagerPro.selectedRoute.isNotEmpty
+                      //               ? salesManagerPro.selectedRoute
+                      //               : '';
+                      //         }
+                      //         return TextField(
+                      //           controller: controller,
+                      //           focusNode: focusNode,
+                      //           style: GoogleFonts.poppins(
+                      //             fontSize: 14,
+                      //             color: Colors.black,
+                      //           ),
+                      //           // Prevent re-selection of the same route and clear focus
+                      //           onTap: () {
+                      //             if (controller.text == salesManagerPro.selectedRoute) {
+                      //               controller.clear();
+                      //               salesManagerPro.notifyListeners();
+                      //             }
+                      //           },
+                      //
+                      //           decoration: InputDecoration(
+                      //             hintText: "Route",
+                      //             hintStyle: GoogleFonts.poppins(
+                      //               height: 1.4,
+                      //               fontSize: 14,
+                      //               color: Colors.black,
+                      //             ),
+                      //             border: InputBorder.none,
+                      //             contentPadding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                      //             suffixIcon: const Icon(Icons.keyboard_arrow_down),
+                      //           ),
+                      //           onSubmitted: (value) => onFieldSubmitted(),
+                      //         );
+                      //       },
+                      //       optionsViewBuilder: (context, onSelected, options) {
+                      //         return Align(
+                      //           alignment: Alignment.topLeft,
+                      //           child: Material(
+                      //             elevation: 1.0,
+                      //             borderRadius: BorderRadius.circular(14),
+                      //             child: Container(
+                      //               constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
+                      //               decoration: BoxDecoration(
+                      //                 color: Colors.white,
+                      //                 borderRadius: BorderRadius.circular(14),
+                      //                 boxShadow: [
+                      //                   BoxShadow(
+                      //                     color: Colors.black.withOpacity(0.1),
+                      //                     spreadRadius: 1,
+                      //                     blurRadius: 4,
+                      //                     offset: const Offset(0, 2),
+                      //                   ),
+                      //                 ],
+                      //               ),
+                      //               child: options.isEmpty
+                      //                   ? const Padding(
+                      //                 padding: EdgeInsets.all(8.0),
+                      //                 child: Text(
+                      //                   'No routes found',
+                      //                   style: TextStyle(
+                      //                     fontSize: 14,
+                      //                     fontFamily: "Poppins",
+                      //                     color: Colors.black,
+                      //                   ),
+                      //                 ),
+                      //               )
+                      //                   : ListView.builder(
+                      //                 shrinkWrap: true,
+                      //                 itemCount: options.length,
+                      //                 itemBuilder: (context, index) {
+                      //                   final RoutesForSalesManagerModel suggestion = options.elementAt(index);
+                      //                   return ListTile(
+                      //
+                      //                     title: Text(
+                          //                       suggestion.routeName,
+                      //                       style: const TextStyle(
+                      //                         fontSize: 14,
+                      //                         fontFamily: "Poppins",
+                      //                         color: Colors.black,
+                      //                       ),
+                      //                     ),
+                      //                     onTap: () => onSelected(suggestion),
+                      //                   );
+                      //                 },
+                      //               ),
+                      //             ),
+                      //           ),
+                      //         );
+                      //       },
+                      //       onSelected: (RoutesForSalesManagerModel suggestion) {
+                      //         salesManagerPro.selectRouteNumber(suggestion.routeName);
+                      //         final mainPro =Provider.of<MainProvider>(context, listen: false);
+                      //         mainPro.filterServiceAgreementsRouteWise(suggestion.routeName);
+                      //         FocusScope.of(context).unfocus(); // Unfocus after selection
+                      //       },
+                      //     );
+                      //   }
+                      // ),
+                      Consumer2<MainProvider, SalesManagerMainProvider>(
+                        builder: (context32, mainPro, salesManagerPro, child) {
+                          return Autocomplete<RouteOrExecutiveModel>(
                             optionsBuilder: (TextEditingValue textEditingValue) async {
-                              // Only show suggestions if no route is selected or text is being typed
-                              final pattern = textEditingValue.text;
-                              return salesManagerPro.salesManagerRoutes
-                                  .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                              final pattern = textEditingValue.text.toLowerCase();
+
+                              if (pattern.isEmpty || pattern == salesManagerPro.selectedRoute.toLowerCase()) {
+                                return salesManagerPro.combinedRouteAndStaffList;
+                              }
+                              return salesManagerPro.combinedRouteAndStaffList
+                                  .where((item) => item.displayName.toLowerCase().contains(pattern))
                                   .toList();
                             },
-                            displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
+                            displayStringForOption: (RouteOrExecutiveModel option) => option.displayName,
                             fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                              // Initialize controller with the selected route only if not already set
                               if (controller.text != salesManagerPro.selectedRoute) {
                                 controller.text = salesManagerPro.selectedRoute.isNotEmpty
                                     ? salesManagerPro.selectedRoute
@@ -199,27 +511,22 @@ class ServiceAgreementScreen extends StatelessWidget {
                               return TextField(
                                 controller: controller,
                                 focusNode: focusNode,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: Colors.black,
-                                ),
-                                // Prevent re-selection of the same route and clear focus
+                                style: GoogleFonts.poppins(fontSize: 14, color: Colors.black),
                                 onTap: () {
                                   if (controller.text == salesManagerPro.selectedRoute) {
                                     controller.clear();
                                     salesManagerPro.notifyListeners();
                                   }
                                 },
-          
                                 decoration: InputDecoration(
-                                  hintText: "Route",
+                                  hintText: "Route / Sales Executive",
                                   hintStyle: GoogleFonts.poppins(
                                     height: 1.4,
                                     fontSize: 14,
                                     color: Colors.black,
                                   ),
                                   border: InputBorder.none,
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                   suffixIcon: const Icon(Icons.keyboard_arrow_down),
                                 ),
                                 onSubmitted: (value) => onFieldSubmitted(),
@@ -232,7 +539,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                                   elevation: 1.0,
                                   borderRadius: BorderRadius.circular(14),
                                   child: Container(
-                                    constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
+                                    constraints: const BoxConstraints(maxHeight: 200, maxWidth: 200),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
@@ -249,28 +556,27 @@ class ServiceAgreementScreen extends StatelessWidget {
                                         ? const Padding(
                                       padding: EdgeInsets.all(8.0),
                                       child: Text(
-                                        'No routes found',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontFamily: "Poppins",
-                                          color: Colors.black,
-                                        ),
+                                        'No results found',
+                                        style: TextStyle(fontSize: 14, fontFamily: "Poppins", color: Colors.black),
                                       ),
                                     )
                                         : ListView.builder(
                                       shrinkWrap: true,
                                       itemCount: options.length,
                                       itemBuilder: (context, index) {
-                                        final RoutesForSalesManagerModel suggestion = options.elementAt(index);
+                                        final RouteOrExecutiveModel suggestion = options.elementAt(index);
                                         return ListTile(
-          
                                           title: Text(
-                                            suggestion.routeName,
+                                            suggestion.displayName,
                                             style: const TextStyle(
                                               fontSize: 14,
                                               fontFamily: "Poppins",
                                               color: Colors.black,
                                             ),
+                                          ),
+                                          subtitle: Text(
+                                            suggestion.type == 'route' ? 'Route' : 'Sales Executive',
+                                            style: const TextStyle(fontSize: 11, color: Colors.grey),
                                           ),
                                           onTap: () => onSelected(suggestion),
                                         );
@@ -280,17 +586,20 @@ class ServiceAgreementScreen extends StatelessWidget {
                                 ),
                               );
                             },
-                            onSelected: (RoutesForSalesManagerModel suggestion) {
-                              salesManagerPro.selectRouteNumber(suggestion.routeName);
-                              final mainPro =Provider.of<MainProvider>(context, listen: false);
-                              mainPro.filterServiceAgreementsRouteWise(suggestion.routeName);
-                              FocusScope.of(context).unfocus(); // Unfocus after selection
+                            onSelected: (RouteOrExecutiveModel suggestion) {
+                              salesManagerPro.selectRouteNumber(suggestion.displayName);
+                              if (suggestion.type == 'route') {
+                                mainPro.filterServiceAgreementsRouteWise(suggestion.displayName);
+                              } else {
+                                mainPro.filterServiceAgreementsExecutiveWise(suggestion.id,suggestion.displayName);
+                              }
+                              FocusScope.of(context).unfocus();
                             },
                           );
-                        }
+                        },
                       ),
                     ),
-          
+
                     Container(
                       width: width / 2.25,
                       decoration: BoxDecoration(
@@ -447,7 +756,9 @@ class ServiceAgreementScreen extends StatelessWidget {
                               fontWeight: FontWeight.w400,
                               fontSize: 14,
                             ),
-                            onChanged: (value) => categoryProvider.searchServiceAgreementsSalesManagerCustomers(value),
+                            onChanged: (value) => categoryProvider
+                                .searchServiceAgreementsSalesManagerCustomers(
+                                    value),
                           ),
                         ),
                       ],
@@ -458,7 +769,11 @@ class ServiceAgreementScreen extends StatelessWidget {
                   height: 16,
                 ),
                 Expanded(
-                  child: ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,),
+                  child: ServiceAgreementForSalesManager(
+                    userId: userId,
+                    userName: userName,
+                    userPhone: userPhone,
+                  ),
                   // child: getContentForSelectedCategoryForSalesManager(categoryProvider.selectedSalesManagerCategory,context),
                 ),
               ],
@@ -497,14 +812,14 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
   return Consumer<MainProvider>(
     builder: (context, provider, child) {
-      return Consumer<MainProvider>(
-          builder: (context57, provider, child) {
-            return provider.serviceAgreementsBySalesManager.isNotEmpty?ListView.builder(
+      return Consumer<MainProvider>(builder: (context57, provider, child) {
+        return provider.serviceAgreementsBySalesManager.isNotEmpty
+            ? ListView.builder(
                 itemCount: provider.serviceAgreementsBySalesManager.length,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemBuilder: (context58, index) {
-                  var item=provider.serviceAgreementsBySalesManager[index];
+                  var item = provider.serviceAgreementsBySalesManager[index];
                   return InkWell(
                     onTap: () {
                       provider.toggleExtra(index);
@@ -531,102 +846,143 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          item.fiveGallonBottle.deposit!=0?  Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                  text: "Five Gallon - Deposit (${item.fiveGallonBottle.deposit})",
-                                  fontSize: font12h,
-                                  fontweight: wt400,
-                                  color: Colors.black),
-                              Text_Widget(
-                                  text:"${item.fiveGallonBottle.deposit*item.fiveGallonBottle.depositPrice} AED",
-                                  fontSize: font12h,
-                                  fontweight: wt400,
-                                  color: Colors.black),
-                            ],
-                          ):const SizedBox.shrink(),
-                          item.fiveGallonBottle.facility!=0?  Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                    text: "Five Gallon - Facility (${item.fiveGallonBottle.facility})",
-                                    fontSize: font12h,
-                                    fontweight: wt400,
-                                    color: Colors.black),
-                                Text_Widget(
-                                    text:item.agreementType=="LOST"?item.fiveGallonBottle.depositPrice.toString():"0 AED",
-                                    fontSize: font12h,
-                                    fontweight: wt400,
-                                    color: Colors.black),
-                              ],
-                            ),
-                          ):const SizedBox.shrink(),
-                          item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
-                          Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: ListView.builder(
-                                itemCount:item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().length,
-                                physics: const NeverScrollableScrollPhysics(),
-                                shrinkWrap: true,
-                                itemBuilder: (BuildContext context5,int index){
-                                  var productItem=item.products.values.where((e)=>e.productCategory == "Pet Bottles").toList()[index];
-                                  return  Padding(
-                                    padding: const EdgeInsets.symmetric(vertical:2),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                            text: '${productItem.productName}(${productItem.quantity})',
-
-                                            fontSize: font12h,
-                                            fontweight: wt400,
-                                            color: Colors.black
-                                        ),
-                                        Text_Widget(
-                                            text: '${productItem.price*productItem.quantity} AED',
-                                            fontSize: font12h,
-                                            fontweight: wt400,
-                                            color: Colors.black
-                                        )
-                                      ],
-                                    ),
-                                  );
-
-                                }),
-                          ):const SizedBox.shrink(),
-                          item.products.values.where((e)=>e.productCategory == "Accessories").toList().isNotEmpty?
-                          ListView.builder(
-                              itemCount: item.products.values.where((e)=>e.productCategory == "Accessories").toList().length,
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemBuilder: (BuildContext context5,int index){
-                                var accessoriesItem= item.products.values.where((e)=>e.productCategory == "Accessories").toList()[index];
-                                return  Padding(
+                          item.fiveGallonBottle.deposit != 0
+                              ? Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                        text:
+                                            "Five Gallon - Deposit (${item.fiveGallonBottle.deposit})",
+                                        fontSize: font12h,
+                                        fontweight: wt400,
+                                        color: Colors.black),
+                                    Text_Widget(
+                                        text:
+                                            "${item.fiveGallonBottle.deposit * item.fiveGallonBottle.depositPrice} AED",
+                                        fontSize: font12h,
+                                        fontweight: wt400,
+                                        color: Colors.black),
+                                  ],
+                                )
+                              : const SizedBox.shrink(),
+                          item.fiveGallonBottle.facility != 0
+                              ? Padding(
                                   padding: const EdgeInsets.only(top: 5),
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                          text: '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
-
+                                          text:
+                                              "Five Gallon - Facility (${item.fiveGallonBottle.facility})",
                                           fontSize: font12h,
                                           fontweight: wt400,
-                                          color: Colors.black
-                                      ),
+                                          color: Colors.black),
                                       Text_Widget(
-                                          text: '${accessoriesItem.plans=="Sale"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
+                                          text: item.agreementType == "LOST"
+                                              ? item
+                                                  .fiveGallonBottle.depositPrice
+                                                  .toString()
+                                              : "0 AED",
                                           fontSize: font12h,
                                           fontweight: wt400,
-                                          color: Colors.black
-                                      )
+                                          color: Colors.black),
                                     ],
                                   ),
-                                );
-
-                              }):const SizedBox.shrink(),
+                                )
+                              : const SizedBox.shrink(),
+                          item.products.values
+                                  .where(
+                                      (e) => e.productCategory == "Pet Bottles")
+                                  .toList()
+                                  .isNotEmpty
+                              ? Padding(
+                                  padding: const EdgeInsets.only(top: 5),
+                                  child: ListView.builder(
+                                      itemCount: item.products.values
+                                          .where((e) =>
+                                              e.productCategory ==
+                                              "Pet Bottles")
+                                          .toList()
+                                          .length,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      shrinkWrap: true,
+                                      itemBuilder:
+                                          (BuildContext context5, int index) {
+                                        var productItem = item.products.values
+                                            .where((e) =>
+                                                e.productCategory ==
+                                                "Pet Bottles")
+                                            .toList()[index];
+                                        return Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 2),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                  text:
+                                                      '${productItem.productName}(${productItem.quantity})',
+                                                  fontSize: font12h,
+                                                  fontweight: wt400,
+                                                  color: Colors.black),
+                                              Text_Widget(
+                                                  text:
+                                                      '${productItem.price * productItem.quantity} AED',
+                                                  fontSize: font12h,
+                                                  fontweight: wt400,
+                                                  color: Colors.black)
+                                            ],
+                                          ),
+                                        );
+                                      }),
+                                )
+                              : const SizedBox.shrink(),
+                          item.products.values
+                                  .where(
+                                      (e) => e.productCategory == "Accessories")
+                                  .toList()
+                                  .isNotEmpty
+                              ? ListView.builder(
+                                  itemCount: item.products.values
+                                      .where((e) =>
+                                          e.productCategory == "Accessories")
+                                      .toList()
+                                      .length,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  shrinkWrap: true,
+                                  itemBuilder:
+                                      (BuildContext context5, int index) {
+                                    var accessoriesItem = item.products.values
+                                        .where((e) =>
+                                            e.productCategory == "Accessories")
+                                        .toList()[index];
+                                    return Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                              text:
+                                                  '${accessoriesItem.productName} - ${accessoriesItem.plans}(${accessoriesItem.quantity})',
+                                              fontSize: font12h,
+                                              fontweight: wt400,
+                                              color: Colors.black),
+                                          Text_Widget(
+                                              text:
+                                                  '${accessoriesItem.plans == "Sale" ? accessoriesItem.price * accessoriesItem.quantity : 0} AED',
+                                              fontSize: font12h,
+                                              fontweight: wt400,
+                                              color: Colors.black)
+                                        ],
+                                      ),
+                                    );
+                                  })
+                              : const SizedBox.shrink(),
                           // Expanded content
                           if (item.isExpanded)
                             Column(
@@ -665,7 +1021,7 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                       width: 5,
                                     ),
                                     Text_Widget(
-                                      text:item.customerPhone,
+                                      text: item.customerPhone,
                                       fontSize: font12,
                                       color: Colors.black,
                                     )
@@ -682,7 +1038,8 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                       width: 5,
                                     ),
                                     Text_Widget(
-                                      text: "${item.buildingName} - ${item.buildingNumber}",
+                                      text:
+                                          "${item.buildingName} - ${item.buildingNumber}",
                                       fontSize: font12,
                                       color: Colors.black,
                                       fontweight: wt400,
@@ -742,7 +1099,9 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                           width: 5,
                                         ),
                                         Text_Widget(
-                                          text: item.roomNumber.isNotEmpty?item.roomNumber:"",
+                                          text: item.roomNumber.isNotEmpty
+                                              ? item.roomNumber
+                                              : "",
                                           fontSize: font12,
                                           color: Colors.black,
                                           fontweight: wt400,
@@ -753,54 +1112,70 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                 ),
                                 sizedBoxHT16,
                                 Consumer<ServiceAgreementProviderForSalesMan>(
-                                    builder: (context54,serviceProvider,child) {
-
-                                      return serviceProvider.isGeneratePdf?const SizedBox(
+                                    builder:
+                                        (context54, serviceProvider, child) {
+                                  return serviceProvider.isGeneratePdf
+                                      ? const SizedBox(
                                           height: 18,
                                           width: 18,
-                                          child: CircularProgressIndicator(color: blue2C3F,)):
-                                      InkWell(
-                                        onTap: () async {
-                                          print("Agreement Type: ${item.agreementType}");
-                                          serviceProvider.isLoadingPdf(true);
-                                          await ServiceAgreementsPdfExportInDb.shareServiceAgreementPdfHome(
-                                              agreementType:item.agreementType.isNotEmpty? item.agreementType[0] + item.agreementType.substring(1).toLowerCase():"",
-                                              customerData: item,
-                                              serviceProvider: serviceProvider,
-                                              totalAmount: item.totalPrice,
-                                              userPhone: '',
-                                              context: context
-                                          );
-                                        },
-                                        child: Container(
-                                          height: height / 19,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(10),
-                                            border: Border.all(
-                                                color: Colors.black, width: 0.5),
+                                          child: CircularProgressIndicator(
+                                            color: blue2C3F,
+                                          ))
+                                      : InkWell(
+                                          onTap: () async {
+                                            print(
+                                                "Agreement Type: ${item.agreementType}");
+                                            serviceProvider.isLoadingPdf(true);
+                                            await ServiceAgreementsPdfExportInDb
+                                                .shareServiceAgreementPdfHome(
+                                                    agreementType: item
+                                                            .agreementType
+                                                            .isNotEmpty
+                                                        ? item.agreementType[
+                                                                0] +
+                                                            item.agreementType
+                                                                .substring(1)
+                                                                .toLowerCase()
+                                                        : "",
+                                                    customerData: item,
+                                                    serviceProvider:
+                                                        serviceProvider,
+                                                    totalAmount:
+                                                        item.totalPrice,
+                                                    userPhone: '',
+                                                    context: context);
+                                          },
+                                          child: Container(
+                                            height: height / 19,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: Colors.black,
+                                                  width: 0.5),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Image.asset(
+                                                  "assets/images/export.png",
+                                                  scale: 3,
+                                                ),
+                                                const SizedBox(
+                                                  width: 7,
+                                                ),
+                                                Text_Widget(
+                                                  text: "Share Agreement",
+                                                  fontSize: 13,
+                                                  fontweight: wt500,
+                                                )
+                                              ],
+                                            ),
                                           ),
-                                          child:Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              Image.asset(
-                                                "assets/images/export.png",
-                                                scale: 3,
-                                              ),
-                                              const SizedBox(
-                                                width: 7,
-                                              ),
-                                              Text_Widget(
-                                                text: "Share Agreement",
-                                                fontSize: 13,
-                                                fontweight: wt500,
-                                              )
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                )
+                                        );
+                                })
                               ],
                             ),
                           sizedBoxHT10,
@@ -831,21 +1206,25 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                     ),
                   );
                 })
-                :Container(
-              height: height/2,
-              alignment: Alignment.center,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text_Widget(text: "No Agreements Found!", fontSize: 13,fontweight: FontWeight.w500,),
-                  sizedBoxHT5,
-                  // const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
-                  sizedBoxHT15,
-                ],
-              ),
-            );
-          });
+            : Container(
+                height: height / 2,
+                alignment: Alignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text_Widget(
+                      text: "No Agreements Found!",
+                      fontSize: 13,
+                      fontweight: FontWeight.w500,
+                    ),
+                    sizedBoxHT5,
+                    // const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
+                    sizedBoxHT15,
+                  ],
+                ),
+              );
+      });
     },
   );
 }

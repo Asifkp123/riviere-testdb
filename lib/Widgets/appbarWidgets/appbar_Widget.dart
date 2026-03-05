@@ -15,6 +15,10 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
   final FontWeight? fontWeight;
   final List<Widget>? actions;
 
+  // NEW
+  final IconData? actionIcon;
+  final VoidCallback? onActionTap;
+
   const Appbar_Widget({
     super.key,
     required this.title,
@@ -24,28 +28,30 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
     this.fontSize,
     this.fontWeight,
     this.backgroundColor,
-    this.actions
+    this.actions,
+    this.actionIcon,
+    this.onActionTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
       scrolledUnderElevation: 0,
-      backgroundColor: backgroundColor ?? whiteFFFF, //Color(0xFFF9F9F9),
+      backgroundColor: backgroundColor ?? whiteFFFF,
       toolbarHeight: height ?? 66.0,
       automaticallyImplyLeading: showBackButton,
       leading: showBackButton
           ? IconButton(
-              onPressed: onBackPressed ??
-                  () {
-                    Navigator.of(context).pop();
-                  },
-              icon: const Icon(
-                Icons.arrow_back_ios,
-                size: 18,
-                color: Colors.black,
-              ),
-            )
+        onPressed: onBackPressed ??
+                () {
+              Navigator.of(context).pop();
+            },
+        icon: const Icon(
+          Icons.arrow_back_ios,
+          size: 18,
+          color: Colors.black,
+        ),
+      )
           : null,
       centerTitle: true,
       title: Text_Widget(
@@ -54,14 +60,24 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
         fontweight: fontWeight ?? wt600,
         color: black0000,
       ),
-      actions: actions,
+
+      actions: [
+        if (actionIcon != null)
+          IconButton(
+            onPressed: onActionTap,
+            icon: Icon(
+              actionIcon,
+              color: Colors.black,
+            ),
+          ),
+        ...?actions,
+      ],
     );
   }
 
   @override
   Size get preferredSize => Size.fromHeight(height ?? 66.0);
 }
-
 class Appbar_WidgetBM extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool showBackButton;

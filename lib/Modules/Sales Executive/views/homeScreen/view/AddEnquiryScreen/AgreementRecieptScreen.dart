@@ -2947,6 +2947,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                 // text:seProvider.selectedIndex == 1? "Share Tax Invoice":"Share Agreement",
                                 text:"Share",
                                 onPressed: () async {
+                                  print("ssssssssssssss");
                                   if (provider.isDownloading) {
                                     showCustomSnackBar(context);
                                     return; // Exit if already processing
@@ -3096,6 +3097,23 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                           agreementID: widget.agreementId,
                                           context: context,
                                         ),
+                                      ),
+                                    );
+                                    pdf.addPage(
+                                      pw.Page(
+                                        pageFormat: PdfPageFormat.a4,
+                                        build: (pw.Context context) {
+                                          return pw.Container(
+                                            width: double.infinity,
+                                            padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                                            decoration: pw.BoxDecoration(
+                                              image: pw.DecorationImage(
+                                                image: pw.MemoryImage(backImage),
+                                                fit: pw.BoxFit.cover,
+                                              ),
+                                            ),
+                                          );
+                                        },
                                       ),
                                     );
                                     final mergedBytes = await pdf.save();

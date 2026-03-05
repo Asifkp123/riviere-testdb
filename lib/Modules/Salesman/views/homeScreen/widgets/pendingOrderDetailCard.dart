@@ -137,7 +137,9 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
 
                 salesmanPro.toggleDismiss();
                 salesmanPro.clearProducts();
-                salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+                if (customerDetailsModel != null) {
+                  salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+                }
                 salesmanPro.clearExtraAgreementControllers();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
@@ -476,8 +478,9 @@ class PendingOrderDetailForDriver extends StatelessWidget {
 
                 var customerDetailsModel =
                     await salesmanPro.getCustomerDetails(items.customerId);
-                salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
-
+                if (customerDetailsModel != null) {
+                  salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+                }
                 if (customerDetailsModel != null) {
                   salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                       customerId: customerDetailsModel.customerId);
@@ -699,8 +702,9 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesmanPro.clearCancelAgreement();
             salesmanPro.notifyAgreementPdf(false);
             var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId,);
-            salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
-            salesmanPro.getCustomerCoupons(customerDetailsModel!.region,
+            if (customerDetailsModel != null) {
+              salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+            }            salesmanPro.getCustomerCoupons(customerDetailsModel!.region,
                 customerId: customerDetailsModel.customerId);
             final prefs = await SharedPreferences.getInstance();
             List<String>? staffRouteId = prefs.getStringList('routeId');

@@ -27,6 +27,7 @@ class ServiceAgreementModelForSalesmanager{
   String regionId;
   String trn;
   int focBottles;
+  String addedById;
   ServiceAgreementModelForSalesmanager({
     required this.billId,
     required this.customerId,
@@ -54,6 +55,7 @@ class ServiceAgreementModelForSalesmanager{
     required this.regionId,
     required this.trn,
     required this.focBottles,
+    required this.addedById,
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -90,6 +92,7 @@ class ServiceAgreementModelForSalesmanager{
       regionId: order.regionId ?? "",
       trn: order.trnNumber ?? "",
       focBottles: order.focBottlesCount ?? 0,
+      addedById: order.addedById??''
     );
   }
 }
