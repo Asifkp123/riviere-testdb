@@ -406,6 +406,7 @@ class TransferModel2 {
   String? addedByType;
   DateTime? addedDate;
   String? approvedBy;
+  String? approvedByName;
   DateTime? approvedDate;
   String? approvedUserType;
   String? regionId;
@@ -428,6 +429,7 @@ class TransferModel2 {
     this.addedByType,
     this.addedDate,
     this.approvedBy,
+    this.approvedByName,
     this.approvedDate,
     this.approvedUserType,
     this.regionId,
@@ -474,6 +476,7 @@ class TransferModel2 {
       addedByType: extractString(data['ADDED_BY_TYPE']),
       addedDate: extractDate(data['ADDED_DATE']),
       approvedBy: extractString(data['APPROVED_BY']),
+      approvedByName: extractString(data['APPROVED_BY_NAME']),
       approvedDate: extractDate(data['APPROVED_DATE']),
       approvedUserType: extractString(data['APPROVED_USER_TYPE']),
       regionId: extractString(data['REGION_ID']),
@@ -499,6 +502,7 @@ class TransferModel2 {
       'ADDED_BY_TYPE': addedByType,
       'ADDED_DATE': addedDate,
       'APPROVED_BY': approvedBy,
+      'APPROVED_BY_NAME': approvedByName,
       'APPROVED_DATE': approvedDate,
       'APPROVED_USER_TYPE': approvedUserType,
       'REGION_ID': regionId,
@@ -651,6 +655,7 @@ class StockTransferClassForReport {
   String? transferStatus;
   String? approvedDate;
   String? approvedBy;
+  String? approvedByName;
   String? approvedUserType;
   int? unloadedFiveGallonBottle;
   int? unloadedEmptyFiveGallonBottle;
@@ -679,6 +684,7 @@ class StockTransferClassForReport {
     this.transferStatus,
     this.approvedDate,
     this.approvedBy,
+    this.approvedByName,
     this.approvedUserType,
     this.unloadedFiveGallonBottle,
     this.unloadedEmptyFiveGallonBottle,
@@ -709,6 +715,7 @@ class StockTransferClassForReport {
       transferStatus: data['TRANSFER_STATUS']?.toString(),
       approvedDate: data['APPROVED_DATE']?.toString(),
       approvedBy: data['APPROVED_BY']?.toString(),
+      approvedByName: data['APPROVED_BY_NAME']?.toString(),
       approvedUserType: data['APPROVED_USER_TYPE']?.toString(),
       unloadedFiveGallonBottle: int.tryParse(data['UNLOADED_FIVE_GALLON_BOTTLE']?.toString() ?? '0'),
       unloadedEmptyFiveGallonBottle: int.tryParse(data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE']?.toString() ?? '0'),
@@ -740,6 +747,7 @@ class StockTransferClassForReport {
       'TRANSFER_STATUS': transferStatus,
       'APPROVED_DATE': approvedDate,
       'APPROVED_BY': approvedBy,
+      'APPROVED_BY_NAME': approvedByName,
       'APPROVED_USER_TYPE': approvedUserType,
       'UNLOADED_FIVE_GALLON_BOTTLE': unloadedFiveGallonBottle,
       'UNLOADED_EMPTY_FIVE_GALLON_BOTTLE': unloadedEmptyFiveGallonBottle,

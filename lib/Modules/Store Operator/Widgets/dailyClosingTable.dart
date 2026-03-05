@@ -955,7 +955,7 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                             color: const Color(0xFF0099CC),
                             child: Center(
                               child: Text(
-                                _getDynamicHeader(
+                                _getDynamicHeaderForUnload(
                                     index, dbprovider.unloadedTransfers),
                                 style: const TextStyle(
                                   color: Colors.white,
@@ -2015,7 +2015,7 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
                             color: const Color(0xFF0099CC),
                             child: Center(
                               child: Text(
-                                _getDynamicHeader( index, dbprovider.unloadedTransfers),
+                                _getDynamicHeaderForUnload( index, dbprovider.unloadedTransfers),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -2285,6 +2285,37 @@ class _BottleTrackerTableExecutiveState extends State<BottleTrackerTableExecutiv
       final type = transfers[i].addedByType?.toUpperCase() ?? '';
 
       if (type != "DRIVER" && type != 'SALES EXECUTIVE') {
+        storePosition++;
+      }
+    }
+
+    return _getColumnHeader(storePosition);
+  }
+  String _getDynamicHeaderForUnload(
+      int index,
+      List<StockTransferClassForReport> transfers,
+      ) {
+    final transfer = transfers[index];
+    final adminType = transfer.addedByType?.toUpperCase() ?? '';
+    print(adminType);
+    print("adminType");
+    // If Driver / Sales Executive → Show Route + Name
+    if (adminType == "DRIVER") {
+      final route =  transfer.transferTo=="Route"?(transfer.transferToRouteNumber ??''):transfer.approvedByName ?? '';
+      return route.replaceAll('[', '').replaceAll(']', '');
+    }else if(adminType == "SALES EXECUTIVE"){
+      final route = transfer.transferTo=="Route"?(transfer.transferToRouteNumber ??''):transfer.executiveName;
+      return "$route";
+    }
+
+    // Otherwise → calculate only store position
+    int storePosition = 0;
+
+    for (int i = 0; i <= index; i++) {
+      final type = transfers[i].addedByType?.toUpperCase() ?? '';
+      print(type);
+      print("type");
+      if ( type != "SALES EXECUTIVE"&&type != "DRIVER") {
         storePosition++;
       }
     }
