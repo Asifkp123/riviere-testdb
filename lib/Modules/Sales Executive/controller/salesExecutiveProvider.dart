@@ -20818,6 +20818,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       /// 2️⃣ SAVE MARKETING FOC REQUEST ---------------------------
       if (initialMfoc == null || newMfoc != initialMfoc) {
         final mfocUpdateMap = buildBaseMap(newMfoc, watchmanFocRemarkCt.text);
+        mfocUpdateMap["REQUEST_FROM"] = "EXTRA_MFOC";
         String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
         await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(mfocUpdateMap);
         print("✅ Marketing FOC request sent $key");
