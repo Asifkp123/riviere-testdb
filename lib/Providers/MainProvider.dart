@@ -2871,7 +2871,6 @@ class MainProvider with ChangeNotifier {
 
         for (var doc in billQuerySnapshot.docs) {
 
-          print("Document Data: ${doc.data()}");
 
           final map = doc.data();
 
