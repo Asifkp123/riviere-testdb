@@ -5809,7 +5809,7 @@ print("Adding stock transfer for staff type: $staffType");
         unloadedTransfers.add(model);
         allTransferDocuments.add(model);
       }
-      for (var doc in extraUnloadedSnapshotExe.docs) {
+      for (var doc in extraUnloadedSnapshotForExe.docs) {
         // ✅ Prevent duplicate documents
         if (allTransferDocuments.any((e) => e.id == doc.id)) continue;
 
