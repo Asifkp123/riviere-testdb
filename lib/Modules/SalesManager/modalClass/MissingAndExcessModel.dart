@@ -45,3 +45,21 @@ class RoutesForSalesManagerModel {
       this.regionId,
       );
 }
+
+class RouteOrExecutiveModel {
+  final String id;
+  final String displayName;
+  final String type;
+  final String regionId;
+  final String? routeId;
+  final String? staffId;
+
+  RouteOrExecutiveModel({
+    required this.id,
+    required this.displayName,
+    required this.type,
+    required this.regionId,
+    this.routeId,
+    this.staffId,
+  });
+}

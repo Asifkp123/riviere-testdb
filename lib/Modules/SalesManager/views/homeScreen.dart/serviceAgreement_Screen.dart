@@ -178,19 +178,133 @@ class ServiceAgreementScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         color: whiteFFFF,
                       ),
-                      child:Consumer2<MainProvider,SalesManagerMainProvider>(
-                          builder: (context32, mainPro,salesManagerPro, child) {
-                          return Autocomplete<RoutesForSalesManagerModel>(
+                      child:
+                      // Consumer2<MainProvider,SalesManagerMainProvider>(
+                      //     builder: (context32, mainPro,salesManagerPro, child) {
+                      //     return Autocomplete<RoutesForSalesManagerModel>(
+                      //       optionsBuilder: (TextEditingValue textEditingValue) async {
+                      //         // Only show suggestions if no route is selected or text is being typed
+                      //         final pattern = textEditingValue.text;
+                      //         return salesManagerPro.salesManagerRoutes
+                      //             .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                      //             .toList();
+                      //       },
+                      //       displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
+                      //       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+                      //         // Initialize controller with the selected route only if not already set
+                      //         if (controller.text != salesManagerPro.selectedRoute) {
+                      //           controller.text = salesManagerPro.selectedRoute.isNotEmpty
+                      //               ? salesManagerPro.selectedRoute
+                      //               : '';
+                      //         }
+                      //         return TextField(
+                      //           controller: controller,
+                      //           focusNode: focusNode,
+                      //           style: GoogleFonts.poppins(
+                      //             fontSize: 14,
+                      //             color: Colors.black,
+                      //           ),
+                      //           // Prevent re-selection of the same route and clear focus
+                      //           onTap: () {
+                      //             if (controller.text == salesManagerPro.selectedRoute) {
+                      //               controller.clear();
+                      //               salesManagerPro.notifyListeners();
+                      //             }
+                      //           },
+                      //
+                      //           decoration: InputDecoration(
+                      //             hintText: "Route",
+                      //             hintStyle: GoogleFonts.poppins(
+                      //               height: 1.4,
+                      //               fontSize: 14,
+                      //               color: Colors.black,
+                      //             ),
+                      //             border: InputBorder.none,
+                      //             contentPadding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                      //             suffixIcon: const Icon(Icons.keyboard_arrow_down),
+                      //           ),
+                      //           onSubmitted: (value) => onFieldSubmitted(),
+                      //         );
+                      //       },
+                      //       optionsViewBuilder: (context, onSelected, options) {
+                      //         return Align(
+                      //           alignment: Alignment.topLeft,
+                      //           child: Material(
+                      //             elevation: 1.0,
+                      //             borderRadius: BorderRadius.circular(14),
+                      //             child: Container(
+                      //               constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
+                      //               decoration: BoxDecoration(
+                      //                 color: Colors.white,
+                      //                 borderRadius: BorderRadius.circular(14),
+                      //                 boxShadow: [
+                      //                   BoxShadow(
+                      //                     color: Colors.black.withOpacity(0.1),
+                      //                     spreadRadius: 1,
+                      //                     blurRadius: 4,
+                      //                     offset: const Offset(0, 2),
+                      //                   ),
+                      //                 ],
+                      //               ),
+                      //               child: options.isEmpty
+                      //                   ? const Padding(
+                      //                 padding: EdgeInsets.all(8.0),
+                      //                 child: Text(
+                      //                   'No routes found',
+                      //                   style: TextStyle(
+                      //                     fontSize: 14,
+                      //                     fontFamily: "Poppins",
+                      //                     color: Colors.black,
+                      //                   ),
+                      //                 ),
+                      //               )
+                      //                   : ListView.builder(
+                      //                 shrinkWrap: true,
+                      //                 itemCount: options.length,
+                      //                 itemBuilder: (context, index) {
+                      //                   final RoutesForSalesManagerModel suggestion = options.elementAt(index);
+                      //                   return ListTile(
+                      //
+                      //                     title: Text(
+                      //                       suggestion.routeName,
+                      //                       style: const TextStyle(
+                      //                         fontSize: 14,
+                      //                         fontFamily: "Poppins",
+                      //                         color: Colors.black,
+                      //                       ),
+                      //                     ),
+                      //                     onTap: () => onSelected(suggestion),
+                      //                   );
+                      //                 },
+                      //               ),
+                      //             ),
+                      //           ),
+                      //         );
+                      //       },
+                      //       onSelected: (RoutesForSalesManagerModel suggestion) {
+                      //         salesManagerPro.selectRouteNumber(suggestion.routeName);
+                      //         final mainPro =Provider.of<MainProvider>(context, listen: false);
+                      //         mainPro.filterServiceAgreementsRouteWise(suggestion.routeName);
+                      //         FocusScope.of(context).unfocus(); // Unfocus after selection
+                      //       },
+                      //     );
+                      //   }
+                      // ),
+                      Consumer2<MainProvider, SalesManagerMainProvider>(
+                        builder: (context32, mainPro, salesManagerPro, child) {
+                          return Autocomplete<RouteOrExecutiveModel>(
                             optionsBuilder: (TextEditingValue textEditingValue) async {
-                              // Only show suggestions if no route is selected or text is being typed
-                              final pattern = textEditingValue.text;
-                              return salesManagerPro.salesManagerRoutes
-                                  .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                              final pattern = textEditingValue.text.toLowerCase();
+
+                              if (pattern.isEmpty || pattern == salesManagerPro.selectedRoute.toLowerCase()) {
+                                return salesManagerPro.combinedRouteAndStaffList;
+                              }
+                              return salesManagerPro.combinedRouteAndStaffList
+                                  .where((item) => item.displayName.toLowerCase().contains(pattern))
                                   .toList();
                             },
-                            displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
+                            displayStringForOption: (RouteOrExecutiveModel option) => option.displayName,
                             fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                              // Initialize controller with the selected route only if not already set
                               if (controller.text != salesManagerPro.selectedRoute) {
                                 controller.text = salesManagerPro.selectedRoute.isNotEmpty
                                     ? salesManagerPro.selectedRoute
@@ -199,27 +313,22 @@ class ServiceAgreementScreen extends StatelessWidget {
                               return TextField(
                                 controller: controller,
                                 focusNode: focusNode,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: Colors.black,
-                                ),
-                                // Prevent re-selection of the same route and clear focus
+                                style: GoogleFonts.poppins(fontSize: 14, color: Colors.black),
                                 onTap: () {
                                   if (controller.text == salesManagerPro.selectedRoute) {
                                     controller.clear();
                                     salesManagerPro.notifyListeners();
                                   }
                                 },
-          
                                 decoration: InputDecoration(
-                                  hintText: "Route",
+                                  hintText: "Route / Sales Executive",
                                   hintStyle: GoogleFonts.poppins(
                                     height: 1.4,
                                     fontSize: 14,
                                     color: Colors.black,
                                   ),
                                   border: InputBorder.none,
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                   suffixIcon: const Icon(Icons.keyboard_arrow_down),
                                 ),
                                 onSubmitted: (value) => onFieldSubmitted(),
@@ -232,7 +341,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                                   elevation: 1.0,
                                   borderRadius: BorderRadius.circular(14),
                                   child: Container(
-                                    constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
+                                    constraints: const BoxConstraints(maxHeight: 200, maxWidth: 200),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
@@ -249,28 +358,27 @@ class ServiceAgreementScreen extends StatelessWidget {
                                         ? const Padding(
                                       padding: EdgeInsets.all(8.0),
                                       child: Text(
-                                        'No routes found',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontFamily: "Poppins",
-                                          color: Colors.black,
-                                        ),
+                                        'No results found',
+                                        style: TextStyle(fontSize: 14, fontFamily: "Poppins", color: Colors.black),
                                       ),
                                     )
                                         : ListView.builder(
                                       shrinkWrap: true,
                                       itemCount: options.length,
                                       itemBuilder: (context, index) {
-                                        final RoutesForSalesManagerModel suggestion = options.elementAt(index);
+                                        final RouteOrExecutiveModel suggestion = options.elementAt(index);
                                         return ListTile(
-          
                                           title: Text(
-                                            suggestion.routeName,
+                                            suggestion.displayName,
                                             style: const TextStyle(
                                               fontSize: 14,
                                               fontFamily: "Poppins",
                                               color: Colors.black,
                                             ),
+                                          ),
+                                          subtitle: Text(
+                                            suggestion.type == 'route' ? 'Route' : 'Sales Executive',
+                                            style: const TextStyle(fontSize: 11, color: Colors.grey),
                                           ),
                                           onTap: () => onSelected(suggestion),
                                         );
@@ -280,14 +388,17 @@ class ServiceAgreementScreen extends StatelessWidget {
                                 ),
                               );
                             },
-                            onSelected: (RoutesForSalesManagerModel suggestion) {
-                              salesManagerPro.selectRouteNumber(suggestion.routeName);
-                              final mainPro =Provider.of<MainProvider>(context, listen: false);
-                              mainPro.filterServiceAgreementsRouteWise(suggestion.routeName);
-                              FocusScope.of(context).unfocus(); // Unfocus after selection
+                            onSelected: (RouteOrExecutiveModel suggestion) {
+                              salesManagerPro.selectRouteNumber(suggestion.displayName);
+                              if (suggestion.type == 'route') {
+                                mainPro.filterServiceAgreementsRouteWise(suggestion.displayName);
+                              } else {
+                                mainPro.filterServiceAgreementsExecutiveWise(suggestion.id,suggestion.displayName);
+                              }
+                              FocusScope.of(context).unfocus();
                             },
                           );
-                        }
+                        },
                       ),
                     ),
           

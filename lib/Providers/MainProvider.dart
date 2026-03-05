@@ -2711,6 +2711,7 @@ class MainProvider with ChangeNotifier {
             regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
             focBottles: safeInt(map["FOC_BOTTLES"]),
+            addedById: map['ADDED_BY_ID']??'',
 
 
           ));
@@ -2911,6 +2912,7 @@ class MainProvider with ChangeNotifier {
                 regionId: map["REGION_ID"] ?? '',
                 trn: map['TRN_NUMBER'] ?? '',
                 focBottles: safeInt(map["FOC_BOTTLES"]),
+                addedById: map['ADDED_BY_ID']??'',
               ));
         }
 
@@ -3032,6 +3034,7 @@ class MainProvider with ChangeNotifier {
             regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
             focBottles: map["FOC_BOTTLES"] ?? 0,
+            addedById: map['ADDED_BY_ID']??'',
 
 
           ));
@@ -3055,10 +3058,20 @@ class MainProvider with ChangeNotifier {
 
 
   filterServiceAgreementsRouteWise(String routeNumber){
+    filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
     if(routeNumber=="All"){
       filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager;
     }else{
       filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager.where((e)=>e.route==routeNumber).toSet().toList();
+    }
+    notifyListeners();
+  }
+  filterServiceAgreementsExecutiveWise(String executive,String displayName){
+    filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+    if(displayName =="All"){
+      filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager;
+    }else{
+      filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager.where((e)=>e.addedById==executive).toSet().toList();
     }
     notifyListeners();
   }
