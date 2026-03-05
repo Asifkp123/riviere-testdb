@@ -630,9 +630,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -643,32 +643,32 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
-                                      Text_Widget(
-                                          text: customerData.serviceDay.join(", "),
-                                          fontSize: font14),
+                                      SizedBox(
+                                        // width: width / 1.6,
+                                        child: Text_Widget(
+                                            text: customerData.serviceDay.join(", "),
+                                            fontSize: font14, 
+                                            maxLine: 3,),
+                                      ),
                                     ],
                                   ),
                                 ),
-                                SizedBox(
-                                  width: width / 3.88,
-                                ),
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    // mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Customer ID",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: customerData.customerId,
-                                          fontSize: font14),
-                                    ],
-                                  ),
+                                const SizedBox(width: 20),
+                                Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  // mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    sizedBoxHT10,
+                                    Text_Widget(
+                                        text: "Customer ID",
+                                        color: grey9B9B,
+                                        fontSize: font12),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                        text: customerData.customerId,
+                                        fontSize: font14),
+                                  ],
                                 )
                               ],
                             ),

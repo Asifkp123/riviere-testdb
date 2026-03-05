@@ -970,6 +970,8 @@ class SalesManProvider extends ChangeNotifier {
         buildings: LinkedHashMap.fromEntries(sortedEntries),
       );
 
+      log("filterSalesBuildingsData?.buildings.toString() ${filterSalesBuildingsData?.buildings.values.toString()}");
+
       final int count = filterSalesBuildingsData!.buildings.values.fold<int>(
         0,
         (total, building) =>
@@ -1167,9 +1169,16 @@ class SalesManProvider extends ChangeNotifier {
     try {
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
+      log("Route Id : $routeId");
+      log("Start Date : $startDate");
+      log("End Date : $endDate");
+      log("REGION_ID : $regionId");
+      log("ROUTE_NUMBER : $routeNumber");
+      log("SECTION : $section");
+      log("CUSTOMER_STATUS : $section");
+      log("CUSTOMER_STATUS : $section");
 
       final results = await Future.wait([
-
         db
             .collection('CUSTOMERS')
             .where("DELIVERY_DAY", arrayContains: today)
@@ -1199,6 +1208,10 @@ class SalesManProvider extends ChangeNotifier {
       final customersSnapshot = results[0];
       final billQuerySnapshot = results[1];
       final driverSalesSnapshot = results[2];
+
+      log("customersSnapshot : ${customersSnapshot.docs.length}");
+      log("billQuerySnapshot : ${billQuerySnapshot.docs.length}");
+      log("driverSalesSnapshot : ${driverSalesSnapshot.docs.length}");
 
       List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data();
@@ -4637,6 +4650,34 @@ class SalesManProvider extends ChangeNotifier {
         .compareTo(extractVolumeInML(a.productName)));
     notifyListeners();
   }
+
+  void initializeSelectedProductsFromCustomer(
+      Map<String, dynamic> customerProducts) {
+    // First clear existing selections to be safe
+    for (var p in petBottlesWithTissueList) {
+      p.isSelected = false;
+      p.salesCount = 0;
+      p.plans = "";
+    }
+
+    // Now populate from customerProducts
+    customerProducts.forEach((key, value) {
+      if (value is ProductsModel) {
+        final cp = value;
+        for (var p in petBottlesWithTissueList) {
+          if (p.productId == cp.productId) {
+            log("value: is ProductsModel and productId matched");
+            p.isSelected = true;
+            p.salesCount = cp.quantity;
+            p.plans = cp.plans;
+          }
+        }
+      }
+    });
+
+    notifyListeners();
+  }
+
 
   // void setEditedPrice(String productId, double newPrice,
   //     {bool updateController = true}) {

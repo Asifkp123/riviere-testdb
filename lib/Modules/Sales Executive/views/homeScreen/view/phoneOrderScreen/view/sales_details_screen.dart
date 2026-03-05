@@ -80,6 +80,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       salesmanPro.clearSelectedCouponsInitial();
 
       await salesmanPro.fetchCouponsStaff(widget.addedById);
+      salesmanPro.fetchPetBottlesAndTissue();
+      salesmanPro.initializeSelectedProductsFromCustomer(
+          widget.customerData.products);
+      salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+
 
       // if (salesmanPro.allCouponsList.isEmpty) {
       //   await salesmanPro.getAllCoupons();
@@ -370,7 +375,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print('${widget.newfrom} IFOIERJEF ');
+    log('Products : ${widget.customerData.products.length} IFOIERJEF ');
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

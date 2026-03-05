@@ -115,6 +115,7 @@ class _CustomerSalesDetailsScreenState
       }
 
       loadCoupons();
+      salesExePro.calculateOrderTotal(context);
     });
   }
 

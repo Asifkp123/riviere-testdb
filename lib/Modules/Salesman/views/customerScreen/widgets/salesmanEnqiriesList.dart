@@ -80,59 +80,56 @@ class SalesmanEnquiriesList extends StatelessWidget {
               ),
 
               // -------- Date Filters Row --------
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Consumer<SalesExecutiveProvider>(
-                  builder: (context32, salesExProvider, child) {
-                    return Row(
-                      mainAxisAlignment:
-                      isWeb ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: CalendarDateTextFieldWidget(
-                            controller: salesExProvider.customerFromDateCt,
-                            label: salesExProvider.customerFromDateCt.text.isEmpty
-                                ? 'From Date'
-                                : '',
-                            iconColor: black0000,
-                            onPressed: () {
-                              salesExProvider.customerFilterDateWise(
-                                context,
-                                "FROM_DATE",
-                                "SAVED",
-                                userId,
-                                salesExProvider.selectedRoute,
-                                regionId,
-                                'salesMan',
-                              );
-                            },
-                          ),
+              Consumer<SalesExecutiveProvider>(
+                builder: (context32, salesExProvider, child) {
+                  return Row(
+                    mainAxisAlignment:
+                    isWeb ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: CalendarDateTextFieldWidget(
+                          controller: salesExProvider.customerFromDateCt,
+                          label: salesExProvider.customerFromDateCt.text.isEmpty
+                              ? 'From Date'
+                              : '',
+                          iconColor: black0000,
+                          onPressed: () {
+                            salesExProvider.customerFilterDateWise(
+                              context,
+                              "FROM_DATE",
+                              "SAVED",
+                              userId,
+                              salesExProvider.selectedRoute,
+                              regionId,
+                              'salesMan',
+                            );
+                          },
                         ),
-                        sizedBoxWT10,
-                        Flexible(
-                          child: CalendarDateTextFieldWidget(
-                            controller: salesExProvider.customerToDateCt,
-                            label: salesExProvider.customerToDateCt.text.isEmpty
-                                ? 'To Date'
-                                : '',
-                            iconColor: black0000,
-                            onPressed: () {
-                              salesExProvider.customerFilterDateWise(
-                                context,
-                                "TO_DATE",
-                                "SAVED",
-                                userId,
-                                salesExProvider.selectedRoute,
-                                regionId,
-                                'salesMan',
-                              );
-                            },
-                          ),
+                      ),
+                      sizedBoxWT10,
+                      Flexible(
+                        child: CalendarDateTextFieldWidget(
+                          controller: salesExProvider.customerToDateCt,
+                          label: salesExProvider.customerToDateCt.text.isEmpty
+                              ? 'To Date'
+                              : '',
+                          iconColor: black0000,
+                          onPressed: () {
+                            salesExProvider.customerFilterDateWise(
+                              context,
+                              "TO_DATE",
+                              "SAVED",
+                              userId,
+                              salesExProvider.selectedRoute,
+                              regionId,
+                              'salesMan',
+                            );
+                          },
                         ),
-                      ],
-                    );
-                  },
-                ),
+                      ),
+                    ],
+                  );
+                },
               ),
               sizedBoxHT10,
 

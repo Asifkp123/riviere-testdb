@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -28,7 +30,7 @@ import '../../../models/customerDetailsModel.dart';
 import '../view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 
-class EnquiryCustomerDetailsScreen extends StatelessWidget {
+class EnquiryCustomerDetailsScreen extends StatefulWidget {
   String callType,userId,userName,userPhone,region,regionId,fromWhere,fromTasks,taskId;
   final CustomerDetailsModel customerData;
     EnquiryCustomerDetailsScreen({
@@ -38,6 +40,20 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
     required this.customerData
   });
 
+  @override
+  State<EnquiryCustomerDetailsScreen> createState() => _EnquiryCustomerDetailsScreenState();
+}
+
+class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      final provider = Provider.of<SalesExecutiveProvider>(context,listen: false);
+      provider.fetchPetBottlesAndAccessories(widget.region);
+      log("Region Id ${widget.region}");
+    });
+  }
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -101,12 +117,12 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
-                                  text: customerData.customerName,
+                                  text: widget.customerData.customerName,
                                   fontSize: font14,
                                   fontweight: wt500,
                                 ),
                                 Text_Widget(
-                                  text: customerData.customerPhone,
+                                  text: widget.customerData.customerPhone,
                                   fontSize: font14,
                                 ),
                                 Container(
@@ -126,12 +142,12 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       Padding(
                                         padding: const EdgeInsets.only(left: 2),
                                         child: Text_Widget(
-                                          text: customerData.classification,
+                                          text: widget.customerData.classification,
                                           fontSize: font10,
                                           color: blue3F9D,
                                         ),
                                       ),
-                                      customerData.customerTaxCategory!.isNotEmpty?
+                                      widget.customerData.customerTaxCategory!.isNotEmpty?
                                       Container(
                                         margin: const EdgeInsets.only(left: 10),
                                         padding: const EdgeInsets.symmetric(
@@ -153,9 +169,9 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                               width: 2,
                                             ),
                                             Text_Widget(
-                                              text: customerData.customerTaxCategory == "EXCLUDING"
+                                              text: widget.customerData.customerTaxCategory == "EXCLUDING"
                                                   ? "EXCL VAT"
-                                                  : customerData.customerTaxCategory == "INCLUDING"
+                                                  : widget.customerData.customerTaxCategory == "INCLUDING"
                                                   ? "INC VAT"
                                                   : "",
                                               fontSize: font10,
@@ -174,7 +190,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             Visibility(
-                              visible: fromWhere!='BRANCH_MANAGER',
+                              visible: widget.fromWhere!='BRANCH_MANAGER',
                               child: Consumer<SalesExecutiveProvider>(
                                   builder: (context2,provider,child) {
                                   return provider.editIsProcessing?
@@ -196,29 +212,28 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                         provider.setProcessing(true); // Set the flag to true
                                         try {
                                           provider.clearAddEnquiryControllers();
-                                          provider.setCustomerWaterPrice(customerData.customerPrice);
-                                          await provider.fetchLocation(provider.selectedRoute,region);
+                                          provider.setCustomerWaterPrice(widget.customerData.customerPrice);
+                                          await provider.fetchLocation(provider.selectedRoute,widget.region);
                                           print("fffffff");
-                                          await provider.fetchBuildings(region,provider.selectedRoute,'',fromLoc: true);
-                                          await provider.fetchPetBottlesAndAccessories(region);
+                                          await provider.fetchBuildings(widget.region,provider.selectedRoute,'',fromLoc: true);
                                           await provider.fetchSuppliers();
                                           final prefs = await SharedPreferences.getInstance();
                                           String jobRole= prefs.getString('job_role') ?? '';
-                                          provider.getCustomerDetailsFromEnquiriesDepositPrice(customerData.enquiryId).then((customerDetailsModel)  {
+                                          provider.getCustomerDetailsFromEnquiriesDepositPrice(widget.customerData.enquiryId).then((customerDetailsModel)  {
                                             if (customerDetailsModel != null) {
                                               provider.initializeControllers(customerDetailsModel);
 
 
                                               callNext(
                                                 EnquiryButtonTabScreen(
-                                                  callType: callType ,
-                                                  userId: userId,
-                                                  userName: userName,
-                                                  userPhone: userPhone,
-                                                  region: region,
-                                                  regionId: regionId,
+                                                  callType: widget.callType ,
+                                                  userId: widget.userId,
+                                                  userName: widget.userName,
+                                                  userPhone: widget.userPhone,
+                                                  region: widget.region,
+                                                  regionId: widget.regionId,
                                                   fromWhere: 'EDIT',
-                                                  enquiryId: customerData.enquiryId, userJobRole:jobRole, taskId: taskId, isFromTask: false, customerId: '', logId: '',
+                                                  enquiryId: widget.customerData.enquiryId, userJobRole:jobRole, taskId: widget.taskId, isFromTask: false, customerId: '', logId: '',
                                                 ),
                                                 context,
                                               );
@@ -264,7 +279,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "${customerData.customerPrice.toStringAsFixed(2)} AED", fontSize: font14),
+                                          text: "${widget.customerData.customerPrice.toStringAsFixed(2)} AED", fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -277,7 +292,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('map Button clicked');
-                                      launchMaps(customerData.latitude,customerData.longitude);
+                                      launchMaps(widget.customerData.latitude,widget.customerData.longitude);
         
                                     },
                                     child: Image.asset(
@@ -288,7 +303,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   sizedBoxWT20,
                                   InkWell(
                                     onTap: () {
-                                      whatsappLaunch(number: customerData.customerPhone, message: '');
+                                      whatsappLaunch(number: widget.customerData.customerPhone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -298,7 +313,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   sizedBoxWT20,
                                   InkWell(
                                     onTap: () {
-                                      launchUrl(Uri.parse("tel://${customerData.customerPhone}"));
+                                      launchUrl(Uri.parse("tel://${widget.customerData.customerPhone}"));
                                     },
                                     child: Image.asset(
                                       'assets/callButton.png',
@@ -326,7 +341,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   sizedBoxHT5,
 
                                   Text_Widget(
-                                      text: customerData.buildingName, fontSize: font14),
+                                      text: widget.customerData.buildingName, fontSize: font14),
                                 ],
                               ),
                             ),
@@ -343,7 +358,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   sizedBoxHT5,
 
                                   Text_Widget(
-                                      text: customerData.buildingNumber, fontSize: font14),
+                                      text: widget.customerData.buildingNumber, fontSize: font14),
                                 ],
                               ),
                             ),
@@ -363,7 +378,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: customerData.region, fontSize: font14),
+                                  Text_Widget(text: widget.customerData.region, fontSize: font14),
                                 ],
                               ),
                             ),
@@ -377,7 +392,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: customerData.route, fontSize: font14),
+                                  Text_Widget(text: widget.customerData.route, fontSize: font14),
                                 ],
                               ),
                             ),
@@ -391,7 +406,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: customerData.floor, fontSize: font14),
+                                  Text_Widget(text: widget.customerData.floor, fontSize: font14),
                                 ],
                               ),
                             ),
@@ -405,7 +420,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: customerData.roomNumber.isNotEmpty?customerData.roomNumber:'Nil', fontSize: font14),
+                                  Text_Widget(text: widget.customerData.roomNumber.isNotEmpty?widget.customerData.roomNumber:'Nil', fontSize: font14),
                                 ],
                               ),
                             )
@@ -429,7 +444,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   Consumer<SalesExecutiveProvider>(
                                     builder: (context23,provider,child) {
                                       return Text_Widget(
-                                          text:provider.outputDateFormat.format(customerData.followUpDate??DateTime.now()) , fontSize: font14);
+                                          text:provider.outputDateFormat.format(widget.customerData.followUpDate??DateTime.now()) , fontSize: font14);
                                     }
                                   ),
                                 ],
@@ -437,8 +452,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               sizedBoxHT10,
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                children: customerData.customerPhoneNumbers.length > 1
-                                    ? customerData.customerPhoneNumbers
+                                children: widget.customerData.customerPhoneNumbers.length > 1
+                                    ? widget.customerData.customerPhoneNumbers
                                     .asMap()
                                     .entries
                                     .where((entry) => entry.key > 0)
@@ -480,7 +495,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: customerData.whatsappNumber, fontSize: font14),
+                              Text_Widget(text: widget.customerData.whatsappNumber, fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Email ID",
@@ -488,7 +503,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.email.isNotEmpty?customerData.email:'Nil', fontSize: font14),
+                                  text: widget.customerData.email.isNotEmpty?widget.customerData.email:'Nil', fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Location",
@@ -496,29 +511,29 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.buildingLocation, fontSize: font14),
+                                  text: widget.customerData.buildingLocation, fontSize: font14),
                               sizedBoxHT10,
-                              customerData.trnNumber.isEmpty?SizedBox():  Text_Widget(
+                              widget.customerData.trnNumber.isEmpty?SizedBox():  Text_Widget(
                                   text: "TR Number",
                                   color: grey9B9B,
                                   fontSize: font12),
-                              customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT5,
-                              customerData.trnNumber.isEmpty?SizedBox():   Text_Widget(
-                                  text: customerData.trnNumber, fontSize: font14),
-                              customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT10,
+                              widget.customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT5,
+                              widget.customerData.trnNumber.isEmpty?SizedBox():   Text_Widget(
+                                  text: widget.customerData.trnNumber, fontSize: font14),
+                              widget.customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT10,
                               Text_Widget(
                                   text: "Street Name",
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: customerData.streetName, fontSize: font14),
+                              Text_Widget(text: widget.customerData.streetName, fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Main Road",
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: customerData.mainRoad, fontSize: font14),
+                              Text_Widget(text: widget.customerData.mainRoad, fontSize: font14),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -533,11 +548,11 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                             color: grey9B9B,
                                             fontSize: font12),
                                         sizedBoxHT5,
-                                        Text_Widget(text: customerData.requiredBottles.toString(), fontSize: font14),
+                                        Text_Widget(text: widget.customerData.requiredBottles.toString(), fontSize: font14),
                                       ],
                                     ),
                                   ),
-                                  if(customerData.classification=="Watchman")
+                                  if(widget.customerData.classification=="Watchman")
                                   SizedBox(
                                     child: Column(
                                       crossAxisAlignment:
@@ -550,16 +565,16 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                          text: customerData.approvedFocBottles != 0
-                                              ? customerData.approvedFocBottles.toString()
-                                              : customerData.focBottlesCount.toString(),
+                                          text: widget.customerData.approvedFocBottles != 0
+                                              ? widget.customerData.approvedFocBottles.toString()
+                                              : widget.customerData.focBottlesCount.toString(),
                                           fontSize: font14,
                                         ),
 
                                       ],
                                     ),
                                   ),
-                                  if ((customerData.marketingFocBottlesCount ?? 0) > 0 || (customerData.approvedMarketingFocBottles ?? 0) > 0)
+                                  if ((widget.customerData.marketingFocBottlesCount ?? 0) > 0 || (widget.customerData.approvedMarketingFocBottles ?? 0) > 0)
                                     SizedBox(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -571,9 +586,9 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                            text: (customerData.approvedMarketingFocBottles ?? 0) != 0
-                                                ? customerData.approvedMarketingFocBottles.toString()
-                                                : customerData.marketingFocBottlesCount.toString(),
+                                            text: (widget.customerData.approvedMarketingFocBottles ?? 0) != 0
+                                                ? widget.customerData.approvedMarketingFocBottles.toString()
+                                                : widget.customerData.marketingFocBottlesCount.toString(),
                                             fontSize: font14,
                                           ),
                                         ],
@@ -583,7 +598,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               ),
                               sizedBoxHT10,
         
-                             customerData.classification !="Corporate Customer"?
+                             widget.customerData.classification !="Corporate Customer"?
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -593,7 +608,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       fontSize: font12),
                                   sizedBoxHT5,
                                   Text_Widget(
-                                      text: customerData.previousSupplier.isNotEmpty?customerData.previousSupplier:'Nil', fontSize: font14),
+                                      text: widget.customerData.previousSupplier.isNotEmpty?widget.customerData.previousSupplier:'Nil', fontSize: font14),
                                 ],
                               ):Row(
                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -607,7 +622,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                          fontSize: font12),
                                      sizedBoxHT5,
                                      Text_Widget(
-                                         text: customerData.previousSupplier.isNotEmpty?customerData.previousSupplier:'Nil', fontSize: font14),
+                                         text: widget.customerData.previousSupplier.isNotEmpty?widget.customerData.previousSupplier:'Nil', fontSize: font14),
                                    ],
                                  ),
                                  SizedBox(
@@ -621,14 +636,14 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                            fontSize: font12),
                                        sizedBoxHT5,
                                        Text_Widget(
-                                           text: customerData.isCreditCustomer, fontSize: font14),
+                                           text: widget.customerData.isCreditCustomer, fontSize: font14),
                                      ],
                                    ),
                                  ),
                                ],
                              ),
                               sizedBoxHT10,
-                              customerData.classification =="Corporate Customer"?
+                              widget.customerData.classification =="Corporate Customer"?
                              Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -641,7 +656,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: customerData.paymentMode, fontSize: font14),
+                                          text: widget.customerData.paymentMode, fontSize: font14),
                                     ],
                                   ),
                                   SizedBox(
@@ -655,7 +670,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: customerData.paymentTerm, fontSize: font14),
+                                            text: widget.customerData.paymentTerm, fontSize: font14),
                                       ],
                                     ),
                                   ),
@@ -677,7 +692,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: customerData.currentPrice!=0?customerData.currentPrice.toStringAsFixed(1):'Nil', fontSize: font14),
+                                            text: widget.customerData.currentPrice!=0?widget.customerData.currentPrice.toStringAsFixed(1):'Nil', fontSize: font14),
                                       ],
                                     ),
                                   ),
@@ -693,13 +708,13 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: customerData.weeklyConsumption.toString(), fontSize: font14),
+                                            text: widget.customerData.weeklyConsumption.toString(), fontSize: font14),
                                       ],
                                     ),
                                   )
                                 ],
                               ),
-                           if(customerData.classification =="Corporate Customer")
+                           if(widget.customerData.classification =="Corporate Customer")
                            Column(
                              crossAxisAlignment: CrossAxisAlignment.start,
                              children: [
@@ -710,7 +725,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                    fontSize: font12),
                                sizedBoxHT5,
                                Text_Widget(
-                                   text: customerData.creditLimit.isNotEmpty?customerData.creditLimit:'0',
+                                   text: widget.customerData.creditLimit.isNotEmpty?widget.customerData.creditLimit:'0',
                                    fontSize: font14),
                              ],
                            ),
@@ -721,7 +736,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.remarks.isNotEmpty?customerData.remarks:'Nil',
+                                  text: widget.customerData.remarks.isNotEmpty?widget.customerData.remarks:'Nil',
                                   fontSize: font14),
                               sizedBoxHT10,
 
@@ -731,7 +746,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.serviceDay.isNotEmpty?customerData.serviceDay.join(", "):'Nil',
+                                  text: widget.customerData.serviceDay.isNotEmpty?widget.customerData.serviceDay.join(", "):'Nil',
                                   fontSize: font14),
                             ],
                           ),
@@ -783,12 +798,12 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
               }),
         
         
-              if(fromTasks!="YES"&&fromWhere!='BRANCH_MANAGER')
+              if(widget.fromTasks!="YES"&&widget.fromWhere!='BRANCH_MANAGER')
                 Column(children: [
-                  if(fromWhere!="ENQUIRY")
+                  if(widget.fromWhere!="ENQUIRY")
                     Column(
                       children: [
-                        fromWhere=="UPDATE"?
+                        widget.fromWhere=="UPDATE"?
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -905,7 +920,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                                 text: 'Update',
                                                 onPressed: () {
                                                   if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
-                                                    provider.updateFollowUpHistory(customerData,context);
+                                                    provider.updateFollowUpHistory(widget.customerData,context);
         
                                                   }else{
                                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -968,7 +983,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 builder: (context45, provider, child) {
                                   return TextFormField(
                                     readOnly: true,
-                                    onTap: () => provider.followupPickDate(context,customerData!.followUpDate),
+                                    onTap: () => provider.followupPickDate(context,widget.customerData!.followUpDate),
                                     controller: provider.enquiryCustomerFollowUpDateCt,
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w400,
@@ -979,7 +994,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       filled: true,
                                       hintText: 'Select Date',
                                       suffixIcon: InkWell(
-                                        onTap: () => provider.followupPickDate(context,customerData!.followUpDate),
+                                        onTap: () => provider.followupPickDate(context,widget.customerData!.followUpDate),
                                         child: const Icon(
                                           Icons.calendar_month_outlined,
                                           color: Colors.black,
@@ -1044,7 +1059,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                                 onPressed: () {
                                                   if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
                                                     // provider.updateNextFollowUpDate(enquiryId,context);
-                                                    provider.editNextFollowUpDate(customerData!.enquiryId,context);
+                                                    provider.editNextFollowUpDate(widget.customerData!.enquiryId,context);
         
                                                     back(context);
                                                   }else{
@@ -1167,8 +1182,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                         builder: (context25,saleExPro,child) {
 
                           bool showFocSection = saleExPro.numberOfFocBottles > 0;
-                          bool showCreditSection = customerData.isCreditCustomer=="YES";
-                          bool showMarketingFoc = (customerData.marketingFocBottlesCount ?? 0) > 0 || (customerData.approvedMarketingFocBottles ?? 0) > 0;
+                          bool showCreditSection = widget.customerData.isCreditCustomer=="YES";
+                          bool showMarketingFoc = (widget.customerData.marketingFocBottlesCount ?? 0) > 0 || (widget.customerData.approvedMarketingFocBottles ?? 0) > 0;
 
                           if (!showFocSection && !showCreditSection && !showMarketingFoc) {
                             return SizedBox.shrink();
@@ -1230,15 +1245,15 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                         )
                                       ],
                                     ),
-                                  if ((customerData.marketingFocBottlesCount ?? 0) > 0 || (customerData.approvedMarketingFocBottles ?? 0) > 0)
+                                  if ((widget.customerData.marketingFocBottlesCount ?? 0) > 0 || (widget.customerData.approvedMarketingFocBottles ?? 0) > 0)
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       crossAxisAlignment: CrossAxisAlignment.center,
                                       children: [
                                         Text_Widget(
-                                          text: customerData.marketingFocStatus == "APPROVED"
-                                              ? "M-FOC : ${customerData.approvedMarketingFocBottles} Five Gallon Bottles"
-                                              : "M-FOC : ${customerData.marketingFocBottlesCount} Five Gallon Bottles",
+                                          text: widget.customerData.marketingFocStatus == "APPROVED"
+                                              ? "M-FOC : ${widget.customerData.approvedMarketingFocBottles} Five Gallon Bottles"
+                                              : "M-FOC : ${widget.customerData.marketingFocBottlesCount} Five Gallon Bottles",
                                           color: black1111,
                                           fontSize: font12,
                                         ),
@@ -1246,23 +1261,23 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                         Container(
                                           alignment: Alignment.center,
                                           decoration:  BoxDecoration(
-                                              color: (customerData.marketingFocStatus=="APPROVED")?greenFFE0:
-                                              (customerData.marketingFocStatus=="PENDING")?blue9CFE:redEE2E0,
+                                              color: (widget.customerData.marketingFocStatus=="APPROVED")?greenFFE0:
+                                              (widget.customerData.marketingFocStatus=="PENDING")?blue9CFE:redEE2E0,
                                               borderRadius: const BorderRadius.all(Radius.circular(80))
                                           ),
                                           padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
                                           margin: const EdgeInsets.only(right: 5,bottom: 5),
                                           child:   Text_Widget(
-                                              text: customerData.marketingFocStatus ?? "PENDING",
-                                              color: (customerData.marketingFocStatus=="APPROVED")?Colors.black87:
-                                              (customerData.marketingFocStatus=="PENDING")?Colors.white:Colors.redAccent,
+                                              text: widget.customerData.marketingFocStatus ?? "PENDING",
+                                              color: (widget.customerData.marketingFocStatus=="APPROVED")?Colors.black87:
+                                              (widget.customerData.marketingFocStatus=="PENDING")?Colors.white:Colors.redAccent,
                                               fontSize: font13),
                                         )
                                       ],
                                     ),
 
 
-                                if(customerData.isCreditCustomer=="YES")
+                                if(widget.customerData.isCreditCustomer=="YES")
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -1271,15 +1286,15 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       Container(
                                         alignment: Alignment.center,
                                         decoration:  BoxDecoration(
-                                            color: customerData.creditCustomerStatus=="APPROVED"?greenFFE0:
-                                            customerData.creditCustomerStatus=="PENDING"?blue9CFE:redEE2E0,
+                                            color: widget.customerData.creditCustomerStatus=="APPROVED"?greenFFE0:
+                                            widget.customerData.creditCustomerStatus=="PENDING"?blue9CFE:redEE2E0,
                                             borderRadius: const BorderRadius.all(Radius.circular(80))
                                         ),
                                         padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
                                         margin: const EdgeInsets.only(right: 5,bottom: 5),
-                                        child:   Text_Widget(text:customerData.creditCustomerStatus,
-                                            color:customerData.creditCustomerStatus=="APPROVED"?Colors.black87:
-                                            customerData.creditCustomerStatus=="PENDING"?Colors.white:redEE2E0,
+                                        child:   Text_Widget(text:widget.customerData.creditCustomerStatus,
+                                            color:widget.customerData.creditCustomerStatus=="APPROVED"?Colors.black87:
+                                            widget.customerData.creditCustomerStatus=="PENDING"?Colors.white:redEE2E0,
                                             fontSize: font13),
                                       )
                                     ],
@@ -1339,13 +1354,13 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                         sizedBoxHT5,
                         Consumer<SalesExecutiveProvider>(
                             builder: (context23,provider,child) {
-                              return customerData.followUpHistoryList.isNotEmpty?
+                              return widget.customerData.followUpHistoryList.isNotEmpty?
                               ListView.builder(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: customerData.followUpHistoryList.length,
+                                  itemCount: widget.customerData.followUpHistoryList.length,
                                   itemBuilder: (BuildContext context45,int index) {
-                                    var item=customerData.followUpHistoryList[index];
+                                    var item=widget.customerData.followUpHistoryList[index];
                                     return Padding(
                                       padding: const EdgeInsets.symmetric(vertical: 5),
                                       child: Column(
@@ -1390,7 +1405,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   sizedBoxHT8,
                   Consumer<SalesExecutiveProvider>(
                       builder: (context, value5, child) {
-                        bool showPriceWarning = customerData.customerPrice < value5.regionWaterPrice;
+                        bool showPriceWarning = widget.customerData.customerPrice < value5.regionWaterPrice;
                         if (!showPriceWarning) {
                           return const SizedBox.shrink();
                         }
@@ -1426,23 +1441,23 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: (customerData.priceChangeStatus == "APPROVED")
+                                color: (widget.customerData.priceChangeStatus == "APPROVED")
                                     ? Colors.green.withOpacity(0.15)
-                                    : (customerData.priceChangeStatus == "REJECTED")
+                                    : (widget.customerData.priceChangeStatus == "REJECTED")
                                     ? Colors.red.withOpacity(0.15)
                                     : Colors.orange.withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text_Widget(
-                                text: (customerData.priceChangeStatus == null ||
-                                    customerData.priceChangeStatus!.isEmpty)
+                                text: (widget.customerData.priceChangeStatus == null ||
+                                    widget.customerData.priceChangeStatus!.isEmpty)
                                     ? "PENDING"
-                                    : customerData.priceChangeStatus!.toUpperCase(),
+                                    : widget.customerData.priceChangeStatus!.toUpperCase(),
                                 fontSize: font12,
                                 fontweight: wt600,
-                                color: (customerData.priceChangeStatus == "APPROVED")
+                                color: (widget.customerData.priceChangeStatus == "APPROVED")
                                     ? Colors.green
-                                    : (customerData.priceChangeStatus == "REJECTED")
+                                    : (widget.customerData.priceChangeStatus == "REJECTED")
                                     ? Colors.red
                                     : Colors.orange,
                               ),
@@ -1455,7 +1470,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 8,),
-                  Visibility(visible: fromWhere!='BRANCH_MANAGER',
+                  Visibility(visible: widget.fromWhere!='BRANCH_MANAGER',
                     child: Container(
                       padding: const EdgeInsets.only(
                         left: 16.0,
@@ -1485,7 +1500,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                             ],
                           ),
                           const Spacer(),
-                          EnableSwitch_Widget1(customerData: customerData,),
+                          EnableSwitch_Widget1(customerData: widget.customerData,),
                         ],
                       ),
                     ),
@@ -1497,11 +1512,11 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Visibility(visible: fromWhere!='BRANCH_MANAGER',
+        child: Visibility(visible: widget.fromWhere!='BRANCH_MANAGER',
           child: Consumer2<SalesExecutiveProvider,SalesManProvider>(
             builder: (context223,provider,salesManPro,child) {
-              bool isPriceReduced = customerData.customerPrice < provider.regionWaterPrice;
-              bool isRejectedOrEmpty = (isPriceReduced && customerData.priceChangeStatus != "APPROVED") || customerData.priceChangeStatus == "REJECTED";
+              bool isPriceReduced = widget.customerData.customerPrice < provider.regionWaterPrice;
+              bool isRejectedOrEmpty = (isPriceReduced && widget.customerData.priceChangeStatus != "APPROVED") || widget.customerData.priceChangeStatus == "REJECTED";
 
               // return provider.isNotFollowUp?const SizedBox.shrink():
 
@@ -1527,23 +1542,23 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     onPressed: () async {
                       // if(!provider.isNotFollowUp){
                         provider.clearAddEnquiryControllers();
-                        provider.setCustomerWaterPrice(customerData.customerPrice);
+                        provider.setCustomerWaterPrice(widget.customerData.customerPrice);
                         provider.continueEnquiryOff();
-                        provider.updateIndex(customerData.classification);
+                        provider.updateIndex(widget.customerData.classification);
                         for(var element in salesManPro.couponsDataList){
                           element.isSelected=false;
                         }
-                        provider.fetchPetBottlesAndAccessories(region);
-                        if (customerData.products.isNotEmpty) {
+                        // provider.fetchPetBottlesAndAccessories(widget.region);
+                        if (widget.customerData.products.isNotEmpty) {
                           provider.preloadProductsSelectionsWithOriginalPrice(
-                              customerData.products);
+                              widget.customerData.products);
                         }
                         // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
                         ///ASIF COMMENTED FOR WEB
-                        callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone,
-                          region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive',
-                          customerId: customerData.customerId, fromAddedEnquiry: '',
-                          customerCategory: customerData.classification, customerData: customerData, taskId: taskId,), context);
+                        callNext(CustomerSalesDetailsScreen(docId: widget.customerData.enquiryId,userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone,
+                          region: widget.region, regionId: widget.regionId,route:widget.customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive',
+                          customerId: widget.customerData.customerId, fromAddedEnquiry: '',
+                          customerCategory: widget.customerData.classification, customerData: widget.customerData, taskId: widget.taskId,), context);
 
                       // }
                       // else{
