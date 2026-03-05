@@ -1121,6 +1121,38 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
     );
   }
 
+  String _getDynamicHeaderForUnload(
+      int index,
+      List<StockTransferClassForReport> transfers,
+      ) {
+    final transfer = transfers[index];
+    final adminType = transfer.addedByType?.toUpperCase() ?? '';
+    print(adminType);
+    print("adminType");
+    // If Driver / Sales Executive → Show Route + Name
+    if (adminType == "DRIVER") {
+      final route =  transfer.transferTo=="Route"?(transfer.transferToRouteNumber ??''):transfer.approvedByName ?? '';
+      return route.replaceAll('[', '').replaceAll(']', '');
+    }else if(adminType == "SALES EXECUTIVE"){
+      final route = transfer.transferTo=="Route"?(transfer.transferToRouteNumber ??''):transfer.executiveName;
+      return "$route";
+    }
+
+    // Otherwise → calculate only store position
+    int storePosition = 0;
+
+    for (int i = 0; i <= index; i++) {
+      final type = transfers[i].addedByType?.toUpperCase() ?? '';
+      print(type);
+      print("type");
+      if ( type != "SALES EXECUTIVE"&&type != "DRIVER") {
+        storePosition++;
+      }
+    }
+
+    return _getColumnHeader(storePosition);
+  }
+
   bool _hasLoadData(DbProviderForStoreOperator dbprovider) {
     return dbprovider.loadedTransfers.isNotEmpty &&
         _getVisibleLoadProductIndices(dbprovider).isNotEmpty;
