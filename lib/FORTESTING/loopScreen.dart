@@ -1658,7 +1658,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1768996457188");
                       // syncCouponsToProducts("1757318619480000");
                       // syncCouponsToStaffProducts("1757318619480000","1757396838949");
-                      syncCouponsToAllStaffInRegion("1739871723728000",);
+                      // syncCouponsToAllStaffInRegion("1739871723728000",);
+                      addStockForExistingStaff(context);
                       // deleteCouponsFromAllStaffInRegion("1739871741817000");
 
 
@@ -3965,5 +3966,146 @@ Future<void> deleteCouponsFromAllStaffInRegion(String regionId) async {
     print("Error: $e");
     print("Stack trace: $stackTrace");
     print("❌ ============================================\n");
+  }
+}
+
+
+
+Future<void> addStockForExistingStaff(BuildContext context) async {
+  try {
+
+    final FirebaseFirestore db = FirebaseFirestore.instance;
+    // ✅ Fixed values from your staff data
+    const String staffId = "1768628761583981";
+    const String staffName = "MUHAMMED NASEEM C";
+    const String staffJobRole = "Salesman";
+    const String regionId = "1739871723728000";
+    const String regionName = "Abu Dhabi";
+    const List<String> routes = ["101"];
+    const List<String> routeIds = ["Route1764841272584"];
+
+    final now = DateTime.now();
+    final timestampNow = Timestamp.fromDate(now);
+
+    final results = await Future.wait([
+      db.collection('PRODUCTS').get(),
+      db.collection('COUPONS').where('REGION_ID', isEqualTo: regionId).get(),
+    ]);
+
+    final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+    results[0] as QuerySnapshot<Map<String, dynamic>>;
+
+    final QuerySnapshot<Map<String, dynamic>> couponsSnapshot =
+    results[1] as QuerySnapshot<Map<String, dynamic>>;
+
+    String filledBottleId = '';
+    String emptyBottleId = '';
+    for (var doc in productsSnapshot.docs) {
+      final p = doc.data();
+      final name = p['PRODUCT_NAME']?.toString() ?? '';
+      if (name == 'Filled Five Gallon Bottle') filledBottleId = p['PRODUCT_ID'] ?? '';
+      if (name == 'Empty Five Gallon Bottle') emptyBottleId = p['PRODUCT_ID'] ?? '';
+    }
+
+    final Map<String, dynamic> stockData = {
+      "TYPE": staffJobRole,
+      "TYPE_NAME": staffName,
+      "TYPE_ID": staffId,
+      "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+      "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+      "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+      "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+      "TOTAL_FILLED_STOCK": 0,
+      "REGION_NAME": regionName,
+      "REGION_ID": regionId,
+      "ROUTE": routes,
+      "ROUTE_ID": routeIds,
+      "ADDED_TIME": timestampNow,
+    };
+
+
+    final stockDocRef = db.collection("STOCKS").doc(staffId);
+    WriteBatch currentBatch = db.batch();
+    List<WriteBatch> batches = [currentBatch];
+    int currentOps = 0;
+    const int batchLimit = 450;
+
+
+    currentBatch.set(stockDocRef, stockData, SetOptions(merge: true));
+    currentOps++;
+
+    for (var doc in productsSnapshot.docs) {
+      final p = doc.data();
+      final productId = p['PRODUCT_ID']?.toString() ?? '';
+      if (productId.isEmpty) continue;
+
+      if (currentOps >= batchLimit) {
+        currentBatch = db.batch();
+        batches.add(currentBatch);
+        currentOps = 0;
+      }
+
+      final productDocRef = stockDocRef.collection('PRODUCTS').doc(productId);
+      currentBatch.set(
+        productDocRef,
+        {
+          ...p,
+          "STOCK": 0,
+          "MINIMUM_STOCK": 0,
+          "TOTAL_STOCK": 0,
+          "LAST_UPDATE": timestampNow,
+        },
+        SetOptions(merge: true),
+      );
+      currentOps++;
+    }
+
+    // ✅ Add COUPONS to PRODUCTS subcollection
+    for (var doc in couponsSnapshot.docs) {
+      if (currentOps >= batchLimit) {
+        currentBatch = db.batch();
+        batches.add(currentBatch);
+        currentOps = 0;
+      }
+
+      final couponId = doc.id;
+      final couponMap = doc.data();
+
+      final couponDocRef = stockDocRef.collection('PRODUCTS').doc(couponId);
+      currentBatch.set(
+        couponDocRef,
+        {
+          ...couponMap,
+          "STOCK": 0,
+          "LAST_UPDATE": timestampNow,
+        },
+        SetOptions(merge: true),
+      );
+      currentOps++;
+    }
+
+    // ✅ Commit all batches
+    for (var b in batches) {
+      await b.commit();
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Stock added successfully for MUHAMMED NASEEM C!'),
+        backgroundColor: Colors.green,
+      ),
+    );
+
+    print("✅ Stock created for staffId: $staffId");
+  } catch (e, st) {
+    print("❌ Error adding stock: $e\n$st");
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Error: $e'),
+        backgroundColor: Colors.red,
+      ),
+    );
+  } finally {
+
   }
 }
