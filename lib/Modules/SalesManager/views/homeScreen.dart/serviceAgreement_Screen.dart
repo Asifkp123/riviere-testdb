@@ -265,7 +265,6 @@ class ServiceAgreementScreen extends StatelessWidget {
                           ),
                         );
                 }),
-
                 Stack(
                   children: [
                     SalesManagerServiceAgreementScreenTabBar(
@@ -283,7 +282,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                             context,
                             listen: false);
                         categoryProvider.setSalesManagerCategory(category);
-                        smPro.selectedRoute = "All";
+                        // smPro.selectedRoute = "All"; // Removed to keep filter when switching tabs
                         categoryProvider.fetchServiceAgreementsForSalesManager(
                             userRegionId,
                             category.toUpperCase(),
@@ -291,15 +290,15 @@ class ServiceAgreementScreen extends StatelessWidget {
                             endDate);
                       },
                       ServiceNew: categoryProvider
-                          .serviceAgreementsBySalesManager.length,
+                          .filterserviceAgreementsBySalesManager.length,
                       SerivceExtra: categoryProvider
-                          .serviceAgreementsBySalesManager.length,
+                          .filterserviceAgreementsBySalesManager.length,
                       ServiceReturn: categoryProvider
-                          .serviceAgreementsBySalesManager.length,
+                          .filterserviceAgreementsBySalesManager.length,
                       ServiceLost: categoryProvider
-                          .serviceAgreementsBySalesManager.length,
+                          .filterserviceAgreementsBySalesManager.length,
                       ServiceCancel: categoryProvider
-                          .serviceAgreementsBySalesManager.length,
+                          .filterserviceAgreementsBySalesManager.length,
                     ),
                     if (categoryProvider.isLoadingService)
                       Positioned.fill(
@@ -488,6 +487,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                       //     );
                       //   }
                       // ),
+
                       Consumer2<MainProvider, SalesManagerMainProvider>(
                         builder: (context32, mainPro, salesManagerPro, child) {
                           return Autocomplete<RouteOrExecutiveModel>(
@@ -504,6 +504,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                             displayStringForOption: (RouteOrExecutiveModel option) => option.displayName,
                             fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
                               if (controller.text != salesManagerPro.selectedRoute) {
+
                                 controller.text = salesManagerPro.selectedRoute.isNotEmpty
                                     ? salesManagerPro.selectedRoute
                                     : '';
