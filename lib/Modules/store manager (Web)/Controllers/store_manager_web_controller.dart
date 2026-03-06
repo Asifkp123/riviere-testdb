@@ -613,6 +613,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   void dispose() {
     _controllers.forEach((_, controller) => controller.dispose());
     _outControllers.forEach((_, controller) => controller.dispose());
+    scrapStockSubscription?.cancel();
     super.dispose();
   }
 
@@ -10203,8 +10204,10 @@ class StoreManagerWebProvider with ChangeNotifier {
           0;
       int emptyFiveGallonCount = int.tryParse(
           unloadedEmptyFiveGallonBottleController.text) ?? 0;
-
-      if (productList.isEmpty && filledFiveGallonCount == 0 &&
+      int scrapDamageCount = int.tryParse(scrapDamageController.text) ?? 0;
+      if (productList.isEmpty &&
+          filledFiveGallonCount == 0 &&
+          scrapDamageCount == 0 &&
           emptyFiveGallonCount == 0) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -11014,8 +11017,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           fiveGallonData['filled'] = warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
           fiveGallonData['empty'] = warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
 
-          await fetchDamageStock();
 
+          await fetchScrapStock();
+          await fetchDamageStock();
           notifyListeners();
 
           _setupProductsSubscription(warehouseId);
@@ -11125,6 +11129,12 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
 
           fiveGallonData['damaged'] = totalDamagedFilled + totalDamagedEmpty;
+          int scrapped = fiveGallonData['scrapped'] ?? 0;
+          fiveGallonData['damageRemaining'] = fiveGallonData['damaged']! - scrapped;
+
+          print("Damage: ${fiveGallonData['damaged']}");
+          print("Scrapped: $scrapped");
+          print("Remaining: ${fiveGallonData['damageRemaining']}");
 
           print("Damage Stock Updated: ${fiveGallonData['damaged']}");
           notifyListeners();
@@ -11172,7 +11182,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// producttion focus
   final FocusNode filledFiveGallonFocus = FocusNode();
   final FocusNode emptyFiveGallonFocus = FocusNode();
-
+  final FocusNode scrapDamageFocus = FocusNode();
 // Dynamic product focus list
   List<FocusNode> productFocusNodes = [];
 
@@ -16961,8 +16971,78 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   }
 
+  /// ADD SCRAP............
+  final TextEditingController scrapDamageController = TextEditingController();
 
+  Future<void> addScrapDamage(BuildContext context) async {
+    try {
+      setLoadingForStock(true);
+      final prefs = await SharedPreferences.getInstance();
+      final String? regionId = prefs.getString('staffRegionId');
+      final String? regionName = prefs.getString('staffRegionName');
 
+      int scrapCount = int.tryParse(scrapDamageController.text.trim()) ?? 0;
+
+      if (scrapCount == 0) return;
+
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      await db.collection("SCRAP_DETAILS").doc(docId).set({
+        "ID": docId,
+        "REGION_ID": regionId ?? '',
+        "REGION_NAME": regionName ?? '',
+        "SCRAPPED_COUNT": scrapCount,
+        "ADDED_DATE": Timestamp.now(),
+      });
+
+      scrapDamageController.clear();
+      notifyListeners();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Scrap added successfully! Count: $scrapCount"),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+      setLoadingForStock(true);
+      print(" Scrap added: $scrapCount");
+    } catch (e) {
+      setLoadingForStock(true);
+      print(" Error adding scrap: $e");
+    }
+  }
+  StreamSubscription? scrapStockSubscription;
+  Future<void> fetchScrapStock() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? regionId = prefs.getString('staffRegionId');
+
+      scrapStockSubscription?.cancel();
+
+      scrapStockSubscription = db
+          .collection('SCRAP_DETAILS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .snapshots()
+          .listen((snapshot) {
+
+        int totalScrapped = 0;
+        for (final doc in snapshot.docs) {
+          totalScrapped += (doc.data()['SCRAPPED_COUNT'] ?? 0) as int;
+        }
+
+        fiveGallonData['scrapped'] = totalScrapped;
+        int damaged = fiveGallonData['damaged'] ?? 0;
+        fiveGallonData['damageRemaining'] = damaged - totalScrapped;
+
+        notifyListeners();
+      });
+
+    } catch (e) {
+      print("Error fetching scrap: $e");
+    }
+  }
 
 }
 

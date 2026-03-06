@@ -186,7 +186,47 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                     bottleType: "EMPTY",
                     // productId: '',
                   ),
+                  sizedBoxHT10,
+                  sizedBoxHT10,
+                  DamageBottleInputWidget(
+                    controller: value6.scrapDamageController,
+                    focusNode: value6.scrapDamageFocus,
+                    backgroundColor: redD0CA,
+                    quantityBoxColor: redDFDB,
+                    packageImagePath: 'assets/icons/package-received.png',
+                    onSubmitted: (_) => FocusScope.of(context).unfocus(),
+                    onChanged: (val) {
+                      int typed = int.tryParse(val) ?? 0;
+                      int totalDamaged = value6.fiveGallonData['damageRemaining'] ?? 0;
 
+                      if (totalDamaged == 0) {
+                        value6.scrapDamageController.clear();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("No damage bottles available"),
+                            backgroundColor: Colors.red,
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                        return;
+                      }
+
+                      if (typed > totalDamaged) {
+                        value6.scrapDamageController.text = totalDamaged.toString();
+                        value6.scrapDamageController.selection = TextSelection.collapsed(
+                          offset: value6.scrapDamageController.text.length,
+                        );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Maximum damage bottles is $totalDamaged"),
+                            backgroundColor: Colors.orange,
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                        return;
+                      }
+                    },
+                  ),
                 ],
               ),
             ],
@@ -321,7 +361,13 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                         hasAtLeastOneValue = true;
                       }
                     }
-
+                    else if (value6.selectedUnit == "Scrap") {
+                      if (value6.filledFiveGallonBottle.text.isNotEmpty ||
+                          value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty ||
+                          value6.scrapDamageController.text.isNotEmpty) {
+                        hasAtLeastOneValue = true;
+                      }
+                    }
                     for (var controller in value6.quantityControllers.values) {
                       if (controller.text.isNotEmpty) {
                         hasAtLeastOneValue = true;
@@ -366,7 +412,11 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                               if (value6.selectedUnit == "Scrap") {
                                 await Provider.of<StoreManagerWebProvider>(context, listen: false)
                                     .inventoryOut(context);
-                              } else if (value6.selectedUnit == "Bottle Manufacturing Unit"
+
+                              } if (value6.scrapDamageController.text.trim().isNotEmpty) {
+                                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                                    .addScrapDamage(context);
+                              }else if (value6.selectedUnit == "Bottle Manufacturing Unit"
                               ) {
                                 await Provider.of<StoreManagerWebProvider>(context, listen: false)
                                     .inventoryOut(context);
@@ -873,6 +923,127 @@ class ProductsWidget extends StatelessWidget {
                           }
                         }
                       },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DamageBottleInputWidget extends StatelessWidget {
+  final Color backgroundColor;
+  final Color quantityBoxColor;
+  final String packageImagePath;
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final Function(String)? onChanged;
+  final Function(String)? onSubmitted;
+
+  const DamageBottleInputWidget({
+    super.key,
+    required this.backgroundColor,
+    required this.quantityBoxColor,
+    required this.packageImagePath,
+    required this.controller,
+    required this.focusNode,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: backgroundColor,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Image.asset(
+                  'assets/bottleDamage_Img.png',
+                  scale: 4,
+                  errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.error),
+                ),
+                const SizedBox(width: 5),
+                const Expanded(
+                  child: Text(
+                    "Damage Bottles",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: quantityBoxColor,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  packageImagePath,
+                  scale: 4,
+                  errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.error),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 60,
+                      minHeight: 28,
+                      maxHeight: 35,
+                    ),
+                    child: TextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      textAlign: TextAlign.left,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (value) {
+                        if (onSubmitted != null) {
+                          onSubmitted!(value);
+                        } else {
+                          FocusScope.of(context).unfocus();
+                        }
+                      },
+
+                      onChanged: onChanged,
+                      decoration: InputDecoration(
+                        hintText: 'Quantity',
+                        hintStyle: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding:
+                        const EdgeInsets.symmetric(vertical: 6),
+                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      style: const TextStyle(fontSize: 14),
                     ),
                   ),
                 ),
