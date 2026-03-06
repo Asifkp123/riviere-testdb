@@ -11106,8 +11106,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       damageStockSubscription = db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('UNLOADED', isEqualTo: "YES")
           .snapshots()
           .listen((QuerySnapshot damageSnapshot) {
 

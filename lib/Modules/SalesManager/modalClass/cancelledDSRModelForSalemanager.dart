@@ -28,6 +28,7 @@ class CancelledDsrModelForSalesManager {
    String salesexecutive;
    String customerlat;
    String customerlong;
+   String addedById;
 
   CancelledDsrModelForSalesManager(
        this.billId,
@@ -58,6 +59,7 @@ class CancelledDsrModelForSalesManager {
       this.salesexecutive,
       this.customerlat,
       this.customerlong,
+      this.addedById,
       );
 }
 
