@@ -7640,8 +7640,7 @@ bool isDashLoading = false;
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('UNLOADED', isEqualTo: "YES")
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7668,8 +7667,7 @@ bool isDashLoading = false;
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('UNLOADED', isEqualTo: "YES")
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // foc
@@ -7680,7 +7678,11 @@ bool isDashLoading = false;
             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
-
+        db
+            .collection('SCRAP_DETAILS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .aggregate(sum('SCRAPPED_COUNT'))
+            .get(),
       ]);
 
       num sold = 0;
@@ -7692,7 +7694,15 @@ bool isDashLoading = false;
       totalEmpty = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
       totalEmptyDamaged = futures[5].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
       foc = futures[6].getSum('FOC_BOTTLES') ?? 0;
+      num totalScrapped = futures[7].getSum('SCRAPPED_COUNT') ?? 0;
       totalSold = sold + foc;
+
+      debugPrint('Filled Damaged: $totalFilledDamaged');
+      debugPrint('Empty Damaged: $totalEmptyDamaged');
+      debugPrint('Total Scrapped: $totalScrapped');
+      totalFilledDamaged = (totalFilledDamaged + totalEmptyDamaged) - totalScrapped;
+
+      debugPrint('Final Damage (filled + empty - scrap): $totalFilledDamaged');
       isDashLoading = false;
       notifyListeners();
       debugPrint('Loaded: $totalLoaded | Returned: $totalUnloaded | Damaged: $totalFilledDamaged | Sold: $totalSold');
