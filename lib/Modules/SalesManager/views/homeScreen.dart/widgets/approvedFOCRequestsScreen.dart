@@ -48,7 +48,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
     super.initState();
     // Access the SalesManagerMainProvider and set the default route to "All"
     final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    salesManagerPro.selectRouteNumber("All");
+    // salesManagerPro.selectRouteNumber("All");
   }
 
   @override
@@ -165,7 +165,6 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                   displayStringForOption: (RouteOrExecutiveModel option) => option.displayName,
 
                   fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                    // Initialize controller with the selected route only if not already set
                     if (controller.text != salesManagerPro.selectedName) {
                       controller.text = salesManagerPro.selectedName.isNotEmpty
                           ? salesManagerPro.selectedName
@@ -257,8 +256,9 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                     );
                   },
                   onSelected: (RouteOrExecutiveModel suggestion) {
-                    print("kkkkkkkkkkkk : ${suggestion.displayName}");
+                    print("kkkkkkkkkkkk11 : ${suggestion.displayName}");
                     if(suggestion.type == 'route') {
+                      print('routeIsWorking....');
                       salesManagerPro.selectRouteNumber(suggestion.displayName,type: suggestion.type, displayName:suggestion.displayName,);
                       salesManagerPro.reloadFOCData(
                           widget.addedRegion, suggestion.displayName,
@@ -266,6 +266,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                           context);
                     }
                     else{
+                      print('sddadasdasd');
                       salesManagerPro.selectRouteNumber(suggestion.id,type: suggestion.type, displayName:suggestion.displayName,);
                       salesManagerPro.reloadFOCData(
                           widget.addedRegion, suggestion.id,
@@ -300,11 +301,11 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                 DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day).toUtc();
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
                                 salesManagerPro.setSalesReportFromDate(selectedDate);
-                                if (salesManagerPro.selectedRoute == "All") {
-                                  salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate,context);
-                                } else {
+                                // if (salesManagerPro.selectedRoute == "All") {
+                                //   salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate,context);
+                                // } else {
                                   salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate, salesManagerPro.selectedRoute, salesManagerPro.selectedType);
-                                }
+                                // }
                               } else {
                                 showSnackbar(context, "Please select route");
                               }
@@ -355,15 +356,15 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                 if (!selectedDate.isBefore(salesManagerPro.salesReportFromDateTime!)) {
                                   DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
                                   salesManagerPro.setSalesReportToDate(selectedDate);
-                                  if (salesManagerPro.selectedRoute == "All") {
-                                    salesManagerPro.fetchFOCStatusWiseData(
-                                      widget.addedRegion,
-                                      'APPROVED',
-                                      salesManagerPro.salesReportFromDateTime!,
-                                      endDate,
-                                        context
-                                    );
-                                  } else {
+                                  // if (salesManagerPro.selectedRoute == "All") {
+                                  //   salesManagerPro.fetchFOCStatusWiseData(
+                                  //     widget.addedRegion,
+                                  //     'APPROVED',
+                                  //     salesManagerPro.salesReportFromDateTime!,
+                                  //     endDate,
+                                  //       context
+                                  //   );
+                                  // } else {
                                     salesManagerPro.fetchFOCStatusRouteWiseData(
                                       widget.addedRegion,
                                       'APPROVED',
@@ -372,7 +373,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                       salesManagerPro.selectedRoute,
                                       salesManagerPro.selectedType,
                                     );
-                                  }
+                                  // }
                                 } else {
                                   showSnackbar(context, "Please select a To Date that is after the From Date");
                                 }

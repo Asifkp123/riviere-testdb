@@ -303,8 +303,7 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate =
                                 DateTime(day.year, day.month, day.day);
-                            print(mainPro.selectedShortageSubTab);
-                            print('mainPro.selectedShortageSubTab');
+
                             DateTime endDate = firstDate.add(const Duration(
                                 hours: 23, minutes: 59, seconds: 59));
                             if (suggestion.type == 'route') {

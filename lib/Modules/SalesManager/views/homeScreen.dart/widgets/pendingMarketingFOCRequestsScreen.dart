@@ -90,7 +90,6 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                     onTap: () {
                       if (controller.text == salesManagerPro.selectedName) {
                         controller.clear();
-                        salesManagerPro.notifyListeners();
                       }
                     },
                     decoration: InputDecoration(
@@ -166,7 +165,6 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                   );
                 },
                 onSelected: (RouteOrExecutiveModel suggestion) {
-                  print("kkkkkkkkkkkk : ${suggestion.displayName}");
                   if(suggestion.type == 'route') {
                     salesManagerPro.selectRouteNumber(suggestion.displayName,type: suggestion.type, displayName:suggestion.displayName,);
                     salesManagerPro.reloadMarketingFOCData(
@@ -208,11 +206,11 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                               DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day).toUtc();
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
                               salesManagerPro.setSalesReportFromDate(selectedDate);
-                              if (salesManagerPro.selectedRoute == "All") {
-                                salesManagerPro.fetchMarketingFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate,context);
-                              } else {
+                              // if (salesManagerPro.selectedRoute == "All") {
+                              //   salesManagerPro.fetchMarketingFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate,context);
+                              // } else {
                                 salesManagerPro.fetchMarketingFOCStatusRouteWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate, salesManagerPro.selectedRoute,salesManagerPro.selectedType,);
-                              }
+                              // }
                             } else {
                               showSnackbar(context, "Please select route");
                             }
@@ -263,15 +261,15 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                               if (!selectedDate.isBefore(salesManagerPro.salesReportFromDateTime!)) {
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
                                 salesManagerPro.setSalesReportToDate(selectedDate);
-                                if (salesManagerPro.selectedRoute == "All") {
-                                  salesManagerPro.fetchMarketingFOCStatusWiseData(
-                                    addedRegion,
-                                    fromWhere.toUpperCase(),
-                                    salesManagerPro.salesReportFromDateTime!,
-                                    endDate,
-                                      context
-                                  );
-                                } else {
+                                // if (salesManagerPro.selectedRoute == "All") {
+                                //   salesManagerPro.fetchMarketingFOCStatusWiseData(
+                                //     addedRegion,
+                                //     fromWhere.toUpperCase(),
+                                //     salesManagerPro.salesReportFromDateTime!,
+                                //     endDate,
+                                //       context
+                                //   );
+                                // } else {
                                   salesManagerPro.fetchMarketingFOCStatusRouteWiseData(
                                     addedRegion,
                                     fromWhere.toUpperCase(),
@@ -280,7 +278,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                                     salesManagerPro.selectedRoute,
                                     salesManagerPro.selectedType,
                                   );
-                                }
+                                // }
                               } else {
                                 showSnackbar(context, "Please select a To Date that is after the From Date");
                               }

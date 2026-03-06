@@ -125,7 +125,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       // ComingSoonScreen(),
       // BannersScreen(),
 
-      // Dsrclearanceforadmin(),
+      Dsrclearanceforadmin(),
       // BulkChangeScreen(),
     ];
   }
