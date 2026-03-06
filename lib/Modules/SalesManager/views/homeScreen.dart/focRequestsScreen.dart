@@ -60,6 +60,7 @@ class FocRequestsScreen extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               salesManagerPro.setSelectedFocType('FOC');
+                              salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
                               _fetchDataForCategory(context, selectedCategory, salesManagerPro);
                             },
                             child: Container(
@@ -82,7 +83,9 @@ class FocRequestsScreen extends StatelessWidget {
                           const SizedBox(width: 10),
                           InkWell(
                             onTap: () {
+                              salesManagerPro.resetFocDate();
                               salesManagerPro.setSelectedFocType('MARKETING_FOC');
+                              salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
                               _fetchDataForCategory(context, selectedCategory, salesManagerPro);
                             },
                             child: Container(
