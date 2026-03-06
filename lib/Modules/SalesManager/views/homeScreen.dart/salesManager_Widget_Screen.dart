@@ -35,8 +35,8 @@ Widget missingViewScreen(BuildContext context,String regionId) {
             children: [
               Expanded(
                 flex: 1,
-                child: Consumer<SalesManagerMainProvider>(
-                    builder: (context44, salesManagerPro, child) {
+                child: Consumer2<SalesManagerMainProvider,MainProvider>(
+                    builder: (context44, salesManagerPro,mainPro, child) {
                       return InkWell(
                         onTap: (){
                           selectDateDialogue(
@@ -50,7 +50,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
 
                               salesManagerPro.setMissingFromDate(selectedDate);
-                                salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute,"Pending");
+                                salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute,salesManagerPro.selectedType,mainPro.selectedShortageSubTab);
 
                             },
                           );
@@ -81,8 +81,8 @@ Widget missingViewScreen(BuildContext context,String regionId) {
               const SizedBox(width: 20,),
               Expanded(
                 flex: 1,
-                child: Consumer<SalesManagerMainProvider>(
-                    builder: (context44, salesManagerPro, child) {
+                child: Consumer2<SalesManagerMainProvider,MainProvider>(
+                    builder: (context44, salesManagerPro,mainPro, child) {
                   return InkWell(
                     onTap: (){
                       selectDateDialogue(
@@ -97,7 +97,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                             if (!selectedDate.isBefore(salesManagerPro.missingFromDateTime!)) {
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                               salesManagerPro.setMissingTodDate(selectedDate);
-                              salesManagerPro.fetchMissingProducts(salesManagerPro.missingFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute,"Pending");
+                              salesManagerPro.fetchMissingProducts(salesManagerPro.missingFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute,salesManagerPro.selectedType,mainPro.selectedShortageSubTab);
                             }else{
                               showSnackbar(context,"Please select a To Date that is after the From Date");
                             }
@@ -142,7 +142,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                   selectedCategory: value.selectedShortageSubTab,
                   onCategorySelected: (subTab) {
                     if (sales.isLoadingMissing) {
-                      print("Still loading... ignoring duplicate click");
+                      // print("Still loading... ignoring duplicate click");
                       return;
                     }
                     sales.clearMissingControllers();
@@ -151,7 +151,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    sales.fetchMissingCounts(firstDate,endDate,regionId,"All");
+                    sales.fetchMissingCounts(firstDate,endDate,regionId,"All",'route',);
 
                     String routeNumber = sales.selectedRoute.isNotEmpty
                         ? sales.selectedRoute
@@ -162,6 +162,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                         endDate,
                         regionId,
                         routeNumber,
+                        sales.selectedType,
                         subTab
                     );
                   },
@@ -460,11 +461,10 @@ Widget excessViewScreen(BuildContext context,String regionId) {
                           initialDate:DateTime.now() ,
                           iconColor: blue3F9D,
                           onDateSelected: (DateTime selectedDate) async {
-
                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                             salesManagerPro.setExcessFromDate(selectedDate);
-                            salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute);
+                            salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute,salesManagerPro.selectedType);
 
                           },
                         );
@@ -506,11 +506,12 @@ Widget excessViewScreen(BuildContext context,String regionId) {
                           iconColor: blue3F9D,
                           onDateSelected: (DateTime selectedDate) async {
 
+                            print(salesManagerPro.excessFromDateTime!);
                               if(salesManagerPro.excessFromDateTime!=null){
                                 if (!selectedDate.isBefore(salesManagerPro.excessFromDateTime!)) {
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                 salesManagerPro.setExcessTodDate(selectedDate);
-                                salesManagerPro.fetchExcessProducts(salesManagerPro.excessFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute);
+                                salesManagerPro.fetchExcessProducts(salesManagerPro.excessFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute,salesManagerPro.selectedType);
                                 }else{
                                   showSnackbar(context,"Please select a To Date that is after the From Date");
                                 }

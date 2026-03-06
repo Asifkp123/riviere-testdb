@@ -871,6 +871,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                 salesManagerPro.fetchCancelledDsr(firstDate,endDate,regionId);
+                                salesManagerPro.getSalesManagerRoutesAndExecutives(regionId);
+                                salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
 
                                 callNext( Cancelleddsrscreen(regionId: regionId,), context);
                               },
@@ -1012,8 +1014,10 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                               mainPro.resetShortageToDefault();
                               mainPro.setRouteCategoryForMissingOrExcessAdjust("Missing");
-                              salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,"All","Pending");
-                              salesManagerPro.fetchMissingCounts(firstDate,endDate,regionId,'All');
+                              salesManagerPro.selectRouteNumber("All",type:'route',displayName: "All");
+                              salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,"All",'route',"Pending");
+                              salesManagerPro.fetchMissingCounts(firstDate,endDate,regionId,'All','route',);
+                              salesManagerPro.getSalesManagerRoutesAndExecutives(regionId);
                               callNext(MissingExcessAdjustmentScreen(regionId: regionId,), context);
                             },
                             child: Container(
@@ -1152,8 +1156,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               // salesManagerPro.fetchSalesManagerRoutes(regionId);
                               // salesManagerPro.getRouteNumbersForChange(regionId);
                                salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate,context);
-            
-            
+                               salesManagerPro.getSalesManagerRoutesAndExecutives(regionId);
+                               salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
+
+
+
                               // callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
                               // await salesManagerPro.getRouteNumbersForChange(addedRegion);
                               callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
