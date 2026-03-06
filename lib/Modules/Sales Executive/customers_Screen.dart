@@ -111,13 +111,15 @@ class CustomersScreen extends StatelessWidget {
                         sizedBoxWT10,
                         IconTextButton_Widget(
                           onPressed: () {
+                            print("222222");
                             salesExPro.clearCustomerSearch();
                             value.updateCustomersScreenTab('Inactive');
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesExPro.fetchCustomers(firstDate,endDate,"Inactive",userId,salesExPro.homeSelectedRoute,regionId);
+
                             salesExPro.clearCalenderVariables();
-                            salesExPro.fetchCustomers(firstDate,endDate,"INACTIVE",userId,salesExPro.homeSelectedRoute,regionId);
                           },
                           image: 'assets/icons/inactive.png',
                           fontSize: 12,
