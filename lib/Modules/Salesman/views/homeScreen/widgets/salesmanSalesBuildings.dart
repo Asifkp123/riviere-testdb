@@ -21,8 +21,8 @@ import 'package:provider/provider.dart';
 class BuildingWithFloorsCardList extends StatelessWidget {
   String addedById;
   String addedByName;
-  String addedByPhone;
-   BuildingWithFloorsCardList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedByPhone, from;
+  BuildingWithFloorsCardList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone, required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +97,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
               building: building,
               provider: provider,
               addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+              from: from,
             );
           },
         );
@@ -110,7 +111,7 @@ class BuildingTile extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  String fromWhere;
+  String fromWhere, from;
 
    BuildingTile({
     super.key,
@@ -119,6 +120,7 @@ class BuildingTile extends StatelessWidget {
     required this.addedById,required this.addedByName,
      required this.addedByPhone,
      required this.fromWhere,
+     required this.from,
   });
 
   @override
@@ -268,13 +270,13 @@ class BuildingTile extends StatelessWidget {
           const SizedBox(height: 5),
           // Floor list (visible when expanded)
           if (isExpanded)
-            _buildFloorsList(context, building,addedById,addedByName,addedByPhone),
+            _buildFloorsList(context, building,addedById,addedByName,addedByPhone, from),
         ],
       ),
     );
   }
 
-  Widget _buildFloorsList(BuildContext context, dynamic building,String addedById,String addedByName,String addedByPhone) {
+  Widget _buildFloorsList(BuildContext context, dynamic building,String addedById,String addedByName,String addedByPhone, String from) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -293,6 +295,7 @@ class BuildingTile extends StatelessWidget {
             floor: building.floorsList[index],
             provider: provider,
             addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+            from: from,
           );
         },
       ),
@@ -305,14 +308,15 @@ class FloorTile extends StatelessWidget {
   final SalesManProvider provider;
   String addedById;
   String addedByName;
-  String addedByPhone;
+  String addedByPhone, from;
 
    FloorTile({
     super.key,
     required this.building,
     required this.floor,
     required this.provider,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+    required this.addedById,required this.addedByName,required this.addedByPhone,
+    required this.from,
   });
 
   @override
@@ -386,13 +390,13 @@ class FloorTile extends StatelessWidget {
           ),
           // Enquiry list (visible when expanded)
           if (isExpanded)
-            _buildEnquiriesList(context,addedById,addedByName,addedByPhone,building),
+            _buildEnquiriesList(context,addedById,addedByName,addedByPhone,building, from),
         ],
       ),
     );
   }
 
-  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone,dynamic building) {
+  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone,dynamic building, String from) {
     // Use ListView.builder instead of generating all items at once
     final sortedEnquiries = List.from(floor.enquiries)
       ..sort((a, b) {
@@ -407,7 +411,7 @@ class FloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailCard(items: sortedEnquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: '', userJobRole: '',building: building,),
+          child: PendingOrderDetailCard(items: sortedEnquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: from, userJobRole: '',building: building,),
         );
       },
     );

@@ -367,6 +367,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                         addedByPhone: userPhone,
                         addedById: userId,
                         addedByName: userName,
+                        from: "salesman",
                       ),
                     ],
                   ),
@@ -381,16 +382,16 @@ class HomeScreenForSalesMan extends StatelessWidget {
   Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider,SalesManProvider salesmanPro,String addedById,String addedByName,String addedByPhone) {
     switch (provider.selectedStatusCategory) {
       case "Pending":
-        return  BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
+        return  BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,from: "salesman",);
       case "Completed":
-        return BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
+        return BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,from: "salesman",);
         // if (provider.selectedMode == "Compact") {
         //   return const CompactModeCompletedDeliveryCardList();
         // }
         // return ExpandedModeCompletedDeliveryList();
 
       case "Cancelled":
-        return BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
+        return BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,from: "salesman",);
         // if (provider.selectedMode == "Compact") {
         //   return  CompactModeCancelledDeliveryCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
         // }
@@ -398,7 +399,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
 
       default:
         // if (provider.selectedMode == "Compact") {
-          return  BuildingWithFloorsCardList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
+          return  BuildingWithFloorsCardList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,from: "salesman",);
         // }
         // return ExpandedModePendingDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
     }
