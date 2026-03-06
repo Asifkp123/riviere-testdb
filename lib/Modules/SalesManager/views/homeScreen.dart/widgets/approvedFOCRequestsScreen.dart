@@ -151,21 +151,24 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                   border: Border.all(color: Colors.white),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Autocomplete<RoutesForSalesManagerModel>(
+                child: Autocomplete<RouteOrExecutiveModel>(
                   optionsBuilder: (TextEditingValue textEditingValue) async {
-                    // Only show suggestions if no route is selected or text is being typed
-                    final pattern = textEditingValue.text;
-                    return salesManagerPro.salesManagerRoutes
-                        .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                    final pattern = textEditingValue.text.toLowerCase();
+
+                    if (pattern.isEmpty || pattern == salesManagerPro.selectedRoute.toLowerCase()) {
+                      return salesManagerPro.combinedRouteAndStaffList;
+                    }
+                    return salesManagerPro.combinedRouteAndStaffList
+                        .where((item) => item.displayName.toLowerCase().contains(pattern))
                         .toList();
                   },
-                  displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
+                  displayStringForOption: (RouteOrExecutiveModel option) => option.displayName,
 
                   fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
                     // Initialize controller with the selected route only if not already set
-                    if (controller.text != salesManagerPro.selectedRoute) {
-                      controller.text = salesManagerPro.selectedRoute.isNotEmpty
-                          ? salesManagerPro.selectedRoute
+                    if (controller.text != salesManagerPro.selectedName) {
+                      controller.text = salesManagerPro.selectedName.isNotEmpty
+                          ? salesManagerPro.selectedName
                           : '';
                     }
                     return TextField(
@@ -177,12 +180,12 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                       ),
                       // Prevent re-selection of the same route and clear focus
                       onTap: () {
-                        if (controller.text == salesManagerPro.selectedRoute) {
+                        if (controller.text == salesManagerPro.selectedName) {
                           controller.clear();
                         }
                       },
                       decoration: InputDecoration(
-                        hintText: "Route",
+                        hintText: "Route/Staff",
                         hintStyle: GoogleFonts.poppins(
                           height: 1.4,
                           fontSize: 14,
@@ -231,16 +234,19 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                             shrinkWrap: true,
                             itemCount: options.length,
                             itemBuilder: (context, index) {
-                              final RoutesForSalesManagerModel suggestion = options.elementAt(index);
+                              final RouteOrExecutiveModel suggestion = options.elementAt(index);
                               return ListTile(
-
                                 title: Text(
-                                  suggestion.routeName,
+                                  suggestion.displayName,
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontFamily: "Poppins",
                                     color: Colors.black,
                                   ),
+                                ),
+                                subtitle: Text(
+                                  suggestion.type == 'route' ? 'Route' : 'Sales Executive',
+                                  style: const TextStyle(fontSize: 11, color: Colors.grey),
                                 ),
                                 onTap: () => onSelected(suggestion),
                               );
@@ -250,10 +256,22 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                       ),
                     );
                   },
-                  onSelected: (RoutesForSalesManagerModel suggestion) {
-                    print("kkkkkkkkkkkk : ${suggestion.routeName}");
-                    salesManagerPro.selectRouteNumber(suggestion.routeName);
-                    salesManagerPro.reloadFOCData(widget.addedRegion,suggestion.routeName,widget.fromWhere.toUpperCase(),context);
+                  onSelected: (RouteOrExecutiveModel suggestion) {
+                    print("kkkkkkkkkkkk : ${suggestion.displayName}");
+                    if(suggestion.type == 'route') {
+                      salesManagerPro.selectRouteNumber(suggestion.displayName,type: suggestion.type, displayName:suggestion.displayName,);
+                      salesManagerPro.reloadFOCData(
+                          widget.addedRegion, suggestion.displayName,
+                          suggestion.type, widget.fromWhere.toUpperCase(),
+                          context);
+                    }
+                    else{
+                      salesManagerPro.selectRouteNumber(suggestion.id,type: suggestion.type, displayName:suggestion.displayName,);
+                      salesManagerPro.reloadFOCData(
+                          widget.addedRegion, suggestion.id,
+                          suggestion.type, widget.fromWhere.toUpperCase(),
+                          context);
+                    }
                     FocusScope.of(context).unfocus();
                   },
                 ),
@@ -285,7 +303,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                 if (salesManagerPro.selectedRoute == "All") {
                                   salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate,context);
                                 } else {
-                                  salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate, salesManagerPro.selectedRoute);
+                                  salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate, salesManagerPro.selectedRoute, salesManagerPro.selectedType);
                                 }
                               } else {
                                 showSnackbar(context, "Please select route");
@@ -352,6 +370,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                       salesManagerPro.salesReportFromDateTime!,
                                       endDate,
                                       salesManagerPro.selectedRoute,
+                                      salesManagerPro.selectedType,
                                     );
                                   }
                                 } else {

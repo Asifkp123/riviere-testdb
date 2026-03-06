@@ -118,7 +118,7 @@ class FocRequestsScreen extends StatelessWidget {
                       onCategorySelected: (category) {
         
                         final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                        salesManagerPro.selectRouteNumber("All");
+                        salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
                         value.setFocScreenCategory(category);
                         _fetchDataForCategory(context, category, salesManagerPro);
                       },
@@ -175,6 +175,8 @@ class FocRequestsScreen extends StatelessWidget {
       firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       salesManagerPro.selectedRoute = '';
+      salesManagerPro.selectedName = '';
+      salesManagerPro.selectedType = '';
       salesManagerPro.salesReportFromDate = '';
       salesManagerPro.salesReportToDate = '';
       salesManagerPro.salesReportFromDateTime = null;
