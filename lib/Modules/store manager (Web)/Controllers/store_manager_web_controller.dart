@@ -16979,7 +16979,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       setLoadingForStock(true);
       final prefs = await SharedPreferences.getInstance();
       final String? regionId = prefs.getString('staffRegionId');
-      final String? regionName = prefs.getString('staffRegion');
+      final String? regionName = prefs.getString('staffRegionName');
 
       int scrapCount = int.tryParse(scrapDamageController.text.trim()) ?? 0;
 
