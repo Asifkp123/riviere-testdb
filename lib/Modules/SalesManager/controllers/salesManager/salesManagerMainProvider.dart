@@ -5286,7 +5286,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       selectedRoute = value;
       selectedName = displayName!;
       selectedType = type!;
-      print("qqqqqqqqqqqq : ${value}");
       String today = DateFormat('dd-MM-yyyy').format(DateTime.now());
       missingFromDate = today;
       missingToDate = today;
@@ -5299,8 +5298,6 @@ class SalesManagerMainProvider with ChangeNotifier {
   Future<void> fetchSalesManagerRoutes(
     String regionId,
   ) async {
-    print(
-        "regionIDsssssss: $regionId"); // Log the regionId to ensure it's correct
 
     try {
       salesManagerRoutes.clear();
