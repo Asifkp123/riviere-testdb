@@ -564,6 +564,42 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
             customerlong: customerType.customerLong.toString(),
             routenumber:  customerType.routeNumber.toString(),
           ),
+          if (customerType.petBottleProducts != null && customerType.petBottleProducts!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: 'Pet Bottle FOC Products:',
+                    fontSize: font12,
+                    fontweight: wt600,
+                    color: blue3F9D,
+                  ),
+                  sizedBoxHT5,
+                  ...customerType.petBottleProducts!.entries.map((entry) {
+                    final data = entry.value as Map<String, dynamic>;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: data['NAME'] ?? entry.key,
+                            fontSize: font12,
+                          ),
+                          Text_Widget(
+                            text: '${data['FOC_QUANTITY']} Qty',
+                            fontSize: font12,
+                            fontweight: wt600,
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ],
+              ),
+            ),
           sizedBoxHT8,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

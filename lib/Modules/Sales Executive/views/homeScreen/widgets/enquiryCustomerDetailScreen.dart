@@ -1530,6 +1530,7 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                   fontSize: font14,
                   fontweight: wt600,
                   color: Colors.red,
+
                   textAlign: TextAlign.center,
                 ),
               )

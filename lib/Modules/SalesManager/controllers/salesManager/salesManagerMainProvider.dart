@@ -3778,6 +3778,17 @@ String excessToDate="";
     salesReportFromDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+  String _focReportDate = "";
+  String get focReportDate => _focReportDate;
+  DateTime? _focReportFromDateTime;
+  DateTime? get focReportFromDateTime => _focReportFromDateTime;
+
+  void setFocReportDate(DateTime date) {
+    _focReportFromDateTime = date;
+    _focReportDate = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
 resetFocDate(){
     DateTime day=DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -3786,6 +3797,8 @@ resetFocDate(){
   salesReportToDate=DateFormat('dd-MM-yyyy').format(day);
   salesReportFromDateTime =firstDate;
   salesReportToDateTime =endDate;
+  _focReportDate = DateFormat('dd-MM-yyyy').format(day);
+  _focReportFromDateTime = firstDate;
   notifyListeners();
 }
   setSalesReportToDate(DateTime date){
@@ -9268,6 +9281,63 @@ bool isDeliveryLoading = false;
     }
   }
 
+  Future<void> fetchPetBottleFOCStatusWiseData(
+      String addedRegion,
+      String status,
+      DateTime startDate,
+      DateTime endDate,
+      BuildContext context
+      )
+  async {
+    _isLoadingForFoc = true;
+    notifyListeners();
+    try {
+      combinedList.clear();
+      originalList.clear();
+      String dateField = status == 'PENDING'
+          ? 'ADDED_DATE'
+          : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME');
+      Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
+      final QuerySnapshot focSnapshot = await db
+          .collection('PETBOTTLE_FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: status)
+          .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
+          .where(dateField, isLessThanOrEqualTo: endTimestamp)
+          .orderBy(dateField, descending: true)
+          .get();
+
+      if(focSnapshot.docs.isNotEmpty){
+
+        combinedList.addAll(
+          focSnapshot.docs.map((focDoc) {
+            final focData = focDoc.data() as Map<String, dynamic>;
+            return FOCCombinedModel.fromData(
+              focData: focData,
+              id: focDoc.id,
+            );
+          }),
+        );
+
+        originalList = List.from(combinedList);
+        countFOC = getFOCCount().toString();
+        if (context.mounted) {
+          final routeProvider = Provider.of<RouteProvider>(context, listen: false);
+          routeProvider.initializeMissingCountFromFOC(combinedList);
+        }
+      }
+
+
+    } catch (e, stack) {
+      print("Error fetching Pet Bottle FOC data: $e\n$stack");
+    } finally {
+      _isLoadingForFoc = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status,
       DateTime startDate, DateTime endDate, String routeNumber) async {
     try {
@@ -9352,8 +9422,11 @@ bool isDeliveryLoading = false;
       String requestFrom,
       ) async {
 
-    // Update FOC_REQUESTS status
-    await db.collection("FOC_REQUESTS").doc(id).set({
+    String collectionPath =
+        selectedFocType == "PETBOTTLE_FOC" ? "PETBOTTLE_FOC_REQUESTS" : "FOC_REQUESTS";
+
+    // Update collection status
+    await db.collection(collectionPath).doc(id).set({
       'STATUS': 'APPROVED',
       'APPROVED_BY_ID': addedbyId,
       'APPROVED_BY_NAME': addedByName,
@@ -9418,13 +9491,16 @@ bool isDeliveryLoading = false;
       String addedByPhone,
       ) async {
 
-    db.collection("FOC_REQUESTS").doc(id).set({
-      'STATUS':'REJECTED',
-      'REJECTED_BY_ID':addedbyId,
-      'REJECTED_BY_NAME':addedByName,
-      'REJECTED_BY_PHONE':addedByPhone,
-      'REJECTED_TIME':DateTime.now(),
-    },SetOptions(merge: true));
+    String collectionPath =
+        selectedFocType == "PETBOTTLE_FOC" ? "PETBOTTLE_FOC_REQUESTS" : "FOC_REQUESTS";
+
+    await db.collection(collectionPath).doc(id).set({
+      'STATUS': 'REJECTED',
+      'REJECTED_BY_ID': addedbyId,
+      'REJECTED_BY_NAME': addedByName,
+      'REJECTED_BY_PHONE': addedByPhone,
+      'REJECTED_TIME': DateTime.now(),
+    }, SetOptions(merge: true));
 
     if(enquiryId!=''){
       db.collection("ENQUIRIES").doc(enquiryId).set({
