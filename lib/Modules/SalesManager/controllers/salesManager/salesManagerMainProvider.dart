@@ -9995,8 +9995,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     if (requestFrom == "EXTRA_MFOC") {
       updateData = {
-        'EXTRA_APPROVED_MFOC_COUNT': finalBottleCount,
-        'MARKETING_MFOC_STATUS': 'APPROVED',
+        'EXTRA_MFOC_REQUEST_STATUS': 'YES',
+        'EXTRA_MFOC_REQUESTED': finalBottleCount,
       };
     } else {
       updateData = {

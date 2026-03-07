@@ -90,7 +90,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   }
 
   void loadCoupons() async {
-    print("asdfasdfasd");
     print("${widget.customerData.customerId} asdfasdfasd22222222222222222222222 ${(widget.customerData.extraRequestedCount ?? 0)}");
 
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
@@ -371,6 +370,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     print('${widget.newfrom} IFOIERJEF ');
+    print("asdfasdfasd ${widget.customerData.approvedFocBottles}");
+    print('${widget.customerData.extraRequestedMFOCCount } KRFMKRMFR ${widget.customerData.approvedMarketingFocBottles}');
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -1033,7 +1034,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               newValue,
                                               widget.customerData
                                                   .approvedFocBottles,
-                                              widget.customerData.extraRequestedCount ?? 0,                                              context,
+                                              widget.customerData.extraRequestedCount ?? 0,
+                                              context,
                                               activeDsr: widget
                                                   .customerData.dsrBottles,
                                             );
@@ -1299,8 +1301,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ),
                           ),
                         sizedBoxHT20,
-                        if (widget.customerData.approvedMarketingFocBottles! >
-                            0)
+                        if (widget.customerData.approvedMarketingFocBottles! > 0  || (widget.customerData.extraRequestedMFOCCount ?? 0)>0)
                           Padding(
                             padding: const EdgeInsets.only(top: 20),
                             child: Row(
@@ -1328,11 +1329,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       return SizedBox(
                                           width: width * .228,
                                           child: Text_Widget(
-                                              text: provider
-                                                  .approvedMarketingFocBottles
-                                                  .toString(),
-                                              fontweight: FontWeight.w500,
-                                              fontSize: 16));
+                                            text: (widget.customerData.extraRequestedMFOCCount ?? 0) > 0
+                                                ? (widget.customerData.extraRequestedMFOCCount ?? 0).toString()
+                                                : (provider.approvedMarketingFocBottles ?? 0).toString(),
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 16,
+                                          ));
                                     }),
                               ],
                             ),
@@ -3047,7 +3049,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ],
                           );
                         }),
-                        if (widget.customerData.approvedFocBottles > 0)
+                        if (widget.customerData.approvedFocBottles > 0 &&
+                            (int.tryParse(salesmanPro.focSelectedCountCT.text) ?? 0) > 0)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
                             child: Row(
@@ -3056,6 +3059,25 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 Text_Widget(
                                   text:
                                       'FOC Water (${salesmanPro.focSelectedCountCT.text})',
+                                  fontSize: font14,
+                                ),
+                                Text_Widget(
+                                  text: "0.0 AED",
+                                  fontSize: font14,
+                                ),
+                              ],
+                            ),
+                          ),
+                        if ((widget.customerData.approvedMarketingFocBottles ?? 0) > 0 ||
+                            (widget.customerData.extraRequestedMFOCCount ?? 0) > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text:
+                                  'MFOC Water (${(widget.customerData.extraRequestedMFOCCount ?? 0) + (widget.customerData.approvedMarketingFocBottles ?? 0)})',
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
@@ -4063,7 +4085,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       .itemSelectedOrNot() &&
                                       salesManProvider
                                           .selectedSaleAgreements.isEmpty &&
-                                      focCount <= 0) {
+                                      focCount <= 0 && ((widget.customerData.extraRequestedMFOCCount??0)==0)) {
                                     print(widget
                                         .customerData.approvedFocBottles);
                                     print(
@@ -4251,8 +4273,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         print(widget.fromShiftLocation);
         print(widget.userDesignation);
         print(widget.addedByPhone);
-        print("invoicescreen............");
-        if((widget.customerData.extraRequestedCount ?? 0 )>0){
+        print("invoicescreen............for salesmaan");
+        if((widget.customerData.extraRequestedCount ?? 0 )>0 || (widget.customerData.extraRequestedMFOCCount ?? 0 )>0){
 
          salesmanPro.notifyAgreementPdf(true);
         }
