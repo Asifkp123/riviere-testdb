@@ -3538,7 +3538,8 @@ class SalesManagerMainProvider with ChangeNotifier {
           "", // salesexecutive is missing
           map["LATITUDE"] ?? "",
           map["LONGITUDE"] ?? "",
-        map["ADDED_BY_ID"] ?? "",));
+          map["ADDED_BY_ID"] ?? "",
+        ));
       }
     }
 
@@ -3548,22 +3549,23 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  cancelledDsrFilterRouteWise(String sortedValue,String sortedType) {
+  cancelledDsrFilterRouteWise(String sortedValue, String sortedType) {
     if (sortedValue == "All") {
       filterCancelledDsrList = cancelledDsrList;
     } else {
-      if(sortedType == 'route') {
-        print('dfhbbbfhdfh');filterCancelledDsrList = cancelledDsrList
-          .where((e) => e.routeNumber == sortedValue)
+      if (sortedType == 'route') {
+        print('dfhbbbfhdfh');
+        filterCancelledDsrList = cancelledDsrList
+            .where((e) => e.routeNumber == sortedValue)
             .toSet()
             .toList();
-     }
-    else{
-      print('fjhdsgfvdgf');
-     filterCancelledDsrList =
-        cancelledDsrList.where((e) => e.addedById == sortedValue)
-          .toSet()
-          .toList();}
+      } else {
+        print('fjhdsgfvdgf');
+        filterCancelledDsrList = cancelledDsrList
+            .where((e) => e.addedById == sortedValue)
+            .toSet()
+            .toList();
+      }
     }
     notifyListeners();
   }
@@ -3575,8 +3577,13 @@ class SalesManagerMainProvider with ChangeNotifier {
   int totalApprovedCount = 0;
   int totalRejectCount = 0;
   bool isLoadingMissing = false;
-  Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate,
-      String regionId, String sortedValue,String sortedType, String status) async {
+  Future<void> fetchMissingProducts(
+      DateTime? startDate,
+      DateTime? endDate,
+      String regionId,
+      String sortedValue,
+      String sortedType,
+      String status) async {
     isLoadingMissing = true;
     notifyListeners();
     totalMissingRequestsCount = 0;
@@ -3593,11 +3600,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("TYPE", isEqualTo: "Shortage");
 
         if (sortedValue != "All" && sortedValue.isNotEmpty) {
-          if (sortedType  == 'route') {
+          if (sortedType == 'route') {
             countQuery =
-              countQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
-          }
-          else{
+                countQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
+          } else {
             countQuery = countQuery.where("ADDED_BY", isEqualTo: sortedValue);
           }
         }
@@ -3629,10 +3635,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           .where("TYPE", isEqualTo: "Shortage");
 
       if (sortedValue != "All" && sortedValue.isNotEmpty) {
-        if (sortedType  == 'route') {
+        if (sortedType == 'route') {
           query = query.where("ROUTE_NUMBER", arrayContains: sortedValue);
-        }
-        else{
+        } else {
           query = query.where("ADDED_BY", isEqualTo: sortedValue);
         }
       }
@@ -3719,19 +3724,19 @@ class SalesManagerMainProvider with ChangeNotifier {
           .where("TYPE", isEqualTo: "Shortage");
 
       if (sortedValue != "All" && sortedValue.isNotEmpty) {
-      if (sortedType == "route") {
-        pendingQuery =
-            pendingQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
-        approvedQuery =
-            approvedQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
-        rejectQuery =
-            rejectQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
-      }
-      else{
-        pendingQuery = pendingQuery.where("ADDED_BY", isEqualTo: sortedValue);
-        approvedQuery = approvedQuery.where("ADDED_BY", isEqualTo: sortedValue);
-        rejectQuery = rejectQuery.where("ADDED_BY", isEqualTo: sortedValue);
-      }
+        if (sortedType == "route") {
+          pendingQuery =
+              pendingQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
+          approvedQuery =
+              approvedQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
+          rejectQuery =
+              rejectQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
+        } else {
+          pendingQuery = pendingQuery.where("ADDED_BY", isEqualTo: sortedValue);
+          approvedQuery =
+              approvedQuery.where("ADDED_BY", isEqualTo: sortedValue);
+          rejectQuery = rejectQuery.where("ADDED_BY", isEqualTo: sortedValue);
+        }
       }
 
       if (startDate != null && endDate != null) {
@@ -3773,8 +3778,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     missingFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     missingFromDateTime = null;
     selectedRoute = "All";
-    selectedType="route";
-    selectedName="All";
+    selectedType = "route";
+    selectedName = "All";
     notifyListeners();
   }
 
@@ -3789,7 +3794,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   List<MissingAndExcessModel> excessProductsList = [];
   Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate,
-      String regionId, String sortedValue,String sortedType) async {
+      String regionId, String sortedValue, String sortedType) async {
     try {
       isLoadingMissing = true;
       notifyListeners();
@@ -3804,17 +3809,16 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .get();
       } else {
-        if(sortedType == 'route') {
-        querySnapshot = await db
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("TYPE", isEqualTo: 'Excess')
-            .where("ROUTE_NUMBER", arrayContains: sortedValue)
+        if (sortedType == 'route') {
+          querySnapshot = await db
+              .collection('SHORTAGE_OR_EXCESS')
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("TYPE", isEqualTo: 'Excess')
+              .where("ROUTE_NUMBER", arrayContains: sortedValue)
               .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
               .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
               .get();
-        }
-        else{
+        } else {
           querySnapshot = await db
               .collection('SHORTAGE_OR_EXCESS')
               .where("REGION_ID", isEqualTo: regionId)
@@ -3839,8 +3843,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         DateTime addedDate = DateTime.now();
         if (data['ADDED_BY_DATE'] is Timestamp) {
           addedDate = (data['ADDED_BY_DATE'] as Timestamp).toDate();
-        }
-        else{
+        } else {
           addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
         }
 
@@ -3903,8 +3906,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     excessFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     excessFromDateTime = null;
     selectedRoute = "All";
-    selectedType="route";
-    selectedName="All";
+    selectedType = "route";
+    selectedName = "All";
     notifyListeners();
   }
 
@@ -5279,9 +5282,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   List<RoutesForSalesManagerModel> salesManagerRoutes = [];
   String selectedRoute = "";
-  String selectedName="";
+  String selectedName = "";
   String selectedType = "route";
-  void selectRouteNumber(String value, {String? type,String? displayName}) {
+  void selectRouteNumber(String value, {String? type, String? displayName}) {
     Future.microtask(() {
       selectedRoute = value;
       selectedName = displayName!;
@@ -5385,8 +5388,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
 // inside SalesManagerMainProvider
-  Future<void> reloadFOCData(
-      String region, String sortedValue,String sortedType, String status, BuildContext context) async {
+  Future<void> reloadFOCData(String region, String sortedValue,
+      String sortedType, String status, BuildContext context) async {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate =
@@ -5397,7 +5400,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       // combinedList=originalList;
       await fetchFOCStatusWiseData(region, status, start, end, context);
     } else {
-      await fetchFOCStatusRouteWiseData(region, status, start, end, sortedValue,sortedType);
+      await fetchFOCStatusRouteWiseData(
+          region, status, start, end, sortedValue, sortedType);
     }
   }
 
@@ -5516,7 +5520,13 @@ class SalesManagerMainProvider with ChangeNotifier {
             .toList(),
       };
       await db.collection("SHORTAGE_OR_EXCESS").doc(docId).update(map);
-      fetchMissingCounts(firstDate, endDate, regionId, "All",'route',);
+      fetchMissingCounts(
+        firstDate,
+        endDate,
+        regionId,
+        "All",
+        'route',
+      );
       approvingDocId = null;
       notifyListeners();
     } catch (e) {
@@ -5560,7 +5570,13 @@ class SalesManagerMainProvider with ChangeNotifier {
             .toList(),
       };
       await db.collection("SHORTAGE_OR_EXCESS").doc(docId).update(map);
-      fetchMissingCounts(firstDate, endDate, regionId, "All",'route',);
+      fetchMissingCounts(
+        firstDate,
+        endDate,
+        regionId,
+        "All",
+        'route',
+      );
       rejectingDocId = null;
       notifyListeners();
     } catch (e) {
@@ -9419,7 +9435,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       String status,
       DateTime startDate,
       DateTime endDate,
-      String sortedValue,String sortedType) async {
+      String sortedValue,
+      String sortedType) async {
     try {
       marketingCombinedList.clear();
       String dateField;
@@ -9443,10 +9460,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           .where(dateField, isLessThanOrEqualTo: endTimestamp);
 
       if (sortedValue != 'All') {
-        if(sortedType == 'route') {
+        if (sortedType == 'route') {
           query = query.where('ROUTE_NUMBER', isEqualTo: sortedValue);
-        }
-        else{
+        } else {
           query = query.where('ADDED_BY', isEqualTo: sortedValue);
         }
       }
@@ -9490,8 +9506,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> reloadMarketingFOCData(String addedRegion, String sortedValue,String sortedType,
-      String status, BuildContext context) async {
+  Future<void> reloadMarketingFOCData(String addedRegion, String sortedValue,
+      String sortedType, String status, BuildContext context) async {
     try {
       DateTime startDate;
       DateTime endDate;
@@ -9538,7 +9554,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             addedRegion, status, startDate, endDate, context);
       } else {
         await fetchMarketingFOCStatusRouteWiseData(
-            addedRegion, status, startDate, endDate, sortedValue,sortedType);
+            addedRegion, status, startDate, endDate, sortedValue, sortedType);
         if (context.mounted) {
           Provider.of<RouteProvider>(context, listen: false)
               .initializeMissingCountFromFOC(marketingCombinedList);
@@ -9608,8 +9624,13 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status,
-      DateTime startDate, DateTime endDate, String sortedValue, String sortedType) async {
+  Future<void> fetchFOCStatusRouteWiseData(
+      String addedRegion,
+      String status,
+      DateTime startDate,
+      DateTime endDate,
+      String sortedValue,
+      String sortedType) async {
     try {
       combinedList.clear();
       String dateField;
@@ -9784,9 +9805,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     String addedregion,
     int finalBottleCount,
     String customerId,
-  String requestFrom,
-      ) async {
-
+    String requestFrom,
+  ) async {
     print('Marketing FOC ID $id $customerId');
 
     var focDoc = await db.collection("MARKETING_FOC_REQUESTS").doc(id).get();
@@ -9816,9 +9836,10 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     int existingBottleCount = 0;
 
-    if (customerDoc.exists &&customerDoc.data() != null) {
-        existingBottleCount =
-            (customerDoc.data()!['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;}
+    if (customerDoc.exists && customerDoc.data() != null) {
+      existingBottleCount =
+          (customerDoc.data()!['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+    }
 
     int totalBottleCount = existingBottleCount + finalBottleCount;
 
@@ -9838,14 +9859,14 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     if (customerDoc.exists) {
       await db.collection("CUSTOMERS").doc(customerId).set(
-        updateData,
-        SetOptions(merge: true),
-      );
+            updateData,
+            SetOptions(merge: true),
+          );
     } else {
       await db.collection("ENQUIRIES").doc(enquiryId).set(
-        updateData,
-        SetOptions(merge: true),
-      );
+            updateData,
+            SetOptions(merge: true),
+          );
     }
 
     removeMarketingFocFromList(id);
@@ -10018,7 +10039,6 @@ class SalesManagerMainProvider with ChangeNotifier {
   //   print("✅ Filtered items count: ${filteredData.length}");
   // }
 
-
   List<EnquiryModel> filteredEnquirySM = [];
   List<EnquiryModel> enquirySM = [];
   String countString = "";
@@ -10026,55 +10046,138 @@ class SalesManagerMainProvider with ChangeNotifier {
   String _selectedEnquiriesType = "Enq";
   String get selectedEnquiriesType => _selectedEnquiriesType;
 
-  void selectedEnquiries(String type) {
+  String enquiryFromDate = "";
+  DateTime? enquiryFromDateTime;
+  DateTime? enquiryToDateTime;
+  String enquiryToDate = "";
+
+  setEnquiryFromDate(DateTime date) {
+    enquiryToDate = "";
+    enquiryFromDateTime = date;
+    enquiryFromDate = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  setEnquiryToDate(DateTime date) {
+    enquiryToDateTime = date;
+    enquiryToDate = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  void selectedEnquiries(String type, String regionId) {
     _selectedEnquiriesType = type;
-    _applyLocalEnquiryFilter();
+    enquiryFromDate = "";
+    enquiryToDate = "";
+    enquiryFromDateTime = null;
+    enquiryToDateTime = null;
+    DateTime startDate = DateTime(
+        homeSelectedDate.year, homeSelectedDate.month, homeSelectedDate.day);
+    DateTime endDate = startDate.add(
+        const Duration(hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+    fetchEnquiries(regionId, startDate, endDate);
     notifyListeners();
   }
 
   void _applyLocalEnquiryFilter() {
-    DateTime now = DateTime.now();
-    DateTime todayStart = DateTime(now.year, now.month, now.day);
-    DateTime todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-
-    if (_selectedEnquiriesType == 'Enq') {
-      filteredEnquirySM =
-          enquirySM.where((e) => e.enquiryStatus != 'SALE').toList();
-    } else if (_selectedEnquiriesType == 'Sale') {
-      filteredEnquirySM =
-          enquirySM.where((e) => e.enquiryStatus == 'SALE').toList();
-    } else if (_selectedEnquiriesType == 'followUp') {
-      filteredEnquirySM = enquirySM.where((e) {
-        if (e.enquiryStatus == 'SALE') return false;
-        return e.followUpDate
-                .isAfter(todayStart.subtract(const Duration(seconds: 1))) &&
-            e.followUpDate.isBefore(todayEnd.add(const Duration(seconds: 1)));
-      }).toList();
-    }
+    // Data is now pre-filtered inside fetchEnquiries for performance
+    filteredEnquirySM = List.from(enquirySM);
   }
 
   bool isEnquiryLoading = false;
+  String selectedEnquiryRegionId = '';
+
+  /// Holds the selected Route or Staff for the Enquiries Tab filtering
+  String selectedNewEnquiryRoute = '';
+  String selectedNewEnquiryExecutiveId = '';
+  String selectedNewEnquiryFilterName = '';
+
+  void filterEnquiriesByRouteOrStaff(RouteOrExecutiveModel? suggestion) {
+    if (suggestion == null) {
+      selectedNewEnquiryRoute = '';
+      selectedNewEnquiryExecutiveId = '';
+      selectedNewEnquiryFilterName = '';
+    } else {
+      selectedNewEnquiryFilterName = suggestion.displayName;
+      if (suggestion.type == 'route') {
+        selectedNewEnquiryRoute = suggestion.displayName;
+        selectedNewEnquiryExecutiveId = '';
+      } else {
+        selectedNewEnquiryExecutiveId = suggestion.id;
+        selectedNewEnquiryRoute = '';
+      }
+    }
+    notifyListeners();
+
+    // Re-trigger fetch to apply the new filters using the currently selected date range
+    if (enquiryFromDateTime == null) {
+      DateTime startDate = DateTime(
+          homeSelectedDate.year, homeSelectedDate.month, homeSelectedDate.day);
+      DateTime endDate = startDate.add(const Duration(
+          hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+      fetchEnquiries(selectedEnquiryRegionId, startDate,
+          endDate); // Pass the current regionID, which will need to be saved
+    } else {
+      DateTime startDate = DateTime(enquiryFromDateTime!.year,
+          enquiryFromDateTime!.month, enquiryFromDateTime!.day);
+      DateTime endDate = enquiryToDateTime != null
+          ? DateTime(enquiryToDateTime!.year, enquiryToDateTime!.month,
+              enquiryToDateTime!.day, 23, 59, 59, 999)
+          : startDate.add(const Duration(
+              hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+      fetchEnquiries(selectedEnquiryRegionId, startDate, endDate);
+    }
+  }
+
   Future<void> fetchEnquiries(
     String regionId,
     DateTime startDate,
     DateTime endDate,
   ) async {
     isEnquiryLoading = true;
+    selectedEnquiryRegionId = regionId;
     notifyListeners();
+
+    /// 🔹 Clear lists first (fix for doubling)
     filteredEnquirySM.clear();
     enquirySM.clear();
 
-    QuerySnapshot querySnapshot = await db
-        .collection("ENQUIRIES")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-        .orderBy("ADDED_BY_DATE", descending: true)
-        .get();
+    try {
+      QuerySnapshot querySnapshot = await db
+          .collection("ENQUIRIES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
 
-    if (querySnapshot.docs.isNotEmpty) {
+      List<EnquiryModel> tempEnquiryList = [];
+      DateTime now = DateTime.now();
+
       for (var doc in querySnapshot.docs) {
         var map = doc.data() as Map<String, dynamic>;
+
+        /// Early Optimization: Filter before parsing EnquiryModel
+        String status = map["ENQUIRY_STATUS"] ?? "";
+        if (_selectedEnquiriesType == 'Enq' && status == 'SALE') continue;
+        if (_selectedEnquiriesType == 'Sale' && status != 'SALE') continue;
+        if (_selectedEnquiriesType == 'followUp') {
+          if (status == 'SALE') continue;
+          DateTime followUp =
+              (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? now;
+          if (followUp.year != now.year ||
+              followUp.month != now.month ||
+              followUp.day != now.day) {
+            continue;
+          }
+        }
+
+        // Apply Route and Executive Filters
+        if (selectedNewEnquiryRoute.isNotEmpty &&
+            map["ROUTE_NUMBER"] != selectedNewEnquiryRoute) continue;
+        if (selectedNewEnquiryExecutiveId.isNotEmpty &&
+            map["ADDED_BY_ID"] != selectedNewEnquiryExecutiveId) continue;
+
+        /// Handle phone
         String customerPhone = "";
         if (map["CUSTOMER_PHONE"] is String) {
           customerPhone = map["CUSTOMER_PHONE"] ?? "";
@@ -10083,59 +10186,68 @@ class SalesManagerMainProvider with ChangeNotifier {
               ? (map["CUSTOMER_PHONE"] as List).first.toString()
               : "";
         }
-        enquirySM.add(EnquiryModel(
-          doc.id,
-          map["CUSTOMER_CATEGORY"] ?? "",
-          map["BUILDING_NAME"] ?? "",
-          map["BUILDING_ID"] ?? "",
-          map["SORT_NUMBER"] ?? 0,
-          map["CUSTOMER_NAME"] ?? "",
-          customerPhone,
-          map["CUSTOMER_ID"] ?? "",
-          map["ROUTE_NUMBER"] ?? "",
-          map["BUILDING_NUMBER"] ?? "",
-          map["BUILDING_LOCATION"] ?? "",
-          map["DND_STATUS"] ?? "",
-          map["RECENTLY_ADDED"] ?? "",
-          map["VACATION_STATUS"] ?? "",
-          map["ENQUIRY_STATUS"] ?? "",
-          map["FOLLOWUP_STATUS"] ?? "",
-          map["ROOM_NUMBER"] ?? "",
-          map["FLOOR"] ?? "",
-          _parseToInt(map["REQUIRED_BOTTLES"]),
-          _parseToInt(map["DSR_BOTTLES"]),
-          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-          (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-          (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-          (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
-              DateTime.now(),
-          map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
-          map["EMAIL_ID"] ?? "",
-          map["LOCATION"] ?? "",
-          map["STREET_NAME"] ?? "",
-          map["MAIN_ROAD"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-          "", // Reserved field
-          map["LATITUDE"] ?? 0,
-          map["LONGITUDE"] ?? 0, map["ADDED_ADMIN_TYPE"] ?? "",
-          map["REGION"] ?? "",
-          map["LAND_MARK"] ?? "", map["ADDED_BY_NAME"] ?? "",
-          map["REMARKS"] ?? "", map["SECTION"] ?? "",
-          map["CREDIT_LIMIT"] ?? "",
-          map["PAYMENT_MODE"] ?? "",
-          map["PAYMENT_TERM"] ?? "",
-          map["CURRENT_SUPPLIER"] ?? "",
-        ));
+
+        tempEnquiryList.add(
+          EnquiryModel(
+            doc.id,
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["BUILDING_ID"] ?? "",
+            map["SORT_NUMBER"] ?? 0,
+            map["CUSTOMER_NAME"] ?? "",
+            customerPhone,
+            map["CUSTOMER_ID"] ?? "",
+            map["ROUTE_NUMBER"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_LOCATION"] ?? "",
+            map["DND_STATUS"] ?? "",
+            map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
+            map["ENQUIRY_STATUS"] ?? "",
+            map["FOLLOWUP_STATUS"] ?? "",
+            map["ROOM_NUMBER"] ?? "",
+            map["FLOOR"] ?? "",
+            _parseToInt(map["REQUIRED_BOTTLES"]),
+            _parseToInt(map["DSR_BOTTLES"]),
+            (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+            (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
+                DateTime.now(),
+            map["WHATSAPP_NUMBER"]?.toString() ?? "",
+            map["DELIVERY_DAY"] is List
+                ? (map["DELIVERY_DAY"] as List).join(', ')
+                : map["DELIVERY_DAY"]?.toString() ?? "",
+            map["EMAIL_ID"]?.toString() ?? "",
+            map["LOCATION"] ?? "",
+            map["STREET_NAME"] ?? "",
+            map["MAIN_ROAD"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            "",
+            map["LATITUDE"] ?? 0,
+            map["LONGITUDE"] ?? 0,
+            map["ADDED_ADMIN_TYPE"] ?? "",
+            map["REGION"] ?? "",
+            map["LAND_MARK"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            map["REMARKS"] ?? "",
+            map["SECTION"] ?? "",
+            map["CREDIT_LIMIT"] ?? "",
+            map["PAYMENT_MODE"] ?? "",
+            map["PAYMENT_TERM"] ?? "",
+            map["CURRENT_SUPPLIER"] ?? "",
+          ),
+        );
       }
 
+      enquirySM.clear();
+      enquirySM.addAll(tempEnquiryList);
+
       _applyLocalEnquiryFilter();
-      isEnquiryLoading = false;
-      notifyListeners();
-    } else {
-      isEnquiryLoading = false;
-      notifyListeners();
-    }
+    } catch (e) {}
+
+    isEnquiryLoading = false;
+    notifyListeners();
   }
 
   List<SalesManPhoneOrderModel> saleExecutiveDriverPhoneOrdersList = [];
