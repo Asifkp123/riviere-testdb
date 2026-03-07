@@ -2321,7 +2321,8 @@ class SalesManProvider extends ChangeNotifier {
       }
 
       bool incremented = false;
-
+      print("⚡ INCREMENT SALE CALLED - dsrSaleCount=$dsrSaleCount, soldFocBottles=$soldFocBottles, fiveGallonReturnQuantity=$fiveGallonReturnQuantity, fiveGallonReturnFoc=$fiveGallonReturnFoc, dsrReturnCount=$dsrReturnCount");
+      print("⚡ INCREMENT SALE - maxSale will be: activeDsr=$activeDsr + focBottles=$focBottles - returnQty=${fiveGallonReturnQuantity}");
       // -------------------------------
       // 🚀 MAIN LOGIC
       // -------------------------------
@@ -17168,11 +17169,13 @@ print("Region ID for Algolia Search: $regionId");
   TextEditingController returnFocController = TextEditingController(text: '0');
 
   void incrementFocReturnQuantity(int approvedFocBottles) {
+    print("🔵 FOC RETURN INCREMENT - before: fiveGallonReturnFoc=$fiveGallonReturnFoc, fiveGallonReturnQuantity=$fiveGallonReturnQuantity");
     if (fiveGallonReturnFoc < approvedFocBottles) {
       fiveGallonReturnFoc++;
       fiveGallonReturnQuantity++;
       returnFocController.text = fiveGallonReturnFoc.toString();
     }
+    print("🔵 FOC RETURN INCREMENT - after: fiveGallonReturnFoc=$fiveGallonReturnFoc, fiveGallonReturnQuantity=$fiveGallonReturnQuantity");
     notifyListeners();
   }
 
