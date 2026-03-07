@@ -495,7 +495,7 @@ int showCustomerIndex = 0;
                 regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
             focBottles: map["FOC_BOTTLES"] ?? 0,
-
+            addedById: map['ADDED_BY_ID']??'',
 
           ));
         }

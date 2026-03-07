@@ -96,7 +96,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   void loadCoupons() async {
     print("asdfasdfasd");
-    print("asdfasdfasd22222222222222222222222");
+    print("${widget.customerData.customerId} asdfasdfasd22222222222222222222222 ${(widget.customerData.extraRequestedCount ?? 0)}");
 
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
     for (var item in salesmanPro.couponsDataList) {
@@ -583,7 +583,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     child: Text_Widget(
                                       // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
                                       text:
-                                          "${salesmanPro.dsrSaleCount + salesmanPro.soldFocBottles}",
+                                          "${salesmanPro.dsrSaleCount + salesmanPro.soldFocBottles  }",
                                       fontSize: font22,
                                       fontweight: wt500,
                                     ),
@@ -675,7 +675,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       ),
                                       child: TextFormField(
                                         controller:
-                                            salesManPro.sumOfDsrAndFOC(),
+                                            salesManPro.sumOfDsrAndFOC(widget.customerData),
                                         // controller: salesManPro.returnDsrCt,
                                         textAlign: TextAlign.center,
                                         keyboardType: TextInputType.number,
@@ -684,82 +684,134 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         key: const ValueKey(
                                             'five_gallon_return_field'),
                                         onChanged: (value) async {
-                                          final productId =
-                                              salesManPro.fiveGallonProductId;
-                                          if (productId == null ||
-                                              productId.isEmpty) {
-                                            showWarningSnackBar(context,
-                                                '⚠️ Product not found. Please wait..');
+                                          if (salesManPro.isIncrementSaleLoading ||
+                                              salesManPro.isDecrementSaleLoading) return;
+
+                                          final productId = salesManPro.fiveGallonProductId;
+                                          if (productId == null || productId.isEmpty) {
+                                            showWarningSnackBar(context, '⚠️ Product not found. Please wait..');
                                             return;
                                           }
+
                                           var stockId = '';
-                                          if (widget.newfrom != null &&
-                                              widget.newfrom ==
-                                                  'SALES_EXECUTIVE') {
-                                            stockId = await PrefsHelper
-                                                .getSelectedId();
-                                            print(
-                                                '$stockId sales executive stock id ');
+                                          if (widget.newfrom != null && widget.newfrom == 'SALES_EXECUTIVE') {
+                                            stockId = await PrefsHelper.getSelectedId();
+                                            print('$stockId sales executive stock id ');
                                           } else {
-                                            stockId = (await salesManPro
-                                                .getUnifiedRouteId(context))!;
+                                            stockId = (await salesManPro.getUnifiedRouteId(context))!;
                                             print('$stockId  stock id ');
-                                          } // 🚫 Prevents null/empty crash
-                                          final int combinedCount =
-                                              int.tryParse(value) ?? 0;
+                                          }
 
-                                          // 🔹 Fetch stock count from Firestore
-                                          final int stockCount =
-                                              await salesManPro.getStockCount(
-                                            stockId,
-                                            productId,
-                                          );
+                                          final int newCount = int.tryParse(value) ?? 0;
+                                          final int prevCount = salesManPro.dsrReturnCount;
 
-                                          // 🔹 Calculate max return possible
-                                          final int maxPossible =
-                                              widget.customerData.dsrBottles +
-                                                  widget.customerData
-                                                      .approvedFocBottles;
+                                          if (newCount == prevCount) return;
 
-                                          // 🔹 Stock-based restriction
-                                          if (combinedCount > stockCount) {
-                                            showWarningSnackBar(context,
-                                                '⚠️ Only $stockCount items available in stock');
-                                            salesManPro
-                                                .resetSaleAndReturnCounts();
+                                          // ─────────────────────────────────────────
+                                          // 🔴 ZERO: reset DSR + Sale only, keep FOC minimum
+                                          // ─────────────────────────────────────────
+                                          if (newCount == 0) {
+                                            // 🔹 FOC minimum — cannot go below extraRequestedCount
+                                            final int minFoc = widget.customerData.extraRequestedCount ?? 0;
+
+                                            salesManPro.dsrReturnCount = 0;
+                                            salesManPro.dsrSaleCount = 0;
+
+                                            // ✅ Keep FOC at minimum, never reset to 0 if minFoc > 0
+                                            salesManPro.soldFocBottles = minFoc;
+                                            salesManPro.focSelectedCountCT.text = minFoc.toString();
+                                            salesManPro.returnDsrCt.text = '0';
+                                            salesManPro.selectedPaymentTypes.clear();
+                                            salesManPro.selectedSaleAgreements = [];
+
+                                            // 🔥 Clear coupons on reset
+                                            if (salesManPro.selectedCoupons.isNotEmpty) {
+                                              salesManPro.selectedCoupons.clear();
+                                              salesManPro.paymentControllers["Coupon"]?.clear();
+                                              salesManPro.numberOfCoupons = 0;
+                                              showWarningSnackBar(
+                                                  context, "🚫 Coupons cleared because bottle count changed");
+                                            }
+
+                                            salesManPro.salesDetailsGrandTotalSum(widget.customerData);
+                                            salesManPro.sumOfDsrAndFOC(widget.customerData).text = '0';
+                                            salesManPro.notifyListeners();
                                             return;
                                           }
 
-                                          // 🔹 Logical restriction based on bottles count
-                                          if (maxPossible >= combinedCount) {
-                                            // ✅ Valid input
-                                            // Parse the combined value: it represents dsrReturnCount + focReturnCount
-                                            // Update returnDsrCt with the combined value - setReturnCount will handle splitting
-                                            salesManPro.returnDsrCt.text =
-                                                combinedCount.toString();
-                                            await salesManPro.setReturnCount(
-                                              widget.customerData.dsrBottles,
-                                              widget.customerData
-                                                  .approvedFocBottles,
-                                              salesManPro
-                                                  .selectedSaleAgreements,
-                                              stockId,
-                                              productId,
-                                              widget.customerData,
-                                              context,
-                                            );
-                                            // Ensure the combined controller is synced after setReturnCount
-                                            salesManPro
-                                                .updateReturnDsrAndFocController();
-                                            // salesManPro.salesDetailsGrandTotalSum(customerData);
-                                          } else {
-                                            // ❌ Input exceeds available bottles
-                                            showWarningSnackBar(context,
-                                                '⚠️ You can return up to $maxPossible bottles only');
-                                            salesManPro
-                                                .resetSaleAndReturnCounts();
-                                            salesManPro.selectedSaleAgreements = [];
+                                          // 🔹 DSR-only max (Return field only tracks DSR returns)
+                                          final int maxDsr = widget.customerData.dsrBottles;
+
+                                          if (newCount > maxDsr) {
+                                            showWarningSnackBar(
+                                                context, '⚠️ You can return up to $maxDsr bottles only');
+                                            // ✅ Restore field to current dsrReturnCount, don't reset everything
+                                            salesManPro.sumOfDsrAndFOC(widget.customerData).text =
+                                                salesManPro.dsrReturnCount.toString();
+                                            return;
                                           }
+
+                                          final int stockCount =
+                                          await salesManPro.getStockCount(stockId, productId);
+                                          if (newCount > stockCount) {
+                                            showWarningSnackBar(
+                                                context, '⚠️ Only $stockCount items available in stock');
+                                            salesManPro.sumOfDsrAndFOC(widget.customerData).text =
+                                                salesManPro.dsrReturnCount.toString();
+                                            return;
+                                          }
+
+                                          final int diff = newCount - prevCount;
+
+                                          if (diff > 0) {
+                                            // ─────────────────────────────────────────
+                                            // ➕ INCREMENT
+                                            // ─────────────────────────────────────────
+                                            for (int i = 0; i < diff; i++) {
+                                              if (salesManPro.dsrSaleCount >= maxDsr) {
+                                                showWarningSnackBar(
+                                                    context, '⚠️ You can return up to $maxDsr bottles only');
+                                                break;
+                                              }
+                                              if (salesManPro.dsrSaleCount + salesManPro.soldFocBottles >=
+                                                  stockCount) {
+                                                showWarningSnackBar(
+                                                    context, '⚠️ Only $stockCount items available in stock');
+                                                break;
+                                              }
+                                              await salesManPro.incrementSale(
+                                                widget.customerData.dsrBottles,
+                                                widget.customerData.approvedFocBottles,
+                                                stockId,
+                                                productId,
+                                                salesManPro.selectedSaleAgreements,
+                                                widget.customerData,
+                                                context,
+                                              );
+                                            }
+                                          } else {
+                                            // ─────────────────────────────────────────
+                                            // ➖ DECREMENT (newCount > 0 here, partial decrement only)
+                                            // ─────────────────────────────────────────
+                                            for (int i = 0; i < diff.abs(); i++) {
+                                              if (salesManPro.dsrReturnCount <= 0) break;
+                                              await salesManPro.decrementSale(
+                                                widget.customerData.dsrBottles,
+                                                widget.customerData.approvedFocBottles,
+                                                salesManPro.selectedSaleAgreements,
+                                                stockId,
+                                                productId,
+                                                widget.customerData,
+                                                context,
+                                              );
+                                            }
+                                          }
+
+                                          // ✅ Always restore field to dsrReturnCount only
+                                          // Never use soldFocBottles here — FOC has its own separate field
+                                          salesManPro.sumOfDsrAndFOC(widget.customerData).text =
+                                              salesManPro.dsrReturnCount.toString();
+                                          salesManPro.notifyListeners();
                                         },
                                         decoration: const InputDecoration(
                                           isDense: true,
@@ -813,7 +865,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                           // 🔹 Get current return count from controller
                                           final currentReturnText =
-                                              salesManPro.sumOfDsrAndFOC().text;
+                                              salesManPro.sumOfDsrAndFOC(widget.customerData).text;
                                           final int currentCount =
                                               int.tryParse(currentReturnText) ??
                                                   0;
@@ -836,7 +888,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           // 🔹 Re-check current count AFTER async operations (SECOND CHECK - prevents race condition)
                                           final int recheckCount = int.tryParse(
                                                   salesManPro
-                                                      .sumOfDsrAndFOC()
+                                                      .sumOfDsrAndFOC(widget.customerData)
                                                       .text) ??
                                               0;
                                           final int recheckNewCount =
@@ -849,7 +901,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             showWarningSnackBar(context,
                                                 '⚠️ Only $stockCount items available in stock');
                                             salesManPro
-                                                .resetSaleAndReturnCounts();
+                                                .resetSaleAndReturnCounts(widget.customerData);
                                             salesManPro.isIncrementSaleLoading =
                                                 false;
                                             salesManPro.notifyListeners();
@@ -861,7 +913,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             // 🔹 FINAL CHECK: Re-validate count one more time right before incrementing
                                             final int finalCheckCount =
                                                 int.tryParse(salesManPro
-                                                        .sumOfDsrAndFOC()
+                                                        .sumOfDsrAndFOC(widget.customerData)
                                                         .text) ??
                                                     0;
                                             final int finalNewCount =
@@ -945,7 +997,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           ],
                         ),
 
-                        if (widget.customerData.approvedFocBottles > 0)
+                        if (widget.customerData.approvedFocBottles > 0 || (widget.customerData.extraRequestedCount ?? 0) > 0)
                           Padding(
                             padding: const EdgeInsets.only(top: 15.0),
                             child: Row(
@@ -968,6 +1020,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     ),
                                   ],
                                 ),
+                                widget.customerData.approvedFocBottles>0?
                                 Consumer<SalesManProvider>(
                                   builder: (context3, provider, child) {
                                     return Row(
@@ -985,7 +1038,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               newValue,
                                               widget.customerData
                                                   .approvedFocBottles,
-                                              context,
+                                              widget.customerData.extraRequestedCount ?? 0,                                              context,
                                               activeDsr: widget
                                                   .customerData.dsrBottles,
                                             );
@@ -999,7 +1052,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                       .text
                                                       .length),
                                             );
-                                            provider.setSoldFocCount();
+                                            provider.setSoldFocCount(widget.customerData);
                                           },
                                           borderRadius:
                                               BorderRadius.circular(15),
@@ -1046,6 +1099,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   0,
                                                   widget.customerData
                                                       .approvedFocBottles,
+                                                  widget.customerData.extraRequestedCount ?? 0,
                                                   context,
                                                   activeDsr: widget
                                                       .customerData.dsrBottles,
@@ -1073,6 +1127,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   0,
                                                   widget.customerData
                                                       .approvedFocBottles,
+                                                  widget.customerData.extraRequestedCount ?? 0,
                                                   context,
                                                   activeDsr: widget
                                                       .customerData.dsrBottles,
@@ -1084,11 +1139,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 newVal,
                                                 widget.customerData
                                                     .approvedFocBottles,
+                                                widget.customerData.extraRequestedCount ?? 0,
                                                 context,
                                                 activeDsr: widget
                                                     .customerData.dsrBottles,
                                               );
-                                              provider.setSoldFocCount();
+                                              provider.setSoldFocCount(widget.customerData);
                                             },
                                             decoration: const InputDecoration(
                                               isDense: true,
@@ -1113,6 +1169,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               newValue,
                                               widget.customerData
                                                   .approvedFocBottles,
+                                              widget.customerData.extraRequestedCount ?? 0,
                                               context,
                                               activeDsr: widget
                                                   .customerData.dsrBottles,
@@ -1127,7 +1184,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                       .text
                                                       .length),
                                             );
-                                            provider.setSoldFocCount();
+                                            provider.setSoldFocCount(widget.customerData);
                                           },
                                           borderRadius:
                                               BorderRadius.circular(15),
@@ -1141,7 +1198,108 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       ],
                                     );
                                   },
-                                ),
+                                ):
+                                Row(
+                                  children: [
+                                    Consumer<SalesManProvider>(
+                                      builder: (context3, provider, child) {
+                                        return Container(
+                                          width: 80,
+                                          height: 30,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                                color: Colors.grey.shade300),
+                                            borderRadius:
+                                            BorderRadius.circular(4),
+                                          ),
+                                          child: TextFormField(
+                                            style: const TextStyle(
+                                              color: Colors.black, // <-- Change text color here
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            enabled: false,
+                                            controller:
+                                            provider.focSelectedCountCT,
+                                            textAlign: TextAlign.center,
+                                            keyboardType: TextInputType.number,
+                                            onChanged: (value) {
+                                              if (value.isEmpty) {
+                                                provider.focSelectedCountCT
+                                                    .text = '0';
+                                                provider.focSelectedCountCT
+                                                    .selection =
+                                                    TextSelection.fromPosition(
+                                                      TextPosition(
+                                                          offset: provider
+                                                              .focSelectedCountCT
+                                                              .text
+                                                              .length),
+                                                    );
+                                                provider.setFocSelectedCount(
+                                                  0,
+                                                  widget.customerData
+                                                      .approvedFocBottles,
+                                                  widget.customerData.extraRequestedCount ?? 0,
+                                                  context,
+                                                  activeDsr: widget
+                                                      .customerData.dsrBottles,
+                                                );
+                                                return;
+                                              }
+
+                                              final newVal =
+                                              int.tryParse(value);
+
+                                              if (newVal == null ||
+                                                  newVal < 0) {
+                                                provider.focSelectedCountCT
+                                                    .text = '0';
+                                                provider.focSelectedCountCT
+                                                    .selection =
+                                                    TextSelection.fromPosition(
+                                                      TextPosition(
+                                                          offset: provider
+                                                              .focSelectedCountCT
+                                                              .text
+                                                              .length),
+                                                    );
+                                                provider.setFocSelectedCount(
+                                                  0,
+                                                  widget.customerData
+                                                      .approvedFocBottles,
+                                                  widget.customerData.extraRequestedCount ?? 0,
+                                                  context,
+                                                  activeDsr: widget
+                                                      .customerData.dsrBottles,
+                                                );
+                                                return;
+                                              }
+
+                                              provider.setFocSelectedCount(
+                                                newVal,
+                                                widget.customerData
+                                                    .approvedFocBottles,
+                                                widget.customerData.extraRequestedCount ?? 0,
+                                                context,
+                                                activeDsr: widget
+                                                    .customerData.dsrBottles,
+                                              );
+                                              provider.setSoldFocCount(widget.customerData);
+                                            },
+                                            decoration: const InputDecoration(
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.zero,
+                                              border: InputBorder.none,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    SizedBox(width: width*0.1,)
+                                  ],
+                                )
+                                ,
                               ],
                             ),
                           ),
@@ -1802,10 +1960,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesmanPro.clearReturnControllers();
                                 salesmanPro.clearLostControllers();
                                 salesmanPro.clearCancelAgreement();
-                                salesmanPro.clearAgreements();
+                                salesmanPro.clearAgreements(widget.customerData);
                                 salesmanPro.clearInHandControllers();
                                 salesmanPro.clearCouponSelection();
-                                salesmanPro.resetSaleAndReturnCounts();
+                                salesmanPro.resetSaleAndReturnCounts(widget.customerData);
                                 salesmanPro.cancelledFocBottles = 0;
                                 salesmanPro.salesDetailsGrandTotalSum(
                                     widget.customerData);
@@ -2912,6 +3070,24 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               ],
                             ),
                           ),
+                        if ((widget.customerData.extraRequestedCount??0) > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text:
+                                  'FOC Water (${salesmanPro.focSelectedCountCT.text})',
+                                  fontSize: font14,
+                                ),
+                                Text_Widget(
+                                  text: "0.0 AED",
+                                  fontSize: font14,
+                                ),
+                              ],
+                            ),
+                          ),
                         Visibility(
                           visible: salesmanPro.selectedCoupons.isNotEmpty,
                           child: Padding(
@@ -3937,7 +4113,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         return;
       }
 
-      if (salesmanPro.checkGrandAmountEqual) {
+      if (salesmanPro.checkGrandAmountEqual && widget.customerData.isCreditCustomer !='YES') {
         showSnackbar(
             context, "The entered amount does not match the total amount");
         return;
@@ -4081,6 +4257,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         print(widget.userDesignation);
         print(widget.addedByPhone);
         print("invoicescreen............");
+        if((widget.customerData.extraRequestedCount ?? 0 )>0){
+
+         salesmanPro.notifyAgreementPdf(true);
+        }
         callNextReplacement(
           InvoiceScreenForSalesMan(
             customerData: widget.customerData,

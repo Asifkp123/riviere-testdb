@@ -85,7 +85,8 @@ class CustomerDetailsModel {
   final String? marketingFocStatus;
   final String? sameCustomerStatus;
   final List<CouponDetailModel> couponDetails;
-  // final String? section;
+   String? extraRequestedStatus;
+   int? extraRequestedCount;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -169,19 +170,21 @@ class CustomerDetailsModel {
     this.marketingFocStatus,
     this.sameCustomerStatus,
     this.couponDetails = const [],
+    this.extraRequestedStatus,
+    this.extraRequestedCount,
   });
 
   factory CustomerDetailsModel.fromAgreement(
       ServiceAgreementModelForSalesman order) {
     return CustomerDetailsModel(
       agreementID: order.agreementId,
-      addedByName: "", // Set a default or get from somewhere
-      enquiryId: '', // Using billId as enquiryId
+      addedByName: "",
+      enquiryId: '',
       customerId: order.customerId,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
       customerPhoneNumbers: [],
-      regionId: order.region, // Using region as regionId
+      regionId: order.region,
       buildingName: order.buildingName,
       buildingNumber: order.buildingNumber,
       buildingId: order.buildingId,
@@ -189,9 +192,9 @@ class CustomerDetailsModel {
       routeId: '',
       floor: order.floor,
       roomNumber: order.roomNumber,
-      dndStatus: "", // Set a default
-      customerStatus: "", // Set a default
-      followUpHistoryList: [], // Empty list
+      dndStatus: "",
+      customerStatus: "",
+      followUpHistoryList: [],
       fiveGallonBottle: order.fiveGallonBottle,
       products: order.products,
       createdAt: order.addedDate,
@@ -207,7 +210,6 @@ class CustomerDetailsModel {
     );
   }
 
-  // Factory method to create a dummy CustomerDetailsModel for testing
   factory CustomerDetailsModel.dummy() {
     return CustomerDetailsModel(
         agreementID: "${DateTime.now().millisecondsSinceEpoch.toString()}",
@@ -315,7 +317,7 @@ class CustomerDetailsModel {
         totalVatAmount: 0);
   }
 
-  // Enhanced copyWith method to update specific fields
+  // ✅ FIXED copyWith - now includes extraRequestedStatus and extraRequestedCount
   CustomerDetailsModel copyWith({
     String? agreementID,
     String? addedByName,
@@ -397,6 +399,8 @@ class CustomerDetailsModel {
     int? approvedMarketingFocBottles,
     String? marketingFocStatus,
     String? sameCustomerStatus,
+    String? extraRequestedStatus,   // ✅ ADDED
+    int? extraRequestedCount,       // ✅ ADDED
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -415,7 +419,7 @@ class CustomerDetailsModel {
       isPetBottleCustomer: isPetBottleCustomer ?? this.isPetBottleCustomer,
       isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
       approvedCreditCustomer:
-          approvedCreditCustomer ?? this.approvedCreditCustomer,
+      approvedCreditCustomer ?? this.approvedCreditCustomer,
       creditCustomerStatus: creditCustomerStatus ?? this.creditCustomerStatus,
       customerPrice: customerPrice ?? this.customerPrice,
       buildingName: buildingName ?? this.buildingName,
@@ -461,7 +465,7 @@ class CustomerDetailsModel {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       followUpHistoryList:
-          followUpHistoryList ?? List.from(this.followUpHistoryList),
+      followUpHistoryList ?? List.from(this.followUpHistoryList),
       fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
       products: products != null ? Map.from(products) : Map.from(this.products),
       coupons: coupons != null ? Map.from(coupons) : Map.from(this.coupons),
@@ -469,7 +473,7 @@ class CustomerDetailsModel {
       dsrBottles: dsrBottles ?? this.dsrBottles,
       approvedFocBottles: approvedFocBottles ?? this.approvedFocBottles,
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
-      inActiveDate: lastServiceDate ?? this.lastServiceDate,
+      inActiveDate: inActiveDate ?? this.inActiveDate,
       section: section ?? this.section,
       focBottlesCount: focBottlesCount ?? this.focBottlesCount,
       enableDndStatus: enableDndStatus ?? this.enableDndStatus,
@@ -478,24 +482,25 @@ class CustomerDetailsModel {
       totalVatAmount: totalVatAmount ?? this.totalVatAmount,
       priceChangeStatus: priceChangeStatus ?? this.priceChangeStatus,
       marketingFocBottlesCount:
-          marketingFocBottlesCount ?? this.marketingFocBottlesCount,
+      marketingFocBottlesCount ?? this.marketingFocBottlesCount,
       approvedMarketingFocBottles:
-          approvedMarketingFocBottles ?? this.approvedMarketingFocBottles,
+      approvedMarketingFocBottles ?? this.approvedMarketingFocBottles,
       marketingFocStatus: marketingFocStatus ?? this.marketingFocStatus,
       sameCustomerStatus: sameCustomerStatus ?? this.sameCustomerStatus,
+      extraRequestedStatus: extraRequestedStatus ?? this.extraRequestedStatus, // ✅ FIXED
+      extraRequestedCount: extraRequestedCount ?? this.extraRequestedCount,     // ✅ FIXED
     );
   }
 
-  // Method to create a deep clone of CustomerDetailsModel
   CustomerDetailsModel clone() {
     final List<FollowUpHistoryModel> clonedFollowUpHistory = followUpHistoryList
         .map((history) => FollowUpHistoryModel(
-              history.remark,
-              DateTime.fromMillisecondsSinceEpoch(
-                  history.followUpDate.millisecondsSinceEpoch),
-              DateTime.fromMillisecondsSinceEpoch(
-                  history.addedDate.millisecondsSinceEpoch),
-            ))
+      history.remark,
+      DateTime.fromMillisecondsSinceEpoch(
+          history.followUpDate.millisecondsSinceEpoch),
+      DateTime.fromMillisecondsSinceEpoch(
+          history.addedDate.millisecondsSinceEpoch),
+    ))
         .toList();
 
     FiveGallonBottleModel clonedFiveGallonBottle = FiveGallonBottleModel(
@@ -507,7 +512,6 @@ class CustomerDetailsModel {
       facilityPrice: fiveGallonBottle.facilityPrice,
     );
 
-    // Deep copy of products
     final Map<String, dynamic> clonedProducts = {};
     products.forEach((key, value) {
       if (value is ProductsModel) {
@@ -522,7 +526,6 @@ class CustomerDetailsModel {
       }
     });
 
-    // Deep copy of coupons
     final Map<String, dynamic> clonedCoupons = {};
     coupons.forEach((key, value) {
       if (value is CouponModel) {
@@ -576,7 +579,7 @@ class CustomerDetailsModel {
       roomNumber: roomNumber,
       followUpDate: followUpDate != null
           ? DateTime.fromMillisecondsSinceEpoch(
-              followUpDate!.millisecondsSinceEpoch)
+          followUpDate!.millisecondsSinceEpoch)
           : null,
       whatsappNumber: whatsappNumber,
       email: email,
@@ -606,20 +609,20 @@ class CustomerDetailsModel {
       customerStatus: customerStatus,
       vacationFrom: vacationFrom != null
           ? DateTime.fromMillisecondsSinceEpoch(
-              vacationFrom!.millisecondsSinceEpoch)
+          vacationFrom!.millisecondsSinceEpoch)
           : null,
       vacationTo: vacationTo != null
           ? DateTime.fromMillisecondsSinceEpoch(
-              vacationTo!.millisecondsSinceEpoch)
+          vacationTo!.millisecondsSinceEpoch)
           : null,
       vacationRemarks: vacationRemarks,
       createdAt: createdAt != null
           ? DateTime.fromMillisecondsSinceEpoch(
-              createdAt!.millisecondsSinceEpoch)
+          createdAt!.millisecondsSinceEpoch)
           : null,
       updatedAt: updatedAt != null
           ? DateTime.fromMillisecondsSinceEpoch(
-              updatedAt!.millisecondsSinceEpoch)
+          updatedAt!.millisecondsSinceEpoch)
           : null,
       followUpHistoryList: clonedFollowUpHistory,
       fiveGallonBottle: clonedFiveGallonBottle,
@@ -630,11 +633,11 @@ class CustomerDetailsModel {
       approvedFocBottles: approvedFocBottles,
       lastServiceDate: lastServiceDate != null
           ? DateTime.fromMillisecondsSinceEpoch(
-              lastServiceDate!.millisecondsSinceEpoch)
+          lastServiceDate!.millisecondsSinceEpoch)
           : null,
-      inActiveDate: lastServiceDate != null
+      inActiveDate: inActiveDate != null
           ? DateTime.fromMillisecondsSinceEpoch(
-              lastServiceDate!.millisecondsSinceEpoch)
+          inActiveDate!.millisecondsSinceEpoch)
           : null,
       section: section,
       enableDndStatus: enableDndStatus,
@@ -645,6 +648,8 @@ class CustomerDetailsModel {
       approvedMarketingFocBottles: approvedMarketingFocBottles,
       marketingFocStatus: marketingFocStatus,
       sameCustomerStatus: sameCustomerStatus,
+      extraRequestedStatus: extraRequestedStatus, // ✅ ADDED
+      extraRequestedCount: extraRequestedCount,   // ✅ ADDED
     );
   }
 
@@ -655,7 +660,7 @@ class CustomerDetailsModel {
     if (value is String && value.isNotEmpty) {
       return double.tryParse(value) ?? 0.0;
     }
-    return 0.0; // fallback for "", null, etc.
+    return 0.0;
   }
 
   static int _toIntSafe(dynamic value) {
@@ -666,10 +671,9 @@ class CustomerDetailsModel {
     return 0;
   }
 
-  // Factory constructor for creating a CustomerModel from a map (Firestore document)
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
-    print(map["VAT_AMOUNT"]);
-    print(map["CUSTOMER_ID"]);
+    print(map["EXTRA_FOC_REQUESTED"].toString() + ' LFRFRLFMRF ');
+    print(map["EXTRA_FOC_REQUEST_STATUS"]);
     print(map["TOTAL_BILL_AMOUNT"]);
     print("fwjbhbghjfsbgfh");
     List<FollowUpHistoryModel> followUpHistory = [
@@ -683,20 +687,20 @@ class CustomerDetailsModel {
       try {
         followUpHistory =
             (map['FOLLOWUP_HISTORY'] as List<dynamic>).map((item) {
-          final itemMap = item as Map<String, dynamic>;
-          return FollowUpHistoryModel(
-            itemMap['REMARKS'] ?? '',
-            (itemMap['DATE'] as Timestamp).toDate(),
-            (itemMap['ADDED_DATE'] as Timestamp).toDate(),
-          );
-        }).toList();
+              final itemMap = item as Map<String, dynamic>;
+              return FollowUpHistoryModel(
+                itemMap['REMARKS'] ?? '',
+                (itemMap['DATE'] as Timestamp).toDate(),
+                (itemMap['ADDED_DATE'] as Timestamp).toDate(),
+              );
+            }).toList();
         followUpHistory.sort((b, a) => a.addedDate.compareTo(b.addedDate));
       } catch (e) {
         print('Error parsing FOLLOWUP_HISTORY: $e');
         followUpHistory = [];
       }
     }
-    // Parse FiveGallonBottleModel
+
     FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
       deposit: 0,
       facility: 0,
@@ -713,6 +717,7 @@ class CustomerDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
+
     List<CouponDetailModel> couponDetails = [];
     if (map['COUPON_DETAILS'] != null) {
       try {
@@ -723,19 +728,7 @@ class CustomerDetailsModel {
         print('Error parsing COUPON_DETAILS: $e');
       }
     }
-    // Map<String, ProductsModel> products = {};
-    // if (map['PRODUCTS'] != null) {
-    //   try {
-    //     final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
-    //     productsMap.forEach((key, value) {
-    //       products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
-    //     });
-    //   } catch (e) {
-    //     print('Error parsing PRODUCTS: $e');
-    //   }
-    // }
 
-    // ✅ CORRECT
     Map<String, dynamic> products = {};
     if (map['PRODUCTS'] != null) {
       try {
@@ -747,8 +740,9 @@ class CustomerDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
-    // Coupons are now fetched from the COUPONS subcollection, not from the customer doc
+
     Map<String, CouponModel> coupons = {};
+
     return CustomerDetailsModel(
       agreementID: map["AGREEMENT_ID"] ??
           "${DateTime.now().millisecondsSinceEpoch.toString()}",
@@ -762,8 +756,8 @@ class CustomerDetailsModel {
       classification: map["CUSTOMER_CATEGORY"] == "Residence"
           ? "Residence Customer"
           : map["CUSTOMER_CATEGORY"] == "shop"
-              ? "Shop"
-              : map["CUSTOMER_CATEGORY"] ?? 'Residence Customer',
+          ? "Shop"
+          : map["CUSTOMER_CATEGORY"] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
       isPetBottleCustomer: map['PET_BOTTLE_CUSTOMER'] ?? 'NO',
@@ -782,10 +776,10 @@ class CustomerDetailsModel {
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
           ? (map['FOLLOW_UP_DATE'] is Timestamp
-              ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
-              : map['FOLLOW_UP_DATE'] is DateTime
-                  ? map['FOLLOW_UP_DATE'] as DateTime
-                  : null)
+          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          : map['FOLLOW_UP_DATE'] is DateTime
+          ? map['FOLLOW_UP_DATE'] as DateTime
+          : null)
           : null,
       whatsappNumber: map['WHATSAPP_NUMBER'] ?? '',
       email: map['EMAIL_ID'] ?? '',
@@ -797,13 +791,11 @@ class CustomerDetailsModel {
       serviceDay: _parseList(map['DELIVERY_DAY']),
       latitude: _toDoubleSafe(map['LATITUDE']),
       longitude: _toDoubleSafe(map['LONGITUDE']),
-      // longitude: (map['LONGITUDE'] ?? 0).toDouble(),
       requiredBottles: _toIntSafe(map['REQUIRED_BOTTLES']),
       noOfDispensers: _toIntSafe(map['NUMBER_OF_DISPENSER']),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
       previousSupplierId: map['CURRENT_SUPPLIER_ID'] ?? '',
       currentPrice: _toDoubleSafe(map['CURRENT_PRICE']),
-      // currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: _toIntSafe(map['CURRENT_WEEKLY_CONSUMPTION']),
       dndStatus: map['DND_STATUS'] ?? '',
       remarks: map['REMARKS'] ?? '',
@@ -817,55 +809,54 @@ class CustomerDetailsModel {
       customerStatus: map['CUSTOMER_STATUS'] ?? '',
       vacationFrom: map['VACATION_FROM'] != null
           ? (map['VACATION_FROM'] is Timestamp
-              ? (map['VACATION_FROM'] as Timestamp).toDate()
-              : map['VACATION_FROM'] is DateTime
-                  ? map['VACATION_FROM'] as DateTime
-                  : null)
+          ? (map['VACATION_FROM'] as Timestamp).toDate()
+          : map['VACATION_FROM'] is DateTime
+          ? map['VACATION_FROM'] as DateTime
+          : null)
           : null,
       vacationTo: map['VACATION_TO'] != null
           ? (map['VACATION_TO'] is Timestamp
-              ? (map['VACATION_TO'] as Timestamp).toDate()
-              : map['VACATION_TO'] is DateTime
-                  ? map['VACATION_TO'] as DateTime
-                  : null)
+          ? (map['VACATION_TO'] as Timestamp).toDate()
+          : map['VACATION_TO'] is DateTime
+          ? map['VACATION_TO'] as DateTime
+          : null)
           : null,
       vacationRemarks: map['VACATION_REMARKS'] ?? '',
       createdAt: map['ADDED_DATE'] != null
           ? (map['ADDED_DATE'] is Timestamp
-              ? (map['ADDED_DATE'] as Timestamp).toDate()
-              : map['ADDED_DATE'] is DateTime
-                  ? map['ADDED_DATE'] as DateTime
-                  : null)
+          ? (map['ADDED_DATE'] as Timestamp).toDate()
+          : map['ADDED_DATE'] is DateTime
+          ? map['ADDED_DATE'] as DateTime
+          : null)
           : null,
       updatedAt: map['FOLLOW_UP_DATE'] != null
           ? (map['FOLLOW_UP_DATE'] is Timestamp
-              ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
-              : map['FOLLOW_UP_DATE'] is DateTime
-                  ? map['FOLLOW_UP_DATE'] as DateTime
-                  : null)
+          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          : map['FOLLOW_UP_DATE'] is DateTime
+          ? map['FOLLOW_UP_DATE'] as DateTime
+          : null)
           : null,
       followUpHistoryList: followUpHistory ?? [],
       fiveGallonBottle: fiveGallonBottle,
       products: products,
       coupons: coupons,
       totalAmount: _toDoubleSafe(map['TOTAL_AMOUNT']),
-      // totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
       dsrBottles: _toIntSafe(map["DSR_BOTTLES"] ?? 0),
       approvedFocBottles: _toIntSafe(map["APPROVED_FOC_BOTTLES"]),
       regionId: map['REGION_ID'] ?? '',
       lastServiceDate: map['LAST_SERVICE_DATE'] != null
           ? (map['LAST_SERVICE_DATE'] is Timestamp
-              ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate()
-              : map['LAST_SERVICE_DATE'] is DateTime
-                  ? map['LAST_SERVICE_DATE'] as DateTime
-                  : null)
+          ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate()
+          : map['LAST_SERVICE_DATE'] is DateTime
+          ? map['LAST_SERVICE_DATE'] as DateTime
+          : null)
           : null,
       inActiveDate: map['INACTIVE_DATE'] != null
           ? (map['INACTIVE_DATE'] is Timestamp
-              ? (map['INACTIVE_DATE'] as Timestamp).toDate()
-              : map['INACTIVE_DATE'] is DateTime
-                  ? map['INACTIVE_DATE'] as DateTime
-                  : null)
+          ? (map['INACTIVE_DATE'] as Timestamp).toDate()
+          : map['INACTIVE_DATE'] is DateTime
+          ? map['INACTIVE_DATE'] as DateTime
+          : null)
           : null,
       section: map["SECTION"] ?? "",
       focBottlesCount: map["NUMBER_OF_FOC_BOTTLES"] ?? 0,
@@ -875,12 +866,14 @@ class CustomerDetailsModel {
       totalVatAmount: _toDoubleSafe(map['VAT_AMOUNT']),
       priceChangeStatus: map['PRICE_CHANGE_STATUS'] ?? '',
       marketingFocBottlesCount:
-          _toIntSafe(map['NUMBER_OF_MARKETING_FOC_BOTTLES']),
+      _toIntSafe(map['NUMBER_OF_MARKETING_FOC_BOTTLES']),
       approvedMarketingFocBottles:
-          _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
+      _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
       marketingFocStatus: map['MARKETING_FOC_STATUS'] ?? '',
       sameCustomerStatus: map['SAME_CUSTOMER_STATUS'] ?? '',
       couponDetails: couponDetails,
+      extraRequestedStatus: map['EXTRA_FOC_REQUEST_STATUS'] ?? 'NO',
+      extraRequestedCount: (map['EXTRA_FOC_REQUESTED'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -925,7 +918,7 @@ class CustomerDetailsModel {
       'FLOOR': floor,
       'ROOM_NUMBER': roomNumber,
       'FOLLOW_UP_DATE':
-          followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,
+      followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,
       'WHATSAPP_NUMBER': whatsappNumber,
       'EMAIL_ID': email,
       'BUILDING_LOCATION': buildingLocation,
@@ -953,20 +946,16 @@ class CustomerDetailsModel {
       'PAYMENT_TYPE': paymentType,
       'CUSTOMER_STATUS': customerStatus,
       'VACATION_FROM':
-          vacationFrom != null ? Timestamp.fromDate(vacationFrom!) : null,
+      vacationFrom != null ? Timestamp.fromDate(vacationFrom!) : null,
       'VACATION_TO':
-          vacationTo != null ? Timestamp.fromDate(vacationTo!) : null,
+      vacationTo != null ? Timestamp.fromDate(vacationTo!) : null,
       'VACATION_REMARKS': vacationRemarks,
       'ENQUIRY_DATE': createdAt != null
           ? Timestamp.fromDate(createdAt!)
           : FieldValue.serverTimestamp(),
-      'FOLLOW_UP_DATE': updatedAt != null
-          ? Timestamp.fromDate(updatedAt!)
-          : FieldValue.serverTimestamp(),
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,
-      // 'COUPONS': coupons, // Coupons are now stored in subcollection
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
       'APPROVED_FOC_BOTTLES': approvedFocBottles,
@@ -982,6 +971,8 @@ class CustomerDetailsModel {
       'APPROVED_MARKETING_FOC_BOTTLES': approvedMarketingFocBottles,
       'MARKETING_FOC_STATUS': marketingFocStatus,
       'SAME_CUSTOMER_STATUS': sameCustomerStatus,
+      'EXTRA_FOC_REQUEST_STATUS': extraRequestedStatus ?? '',
+      'EXTRA_FOC_REQUESTED': extraRequestedCount ?? 0,
     };
   }
 }
@@ -1006,6 +997,7 @@ class FiveGallonBottleModel {
   final double depositPrice;
   final double facilityPrice;
   final int lostFiveGallon;
+  int? focExtra;
   FiveGallonBottleModel({
     required this.deposit,
     required this.facility,
@@ -1014,6 +1006,7 @@ class FiveGallonBottleModel {
     required this.depositPrice,
     required this.facilityPrice,
     this.lostFiveGallon = 0,
+    this.focExtra,
   });
 
   factory FiveGallonBottleModel.fromMap(Map<String, dynamic> map) {
@@ -1025,6 +1018,7 @@ class FiveGallonBottleModel {
       depositPrice: (map['DEPOSIT_PRICE'] ?? 0.0).toDouble(),
       facilityPrice: (map['FACILITY_PRICE'] ?? 0.0).toDouble(),
       lostFiveGallon: (map['LOST_FIVE_GALLON'] ?? 0).toInt(),
+      focExtra: (map['EXTRA_APPROVED_FOC_COUNT'] ?? 0).toInt(),
     );
   }
 
@@ -1119,6 +1113,7 @@ class ProductsModel {
       salesCount: saleCount ?? this.salesCount,
       agreementType: agreementType ?? this.agreementType,
       returnProductId: returnProductId ?? this.returnProductId,
+
     );
   }
 

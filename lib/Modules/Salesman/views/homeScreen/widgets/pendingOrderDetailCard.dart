@@ -132,17 +132,22 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                   salesmanPro.fetchCouponsStaff(widget.addedById);
                 }
 
+                var customerDetailsModel = await salesmanPro
+                    .getCustomerDetails(widget.items.customerId);
+
                 salesmanPro.toggleDismiss();
                 salesmanPro.clearProducts();
-                salesmanPro.clearSaleDetailsControllers();
+                if (customerDetailsModel != null) {
+                  salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+                }
                 salesmanPro.clearExtraAgreementControllers();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
                 salesmanPro.notifyAgreementPdf(false);
                 salesmanPro.resetAllProductPrices();
-                var customerDetailsModel = await salesmanPro
-                    .getCustomerDetails(widget.items.customerId);
+
+                print('${(customerDetailsModel?.extraRequestedCount??0)} Extraaa ');
 
                 if (customerDetailsModel != null) {
                   bool isDeliveryToday = salesmanPro
@@ -161,6 +166,8 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     await salesmanPro.getFiveGallonProductId();
                     salesmanPro.getCustomerCoupons(widget.items.region,
                         customerId: customerDetailsModel.customerId);
+
+                    salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0)!);
 
                     if (widget.from != 'salesman' && widget.from != 'driver') {
                       hideCustomLoader(context);
@@ -463,7 +470,6 @@ class PendingOrderDetailForDriver extends StatelessWidget {
 
                 salesmanPro.toggleDismiss();
                 // List<String>? staffRouteId = prefs.getStringList('routeId');
-                salesmanPro.clearSaleDetailsControllers();
                 salesmanPro.clearExtraAgreementControllers();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
@@ -472,6 +478,9 @@ class PendingOrderDetailForDriver extends StatelessWidget {
 
                 var customerDetailsModel =
                     await salesmanPro.getCustomerDetails(items.customerId);
+                if (customerDetailsModel != null) {
+                  salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+                }
                 if (customerDetailsModel != null) {
                   salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                       customerId: customerDetailsModel.customerId);
@@ -687,14 +696,15 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               return;
             }
             salesmanPro.toggleDismiss();
-            salesmanPro.clearSaleDetailsControllers();
             salesmanPro.clearExtraAgreementControllers();
             salesmanPro.clearReturnControllers();
             salesmanPro.clearLostControllers();
             salesmanPro.clearCancelAgreement();
             salesmanPro.notifyAgreementPdf(false);
             var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId,);
-            salesmanPro.getCustomerCoupons(customerDetailsModel!.region,
+            if (customerDetailsModel != null) {
+              salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+            }            salesmanPro.getCustomerCoupons(customerDetailsModel!.region,
                 customerId: customerDetailsModel.customerId);
             final prefs = await SharedPreferences.getInstance();
             List<String>? staffRouteId = prefs.getStringList('routeId');
@@ -1178,7 +1188,6 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
             switch (salesmanHomePro.selectedStatusCategory) {
               case "Pending":
                 salesmanPro.toggleDismiss();
-                salesmanPro.clearSaleDetailsControllers();
                 salesmanPro.clearExtraAgreementControllers();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();

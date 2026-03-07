@@ -3158,7 +3158,7 @@ class _CustomerSalesDetailsScreenState
                                           "Please select pet bottle sale type");
                                       hasValidationErrors = true;
                                     }
-                                    if (provider.checkGrandAmountEqual) {
+                                    if (provider.checkGrandAmountEqual && widget.customerData.isCreditCustomer !='YES') {
                                       showSnackbar(context,
                                           "The entered amount does not match the total amount");
                                       return;

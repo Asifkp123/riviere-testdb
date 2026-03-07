@@ -102,6 +102,44 @@ class CouponModel {
       'REGION': region,
     };
   }
+
+  CouponModel copyWith({
+    String? couponId,
+    String? name,
+    double? price,
+    int? qty,
+    String? symbol,
+    double? offerPrice,
+    double? offer,
+    String? region,
+    String? offerPercentage,
+    double? couponVatAmountTotal,
+    String? imageUrl,
+    int? leafCount,
+    int? usedLeafCount,
+    int? totalLeaf,
+    int? currentStock,
+    bool? isSelected,
+  }) {
+    return CouponModel(
+      couponId: couponId ?? this.couponId,
+      name: name ?? this.name,
+      price: price ?? this.price,
+      qty: qty ?? this.qty,
+      symbol: symbol ?? this.symbol,
+      offerPrice: offerPrice ?? this.offerPrice,
+      offer: offer ?? this.offer,
+      region: region ?? this.region,
+      offerPercentage: offerPercentage ?? this.offerPercentage,
+      couponVatAmountTotal: couponVatAmountTotal ?? this.couponVatAmountTotal,
+      imageUrl: imageUrl ?? this.imageUrl,
+      leafCount: leafCount ?? this.leafCount,
+      usedLeafCount: usedLeafCount ?? this.usedLeafCount,
+      totalLeaf: totalLeaf ?? this.totalLeaf,
+      currentStock: currentStock ?? this.currentStock,
+      isSelected: isSelected ?? this.isSelected,
+    );
+  }
 }
 
 class SimpleCouponModel {

@@ -59,7 +59,7 @@ class BMPendingOrderDetailCard extends StatelessWidget {
                 switch (salesmanHomePro.selectedStatusCategory) {
                   case "Pending":
                     salesmanPro.toggleDismiss();
-                    salesmanPro.clearSaleDetailsControllers();
+                    salesmanPro.clearSaleDetailsControllers(null);
                     salesmanPro.clearExtraAgreementControllers();
                     salesmanPro.clearReturnControllers();
                     salesmanPro.clearLostControllers();
@@ -258,7 +258,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                     salesmanPro.toggleDismiss();
                     final prefs = await SharedPreferences.getInstance();
                     // List<String>? staffRouteId = prefs.getStringList('routeId');
-                    salesmanPro.clearSaleDetailsControllers();
+                    salesmanPro.clearSaleDetailsControllers(null);
                     salesmanPro.clearExtraAgreementControllers();
                     salesmanPro.clearReturnControllers();
                     salesmanPro.clearLostControllers();
@@ -455,7 +455,7 @@ class BMPendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 return;
               }
               salesmanPro.toggleDismiss();
-              salesmanPro.clearSaleDetailsControllers();
+              salesmanPro.clearSaleDetailsControllers(null);
               salesmanPro.clearExtraAgreementControllers();
               salesmanPro.clearReturnControllers();
               salesmanPro.clearLostControllers();
@@ -929,7 +929,7 @@ class BMPendingOrderDetailCardAdmin extends StatelessWidget {
                 switch (salesmanHomePro.selectedStatusCategory) {
                   case "Pending":
                     salesmanPro.toggleDismiss();
-                    salesmanPro.clearSaleDetailsControllers();
+                    salesmanPro.clearSaleDetailsControllers(null);
                     salesmanPro.clearExtraAgreementControllers();
                     salesmanPro.clearReturnControllers();
                     salesmanPro.clearLostControllers();

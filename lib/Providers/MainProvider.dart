@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 import 'dart:developer';
 
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -31,7 +32,6 @@ class MainProvider with ChangeNotifier {
   bool _isLoading = false;
 
   bool get isLoading => _isLoading;
-
 
   void setLoading(bool loading) {
     _isLoading = loading;
@@ -251,7 +251,7 @@ class MainProvider with ChangeNotifier {
   bool isSameAsMobile = false;
   bool isSameAsMobileTwo = false;
   bool isExistingCustomer = false;
-    bool iswatchmanExistingCustomer = false;
+  bool iswatchmanExistingCustomer = false;
   bool isBachelor = false;
 
   void updateMobileNumber(String number) {
@@ -294,7 +294,7 @@ class MainProvider with ChangeNotifier {
   }
 
   void toggleSameAsMobile(bool value) {
-    print(value.toString()+"ssssssss");
+    print(value.toString() + "ssssssss");
     isSameAsMobile = value;
     whatsappNumber = isSameAsMobile ? mobileNumber : '';
     print(whatsappNumber);
@@ -305,6 +305,7 @@ class MainProvider with ChangeNotifier {
     iswatchmanExistingCustomer = value;
     notifyListeners();
   }
+
   void existingCustomer(bool value) {
     isExistingCustomer = value;
     notifyListeners();
@@ -382,11 +383,11 @@ class MainProvider with ChangeNotifier {
     isExpanded = !isExpanded;
     notifyListeners();
   }
+
   void toggleDismiss() {
-    isExpanded =false;
+    isExpanded = false;
     notifyListeners();
   }
-
 
   bool _isSMExpanded = false;
 
@@ -405,7 +406,6 @@ class MainProvider with ChangeNotifier {
     _isDriverExpanded = !_isDriverExpanded;
     notifyListeners(); // Important: This updates the UI
   }
-
 
   String _selectedRadioValue = '';
 
@@ -562,7 +562,7 @@ class MainProvider with ChangeNotifier {
   }
 
   void changeToAssignedTab(BuildContext context) {
- setRouteForAssignedToMeCategory("Assigned");
+    setRouteForAssignedToMeCategory("Assigned");
     setPageIndex(1);
     notifyListeners();
   }
@@ -814,6 +814,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void setPage(int page) {
     if (page >= 1 && page <= totalPages) {
       currentPage = page;
@@ -1192,11 +1193,12 @@ class MainProvider with ChangeNotifier {
 
   DateTime? selectedToDate1;
 
-  clearOnVacationDates(){
-    selectedToDate1=null;
-    selectedFromDate1=null;
+  clearOnVacationDates() {
+    selectedToDate1 = null;
+    selectedFromDate1 = null;
     notifyListeners();
   }
+
   void toDateOnVacation(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1305,7 +1307,7 @@ class MainProvider with ChangeNotifier {
       onVacationMonthDateGM =
           pickedDate; // Store the selected month and year for onVacation
       selectedVacationWeek =
-      null; // Reset selected week when a new month is selected
+          null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1314,9 +1316,9 @@ class MainProvider with ChangeNotifier {
   List<String> getWeeksInVacationMonth(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month, 1);
+        DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month + 1, 0);
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1325,8 +1327,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
-              'dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1383,7 +1384,7 @@ class MainProvider with ChangeNotifier {
       selectedPhoneOrderMonthDateGM =
           pickedDate; // Store the selected month and year
       selectedPhoneOrderWeek =
-      null; // Reset selected week when a new month is selected
+          null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1392,9 +1393,9 @@ class MainProvider with ChangeNotifier {
   List<String> calculatePhoneOrderWeeks(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month, 1);
+        DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month + 1, 0);
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1403,8 +1404,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
-              'dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1507,9 +1507,9 @@ class MainProvider with ChangeNotifier {
   List<String> getWeeksInMonth(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month, 1);
+        DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month + 1, 0);
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1518,8 +1518,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
-              'dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1645,7 +1644,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime?
-  selectedSplitAmountMonthDateGM; // Selected month (DateTime) for split amount
+      selectedSplitAmountMonthDateGM; // Selected month (DateTime) for split amount
   String? selectedSplitAmountWeek; // Selected week (String) for split amount
 
 // Method to pick a month for split amount
@@ -1660,7 +1659,7 @@ class MainProvider with ChangeNotifier {
       selectedSplitAmountMonthDateGM =
           pickedDate; // Store the selected month and year for split amount
       selectedSplitAmountWeek =
-      null; // Reset selected week when a new month is selected
+          null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1669,9 +1668,9 @@ class MainProvider with ChangeNotifier {
   List<String> getWeeksInSplitAmountMonth(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month, 1);
+        DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month + 1, 0);
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1680,8 +1679,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
-              'dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1975,7 +1973,7 @@ class MainProvider with ChangeNotifier {
       selectedLocShiftedMonthDateGM =
           pickedDate; // Store the selected month and year
       selectedLocShiftedWeek =
-      null; // Reset selected week when a new month is selected
+          null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1984,9 +1982,9 @@ class MainProvider with ChangeNotifier {
   List<String> calculateLocShiftedWeeks(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month, 1);
+        DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-    DateTime(selectedDate.year, selectedDate.month + 1, 0);
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1995,8 +1993,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
-              'dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -2037,7 +2034,6 @@ class MainProvider with ChangeNotifier {
   }
 
   void rePlayCus() {
-
     _selectedCusFromDate = null;
     _selectedCusToDate = null;
     _selectedCusWeek = null;
@@ -2049,7 +2045,6 @@ class MainProvider with ChangeNotifier {
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
-
 
     notifyListeners();
   }
@@ -2080,8 +2075,6 @@ class MainProvider with ChangeNotifier {
     _selectedPTCategory = category;
     notifyListeners();
   }
-
-
 
   ///navigation
   int _selectedIndex = 0;
@@ -2271,14 +2264,13 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   ///validation Error
   final Map<String, String?> _errorMessages = {};
 
   String? getErrorMessage(String fieldKey) => _errorMessages[fieldKey];
 
-  void updateErrorMessage(String fieldKey, String? Function(String?) validator,
-      String value) {
+  void updateErrorMessage(
+      String fieldKey, String? Function(String?) validator, String value) {
     final errorMessage = validator(value);
     if (_errorMessages[fieldKey] != errorMessage) {
       _errorMessages[fieldKey] = errorMessage;
@@ -2403,9 +2395,9 @@ class MainProvider with ChangeNotifier {
   }
 
   TextEditingController salesManagerHomeScreenFromDateController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController salesManagerHomeScreenToDateController =
-  TextEditingController();
+      TextEditingController();
 
   DateTime? salesManagerHomeScreenSelectedFromDate;
   DateTime? salesManagerHomeScreenSelectedToDate;
@@ -2493,24 +2485,24 @@ class MainProvider with ChangeNotifier {
     _selectedSalesManagerPageIndex = index;
     notifyListeners();
   }
-  List<ServiceAgreementModelForSalesmanager>serviceAgreementsBySalesManager=[];
-  List<ServiceAgreementModelForSalesmanager>filterserviceAgreementsBySalesManager=[];
+
+  List<ServiceAgreementModelForSalesmanager> serviceAgreementsBySalesManager =
+      [];
+  List<ServiceAgreementModelForSalesmanager>
+      filterserviceAgreementsBySalesManager = [];
   void toggleExtra(int index) {
     for (int i = 0; i < serviceAgreementsBySalesManager.length; i++) {
-      serviceAgreementsBySalesManager[i].isExpanded = i == index
-          ? !serviceAgreementsBySalesManager[i].isExpanded
-          : false;
+      serviceAgreementsBySalesManager[i].isExpanded =
+          i == index ? !serviceAgreementsBySalesManager[i].isExpanded : false;
     }
     notifyListeners();
   }
+
   bool isExtraExpanded(int index) => _isExpandedList[index];
   bool isCancelExpanded(int index) => _isExpandedList[index];
   bool isLostExpanded(int index) => _isExpandedList[index];
   bool isReturnExpanded(int index) => _isExpandedList[index];
   List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
-
-
-
 
   void toggleLost(int index) {
     _isExpandedList[index] = !_isExpandedList[index];
@@ -2537,6 +2529,7 @@ class MainProvider with ChangeNotifier {
     _selectDateExtra = DateFormat('dd/MM/yyyy').format(date);
     notifyListeners();
   }
+
   List<String> regionRoutes = ['ALL'];
   String? selectedRoute;
   Future<List<String>> fetchRoutesForRegion(String addedByRegionID) async {
@@ -2569,62 +2562,269 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  String searchesQuery='';
+
+  String searchesQuery = '';
   void clearRouteFilter() {
     selectedRouteForFetch = "All";
     notifyListeners();
   }
+
   void searchServiceAgreementsSalesManagerCustomers(String query) {
     searchesQuery = query.toLowerCase().trim();
     print('Search Query: "$searchesQuery"'); // Debug
 
-    print('Full List Length: ${serviceAgreementsBySalesManager.length}'); // Debug
+    print(
+        'Full List Length: ${serviceAgreementsBySalesManager.length}'); // Debug
 
     if (searchesQuery.isEmpty) {
       filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
     } else {
-      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager.where((customer) {
-        final nameMatch = (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
+      filterserviceAgreementsBySalesManager =
+          serviceAgreementsBySalesManager.where((customer) {
+        final nameMatch =
+            (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
         return nameMatch;
       }).toList();
     }
 
-    print('Filtered List Length: ${filterserviceAgreementsBySalesManager.length}'); // Debug
+    print(
+        'Filtered List Length: ${filterserviceAgreementsBySalesManager.length}'); // Debug
     notifyListeners();
   }
+
   void searchServiceAgreementsSalesManagerCustomersGM(String query) {
     searchesQuery = query.toLowerCase().trim();
     if (searchesQuery.isEmpty) {
-      filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+      filterserviceAgreementsBySalesManager = [
+        ...serviceAgreementsBySalesManager
+      ];
     } else {
-      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
-          .where((customer) {
-        final nameMatch = (customer.customerName ?? '')
-            .toLowerCase()
-            .contains(searchesQuery);
+      filterserviceAgreementsBySalesManager =
+          serviceAgreementsBySalesManager.where((customer) {
+        final nameMatch =
+            (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
         return nameMatch;
       }).toList();
     }
 
     notifyListeners();
   }
+
   bool isLoadingService = false;
+  bool hideTotalCountBox = true;
+
+  void setHideTotalCount(bool value) {
+    hideTotalCountBox = !hideTotalCountBox;
+    notifyListeners();
+  }
+
+  int countNewSA = 0;
+  int countExtraSA = 0;
+  int countReturnSA = 0;
+  int countLostSA = 0;
+  int countCancelSA = 0;
+
+  Future<void> fetchServiceAgreementCountsForSalesManager(
+    String addedByRegionId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    try {
+      final baseQuery = FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION_ID", isEqualTo: addedByRegionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_BY_DATE', descending: true);
+
+      final countNew = await baseQuery
+          .where("AGREEMENT_TYPE", isEqualTo: "NEW")
+          .count()
+          .get();
+      final countExtra = await baseQuery
+          .where("AGREEMENT_TYPE", isEqualTo: "EXTRA")
+          .count()
+          .get();
+      final countReturn = await baseQuery
+          .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
+          .count()
+          .get();
+      final countLost = await baseQuery
+          .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+          .count()
+          .get();
+      final countCancel = await baseQuery
+          .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+          .count()
+          .get();
+
+      countNewSA = countNew.count ?? 0;
+      countExtraSA = countExtra.count ?? 0;
+      countReturnSA = countReturn.count ?? 0;
+      countLostSA = countLost.count ?? 0;
+      countCancelSA = countCancel.count ?? 0;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching total counts: $e");
+    }
+  }
+/// old fucntion
+//   Future<void> fetchServiceAgreementsForSalesManager(
+//       String addedByRegionId,
+//       String agreementType,
+//       DateTime startDate,
+//       DateTime endDate,
+//       ) async {
+//     fetchServiceAgreementCountsForSalesManager(
+//         addedByRegionId, startDate, endDate);
+//     print("typeeeeeeeeeeeeeeeeeeeee" + agreementType);
+//     print("regionId..................." + addedByRegionId);
+//     print("Searching from: $startDate"); // Debug
+//     print("Searching to: $endDate");
+//     try {
+//       // Clear previous data
+//       isLoadingService = true;
+//       notifyListeners();
+//       serviceAgreementsBySalesManager.clear();
+//       filterserviceAgreementsBySalesManager.clear();
+//
+//       final billQuerySnapshot = await FirebaseFirestore.instance
+//           .collection("SERVICE_AGREEMENTS")
+//           .where("REGION_ID", isEqualTo: addedByRegionId)
+//           .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+//           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+//           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+//           .orderBy('ADDED_BY_DATE', descending: true)
+//           .get();
+//
+//       // Process documents if available
+//       if (billQuerySnapshot.docs.isNotEmpty) {
+//         for (var doc in billQuerySnapshot.docs) {
+//           print("Document Data: ${doc.data()}"); // Debug print
+//           final map = doc.data();
+//
+//           // Parse products (only 'Accessories' category)
+//           final Map<String, ProductsModel> products = {};
+//           if (map['PRODUCTS'] != null &&
+//               map['PRODUCTS'] is Map<String, dynamic>) {
+//             final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+//             for (var entry in productsMap.entries) {
+//               final value = entry.value;
+//               if (value is Map<String, dynamic> &&
+//                   value["CATEGORY"] == 'Accessories') {
+//                 products[entry.key] = ProductsModel.fromMap(value);
+//               }
+//             }
+//           }
+//
+//           // Parse five gallon bottle info
+//           FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+//             deposit: 0,
+//             facility: 0,
+//             totalPrice: 0,
+//             totalCount: 0,
+//             depositPrice: 0,
+//             facilityPrice: 0,
+//           );
+//           if (map['FIVE_GALLON_BOTTLE'] != null &&
+//               map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
+//             try {
+//               fiveGallonBottle =
+//                   FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
+//             } catch (e) {
+//               print('Error parsing FIVE_GALLON_BOTTLE: $e');
+//             }
+//           }
+//           int safeInt(dynamic value) {
+//             if (value == null) return 0;
+//             if (value is int) return value;
+//             if (value is double) return value.toInt();
+//             if (value is String) return int.tryParse(value) ?? 0;
+//             return 0;
+//           }
+//
+//           double safeDouble(dynamic value) {
+//             if (value == null) return 0.0;
+//             if (value is double) return value;
+//             if (value is int) return value.toDouble();
+//             if (value is String) return double.tryParse(value) ?? 0.0;
+//             return 0.0;
+//           }
+//
+//           // Create and add service agreement
+//           serviceAgreementsBySalesManager
+//               .add(ServiceAgreementModelForSalesmanager(
+//             agreementId: map["AGREEMENT_ID"] ?? '',
+//             billId: map["BILL_ID"] ?? '',
+//             customerId: map["CUSTOMER_ID"] ?? '',
+//             customerName: map["CUSTOMER_NAME"] ?? '',
+//             customerPhone: map["CUSTOMER_PHONE"] ?? '',
+//             agreementType: map["AGREEMENT_TYPE"] ?? '',
+//             buildingName: map["BUILDING_NAME"] ?? '',
+//             buildingNumber: map["BUILDING_NUMBER"] ?? '',
+//             buildingId: map["BUILDING_ID"] ?? '',
+//             region: map["REGION"] ?? '',
+//             landMark: map["LANDMARK"] ?? "",
+//             roomNumber: map["ROOM_NUMBER"] ?? '',
+//             route: map["ROUTE_NUMBER"] ?? '',
+//             floor: map["FLOOR"] ?? '',
+//             addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
+//             fiveGallonBottle: fiveGallonBottle,
+//             products: products,
+//             isExpanded: false,
+//             totalPrice: safeDouble(map["TOTAL_PRICE"]),
+//             serviceDay: map["DELIVERY_DAY"] ?? '',
+//             email: map["EMAIL_ID"] ?? '',
+//             addedByName: map['ADDED_BY_NAME'] ?? '',
+//             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
+//             regionId: map["REGION_ID"] ?? '',
+//             trn: map['TRN_NUMBER'] ?? '',
+//             focBottles: safeInt(map["FOC_BOTTLES"]),
+//           ));
+//         }
+//
+//         // Copy to filtered list
+//         filterserviceAgreementsBySalesManager = [
+//           ...serviceAgreementsBySalesManager
+//         ];
+//         print(
+//             "Total Agreements Fetched: ${serviceAgreementsBySalesManager.length}");
+//         print(
+//             "Filtered Agreements Count: ${filterserviceAgreementsBySalesManager.length}");
+//       } else {
+//         print(
+//             "No service agreements found for region: $addedByRegionId : $agreementType");
+//       }
+//     } catch (e) {
+//       print("Error fetching service agreements: $e");
+//       regionRoutes = ['Error Fetching Routes'];
+//       selectedRoute = null;
+//     } finally {
+//       isLoadingService = false;
+//       notifyListeners();
+//     }
+//   }
+
   Future<void> fetchServiceAgreementsForSalesManager(
       String addedByRegionId,
       String agreementType,
       DateTime startDate,
       DateTime endDate,
-      )
-  async {
+      ) async {
 
-    print("typeeeeeeeeeeeeeeeeeeeee"+agreementType);
-    print("regionId..................."+addedByRegionId);
-    print("Searching from: $startDate");  // Debug
+    fetchServiceAgreementCountsForSalesManager(
+        addedByRegionId, startDate, endDate);
+
+    print("typeeeeeeeeeeeeeeeeeeeee" + agreementType);
+    print("regionId..................." + addedByRegionId);
+    print("Searching from: $startDate");
     print("Searching to: $endDate");
+
     try {
-      // Clear previous data
+
       isLoadingService = true;
       notifyListeners();
+
       serviceAgreementsBySalesManager.clear();
       filterserviceAgreementsBySalesManager.clear();
 
@@ -2637,27 +2837,64 @@ class MainProvider with ChangeNotifier {
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
-      // Process documents if available
+      /// SAFE INT
+      int safeInt(dynamic value) {
+        if (value == null) return 0;
+        if (value is int) return value;
+        if (value is double) return value.toInt();
+        if (value is String) return int.tryParse(value) ?? 0;
+        return 0;
+      }
+
+      /// SAFE DOUBLE
+      double safeDouble(dynamic value) {
+        if (value == null) return 0.0;
+        if (value is double) return value;
+        if (value is int) return value.toDouble();
+        if (value is String) return double.tryParse(value) ?? 0.0;
+        return 0.0;
+      }
+
+      /// SAFE STRING (Fix for List<dynamic>)
+      String safeString(dynamic value) {
+        if (value == null) return '';
+        if (value is String) return value;
+        if (value is List) return value.join(', ');
+        return value.toString();
+      }
+
+      /// SAFE TIMESTAMP (Fix for null Timestamp)
+      DateTime safeTimestamp(dynamic value) {
+        if (value == null) return DateTime.now();
+        if (value is Timestamp) return value.toDate();
+        if (value is DateTime) return value;
+        return DateTime.now();
+      }
+
       if (billQuerySnapshot.docs.isNotEmpty) {
+
         for (var doc in billQuerySnapshot.docs) {
           final map = doc.data();
 
           try {
-
+          // Parse products (only 'Accessories' category)
           final Map<String, ProductsModel> products = {};
-          if (map['PRODUCTS'] != null &&
-              map['PRODUCTS'] is Map<String, dynamic>) {
-
+          if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map<String, dynamic>) {
             final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+
             for (var entry in productsMap.entries) {
+
               final value = entry.value;
-              if (value is Map<String, dynamic> && value["CATEGORY"] == 'Accessories') {
+
+              if (value is Map<String, dynamic> &&
+                  value["CATEGORY"] == 'Accessories') {
+
                 products[entry.key] = ProductsModel.fromMap(value);
               }
             }
           }
 
-          // Parse five gallon bottle info
+          /// FIVE GALLON BOTTLE
           FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
             deposit: 0,
             facility: 0,
@@ -2666,48 +2903,47 @@ class MainProvider with ChangeNotifier {
             depositPrice: 0,
             facilityPrice: 0,
           );
-          if (map['FIVE_GALLON_BOTTLE'] != null && map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
+
+          if (map['FIVE_GALLON_BOTTLE'] != null &&
+              map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
+
             try {
-              fiveGallonBottle = FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
+              fiveGallonBottle =
+                  FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
             } catch (e) {
               print('Error parsing FIVE_GALLON_BOTTLE: $e');
             }
           }
-          int safeInt(dynamic value) {
-            if (value == null) return 0;
-            if (value is int) return value;
-            if (value is double) return value.toInt();
-            if (value is String) return int.tryParse(value) ?? 0;
-            return 0;
-          }
 
-          double safeDouble(dynamic value) {
-            if (value == null) return 0.0;
-            if (value is double) return value;
-            if (value is int) return value.toDouble();
-            if (value is String) return double.tryParse(value) ?? 0.0;
-            return 0.0;
-          }
-          // Create and add service agreement
-          serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
-            agreementId:map["AGREEMENT_ID"] ?? '',
-            billId: map["BILL_ID"] ?? '',
-            customerId: map["CUSTOMER_ID"] ?? '',
-            customerName: map["CUSTOMER_NAME"] ?? '',
-            customerPhone: map["CUSTOMER_PHONE"] ?? '',
-            agreementType: map["AGREEMENT_TYPE"] ?? '',
-            buildingName: map["BUILDING_NAME"] ?? '',
-            buildingNumber: map["BUILDING_NUMBER"] ?? '',
-            buildingId: map["BUILDING_ID"] ?? '',
-            region: map["REGION"] ?? '',
-            landMark: map["LANDMARK"] ?? "",
-            roomNumber: map["ROOM_NUMBER"] ?? '',
-            route: map["ROUTE_NUMBER"] ?? '',
-            floor: map["FLOOR"] ?? '',
-            addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
+          /// ADD AGREEMENT
+
+          serviceAgreementsBySalesManager
+              .add(ServiceAgreementModelForSalesmanager(
+
+            agreementId: safeString(map["AGREEMENT_ID"]),
+            billId: safeString(map["BILL_ID"]),
+            customerId: safeString(map["CUSTOMER_ID"]),
+            customerName: safeString(map["CUSTOMER_NAME"]),
+            customerPhone: safeString(map["CUSTOMER_PHONE"]),
+            agreementType: safeString(map["AGREEMENT_TYPE"]),
+
+            buildingName: safeString(map["BUILDING_NAME"]),
+            buildingNumber: safeString(map["BUILDING_NUMBER"]),
+            buildingId: safeString(map["BUILDING_ID"]),
+            region: safeString(map["REGION"]),
+            landMark: safeString(map["LANDMARK"]),
+            roomNumber: safeString(map["ROOM_NUMBER"]),
+            route: safeString(map["ROUTE_NUMBER"]),
+            floor: safeString(map["FLOOR"]),
+
+            addedDate: safeTimestamp(
+                map["ADDED_BY_DATE"] ?? map["ADDED_DATE"]
+            ),
+
             fiveGallonBottle: fiveGallonBottle,
             products: products,
             isExpanded: false,
+
             totalPrice: safeDouble(map["TOTAL_PRICE"]),
             serviceDay: map["DELIVERY_DAY"] is List ? List<dynamic>.from(map["DELIVERY_DAY"]) : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
             email: map["EMAIL_ID"] ?? '',
@@ -2716,6 +2952,7 @@ class MainProvider with ChangeNotifier {
             regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
             focBottles: safeInt(map["FOC_BOTTLES"]),
+            addedById: map['ADDED_BY_ID']??'',
 
 
           ));
@@ -2725,22 +2962,30 @@ class MainProvider with ChangeNotifier {
           }
         }
 
+        // Copy to filtered list
         filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
         print("Total Agreements Fetched: ${serviceAgreementsBySalesManager.length}");
         print("Filtered Agreements Count: ${filterserviceAgreementsBySalesManager.length}");
+
       } else {
-        print("No service agreements found for region: $addedByRegionId : $agreementType");
+
+        print(
+            "No service agreements found for region: $addedByRegionId : $agreementType");
       }
+
     } catch (e) {
+
       print("Error fetching service agreements: $e");
+
       regionRoutes = ['Error Fetching Routes'];
       selectedRoute = null;
+
     } finally {
+
       isLoadingService = false;
       notifyListeners();
     }
   }
-
   /// for gm regionfiltter...........
   List<Map<String, String>> regions = [];
   String selectedRegion = "All";
@@ -2755,11 +3000,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
 
       regions.clear();
-      regions.add({
-        "name": "All",
-        "id": "all"
-      });
-
+      regions.add({"name": "All", "id": "all"});
 
       final querySnapshot = await FirebaseFirestore.instance
           .collection("REGIONS")
@@ -2775,7 +3016,6 @@ class MainProvider with ChangeNotifier {
       }
 
       print("Regions Fetched: ${regions.length}");
-
     } catch (e) {
       print("Error fetching regions: $e");
     } finally {
@@ -2792,11 +3032,8 @@ class MainProvider with ChangeNotifier {
 
   /// fot gm.........
   Future fetchServiceAgreementsForGM(
-      String agreementType,
-      DateTime startDate,
-      DateTime endDate,
-      {bool isLoadMore = false})
-  async {
+      String agreementType, DateTime startDate, DateTime endDate,
+      {bool isLoadMore = false}) async {
     print("Agreement Type: $agreementType");
     print("Selected Region ID: $selectedRegionId");
     print("Selected Route: $selectedRouteForFetch");
@@ -2891,8 +3128,8 @@ class MainProvider with ChangeNotifier {
             return 0.0;
           }
 
-          serviceAgreementsBySalesManager.add(
-              ServiceAgreementModelForSalesmanager(
+          serviceAgreementsBySalesManager
+              .add(ServiceAgreementModelForSalesmanager(
                 agreementId: map["AGREEMENT_ID"] ?? '',
                 billId: map["BILL_ID"] ?? '',
                 customerId: map["CUSTOMER_ID"] ?? '',
@@ -2919,23 +3156,25 @@ class MainProvider with ChangeNotifier {
                 regionId: map["REGION_ID"] ?? '',
                 trn: map['TRN_NUMBER'] ?? '',
                 focBottles: safeInt(map["FOC_BOTTLES"]),
+                addedById: map['ADDED_BY_ID']??'',
               ));
         }
 
-        filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+        filterserviceAgreementsBySalesManager = [
+          ...serviceAgreementsBySalesManager
+        ];
         if (searchesQuery.isNotEmpty && searchesQuery.trim().isNotEmpty) {
           filterserviceAgreementsBySalesManager =
               filterserviceAgreementsBySalesManager.where((customer) {
-                final nameMatch = (customer.customerName ?? '')
-                    .toLowerCase()
-                    .contains(searchesQuery);
-                return nameMatch;
-              }).toList();
+            final nameMatch = (customer.customerName ?? '')
+                .toLowerCase()
+                .contains(searchesQuery);
+            return nameMatch;
+          }).toList();
           // print('Search re-applied: "$searchesQuery" → ${filterserviceAgreementsBySalesManager.length} results');
         } else {
           // print('No active search - showing all ${filterserviceAgreementsBySalesManager.length} items');
         }
-
       } else {
         hasMoreServiceAgreements = false;
         print(" No more service agreements found");
@@ -2949,18 +3188,16 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
   /// for bm route select time ...........
 
   Future<void> fetchServiceAgreementsForSalesManagerBMRoute(
-      String addedByRegionId,
-      String routeNumber,
-      String agreementType,
-      DateTime startDate,
-      DateTime endDate,
-      )
-  async {
-    print("routeid..................."+routeNumber);
+    String addedByRegionId,
+    String routeNumber,
+    String agreementType,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    print("routeid..................." + routeNumber);
     try {
       // Clear previous data
       isLoadingService = true;
@@ -2985,11 +3222,13 @@ class MainProvider with ChangeNotifier {
 
           // Parse products (only 'Accessories' category)
           final Map<String, ProductsModel> products = {};
-          if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map<String, dynamic>) {
+          if (map['PRODUCTS'] != null &&
+              map['PRODUCTS'] is Map<String, dynamic>) {
             final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
             for (var entry in productsMap.entries) {
               final value = entry.value;
-              if (value is Map<String, dynamic> && value["CATEGORY"] == 'Accessories') {
+              if (value is Map<String, dynamic> &&
+                  value["CATEGORY"] == 'Accessories') {
                 products[entry.key] = ProductsModel.fromMap(value);
               }
             }
@@ -3004,17 +3243,20 @@ class MainProvider with ChangeNotifier {
             depositPrice: 0,
             facilityPrice: 0,
           );
-          if (map['FIVE_GALLON_BOTTLE'] != null && map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
+          if (map['FIVE_GALLON_BOTTLE'] != null &&
+              map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
             try {
-              fiveGallonBottle = FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
+              fiveGallonBottle =
+                  FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
             } catch (e) {
               print('Error parsing FIVE_GALLON_BOTTLE: $e');
             }
           }
 
           // Create and add service agreement
-          serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
-            agreementId:map["AGREEMENT_ID"] ?? '',
+          serviceAgreementsBySalesManager
+              .add(ServiceAgreementModelForSalesmanager(
+            agreementId: map["AGREEMENT_ID"] ?? '',
             billId: map["BILL_ID"] ?? '',
             customerId: map["CUSTOMER_ID"] ?? '',
             customerName: map["CUSTOMER_NAME"] ?? '',
@@ -3040,15 +3282,19 @@ class MainProvider with ChangeNotifier {
             regionId: map["REGION_ID"] ?? '',
             trn: map['TRN_NUMBER'] ?? '',
             focBottles: map["FOC_BOTTLES"] ?? 0,
+            addedById: map['ADDED_BY_ID']??'',
 
 
           ));
         }
 
         // Copy to filtered list
-        filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+        filterserviceAgreementsBySalesManager = [
+          ...serviceAgreementsBySalesManager
+        ];
       } else {
-        print("No service agreements found for region: $routeNumber : $agreementType");
+        print(
+            "No service agreements found for region: $routeNumber : $agreementType");
       }
     } catch (e) {
       print("Error fetching service agreements: $e");
@@ -3060,20 +3306,32 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
-
-  filterServiceAgreementsRouteWise(String routeNumber){
-    if(routeNumber=="All"){
-      filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager;
-    }else{
-      filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager.where((e)=>e.route==routeNumber).toSet().toList();
+  filterServiceAgreementsRouteWise(String routeNumber) {
+    filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+    if (routeNumber == "All") {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+    } else {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
+          .where((e) => e.route == routeNumber)
+          .toSet()
+          .toList();
     }
     notifyListeners();
   }
-  filterServiceAgreementsRegionBM(String routeNumber,String regionId){
-    if(routeNumber=="All"){
+  filterServiceAgreementsExecutiveWise(String executive,String displayName){
+    filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+    if(displayName =="All"){
       filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager;
     }else{
+      filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager.where((e)=>e.addedById==executive).toSet().toList();
+    }
+    notifyListeners();
+  }
+
+  filterServiceAgreementsRegionBM(String routeNumber, String regionId) {
+    if (routeNumber == "All") {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+    } else {
       filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
           .where((e) => e.route == routeNumber && e.regionId == regionId)
           .toSet()
@@ -3081,11 +3339,14 @@ class MainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
   String selectedRouteForFetch = "All";
   void filterServiceAgreementsRegionGM(String routeNumber) {
     selectedRouteForFetch = routeNumber;
     if (routeNumber == "All") {
-      filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+      filterserviceAgreementsBySalesManager = [
+        ...serviceAgreementsBySalesManager
+      ];
     } else {
       filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
           .where((e) => e.route == routeNumber)
@@ -3095,23 +3356,27 @@ class MainProvider with ChangeNotifier {
     if (searchesQuery.isNotEmpty && searchesQuery.trim().isNotEmpty) {
       filterserviceAgreementsBySalesManager =
           filterserviceAgreementsBySalesManager.where((customer) {
-            final nameMatch = (customer.customerName ?? '')
-                .toLowerCase()
-                .contains(searchesQuery);
-            return nameMatch;
-          }).toList();
-      print('Route filter + Search: ${filterserviceAgreementsBySalesManager.length} results');
+        final nameMatch =
+            (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
+        return nameMatch;
+      }).toList();
+      print(
+          'Route filter + Search: ${filterserviceAgreementsBySalesManager.length} results');
     } else {
-      print('Route filter only: ${filterserviceAgreementsBySalesManager.length} results');
+      print(
+          'Route filter only: ${filterserviceAgreementsBySalesManager.length} results');
     }
 
     notifyListeners();
   }
+
   TextEditingController searchCustomerController = TextEditingController();
   void clearSearch() {
     searchesQuery = '';
     searchCustomerController.clear();
-    filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
+    filterserviceAgreementsBySalesManager = [
+      ...serviceAgreementsBySalesManager
+    ];
     notifyListeners();
   }
 
@@ -3128,6 +3393,7 @@ class MainProvider with ChangeNotifier {
     showDateRowHomeScreen = !showDateRowHomeScreen;
     notifyListeners();
   }
+
   String? _error;
   String? get error => _error;
   String _selectedServiceTechCategory = "All";
@@ -3144,12 +3410,12 @@ class MainProvider with ChangeNotifier {
     _searchQuery = "";
     notifyListeners();
   }
+
   int _selectedServiceTechPageIndex = 0;
 
   int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;
 
   void setServiceTechCategory(String category) {
-
     _selectedServiceTechCategory = category;
     notifyListeners();
   }
@@ -3183,8 +3449,8 @@ class MainProvider with ChangeNotifier {
 
   List<ServiceRequestSalesMan> listServiceRequestSalesMan = [];
   TextEditingController productnumberController = TextEditingController();
-  void onBarcodeScanned(
-      String barcode, BuildContext context, String shopID, String userRoute) async {
+  void onBarcodeScanned(String barcode, BuildContext context, String shopID,
+      String userRoute) async {
     print("Scanning barcode...");
     try {
       // Reference to Firestore products collection
@@ -3219,10 +3485,12 @@ class MainProvider with ChangeNotifier {
           returnDate: productData['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
           inProgressDate: productData['INPROGRESS_TIME'] ?? Timestamp.now(),
           completedDate: productData['COMPLETED_TIME'] ?? Timestamp.now(),
-          approvalAwaitDate: productData['APPROVALREQUEST_TIME'] ?? Timestamp.now(),
+          approvalAwaitDate:
+              productData['APPROVALREQUEST_TIME'] ?? Timestamp.now(),
           postponedDate: productData['POSTPONED_TIME'] ?? Timestamp.now(),
-            serviceDateTime:productData['SERVICE_TIME'] ?? Timestamp.now(),
-          servicePendingDate: productData['SERVICEPENDING_TIME'] ?? Timestamp.now(),
+          serviceDateTime: productData['SERVICE_TIME'] ?? Timestamp.now(),
+          servicePendingDate:
+              productData['SERVICEPENDING_TIME'] ?? Timestamp.now(),
           createdDateMillis: productData['CREATED_DATE_MILLIS'] ?? 0,
           complaintTitle: productData['COMPLAINT_TITLE'] ?? '',
           complaintDetails: productData['COMPLAINT_DETAILS'] ?? '',
@@ -3236,24 +3504,21 @@ class MainProvider with ChangeNotifier {
           floorno: productData['FLOOR'] ?? '',
           addedByName: productData['ADDED_ADMIN_NAME'] ?? '',
           roomNo: productData['ROOM_NUMBER'] ?? '',
-          whatsappnum:productData['WHATSAPP_NUMBER'] ?? '',
-          email:productData['EMAIL'] ?? '' ,
-          location:productData['LOCATION'] ?? '',
-          street:productData['STREET_NAME'] ?? '',
-          mainroad:productData['MAIN_ROAD'] ?? '',
-          salesmanName:productData['ADDED_BY_NAME'] ?? '',
-          salesexeutiveName:productData['ADDED_BY_NAME'] ?? '',
-          region:productData['REGION'] ?? '' ,
+          whatsappnum: productData['WHATSAPP_NUMBER'] ?? '',
+          email: productData['EMAIL'] ?? '',
+          location: productData['LOCATION'] ?? '',
+          street: productData['STREET_NAME'] ?? '',
+          mainroad: productData['MAIN_ROAD'] ?? '',
+          salesmanName: productData['ADDED_BY_NAME'] ?? '',
+          salesexeutiveName: productData['ADDED_BY_NAME'] ?? '',
+          region: productData['REGION'] ?? '',
           customerPrice: (productData['CUSTOMER_PRICE'] as double?) ?? 0.0,
           deliveryDay: productData['DELIVERY_DAY'] ?? "",
           serialNumber: productData['SERIAL_NUMBER'] ?? "",
           charges: chargesList,
-            postponedReason:productData['POSTPONED_REASON'] ?? "",
+          postponedReason: productData['POSTPONED_REASON'] ?? "",
           statusDate: productData['STATUS_DATE'] ?? Timestamp.now(),
           trn: productData['TRN_NUMBER'] ?? '',
-
-
-
         );
 
         // Add the new product to the listServiceRequestSalesMan
@@ -3262,13 +3527,13 @@ class MainProvider with ChangeNotifier {
 
         // Navigate to the ServiceDetailsScreen2
         Navigator.pop(context);
-
       } else {
         print("No product found for barcode: $barcode or route: $userRoute");
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("No product found for barcode: $barcode or route: $userRoute"),
+            content: Text(
+                "No product found for barcode: $barcode or route: $userRoute"),
             backgroundColor: Colors.red,
             duration: const Duration(seconds: 3),
           ),
@@ -3296,15 +3561,17 @@ class MainProvider with ChangeNotifier {
         Navigator.pop(context);
       });
     }
-
   }
 
+  ValueNotifier<String?> selectedCategoryNotifier =
+      ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedSecondNotifier = ValueNotifier<String?>(null);
 
-
-  ValueNotifier<String?> selectedCategoryNotifier = ValueNotifier<String?>( null);
-  ValueNotifier<String?> selectedSecondNotifier = ValueNotifier<String?>( null);
-
-  List<String> firstDropDownList = ["Call Back","Assigned to Call Center","Cancelled & Rescheduled\n Phone Orders"];
+  List<String> firstDropDownList = [
+    "Call Back",
+    "Assigned to Call Center",
+    "Cancelled & Rescheduled\n Phone Orders"
+  ];
   List<IconData> firstDropDownListImage = [
     Icons.call_outlined,
     Icons.headset_mic_outlined,
@@ -3313,39 +3580,35 @@ class MainProvider with ChangeNotifier {
 
   int selectedFirstTabIndex = 0;
 
-  void selectFirstIndex(int index,String cat) {
+  void selectFirstIndex(int index, String cat) {
     selectedFirstTabIndex = index;
-    selectedCategoryNotifier.value =cat;
+    selectedCategoryNotifier.value = cat;
     notifyListeners();
   }
 
   int selectedTabIndex = 0;
 
-
-  setFirstFilter(String category, BuildContext context){
-    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+  setFirstFilter(String category, BuildContext context) {
+    final pendingTasksProvider =
+        Provider.of<PendingTasksProvider>(context, listen: false);
     selectedCategoryNotifier.value = category;
     print(category);
     print("categorycategory");
-    if(category == "Cancelled & Rescheduled\n Phone Orders"){
+    if (category == "Cancelled & Rescheduled\n Phone Orders") {
       print("eksdmkamksdklasssaqwasasqwqwsadasdasdas");
-      pendingTasksProvider. phoneOrderStatusSelectionForTable == "Cancelled";
-      pendingTasksProvider.selectedPhoneOrderCancelledScheduledNotifier.value = "Cancelled";
+      pendingTasksProvider.phoneOrderStatusSelectionForTable == "Cancelled";
+      pendingTasksProvider.selectedPhoneOrderCancelledScheduledNotifier.value =
+          "Cancelled";
       pendingTasksProvider.selectedCallTypeNotifier.value = "Cancelled";
     }
     notifyListeners();
-
   }
 
-
-
-
-  setSecondFilter(String category,int index){
-    selectedTabIndex= index;
+  setSecondFilter(String category, int index) {
+    selectedTabIndex = index;
     selectedSecondNotifier.value = category;
 
     notifyListeners();
-
   }
 
   Future<void> addProductsToStocksSubcollection() async {
@@ -3405,7 +3668,8 @@ class MainProvider with ChangeNotifier {
             .collection('PRODUCTS')
             .get();
 
-        print('  📊 Found ${existingProductsSnapshot.docs.length} existing products');
+        print(
+            '  📊 Found ${existingProductsSnapshot.docs.length} existing products');
 
         // Existing products map
         final Map<String, DocumentSnapshot> existingProductsMap = {};
@@ -3469,7 +3733,8 @@ class MainProvider with ChangeNotifier {
           }
         }
 
-        print('  ✅ Stock completed: +$stockCreated new, ~$stockUpdated updated');
+        print(
+            '  ✅ Stock completed: +$stockCreated new, ~$stockUpdated updated');
         print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
       }
 
@@ -3498,6 +3763,7 @@ class MainProvider with ChangeNotifier {
       print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     }
   }
+
   Future<void> updateNameInProductsSubcollection() async {
     try {
       final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -3568,13 +3834,12 @@ class MainProvider with ChangeNotifier {
         print('✅ Committed final batch of $batchCount updates');
       }
 
-      print('\n🎉 Total $updatedCount products NAME field updated successfully!');
+      print(
+          '\n🎉 Total $updatedCount products NAME field updated successfully!');
     } catch (error) {
       print('❌ Error: $error');
     }
   }
-
-
 
   String _selectedShortageSubTab = "Pending";
 

@@ -5752,9 +5752,29 @@ print("Adding stock transfer for staff type: $staffType");
       final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
       Query query = FirebaseFirestore.instance.collection('STOCK_TRANSFER');
+      final extraUnloadedSnapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('ADDED_BY', isEqualTo: executiveId)
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('ADDED_DATE',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE',
+          isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .get();
+      final extraUnloadedSnapshotForExe = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('ROUTE_NUMBER', arrayContains: routeNumber)
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where('ADDED_DATE',
+          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE',
+          isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .get();
 
       if (executiveId != null) {
         query = query.where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId);
+
       } else if (routeNumber != null) {
         query = query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber);
       }
@@ -5778,6 +5798,36 @@ print("Adding stock transfer for staff type: $staffType");
           unloadedTransfers.add(transferModel);
         }
       }
+      for (var doc in extraUnloadedSnapshot.docs) {
+        // ✅ Prevent duplicate documents
+        if (allTransferDocuments.any((e) => e.id == doc.id)) continue;
+
+        final data = doc.data() as Map<String, dynamic>;
+        final model = StockTransferClassForReport.fromMap(data);
+
+        // ❌ No transferType check
+        unloadedTransfers.add(model);
+        allTransferDocuments.add(model);
+      }
+      for (var doc in extraUnloadedSnapshotForExe.docs) {
+        // ✅ Prevent duplicate documents
+        if (allTransferDocuments.any((e) => e.id == doc.id)) continue;
+
+        final data = doc.data() as Map<String, dynamic>;
+        final model = StockTransferClassForReport.fromMap(data);
+
+        // ❌ No transferType check
+        unloadedTransfers.add(model);
+        allTransferDocuments.add(model);
+      }
+      unloadedTransfers.sort((a, b) =>
+          a.addedDate!.compareTo(b.addedDate!));
+
+      loadedTransfers.sort((a, b) =>
+          a.addedDate!.compareTo(b.addedDate!));
+
+      allTransferDocuments.sort((a, b) =>
+          a.addedDate!.compareTo(b.addedDate!));
       _calculateAllCounts();
       if (executiveId != null) {
         await fetchDailyFinalProductsDetails(executiveId: executiveId, regionId: operatorRegionId!);

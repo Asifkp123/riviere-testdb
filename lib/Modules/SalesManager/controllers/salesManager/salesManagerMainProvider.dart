@@ -5008,6 +5008,73 @@ notifyListeners();
     };
   }
 
+  Future<void> getSalesManagerRoutesAndExecutives(String regionId) async {
+    await getSalesManagerRoutes(regionId);
+    await fetchSalesExecutiveByRegion(regionId);
+  }
+
+  List<RouteOrExecutiveModel> combinedRouteAndStaffList = [];
+  List<RouteOrExecutiveModel> filteredCombinedRouteAndStaffList = [];
+
+  Future<void> fetchSalesExecutiveByRegion(String regionId) async {
+    try {
+      Query query = db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .where("STAFF_REGION_ID", isEqualTo: regionId);
+
+      final querySnapshot = await query.get();
+      final List<RouteOrExecutiveModel> executiveItems = [];
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final staff = StaffModel.fromMap(data);
+
+        if (staff.id.isNotEmpty && staff.name.isNotEmpty) {
+          executiveItems.add(RouteOrExecutiveModel(
+            id: staff.id,
+            displayName: staff.name,
+            type: 'executive',
+            regionId: staff.region,
+            staffId: staff.id,
+          ));
+        }
+      }
+
+      debugPrint("Fetched ${executiveItems.length} Sales Executives for region: $regionId");
+      buildCombinedList(executiveItems: executiveItems);
+    } catch (e) {
+      debugPrint("Error fetching staff by region: $e");
+    }
+    notifyListeners();
+  }
+
+  void buildCombinedList({List<RouteOrExecutiveModel>? executiveItems}) {
+    combinedRouteAndStaffList.clear();
+
+    combinedRouteAndStaffList.add(RouteOrExecutiveModel(
+      id: '',
+      displayName: 'All',
+      type: 'route',
+      regionId: '',
+    ));
+    for (final route in salesManagerRoutes.skip(1)) {
+      combinedRouteAndStaffList.add(RouteOrExecutiveModel(
+        id: route.routeId,
+        displayName: route.routeName,
+        type: 'route',
+        regionId: route.regionId,
+        routeId: route.routeId,
+      ));
+    }
+
+    if (executiveItems != null) {
+      combinedRouteAndStaffList.addAll(executiveItems);
+    }
+
+    filteredCombinedRouteAndStaffList = List.from(combinedRouteAndStaffList);
+  }
+
 List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   String selectedRoute="";
   void selectRouteNumber(String value) {
@@ -9282,34 +9349,59 @@ bool isDeliveryLoading = false;
       String addedregion,
       int finalBottleCount,
       String customerId,
-      )
-  async {
+      String requestFrom,
+      ) async {
 
-    db.collection("FOC_REQUESTS").doc(id).set({
-      'STATUS':'APPROVED',
-      'APPROVED_BY_ID':addedbyId,
-      'APPROVED_BY_NAME':addedByName,
-      'APPROVED_BY_PHONE':addedByPhone,
-      'APPROVED_TIME':DateTime.now(),
+    // Update FOC_REQUESTS status
+    await db.collection("FOC_REQUESTS").doc(id).set({
+      'STATUS': 'APPROVED',
+      'APPROVED_BY_ID': addedbyId,
+      'APPROVED_BY_NAME': addedByName,
+      'APPROVED_BY_PHONE': addedByPhone,
+      'APPROVED_TIME': DateTime.now(),
       'REQUIRED_BOTTLES': finalBottleCount,
       'APPROVED_FOC_BOTTLES': finalBottleCount,
-    },SetOptions(merge: true));
+    }, SetOptions(merge: true));
 
+    // Check if customer exists
     var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+
+    // Base update map
+    Map<String, dynamic> customerUpdateData = {};
+    if (requestFrom == "EXTRA_FOC") {
+     customerUpdateData = {
+        'EXTRA_APPROVED_FOC_COUNT': finalBottleCount,
+        'FOC_STATUS': 'APPROVED',
+      };
+    }else{
+     customerUpdateData = {
+        'APPROVED_FOC_BOTTLES': finalBottleCount,
+        'FOC_STATUS': 'APPROVED',
+      };
+
+    }
+
+    // 🔥 Add EXTRA_FOC fields when requestFrom == "EXTRA_FOC"
+    if (requestFrom == "EXTRA_FOC") {
+      customerUpdateData.addAll({
+        'EXTRA_FOC_REQUEST_STATUS': 'YES',
+        'EXTRA_FOC_REQUESTED': finalBottleCount,
+      });
+    }
+
     if (customerDoc.exists) {
-      db.collection("CUSTOMERS").doc(customerId).set({
-        'APPROVED_FOC_BOTTLES': finalBottleCount,
-        'FOC_STATUS': 'APPROVED',
-      }, SetOptions(merge: true));
+      await db.collection("CUSTOMERS").doc(customerId).set(
+        customerUpdateData,
+        SetOptions(merge: true),
+      );
     } else {
-      db.collection("ENQUIRIES").doc(enquiryId).set({
-        'APPROVED_FOC_BOTTLES': finalBottleCount,
-        'FOC_STATUS': 'APPROVED',
-      }, SetOptions(merge: true));
+      await db.collection("ENQUIRIES").doc(enquiryId).set(
+        customerUpdateData,
+        SetOptions(merge: true),
+      );
     }
 
     notifyListeners();
-
   }
 
   void removeFocFromList(String id) {

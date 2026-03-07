@@ -271,7 +271,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                           widget.userRegionId,
                                           widget.userRouteNumber,
                                           '',
-                                          widget.userId
+                                          widget.userId,null
                                       );
 
                                       Navigator.pop(context);

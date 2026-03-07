@@ -4330,7 +4330,6 @@ class CombinedPdfExport {
       }
     }
 
-
     if (showDeliveryNote) {
       mergedPdf.addPage(
         pw.Page(
@@ -5107,7 +5106,7 @@ class CombinedPdfExport {
                       children: [
                         pw.TextSpan(
                           text:
-                              "This is agreed between both parties mentioned here under on the ",
+                              "This is agreed between both parties mentioned here under on the ooooooo",
                           style: pw.TextStyle(
                             fontSize: 8,
                             color: PdfColors.black,
@@ -5317,7 +5316,6 @@ class CombinedPdfExport {
     required pw.Font fontMedium,
   }) {
     List<Map<String, dynamic>> itemsList = [];
-
     // Calculate water quantity excluding coupon payments
     int waterQuantityForInvoice = salesmanPro.dsrSaleCount;
     if (salesmanPro.selectedPaymentTypes.contains("Coupon")) {
@@ -5341,6 +5339,13 @@ class CombinedPdfExport {
         'type': 'Facility',
         'quantity': salesmanPro.soldFocBottles,
       });
+    }else if ((customerData.extraRequestedCount??0) > 0) {
+      itemsList.add({
+        'name': 'FOC Water',
+        'type': 'Facility',
+        'quantity': (customerData.extraRequestedCount??0)
+      });
+
     }
 
     // Add other products
@@ -5939,6 +5944,14 @@ class CombinedPdfExport {
         'Facility',
         '0',
         salesmanPro.extraFiveGallonFacilityQty.toString(),
+        '0',
+      ]);
+    }else if ((customerData.extraRequestedCount??0)>0) {
+      tableData.add([
+        'Five Gallon ',
+        'Facility',
+        '0',
+        customerData.extraRequestedCount.toString(),
         '0',
       ]);
     }
@@ -8447,7 +8460,7 @@ class ServiceAgreementsPdfExportInDb {
     // Add table headers
     bool isLostAdjustment = agreementData.lostProductsNotGiven != null &&
         agreementData.lostProductsNotGiven!.isNotEmpty;
-print("iscoming,,,,,,,,,,,,,,,,,,");
+print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra}");
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
@@ -8476,6 +8489,21 @@ print("iscoming,,,,,,,,,,,,,,,,,,");
             ? (agreementData.fiveGallonBottle.facility *
                     agreementData.fiveGallonBottle.depositPrice)
                 .toStringAsFixed(2)
+            : '0.00',
+      ]);
+    }
+    if ((agreementData.fiveGallonBottle.focExtra ?? 0 )> 0) {
+      tableData.add([
+        'FOC Extra',
+        'Facility',
+        agreementType == "Lost"
+            ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
+            : '0',
+        agreementData.fiveGallonBottle.focExtra.toString(),
+        agreementType == "Lost"
+            ? (agreementData.fiveGallonBottle.facility *
+            agreementData.fiveGallonBottle.depositPrice)
+            .toStringAsFixed(2)
             : '0.00',
       ]);
     }

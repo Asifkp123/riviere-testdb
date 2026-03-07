@@ -189,6 +189,10 @@ class CashierProvider with ChangeNotifier {
     final Map<String, Map<String, dynamic>> productMap = {};
 
     totalSalesProductsHistory.clear();
+    double totalDsrBottles = 0.0;
+    double totalDsrBottlesAmount = 0.0;
+    double totalFocBottles = 0.0;
+    double totalMfocBottles = 0.0;
 
     final dateProvider =
         Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
@@ -221,18 +225,27 @@ class CashierProvider with ChangeNotifier {
       final data = doc.data();
       final billId = doc.id;
 
-      final fiveGallonVatAmount =
-          (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+      // ✅ REMOVED fiveGallonVatAmount — no longer used for water
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
       final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
-
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
 
-      // ---------------- WATER BASE ----------------
+      // ✅ FIX: use qty × price so amount is always consistent with unitPrice
+      double fiveGallonVat = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+          ? fiveGallonVat
+          : netFilled * waterPrice;
+      totalDsrBottles += netFilled;
+      totalDsrBottlesAmount += waterLineAmount; // ✅ fixed
+      totalFocBottles += foc;
+      totalMfocBottles += mfoc;
 
+      // ---- Ensure WATER exists ----
       if (!productMap.containsKey("Water")) {
         productMap["Water"] = {
           'name': "Water",
@@ -243,19 +256,26 @@ class CashierProvider with ChangeNotifier {
         };
       }
 
+      // ---- Add WATER details ----
       productMap["Water"]!['count'] += netFilled;
-      productMap["Water"]!['totalAmount'] += fiveGallonVatAmount;
-
-      productMap["Water"]!['details'].add({
-        'billId': billId,
-        'date': data["ADDED_BY_DATE"],
-        'quantity': netFilled,
-        'unitPrice': waterPrice,
-        'amount': fiveGallonVatAmount,
-      });
-
-      // ---------------- FOC ----------------
-
+      productMap["Water"]!['totalAmount'] += waterLineAmount; // ✅ fixed
+      // productMap["Water"]!['details'].add({
+      //   'billId': billId,
+      //   'date': data["ADDED_BY_DATE"],
+      //   'quantity': netFilled,
+      //   'unitPrice': waterPrice,
+      //   'amount': waterLineAmount, // ✅ fixed: qty × unitPrice = consistent
+      // });
+      if (netFilled > 0) {
+        productMap["Water"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': netFilled,
+          'unitPrice': waterPrice,
+          'amount': waterLineAmount,
+        });
+      }
+      // ---- ADD FOC BOTTLES TRACKING ----
       if (foc > 0) {
         if (!productMap.containsKey("FOC Bottles")) {
           productMap["FOC Bottles"] = {
@@ -266,8 +286,8 @@ class CashierProvider with ChangeNotifier {
             'details': []
           };
         }
-
         productMap["FOC Bottles"]!['count'] += foc;
+        productMap["FOC Bottles"]!['totalAmount'] += 0;
         productMap["FOC Bottles"]!['details'].add({
           'billId': billId,
           'date': data["ADDED_BY_DATE"],
@@ -277,8 +297,7 @@ class CashierProvider with ChangeNotifier {
         });
       }
 
-      // ---------------- MFOC ----------------
-
+      // ---- ADD M-FOC BOTTLES TRACKING ----
       if (mfoc > 0) {
         if (!productMap.containsKey("M-FOC Bottles")) {
           productMap["M-FOC Bottles"] = {
@@ -289,8 +308,8 @@ class CashierProvider with ChangeNotifier {
             'details': []
           };
         }
-
         productMap["M-FOC Bottles"]!['count'] += mfoc;
+        productMap["M-FOC Bottles"]!['totalAmount'] += 0;
         productMap["M-FOC Bottles"]!['details'].add({
           'billId': billId,
           'date': data["ADDED_BY_DATE"],
@@ -300,55 +319,64 @@ class CashierProvider with ChangeNotifier {
         });
       }
 
-      // ==========================================================
-      // 🔥 SAFE PAYMENT TYPE CHECK (FIXED FOR WEB)
-      // ==========================================================
+      // ---- COUPON DETAILS (per-coupon breakdown) ----
+      if (data["PAYMENT_TYPE"] != null &&
+          (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
+        final List<dynamic> couponDetailsList =
+            (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
 
-      bool containsCoupon = false;
-
-      if (data["PAYMENT_TYPE"] != null) {
-        final paymentType = data["PAYMENT_TYPE"];
-
-        if (paymentType is List) {
-          containsCoupon = paymentType.contains("COUPON");
-        } else if (paymentType is String) {
-          containsCoupon = paymentType == "COUPON";
-        }
-      }
-
-      if (containsCoupon) {
-        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
-        final double unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
-
-        String couponName = (data["COUPON_NAME"] ?? "").toString();
-        if (couponName.isEmpty && couponCount > 0) {
-          couponName = "Coupon";
+        if (couponDetailsList.isEmpty) {
+          print(
+              "DEBUG_ROUTE: BillId: $billId, COUPON in PAYMENT_TYPE but COUPON_DETAILS is empty");
         }
 
-        print(
-            "DEBUG_HC: BillId: $billId, CouponCount: $couponCount, CouponName: '$couponName'");
+        for (var couponEntry in couponDetailsList) {
+          final Map<String, dynamic> couponMap =
+          couponEntry as Map<String, dynamic>;
 
-        if (couponCount > 0) {
-          final couponWaterAmount = couponCount * unitPrice;
+          final int redeemedCount = (couponMap["redeemed_count"] ?? 0) as int;
+          final double unitPrice = (couponMap["leaf_price"] ?? 0).toDouble();
+          final double totalAmount =
+          (couponMap["total_amount"] ?? 0).toDouble();
+          String couponName =
+          (couponMap["coupon_name"] ?? "").toString().trim();
 
-          productMap["Water"]!['count'] += couponCount;
-          productMap["Water"]!['totalAmount'] += couponWaterAmount;
+          if (couponName.isEmpty) couponName = "Coupon";
 
+          print("DEBUG_ROUTE11111: BillId: $billId, CouponName: '$couponName', "
+              "RedeemedCount: $redeemedCount, LeafPrice: $unitPrice, Total: $totalAmount");
+
+          if (redeemedCount <= 0) continue;
+
+          productMap["Water"]!['count'] += redeemedCount.toDouble();
+          productMap["Water"]!['totalAmount'] += totalAmount;
           productMap["Water"]!['details'].add({
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
-            'quantity': couponCount,
+            'quantity': redeemedCount.toDouble(),
             'unitPrice': unitPrice,
-            'amount': couponWaterAmount,
+            'amount': totalAmount,
             'couponName': couponName,
           });
         }
       }
 
-      // ---------------- PRODUCTS ----------------
+      // ----------------------------------------------------------
+      // PRODUCTS
+      // ----------------------------------------------------------
+      if (data['PRODUCTS'] != null) {
+        final rawProducts = data['PRODUCTS'];
+        final Map<String, dynamic> productsMapInDoc = {};
 
-      if (data['PRODUCTS'] is Map<String, dynamic>) {
-        final productsMapInDoc = Map<String, dynamic>.from(data['PRODUCTS']);
+        if (rawProducts is Map) {
+          rawProducts.forEach((k, v) {
+            if (v is Map) {
+              productsMapInDoc[k.toString()] = Map<String, dynamic>.from(v);
+            }
+          });
+        }
+
+        print("DEBUG_ROUTE PRODUCTS keys: ${productsMapInDoc.keys.toList()}");
 
         for (var entry in productsMapInDoc.entries) {
           final productData = Map<String, dynamic>.from(entry.value);
@@ -360,7 +388,10 @@ class CashierProvider with ChangeNotifier {
           final agreement = (productData["AGREEMENT_TYPE"] ?? "").toString();
           final plan = (productData["PLAN"] ?? "").toString();
           final productVatAmount =
-              (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+          (productData["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+
+          print("DEBUG_ROUTE PRODUCT: name=$name, qty=$quantity, "
+              "category=$category, agreement=$agreement, plan=$plan, vat=$productVatAmount");
 
           if (name.isEmpty) continue;
           if (category == "Accessories" && plan == "Facility") continue;
@@ -368,46 +399,48 @@ class CashierProvider with ChangeNotifier {
               agreement == "EXTRA" ||
               agreement == "NIL")) continue;
 
+          final bool isFacilityProduct =
+          (category.toLowerCase() == "facility" ||
+              plan.toLowerCase() == "facility");
+
+          double lineAmount = isFacilityProduct ? 0 : productVatAmount;
+
           if (!productMap.containsKey(name)) {
             productMap[name] = {
               'name': name,
               'count': 0.0,
               'totalAmount': 0.0,
               'category': category,
+              'isFacility': isFacilityProduct,
               'details': []
             };
           }
 
-          double lineAmount = (category.toLowerCase() == "facility" ||
-                  plan.toLowerCase() == "facility")
-              ? 0
-              : productVatAmount;
-
           productMap[name]!['count'] += quantity;
           productMap[name]!['totalAmount'] += lineAmount;
-
+          productMap[name]!['isFacility'] = isFacilityProduct;
           productMap[name]!['details'].add({
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
             'quantity': quantity,
             'unitPrice': price,
             'amount': lineAmount,
+            'isFacility': isFacilityProduct,
           });
         }
       }
 
-      // ---------------- FIVE GALLON DEPOSIT ----------------
-
+      // ----------------------------------------------------------
+      // FIVE GALLON BOTTLE (Deposit)
+      // ----------------------------------------------------------
       if (data["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
         final bottleData =
-            Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-
+        Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
         final agreementType = (data["AGREEMENT_TYPE"] ?? "").toString();
 
         if (agreementType == "NEW" || agreementType == "EXTRA") {
           double deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
           double depositPrice = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
-
           final depositName = "Five Gallon Bottle Deposit";
 
           if (!productMap.containsKey(depositName)) {
@@ -422,7 +455,6 @@ class CashierProvider with ChangeNotifier {
 
           productMap[depositName]!['count'] += deposit;
           productMap[depositName]!['totalAmount'] += deposit * depositPrice;
-
           productMap[depositName]!['details'].add({
             'billId': billId,
             'date': data["ADDED_BY_DATE"],
@@ -432,22 +464,72 @@ class CashierProvider with ChangeNotifier {
           });
         }
       }
+
+      // ----------------------------------------------------------
+      // COUPON DATA (coupon card sales)
+      // ----------------------------------------------------------
+      if (data["COUPON_DATA"] is Map<String, dynamic>) {
+        final couponDataMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
+
+        for (var entry in couponDataMap.entries) {
+          final couponData = Map<String, dynamic>.from(entry.value);
+
+          final name = (couponData["NAME"] ?? "").toString();
+          final quantity = (couponData["QUANTITY"] ?? 0).toDouble();
+          final price = (couponData["PRICE"] ?? 0).toDouble();
+          final couponVatAmount =
+          (couponData["COUPON_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+          if (name.isEmpty) continue;
+
+          if (!productMap.containsKey(name)) {
+            productMap[name] = {
+              'name': name,
+              'count': 0.0,
+              'totalAmount': 0.0,
+              'category': 'Coupon',
+              'details': []
+            };
+          }
+
+          productMap[name]!['count'] += quantity;
+          productMap[name]!['totalAmount'] += couponVatAmount;
+          productMap[name]!['details'].add({
+            'billId': billId,
+            'date': data["ADDED_BY_DATE"],
+            'quantity': quantity,
+            'unitPrice': price,
+            'amount': couponVatAmount,
+          });
+        }
+      }
     }
 
-    // ---------------- AGGREGATE DETAILS ----------------
-
+    // Aggregate details by unit price for each product
     productMap.forEach((key, item) {
       List details = item['details'] ?? [];
       if (details.isEmpty) return;
 
-      item['details'] = aggregateDetailsByUnitPrice(details);
+      final filteredDetails = aggregateDetailsByUnitPrice(details)
+          .where((d) => (d['quantity'] ?? d['deposit'] ?? 0) > 0)
+          .toList();
+
+      item['details'] = filteredDetails;
+
+      // ✅ Recalculate totalAmount from filtered details
+      item['totalAmount'] = filteredDetails.fold(
+        0.0,
+            (sum, d) => sum + ((d['amount'] ?? 0.0) as num).toDouble(),
+      );
     });
 
+    // Convert map to list (hide zeros)
+    // Convert map to list (hide zeros)
     totalSalesProductsHistory = productMap.values
         .where((item) =>
-            (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
+    (item['count'] ?? 0) > 0 || (item['totalAmount'] ?? 0) > 0)
         .toList();
 
+    // ✅ Add summary row AFTER recalculation
     totalSalesProductsHistory.add({
       'name': 'Total',
       'count': totalSalesProductsHistory.fold(
@@ -1569,6 +1651,7 @@ class CashierProvider with ChangeNotifier {
       // ==================================================================
       //                         BILLS LOOP (SALE)
       // ==================================================================
+
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
         if (data["CREDIT_CUSTOMER"] == "YES") {
@@ -1585,13 +1668,9 @@ class CashierProvider with ChangeNotifier {
         bool isLost = agreements.contains("LOST");
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
-        // if ((isCouponOnlySale && agreementType != "RETURN") ||
-        //     agreementType == "CANCEL" ||
-        //     (isCancelled && isLost)) {
-        //   continue;
-        // }
-
         final billType = data["BILL_TYPE"] ?? "";
+
+        if (agreementType == "CANCEL") continue;
         if (agreementType != "NEW" &&
             agreementType != "EXTRA" &&
             billType != "SALE") {
@@ -1602,20 +1681,16 @@ class CashierProvider with ChangeNotifier {
           }
         }
 
-        // if (isCouponOnlySale||agreementType == "CANCEL" || (isCancelled&&isLost)) {
-        //   continue;
-        // }
-
         final Map<String, dynamic> productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         List<Map<String, dynamic>> productsList = [];
 
+        // ---------------- FOC ----------------
         if (data.containsKey("FOC_BOTTLES")) {
           final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-
           if (foc > 0) {
             productsList.add({
               'productName': "FOC Bottle",
@@ -1631,15 +1706,15 @@ class CashierProvider with ChangeNotifier {
           }
         }
 
-        // ---------------- M_FOC BOTTLES (Added) ----------------
+        // ---------------- M-FOC ----------------
         if (data.containsKey("M_FOC_BOTTLES")) {
-          final mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-          if (mFoc > 0) {
+          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+          if (mfoc > 0) {
             productsList.add({
-              'productName': "M FOC Bottle",
-              'category': "FOC Bottle",
+              'productName': "M-FOC Bottle",
+              'category': "M-FOC Bottle",
               'price': 0.0,
-              'qty': mFoc,
+              'qty': mfoc,
               'agreementType': agreementType,
               'plan': "",
               'productId': "",
@@ -1649,6 +1724,7 @@ class CashierProvider with ChangeNotifier {
           }
         }
 
+        // ---------------- FIVE GALLON BOTTLE ----------------
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
@@ -1666,6 +1742,19 @@ class CashierProvider with ChangeNotifier {
                 'category': "Five Gallon Deposit(Lost)",
                 'price': 0.0,
                 'qty': depositCount.toDouble(),
+                'agreementType': agreementType,
+                'plan': "",
+                'productId': "",
+                'returnProductId': "",
+                'imageUrl': "",
+              });
+            }
+            if (facilityCount > 0) {
+              productsList.add({
+                'productName': "Five Gallon Bottle(Lost)",
+                'category': "Five Gallon Bottle(Lost)",
+                'price': 20.0,
+                'qty': facilityCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
                 'productId': "",
@@ -1719,29 +1808,25 @@ class CashierProvider with ChangeNotifier {
           }
 
           // ---------------- MAIN WATER PRODUCT ----------------
-          if (mainQty > 0 && agreementType == "LOST") {
-            final name =
-                agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
+          // if (mainQty > 0 && agreementType == "LOST") {
+          //   final name = "Five Gallon Bottle(Lost)";
+          //   productsList.add({
+          //     'productName': name,
+          //     'category': name,
+          //     'price': price,
+          //     'qty': totalQty.toDouble(),
+          //     'agreementType': agreementType,
+          //     'plan': "",
+          //     'productId': "",
+          //     'returnProductId': "",
+          //     'imageUrl': "",
+          //   });
+          // }
 
-            productsList.add({
-              'productName': name,
-              'category': name,
-              'price': price,
-              'qty': totalQty.toDouble(),
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
-
-          // ---------------- EXTRA WATER PRODUCT ----------------
+          // ---------------- FILLED WATER ----------------
           final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-
           if (filled > 0) {
             final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-
             productsList.add({
               'productName': "Water",
               'category': "Water",
@@ -1756,10 +1841,8 @@ class CashierProvider with ChangeNotifier {
           }
         } else {
           final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
-
           if (filled > 0) {
             final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-
             productsList.add({
               'productName': "Water",
               'category': "Water",
@@ -1774,11 +1857,13 @@ class CashierProvider with ChangeNotifier {
           }
         }
 
+        // ---------------- PRODUCTS MAP ----------------
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
-            final category = (product["CATEGORY"] ?? "").toString();
+            final category = product["CATEGORY"] ?? "";
+
             if (category == "Accessories" && plan == "Facility") {
               return;
             }
@@ -1786,12 +1871,12 @@ class CashierProvider with ChangeNotifier {
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
               'price': data["AGREEMENT_TYPE"] == "LOST"
-                  ? ((product["PLAN"] == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()))
+                  ? (product["PLAN"] == "Deposit"
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble())
                   : (product["PLAN"] == "Facility"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()),
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -1802,16 +1887,16 @@ class CashierProvider with ChangeNotifier {
           }
         });
 
+        // ---------------- COUPON_DATA (adds product rows) ----------------
+        // Each entry in this map becomes a visible product row in the table.
         if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
           final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
-
           couponMap.forEach((key, value) {
             if (value is Map) {
               final coupon = Map<String, dynamic>.from(value);
-
               productsList.add({
                 'productName': coupon["NAME"] ?? key,
-                'category': "Coupon",
+                'category': "CouponBook", // ← FIX: UI will show 0.00 everywhere
                 'price': (coupon["PRICE"] ?? 0).toDouble(),
                 'qty': (coupon["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': "",
@@ -1824,13 +1909,44 @@ class CashierProvider with ChangeNotifier {
           });
         }
 
+        // ---------------- COUPON_DETAILS (NO product rows) ----------------
+        // COUPON_DETAILS is an array of redeemed coupon leafs.
+        // We do NOT add product rows for these — the amount is captured
+        // in 'by coupon' below via data["COUPON"] and shown in the
+        // Coupon column on the Water row in the UI.
+        // (No code needed here — just don't process COUPON_DETAILS as rows.)
+
+        if (agreementType == "RETURN" &&
+            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0) {
+          continue;
+        }
+        if (productsList.isEmpty &&
+            (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble() == 0 &&
+            (data["CASH"] ?? 0).toDouble() == 0 &&
+            (data["CARD"] ?? 0).toDouble() == 0) {
+          continue;
+        }
+
         customersByCashReceivedList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
-          'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
+          // 'by coupon': (data["COUPON"] ?? 0).toDouble(),
+          'by coupon': () {
+            double couponTotal = 0.0;
+            if (data["COUPON_DETAILS"] != null &&
+                data["COUPON_DETAILS"] is List) {
+              for (var entry in (data["COUPON_DETAILS"] as List)) {
+                if (entry is Map) {
+                  couponTotal +=
+                      ((entry["total_amount"] ?? 0) as num).toDouble();
+                }
+              }
+            }
+            return couponTotal;
+          }(),
           'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
@@ -1843,6 +1959,9 @@ class CashierProvider with ChangeNotifier {
         });
       }
 
+      // ================================================================
+      // SERVICE AGREEMENTS
+      // ================================================================
       for (var doc in serviceSnapshot.docs) {
         final data = doc.data();
 
@@ -1855,6 +1974,93 @@ class CashierProvider with ChangeNotifier {
 
         final agreementType = data["AGREEMENT_TYPE"] ?? "";
 
+        // ---- LOST + already has a bill entry → merge products into existing ----
+        if (agreementType == "LOST" && isCancelled && isLost) {
+          final customerId = data["CUSTOMER_ID"] ?? "";
+          Map<String, dynamic>? existingCustomer;
+          try {
+            existingCustomer = customersByCashReceivedList.firstWhere(
+                  (item) => item['customer id'] == customerId,
+            );
+          } catch (e) {
+            existingCustomer = null;
+          }
+
+          if (existingCustomer != null) {
+            List<Map<String, dynamic>> existingProducts =
+            existingCustomer['products'];
+
+            if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+              final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+              final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
+              final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+
+              if (depositCount > 0) {
+                existingProducts.add({
+                  'productName': "Five Gallon Deposit(Lost)",
+                  'category': "Five Gallon Deposit(Lost)",
+                  'price': 0.0,
+                  'qty': depositCount.toDouble(),
+                  'agreementType': "LOST",
+                  'plan': "",
+                  'productId': "",
+                  'returnProductId': "",
+                  'imageUrl': "",
+                });
+              }
+
+              final mainQty = totalQty - depositCount;
+              if (mainQty > 0) {
+                existingProducts.add({
+                  'productName': "Five Gallon Bottle(Lost)",
+                  'category': "Five Gallon Bottle(Lost)",
+                  'price': 0.0,
+                  'qty': mainQty.toDouble(),
+                  'agreementType': "LOST",
+                  'plan': "",
+                  'productId': "",
+                  'returnProductId': "",
+                  'imageUrl': "",
+                });
+              }
+            }
+
+            final productsMap =
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
+
+            productsMap.forEach((key, value) {
+              if (value is Map) {
+                final product = Map<String, dynamic>.from(value);
+                final plan = product["PLAN"] ?? "";
+                final productName = product["NAME"] ?? "";
+                final category = product["CATEGORY"] ?? "";
+
+                if (category == "Accessories" && plan == "Facility" && agreementType != "LOST") {
+                  return;
+                }
+                existingProducts.add({
+                  'productName': "$productName(Lost)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': plan == "Deposit"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble(),
+                  'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                  'agreementType': "LOST",
+                  'plan': plan,
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
+            });
+          }
+
+          continue;
+        }
+
+        // ---- LOST + APPROVED credit customer ----
         if (agreementType == "LOST" &&
             data["APPROVED_CREDIT_CUSTOMER"] == "APPROVED") {
           List<Map<String, dynamic>> productsList = [];
@@ -1862,7 +2068,6 @@ class CashierProvider with ChangeNotifier {
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
             final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-
             if (totalQty > 0) {
               productsList.add({
                 'productName': "Five Gallon Bottle(Lost)",
@@ -1879,16 +2084,17 @@ class CashierProvider with ChangeNotifier {
           }
 
           final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final productName = product["NAME"] ?? "";
               final plan = product["PLAN"] ?? "";
-              final category = (product["CATEGORY"] ?? "").toString();
+              final category = product["CATEGORY"] ?? "";
+
               if (category == "Accessories" && plan == "Facility") {
                 return;
               }
@@ -1927,6 +2133,7 @@ class CashierProvider with ChangeNotifier {
           continue;
         }
 
+        // ---- LOST + NOT approved credit customer ----
         if (agreementType == "LOST" &&
             data["APPROVED_CREDIT_CUSTOMER"] != "APPROVED") {
           final customerId = data["CUSTOMER_ID"] ?? "";
@@ -1943,7 +2150,6 @@ class CashierProvider with ChangeNotifier {
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
             final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
-
             if (totalQty > 0) {
               productsList.add({
                 'productName': "Five Gallon Bottle(Lost)",
@@ -1960,22 +2166,23 @@ class CashierProvider with ChangeNotifier {
           }
 
           final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final plan = product["PLAN"] ?? "";
-              final category = (product["CATEGORY"] ?? "").toString();
+              final category = product["CATEGORY"] ?? "";
+
               if (category == "Accessories" && plan == "Facility") {
                 return;
               }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
-                'price': 0.0, // LOST only means price = 0
+                'price': 0.0,
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': "LOST",
                 'plan': product["PLAN"] ?? "",
@@ -2006,6 +2213,8 @@ class CashierProvider with ChangeNotifier {
 
           continue;
         }
+
+        // ---- RETURN ----
         if (agreementType == "RETURN") {
           final customerId = data["CUSTOMER_ID"] ?? "";
           bool alreadyExists = customersByCashReceivedList
@@ -2014,19 +2223,19 @@ class CashierProvider with ChangeNotifier {
             print("RETURN skipped for duplicate customer: $customerId");
             continue;
           }
-
+          if ((data["TOTAL_PRICE"] ?? 0).toDouble() == 0) {
+            continue;
+          }
           List<Map<String, dynamic>> productsList = [];
 
-          // Five Gallon Deposit Return
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
             final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
-
             if (depositCount > 0) {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': -20.0, // Negative for return
+                'price': -20.0,
                 'qty': depositCount.toDouble(),
                 'agreementType': "RETURN",
                 'plan': "",
@@ -2037,17 +2246,17 @@ class CashierProvider with ChangeNotifier {
             }
           }
 
-          // Other products in RETURN
           final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
               final plan = product["PLAN"] ?? "";
-              final category = (product["CATEGORY"] ?? "").toString();
+              final category = product["CATEGORY"] ?? "";
+
               if (category == "Accessories" && plan == "Facility") {
                 return;
               }
@@ -2056,8 +2265,7 @@ class CashierProvider with ChangeNotifier {
                 'category': product["CATEGORY"] ?? "",
                 'price': plan == "Deposit"
                     ? -20.0
-                    : -(product["PRICE"] ?? 0)
-                        .toDouble(), // Negative for return
+                    : -(product["PRICE"] ?? 0).toDouble(),
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': "RETURN",
                 'plan': plan,
@@ -2068,7 +2276,6 @@ class CashierProvider with ChangeNotifier {
             }
           });
 
-          // Use TOTAL_PRICE with negative sign
           final totalPrice = -(data["TOTAL_PRICE"] ?? 0).toDouble();
 
           customersByCashReceivedList.add({
@@ -2089,13 +2296,12 @@ class CashierProvider with ChangeNotifier {
             'products': productsList,
           });
 
-          continue; // Skip to next document
+          continue;
         }
 
-        /// ---- VALID AGREEMENT FILTER ----
+        // ---- VALID SERVICE FILTER (CANCEL only at this point) ----
         bool isValidService = agreementType == "CANCEL" ||
             (agreementType == "LOST" && isCancelled && isLost);
-
         if (!isValidService) continue;
 
         List<Map<String, dynamic>> productsList = [];
@@ -2103,32 +2309,12 @@ class CashierProvider with ChangeNotifier {
         // ---------------- FOC ----------------
         if (data.containsKey("FOC_BOTTLES")) {
           final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-
           if (foc > 0) {
             productsList.add({
               'productName': "FOC Bottle",
               'category': "FOC Bottle",
               'price': 0.0,
               'qty': foc,
-              'agreementType': agreementType,
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
-        }
-
-        // ---------------- M-FOC ----------------
-        if (data.containsKey("M_FOC_BOTTLES")) {
-          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-
-          if (mfoc > 0) {
-            productsList.add({
-              'productName': "M-FOC Bottle",
-              'category': "M-FOC Bottle",
-              'price': 0.0,
-              'qty': mfoc,
               'agreementType': agreementType,
               'plan': "",
               'productId': "",
@@ -2147,7 +2333,6 @@ class CashierProvider with ChangeNotifier {
           final facilityCount = (fg["FACILITY"] ?? 0).toInt();
           final mainQty = totalQty - depositCount;
 
-          // LOST CASE
           if (agreementType == "LOST") {
             if (depositCount > 0) {
               productsList.add({
@@ -2162,7 +2347,6 @@ class CashierProvider with ChangeNotifier {
                 'imageUrl': "",
               });
             }
-
             if (mainQty > 0) {
               productsList.add({
                 'productName': "Five Gallon Bottle(Lost)",
@@ -2178,7 +2362,6 @@ class CashierProvider with ChangeNotifier {
             }
           }
 
-          // CANCEL CASE
           if (agreementType == "CANCEL") {
             if (depositCount > 0) {
               productsList.add({
@@ -2193,12 +2376,11 @@ class CashierProvider with ChangeNotifier {
                 'imageUrl': "",
               });
             }
-
             if (facilityCount > 0) {
               productsList.add({
                 'productName': "Five Gallon(cancel)",
                 'category': "Five Gallon(cancel)",
-                'price': agreementType == "CANCEL" ? 0.0 : 20,
+                'price': 0.0,
                 'qty': facilityCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -2207,10 +2389,8 @@ class CashierProvider with ChangeNotifier {
                 'imageUrl': "",
               });
             }
-
             final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
             final price = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-
             if (filled > 0) {
               productsList.add({
                 'productName': "Water",
@@ -2227,30 +2407,40 @@ class CashierProvider with ChangeNotifier {
           }
         }
 
-        final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        final productsMap = (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
-            final category = (product["CATEGORY"] ?? "").toString();
-            if (category == "Accessories" && plan == "Facility") {
+            final productName = product["NAME"] ?? "";
+            final category = product["CATEGORY"] ?? "";
+
+            if (category == "Accessories" && plan == "Facility" && agreementType != "CANCEL") {
               return;
             }
+            final displayName = agreementType == "CANCEL"
+                ? "$productName(cancel)"
+                : agreementType == "LOST"
+                ? "$productName(Lost)"
+                : productName;
+
+            final qty = (product["QUANTITY"] ?? 0).toDouble();
+            if (agreementType == "CANCEL" && qty <= 0) return;
+
             productsList.add({
-              'productName': product["NAME"] ?? "",
+              'productName': displayName,
               'category': product["CATEGORY"] ?? "",
               'price': agreementType == "LOST"
                   ? (plan == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble())
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble())
                   : (plan == "Facility"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()),
-              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble()),
+              'qty': qty,
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
               'productId': product["PRODUCT_ID"] ?? "",
@@ -2260,18 +2450,63 @@ class CashierProvider with ChangeNotifier {
           }
         });
 
+        // ================= COUPON HANDLING =================
+        double totalCouponAmount = 0;
+        List<Map<String, dynamic>> couponDetails = [];
+
+        if (data["COUPON_DETAILS"] != null && data["COUPON_DETAILS"] is List) {
+          final List<dynamic> couponList =
+          List<dynamic>.from(data["COUPON_DETAILS"]);
+
+          for (var entry in couponList) {
+            if (entry is! Map) continue;
+
+            final coupon = Map<String, dynamic>.from(entry);
+
+            final String couponName =
+            (coupon["coupon_name"] ?? "").toString().trim();
+
+            final int redeemedCount = (coupon["redeemed_count"] ?? 0) as int;
+
+            final double leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
+
+            final double totalAmount = (coupon["total_amount"] ?? 0).toDouble();
+
+            if (redeemedCount <= 0) continue;
+
+            totalCouponAmount += totalAmount;
+
+            couponDetails.add({
+              "couponName": couponName,
+              "quantity": redeemedCount.toDouble(),
+              "unitPrice": leafPrice,
+              "amount": totalAmount,
+            });
+          }
+        }
+
+        // ================= ATTACH COUPON TO WATER =================
+        for (var product in productsList) {
+          if (product['productName'] == "Water") {
+            product['couponAmount'] = totalCouponAmount;
+            product['couponDetails'] = couponDetails;
+            product['cashAmount'] = (data["CASH"] ?? 0).toDouble();
+            product['cardAmount'] = (data["CARD"] ?? 0).toDouble();
+          }
+        }
+
+        // ================= ADD CUSTOMER =================
         customersByCashReceivedList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
           'customer id': data["CUSTOMER_ID"] ?? "",
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
-          'by coupon': (data["COUPON_LEAF_ALL_SOLD_TOTAL"] ?? 0).toDouble(),
-          'by foc': ((data["FOC_BOTTLES"] ?? 0).toDouble() *
-              (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-          'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
-              (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
-          'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          'by coupon': 0.0,
+          // 'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          'totalAmount': agreementType == "CANCEL"
+              ? 0.0
+              : (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
               ? data["ADDED_BY_DATE"].toDate()
               : DateTime.now(),
@@ -4273,9 +4508,23 @@ class CashierProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        // double amount = (data["RETURN_AMOUNT"] ?? 0).toDouble();
+        int depositCount = 0;
+        if (data["FIVE_GALLON_BOTTLE"] != null &&
+            data["FIVE_GALLON_BOTTLE"] is Map) {
+          var depositValue = data["FIVE_GALLON_BOTTLE"]["DEPOSIT"];
+          depositCount = depositValue is int
+              ? depositValue
+              : (depositValue is double
+              ? depositValue.toInt()
+              : int.tryParse(depositValue.toString()) ?? 0);
+        }
+
+        if (depositCount <= 0) continue;
+        totalDepositReturnCount += 1;
         double amount = -((data["TOTAL_PRICE"] ?? 0).toDouble());
-        totalDepositReturnAmount += amount;
+
+        // totalDepositReturnAmount += amount;
+        print("amounttttttttttttttttttt" + amount.toString());
         int bottleCount = 0;
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
@@ -4742,57 +4991,84 @@ class CashierProvider with ChangeNotifier {
 
         // --- Process Other Products ---
         if (data.containsKey("PRODUCTS") && data['PRODUCTS'] is Map) {
-          final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
-          productsMap.forEach((key, value) {
-            print("Product Key: $key, Value: $value");
-            if (value is Map) {
-              final product = Map<String, dynamic>.from(value);
-              final name = (product["NAME"] ?? "").toString().trim();
-              final category = (product["CATEGORY"] ?? "").toString();
-              final agreement =
-                  (product["AGREEMENT_TYPE"] ?? "").toString().toUpperCase();
 
-              // Skip non-Sales agreements if needed?
-              // Existing logic in fetchTotalProducts... only skips specific accessories/facility/agreement types.
-              // Here we want sales.
-              // Assuming "NEW", "EXTRA", "NIL" are sales.
-              if (!(agreement == "NEW" ||
+          staffData.putIfAbsent(staffId, () => {
+            'totalSalesAmount': 0.0,
+            'pumpAmnt': 0.0,
+            'dispenserAmnt': 0.0,
+            'petBottleTissueAmnt': 0.0,
+            'coolerQty': 0.0,
+            'coolerAmnt': 0.0,
+          });
+
+          final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
+
+          productsMap.forEach((key, value) {
+
+            if (value is Map) {
+
+              final product = Map<String, dynamic>.from(value);
+
+              final name =
+              (product["NAME"] ?? "").toString().toUpperCase();
+
+              final category =
+              (product["CATEGORY"] ?? "").toString().toUpperCase();
+
+              final agreement =
+              (product["AGREEMENT_TYPE"] ?? "")
+                  .toString()
+                  .toUpperCase();
+
+              if (agreement == "NEW" ||
                   agreement == "EXTRA" ||
-                  agreement == "NIL")) {
-                // If agreement is e.g. RETURN, ignore?
-                // return; // cannot return from forEach easily
-                // continue equivalent
-              } else {
-                double qty = (product["QUANTITY"] ?? 0).toDouble();
-                double vatAmount =
-                    (product["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                  agreement == "NIL") {
+
+                double qty = 0;
+                double vatAmount = 0;
+
+                var rawQty = product["QUANTITY"];
+                var rawVat = product["PRODUCT_VAT_AMOUNT_TOTAL"];
+
+                if (rawQty != null) {
+                  qty = double.tryParse(rawQty.toString()) ?? 0;
+                }
+
+                if (rawVat != null) {
+                  vatAmount = double.tryParse(rawVat.toString()) ?? 0;
+                }
 
                 var staffEntry = staffData[staffId]!;
 
-                // Accumulate Grand Total
+                // Keep amount for total sales
                 staffEntry['totalSalesAmount'] =
                     (staffEntry['totalSalesAmount'] as double) + vatAmount;
 
-                // Categorize
-                // Categorize
-                final nameUpper = name.toUpperCase();
-                final categoryUpper = category.toUpperCase();
-
-                if (nameUpper.contains("MANUAL PUMP")) {
+                // Pump
+                if (name.contains("MANUAL PUMP")) {
                   staffEntry['pumpAmnt'] =
-                      (staffEntry['pumpAmnt'] as double) + vatAmount;
-                } else if (nameUpper.contains("MINI WATER DISPENSER")) {
-                  // User requested these specific items to populate DISPENSER column
+                      (staffEntry['pumpAmnt'] as double) + qty;
+                }
+
+                // Dispenser
+                else if (name.contains("MINI WATER DISPENSER")) {
                   staffEntry['dispenserAmnt'] =
-                      (staffEntry['dispenserAmnt'] as double) + vatAmount;
-                } else if (categoryUpper.contains("PET BOTTLE") ||
-                    categoryUpper.contains("TISSUE")) {
+                      (staffEntry['dispenserAmnt'] as double) + qty;
+                }
+
+                // PET / Tissue
+                else if (category.replaceAll(" ", "").contains("PETBOTTLE") ||
+                    category.contains("TISSUE")) {
+
                   staffEntry['petBottleTissueAmnt'] =
-                      (staffEntry['petBottleTissueAmnt'] as double) + vatAmount;
-                } else if (nameUpper.contains("HOT & COOL DISPENSER")) {
-                  // Fallback for other coolers if any
+                      (staffEntry['petBottleTissueAmnt'] as double) + qty;
+                }
+
+                // Cooler
+                else if (name.contains("HOT & COOL DISPENSER")) {
                   staffEntry['coolerQty'] =
                       (staffEntry['coolerQty'] as double) + qty;
+
                   staffEntry['coolerAmnt'] =
                       (staffEntry['coolerAmnt'] as double) + vatAmount;
                 }
@@ -7187,8 +7463,7 @@ class CashierProvider with ChangeNotifier {
     int penaltyCount,
     double receivedAmount,
     DateTime now,
-  )
-  async {
+  ) async {
     try {
       notifyLoader(true);
       print("Adding daily settlement for staff ID: $searchStaffId");
@@ -7196,9 +7471,10 @@ class CashierProvider with ChangeNotifier {
       final currentTime = DateFormat('hh:mm a').format(now);
       final millisEpoch = now.millisecondsSinceEpoch.toString();
 
-      DateTime day = DateTime.now();
+      DateTime day = now;
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+      DateTime endDate =
+          DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
 
       final prefs = await SharedPreferences.getInstance();
       final cashierName = prefs.getString('userName') ?? "Unknown";
@@ -7217,7 +7493,7 @@ class CashierProvider with ChangeNotifier {
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
         'ADDED_DATE': now,
-        'ADDED_BY_DATE': DateTime.now(),
+        'ADDED_BY_DATE': now,
         'DATE': currentDate,
         'ADDED_TIME': currentTime,
         'CASHIER': cashierName,
@@ -7302,7 +7578,10 @@ class CashierProvider with ChangeNotifier {
         settlementDate: now,
       );
       await fetchSettlementDetails(searchStaffId, now);
-      checkSettlementStatus(searchStaffId, firstDate,endDate);
+      checkSettlementStatus(searchStaffId, firstDate, endDate);
+      receiveAmountCt.clear();
+
+      notifyListeners();
       notifyLoader(false);
       finish(context);
       // finish(context);
@@ -7316,8 +7595,7 @@ class CashierProvider with ChangeNotifier {
     required String cashierId,
     required String cashierName,
     required DateTime settlementDate,
-  })
-  async {
+  }) async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -7430,11 +7708,14 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<bool> cashSettledOrNot(
-      String staffId, DateTime startDate, DateTime endDate)
-  async {
+      String staffId, DateTime startDate, DateTime endDate) async {
     // Convert to UTC to match Firestore timestamps
-    DateTime utcStart = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0).toUtc();
-    DateTime utcEnd = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999).toUtc();
+    DateTime utcStart =
+        DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0)
+            .toUtc();
+    DateTime utcEnd =
+        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999)
+            .toUtc();
 
     // print("🔴 cashSettledOrNot staffId: $staffId");
     // print("🔴 startDate original: $startDate");
@@ -7864,6 +8145,10 @@ class CashierProvider with ChangeNotifier {
       final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
       final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
 
+      final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
+
+
       final netFilled = filled - coupon;
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
 
@@ -7880,19 +8165,35 @@ class CashierProvider with ChangeNotifier {
         };
       }
 
-      double waterLineAmount = netFilled * waterPrice;
-
+      // double waterLineAmount = netFilled * waterPrice;
+      double fiveGallonVat = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+          ? fiveGallonVat
+          : netFilled * waterPrice;
+      print("🔵 WATER BILL: $billId");
+      print("🔵   filled: $filled, coupon: $coupon, netFilled: $netFilled");
+      print("🔵   waterPrice: $waterPrice, taxCategory: $taxCategory");
+      print("🔵   vatAmount: $vatAmount");
+      print("🔵   waterLineAmount: $waterLineAmount");
       productMap["Water"]!['count'] += netFilled;
       productMap["Water"]!['totalAmount'] += waterLineAmount;
 
-      productMap["Water"]!['details'].add({
-        'billId': billId,
-        'date': data["ADDED_BY_DATE"],
-        'quantity': netFilled,
-        'unitPrice': waterPrice,
-        'amount': waterLineAmount,
-      });
-
+      // productMap["Water"]!['details'].add({
+      //   'billId': billId,
+      //   'date': data["ADDED_BY_DATE"],
+      //   'quantity': netFilled,
+      //   'unitPrice': waterPrice,
+      //   'amount': waterLineAmount,
+      // });
+      if (netFilled > 0) {
+        productMap["Water"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': netFilled,
+          'unitPrice': waterPrice,
+          'amount': waterLineAmount,
+        });
+      }
       // ----------------------------------------------------------
       // FOC
       // ----------------------------------------------------------
@@ -8124,11 +8425,19 @@ class CashierProvider with ChangeNotifier {
           .toList();
 
       item['details'] = filteredDetails;
-
+      if (key == "Water") {
+        print("🟡 WATER AFTER AGGREGATE:");
+        for (var d in filteredDetails) {
+          print("🟡   qty: ${d['quantity']}, unitPrice: ${d['unitPrice']}, amount: ${d['amount']}");
+        }
+      }
       item['totalAmount'] = filteredDetails.fold(
         0.0,
         (sum, d) => sum + ((d['amount'] ?? 0.0) as num).toDouble(),
       );
+      if (key == "Water") {
+        print("🟢 WATER FINAL totalAmount: ${item['totalAmount']}");
+      }
     });
 
     // ----------------------------------------------------------
@@ -8196,10 +8505,14 @@ class CashierProvider with ChangeNotifier {
       final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
       final netFilled = filled - coupon;
       final waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+      final taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+      final vatAmount = (data["VAT_AMOUNT"] ?? 0).toDouble();
 
       // ✅ FIX: use qty × price so amount is always consistent with unitPrice
-      double waterLineAmount = netFilled * waterPrice;
-
+      double fiveGallonVat = (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+      double waterLineAmount = taxCategory == "EXCLUDING" && fiveGallonVat > 0
+          ? fiveGallonVat
+          : netFilled * waterPrice;
       totalDsrBottles += netFilled;
       totalDsrBottlesAmount += waterLineAmount; // ✅ fixed
       totalFocBottles += foc;
@@ -8219,14 +8532,22 @@ class CashierProvider with ChangeNotifier {
       // ---- Add WATER details ----
       productMap["Water"]!['count'] += netFilled;
       productMap["Water"]!['totalAmount'] += waterLineAmount; // ✅ fixed
-      productMap["Water"]!['details'].add({
-        'billId': billId,
-        'date': data["ADDED_BY_DATE"],
-        'quantity': netFilled,
-        'unitPrice': waterPrice,
-        'amount': waterLineAmount, // ✅ fixed: qty × unitPrice = consistent
-      });
-
+      // productMap["Water"]!['details'].add({
+      //   'billId': billId,
+      //   'date': data["ADDED_BY_DATE"],
+      //   'quantity': netFilled,
+      //   'unitPrice': waterPrice,
+      //   'amount': waterLineAmount, // ✅ fixed: qty × unitPrice = consistent
+      // });
+      if (netFilled > 0) {
+        productMap["Water"]!['details'].add({
+          'billId': billId,
+          'date': data["ADDED_BY_DATE"],
+          'quantity': netFilled,
+          'unitPrice': waterPrice,
+          'amount': waterLineAmount,
+        });
+      }
       // ---- ADD FOC BOTTLES TRACKING ----
       if (foc > 0) {
         if (!productMap.containsKey("FOC Bottles")) {
@@ -12100,9 +12421,9 @@ class CashierProvider with ChangeNotifier {
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
 
-        // 🔹 Parse GRAND_TOTAL safely
-        final grandTotal = data["GRAND_TOTAL"];
+        // ✅ Parse grand total safely
         double grandTotalAmount = 0;
+        final grandTotal = data["CREDIT"];
         if (grandTotal is int) {
           grandTotalAmount = grandTotal.toDouble();
         } else if (grandTotal is double) {
@@ -12113,7 +12434,7 @@ class CashierProvider with ChangeNotifier {
 
         totalSalesByCreditAmount += grandTotalAmount;
 
-        // 🔹 Parse PRODUCTS (same logic as SalesReportModelForSe)
+        // ✅ Parse product list
         List<Map<String, dynamic>> productsList = [];
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
           int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -12131,52 +12452,26 @@ class CashierProvider with ChangeNotifier {
             });
           }
         }
-        if (data.containsKey("FOC_BOTTLES")) {
-          final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-
-          if (foc > 0) {
-            productsList.add({
-              'productName': "FOC Bottle",
-              'category': "FOC Bottle",
-              'price': 0.0,
-              'qty': foc,
-              'agreementType': '',
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
-        }
-        if (data.containsKey("M_FOC_BOTTLES")) {
-          final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-
-          if (mfoc > 0) {
-            productsList.add({
-              'productName': "FOC Bottle",
-              'category': "FOC Bottle",
-              'price': 0.0,
-              'qty': mfoc,
-              'agreementType': '',
-              'plan': "",
-              'productId': "",
-              'returnProductId': "",
-              'imageUrl': "",
-            });
-          }
-        }
-
         if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
           final Map<String, dynamic> productsMap =
-              (data["PRODUCTS"] is Map<String, dynamic>)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] is Map<String, dynamic>)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
+
               double productPrice = (product["PRICE"] ?? 0).toDouble();
-              String plan = product["PLAN"] ?? "";
+              final plan = product["PLAN"] ?? "";
+              final category = product["CATEGORY"] ?? "";
+              final agreementType = product["AGREEMENT_TYPE"] ?? "";
+
+              ///  SKIP CONDITIONS
+              if ((category == "Accessories" && plan == "Facility") &&
+                  (agreementType == "NEW" || agreementType == "EXTRA")) {
+                return;
+              }
 
               if (plan.toLowerCase() == "facility") {
                 productPrice = 0.0;
@@ -12184,6 +12479,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
+                // 'price': (product["PRICE"] ?? 0).toDouble(),
                 'price': productPrice,
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
@@ -12218,7 +12514,7 @@ class CashierProvider with ChangeNotifier {
           });
         }
 
-        // 🔹 Add record to list
+        // ✅ Add to list
         customersCreditList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
           'customer phone': data["CUSTOMER_PHONE"] ?? "",
@@ -12226,11 +12522,11 @@ class CashierProvider with ChangeNotifier {
           'by cash': data["CASH"] ?? 0,
           'by card': data["CARD"] ?? 0,
           'totalAmount': grandTotalAmount,
-          'time': data["ADDED_BY_DATE"] is Timestamp
-              ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-              : null,
+          'time': data["ADDED_BY_DATE"] != null
+              ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.now(),
           'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
-          'products': productsList, // ✅ Added full products list
+          'products': productsList,
         });
       }
 
@@ -14435,7 +14731,6 @@ class CashierProvider with ChangeNotifier {
       final QuerySnapshot snapshot = await db
           .collection('BILLS')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_DATE',
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
@@ -15023,8 +15318,9 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchCouponReportsByRouteHeadCashier(DateTime startOfDay,
-      DateTime endOfDay, String regionID, String from) async {
+  Future<void> fetchCouponReportsByRouteHeadCashier(
+      DateTime startOfDay, DateTime endOfDay, String regionID, String from,
+      {String? staffId}) async {
     try {
       print("fome$from");
       print("regionId............$regionID");
@@ -15039,36 +15335,48 @@ class CashierProvider with ChangeNotifier {
       Set<String> uniqueCustomerPhones = {};
       QuerySnapshot snap;
       if (from == 'CASHIER') {
-        snap = await FirebaseFirestore.instance
+        Query q = FirebaseFirestore.instance
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionID)
             .where("COUPON_COUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay)
-            .get();
+            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+        snap = await q.get();
       } else if (from == 'sale') {
-        snap = await FirebaseFirestore.instance
+        Query q = FirebaseFirestore.instance
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionID)
             .where("COUPON_COUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay)
-            .get();
+            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+        snap = await q.get();
       } else if (from == 'bmcash') {
-        snap = await FirebaseFirestore.instance
+        Query q = FirebaseFirestore.instance
             .collection("BILLS")
             .where("SETTLED_BY", isEqualTo: regionID)
             .where("COUPON_COUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay)
-            .get();
+            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+        snap = await q.get();
       } else {
-        snap = await FirebaseFirestore.instance
+        Query q = FirebaseFirestore.instance
             .collection("BILLS")
             .where("COUPON_COUNT", isGreaterThan: 0)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay)
-            .get();
+            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+        if (staffId != null && staffId.isNotEmpty) {
+          q = q.where("ADDED_BY_ID", isEqualTo: staffId);
+        }
+        snap = await q.get();
       }
 
       for (var doc in snap.docs) {
@@ -16437,7 +16745,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> submitCouponTransfer(
-      BuildContext context, String cashierId) async {
+      BuildContext context, String cashierId)
+  async {
     try {
       isSubmittingCouponTransfer = true;
       notifyListeners();
@@ -16520,7 +16829,8 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchSelectedStaffCoupons(String staffId) async {
+  Future<void> fetchSelectedStaffCoupons(String staffId)
+  async {
     if (isFetchingStaffCoupons) return;
 
     try {
@@ -16692,7 +17002,6 @@ class CashierProvider with ChangeNotifier {
     List<Map<String, dynamic>> tempFiltered = allReportData.where((data) {
       bool tabMatch = true;
 
-
       if (selectedReportTab == 'Warehouse') {
         tabMatch = data['jobRole'] == 'Store Manager';
       } else if (selectedReportTab == 'Driver') {
@@ -16722,9 +17031,7 @@ class CashierProvider with ChangeNotifier {
     Map<String, Map<String, dynamic>> groupedMap = {};
 
     for (var item in tempFiltered) {
-
-      String key =
-          "${item['date']}_${item['time']}_${item['staffId']}";
+      String key = "${item['date']}_${item['time']}_${item['staffId']}";
 
       if (!groupedMap.containsKey(key)) {
         groupedMap[key] = {
@@ -16735,8 +17042,7 @@ class CashierProvider with ChangeNotifier {
         };
       }
 
-      groupedMap[key]!['coupons'][item['couponId']] =
-          item['count'] ?? 0;
+      groupedMap[key]!['coupons'][item['couponId']] = item['count'] ?? 0;
     }
 
     // STEP 3: ASSIGN GROUPED RESULT
@@ -18128,42 +18434,17 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> prepareSalesByCashSummaryForScreen({
-    required BuildContext context,
     String? staffName,
     List<String>? staffRoutes,
-    String? staffId,
     String? fromWhere,
+    String? staffId,
   }) async {
     if (staffName != null) searchStaffName = staffName;
     if (staffRoutes != null) searchStaffRoute = staffRoutes;
 
     try {
-      // Normalize searchStaffId to the numeric STAFF_ID used in bills
-      String? targetNumericId;
-      if (fromWhere == "ROUTE" || isRouteReportSelected) {
-        searchStaffId = "All";
-        searchStaffName = "All";
-      } else if (staffId != null) {
-        // Try to find the numeric ID from the searched list
-        final staff = searchedSalesMansList
-            .cast<SearchSalesmanDetailsModel?>()
-            .firstWhere(
-                (item) => item?.staffId == staffId || item?.docId == staffId,
-                orElse: () => null);
-        if (staff != null) {
-          targetNumericId = staff.staffId;
-          searchStaffId = staff.staffId; // Use numeric ID for consistency
-          searchStaffName = staff.staffName;
-        } else {
-          targetNumericId = staffId;
-          searchStaffId = staffId;
-        }
-      }
-
-      // Grouping data by salesman UID
       final Map<String, Map<String, dynamic>> salesmanGroups = {};
 
-      // Helper to initialize or update salesman data
       void updateSalesmanData(
           String id, String name, String route, String field, double value) {
         if (!salesmanGroups.containsKey(id)) {
@@ -18172,7 +18453,6 @@ class CashierProvider with ChangeNotifier {
             'name': name,
             'route': route,
             'CASH_SALE_QTY': 0.0,
-            'CARD_SALE_QTY': 0.0,
             'CR_SALE_QTY': 0.0,
             'FREE': 0.0,
             'M_FOC': 0.0,
@@ -18195,181 +18475,169 @@ class CashierProvider with ChangeNotifier {
             'EXCESS_SHORT': 0.0,
           };
         }
+
         salesmanGroups[id]![field] =
             (salesmanGroups[id]![field] ?? 0.0) + value;
       }
 
-      // Pre-populate if in Route mode to show everyone even with 0 sales
-      if (searchStaffId == "All" || isRouteReportSelected) {
-        for (var staff in searchedSalesMansList) {
-          updateSalesmanData(staff.staffId, staff.staffName,
-              staff.routeNumber.join(","), "", 0.0);
-        }
-      } else if (targetNumericId != null) {
-        // Find the specific staff details for pre-population
-        final staff = searchedSalesMansList
-            .cast<SearchSalesmanDetailsModel?>()
-            .firstWhere((item) => item?.staffId == targetNumericId,
-                orElse: () => null);
-        if (staff != null) {
-          updateSalesmanData(staff.staffId, staff.staffName,
-              staff.routeNumber.join(","), "", 0.0);
-        } else {
-          updateSalesmanData(targetNumericId, searchStaffName,
-              searchStaffRoute.join(","), "", 0.0);
-        }
+      // ================= PRELOAD STAFF =================
+      List<SearchSalesmanDetailsModel> staffToProcess = [];
+
+      if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+        // Create a mock staff details object for the single executive
+        final mockStaff = SearchSalesmanDetailsModel(staffId, staffId,
+            searchStaffName, '', [], [], '', '', true, 0.0, '');
+        staffToProcess = [mockStaff];
+      } else {
+        staffToProcess = isRouteReportSelected
+            ? searchedSalesMansList
+            : searchedSalesMansList.where((s) => s.isSelected).toList();
       }
 
-      // Processing Bills
+      for (var staff in staffToProcess) {
+        final sid = staff.staffId;
+        final sname = staff.staffName;
+        final sroute = staff.routeNumber.isNotEmpty
+            ? staff.routeNumber.first.toString()
+            : '';
+        updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY', 0);
+      }
+
+      // ================= PROCESS BILLS =================
+
       todayBillsMap.forEach((billId, billData) {
         final String sid = (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
-
-        // Filter by specific staff if not in Route mode
-        if (searchStaffId != "All" && sid != targetNumericId) {
-          return;
-        }
         final String sname =
             (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
                 .toString();
         final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString();
 
-        final List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
+        /// 🔥 FIXED PAYMENT TYPE HANDLING
+        List<String> paymentList = [];
+        final paymentTypeRaw = billData['PAYMENT_TYPE'];
+
+        if (paymentTypeRaw is List) {
+          paymentList = List<String>.from(paymentTypeRaw);
+        } else if (paymentTypeRaw is String) {
+          paymentList = [paymentTypeRaw];
+        }
+
+        bool isCash = paymentList.any((p) => p.toUpperCase() == 'CASH');
+        bool isCredit = paymentList.any((p) => p.toUpperCase() == 'CREDIT');
+        bool isCard = paymentList.any((p) => p.toUpperCase() == 'CARD');
+
         final String billTaxCategory =
-            (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+            (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString().toUpperCase();
+
         final List<dynamic> couponDetailsList =
-            (billData['COUPON_DETAILS'] as List<dynamic>?) ?? [];
+            (billData['COUPON_DETAILS'] as List?) ?? [];
 
-        bool isCash =
-            paymentList.any((p) => p.toString().toUpperCase() == 'CASH');
-        bool isCredit =
-            paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
-        bool isCard =
-            paymentList.any((p) => p.toString().toUpperCase() == 'CARD');
-
-        // 5 Gallon Quantities
         double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+
         double couponCount = couponDetailsList.fold(
             0.0,
             (sum, entry) =>
                 sum +
                 ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
                     .toDouble());
+
         double foc = (billData['FOC_BOTTLES'] ?? 0).toDouble();
         double mfoc = (billData['M_FOC_BOTTLES'] ?? 0).toDouble();
 
-        if (isCash)
-          updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY',
-              (filled - couponCount).toDouble());
-        if (isCard)
-          updateSalesmanData(sid, sname, sroute, 'CARD_SALE_QTY',
-              (filled - couponCount).toDouble());
-        if (isCredit)
-          updateSalesmanData(sid, sname, sroute, 'CR_SALE_QTY',
-              (filled - couponCount).toDouble());
+        if (isCash) {
+          updateSalesmanData(
+              sid, sname, sroute, 'CASH_SALE_QTY', filled - couponCount);
+        }
+
+        if (isCredit) {
+          updateSalesmanData(
+              sid, sname, sroute, 'CR_SALE_QTY', filled - couponCount);
+        }
+
         updateSalesmanData(sid, sname, sroute, 'FREE', foc);
         updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
         updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
 
         double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+
         updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
 
         if (isCash) {
           updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH',
               (billData['CASH'] ?? 0).toDouble());
+
           double cash5g = 0;
+
           if (billTaxCategory == 'INCLUDING') {
-            cash5g = ((filled - couponCount) *
-                (billData['CUSTOMER_PRICE'] ?? 0) /
-                1.05);
-          } else {
             cash5g =
-                ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0));
+                ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0)) /
+                    1.05;
+          } else {
+            cash5g = (filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0);
           }
+
           updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
         }
 
-        if (isCard)
-          updateSalesmanData(sid, sname, sroute, 'CARD_SALES',
-              (filled - couponCount).toDouble());
+        if (isCard) {
+          updateSalesmanData(
+              sid, sname, sroute, 'CARD_SALES', filled - couponCount);
+        }
 
-        // Specific category amounts
-        if (billData['PRODUCTS'] != null && billData['PRODUCTS'] is Map) {
+        // ============ PRODUCT CATEGORY SALES =============
+
+        if (billData['PRODUCTS'] is Map) {
           (billData['PRODUCTS'] as Map).forEach((key, product) {
             if (product is Map) {
               String name = (product['NAME'] ?? '').toString().toUpperCase();
-              double vatAmount =
-                  (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
-              final category =
-                  (product['CATEGORY'] ?? "").toString().toUpperCase();
 
-              if (name.contains('MANUAL PUMP'))
-                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', vatAmount);
-              else if (name.contains('HOT & COOL DISPENSER'))
-                updateSalesmanData(
-                    sid, sname, sroute, 'COOLER_SALE', vatAmount);
-              else if (name.contains('MINI WATER DISPENSER'))
-                updateSalesmanData(
-                    sid, sname, sroute, 'DISPENSER_AMNT', vatAmount);
-              else if (name.contains('COUPON BOOK'))
-                updateSalesmanData(
-                    sid, sname, sroute, 'COUPON_BOOK_SALE', vatAmount);
-              else if (category.contains('PET BOTTLE') ||
-                  category.contains('TISSUE'))
-                updateSalesmanData(
-                    sid, sname, sroute, 'PET_TISSUE_AMNT', vatAmount);
+              double qty = (product['QUANTITY'] ?? 0).toDouble();
+              double price = (product['PRICE'] ?? 0).toDouble();
+
+              if (name.contains('COOLER')) {
+                updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', qty);
+              } else if (name.contains('PUMP')) {
+                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', qty);
+              } else if (name.contains('DISPENSER')) {
+                updateSalesmanData(sid, sname, sroute, 'DISPENSER_AMNT', qty);
+              } else if (name.contains('COUPON BOOK')) {
+                updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', qty);
+              } else if (name.contains('PET') || name.contains('TISSUE') || name.contains('330ML')) {
+                updateSalesmanData(sid, sname, sroute, 'PET_TISSUE_AMNT', qty);
+              }
             }
           });
         }
+        // ============ BOTTLE DEPOSIT =============
 
-        // Coupon Book from COUPON_DATA (purchases)
-        if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
-          final couponDataMap = billData['COUPON_DATA'] as Map<String, dynamic>;
-          couponDataMap.forEach((key, value) {
-            if (value is Map) {
-              final price = (value['PRICE'] ?? 0).toDouble();
-              final qty = (value['QUANTITY'] ?? 0).toDouble();
-              updateSalesmanData(
-                  sid, sname, sroute, 'COUPON_BOOK_SALE', price * qty);
-            }
-          });
-        }
+        if (billData['FIVE_GALLON_BOTTLE'] is Map) {
+          double depQty =
+              (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
+          double depPrice =
+              (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0).toDouble();
 
-        // Bottle Deposit
-        if (billData['FIVE_GALLON_BOTTLE'] != null &&
-            billData['FIVE_GALLON_BOTTLE'] is Map) {
-          final agreementType = (billData['AGREEMENT_TYPE'] ?? "").toString();
-          if (agreementType == "NEW" || agreementType == "EXTRA") {
-            double depQty =
-                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
-            double depPrice =
-                (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
-                    .toDouble();
-            updateSalesmanData(
-                sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
-          }
+          updateSalesmanData(
+              sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty);
         }
       });
 
-      // Processing Lost Adjustments
+      // ================= LOST ADJUSTMENTS =================
+
       todayLostAdjustmentMap.forEach((id, data) {
         final sid = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
-
-        // Filter by specific staff if not in Route mode
-        if (searchStaffId != "All" && sid != targetNumericId) {
-          return;
-        }
-
         final sname = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
         final sroute = (data['ROUTE_NUMBER'] ?? '').toString();
+
         updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
             (data['TOTAL_PRICE'] ?? 0).toDouble());
       });
 
-      // finalize rows and calculate totals
+      // ================= FINALIZE TOTALS =================
+
       salesByCashSummaryRows = [];
-      salesByCashSummaryTotals = {
+
+      Map<String, double> totals = {
         'CASH_SALE_QTY': 0,
-        'CARD_SALE_QTY': 0,
         'CR_SALE_QTY': 0,
         'FREE': 0,
         'M_FOC': 0,
@@ -18390,37 +18658,42 @@ class CashierProvider with ChangeNotifier {
         'TOTAL_CASH': 0,
       };
 
-      int slCount = 1;
       salesmanGroups.forEach((sid, data) {
-        // Filter by staff if provided
-        if (searchStaffId.isNotEmpty && searchStaffId != "All") {
-          if (sid != targetNumericId) return;
+        if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+          if (sid != staffId) return;
+        } else if (!isRouteReportSelected &&
+            searchStaffId.isNotEmpty &&
+            searchStaffId != "All") {
+          if (sid != searchStaffId) return;
         }
-        data['sl'] = slCount++;
+
         data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
-            data['CARD_SALE_QTY'] +
             data['CR_SALE_QTY'] +
             data['FREE'] +
             data['M_FOC'] +
             data['COUPON_FOC'] +
             data['COUPON_LEAF'];
+
         data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
+
         data['LIQUID_CASH'] = data['TOTAL_CASH'];
 
         salesByCashSummaryRows.add(data);
 
-        salesByCashSummaryTotals.forEach((key, value) {
-          salesByCashSummaryTotals[key] = value + (data[key] ?? 0.0);
+        totals.forEach((key, value) {
+          totals[key] = value + (data[key] ?? 0.0);
         });
       });
+
+      salesByCashSummaryTotals = totals;
+
       notifyListeners();
     } catch (e) {
       print("Error preparing Sales By Cash summary: $e");
     }
   }
 
-  Future<void> downloadSalesByCashSummaryPDF(
-    BuildContext context, {
+  Future<void> downloadSalesByCashSummaryPDF({
     String? staffName,
     String? fromWhere,
     String? staffId,
@@ -18430,19 +18703,23 @@ class CashierProvider with ChangeNotifier {
     isSalesByCashPdfLoading = true;
     notifyListeners();
     try {
-      DateTime now = cashierModeOfsaleDateFilterTime;
+      DateTime now = selectedCashierDateTime;
       DateTime start = DateTime(now.year, now.month, now.day);
       DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      // Normalize staffId to numeric if provided
       String? effectiveStaffId = staffId;
       if (staffId != null && !isRouteReportSelected) {
-        final staff = searchedSalesMansList
-            .cast<SearchSalesmanDetailsModel?>()
-            .firstWhere(
-                (item) => item?.staffId == staffId || item?.docId == staffId,
-                orElse: () => null);
-        if (staff != null) effectiveStaffId = staff.staffId;
+        if (fromWhere == "SALES_EXECUTIVE") {
+          effectiveStaffId = staffId;
+        } else {
+          try {
+            final staff = searchedSalesMansList
+                .cast<SearchSalesmanDetailsModel>()
+                .firstWhere(
+                    (item) => item.staffId == staffId || item.docId == staffId);
+            effectiveStaffId = staff.staffId;
+          } catch (_) {}
+        }
       }
 
       if (isRouteReportSelected && routeNumber != null && regionId != null) {
@@ -18453,10 +18730,9 @@ class CashierProvider with ChangeNotifier {
       }
 
       await prepareSalesByCashSummaryForScreen(
-        context: context,
         staffName: staffName,
-        staffId: staffId,
         fromWhere: fromWhere,
+        staffId: staffId,
       );
       if (salesByCashSummaryRows.isEmpty) {
         isSalesByCashPdfLoading = false;
@@ -18466,10 +18742,11 @@ class CashierProvider with ChangeNotifier {
 
       final service = SalesByCashSheetPdfService();
       await service.generateSalesByCashPDF(
-        dateText:
-            DateFormat('dd-MM-yyyy').format(cashierModeOfsaleDateFilterTime),
+        dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
+        staffName: staffName,
+        fromWhere: fromWhere,
       );
     } catch (e) {
       print("Error exporting PDF: $e");
@@ -18479,8 +18756,7 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> downloadSalesByCashSummaryExcel(
-    BuildContext context, {
+  Future<void> downloadSalesByCashSummaryExcel({
     String? staffName,
     String? fromWhere,
     String? staffId,
@@ -18490,19 +18766,23 @@ class CashierProvider with ChangeNotifier {
     isSalesByCashExcelLoading = true;
     notifyListeners();
     try {
-      DateTime now = cashierModeOfsaleDateFilterTime;
+      DateTime now = selectedCashierDateTime;
       DateTime start = DateTime(now.year, now.month, now.day);
       DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      // Normalize staffId to numeric if provided
       String? effectiveStaffId = staffId;
       if (staffId != null && !isRouteReportSelected) {
-        final staff = searchedSalesMansList
-            .cast<SearchSalesmanDetailsModel?>()
-            .firstWhere(
-                (item) => item?.staffId == staffId || item?.docId == staffId,
-                orElse: () => null);
-        if (staff != null) effectiveStaffId = staff.staffId;
+        if (fromWhere == "SALES_EXECUTIVE") {
+          effectiveStaffId = staffId;
+        } else {
+          try {
+            final staff = searchedSalesMansList
+                .cast<SearchSalesmanDetailsModel>()
+                .firstWhere(
+                    (item) => item.staffId == staffId || item.docId == staffId);
+            effectiveStaffId = staff.staffId;
+          } catch (_) {}
+        }
       }
 
       if (isRouteReportSelected && routeNumber != null && regionId != null) {
@@ -18513,10 +18793,9 @@ class CashierProvider with ChangeNotifier {
       }
 
       await prepareSalesByCashSummaryForScreen(
-        context: context,
         staffName: staffName,
-        staffId: staffId,
         fromWhere: fromWhere,
+        staffId: staffId,
       );
       if (salesByCashSummaryRows.isEmpty) {
         isSalesByCashExcelLoading = false;
@@ -18526,10 +18805,11 @@ class CashierProvider with ChangeNotifier {
 
       final service = SalesByCashSheetExcelService();
       await service.generateSalesByCashExcel(
-        dateText:
-            DateFormat('dd-MM-yyyy').format(cashierModeOfsaleDateFilterTime),
+        dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
+        staffName: staffName,
+        fromWhere: fromWhere,
       );
     } catch (e) {
       print("Error exporting Excel: $e");

@@ -342,6 +342,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["VACATION_STATUS"] = "NO";
       focMap["REMARKS"] = enquiryCustomerRemarkCt.text;
       focMap["DELIVERY_DAY"] = selectedDeliveryDays;
+      focMap["DELIVERY_DAY"] = selectedDeliveryDays;
       focMap["LOCATION"] = enquiryCustomerLocationCt.text;
       focMap["CUSTOMER_PRICE"] = waterPrice;
       focMap["CURRENT_WEEKLY_CONSUMPTION"] =
@@ -470,6 +471,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       focMap["VACATION_STATUS"] = "NO";
       focMap["REMARKS"] = enquiryCustomerRemarkCt.text;
+      focMap["DELIVERY_DAY"] = selectedDeliveryDays;
       focMap["DELIVERY_DAY"] = selectedDeliveryDays;
       focMap["LOCATION"] = enquiryCustomerLocationCt.text;
       focMap["CUSTOMER_PRICE"] = waterPrice;
@@ -2086,6 +2088,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     bool isFromTask,
   ) async {
     log("Document Id : $docId");
+    log("Document Id : $docId");
     print("Adding enquiry from $fromWhere with docId $docId");
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
@@ -2241,6 +2244,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
     enquiryMap["VACATION_STATUS"] = "NO";
     enquiryMap["REMARKS"] = enquiryCustomerRemarkCt.text;
+    enquiryMap["DELIVERY_DAY"] = selectedDeliveryDays;
     enquiryMap["DELIVERY_DAY"] = selectedDeliveryDays;
     enquiryMap["LOCATION"] = enquiryCustomerLocationCt.text;
     // enquiryMap["CUSTOMER_PRICE"]=waterPrice;
@@ -2486,6 +2490,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       customerMap["VACATION_STATUS"] = "NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
+      customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
       customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
       // customerMap["CUSTOMER_PRICE"] =waterPrice;
@@ -3058,6 +3063,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["VACATION_STATUS"] = "NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
       customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
+      customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
       customerMap["CUSTOMER_PRICE"] = waterPrice;
       customerMap["CURRENT_WEEKLY_CONSUMPTION"] =
@@ -3274,6 +3280,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["VACATION_STATUS"] = "NO";
     enquiryMap["REMARKS"] = enquiryCustomerRemarkCt.text;
     enquiryMap["DELIVERY_DAY"] = selectedDeliveryDays;
+    enquiryMap["DELIVERY_DAY"] = selectedDeliveryDays;
     enquiryMap["LOCATION"] = enquiryCustomerLocationCt.text;
     enquiryMap["CUSTOMER_PRICE"] = waterPrice;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"] =
@@ -3415,6 +3422,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
       enquiryMap["VACATION_STATUS"] = "NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
+      customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
       customerMap["DELIVERY_DAY"] = selectedDeliveryDays;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
       customerMap["CUSTOMER_PRICE"] = waterPrice;
@@ -3653,6 +3661,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       selectedDeliveryDays = [];
     }
+    enquiryCustomerDeliveryDayCt.text = customerDetails.serviceDay.join(', ');
+    if (customerDetails.serviceDay.isNotEmpty) {
+      selectedDeliveryDays = List<String>.from(customerDetails.serviceDay);
+    } else {
+      selectedDeliveryDays = [];
+    }
     selectedCustomerCategory = customerDetails.classification;
     currentIndexName = customerDetails.classification;
     enquiryBuildingLocationLatitude = customerDetails.latitude;
@@ -3834,6 +3848,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerCurrentSupplierIdCt.clear();
     enquiryCustomerDeliveryDayCt.clear();
     selectedDeliveryDays.clear();
+    selectedDeliveryDays.clear();
     existingFacilityCt.text = "0";
     existingDepositCt.text = "0";
     enquiryFollowUpDate = DateTime.now();
@@ -3841,6 +3856,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryBuildingLocationLongitude = 0;
     enquiryBottlePrice = 0;
     enquiryCustomerDeliveryDayCt.text = "";
+    selectedDeliveryDays.clear();
     selectedDeliveryDays.clear();
     paymentMode = "";
     paymentTerm = "";
@@ -6179,6 +6195,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     addMap["LATITUDE"] = enquiryBuildingLocationLatitude;
     addMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
     addMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
+    addMap["DELIVERY_DAY"] = selectedDeliveryDays;
     addMap["DELIVERY_DAY"] = selectedDeliveryDays;
     await db.collection("BUILDINGS").doc(key).set(addMap);
   }

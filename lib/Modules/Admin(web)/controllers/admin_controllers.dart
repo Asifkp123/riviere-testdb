@@ -40,6 +40,8 @@ import 'admin_web_controller.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 import 'package:universal_html/html.dart' as html;
 import 'dart:ui' as ui;
+import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Salesman/models/serviceAgreement_model.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as web_file;
@@ -613,8 +615,97 @@ class AdminProvider with ChangeNotifier {
   List<pm.ProductModel> currentProductsAd = [];
   double customerBottlePriceAd = 0;
   Map<String, int> originalProductsMapAd = {};
+  Map<String, String> originalProductsPlanMapAd = {};
+  Map<String, CouponModel> customerCouponsAd = {};
+  Map<String, Map<String, int>> originalCouponsMapAd = {};
+  bool isLoadingCouponsAd = false;
+  
+  List<CouponModel> availableCouponsAd = [];
+  bool isLoadingAvailableCouponsAd = false;
 
-  void initializeAgreementAd(CustomerDetailsModel customerData) {
+  Future<void> fetchCustomerCouponsAd(String customerId) async {
+    print(customerId);
+    print("customerId");
+    isLoadingCouponsAd = true;
+    notifyListeners();
+    try {
+      final couponSnapshot = await db
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .collection('COUPONS')
+          .get();
+
+      customerCouponsAd = {};
+      originalCouponsMapAd = {};
+      if (couponSnapshot.docs.isNotEmpty) {
+        for (var doc in couponSnapshot.docs) {
+          final coupon = CouponModel.fromMap(doc.data());
+          customerCouponsAd[doc.id] = coupon;
+          originalCouponsMapAd[doc.id] = {
+            "STOCK": coupon.currentStock,
+            "LEAF": coupon.totalLeaf,
+          };
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching coupons: $e');
+    }
+    isLoadingCouponsAd = false;
+    notifyListeners();
+  }
+
+  Future<void> fetchAvailableCouponsAd(String regionId) async {
+    isLoadingAvailableCouponsAd = true;
+    notifyListeners();
+    try {
+      final query = await db
+          .collection("COUPONS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+
+      availableCouponsAd = query.docs.map((doc) => CouponModel.fromMap(doc.data())).toList();
+    } catch (e) {
+      debugPrint("Error fetching available coupons: $e");
+    } finally {
+      isLoadingAvailableCouponsAd = false;
+      notifyListeners();
+    }
+  }
+
+  void toggleAvailableCouponSelectionAd(int index) {
+    if (index >= 0 && index < availableCouponsAd.length) {
+      availableCouponsAd[index] = availableCouponsAd[index].copyWith(
+        isSelected: !(availableCouponsAd[index].isSelected ?? false),
+      );
+      notifyListeners();
+    }
+  }
+
+  void incrementCouponAd(String couponId) {
+    if (customerCouponsAd.containsKey(couponId)) {
+      final coupon = customerCouponsAd[couponId]!;
+      customerCouponsAd[couponId] = coupon.copyWith(
+        currentStock: coupon.currentStock + 1,
+        totalLeaf: coupon.totalLeaf + 1,
+      );
+      notifyListeners();
+    }
+  }
+
+  void decrementCouponAd(String couponId) {
+    if (customerCouponsAd.containsKey(couponId)) {
+      final coupon = customerCouponsAd[couponId]!;
+      if (coupon.currentStock > 0 || coupon.totalLeaf > 0) {
+        customerCouponsAd[couponId] = coupon.copyWith(
+          currentStock: coupon.currentStock > 0 ? coupon.currentStock - 1 : 0,
+          totalLeaf: coupon.totalLeaf > 0 ? coupon.totalLeaf - 1 : 0,
+        );
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
     originalFiveGallonDepositAd = customerData.fiveGallonBottle.deposit.toInt();
     originalFiveGallonFacilityAd = (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
     customerBottlePriceAd = customerData.customerPrice;
@@ -626,6 +717,7 @@ class AdminProvider with ChangeNotifier {
     currentProductsAd = customerData.products.values.map((p) {
       final prod = p as ProductsModel;
       originalProductsMapAd[prod.productId] = prod.quantity;
+      originalProductsPlanMapAd[prod.productId] = prod.plans.isEmpty ? 'Sale' : prod.plans;
       return pm.ProductModel(
         prod.productId,
         prod.productImage,
@@ -633,7 +725,7 @@ class AdminProvider with ChangeNotifier {
         prod.price,
         prod.quantity,
         true, // isSelected
-        prod.plans,
+        prod.plans.isEmpty ? 'Sale' : prod.plans,
         prod.productCategory,
         0.0, // offerPrice
         0.0, // offPrice
@@ -647,6 +739,8 @@ class AdminProvider with ChangeNotifier {
     }).toList();
     
     notifyListeners();
+    await fetchCustomerCouponsAd(customerData.customerId);
+    await fetchAvailableCouponsAd(customerData.regionId);
   }
 
   void incrementAdFiveGallonDeposit() {
@@ -683,6 +777,11 @@ class AdminProvider with ChangeNotifier {
       item.salesCount--;
       notifyListeners();
     }
+  }
+
+  void setProductPlanAd(pm.ProductModel item, String plan) {
+    item.plans = plan;
+    notifyListeners();
   }
 
   void addExtraProductAd(ProductClass product, CustomerDetailsModel customerData) {
@@ -725,7 +824,8 @@ class AdminProvider with ChangeNotifier {
     for (var item in currentProductsAd) {
       int initialQty = originalProductsMapAd[item.productId] ?? 0;
       if (item.salesCount > initialQty) {
-        total += (item.salesCount - initialQty) * item.price;
+        double price = (item.plans == 'Facility') ? 0.0 : item.price;
+        total += (item.salesCount - initialQty) * price;
       }
     }
     return total;
@@ -762,7 +862,8 @@ class AdminProvider with ChangeNotifier {
             "IMAGE_URL": item.productImage,
             "CATEGORY": item.productCategory,
           };
-          extraAmount += diff * item.price;
+          double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
+          extraAmount += diff * itemPrice;
         }
       }
 
@@ -832,8 +933,33 @@ class AdminProvider with ChangeNotifier {
         await db.collection("SERVICE_AGREEMENTS").doc(docId).set(lostMap);
       }
 
-      if ((extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) || 
-          (cancelBottlesTotal > 0 || cancelProducts.isNotEmpty)) {
+      // 5. Identify Coupon changes
+      bool couponsChanged = false;
+      for (var entry in customerCouponsAd.entries) {
+        final original = originalCouponsMapAd[entry.key];
+        if (original != null && 
+            (original["STOCK"] != entry.value.currentStock || 
+             original["LEAF"] != entry.value.totalLeaf)) {
+          couponsChanged = true;
+          break;
+        }
+      }
+
+      bool productsChanged = false;
+      for (var item in currentProductsAd) {
+        int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        String initialPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+        if (item.salesCount != initialQty || item.plans != initialPlan) {
+          productsChanged = true;
+          break;
+        }
+      }
+
+      if ((extraDeposit > 0 || extraFacility > 0) || 
+          (cancelBottlesTotal > 0) ||
+          productsChanged ||
+          couponsChanged ||
+          availableCouponsAd.any((c) => c.isSelected ?? false)) {
         
         // 5. ALSO Update the CUSTOMERS document to keep it in sync
         Map<String, dynamic> updatedProductsMap = {};
@@ -849,7 +975,83 @@ class AdminProvider with ChangeNotifier {
           };
         }
 
-        // 6. Recalculate 'inHandProducts' structure which Customer Care widgets rely on
+        // 6. Update coupons if any changes were made
+        if (customerCouponsAd.isNotEmpty) {
+          for (var entry in customerCouponsAd.entries) {
+            await db
+                .collection("CUSTOMERS")
+                .doc(customerData.customerId)
+                .collection("COUPONS")
+                .doc(entry.key)
+                .update({
+              "CURRENT_STOCK": entry.value.currentStock,
+              "TOTAL_LEAF": entry.value.totalLeaf,
+            });
+          }
+        }
+
+        // 7. Purchase new coupons
+        final selectedNewCoupons = availableCouponsAd.where((c) => c.isSelected ?? false).toList();
+        if (selectedNewCoupons.isNotEmpty) {
+          for (var coupon in selectedNewCoupons) {
+            Map<String, dynamic> couponDataToStore = {
+              'BOTTLE_COUNT': coupon.leafCount, // Assuming 1 leaf = 1 bottle for these books
+              'COUPON_ID': coupon.couponId,
+              'IMAGE_URL': coupon.imageUrl,
+              'COUPON_PRICE': coupon.price,
+              'OFFER_PRICE': coupon.offerPrice,
+              'LEAF_COUNT': coupon.leafCount,
+              'TOTAL_LEAF': coupon.leafCount,
+              'CURRENT_STOCK': coupon.leafCount,
+              'NAME': coupon.name,
+              'REGION': coupon.region,
+              'SYMBOL': coupon.symbol,
+              'USED_LEAF_COUNT': 0,
+            };
+
+            // Check if customer already has this coupon to add to it 
+            // otherwise set new
+            final docRef = db
+                .collection("CUSTOMERS")
+                .doc(customerData.customerId)
+                .collection("COUPONS")
+                .doc(coupon.couponId);
+            
+            final doc = await docRef.get();
+            if (doc.exists) {
+              final existingData = doc.data()!;
+              int existingTotal = (existingData['TOTAL_LEAF'] ?? 0).toInt();
+              int existingStock = (existingData['CURRENT_STOCK'] ?? 0).toInt();
+              
+              await docRef.update({
+                'TOTAL_LEAF': existingTotal + coupon.leafCount,
+                'CURRENT_STOCK': existingStock + coupon.leafCount,
+              });
+            } else {
+              await docRef.set(couponDataToStore);
+            }
+
+            // Record Purchase
+            String purchaseId = "${timestamp}_${coupon.couponId}";
+            Map<String, dynamic> purchaseMap = {
+              "PURCHASE_ID": purchaseId,
+              "CUSTOMER_ID": customerData.customerId,
+              "CUSTOMER_NAME": customerData.customerName,
+              "COUPON_ID": coupon.couponId,
+              "COUPON_NAME": coupon.name,
+              "COUPON_PRICE": coupon.price,
+              "QUANTITY": 1,
+              "TOTAL_AMOUNT": coupon.price,
+              "ADDED_BY_ID": userData["userId"] ?? "",
+              "ADDED_BY_NAME": userData["userName"] ?? "",
+              "ADDED_TIME": FieldValue.serverTimestamp(),
+              "STATUS": "COMPLETED",
+            };
+            await db.collection("COUPON_PURCHASE_DETAILS").doc(purchaseId).set(purchaseMap);
+          }
+        }
+
+        // 7. Recalculate 'inHandProducts' structure which Customer Care widgets rely on
         // First wait for the new agreement(s) to be fully available (minor delay for safety)
         await Future.delayed(const Duration(milliseconds: 500));
         await fetchInHandProducts(customerData.customerId);
@@ -859,13 +1061,62 @@ class AdminProvider with ChangeNotifier {
             "DEPOSIT": currentFiveGallonDepositAd,
             "FACILITY": currentFiveGallonFacilityAd,
             "TOTAL_PRICE": (currentFiveGallonDepositAd + currentFiveGallonFacilityAd) * customerBottlePriceAd,
-            "TOTAL_COUNT": currentFiveGallonDepositAd + currentFiveGallonFacilityAd,
+            "TOTAL_COUNT": (currentFiveGallonDepositAd + currentFiveGallonFacilityAd).toDouble(),
             "DEPOSIT_PRICE": customerBottlePriceAd,
           },
           "PRODUCTS": updatedProductsMap,
           "inHandProducts": inHandProductData, // Use the recalculated results
           "UPDATED_AT": FieldValue.serverTimestamp(),
         });
+
+        // 8. Log the update to UPDATE_AGREEMENTS
+        String updateDocId = "${timestamp}_UPDATE";
+        Map<String, dynamic> updateHistoryMap = {
+          "ENQUIRY_ID": updateDocId,
+          "CUSTOMER_CATEGORY": customerData.classification,
+          "BUILDING_NAME": customerData.buildingName,
+          "BUILDING_ID": customerData.buildingId,
+          "CUSTOMER_NAME": customerData.customerName,
+          "CUSTOMER_PHONE": customerData.customerPhone,
+          "CUSTOMER_ID": customerData.customerId,
+          "ROUTE_NUMBER": customerData.route,
+          "BUILDING_NUMBER": customerData.buildingNumber,
+          "DND_STATUS": customerData.dndStatus,
+          "RECENTLY_ADDED": "NO",
+          "VACATION_STATUS": customerData.vacationRemarks.isNotEmpty ? "YES" : "NO",
+          "ENQUIRY_STATUS": "COMPLETED",
+          "FOLLOWUP_STATUS": "COMPLETED",
+          "ROOM_NUMBER": customerData.roomNumber,
+          "FLOOR": customerData.floor,
+          "REQUIRED_BOTTLES": currentFiveGallonDepositAd,
+          "DSR_BOTTLES": currentFiveGallonFacilityAd,
+          "CUSTOMER_PRICE": customerData.customerPrice,
+          "VAT_AMOUNT": customerData.totalVatAmount,
+          "ENQUIRY_DATE": FieldValue.serverTimestamp(),
+          "FOLLOW_UP_DATE": FieldValue.serverTimestamp(),
+          "ADDED_DATE": FieldValue.serverTimestamp(),
+          "WHATSAPP_NUMBER": customerData.whatsappNumber,
+          "DELIVERY_DAY": customerData.serviceDay,
+          "EMAIL_ID": customerData.email,
+          "LOCATION": customerData.location,
+          "STREET_NAME": customerData.streetName,
+          "MAIN_ROAD": customerData.mainRoad,
+          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_ID": userData["userId"] ?? "",
+          "LATITUDE": customerData.latitude,
+          "LONGITUDE": customerData.longitude,
+          "ADDED_ADMIN_TYPE": userData["job_role"] ?? "Admin",
+          "REGION": customerData.region,
+          "LAND_MARK": customerData.landMark,
+          "REMARKS": customerData.remarks,
+          "SECTION": customerData.section ?? "",
+          "CUSTOMER_STATUS": customerData.customerStatus,
+          "CUSTOMER_TAX_CATEGORY": customerData.customerTaxCategory ?? "",
+          "PRODUCTS": updatedProductsMap,
+          "COUPON_DATA": customerData.coupons,
+          "UPDATED_AT": FieldValue.serverTimestamp(),
+        };
+        await db.collection("UPDATE_AGREEMENTS").doc(updateDocId).set(updateHistoryMap);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Agreement updated successfully')),
@@ -1078,7 +1329,8 @@ class AdminProvider with ChangeNotifier {
   bool isAddingRegion = false;
 
   Future<void> addRegionsForAdmin(
-      BuildContext context, String from, String oldId) async {
+      BuildContext context, String from, String oldId)
+  async {
     try {
       isAddingRegion = true;
 
@@ -1349,7 +1601,8 @@ class AdminProvider with ChangeNotifier {
   /// Delete region
   bool isDeletingRegion = false;
   Future<void> deleteRegionForAdmin(
-      BuildContext context, String regionId) async {
+      BuildContext context, String regionId)
+  async {
     try {
       isDeletingRegion = true;
       notifyListeners();
@@ -16901,6 +17154,7 @@ String _searchQuery='';
     _selectedCityForUpdate = 'All';
     _selectedRouteNoForUpdate = 'Route';
     _selectedCustomerTypeForUpdate = 'Customer Type';
+    _lastUpdatedCustomerDoc = null;
     
     await fetchInitialUpdatedCustomersReport();
   }
@@ -16983,7 +17237,7 @@ String _searchQuery='';
     int pageSize = 10,
   }) async {
     try {
-      Query query = db.collection('UPDATED_CUSTOMERS');
+      Query query = db.collection('UPDATE_AGREEMENTS');
 
       // 1. apply filters
       if (regionQuery != null && regionQuery != "All" && regionQuery != "Region") {

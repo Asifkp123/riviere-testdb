@@ -859,77 +859,82 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                 }),
                 sizedBoxHT15,
                 if (widget.customerData.classification == "Watchman")
-                  Container(
-                    width: double.infinity,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    margin: const EdgeInsets.only(
-                        left: 3, right: 3, bottom: 16, top: 8),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: grey.withOpacity(0.1),
-                          spreadRadius: 0.5,
-                          blurRadius: 1,
-                          offset: const Offset(0, 1),
+                  Consumer<SalesExecutiveProvider>(
+                      builder: (context25, saleExPro, child) {
+                        if (saleExPro.approvedFocBottles == 0) return const SizedBox.shrink();
+                      return Container(
+                        width: double.infinity,
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        margin: const EdgeInsets.only(
+                            left: 3, right: 3, bottom: 16, top: 8),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0.5,
+                              blurRadius: 1,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Request Status",
-                          fontSize: font16,
-                          fontweight: wt500,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: "Request Status",
+                              fontSize: font16,
+                              fontweight: wt500,
+                            ),
+                            sizedBoxHT5,
+                            if (widget.customerData.classification == "Watchman")
+                              Consumer<SalesExecutiveProvider>(
+                                  builder: (context25, saleExPro, child) {
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text_Widget(
+                                        text:
+                                            "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottles",
+                                        color: black1111,
+                                        fontSize: font12),
+                                    Container(
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                          color: saleExPro.focRequestStatus ==
+                                                  "APPROVED"
+                                              ? greenFFE0
+                                              : saleExPro.focRequestStatus ==
+                                                      "PENDING"
+                                                  ? blue9CFE
+                                                  : redEE2E0,
+                                          borderRadius: const BorderRadius.all(
+                                              Radius.circular(80))),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 9, vertical: 7),
+                                      margin: const EdgeInsets.only(
+                                          right: 5, bottom: 5),
+                                      child: Text_Widget(
+                                          text: saleExPro.focRequestStatus,
+                                          color: saleExPro.focRequestStatus ==
+                                                  "APPROVED"
+                                              ? Colors.black87
+                                              : saleExPro.focRequestStatus ==
+                                                      "PENDING"
+                                                  ? Colors.white
+                                                  : redEE2E0,
+                                          fontSize: font13),
+                                    )
+                                  ],
+                                );
+                              }),
+                          ],
                         ),
-                        sizedBoxHT5,
-                        if (widget.customerData.classification == "Watchman")
-                          Consumer<SalesExecutiveProvider>(
-                              builder: (context25, saleExPro, child) {
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text_Widget(
-                                    text:
-                                        "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottles",
-                                    color: black1111,
-                                    fontSize: font12),
-                                Container(
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                      color: saleExPro.focRequestStatus ==
-                                              "APPROVED"
-                                          ? greenFFE0
-                                          : saleExPro.focRequestStatus ==
-                                                  "PENDING"
-                                              ? blue9CFE
-                                              : redEE2E0,
-                                      borderRadius: const BorderRadius.all(
-                                          Radius.circular(80))),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 9, vertical: 7),
-                                  margin: const EdgeInsets.only(
-                                      right: 5, bottom: 5),
-                                  child: Text_Widget(
-                                      text: saleExPro.focRequestStatus,
-                                      color: saleExPro.focRequestStatus ==
-                                              "APPROVED"
-                                          ? Colors.black87
-                                          : saleExPro.focRequestStatus ==
-                                                  "PENDING"
-                                              ? Colors.white
-                                              : redEE2E0,
-                                      fontSize: font13),
-                                )
-                              ],
-                            );
-                          }),
-                      ],
-                    ),
+                      );
+                    }
                   ),
                   Container(
                 padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),

@@ -936,6 +936,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 DateTime firstDate = DateTime(now.year, now.month, now.day);
                                 DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
                                 dateProvider.initializeServiceAgreementDate(now);
+                                smPro.getSalesManagerRoutesAndExecutives(regionId);
                                 smPro.selectedRoute="All";
                                 // Optionally, fetch data before navigation
                                  mainpro.fetchServiceAgreementsForSalesManager(
