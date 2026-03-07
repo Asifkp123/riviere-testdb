@@ -6971,7 +6971,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  ) async {
+  )
+  async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -6998,6 +6999,7 @@ class SalesManProvider extends ChangeNotifier {
         fiveGallonReturnFacility,
         returnFiveGallonTotalPrice,
         false,
+        focReturn: fiveGallonReturnFoc,
       );
 
       // salesMap["PRODUCTS"]=returnProductsMap;
@@ -7624,7 +7626,8 @@ class SalesManProvider extends ChangeNotifier {
     int facility,
     double totalPrice,
     bool isIncrement,
-  ) {
+      {int focReturn = 0,}
+      ) {
     final incrementValue = isIncrement ? 1 : -1;
     // if (callType == "LostAdjustment") {
     //   deposit = 0;
@@ -7639,6 +7642,10 @@ class SalesManProvider extends ChangeNotifier {
       updateMap['FIVE_GALLON_BOTTLE.FACILITY'] =
           FieldValue.increment(facility * incrementValue);
     }
+    if (focReturn != 0) {
+        updateMap['FIVE_GALLON_BOTTLE.RETURN_FOC'] =
+           FieldValue.increment(focReturn * incrementValue);
+   }
     if (totalPrice != 0) {
       updateMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] =
           FieldValue.increment(totalPrice * incrementValue);
@@ -7647,6 +7654,7 @@ class SalesManProvider extends ChangeNotifier {
       updateMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] =
           FieldValue.increment((deposit + facility) * incrementValue);
     }
+
   }
 
   void updateFiveGallonBottleForAdjustment(
@@ -7926,7 +7934,8 @@ class SalesManProvider extends ChangeNotifier {
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData}) async {
+      TicketModelSm? ticketData})
+  async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
@@ -8043,15 +8052,16 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     totalCount = deposit + facility;
-
+    final int returnFoc = agreementType == "RETURN" ? fiveGallonReturnFoc : 0;
     final fiveGallonData = {
       "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
       "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
       "DEPOSIT": deposit,
-      "FACILITY": facility,
+      "FACILITY": facility+ returnFoc,
       "TOTAL_PRICE": deposit * customerData.fiveGallonBottle.depositPrice,
-      "TOTAL_COUNT": totalCount,
+      "TOTAL_COUNT": totalCount+ returnFoc,
       'EXTRA_APPROVED_FOC_COUNT' : customerData.extraRequestedCount,
+      "RETURN_FOC": returnFoc,
     };
     String couponText = paymentControllers['Coupon']?.text ?? '';
     double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
@@ -8518,8 +8528,8 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void incrementFacilityReturnQuantity(int facility, int focBottle) {
-    int total = facility + focBottle;
+  void incrementFacilityReturnQuantity(int facility,) {
+    int total = facility ;
     if (fiveGallonReturnFacility < total) {
       fiveGallonReturnFacility++;
       fiveGallonReturnQuantity++;
@@ -8528,7 +8538,7 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void decrementFacilityReturnQuantity(int facility, int focBottle) {
+  void decrementFacilityReturnQuantity(int facility,) {
     if (fiveGallonReturnFacility > 0) {
       fiveGallonReturnFacility--;
       fiveGallonReturnQuantity--;
@@ -8559,7 +8569,6 @@ class SalesManProvider extends ChangeNotifier {
   void updateFacilityReturnQuantity(
     int newQuantity,
     int facility,
-    int focBottle,
     String isShiftLocation,
   ) {
     if (newQuantity < 0) return;
@@ -8969,6 +8978,8 @@ class SalesManProvider extends ChangeNotifier {
     returnFiveGallonTotalPrice = 0;
     returnFacilityController.text = '0';
     returnDepositController.text = '0';
+    fiveGallonReturnFoc = 0;
+    returnFocController.text = '0';
     for (var element in returnAccessoriesList) {
       element.salesCount = 0;
     }
@@ -13297,7 +13308,7 @@ class SalesManProvider extends ChangeNotifier {
     returnAgreementMap["SERVICE_PICK_UP_DATE"] = DateTime.now();
     String routeIdString = userData["routeId"] ?? "";
     String loginUserId = userData["userId"] ?? "";
-    int totalReturnBottles = fiveGallonReturnDeposit + fiveGallonReturnFacility;
+    int totalReturnBottles = fiveGallonReturnDeposit + fiveGallonReturnFacility + fiveGallonReturnFoc;
     salesMap['DSR_BOTTLES'] = customerData.dsrBottles - totalReturnBottles;
 
     int index = 0;
@@ -17043,4 +17054,81 @@ print("Region ID for Algolia Search: $regionId");
       return result;
     }
   }
+
+
+  /// foc return section ...........
+  int fiveGallonReturnFoc = 0;
+  TextEditingController returnFocController = TextEditingController(text: '0');
+
+  void incrementFocReturnQuantity(int approvedFocBottles) {
+    if (fiveGallonReturnFoc < approvedFocBottles) {
+      fiveGallonReturnFoc++;
+      fiveGallonReturnQuantity++;
+      returnFocController.text = fiveGallonReturnFoc.toString();
+    }
+    notifyListeners();
+  }
+
+  void decrementFocReturnQuantity() {
+    if (fiveGallonReturnFoc > 0) {
+      fiveGallonReturnFoc--;
+      fiveGallonReturnQuantity--;
+      returnFocController.text = fiveGallonReturnFoc.toString();
+      notifyListeners();
+    }
+  }
+
+  void updateFocReturnQuantity(int newQuantity, int approvedFocBottles) {
+    if (newQuantity <= approvedFocBottles && newQuantity >= 0) {
+      int diff = newQuantity - fiveGallonReturnFoc;
+      fiveGallonReturnFoc = newQuantity;
+      fiveGallonReturnQuantity += diff;
+      returnFocController.text = fiveGallonReturnFoc.toString();
+    }
+    notifyListeners();
+  }
+
+  void resetFoc() {
+    fiveGallonReturnQuantity -= fiveGallonReturnFoc;
+    fiveGallonReturnFoc = 0;
+    returnFocController.text = '0';
+    notifyListeners();
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

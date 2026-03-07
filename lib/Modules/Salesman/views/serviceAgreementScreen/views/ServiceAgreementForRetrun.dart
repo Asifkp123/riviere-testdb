@@ -378,7 +378,6 @@ class ServiceAgreementForReturnProduct extends StatelessWidget {
                                         onTap: () {
                                           salesmanPro.decrementFacilityReturnQuantity(
                                             customerData.fiveGallonBottle.facility,
-                                            customerData.approvedFocBottles,
                                           );
                                         },
                                         child: const CircleAvatar(
@@ -456,7 +455,6 @@ class ServiceAgreementForReturnProduct extends StatelessWidget {
                                             salesmanPro.updateFacilityReturnQuantity(
                                               newValue,
                                               customerData.fiveGallonBottle.facility,
-                                              customerData.approvedFocBottles,
                                               'NO',
                                             );
                                           },
@@ -477,7 +475,6 @@ class ServiceAgreementForReturnProduct extends StatelessWidget {
                                           // }
                                           salesmanPro.incrementFacilityReturnQuantity(
                                             customerData.fiveGallonBottle.facility,
-                                            customerData.approvedFocBottles,
                                           );
                                         },
                                         child: const CircleAvatar(

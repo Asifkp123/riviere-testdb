@@ -3472,13 +3472,13 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                       );
                     }
-                    if (salesManPro.fiveGallonReturnFacility != 0) {
+                    if (salesManPro.fiveGallonReturnFacility != 0||salesManPro.fiveGallonReturnFoc!= 0) {
                       tableItems.add(
                         SalesTableItem(
                           itemName: 'Five Gallon',
                           saleType: 'Facility',
                           price: 0,
-                          quantity: salesManPro.fiveGallonReturnFacility,
+                          quantity: salesManPro.fiveGallonReturnFacility+salesManPro.fiveGallonReturnFoc,
                           amount: 0,
                         ),
                       );

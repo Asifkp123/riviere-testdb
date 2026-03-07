@@ -1339,35 +1339,53 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               ],
                             ),
                           ),
-                        // Padding(
-                        //   padding: const EdgeInsets.only(top: 18),
-                        //   child: Row(
-                        //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        //     children: <Widget>[
-                        //       Row(
-                        //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        //         children: [
-                        //           const Icon(
-                        //             CupertinoIcons.tag,
-                        //             size: 24,
-                        //             color: black0000,
-                        //           ),
-                        //           sizedBoxWT12,
-                        //           Text_Widget(
-                        //             text: 'FOC',
-                        //             fontSize: font16,
-                        //             fontweight: wt600,
-                        //           ),
-                        //         ],
-                        //       ),
-                        //       SizedBox(
-                        //           width: width*.15,
-                        //           child: Text_Widget(text: '${customerData.approvedFocBottles}',
-                        //               fontweight: FontWeight.w500, fontSize: 16)),
-                        //     ],
-                        //   ),
-                        // ),
-                        sizedBoxHT20,
+                        Consumer<SalesManProvider>(
+                          builder: (context34, salesmanPro, child) {
+                            return salesmanPro.fiveGallonReturnFoc > 0
+                                ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Row(
+                                      children: [
+                                        Icon(
+                                          CupertinoIcons.tag,
+                                          size: 24,
+                                          color: black0000,
+                                        ),
+                                        SizedBox(width: 12),
+                                        Text(
+                                          'FOC Return',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.only(right:38 ),
+                                      child: Container(
+                                        width: 80,
+                                        height: 30,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          // border: Border.all(
+                                          //     color: Colors.grey.shade300),
+                                          borderRadius:
+                                          BorderRadius.circular(4),
+                                        ),
+                                        child: Text_Widget(
+                                          text: salesmanPro.fiveGallonReturnFoc.toString(),
+                                          fontweight: FontWeight.w500,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                                : const SizedBox.shrink();
+                          },
+                        ),
                         const Divider(
                           color: grey9B9B,
                           thickness: 1,
@@ -3390,6 +3408,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             builder: (context33, salesmanPro, child) {
                           return salesmanPro.fiveGallonReturnDeposit != 0 ||
                                   salesmanPro.fiveGallonReturnFacility != 0 ||
+                              salesmanPro.fiveGallonReturnFoc != 0 ||
                                   salesmanPro
                                       .getSelectedReturnAgreementItems()
                                       .any((e) => e.salesCount != 0)
@@ -3468,6 +3487,31 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 )
                               : emptySizedBox;
                         }),
+                        Consumer<SalesManProvider>(
+                            builder: (context34, salesmanPro, child) {
+                              return salesmanPro.fiveGallonReturnFoc != 0
+                                  ? Padding(
+                                padding: const EdgeInsets.only(top: 5),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Five Gallon - FOC (${salesmanPro.fiveGallonReturnFoc})',
+                                      fontSize: font13,
+                                      fontweight: wt400,
+                                      color: Colors.black,
+                                    ),
+                                    Text_Widget(
+                                      text: '0 AED',
+                                      fontSize: font13,
+                                      fontweight: wt400,
+                                      color: Colors.black,
+                                    ),
+                                  ],
+                                ),
+                              )
+                                  : emptySizedBox;
+                            }),
                         Consumer<SalesManProvider>(
                             builder: (context33, salesExPro, child) {
                           return salesExPro
