@@ -39,11 +39,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
             itemCount: adpro.dsrClearanceRequestsListAdmin.length,
             itemBuilder: (context, index) {
               final order = adpro.dsrClearanceRequestsListAdmin[index];
-              Color containerColor;
-              String imagePath;
-              Color textColor;
-              Color imageColor;
-              double imageScale = 2;
+
 
 
               return Padding(
@@ -176,6 +172,29 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                                             color: black1111))),
                               ],
                             ),
+                            Text(
+                              "Manager Remark: ${order.managerRemark}",
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: width / 80,
+                                  fontWeight: wt500,
+                                  color: black1111,
+                                ),
+                              ),
+                            ),
+
+                            Text(
+                              "Executive Remark: ${order.executiveRemark}",
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: width / 80,
+                                  fontWeight: wt500,
+                                  color: black1111,
+                                ),
+                              ),
+                            ),
+
+
                           ],
                         ),
                       ),
@@ -497,6 +516,27 @@ Widget allClearedForDSRRequest(BuildContext context) {
                                               fontSize: width / 80,
                                               fontWeight: wt500,
                                               color: black1111))),
+                                  Text(
+                                    "Manager Remark: ${order.managerRemark}",
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        fontSize: width / 80,
+                                        fontWeight: wt500,
+                                        color: black1111,
+                                      ),
+                                    ),
+                                  ),
+
+                                  Text(
+                                    "Executive Remark: ${order.executiveRemark}",
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        fontSize: width / 80,
+                                        fontWeight: wt500,
+                                        color: black1111,
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
