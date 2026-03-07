@@ -4252,6 +4252,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                   final int focCount = int.tryParse(
                                       salesManProvider.focSelectedCountCT.text) ?? 0;
+                                      final int mFoc = int.tryParse(
+                                          salesManProvider.mFocSelectedCountCT.text) ?? 0;
 
                                   // if (salesManProvider
                                   //     .itemSelectedOrNot() &&
@@ -4274,11 +4276,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   // print("🔴 approvedFocBottles: ${widget.customerData.approvedFocBottles}");
                                   // print("🔴 focCount: $focCount");
                                   // print("🔴 focSelectedCountCT text: ${salesManProvider.focSelectedCountCT.text}");
-                                  if (salesManProvider
+                                      print('${salesManProvider
+                                          .itemSelectedOrNot() } KMRFKRMFRKF ${salesManProvider
+                                          .selectedSaleAgreements.isEmpty} $focCount');
+                                  if ((salesManProvider
                                       .itemSelectedOrNot() &&
                                       salesManProvider
                                           .selectedSaleAgreements.isEmpty &&
-                                      focCount <= 0 && ((widget.customerData.extraRequestedMFOCCount??0)==0)) {
+                                      focCount <= 0 && ((widget.customerData.extraRequestedMFOCCount??0)==0))&&(mFoc<=0)) {
                                     print(widget
                                         .customerData.approvedFocBottles);
                                     print(
