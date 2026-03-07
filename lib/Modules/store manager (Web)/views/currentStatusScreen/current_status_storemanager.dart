@@ -77,7 +77,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                       title: '5 Gallon Bottles - $totalBottles',
                                       filledCount: inventoryProvider.fiveGallonData['filled'].toString(),
                                       emptyCount: inventoryProvider.fiveGallonData['empty'].toString(),
-                                      damagedCount: inventoryProvider.fiveGallonData['damaged'].toString(),
+                                      damagedCount: inventoryProvider.fiveGallonData['damageRemaining'].toString(),
                                     ),
                                   ),
                                   sizedBoxWT15,

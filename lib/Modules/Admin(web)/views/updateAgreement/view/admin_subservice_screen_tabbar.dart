@@ -15,7 +15,7 @@ class AdminSubserviceScreenTabbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<ServiceAgreementProviderForSalesMan>(
-      builder: (context56, provider, child) {
+      builder: (contexAt56, provider, child) {
         return Container(
           height: 45,
           decoration: BoxDecoration(

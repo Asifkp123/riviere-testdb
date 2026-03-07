@@ -5736,9 +5736,117 @@ print("Adding stock transfer for staff type: $staffType");
   bool _isLoadingStockTransfer = false;
   bool get isLoadingStockTransfer => _isLoadingStockTransfer;
 
+  // Future<void> fetchAllStockTransferData({String? routeNumber, String? executiveId}) async {
+  //   _isLoadingStockTransfer = true;
+  //   notifyListeners();
+  //   try {
+  //     allTransferDocuments.clear();
+  //     loadedTransfers.clear();
+  //     unloadedTransfers.clear();
+  //
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     String? operatorRegionId = prefs.getString('operatorRegionId');
+  //
+  //     final now = DateTime.now();
+  //     final startOfDay = DateTime(now.year, now.month, now.day);
+  //     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+  //
+  //     Query query = FirebaseFirestore.instance.collection('STOCK_TRANSFER');
+  //     final extraUnloadedSnapshot = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('ADDED_BY', isEqualTo: executiveId)
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('ADDED_DATE',
+  //         isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+  //         .where('ADDED_DATE',
+  //         isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+  //         .get();
+  //     final extraUnloadedSnapshotForExe = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('REGION_ID', isEqualTo: operatorRegionId)
+  //         .where('ADDED_DATE',
+  //         isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+  //         .where('ADDED_DATE',
+  //         isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+  //         .get();
+  //
+  //     if (executiveId != null) {
+  //       query = query.where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId);
+  //
+  //     } else if (routeNumber != null) {
+  //       query = query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber);
+  //     }
+  //
+  //     query = query
+  //         .where('REGION_ID', isEqualTo: operatorRegionId)
+  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+  //
+  //     final snapshot = await query.get();
+  //
+  //     for (var doc in snapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final transferModel = StockTransferClassForReport.fromMap(data);
+  //
+  //       allTransferDocuments.add(transferModel);
+  //       if (transferModel.transferType?.toUpperCase() == 'LOADED') {
+  //         loadedTransfers.add(transferModel);
+  //       } else if (transferModel.transferType?.toUpperCase() == 'UNLOADED') {
+  //         unloadedTransfers.add(transferModel);
+  //       }
+  //     }
+  //     for (var doc in extraUnloadedSnapshot.docs) {
+  //       // ✅ Prevent duplicate documents
+  //       if (allTransferDocuments.any((e) => e.id == doc.id)) continue;
+  //
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final model = StockTransferClassForReport.fromMap(data);
+  //
+  //       // ❌ No transferType check
+  //       unloadedTransfers.add(model);
+  //       allTransferDocuments.add(model);
+  //     }
+  //     for (var doc in extraUnloadedSnapshotForExe.docs) {
+  //       // ✅ Prevent duplicate documents
+  //       if (allTransferDocuments.any((e) => e.id == doc.id)) continue;
+  //
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       final model = StockTransferClassForReport.fromMap(data);
+  //
+  //       // ❌ No transferType check
+  //       unloadedTransfers.add(model);
+  //       allTransferDocuments.add(model);
+  //     }
+  //     unloadedTransfers.sort((a, b) =>
+  //         a.addedDate!.compareTo(b.addedDate!));
+  //
+  //     loadedTransfers.sort((a, b) =>
+  //         a.addedDate!.compareTo(b.addedDate!));
+  //
+  //     allTransferDocuments.sort((a, b) =>
+  //         a.addedDate!.compareTo(b.addedDate!));
+  //     _calculateAllCounts();
+  //     if (executiveId != null) {
+  //       await fetchDailyFinalProductsDetails(executiveId: executiveId, regionId: operatorRegionId!);
+  //       await fetchSalesData(executiveId: executiveId);
+  //     } else if (routeNumber != null) {
+  //       await fetchDailyFinalProductsDetails(routeNumber: routeNumber, regionId: operatorRegionId!);
+  //       await fetchSalesData(routeNumber: routeNumber);
+  //     }
+  //
+  //     _isLoadingStockTransfer = false;
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error fetching stock transfer data: $e");
+  //   }
+  // }
   Future<void> fetchAllStockTransferData({String? routeNumber, String? executiveId}) async {
     _isLoadingStockTransfer = true;
     notifyListeners();
+
     try {
       allTransferDocuments.clear();
       loadedTransfers.clear();
@@ -5751,99 +5859,107 @@ print("Adding stock transfer for staff type: $staffType");
       final startOfDay = DateTime(now.year, now.month, now.day);
       final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-      Query query = FirebaseFirestore.instance.collection('STOCK_TRANSFER');
-      final extraUnloadedSnapshot = await FirebaseFirestore.instance
+      Query baseQuery = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('ADDED_BY', isEqualTo: executiveId)
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_DATE',
-          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-          isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-          .get();
-      final extraUnloadedSnapshotForExe = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('ROUTE_NUMBER', arrayContains: routeNumber)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: operatorRegionId)
-          .where('ADDED_DATE',
-          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-          isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-          .get();
-
-      if (executiveId != null) {
-        query = query.where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId);
-
-      } else if (routeNumber != null) {
-        query = query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber);
-      }
-
-      query = query
-          .where('REGION_ID', isEqualTo: operatorRegionId)
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
-      final snapshot = await query.get();
+      if (executiveId != null) {
+        baseQuery = baseQuery.where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId);
+      } else if (routeNumber != null) {
+        baseQuery = baseQuery.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber);
+      }
+
+      final snapshot = await baseQuery.get();
+
+      Set<String> processedIds = {};
 
       for (var doc in snapshot.docs) {
+        if (processedIds.contains(doc.id)) continue;
+
         final data = doc.data() as Map<String, dynamic>;
         final transferModel = StockTransferClassForReport.fromMap(data);
 
+        processedIds.add(doc.id);
         allTransferDocuments.add(transferModel);
+
         if (transferModel.transferType?.toUpperCase() == 'LOADED') {
           loadedTransfers.add(transferModel);
         } else if (transferModel.transferType?.toUpperCase() == 'UNLOADED') {
           unloadedTransfers.add(transferModel);
         }
       }
-      for (var doc in extraUnloadedSnapshot.docs) {
-        // ✅ Prevent duplicate documents
-        if (allTransferDocuments.any((e) => e.id == doc.id)) continue;
 
-        final data = doc.data() as Map<String, dynamic>;
-        final model = StockTransferClassForReport.fromMap(data);
-
-        // ❌ No transferType check
-        unloadedTransfers.add(model);
-        allTransferDocuments.add(model);
-      }
-      for (var doc in extraUnloadedSnapshotForExe.docs) {
-        // ✅ Prevent duplicate documents
-        if (allTransferDocuments.any((e) => e.id == doc.id)) continue;
-
-        final data = doc.data() as Map<String, dynamic>;
-        final model = StockTransferClassForReport.fromMap(data);
-
-        // ❌ No transferType check
-        unloadedTransfers.add(model);
-        allTransferDocuments.add(model);
-      }
-      unloadedTransfers.sort((a, b) =>
-          a.addedDate!.compareTo(b.addedDate!));
-
-      loadedTransfers.sort((a, b) =>
-          a.addedDate!.compareTo(b.addedDate!));
-
-      allTransferDocuments.sort((a, b) =>
-          a.addedDate!.compareTo(b.addedDate!));
-      _calculateAllCounts();
+      /// Extra unload query for executive
       if (executiveId != null) {
-        await fetchDailyFinalProductsDetails(executiveId: executiveId, regionId: operatorRegionId!);
+        final extraSnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('ADDED_BY', isEqualTo: executiveId)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+            .get();
+
+        for (var doc in extraSnapshot.docs) {
+          if (processedIds.contains(doc.id)) continue;
+
+          final data = doc.data() as Map<String, dynamic>;
+          final model = StockTransferClassForReport.fromMap(data);
+
+          processedIds.add(doc.id);
+          unloadedTransfers.add(model);
+          allTransferDocuments.add(model);
+        }
+      }
+
+      /// Extra unload query for route
+      if (routeNumber != null) {
+        final extraSnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('ROUTE_NUMBER', arrayContains: routeNumber)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('REGION_ID', isEqualTo: operatorRegionId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+            .get();
+
+        for (var doc in extraSnapshot.docs) {
+          if (processedIds.contains(doc.id)) continue;
+
+          final data = doc.data() as Map<String, dynamic>;
+          final model = StockTransferClassForReport.fromMap(data);
+
+          processedIds.add(doc.id);
+          unloadedTransfers.add(model);
+          allTransferDocuments.add(model);
+        }
+      }
+
+      /// Sorting
+      unloadedTransfers.sort((a, b) => a.addedDate!.compareTo(b.addedDate!));
+      loadedTransfers.sort((a, b) => a.addedDate!.compareTo(b.addedDate!));
+      allTransferDocuments.sort((a, b) => a.addedDate!.compareTo(b.addedDate!));
+
+      _calculateAllCounts();
+
+      if (executiveId != null) {
+        await fetchDailyFinalProductsDetails(
+            executiveId: executiveId, regionId: operatorRegionId!);
         await fetchSalesData(executiveId: executiveId);
       } else if (routeNumber != null) {
-        await fetchDailyFinalProductsDetails(routeNumber: routeNumber, regionId: operatorRegionId!);
+        await fetchDailyFinalProductsDetails(
+            routeNumber: routeNumber, regionId: operatorRegionId!);
         await fetchSalesData(routeNumber: routeNumber);
       }
-
-      _isLoadingStockTransfer = false;
-      notifyListeners();
     } catch (e) {
       print("Error fetching stock transfer data: $e");
     }
-  }
 
+    _isLoadingStockTransfer = false;
+    notifyListeners();
+  }
   void _calculateAllCounts() {
     totalLoadedCount = 0;
     totalEmptyCount = 0;
@@ -7524,8 +7640,7 @@ bool isDashLoading = false;
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('UNLOADED', isEqualTo: "YES")
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7552,8 +7667,7 @@ bool isDashLoading = false;
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('UNLOADED', isEqualTo: "YES")
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // foc
@@ -7564,7 +7678,11 @@ bool isDashLoading = false;
             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
-
+        db
+            .collection('SCRAP_DETAILS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .aggregate(sum('SCRAPPED_COUNT'))
+            .get(),
       ]);
 
       num sold = 0;
@@ -7576,7 +7694,15 @@ bool isDashLoading = false;
       totalEmpty = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
       totalEmptyDamaged = futures[5].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
       foc = futures[6].getSum('FOC_BOTTLES') ?? 0;
+      num totalScrapped = futures[7].getSum('SCRAPPED_COUNT') ?? 0;
       totalSold = sold + foc;
+
+      debugPrint('Filled Damaged: $totalFilledDamaged');
+      debugPrint('Empty Damaged: $totalEmptyDamaged');
+      debugPrint('Total Scrapped: $totalScrapped');
+      totalFilledDamaged = (totalFilledDamaged + totalEmptyDamaged) - totalScrapped;
+
+      debugPrint('Final Damage (filled + empty - scrap): $totalFilledDamaged');
       isDashLoading = false;
       notifyListeners();
       debugPrint('Loaded: $totalLoaded | Returned: $totalUnloaded | Damaged: $totalFilledDamaged | Sold: $totalSold');

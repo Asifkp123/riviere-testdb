@@ -60,6 +60,7 @@ class FocRequestsScreen extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               salesManagerPro.setSelectedFocType('FOC');
+                              salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
                               _fetchDataForCategory(context, selectedCategory, salesManagerPro);
                             },
                             child: Container(
@@ -82,7 +83,9 @@ class FocRequestsScreen extends StatelessWidget {
                           const SizedBox(width: 10),
                           InkWell(
                             onTap: () {
+                              salesManagerPro.resetFocDate();
                               salesManagerPro.setSelectedFocType('MARKETING_FOC');
+                              salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
                               _fetchDataForCategory(context, selectedCategory, salesManagerPro);
                             },
                             child: Container(
@@ -118,7 +121,7 @@ class FocRequestsScreen extends StatelessWidget {
                       onCategorySelected: (category) {
         
                         final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                        salesManagerPro.selectRouteNumber("All");
+                        salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
                         value.setFocScreenCategory(category);
                         _fetchDataForCategory(context, category, salesManagerPro);
                       },
@@ -175,6 +178,8 @@ class FocRequestsScreen extends StatelessWidget {
       firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       salesManagerPro.selectedRoute = '';
+      salesManagerPro.selectedName = '';
+      salesManagerPro.selectedType = '';
       salesManagerPro.salesReportFromDate = '';
       salesManagerPro.salesReportToDate = '';
       salesManagerPro.salesReportFromDateTime = null;
