@@ -101,6 +101,7 @@ class _AdminServiceAgreementSubscreenState
         floatingActionButton: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: PrimaryButton_Widget(
+            showLoader: adminPro.updateAgreementLoader,
             text: 'Submit',
             onPressed: () {
               adminPro.submitUnifiedAgreementAd(
@@ -168,8 +169,146 @@ class _AdminServiceAgreementSubscreenState
     );
   }
 
+  // Widget _buildAccessoriesSection(AdminProvider adminPro, BuildContext context) {
+  //   // Group products by category
+  //   final groupedProducts = <String, List<pm.ProductModel>>{};
+  //   for (var prod in adminPro.currentProductsAd) {
+  //     final category = prod.productCategory ?? "Accessories";
+  //     groupedProducts.putIfAbsent(category, () => []).add(prod);
+  //   }
+  //
+  //   return Container(
+  //     height: 700,
+  //     padding: const EdgeInsets.all(16),
+  //     margin: const EdgeInsets.only(bottom: 10),
+  //     decoration: BoxDecoration(
+  //       color: Colors.white,
+  //       borderRadius: BorderRadius.circular(12),
+  //     ),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Row(
+  //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //           children: [
+  //             Text_Widget(text: "Accessories & Products", fontSize: font16, fontweight: wt600, color: blue3F9D),
+  //             TextButton.icon(
+  //               onPressed: () => _showAddProductDialog(adminPro, context),
+  //               icon: const Icon(Icons.add, size: 18),
+  //               label: const Text("Add Product"),
+  //             ),
+  //           ],
+  //         ),
+  //         const Divider(),
+  //         Expanded(
+  //           child: SingleChildScrollView(
+  //             child: Column(
+  //               children: [
+  //                 if (adminPro.currentProductsAd.isEmpty)
+  //                   const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No products added")))
+  //                 else
+  //                   ...groupedProducts.entries.map((group) {
+  //                     final category = group.key;
+  //                     final products = group.value;
+  //                     return Column(
+  //                       crossAxisAlignment: CrossAxisAlignment.start,
+  //                       children: [
+  //                         Padding(
+  //                           padding: const EdgeInsets.symmetric(vertical: 8.0),
+  //                           child: Text_Widget(
+  //                             text: category,
+  //                             fontSize: font14,
+  //                             fontweight: wt600,
+  //                             color: Colors.grey.shade700,
+  //                           ),
+  //                         ),
+  //                         ...products.map((pm.ProductModel item) {
+  //                           final originalQty = adminPro.originalProductsMapAd[item.productId] ?? 0;
+  //                           final isNewItem = item.salesCount > originalQty;
+  //                           return Padding(
+  //                             padding: const EdgeInsets.symmetric(vertical: 8.0),
+  //                             child: Column(
+  //                               crossAxisAlignment: CrossAxisAlignment.start,
+  //                               children: [
+  //                                 Row(
+  //                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //                                   children: [
+  //                                     Expanded(
+  //                                       child: Column(
+  //                                         crossAxisAlignment: CrossAxisAlignment.start,
+  //                                         children: [
+  //                                           Text_Widget(text: item.productName, fontSize: font14, fontweight: wt500),
+  //                                           Text_Widget(text: "Original Qty: $originalQty", fontSize: font10, color: Colors.grey),
+  //                                         ],
+  //                                       ),
+  //                                     ),
+  //                                     Row(
+  //                                       children: [
+  //                                         IconButton(
+  //                                           onPressed: () => adminPro.decrementAdProductQty(item),
+  //                                           icon: const Icon(Icons.remove_circle_outline, color: blue3F9D, size: 20),
+  //                                         ),
+  //                                         Container(
+  //                                           constraints: const BoxConstraints(minWidth: 30),
+  //                                           alignment: Alignment.center,
+  //                                           child: Text_Widget(text: item.salesCount.toString(), fontSize: font14, fontweight: wt600),
+  //                                         ),
+  //                                         IconButton(
+  //                                           onPressed: () => adminPro.incrementAdProductQty(item),
+  //                                           icon: const Icon(Icons.add_circle_outline, color: blue3F9D, size: 20),
+  //                                         ),
+  //                                       ],
+  //                                     ),
+  //                                   ],
+  //                                 ),
+  //                                 Padding(
+  //                                   padding: const EdgeInsets.only(left: 0.0),
+  //                                   child: Row(
+  //                                     children: [
+  //                                       SizedBox(
+  //                                         width: 100,
+  //                                         child: RadioListTile<String>(
+  //                                           title: const Text("Sale", style: TextStyle(fontSize: 12)),
+  //                                           value: 'Sale',
+  //                                           groupValue: item.plans.isEmpty ? 'Sale' : item.plans,
+  //                                           onChanged: (v) => adminPro.setProductPlanAd(item, v!),
+  //                                           activeColor: blue3F9D,
+  //                                           contentPadding: EdgeInsets.zero,
+  //                                           dense: true,
+  //                                         ),
+  //                                       ),
+  //                                       SizedBox(
+  //                                         width: 110,
+  //                                         child: RadioListTile<String>(
+  //                                           title: const Text("Facility", style: TextStyle(fontSize: 12)),
+  //                                           value: 'Facility',
+  //                                           groupValue: item.plans.isEmpty ? 'Sale' : item.plans,
+  //                                           onChanged: (v) => adminPro.setProductPlanAd(item, v!),
+  //                                           activeColor: blue3F9D,
+  //                                           contentPadding: EdgeInsets.zero,
+  //                                           dense: true,
+  //                                         ),
+  //                                       ),
+  //                                     ],
+  //                                   ),
+  //                                 ),
+  //                               ],
+  //                             ),
+  //                           );
+  //                         }).toList(),
+  //                         const Divider(),
+  //                       ],
+  //                     );
+  //                   }).toList(),
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
   Widget _buildAccessoriesSection(AdminProvider adminPro, BuildContext context) {
-    // Group products by category
     final groupedProducts = <String, List<pm.ProductModel>>{};
     for (var prod in adminPro.currentProductsAd) {
       final category = prod.productCategory ?? "Accessories";
@@ -204,92 +343,71 @@ class _AdminServiceAgreementSubscreenState
               child: Column(
                 children: [
                   if (adminPro.currentProductsAd.isEmpty)
-                    const Center(child: Padding(padding: EdgeInsets.all(20), child: Text("No products added")))
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text("No products added"),
+                      ),
+                    )
                   else
                     ...groupedProducts.entries.map((group) {
-                      final category = group.key;
-                      final products = group.value;
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
                             child: Text_Widget(
-                              text: category,
+                              text: group.key,
                               fontSize: font14,
                               fontweight: wt600,
                               color: Colors.grey.shade700,
                             ),
                           ),
-                          ...products.map((pm.ProductModel item) {
+                          ...group.value.map((pm.ProductModel item) {
                             final originalQty = adminPro.originalProductsMapAd[item.productId] ?? 0;
-                            final isNewItem = item.salesCount > originalQty;
                             return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              padding: const EdgeInsets.symmetric(vertical: 6.0),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text_Widget(text: item.productName, fontSize: font14, fontweight: wt500),
-                                            Text_Widget(text: "Original Qty: $originalQty", fontSize: font10, color: Colors.grey),
-                                          ],
-                                        ),
-                                      ),
-                                      Row(
-                                        children: [
-                                          IconButton(
-                                            onPressed: () => adminPro.decrementAdProductQty(item),
-                                            icon: const Icon(Icons.remove_circle_outline, color: blue3F9D, size: 20),
-                                          ),
-                                          Container(
-                                            constraints: const BoxConstraints(minWidth: 30),
-                                            alignment: Alignment.center,
-                                            child: Text_Widget(text: item.salesCount.toString(), fontSize: font14, fontweight: wt600),
-                                          ),
-                                          IconButton(
-                                            onPressed: () => adminPro.incrementAdProductQty(item),
-                                            icon: const Icon(Icons.add_circle_outline, color: blue3F9D, size: 20),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 0.0),
-                                    child: Row(
+                                  // Product name + original qty
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        SizedBox(
-                                          width: 100,
-                                          child: RadioListTile<String>(
-                                            title: const Text("Sale", style: TextStyle(fontSize: 12)),
-                                            value: 'Sale',
-                                            groupValue: item.plans.isEmpty ? 'Sale' : item.plans,
-                                            onChanged: (v) => adminPro.setProductPlanAd(item, v!),
-                                            activeColor: blue3F9D,
-                                            contentPadding: EdgeInsets.zero,
-                                            dense: true,
-                                          ),
+                                        Text_Widget(
+                                          text: item.productName,
+                                          fontSize: font13,
+                                          fontweight: wt500,
                                         ),
-                                        SizedBox(
-                                          width: 110,
-                                          child: RadioListTile<String>(
-                                            title: const Text("Facility", style: TextStyle(fontSize: 12)),
-                                            value: 'Facility',
-                                            groupValue: item.plans.isEmpty ? 'Sale' : item.plans,
-                                            onChanged: (v) => adminPro.setProductPlanAd(item, v!),
-                                            activeColor: blue3F9D,
-                                            contentPadding: EdgeInsets.zero,
-                                            dense: true,
-                                          ),
+                                        Text_Widget(
+                                          text: "Original: $originalQty",
+                                          fontSize: font10,
+                                          color: Colors.grey,
                                         ),
                                       ],
                                     ),
+                                  ),
+                                  // Sale + Facility steppers stacked
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      _buildLabeledStepper(
+                                        label: "Sale",
+                                        qty: item.salesQty,
+                                        color: blue3F9D,
+                                        onDecrement: () => adminPro.decrementAdProductSaleQty(item),
+                                        onIncrement: () => adminPro.incrementAdProductSaleQty(item),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      _buildLabeledStepper(
+                                        label: "Facility",
+                                        qty: item.facilityQty,
+                                        color: blue3F9D,
+                                        onDecrement: () => adminPro.decrementAdProductFacilityQty(item),
+                                        onIncrement: () => adminPro.incrementAdProductFacilityQty(item),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -308,6 +426,46 @@ class _AdminServiceAgreementSubscreenState
     );
   }
 
+  Widget _buildLabeledStepper({
+    required String label,
+    required int qty,
+    required Color color,
+    required VoidCallback onDecrement,
+    required VoidCallback onIncrement,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: 55,
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: color),
+            textAlign: TextAlign.right,
+          ),
+        ),
+        const SizedBox(width: 8),
+        InkWell(
+          onTap: onDecrement,
+          borderRadius: BorderRadius.circular(20),
+          child: Icon(Icons.remove_circle_outline, color: color, size: 22),
+        ),
+        Container(
+          constraints: const BoxConstraints(minWidth: 32),
+          alignment: Alignment.center,
+          child: Text(
+            qty.toString(),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color),
+          ),
+        ),
+        InkWell(
+          onTap: onIncrement,
+          borderRadius: BorderRadius.circular(20),
+          child: Icon(Icons.add_circle_outline, color: color, size: 22),
+        ),
+      ],
+    );
+  }
   Widget _buildCouponsSection(AdminProvider adminPro, BuildContext context) {
     return Container(
       height: 390,
