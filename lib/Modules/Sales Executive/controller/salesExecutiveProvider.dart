@@ -10097,7 +10097,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<StockTransferModel> rejectedFilterStockTransferList = [];
 
   Future<void> fetchRejectedStockTransfer(
-      String inputUserId, DateTime startDate, DateTime endDate) async {
+       DateTime startDate, DateTime endDate) async {
     print(' FJNRJKNRJKNRF ');
     final prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
