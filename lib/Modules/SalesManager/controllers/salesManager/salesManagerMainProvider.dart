@@ -10278,6 +10278,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     enquiryToDate = "";
     enquiryFromDateTime = null;
     enquiryToDateTime = null;
+    selectedNewEnquiryRoute = '';
+    selectedNewEnquiryExecutiveId = '';
+    selectedNewEnquiryFilterName = '';
     DateTime startDate = DateTime(
         homeSelectedDate.year, homeSelectedDate.month, homeSelectedDate.day);
     DateTime endDate = startDate.add(
@@ -10299,23 +10302,29 @@ class SalesManagerMainProvider with ChangeNotifier {
   String selectedNewEnquiryExecutiveId = '';
   String selectedNewEnquiryFilterName = '';
 
-  void filterEnquiriesByRouteOrStaff(RouteOrExecutiveModel? suggestion) {
+  void filterEnquiriesByRoute(RouteOrExecutiveModel? suggestion) {
     if (suggestion == null) {
       selectedNewEnquiryRoute = '';
+    } else {
+      selectedNewEnquiryRoute = suggestion.displayName;
+    }
+    notifyListeners();
+    _triggerFetchEnquiries();
+  }
+
+  void filterEnquiriesByExecutive(RouteOrExecutiveModel? suggestion) {
+    if (suggestion == null) {
       selectedNewEnquiryExecutiveId = '';
       selectedNewEnquiryFilterName = '';
     } else {
+      selectedNewEnquiryExecutiveId = suggestion.id;
       selectedNewEnquiryFilterName = suggestion.displayName;
-      if (suggestion.type == 'route') {
-        selectedNewEnquiryRoute = suggestion.displayName;
-        selectedNewEnquiryExecutiveId = '';
-      } else {
-        selectedNewEnquiryExecutiveId = suggestion.id;
-        selectedNewEnquiryRoute = '';
-      }
     }
     notifyListeners();
+    _triggerFetchEnquiries();
+  }
 
+  void _triggerFetchEnquiries() {
     // Re-trigger fetch to apply the new filters using the currently selected date range
     if (enquiryFromDateTime == null) {
       DateTime startDate = DateTime(

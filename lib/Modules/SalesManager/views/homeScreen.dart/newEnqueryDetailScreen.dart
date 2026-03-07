@@ -60,9 +60,9 @@ class Newenquerydetailscreen extends StatelessWidget {
                               vertical: 8, horizontal: 5),
                           decoration: BoxDecoration(
                             color:
-                            salesManagerPro.selectedEnquiriesType == 'Enq'
-                                ? blue3F9D
-                                : whiteFFFF,
+                                salesManagerPro.selectedEnquiriesType == 'Enq'
+                                    ? blue3F9D
+                                    : whiteFFFF,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: blue3F9D),
                           ),
@@ -71,7 +71,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                               'Enquiries',
                               style: TextStyle(
                                 color: salesManagerPro.selectedEnquiriesType ==
-                                    'Enq'
+                                        'Enq'
                                     ? whiteFFFF
                                     : blue3F9D,
                                 fontWeight: FontWeight.w600,
@@ -91,9 +91,9 @@ class Newenquerydetailscreen extends StatelessWidget {
                               vertical: 8, horizontal: 5),
                           decoration: BoxDecoration(
                             color:
-                            salesManagerPro.selectedEnquiriesType == 'Sale'
-                                ? blue3F9D
-                                : whiteFFFF,
+                                salesManagerPro.selectedEnquiriesType == 'Sale'
+                                    ? blue3F9D
+                                    : whiteFFFF,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: blue3F9D),
                           ),
@@ -102,7 +102,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                               'Sale',
                               style: TextStyle(
                                 color: salesManagerPro.selectedEnquiriesType ==
-                                    'Sale'
+                                        'Sale'
                                     ? whiteFFFF
                                     : blue3F9D,
                                 fontWeight: FontWeight.w600,
@@ -123,7 +123,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                               vertical: 8, horizontal: 5),
                           decoration: BoxDecoration(
                             color: salesManagerPro.selectedEnquiriesType ==
-                                'followUp'
+                                    'followUp'
                                 ? blue3F9D
                                 : whiteFFFF,
                             borderRadius: BorderRadius.circular(10),
@@ -134,7 +134,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                               'Follow up',
                               style: TextStyle(
                                 color: salesManagerPro.selectedEnquiriesType ==
-                                    'followUp'
+                                        'followUp'
                                     ? whiteFFFF
                                     : blue3F9D,
                                 fontWeight: FontWeight.w600,
@@ -150,162 +150,231 @@ class Newenquerydetailscreen extends StatelessWidget {
             ),
             Consumer<SalesManagerMainProvider>(
                 builder: (context32, salesManagerPro, child) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          width: width / 2.25,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Consumer<SalesManagerMainProvider>(
-                            builder: (context, salesManagerPro, child) {
-                              return Autocomplete<RouteOrExecutiveModel>(
-                                optionsBuilder:
-                                    (TextEditingValue textEditingValue) async {
-                                  final pattern =
-                                  textEditingValue.text.toLowerCase();
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Consumer<SalesManagerMainProvider>(
+                      builder: (context32, salesManagerPro, child) {
+                        List<RouteOrExecutiveModel> routeList = salesManagerPro
+                            .combinedRouteAndStaffList
+                            .where((e) => e.type == "route")
+                            .toList();
 
-                                  if (pattern.isEmpty ||
-                                      pattern ==
-                                          salesManagerPro
-                                              .selectedNewEnquiryFilterName
-                                              .toLowerCase()) {
-                                    return salesManagerPro
-                                        .combinedRouteAndStaffList;
-                                  }
-                                  return salesManagerPro.combinedRouteAndStaffList
-                                      .where((item) => item.displayName
-                                      .toLowerCase()
-                                      .contains(pattern))
-                                      .toList();
-                                },
-                                displayStringForOption:
-                                    (RouteOrExecutiveModel option) =>
-                                option.displayName,
-                                fieldViewBuilder: (context, controller, focusNode,
-                                    onFieldSubmitted) {
-                                  if (controller.text !=
-                                      salesManagerPro
-                                          .selectedNewEnquiryFilterName) {
-                                    controller.text = salesManagerPro
-                                        .selectedNewEnquiryFilterName.isNotEmpty
-                                        ? salesManagerPro
-                                        .selectedNewEnquiryFilterName
-                                        : '';
-                                  }
-                                  return TextField(
-                                    controller: controller,
-                                    focusNode: focusNode,
-                                    style: GoogleFonts.poppins(
-                                        fontSize: 14, color: Colors.black),
-                                    onTap: () {
-                                      if (controller.text ==
-                                          salesManagerPro
-                                              .selectedNewEnquiryFilterName) {
-                                        controller.clear();
+                        return Expanded(
+                          flex: 1,
+                          child: Container(
+                            width: width,
+                            height: 40,
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.white),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Autocomplete<RouteOrExecutiveModel>(
+                              optionsBuilder:
+                                  (TextEditingValue textEditingValue) {
+                                if (textEditingValue.text.isEmpty) {
+                                  return routeList;
+                                }
+
+                                return routeList.where((item) =>
+                                    item.displayName.toLowerCase().contains(
+                                        textEditingValue.text.toLowerCase()));
+                              },
+                              displayStringForOption: (option) =>
+                                  option.displayName,
+                              fieldViewBuilder: (context, controller, focusNode,
+                                  onFieldSubmitted) {
+                                if (salesManagerPro
+                                        .selectedNewEnquiryRoute.isEmpty &&
+                                    controller.text.isNotEmpty) {
+                                  controller.text = '';
+                                } else if (salesManagerPro
+                                        .selectedNewEnquiryRoute.isNotEmpty &&
+                                    controller.text !=
                                         salesManagerPro
-                                            .filterEnquiriesByRouteOrStaff(null);
-                                      }
-                                    },
-                                    decoration: InputDecoration(
-                                      hintText: "Route / Executive",
-                                      hintStyle: GoogleFonts.poppins(
-                                        height: 1.4,
-                                        fontSize: 14,
-                                        color: Colors.black,
-                                      ),
-                                      border: InputBorder.none,
-                                      contentPadding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 10),
-                                      suffixIcon:
-                                      const Icon(Icons.keyboard_arrow_down),
-                                    ),
-                                    onSubmitted: (value) => onFieldSubmitted(),
-                                  );
-                                },
-                                optionsViewBuilder: (context, onSelected, options) {
-                                  return Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Material(
-                                      elevation: 1.0,
-                                      borderRadius: BorderRadius.circular(14),
-                                      child: Container(
-                                        constraints: const BoxConstraints(
-                                            maxHeight: 200, maxWidth: 200),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(14),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black.withOpacity(0.1),
-                                              spreadRadius: 1,
-                                              blurRadius: 4,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                        child: options.isEmpty
-                                            ? const Padding(
-                                          padding: EdgeInsets.all(8.0),
-                                          child: Text(
-                                            'No results found',
-                                            style: TextStyle(
-                                                fontSize: 14,
-                                                fontFamily: "Poppins",
-                                                color: Colors.black),
-                                          ),
-                                        )
-                                            : ListView.builder(
-                                          shrinkWrap: true,
-                                          itemCount: options.length,
-                                          itemBuilder: (context, index) {
-                                            final RouteOrExecutiveModel
-                                            suggestion =
+                                            .selectedNewEnquiryRoute) {
+                                  controller.text =
+                                      salesManagerPro.selectedNewEnquiryRoute;
+                                }
+
+                                return TextField(
+                                  controller: controller,
+                                  focusNode: focusNode,
+                                  onChanged: (text) {
+                                    if (text.isEmpty) {
+                                      salesManagerPro
+                                          .filterEnquiriesByRoute(null);
+                                    }
+                                  },
+                                  decoration: InputDecoration(
+                                    hintText: "Route",
+                                    border: InputBorder.none,
+                                    suffixIcon: salesManagerPro
+                                            .selectedNewEnquiryRoute.isNotEmpty
+                                        ? InkWell(
+                                            onTap: () {
+                                              controller.clear();
+                                              salesManagerPro
+                                                  .filterEnquiriesByRoute(null);
+                                              FocusScope.of(context).unfocus();
+                                            },
+                                            child: const Icon(Icons.clear),
+                                          )
+                                        : const Icon(Icons.keyboard_arrow_down),
+                                  ),
+                                );
+                              },
+                              optionsViewBuilder:
+                                  (context, onSelected, options) {
+                                return Material(
+                                  elevation: 4,
+                                  child: Container(
+                                    constraints:
+                                        const BoxConstraints(maxHeight: 200),
+                                    child: ListView.builder(
+                                      itemCount: options.length,
+                                      itemBuilder: (context, index) {
+                                        final suggestion =
                                             options.elementAt(index);
-                                            return ListTile(
-                                              title: Text(
-                                                suggestion.displayName,
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  fontFamily: "Poppins",
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                              subtitle: Text(
-                                                suggestion.type == 'route'
-                                                    ? 'Route'
-                                                    : 'Sales Executive',
-                                                style: const TextStyle(
-                                                    fontSize: 11,
-                                                    color: Colors.grey),
-                                              ),
-                                              onTap: () =>
-                                                  onSelected(suggestion),
-                                            );
-                                          },
-                                        ),
-                                      ),
+
+                                        return ListTile(
+                                          title: Text(suggestion.displayName),
+                                          onTap: () => onSelected(suggestion),
+                                        );
+                                      },
                                     ),
-                                  );
-                                },
-                                onSelected: (RouteOrExecutiveModel suggestion) {
-                                  salesManagerPro
-                                      .filterEnquiriesByRouteOrStaff(suggestion);
-                                  FocusScope.of(context).unfocus();
-                                },
-                              );
-                            },
+                                  ),
+                                );
+                              },
+                              onSelected: (RouteOrExecutiveModel suggestion) {
+                                salesManagerPro
+                                    .filterEnquiriesByRoute(suggestion);
+                                FocusScope.of(context).unfocus();
+                              },
+                            ),
                           ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
-                  );
-                }),
+                    SizedBox(
+                      width: 8,
+                    ),
+                    Consumer<SalesManagerMainProvider>(
+                      builder: (context32, salesManagerPro, child) {
+                        List<RouteOrExecutiveModel> executiveList =
+                            salesManagerPro.combinedRouteAndStaffList
+                                .where((e) => e.type == "executive")
+                                .toList();
+
+                        return Expanded(
+                          flex: 1,
+                          child: Container(
+                            height: 40,
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.white),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Autocomplete<RouteOrExecutiveModel>(
+                              optionsBuilder:
+                                  (TextEditingValue textEditingValue) {
+                                if (textEditingValue.text.isEmpty) {
+                                  return executiveList;
+                                }
+
+                                return executiveList.where((item) =>
+                                    item.displayName.toLowerCase().contains(
+                                        textEditingValue.text.toLowerCase()));
+                              },
+                              displayStringForOption: (option) =>
+                                  option.displayName,
+                              fieldViewBuilder: (context, controller, focusNode,
+                                  onFieldSubmitted) {
+                                if (salesManagerPro
+                                        .selectedNewEnquiryExecutiveId
+                                        .isEmpty &&
+                                    controller.text.isNotEmpty) {
+                                  controller.text = '';
+                                } else if (salesManagerPro
+                                        .selectedNewEnquiryExecutiveId
+                                        .isNotEmpty &&
+                                    controller.text !=
+                                        salesManagerPro
+                                            .selectedNewEnquiryFilterName) {
+                                  controller.text = salesManagerPro
+                                      .selectedNewEnquiryFilterName;
+                                }
+
+                                return TextField(
+                                  controller: controller,
+                                  focusNode: focusNode,
+                                  onChanged: (text) {
+                                    if (text.isEmpty) {
+                                      salesManagerPro
+                                          .filterEnquiriesByExecutive(null);
+                                    }
+                                  },
+                                  decoration: InputDecoration(
+                                    hintText: "Sales Executive",
+                                    border: InputBorder.none,
+                                    suffixIcon: salesManagerPro
+                                            .selectedNewEnquiryExecutiveId
+                                            .isNotEmpty
+                                        ? InkWell(
+                                            onTap: () {
+                                              controller.clear();
+                                              salesManagerPro
+                                                  .filterEnquiriesByExecutive(
+                                                      null);
+                                              FocusScope.of(context).unfocus();
+                                            },
+                                            child: const Icon(Icons.clear),
+                                          )
+                                        : const Icon(Icons.keyboard_arrow_down),
+                                  ),
+                                );
+                              },
+                              optionsViewBuilder:
+                                  (context, onSelected, options) {
+                                return Material(
+                                  elevation: 4,
+                                  child: Container(
+                                    constraints:
+                                        const BoxConstraints(maxHeight: 200),
+                                    child: ListView.builder(
+                                      itemCount: options.length,
+                                      itemBuilder: (context, index) {
+                                        final suggestion =
+                                            options.elementAt(index);
+
+                                        return ListTile(
+                                          title: Text(suggestion.displayName),
+                                          onTap: () => onSelected(suggestion),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                );
+                              },
+                              onSelected: (RouteOrExecutiveModel suggestion) {
+                                salesManagerPro
+                                    .filterEnquiriesByExecutive(suggestion);
+                                FocusScope.of(context).unfocus();
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    )
+                  ],
+                ),
+              );
+            }),
             SizedBox(
               height: 5,
             ),
@@ -367,9 +436,9 @@ class Newenquerydetailscreen extends StatelessWidget {
                               children: [
                                 Text_Widget(
                                   text:
-                                  salesManagerPro.enquiryFromDate.isNotEmpty
-                                      ? salesManagerPro.enquiryFromDate
-                                      : "From Date",
+                                      salesManagerPro.enquiryFromDate.isNotEmpty
+                                          ? salesManagerPro.enquiryFromDate
+                                          : "From Date",
                                   fontSize: font13,
                                 ),
                                 const SizedBox(width: 7),
@@ -469,27 +538,27 @@ class Newenquerydetailscreen extends StatelessWidget {
                   children: [
                     Consumer<SalesManagerMainProvider>(
                         builder: (context58, val, child) {
-                          if (val.isEnquiryLoading) {
-                            return SizedBox(
-                              height: height / 2.5,
-                              child: Image.asset('assets/loading.gif', scale: 4.5),
-                            );
-                          }
+                      if (val.isEnquiryLoading) {
+                        return SizedBox(
+                          height: height / 2.5,
+                          child: Image.asset('assets/loading.gif', scale: 4.5),
+                        );
+                      }
 
-                          List<EnquiryModel> enquiryList = val.filteredEnquirySM;
-                          if (enquiryList.isEmpty) {
-                            return SizedBox(
-                                height: height / 2.5,
-                                child: const Center(
-                                    child: Text_Widget(
-                                      text: "No enquiries found",
-                                      fontSize: 15,
-                                    )));
-                          }
-                          return ListView.separated(
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemBuilder: (context, index) => InkWell(
+                      List<EnquiryModel> enquiryList = val.filteredEnquirySM;
+                      if (enquiryList.isEmpty) {
+                        return SizedBox(
+                            height: height / 2.5,
+                            child: const Center(
+                                child: Text_Widget(
+                              text: "No enquiries found",
+                              fontSize: 15,
+                            )));
+                      }
+                      return ListView.separated(
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemBuilder: (context, index) => InkWell(
                                 onTap: () {
                                   callNext(
                                       NewEnqueryCustomerDetailScreen(
@@ -502,9 +571,9 @@ class Newenquerydetailscreen extends StatelessWidget {
                                     showRedGreenIcon: false,
                                     customerType: enquiryList[index]),
                               ),
-                              separatorBuilder: (context, index) => sizedBoxHT10,
-                              itemCount: enquiryList.length);
-                        })
+                          separatorBuilder: (context, index) => sizedBoxHT10,
+                          itemCount: enquiryList.length);
+                    })
                   ],
                 ),
               ),
@@ -553,41 +622,41 @@ class EnqueryDetailCard extends StatelessWidget {
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
                         child: customerType.customerCategory ==
-                            "Residence Customer"
+                                "Residence Customer"
                             ? const Icon(
-                          CupertinoIcons.person,
-                          color: Colors
-                              .blue, // Replace with your blue3F9D color
-                          size: 13,
-                        )
+                                CupertinoIcons.person,
+                                color: Colors
+                                    .blue, // Replace with your blue3F9D color
+                                size: 13,
+                              )
                             : customerType.customerCategory ==
-                            "Corporate Customer"
-                            ? Image.asset(
-                          "assets/icons/corporate.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )
-                            : customerType.customerCategory ==
-                            "Residence Customer"
-                            ? Image.asset(
-                          "assets/images/person.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )
-                            : customerType.customerCategory == "Shop"
-                            ? Image.asset(
-                          "assets/icons/shop.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )
-                            : Image.asset(
-                          "assets/icons/watchman.png",
-                          scale: 2.5,
-                          color: blue3F9D,
-                        )),
+                                    "Corporate Customer"
+                                ? Image.asset(
+                                    "assets/icons/corporate.png",
+                                    scale: 2.5,
+                                    color: blue3F9D,
+                                  )
+                                : customerType.customerCategory ==
+                                        "Residence Customer"
+                                    ? Image.asset(
+                                        "assets/images/person.png",
+                                        scale: 2.5,
+                                        color: blue3F9D,
+                                      )
+                                    : customerType.customerCategory == "Shop"
+                                        ? Image.asset(
+                                            "assets/icons/shop.png",
+                                            scale: 2.5,
+                                            color: blue3F9D,
+                                          )
+                                        : Image.asset(
+                                            "assets/icons/watchman.png",
+                                            scale: 2.5,
+                                            color: blue3F9D,
+                                          )),
                     Padding(
                       padding:
-                      const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
                         text: customerType.customerCategory.toString(),
                         fontSize: font11,
