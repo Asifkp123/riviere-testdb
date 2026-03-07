@@ -187,6 +187,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositCountCt.text = '0';
     focRequestStatus = "";
     marketingFocRequestStatus = "";
+    petBottleFocRequestStatus = "";
+    petBottleFocProducts = null;
     priceApprovalStatus = "";
     checkGrandAmountEqual = false;
     isContinueEnquiry = false;
@@ -208,10 +210,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     for (var element in petBottleList) {
       element.price = element.editedPrice;
       element.priceController.text = element.editedPrice.toString();
+      element.focCount = 0;
+      element.focController.text = '0';
     }
     for (var element in accessoriesList) {
       element.price = element.editedPrice;
       element.priceController.text = element.editedPrice.toString();
+      element.focCount = 0;
+      element.focController.text = '0';
     }
     if (regionWaterPrice > 0) {
       enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
@@ -783,6 +789,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     petBottleList[index].isSelected = false;
     petBottleList[index].plans = '';
     petBottleList[index].salesCount = 0;
+    petBottleList[index].focCount = 0;
+    petBottleList[index].focController.text = '0';
     notifyListeners();
   }
 
@@ -1339,7 +1347,6 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       if (stockCount <= 0) {
         print("6666666");
-
         showWarningSnackBar(context, '⚠️ No stock available for this item');
         return;
       }
@@ -1352,6 +1359,96 @@ class SalesExecutiveProvider with ChangeNotifier {
       // 🔓 Always release lock
       _isDecreasingPetBottle = false;
     }
+  }
+
+  Future<void> incrementPetBottleFoc(
+    BuildContext context,
+    String productName,
+    String productId,
+    int maxApproved,
+  ) async {
+    int index = petBottleList
+        .indexWhere((element) => element.productName == productName);
+
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
+    }
+
+    final selectedId = await PrefsHelper.getSelectedId();
+    final int stockCount = await getStockCount(selectedId, productId);
+
+    if (petBottleList[index].focCount + 1 > maxApproved) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Cannot exceed approved FOC count ($maxApproved)',
+      );
+      return;
+    }
+
+    if (petBottleList[index].focCount + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+      return;
+    }
+
+    petBottleList[index].focCount++;
+    petBottleList[index].focController.text = petBottleList[index].focCount.toString();
+
+    notifyListeners();
+  }
+
+  Future<void> decrementPetBottleFoc(
+    BuildContext context,
+    String productName,
+    String productId,
+  ) async {
+    int index = petBottleList.indexWhere(
+      (element) => element.productName == productName,
+    );
+
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
+    }
+
+    if (petBottleList[index].focCount <= 0) {
+      return;
+    }
+
+    petBottleList[index].focCount--;
+    petBottleList[index].focController.text = petBottleList[index].focCount.toString();
+
+    notifyListeners();
+  }
+
+  Future<void> setPetBottleFocQuantity(
+    BuildContext context,
+    int quantity,
+    String productId,
+    int maxApproved,
+  ) async {
+    int index = petBottleList.indexWhere((element) => element.productId == productId);
+    if (index == -1) return;
+
+    final selectedId = await PrefsHelper.getSelectedId();
+    final int stockCount = await getStockCount(selectedId, productId);
+
+    if (quantity > maxApproved) {
+      showWarningSnackBar(context, '⚠️ Cannot exceed approved FOC count ($maxApproved)');
+      petBottleList[index].focCount = 0;
+      petBottleList[index].focController.text = '0';
+    } else if (quantity > stockCount) {
+      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+      petBottleList[index].focCount = 0;
+      petBottleList[index].focController.text = '0';
+    } else {
+      petBottleList[index].focCount = quantity;
+      petBottleList[index].focController.text = quantity.toString();
+    }
+    notifyListeners();
   }
 
   // void incrementAccessoriesSale(String product) {
@@ -4496,22 +4593,22 @@ class SalesExecutiveProvider with ChangeNotifier {
     salesMap["TAXABLE_TOTAL"] = taxableTotal;
     // Add pet bottle products
     for (var petBottle
-        in petBottleList.where((product) => product.isSelected).toList()) {
+        in petBottleList.where((product) => product.isSelected || product.focCount > 0).toList()) {
       productsMap[petBottle.productName] = {
         'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': petBottle.productId,
         'NAME': petBottle.productName,
-        'PRICE': petBottle.price,
+        'PRICE': petBottle.isSelected ? petBottle.price : 0.0,
         'IMAGE_URL': petBottle.productImage,
-        'QUANTITY': petBottle.salesCount,
+        'QUANTITY': petBottle.isSelected ? petBottle.salesCount : 0,
         'FOC': petBottle.focCount,
-        'PLAN': petBottle.plans,
+        'PLAN': petBottle.isSelected ? petBottle.plans : 'Facility',
         'CATEGORY': petBottle.productCategory,
         'RETURN_PRODUCT_ID': petBottle.returnProductId,
         'PRODUCT_VAT_AMOUNT_TOTAL':
             customerData.customerTaxCategory == "INCLUDING"
-                ? petBottle.price * petBottle.salesCount
-                : petBottle.price * petBottle.salesCount * 1.05,
+                ? (petBottle.isSelected ? petBottle.price * petBottle.salesCount : 0.0)
+                : (petBottle.isSelected ? petBottle.price * petBottle.salesCount * 1.05 : 0.0),
       };
     }
 
@@ -7737,6 +7834,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   double priceApprovalValue = 0.0;
   StreamSubscription? priceApprovalSubscription;
 
+  /// Pet Bottle FOC
+  String petBottleFocRequestStatus = "";
+  Map<String, dynamic>? petBottleFocProducts;
+  StreamSubscription? petBottleFocSubscription;
+
   // Lists for Recent Requests
   List<Map<String, dynamic>> focRequestsList = [];
   List<Map<String, dynamic>> marketingFocRequestsList = [];
@@ -7780,10 +7882,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     await completer.future;
   }
 
-  void fetchMarketingFocRequestStatus(String customerId) {
+  Future<void> fetchMarketingFocRequestStatus(String customerId) async {
     // Cancel previous subscription if exists
     marketingFocSubscription?.cancel();
-
+    final completer = Completer<void>();
     marketingFocSubscription = db
         .collection("MARKETING_FOC_REQUESTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -7811,6 +7913,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         marketingFocRequestStatus = "";
       }
       notifyListeners();
+      if (!completer.isCompleted) completer.complete();
     }, onError: (e) {
       print("Error listening to Marketing FOC request status: $e");
       marketingFocRequestsList = [];
@@ -7818,7 +7921,42 @@ class SalesExecutiveProvider with ChangeNotifier {
       approvedMarketingFocBottles = 0;
       marketingFocRequestStatus = "";
       notifyListeners();
+      if (!completer.isCompleted) completer.complete();
     });
+    await completer.future;
+  }
+
+  Future<void> fetchPetBottleFocStatus(String customerId) async {
+    print(customerId);
+    print("customerId");
+    // Cancel previous subscription if exists
+    petBottleFocSubscription?.cancel();
+    final completer = Completer<void>();
+    petBottleFocSubscription = db
+        .collection("PETBOTTLE_FOC_REQUESTS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .orderBy("ADDED_DATE", descending: true)
+        .snapshots()
+        .listen((querySnapshot) {
+      if (querySnapshot.docs.isNotEmpty) {
+        final Map<String, dynamic> map = querySnapshot.docs.first.data();
+        petBottleFocRequestStatus = map["STATUS"] ?? "";
+        petBottleFocProducts =
+            map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?;
+      } else {
+        petBottleFocRequestStatus = "";
+        petBottleFocProducts = null;
+      }
+      notifyListeners();
+      if (!completer.isCompleted) completer.complete();
+    }, onError: (e) {
+      print("Error listening to Pet Bottle FOC request status: $e");
+      petBottleFocRequestStatus = "";
+      petBottleFocProducts = null;
+      notifyListeners();
+      if (!completer.isCompleted) completer.complete();
+    });
+    await completer.future;
   }
 
   void fetchPriceApprovalStatus(String customerId, String enquiryId) {

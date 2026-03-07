@@ -49,8 +49,11 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      final provider = Provider.of<SalesExecutiveProvider>(context,listen: false);
+      print("initState EnquiryCustomerDetailsScreen reached");
+      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
       provider.fetchPetBottlesAndAccessories(widget.region);
+      provider.fetchPetBottleFocStatus(widget.customerData.customerId);
+      provider.fetchPetBottleDiscountByCustomerId(widget.customerData.customerId);
       log("Region Id ${widget.region}");
     });
   }
@@ -1316,13 +1319,34 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                       return Column(
                         children: [
                           if (pending != null)
-                            _buildDiscountStatusCard(context,pending, Colors.orange, Icons.access_time_rounded),
+                            _buildDiscountStatusCard(context, pending, Colors.orange, Icons.access_time_rounded),
                           if (approved != null)
-                            _buildDiscountStatusCard(context,approved, Colors.green, Icons.check_circle_rounded),
+                            _buildDiscountStatusCard(context, approved, Colors.green, Icons.check_circle_rounded),
                           if (rejected != null)
-                            _buildDiscountStatusCard(context,rejected, Colors.red, Icons.cancel_rounded),
+                            _buildDiscountStatusCard(context, rejected, Colors.red, Icons.cancel_rounded),
                         ],
                       );
+                    },
+                  ),
+                  sizedBoxHT8,
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context1, provider, _) {
+                      if (provider.petBottleFocRequestStatus.isEmpty) {
+                        return const SizedBox();
+                      }
+
+                      Color statusColor = Colors.orange;
+                      IconData statusIcon = Icons.access_time_rounded;
+                      if (provider.petBottleFocRequestStatus == 'APPROVED') {
+                        statusColor = Colors.green;
+                        statusIcon = Icons.check_circle_rounded;
+                      } else if (provider.petBottleFocRequestStatus == 'REJECTED') {
+                        statusColor = Colors.red;
+                        statusIcon = Icons.cancel_rounded;
+                      }
+
+                      return _buildPetBottleFocStatusCard(
+                          context, provider, statusColor, statusIcon);
                     },
                   ),
                   Container(
@@ -1785,6 +1809,106 @@ Widget _buildDiscountStatusCard(
                   : Colors.redAccent,
               fontSize: font13,
             ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _buildPetBottleFocStatusCard(
+  BuildContext context,
+  SalesExecutiveProvider provider,
+  Color statusColor,
+  IconData statusIcon,
+) {
+  final productsMap = provider.petBottleFocProducts ?? {};
+  final List<dynamic> productsList = productsMap.values.toList();
+
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 10),
+    decoration: BoxDecoration(
+      color: whiteFFFF,
+      borderRadius: BorderRadius.circular(16),
+      boxShadow: [
+        BoxShadow(
+          color: grey.withOpacity(0.1),
+          spreadRadius: 0.5,
+          blurRadius: 1,
+          offset: const Offset(0, 1),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(statusIcon, color: statusColor, size: 18),
+            const SizedBox(width: 6),
+            Text_Widget(
+              text:
+                  "Pet Bottle FOC - ${provider.petBottleFocRequestStatus == 'PENDING' ? 'Pending' : provider.petBottleFocRequestStatus == 'APPROVED' ? 'Approved' : 'Rejected'}",
+              fontSize: font16,
+              fontweight: wt500,
+              color: statusColor,
+            ),
+          ],
+        ),
+        sizedBoxHT8,
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: productsList.length,
+          separatorBuilder: (_, __) =>
+              Divider(color: grey.withOpacity(0.15), height: 10),
+          itemBuilder: (context, index) {
+            final product = productsList[index] as Map<String, dynamic>;
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text_Widget(
+                    text: product['NAME'] ?? 'Unknown',
+                    fontSize: font13,
+                    fontweight: wt400,
+                  ),
+                ),
+                Text_Widget(
+                  text: "Qty: ${product['FOC_QUANTITY'] ?? 0}",
+                  fontSize: font13,
+                  fontweight: wt500,
+                  color: blue3F9D,
+                ),
+              ],
+            );
+          },
+        ),
+        sizedBoxHT8,
+        Divider(color: grey.withOpacity(0.2), height: 1),
+        sizedBoxHT8,
+        Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: provider.petBottleFocRequestStatus == "APPROVED"
+                ? greenFFE0
+                : provider.petBottleFocRequestStatus == "PENDING"
+                ? blue9CFE
+                : redEE2E0,
+            borderRadius: const BorderRadius.all(Radius.circular(80)),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          margin: const EdgeInsets.only(right: 5, bottom: 5),
+          child: Text_Widget(
+            text: provider.petBottleFocRequestStatus,
+            color: provider.petBottleFocRequestStatus == "APPROVED"
+                ? Colors.black87
+                : provider.petBottleFocRequestStatus == "PENDING"
+                ? Colors.white
+                : Colors.redAccent,
+            fontSize: font13,
           ),
         ),
       ],

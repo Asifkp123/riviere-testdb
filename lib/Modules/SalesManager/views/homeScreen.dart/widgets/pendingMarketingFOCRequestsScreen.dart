@@ -209,7 +209,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                               // if (salesManagerPro.selectedRoute == "All") {
                               //   salesManagerPro.fetchMarketingFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate,context);
                               // } else {
-                                salesManagerPro.fetchMarketingFOCStatusRouteWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate, salesManagerPro.selectedRoute,salesManagerPro.selectedType,);
+                                salesManagerPro.fetchMarketingFOCStatusRouteWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate, salesManagerPro.selectedRoute,salesManagerPro.selectedType, context);
                               // }
                             } else {
                               showSnackbar(context, "Please select route");
@@ -277,6 +277,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                                     endDate,
                                     salesManagerPro.selectedRoute,
                                     salesManagerPro.selectedType,
+                                    context
                                   );
                                 // }
                               } else {

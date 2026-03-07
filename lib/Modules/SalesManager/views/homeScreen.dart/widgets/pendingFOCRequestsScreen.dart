@@ -207,7 +207,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
                               if (salesManagerPro.selectedRoute == "All") {
                                 salesManagerPro.fetchFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate,context);
                               } else {
-                                salesManagerPro.fetchFOCStatusRouteWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate, salesManagerPro.selectedRoute, salesManagerPro.selectedType);
+                                salesManagerPro.fetchFOCStatusRouteWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate, salesManagerPro.selectedRoute, salesManagerPro.selectedType, context);
                               }
                             } else {
                               showSnackbar(context, "Please select route");
@@ -275,6 +275,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
                                     endDate,
                                     salesManagerPro.selectedRoute,
                                     salesManagerPro.selectedType,
+                                    context
                                   );
                                 }
                               } else {
@@ -386,6 +387,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
     final focProvider = Provider.of<SalesManagerHomeScreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
     bool isApproved = focProvider.getApprovalStatus(id);
     
     return Container(
@@ -487,37 +489,77 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
           if (customerType.petBottleProducts != null && customerType.petBottleProducts!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text_Widget(
-                    text: 'Pet Bottle FOC Products:',
-                    fontSize: font12,
-                    fontweight: wt600,
-                    color: blue3F9D,
-                  ),
-                  sizedBoxHT5,
-                  ...customerType.petBottleProducts!.entries.map((entry) {
-                    final data = entry.value as Map<String, dynamic>;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: data['NAME'] ?? entry.key,
-                            fontSize: font12,
-                          ),
-                          Text_Widget(
-                            text: '${data['FOC_QUANTITY']} Qty',
-                            fontSize: font12,
-                            fontweight: wt600,
-                          ),
-                        ],
+              child: Consumer<RouteProvider>(
+                builder: (context, routeProvider, child) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: 'Pet Bottle FOC Products:',
+                        fontSize: font12,
+                        fontweight: wt600,
+                        color: blue3F9D,
                       ),
-                    );
-                  }).toList(),
-                ],
+                      sizedBoxHT5,
+                      ...customerType.petBottleProducts!.entries.map((entry) {
+                        final productKey = entry.key;
+                        final data = entry.value as Map<String, dynamic>;
+                        final currentQty = routeProvider.petBottleFocCounts[index]?[productKey] ?? 0;
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text_Widget(
+                                  text: data['NAME'] ?? productKey,
+                                  fontSize: font12,
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  InkWell(
+                                    onTap: () => routeProvider.decrementPetBottleFoc(index, productKey),
+                                    child: const CircleAvatar(
+                                      radius: 12,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.minus,
+                                        color: blue3F9D,
+                                        size: 14,
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                                    child: Text_Widget(
+                                      text: currentQty.toString(),
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ),
+                                  InkWell(
+                                    onTap: () => routeProvider.incrementPetBottleFoc(index, productKey),
+                                    child: const CircleAvatar(
+                                      radius: 12,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.plus,
+                                        color: blue3F9D,
+                                        size: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ],
+                  );
+                },
               ),
             ),
           customerType.status == "REJECTED"?
@@ -542,6 +584,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
           if(fromWhere=="Pending")
           Row(
             children: [
+              if (salesManagerPro.selectedFocType != 'PETBOTTLE_FOC')
               Expanded(
                 child:
                 Consumer<RouteProvider>(
@@ -713,6 +756,18 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                             DateTime endDate =
                             firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             final updatedBottleCount = routeProvider.valuesMissingCountFoc[index];
+
+                            Map<String, dynamic>? updatedPetBottleProducts;
+                            if (customerType.petBottleProducts != null) {
+                              updatedPetBottleProducts = {};
+                              customerType.petBottleProducts!.forEach((key, value) {
+                                final currentQty = routeProvider.petBottleFocCounts[index]?[key] ?? 0;
+                                final data = Map<String, dynamic>.from(value as Map<String, dynamic>);
+                                data['FOC_QUANTITY'] = currentQty;
+                                updatedPetBottleProducts![key] = data;
+                              });
+                            }
+
                             focProvider.toggleApprovalStatus(id);
                             await salesManagerPro.changeStatusOfFocPending(
                               customerType.enquiryId??"",
@@ -723,8 +778,9 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                               context,
                               addedRegion,
                               updatedBottleCount,
-                              customerType.customerId??"",customerType.requestFrom??"",
-
+                              customerType.customerId??"",
+                              customerType.requestFrom??"",
+                              updatedPetBottleProducts: updatedPetBottleProducts,
                             );
                             await salesManagerPro.removeApprovedItem(id, index, context);
                             // routeProvider.resetIncrementValue(index);
