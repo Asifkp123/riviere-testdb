@@ -887,7 +887,6 @@ class CustomerDetailsModel {
     return value != null ? [value.toString()] : [];
   }
 
-  // Convert CustomerModel to a map for storing in Firestore
   Map<String, dynamic> toMap() {
     final Map<String, dynamic> productsMap = {};
     products.forEach((key, value) {

@@ -2879,7 +2879,10 @@ class MainProvider with ChangeNotifier {
           try {
           // Parse products (only 'Accessories' category)
           final Map<String, ProductsModel> products = {};
-          if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map<String, dynamic>) {
+
+          if (map['PRODUCTS'] != null &&
+              map['PRODUCTS'] is Map<String, dynamic>) {
+
             final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
 
             for (var entry in productsMap.entries) {
