@@ -2473,6 +2473,14 @@ class SalesManProvider extends ChangeNotifier {
         context,
         '⚠️ Maximum allowed FOC is $maxAllowed.',
       );
+    } if (fiveGallonReturnFoc > 0 && count > maxAllowed - fiveGallonReturnFoc) {
+      final int effectiveMax = maxAllowed - fiveGallonReturnFoc;
+      focSelectedCountCT.text = effectiveMax.toString();
+      soldFocBottles = effectiveMax;
+      showWarningSnackBar(
+        context,
+        '⚠️ $fiveGallonReturnFoc FOC already returned. Only $effectiveMax available.',
+      );
     }
 
     returnCountUpdate();
