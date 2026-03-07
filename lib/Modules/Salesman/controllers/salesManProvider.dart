@@ -2421,7 +2421,7 @@ class SalesManProvider extends ChangeNotifier {
     final extra = customerData.extraRequestedCount ?? 0;
     final mFocCount = customerData.extraRequestedMFOCCount ?? 0;
 
-    final result = (dsrReturnCount + soldFocBottles) - extra - mFocCount;
+    final result = (dsrReturnCount + soldFocBottles + soldMFocBottles) - extra - mFocCount;
 
     // If result < 0, use 0
     returnDsrAndFocCt.text = (result < 0 ? 0 : result).toString();
@@ -2473,17 +2473,89 @@ class SalesManProvider extends ChangeNotifier {
         context,
         '⚠️ Maximum allowed FOC is $maxAllowed.',
       );
+    } if (fiveGallonReturnFoc > 0 && count > maxAllowed - fiveGallonReturnFoc) {
+      final int effectiveMax = maxAllowed - fiveGallonReturnFoc;
+      focSelectedCountCT.text = effectiveMax.toString();
+      soldFocBottles = effectiveMax;
+      showWarningSnackBar(
+        context,
+        '⚠️ $fiveGallonReturnFoc FOC already returned. Only $effectiveMax available.',
+      );
     }
 
     returnCountUpdate();
     notifyListeners();
   }
 
-  void returnCountUpdate() {
-    // ✅ Return only increases up to existingFoc (approvedFocCount), not beyond
-    final int focForReturn = soldFocBottles.clamp(0, _approvedFocCount);
-    returnDsrAndFocCt.text = (dsrReturnCount + focForReturn).toString();
+  // -------------------- SET M-FOC SELECTED COUNT --------------------
+  int _approvedMFocCount = 0;
+  int   soldMFocBottles = 0;
+  void setMFocSelectedCount(
+      int count,
+      int approvedMarketingFocBottles,
+      int extraRequestedMFOCCount,
+      BuildContext context,
+      ) {
+    _approvedMFocCount = extraRequestedMFOCCount; // ✅ save for use in return calc
+
+    final int minAllowed = extraRequestedMFOCCount > 0 ? extraRequestedMFOCCount : 0;
+    final int maxAllowed = extraRequestedMFOCCount > 0
+        ? extraRequestedMFOCCount + approvedMarketingFocBottles
+        : approvedMarketingFocBottles;
+
+    // Below minimum
+    if (count < minAllowed) {
+      mFocSelectedCountCT.text = minAllowed.toString();
+      soldMFocBottles = minAllowed;
+
+      if (extraRequestedMFOCCount > 0) {
+        showWarningSnackBar(
+          context,
+          '⚠️ Minimum allowed M-FOC is $extraRequestedMFOCCount.',
+        );
+      }
+
+      notifyListeners();
+      return;
+    }
+
+    // Within allowed range
+    if (count <= maxAllowed) {
+      mFocSelectedCountCT.text = count.toString();
+      soldMFocBottles = count;
+    }
+    // Above maximum
+    else {
+      mFocSelectedCountCT.text = maxAllowed.toString();
+      soldMFocBottles = maxAllowed;
+
+      showWarningSnackBar(
+        context,
+        '⚠️ Maximum allowed M-FOC is $maxAllowed.',
+      );
+    }
+
+    notifyListeners();
   }
+
+// -------------------- SET SOLD M-FOC COUNT --------------------
+  void setSoldMFocCount(CustomerDetailsModel customerData) {
+    final mFoc = int.tryParse(mFocSelectedCountCT.text) ?? 0;
+    soldMFocBottles = mFoc;
+    returnCountUpdate();
+    notifyListeners();
+  }
+
+  void returnCountUpdate() {
+    // ✅ FOC: return only up to extraRequestedCount portion
+    final int focForReturn = soldFocBottles.clamp(0, _approvedFocCount);
+    // ✅ M-FOC: subtract the pre-existing extraRequestedMFOCCount portion
+    // only the newly delivered approvedMarketingFocBottles part goes to return
+    final int mFocForReturn = (soldMFocBottles - _approvedMFocCount).clamp(0, soldMFocBottles);
+    returnDsrAndFocCt.text = (dsrReturnCount + focForReturn + mFocForReturn).toString();
+    notifyListeners();
+  }
+
 
   void setMfocSelectedCount(
       int count, int approvedMfocBottles, BuildContext context) {
@@ -5950,6 +6022,11 @@ class SalesManProvider extends ChangeNotifier {
         salesMap["IS_EXTRA_APPROVED_FOC_BILL"]='YES';
       }
 
+      if((customerData.extraRequestedMFOCCount??0)>0){
+        salesMap["EXTRA_APPROVED_MFOC_COUNT"]=customerData.extraRequestedMFOCCount;
+        salesMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
+      }
+
       String couponText = paymentControllers['Coupon']?.text ?? '';
       double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
 
@@ -6553,7 +6630,10 @@ class SalesManProvider extends ChangeNotifier {
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
       };
 
-      if ((customerData.extraRequestedCount ?? 0) != 0) {
+      final int extraFoc = customerData.extraRequestedCount ?? 0;
+      final int extraMfoc = customerData.extraRequestedMFOCCount ?? 0;
+
+      if (extraFoc != 0 || extraMfoc != 0) {
         final DocumentSnapshot customerDoc = await db
             .collection("CUSTOMERS")
             .doc(customerData.customerId)
@@ -6563,16 +6643,27 @@ class SalesManProvider extends ChangeNotifier {
           final Map<String, dynamic> latestData =
           customerDoc.data() as Map<String, dynamic>;
 
-          final int currentApproved =
-          (latestData['APPROVED_FOC_BOTTLES'] ?? 0) as int;
-          final int newApproved =
-              currentApproved + (customerData.extraRequestedCount ?? 0);
+          if (extraFoc != 0) {
+            final int currentApproved =
+            (latestData['APPROVED_FOC_BOTTLES'] ?? 0) as int;
 
-          customerUpdateMap.addAll({
-            'EXTRA_FOC_REQUESTED': 0,
-            'EXTRA_FOC_REQUEST_STATUS': 'NO',
-            'APPROVED_FOC_BOTTLES': newApproved,
-          });
+            customerUpdateMap.addAll({
+              'EXTRA_FOC_REQUESTED': 0,
+              'EXTRA_FOC_REQUEST_STATUS': 'NO',
+              'APPROVED_FOC_BOTTLES': currentApproved + extraFoc,
+            });
+          }
+
+          if (extraMfoc != 0) {
+            final int currentApproved =
+            (latestData['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+
+            customerUpdateMap.addAll({
+              'EXTRA_MFOC_REQUESTED': 0,
+              'EXTRA_MFOC_REQUEST_STATUS': 'NO',
+              'APPROVED_MARKETING_FOC_BOTTLES': currentApproved + extraMfoc,
+            });
+          }
         }
       }
 
@@ -6971,7 +7062,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  ) async {
+  )
+  async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -6998,6 +7090,7 @@ class SalesManProvider extends ChangeNotifier {
         fiveGallonReturnFacility,
         returnFiveGallonTotalPrice,
         false,
+        focReturn: fiveGallonReturnFoc,
       );
 
       // salesMap["PRODUCTS"]=returnProductsMap;
@@ -7624,7 +7717,8 @@ class SalesManProvider extends ChangeNotifier {
     int facility,
     double totalPrice,
     bool isIncrement,
-  ) {
+      {int focReturn = 0,}
+      ) {
     final incrementValue = isIncrement ? 1 : -1;
     // if (callType == "LostAdjustment") {
     //   deposit = 0;
@@ -7639,6 +7733,10 @@ class SalesManProvider extends ChangeNotifier {
       updateMap['FIVE_GALLON_BOTTLE.FACILITY'] =
           FieldValue.increment(facility * incrementValue);
     }
+    if (focReturn != 0) {
+        updateMap['FIVE_GALLON_BOTTLE.RETURN_FOC'] =
+           FieldValue.increment(focReturn * incrementValue);
+   }
     if (totalPrice != 0) {
       updateMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] =
           FieldValue.increment(totalPrice * incrementValue);
@@ -7647,6 +7745,7 @@ class SalesManProvider extends ChangeNotifier {
       updateMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] =
           FieldValue.increment((deposit + facility) * incrementValue);
     }
+
   }
 
   void updateFiveGallonBottleForAdjustment(
@@ -7926,7 +8025,8 @@ class SalesManProvider extends ChangeNotifier {
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData}) async {
+      TicketModelSm? ticketData})
+  async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
@@ -7967,6 +8067,14 @@ class SalesManProvider extends ChangeNotifier {
 
           agreementMap['EXTRA_APPROVED_FOC_COUNT'] = customerData.extraRequestedCount;
           agreementMap["IS_EXTRA_APPROVED_FOC_BILL"]='YES';
+        }
+
+        if((customerData.extraRequestedMFOCCount??0)>0){
+          salesMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedCount;
+          salesMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
+
+          agreementMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedCount;
+          agreementMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
         }
         break;
 
@@ -8043,15 +8151,17 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     totalCount = deposit + facility;
-
+    final int returnFoc = agreementType == "RETURN" ? fiveGallonReturnFoc : 0;
     final fiveGallonData = {
       "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
       "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
       "DEPOSIT": deposit,
-      "FACILITY": facility,
+      "FACILITY": facility+ returnFoc,
       "TOTAL_PRICE": deposit * customerData.fiveGallonBottle.depositPrice,
-      "TOTAL_COUNT": totalCount,
-      'EXTRA_APPROVED_FOC_COUNT' : customerData.extraRequestedCount,
+      "TOTAL_COUNT": totalCount+ returnFoc,
+      'EXTRA_APPROVED_FOC_COUNT' : (customerData.extraRequestedCount??0),
+      'EXTRA_APPROVED_MFOC_COUNT': (customerData.extraRequestedMFOCCount??0),
+      "RETURN_FOC": returnFoc,
     };
     String couponText = paymentControllers['Coupon']?.text ?? '';
     double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
@@ -8518,8 +8628,8 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void incrementFacilityReturnQuantity(int facility, int focBottle) {
-    int total = facility + focBottle;
+  void incrementFacilityReturnQuantity(int facility,) {
+    int total = facility ;
     if (fiveGallonReturnFacility < total) {
       fiveGallonReturnFacility++;
       fiveGallonReturnQuantity++;
@@ -8528,7 +8638,7 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void decrementFacilityReturnQuantity(int facility, int focBottle) {
+  void decrementFacilityReturnQuantity(int facility,) {
     if (fiveGallonReturnFacility > 0) {
       fiveGallonReturnFacility--;
       fiveGallonReturnQuantity--;
@@ -8559,7 +8669,6 @@ class SalesManProvider extends ChangeNotifier {
   void updateFacilityReturnQuantity(
     int newQuantity,
     int facility,
-    int focBottle,
     String isShiftLocation,
   ) {
     if (newQuantity < 0) return;
@@ -8969,6 +9078,8 @@ class SalesManProvider extends ChangeNotifier {
     returnFiveGallonTotalPrice = 0;
     returnFacilityController.text = '0';
     returnDepositController.text = '0';
+    fiveGallonReturnFoc = 0;
+    returnFocController.text = '0';
     for (var element in returnAccessoriesList) {
       element.salesCount = 0;
     }
@@ -13297,7 +13408,7 @@ class SalesManProvider extends ChangeNotifier {
     returnAgreementMap["SERVICE_PICK_UP_DATE"] = DateTime.now();
     String routeIdString = userData["routeId"] ?? "";
     String loginUserId = userData["userId"] ?? "";
-    int totalReturnBottles = fiveGallonReturnDeposit + fiveGallonReturnFacility;
+    int totalReturnBottles = fiveGallonReturnDeposit + fiveGallonReturnFacility + fiveGallonReturnFoc;
     salesMap['DSR_BOTTLES'] = customerData.dsrBottles - totalReturnBottles;
 
     int index = 0;
@@ -15330,11 +15441,18 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  void setApprovedFocCount(int focCount,int mFocCount){
+  void setApprovedFocCount(int focCount){
     focSelectedCountCT.text=focCount.toString();
-    soldFocBottles = focCount+mFocCount;
+    soldFocBottles = focCount;
     notifyListeners();
   }
+
+  void setMFocDetails(int approvedMFOC){
+    mFocSelectedCountCT.text = approvedMFOC.toString();
+    soldMFocBottles = approvedMFOC;
+    notifyListeners();
+  }
+
 
 
   // add enquary for all coupons
@@ -17043,4 +17161,81 @@ print("Region ID for Algolia Search: $regionId");
       return result;
     }
   }
+
+
+  /// foc return section ...........
+  int fiveGallonReturnFoc = 0;
+  TextEditingController returnFocController = TextEditingController(text: '0');
+
+  void incrementFocReturnQuantity(int approvedFocBottles) {
+    if (fiveGallonReturnFoc < approvedFocBottles) {
+      fiveGallonReturnFoc++;
+      fiveGallonReturnQuantity++;
+      returnFocController.text = fiveGallonReturnFoc.toString();
+    }
+    notifyListeners();
+  }
+
+  void decrementFocReturnQuantity() {
+    if (fiveGallonReturnFoc > 0) {
+      fiveGallonReturnFoc--;
+      fiveGallonReturnQuantity--;
+      returnFocController.text = fiveGallonReturnFoc.toString();
+      notifyListeners();
+    }
+  }
+
+  void updateFocReturnQuantity(int newQuantity, int approvedFocBottles) {
+    if (newQuantity <= approvedFocBottles && newQuantity >= 0) {
+      int diff = newQuantity - fiveGallonReturnFoc;
+      fiveGallonReturnFoc = newQuantity;
+      fiveGallonReturnQuantity += diff;
+      returnFocController.text = fiveGallonReturnFoc.toString();
+    }
+    notifyListeners();
+  }
+
+  void resetFoc() {
+    fiveGallonReturnQuantity -= fiveGallonReturnFoc;
+    fiveGallonReturnFoc = 0;
+    returnFocController.text = '0';
+    notifyListeners();
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

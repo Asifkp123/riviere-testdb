@@ -23,7 +23,7 @@ class FocRequestsScreen extends StatelessWidget {
   final String addedRegion;
   final String addedRegionId;
 
-  FocRequestsScreen({
+  const FocRequestsScreen({
     super.key,
     required this.addedById,
     required this.addedByName,
@@ -41,6 +41,19 @@ class FocRequestsScreen extends StatelessWidget {
         title: "FOC Requests",
         fontSize: 16,
         fontWeight: wt600,
+        actions: [
+          Consumer<SalesManagerMainProvider>(builder: (context57, pro, child) {
+            return GestureDetector(
+                onTap: () {
+                  // provider.setHideTotalCount(true);
+                  pro.toggleFocRequestOverViewVisible();
+                },
+                child: const Icon(Icons.summarize_outlined));
+          }),
+          const SizedBox(
+            width: 8,
+          )
+        ],
       ),
       backgroundColor: whiteF4F4,
       body: SafeArea(
@@ -50,6 +63,121 @@ class FocRequestsScreen extends StatelessWidget {
             String selectedCategory = value.selectedFocScreenCategory;
             return Column(
               children: [
+                //foc overview
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context, pro, child) {
+                  if (!pro.focRequestOverViewVisible) return const SizedBox();
+                  final pending = pro.focRequestOverViewList
+                      .where((e) => e.status == 'PENDING')
+                      .length;
+                  final approved = pro.focRequestOverViewList
+                      .where((e) => e.status == 'APPROVED')
+                      .length;
+                  final rejected = pro.focRequestOverViewList
+                      .where((e) => e.status == 'REJECTED')
+                      .length;
+                  return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      height: 65,
+                      width: width,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: whiteE6E6),
+                        borderRadius: BorderRadius.circular(10.91),
+                        color: blue3F9D,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Expanded(
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Center(
+                                    child: Text("Pending",
+                                        style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600)),
+                                  ),
+                                ),
+                                VerticalDivider(
+                                    color: Colors.white,
+                                    thickness: 1,
+                                    endIndent: 5,
+                                    indent: 5),
+                                Expanded(
+                                  child: Center(
+                                    child: Text("Approved",
+                                        style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600)),
+                                  ),
+                                ),
+                                VerticalDivider(
+                                    color: Colors.white,
+                                    thickness: 1,
+                                    endIndent: 5,
+                                    indent: 5),
+                                Expanded(
+                                  child: Center(
+                                    child: Text("Rejected",
+                                        style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Center(
+                                    child: Text("$pending",
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w300)),
+                                  ),
+                                ),
+                                const VerticalDivider(
+                                  color: Colors.white,
+                                  thickness: 1,
+                                  endIndent: 5,
+                                  indent: 5,
+                                ),
+                                Expanded(
+                                  child: Center(
+                                    child: Text("$approved",
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w300)),
+                                  ),
+                                ),
+                                const VerticalDivider(
+                                    color: Colors.white,
+                                    thickness: 1,
+                                    endIndent: 5,
+                                    indent: 5),
+                                Expanded(
+                                  child: Center(
+                                    child: Text("$rejected",
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w300)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ));
+                }),
                 Consumer<SalesManagerMainProvider>(
                   builder: (context, salesManagerPro, child) {
                     return Padding(
@@ -60,21 +188,31 @@ class FocRequestsScreen extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               salesManagerPro.setSelectedFocType('FOC');
-                              salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
-                              _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                              salesManagerPro.selectRouteNumber("All",
+                                  displayName: 'All', type: 'route');
+                              _fetchDataForCategory(
+                                  context, selectedCategory, salesManagerPro);
+                              salesManagerPro
+                                  .fetchFOCRequestOverView(addedRegion);
                             },
                             child: Container(
-                              width: width/2.5,
-                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+                              width: width / 2.5,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 8, horizontal: 20),
                               decoration: BoxDecoration(
-                                color: salesManagerPro.selectedFocType == 'FOC' ? blue3F9D : whiteFFFF,
+                                color: salesManagerPro.selectedFocType == 'FOC'
+                                    ? blue3F9D
+                                    : whiteFFFF,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: blue3F9D),
                               ),
                               child: Text(
                                 'Standard FOC',
                                 style: TextStyle(
-                                  color: salesManagerPro.selectedFocType == 'FOC' ? whiteFFFF : blue3F9D,
+                                  color:
+                                      salesManagerPro.selectedFocType == 'FOC'
+                                          ? whiteFFFF
+                                          : blue3F9D,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -84,23 +222,34 @@ class FocRequestsScreen extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               salesManagerPro.resetFocDate();
-                              salesManagerPro.setSelectedFocType('MARKETING_FOC');
-                              salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
-                              _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                              salesManagerPro
+                                  .setSelectedFocType('MARKETING_FOC');
+                              salesManagerPro.selectRouteNumber("All",
+                                  displayName: 'All', type: 'route');
+                              _fetchDataForCategory(
+                                  context, selectedCategory, salesManagerPro);
+                              salesManagerPro
+                                  .fetchFOCRequestOverView(addedRegion);
                             },
                             child: Container(
-                              width: width/2.5,
-
-                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+                              width: width / 2.5,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 8, horizontal: 20),
                               decoration: BoxDecoration(
-                                color: salesManagerPro.selectedFocType == 'MARKETING_FOC' ? blue3F9D : whiteFFFF,
+                                color: salesManagerPro.selectedFocType ==
+                                        'MARKETING_FOC'
+                                    ? blue3F9D
+                                    : whiteFFFF,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: blue3F9D),
                               ),
                               child: Text(
                                 'Marketing FOC',
                                 style: TextStyle(
-                                  color: salesManagerPro.selectedFocType == 'MARKETING_FOC' ? whiteFFFF : blue3F9D,
+                                  color: salesManagerPro.selectedFocType ==
+                                          'MARKETING_FOC'
+                                      ? whiteFFFF
+                                      : blue3F9D,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -113,17 +262,19 @@ class FocRequestsScreen extends StatelessWidget {
                 ),
                 Consumer<SalesManagerMainProvider>(
                   builder: (context25, salesManagerPro, child) {
-                    return
-                         CustomToggleSwitchForRoute(
+                    return CustomToggleSwitchForRoute(
                       // categories: const ['Pending', 'Requested','Approved'],
-                      categories: const ['Pending','Approved','Rejected'],
+                      categories: const ['Pending', 'Approved', 'Rejected'],
                       selectedCategory: selectedCategory,
                       onCategorySelected: (category) {
-        
-                        final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                        salesManagerPro.selectRouteNumber("All",displayName: 'All',type: 'route');
+                        final salesManagerPro =
+                            Provider.of<SalesManagerMainProvider>(context,
+                                listen: false);
+                        salesManagerPro.selectRouteNumber("All",
+                            displayName: 'All', type: 'route');
                         value.setFocScreenCategory(category);
-                        _fetchDataForCategory(context, category, salesManagerPro);
+                        _fetchDataForCategory(
+                            context, category, salesManagerPro);
                       },
                       onToggleIndexChanged: (index) {
                         // No need for this since onCategorySelected handles data fetching
@@ -133,26 +284,27 @@ class FocRequestsScreen extends StatelessWidget {
                 ),
                 Consumer<SalesManagerMainProvider>(
                     builder: (context52, salesManagerPro, child) {
-                    return Expanded(
-                      child: salesManagerPro.isLoadingForFoc
-                          ?  Center(child: Image.asset('assets/loading.gif', scale: 4.5))
-                          : salesManagerPro.errorMessage.isNotEmpty
-                          ? Center(
-                        child: Text(
-                          salesManagerPro.errorMessage,
-                          style: const TextStyle(color: Colors.red),
-                        ),
-                      )
-                          : _getContentForSelectedCategory(
-                        selectedCategory,
-                        context,
-                        addedById,
-                        addedByName,
-                        addedByPhone,
-                      ),
-                    );
-                  }
-                ),
+                  return Expanded(
+                    child: salesManagerPro.isLoadingForFoc
+                        ? Center(
+                            child:
+                                Image.asset('assets/loading.gif', scale: 4.5))
+                        : salesManagerPro.errorMessage.isNotEmpty
+                            ? Center(
+                                child: Text(
+                                  salesManagerPro.errorMessage,
+                                  style: const TextStyle(color: Colors.red),
+                                ),
+                              )
+                            : _getContentForSelectedCategory(
+                                selectedCategory,
+                                context,
+                                addedById,
+                                addedByName,
+                                addedByPhone,
+                              ),
+                  );
+                }),
               ],
             );
           }),
@@ -175,7 +327,7 @@ class FocRequestsScreen extends StatelessWidget {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       salesManagerPro.selectedRoute = '';
       salesManagerPro.selectedName = '';
@@ -187,20 +339,10 @@ class FocRequestsScreen extends StatelessWidget {
 
       if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
         await salesManagerPro.fetchMarketingFOCStatusWiseData(
-          addedRegion,
-          category.toUpperCase(),
-          firstDate,
-          endDate,
-          context
-        );
+            addedRegion, category.toUpperCase(), firstDate, endDate, context);
       } else {
         await salesManagerPro.fetchFOCStatusWiseData(
-          addedRegion,
-          category.toUpperCase(),
-          firstDate,
-          endDate,
-          context
-        );
+            addedRegion, category.toUpperCase(), firstDate, endDate, context);
       }
     } catch (e) {
       salesManagerPro.errorMessage = 'Failed to load data: $e';
@@ -211,26 +353,28 @@ class FocRequestsScreen extends StatelessWidget {
 
   Widget _getContentForSelectedCategory(String category, BuildContext context,
       String addedById, String addedByName, String addedByPhone) {
-    final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    final salesManagerPro =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
 
     switch (category) {
       case "Pending":
-       if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
-         return PendingMarketingFocRequestsScreen(
-           addedById: addedById,
-           addedByName: addedByName,
-           addedByPhone: addedByPhone,
-           addedRegion: addedRegion,
-           regionId: addedRegionId,
-           fromWhere: 'Pending',
-         );
-       }
+        if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
+          return PendingMarketingFocRequestsScreen(
+            addedById: addedById,
+            addedByName: addedByName,
+            addedByPhone: addedByPhone,
+            addedRegion: addedRegion,
+            regionId: addedRegionId,
+            fromWhere: 'Pending',
+          );
+        }
         return PendingFocRequestsScreen(
           addedById: addedById,
           addedByName: addedByName,
           addedByPhone: addedByPhone,
           addedRegion: addedRegion,
-          regionId: addedRegionId, fromWhere: 'Pending',
+          regionId: addedRegionId,
+          fromWhere: 'Pending',
         );
       case "Rejected":
         if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
@@ -248,7 +392,8 @@ class FocRequestsScreen extends StatelessWidget {
           addedByName: addedByName,
           addedByPhone: addedByPhone,
           addedRegion: addedRegion,
-          regionId: addedRegionId, fromWhere: 'Rejected',
+          regionId: addedRegionId,
+          fromWhere: 'Rejected',
         );
       case "Approved":
         if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
@@ -270,6 +415,7 @@ class FocRequestsScreen extends StatelessWidget {
     }
   }
 }
+
 class CustomerCardWidgetForSalesManager extends StatelessWidget {
   const CustomerCardWidgetForSalesManager(
       {super.key,
@@ -333,7 +479,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                           fontweight: wt500,
                         ),
                         Text_Widget(
-                          text: roomNumber?? '',
+                          text: roomNumber ?? '',
                           fontSize: 20,
                           fontweight: wt700,
                           color: whiteFFFF,
@@ -346,13 +492,13 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                     left: 20,
                     right: 20,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.only(
+                      borderRadius: const BorderRadius.only(
                           bottomLeft: Radius.circular(2),
                           bottomRight: Radius.circular(2)),
                       child: Container(
                         height: 4,
                         width: 15,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: whiteFFFF,
                         ),
                       ),
@@ -360,7 +506,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                   )
                 ],
               ),
-              SizedBox(
+              const SizedBox(
                 height: 10,
               ),
               Stack(
@@ -384,7 +530,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                         ),
                         sizedBoxWT5,
                         Text_Widget(
-                          text: bottlecount??"",
+                          text: bottlecount ?? "",
                           fontSize: font16,
                           color: whiteFFFF,
                           fontweight: wt600,
@@ -397,13 +543,13 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                     left: 15,
                     right: 15,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.only(
+                      borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(2),
                           topRight: Radius.circular(2)),
                       child: Container(
                         height: 4,
                         width: 20,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: whiteFFFF,
                         ),
                       ),
@@ -413,7 +559,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(
+          const SizedBox(
             width: 14,
           ),
           Expanded(
@@ -442,12 +588,12 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: customerPhone??"",
+                                text: customerPhone ?? "",
                                 fontSize: font13,
                                 color: grey5A5A,
                               ),
                               Text_Widget(
-                                text:customerId??"",
+                                text: customerId ?? "",
                                 fontSize: font13,
                                 color: grey5A5A,
                               ),
@@ -462,8 +608,14 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                       InkWell(
                                         onTap: () {
                                           print('map Button clicked');
-                                          final double latitude = double.tryParse(customerlat.toString()) ?? 0.0;
-                                          final double longitude = double.tryParse(customerlong.toString()) ?? 0.0;
+                                          final double latitude =
+                                              double.tryParse(
+                                                      customerlat.toString()) ??
+                                                  0.0;
+                                          final double longitude =
+                                              double.tryParse(customerlong
+                                                      .toString()) ??
+                                                  0.0;
 
                                           launchMaps(latitude, longitude);
                                         },
@@ -475,7 +627,9 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                       //sizedBoxWT5,
                                       InkWell(
                                         onTap: () {
-                                          whatsappLaunch(number:customerPhone, message: '');
+                                          whatsappLaunch(
+                                              number: customerPhone,
+                                              message: '');
                                         },
                                         child: Image.asset(
                                           'assets/whatsAppButton.png',
@@ -485,7 +639,8 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                       //sizedBoxWT5,
                                       InkWell(
                                         onTap: () {
-                                          launchUrl(Uri.parse("tel://$customerPhone"));
+                                          launchUrl(Uri.parse(
+                                              "tel://$customerPhone"));
                                         },
                                         child: Image.asset(
                                           'assets/callButton.png',
@@ -495,13 +650,13 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                     ],
                                   ),
                                 )
-                              : SizedBox()
+                              : const SizedBox()
                         ],
                       ),
                     ],
                   ),
                 ),
-                SizedBox(
+                const SizedBox(
                   height: 13,
                 ),
                 Row(
@@ -514,7 +669,8 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                         child: Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 8),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(42),
                                 color: const Color.fromARGB(125, 244, 244, 245),
@@ -537,7 +693,8 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                             ),
                             const SizedBox(width: 10),
                             Container(
-                              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 8),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(42),
                                 color: const Color.fromARGB(125, 244, 244, 245),
@@ -560,7 +717,8 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                             ),
                             const SizedBox(width: 10),
                             Container(
-                              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 8),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(42),
                                 color: const Color.fromARGB(125, 244, 244, 245),
@@ -595,7 +753,6 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                     ),
                   ],
                 )
-
               ],
             ),
           ),

@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:developer' as developer;
+import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
@@ -16,12 +15,8 @@ import '../../../../Models/couponModel.dart';
 import '../../../Admin(web)/models/adminModels.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
-import '../../../Sales Executive/models/locationModel.dart';
 import '../../../Salesman/models/SalesManPhoneOrderModel.dart';
-import '../../../Salesman/models/buildingDataModel.dart';
 import '../../../Salesman/models/salesDetailsModel.dart';
-import '../../../Salesman/models/serviceAgreement_model.dart';
-import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../modalClass/Focrequest.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
@@ -35,7 +30,6 @@ import '../../modelsScreen/percentage_Model.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 import '../Route_Controllers.dart';
 import '../salesExecutiveScreenController.dart';
-import '../salesmanager_Home_Screen_Controller.dart';
 
 class SalesManagerMainProvider with ChangeNotifier {
   SalesManagerMainProvider() {
@@ -9589,6 +9583,63 @@ class SalesManagerMainProvider with ChangeNotifier {
       // }
     } catch (e) {
       print("Error reloading Marketing FOC data: $e");
+    }
+  }
+
+  List<FOCCombinedModel> focRequestOverViewList = [];
+
+  bool _focRequestOverViewVisible = false;
+  bool get focRequestOverViewVisible => _focRequestOverViewVisible;
+
+  void toggleFocRequestOverViewVisible() {
+    _focRequestOverViewVisible = !_focRequestOverViewVisible;
+    notifyListeners();
+  }
+
+  // fetch foc request overview for today
+  Future<void> fetchFOCRequestOverView(String addedRegion) async {
+    try {
+      log('fetching foc ssssssss');
+      focRequestOverViewList.clear();
+
+      // Determine collection based on selected FOC type
+      final String collection = _selectedFocType == 'MARKETING_FOC'
+          ? 'MARKETING_FOC_REQUESTS'
+          : 'FOC_REQUESTS';
+
+      // Build today's date range as Timestamps
+      final DateTime now = DateTime.now();
+      final DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      final DateTime endOfDay =
+          DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+      final Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+      final QuerySnapshot focSnapshot = await db
+          .collection(collection)
+          .where('REGION', isEqualTo: addedRegion)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .get();
+
+      log('[$collection] FOC Overview count for $addedRegion: ${focSnapshot.docs.length}');
+
+      if (focSnapshot.docs.isNotEmpty) {
+        focRequestOverViewList.addAll(
+          focSnapshot.docs.map((focDoc) {
+            final focData = focDoc.data() as Map<String, dynamic>;
+            return FOCCombinedModel.fromData(
+              focData: focData,
+              id: focDoc.id,
+            );
+          }),
+        );
+        notifyListeners();
+      } else {
+        log("No FOC requests found in '$collection' for region: $addedRegion");
+      }
+    } catch (e) {
+      log("Error fetching FOC overview data: $e");
     }
   }
 
