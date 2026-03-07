@@ -6360,164 +6360,235 @@ class AdminProvider with ChangeNotifier {
   List<DsrClearanceRequestsModelForAdmin> filterDsrClearanceRequestsListAdmin =
       [];
   int selectedStatusIndex = 0;
+  String selectedDsrStatus = "REQUESTED";
 
-  void setSelectedIndexs(int index) {
-    selectedStatusIndex = index;
+  void setSelectedStatus(String status) {
+    selectedDsrStatus = status;
     notifyListeners();
   }
 
-  String getSelectedStatus() {
-    return statusItems.isNotEmpty
-        ? statusItems[selectedStatusIndex].name
-        : 'REQUESTED';
-  }
-
-  List<FilterItem> statusItems = [];
-
-  Future<void> onDsrFilterChanged(String status, {String? newRegionId}) async {
-    selectedRegionIds = newRegionId ?? '';
-
-    // Refresh the status counts based on the region
-    await fetchDsrStatusCounts(
-        regionId: selectedRegionIds.isEmpty ? null : selectedRegionIds);
-
-    // Fetch the filtered DSR list
-    await fetchDsrClearanceRequestsAdmin(
-      status,
-    );
-  }
+  List<StatusFilterItem> statusItems = [
+    StatusFilterItem(name: "REQUESTED", count: 0),
+    StatusFilterItem(name: "DSR_CLEARED", count: 0),
+  ];
 
   int totalDsrCount = 0;
-
-  Future<void> fetchDsrStatusCounts({String? regionId}) async {
-    final List<String> statusList = ['REQUESTED', 'DSR_CLEARED'];
-    final List<FilterItem> updatedItems = [];
-    int totalCount = 0;
-
-    for (String status in statusList) {
-      Query query = FirebaseFirestore.instance
-          .collection('DSR_CLEARANCE_REQUESTS')
-          .where('STATUS', isEqualTo: status);
-
-      // ✅ Only filter by region if it's not "All"
-      if (regionId != null && regionId.isNotEmpty && regionId != "All") {
-        query = query.where('REGION_ID', isEqualTo: regionId);
-      }
-
-      final querySnapshot = await query.get();
-      totalCount += querySnapshot.size;
-      updatedItems.add(FilterItem(name: status, count: querySnapshot.size));
-      print(querySnapshot.size.toString() + "khdfkjfdkjkd");
-    }
-
-    statusItems = updatedItems;
-    totalDsrCount = totalCount;
-    notifyListeners();
-  }
-
-  String selectedDSRStatus = "PENDING";
-
-  void setSelectedDSRStatus(String status) {
-    selectedDSRStatus = status;
-    notifyListeners();
-  }
-
   String selectedRegionForDSR = "All";
   String selectedRegionNameForDSR = "All";
-
   void setSelectedRegionForDSR(String region) {
     routeNumberController.clear();
     selectedRegionForDSR = region;
     notifyListeners();
   }
-
-  Future<void> fetchDsrStatusCountsold() async {
-    final List<String> statusList = ['REQUESTED', 'DSR_CLEARED'];
-    final List<FilterItem> updatedItems = [];
-
-    for (String status in statusList) {
-      final querySnapshot = await FirebaseFirestore.instance
-          .collection('DSR_CLEARANCE_REQUESTS')
-          .where('STATUS', isEqualTo: status)
-          .get();
-
-      updatedItems.add(FilterItem(name: status, count: querySnapshot.size));
-    }
-
-    statusItems = updatedItems;
-    notifyListeners();
-  }
-
   bool isDSRLoading = false;
+  ///dsr clearence
 
-  Future<void> fetchDsrClearanceRequestsAdmin(String status,
-      {String? selectedRegion}) async {
-    print("Fetching DSRs with status: $status and region: $selectedRegion");
-    isDSRLoading = true;
+  int dsrClearancePageSize = 10;
+  int dsrClearanceCurrentPageIndex = 0;
+  int dsrClearanceTotalPages = 0;
+  int dsrClearanceDocCount = 0;
 
-    dsrClearanceRequestsListAdmin.clear();
-    filterDsrClearanceRequestsListAdmin.clear();
+  bool isLoadingDsrClearance = false;
+  bool isUsingAlgoliaForDsrClearance = false;
 
-    Query query = db
-        .collection("DSR_CLEARANCE_REQUESTS")
-        .where('STATUS', isEqualTo: status);
+  TextEditingController dsrClearanceSearchQuery = TextEditingController();
 
-    if (selectedRegion != null && selectedRegion != 'All') {
-      query = query.where('REGION_ID', isEqualTo: selectedRegion);
-      print(" jygjhjkkj  $selectedRegion");
-    }
+  void _processFetchedDataForDsrClearance(
+      List<DsrClearanceRequestsModelForAdmin> results) {
+    dsrClearanceRequestsListAdmin = results;
+    filterDsrClearanceRequestsListAdmin =
+    List<DsrClearanceRequestsModelForAdmin>.from(results);
+    notifyListeners();
+  }
+  bool hasActiveDsrClearanceFilters({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      statusQuery,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+  Future<void> fetchInitialDsrClearance({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingDsrClearance = true;
+    notifyListeners();
 
-    final querySnapshot = await query.get();
+    try {
+      final hasFilters = hasActiveDsrClearanceFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
-    for (var element in querySnapshot.docs) {
-      print(" kjnklmklmlk,  $selectedRegion");
-      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-      final addedDate =
-          (map['REQUEST_APPROVED_TIME'] as Timestamp?)?.toDate() ??
-              DateTime.now();
-      dsrClearanceRequestsListAdmin.add(DsrClearanceRequestsModelForAdmin(
-        element.id,
-        map["CUSTOMER_CATEGORY"] ?? "",
-        map["SALES_EXECUTIVE_REMARK"] ?? "",
-        map["MANAGER_REMARK_ADDED_STATUS"] ?? "",
-        map["MANAGER_REMARK"] ?? "",
-        map["BUILDING_NAME"] ?? "",
-        map["BUILDING_ID"] ?? "",
-        map["BUILDING_NUMBER"] ?? "",
-        map["FLOOR"] ?? "",
-        map["ROOM_NUMBER"] ?? "",
-        map["REGION"] ?? "",
-        map["REGION_ID"] ?? "",
-        map["ROUTE_NUMBER"] ?? "",
-        map["DSR_BOTTLES"] ?? 0,
-        map["CUSTOMER_PRICE"] ?? 0,
-        map["CUSTOMER_ID"] ?? '',
-        map["CUSTOMER_NAME"] ?? '',
-        map["CUSTOMER_PHONE"] ?? '',
-        addedDate,
-        map["WHATSAPP_NUMBER"] ?? "",
-        map["DELIVERY_DAY"] ?? "",
-        map["EMAIL_ID"] ?? "",
-        map["LOCATION"] ?? "",
-        map["STREET_NAME"] ?? "",
-        map["MAIN_ROAD"] ?? "",
-        map["STATUS"] ?? "",
-        map['REQUEST_APPROVED_BY_NAME'],
-      ));
-    }
+      if (!hasFilters) {
+        isUsingAlgoliaForDsrClearance = false;
 
-    if (dsrClearanceRequestsListAdmin.isNotEmpty) {
-      print(
-          "Data length changed: ${dsrClearanceRequestsListAdmin.length} length");
+        dsrClearanceRequestsListAdmin.clear();
+        filterDsrClearanceRequestsListAdmin.clear();
+
+        dsrClearanceCurrentPageIndex = 0;
+        dsrClearanceTotalPages = 0;
+        dsrClearanceDocCount = 0;
+      } else {
+        isUsingAlgoliaForDsrClearance = true;
+        dsrClearanceCurrentPageIndex = 0;
+
+        final results = await searchAllDsrClearance(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          statusQuery: statusQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: 0,
+        );
+
+        _processFetchedDataForDsrClearance(results);
+      }
+    } catch (e) {
+      print("Error in fetchInitialDsrClearance: $e");
+    } finally {
+      isLoadingDsrClearance = false;
       notifyListeners();
-    } else {
-      print("No data found for status: $status");
     }
-    isDSRLoading = false;
+  }
+  Future<void> fetchDsrClearanceAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? statusQuery,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (!isUsingAlgoliaForDsrClearance) return;
+
+    if (pageIndex < 0 || pageIndex >= dsrClearanceTotalPages) return;
+
+    isLoadingDsrClearance = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllDsrClearance(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+
+      dsrClearanceCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForDsrClearance(results);
+    } catch (e) {
+      print("Error fetching dsr clearance page: $e");
+    } finally {
+      isLoadingDsrClearance = false;
+      notifyListeners();
+    }
+  }
+  static final SearchClient _dsrClearanceClient = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '3bcd351950942b0e9a651040b7cb2a11',
+  );
+  Future<List<DsrClearanceRequestsModelForAdmin>> searchAllDsrClearance({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final filterableFields = {
+        // 'REGION_ID': (regionQuery == null || regionQuery == "Region")
+        //     ? null
+        //     : regionQuery,
+        'STATUS':
+        (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
+      };
+
+      List<String> filtersList = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+      if (regionQuery != null && regionQuery != "region") {
+        if (regionQuery == "All") {
+          filtersList.add('REGION_ID:*');
+        } else {
+          filtersList.add('REGION_ID:"$regionQuery"');
+        }
+      }
+      /// Date Filter
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+            'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
+      final searchParams = SearchForHits(
+        indexName: 'dsrclearance',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: dsrClearancePageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response = await _dsrClearanceClient.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      dsrClearanceDocCount = result['nbHits'] ?? hits.length;
+      dsrClearanceTotalPages = result['nbPages'] ?? 1;
+      dsrClearanceCurrentPageIndex = result['page'] ?? 0;
+
+      return hits
+          .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
+          Map<String, dynamic>.from(hit as Map)))
+          .toList();
+    } catch (e) {
+      print("Algolia search error dsr clearance: $e");
+      return [];
+    }
+  }
+  void clearDsrClearanceFilters() {
+    dsrClearanceSearchQuery.clear();
+    selectedRegionForDSR = "All";
+    _toDate=null;
+    _fromDate=null;
+    selectedDsrStatus = "REQUESTED";
+
+
 
     notifyListeners();
   }
-
+///
   fetchDsrClearanceRequestsAdminOLd(String status) async {
     print("testtttt");
     print(status + " status");

@@ -275,6 +275,7 @@ class CustomerInactive_Screen extends StatelessWidget {
                           controller:salesExProvider.customerFromDateCt ,
                           label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
                           iconColor: black0000, onPressed: () {
+
                           salesExProvider.customerFilterDateWise(context,"FROM_DATE","Inactive",userId,salesExProvider.selectedRoute,regionId,'salesExecutive');
                         },
                         ),
