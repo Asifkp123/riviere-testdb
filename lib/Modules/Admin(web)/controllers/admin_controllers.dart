@@ -1008,8 +1008,9 @@ class AdminProvider with ChangeNotifier {
               'SYMBOL': coupon.symbol,
               'USED_LEAF_COUNT': 0,
             };
-
-            // Check if customer already has this coupon to add to it 
+          print(customerData.customerId);
+          print('sdjbghdbghjdsbghj');
+            // Check if customer already has this coupon to add to it
             // otherwise set new
             final docRef = db
                 .collection("CUSTOMERS")
