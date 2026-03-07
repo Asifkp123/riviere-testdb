@@ -309,16 +309,17 @@ class UpdateAgreementScreen extends StatelessWidget {
             },
 
             child: Container(
-              height: 40,
-              width: 100,
+              // height: 40,
+              // width: 100,
+              padding: EdgeInsets.symmetric(vertical: 8,horizontal: 10),
               decoration: BoxDecoration(
-                color: blueF3FF,
+                color: blue3F9D,
                 borderRadius: BorderRadius.circular(10),
               ),
               child:
                 Center(child: Text('Update Agreement',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(fontSize: 13,fontWeight: FontWeight.w500,
+                  style: GoogleFonts.poppins(fontSize: 14,fontWeight: FontWeight.w500,color: clFFFFFF
 
                 ),))
             ),

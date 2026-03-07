@@ -185,26 +185,90 @@ class AdminProvider with ChangeNotifier {
         }
 
         // ---- Handle Products ----
+        // if (map['PRODUCTS'] is Map<String, dynamic>) {
+        //   try {
+        //     final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
+        //
+        //     for (var entry in productsMap.entries) {
+        //       // final productId = entry.key; // Not used in original logic
+        //       final productData = Map<String, dynamic>.from(entry.value);
+        //
+        //       final planType = (productData["PLAN"] ?? '').toString();
+        //       final category = (productData["CATEGORY"] ?? '').toString();
+        //       final productName = (productData["NAME"] ?? '').toString();
+        //       final imageUrl = (productData["IMAGE_URL"] ?? '').toString();
+        //       final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+        //       final price = (productData["PRICE"] ?? 0).toDouble();
+        //
+        //       // Include Accessories, Pet Bottles, Dispensers and other relevant categories
+        //       if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES" ||
+        //            category == "Water Dispenser" || category == "Dispenser" || category == "Cooler") &&
+        //            productName != "Tissue (5pcs)") {
+        //         // Use product name as the unique key instead of productId to group same products
+        //         final uniqueKey = productName;
+        //
+        //         results['products'].putIfAbsent(uniqueKey, () => {
+        //           'name': productName,
+        //           'image': imageUrl,
+        //           'price': price,
+        //           'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+        //           'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+        //           'total': 0.0,
+        //           'totalCount': 0.0
+        //         });
+        //
+        //         final product = results['products'][uniqueKey];
+        //
+        //         if (existingCustomer == "YES" && agreementType.isEmpty) {
+        //           if (planType == "Facility") {
+        //             product['facility']['issued'] += quantity;
+        //           } else if (planType == "Sale") {
+        //             product['sale']['issued'] += quantity;
+        //           }
+        //         } else {
+        //           if (planType == "Facility") {
+        //             (isNewOrExtra)
+        //                 ? product['facility']['issued'] += quantity
+        //                 : (agreementType == "LOST")
+        //                     ? product['facility']['issued'] -= quantity
+        //                     : (agreementType == "RETURN" || agreementType == "CANCEL")
+        //                         ? product['facility']['return'] += quantity
+        //                         : null;
+        //           } else if (planType == "Sale") {
+        //             (isNewOrExtra)
+        //                 ? product['sale']['issued'] += quantity
+        //                 : (agreementType == "LOST")
+        //                     ? product['sale']['issued'] -= quantity
+        //                     : (agreementType == "RETURN" || agreementType == "CANCEL")
+        //                         ? product['sale']['return'] += quantity
+        //                         : null;
+        //           }
+        //         }
+        //       }
+        //     }
+        //   } catch (e, stackTrace) {
+        //     debugPrint('Error parsing PRODUCTS: $e');
+        //     debugPrintStack(stackTrace: stackTrace);
+        //   }
+        // }
+        // ---- Handle Products ----
         if (map['PRODUCTS'] is Map<String, dynamic>) {
           try {
             final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
 
             for (var entry in productsMap.entries) {
-              // final productId = entry.key; // Not used in original logic
               final productData = Map<String, dynamic>.from(entry.value);
 
-              final planType = (productData["PLAN"] ?? '').toString();
               final category = (productData["CATEGORY"] ?? '').toString();
               final productName = (productData["NAME"] ?? '').toString();
               final imageUrl = (productData["IMAGE_URL"] ?? '').toString();
-              final quantity = (productData["QUANTITY"] ?? 0).toDouble();
               final price = (productData["PRICE"] ?? 0).toDouble();
 
-              // Include Accessories, Pet Bottles, Dispensers and other relevant categories
-              if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES" || 
-                   category == "Water Dispenser" || category == "Dispenser" || category == "Cooler") && 
-                   productName != "Tissue (5pcs)") {
-                // Use product name as the unique key instead of productId to group same products
+              if ((category == "Accessories" || category == "Pet Bottles" ||
+                  category == "PET BOTTLES" || category == "Water Dispenser" ||
+                  category == "Dispenser" || category == "Cooler") &&
+                  productName != "Tissue (5pcs)") {
+
                 final uniqueKey = productName;
 
                 results['products'].putIfAbsent(uniqueKey, () => {
@@ -214,34 +278,69 @@ class AdminProvider with ChangeNotifier {
                   'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
                   'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
                   'total': 0.0,
-                  'totalCount': 0.0
+                  'totalCount': 0.0,
                 });
 
                 final product = results['products'][uniqueKey];
 
-                if (existingCustomer == "YES" && agreementType.isEmpty) {
-                  if (planType == "Facility") {
-                    product['facility']['issued'] += quantity;
-                  } else if (planType == "Sale") {
-                    product['sale']['issued'] += quantity;
+                // ---- NEW structure: nested facility/sale objects ----
+                final hasFacilityNode = productData['facility'] is Map;
+                final hasSaleNode = productData['sale'] is Map;
+
+                if (hasFacilityNode || hasSaleNode) {
+                  // New structure — read from nested facility/sale maps
+                  final facilityQty = hasFacilityNode
+                      ? ((productData['facility'] as Map)['QUANTITY'] ?? 0).toDouble()
+                      : 0.0;
+                  final saleQty = hasSaleNode
+                      ? ((productData['sale'] as Map)['QUANTITY'] ?? 0).toDouble()
+                      : 0.0;
+
+                  if (existingCustomer == "YES" && agreementType.isEmpty) {
+                    product['facility']['issued'] += facilityQty;
+                    product['sale']['issued'] += saleQty;
+                  } else {
+                    if (isNewOrExtra) {
+                      product['facility']['issued'] += facilityQty;
+                      product['sale']['issued'] += saleQty;
+                    } else if (agreementType == "LOST") {
+                      product['facility']['issued'] -= facilityQty;
+                      product['sale']['issued'] -= saleQty;
+                    } else if (agreementType == "RETURN" || agreementType == "CANCEL") {
+                      product['facility']['return'] += facilityQty;
+                      product['sale']['return'] += saleQty;
+                    }
                   }
+
                 } else {
-                  if (planType == "Facility") {
-                    (isNewOrExtra)
-                        ? product['facility']['issued'] += quantity
-                        : (agreementType == "LOST")
-                            ? product['facility']['issued'] -= quantity
-                            : (agreementType == "RETURN" || agreementType == "CANCEL")
-                                ? product['facility']['return'] += quantity
-                                : null;
-                  } else if (planType == "Sale") {
-                    (isNewOrExtra)
-                        ? product['sale']['issued'] += quantity
-                        : (agreementType == "LOST")
-                            ? product['sale']['issued'] -= quantity
-                            : (agreementType == "RETURN" || agreementType == "CANCEL")
-                                ? product['sale']['return'] += quantity
-                                : null;
+                  // Old structure — fallback to PLAN + QUANTITY for backwards compatibility
+                  final planType = (productData["PLAN"] ?? '').toString();
+                  final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+
+                  if (existingCustomer == "YES" && agreementType.isEmpty) {
+                    if (planType == "Facility") {
+                      product['facility']['issued'] += quantity;
+                    } else {
+                      product['sale']['issued'] += quantity;
+                    }
+                  } else {
+                    if (planType == "Facility") {
+                      isNewOrExtra
+                          ? product['facility']['issued'] += quantity
+                          : agreementType == "LOST"
+                          ? product['facility']['issued'] -= quantity
+                          : (agreementType == "RETURN" || agreementType == "CANCEL")
+                          ? product['facility']['return'] += quantity
+                          : null;
+                    } else {
+                      isNewOrExtra
+                          ? product['sale']['issued'] += quantity
+                          : agreementType == "LOST"
+                          ? product['sale']['issued'] -= quantity
+                          : (agreementType == "RETURN" || agreementType == "CANCEL")
+                          ? product['sale']['return'] += quantity
+                          : null;
+                    }
                   }
                 }
               }
@@ -672,15 +771,55 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  // void toggleAvailableCouponSelectionAd(int index) {
+  //   if (index >= 0 && index < availableCouponsAd.length) {
+  //     availableCouponsAd[index] = availableCouponsAd[index].copyWith(
+  //       isSelected: !(availableCouponsAd[index].isSelected ?? false),
+  //     );
+  //     notifyListeners();
+  //   }
+  // }
+
   void toggleAvailableCouponSelectionAd(int index) {
     if (index >= 0 && index < availableCouponsAd.length) {
-      availableCouponsAd[index] = availableCouponsAd[index].copyWith(
-        isSelected: !(availableCouponsAd[index].isSelected ?? false),
-      );
+      final coupon = availableCouponsAd[index];
+      final newSelectedState = !(coupon.isSelected ?? false);
+
+      availableCouponsAd[index] = coupon.copyWith(isSelected: newSelectedState);
+
+      if (newSelectedState) {
+        final original = originalCouponsMapAd[coupon.couponId];
+        if (original != null) {
+          // Existed before — add on top of ORIGINAL values
+          customerCouponsAd[coupon.couponId] = customerCouponsAd[coupon.couponId]!.copyWith(
+            currentStock: original["STOCK"]!.toInt() + coupon.leafCount.toInt(),
+            totalLeaf: original["LEAF"]!.toInt() + coupon.leafCount.toInt(),
+          );
+        } else {
+          // Brand new coupon — add fresh
+          customerCouponsAd[coupon.couponId] = coupon.copyWith(
+            currentStock: coupon.leafCount,
+            totalLeaf: coupon.leafCount,
+            isSelected: true,
+          );
+        }
+      } else {
+        final original = originalCouponsMapAd[coupon.couponId];
+        if (original != null) {
+          // Restore to original
+          customerCouponsAd[coupon.couponId] = customerCouponsAd[coupon.couponId]!.copyWith(
+            currentStock: original["STOCK"]!.toInt(),
+            totalLeaf: original["LEAF"]!.toInt(),
+          );
+        } else {
+          // Was newly added — remove
+          customerCouponsAd.remove(coupon.couponId);
+        }
+      }
+
       notifyListeners();
     }
   }
-
   void incrementCouponAd(String couponId) {
     if (customerCouponsAd.containsKey(couponId)) {
       final coupon = customerCouponsAd[couponId]!;
@@ -705,11 +844,49 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
+  //   originalFiveGallonDepositAd = customerData.fiveGallonBottle.deposit.toInt();
+  //   originalFiveGallonFacilityAd = (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
+  //   customerBottlePriceAd = customerData.customerPrice;
+  //
+  //   currentFiveGallonDepositAd = originalFiveGallonDepositAd;
+  //   currentFiveGallonFacilityAd = originalFiveGallonFacilityAd;
+  //
+  //   originalProductsMapAd = {};
+  //   currentProductsAd = customerData.products.values.map((p) {
+  //     final prod = p as ProductsModel;
+  //     originalProductsMapAd[prod.productId] = prod.quantity;
+  //     originalProductsPlanMapAd[prod.productId] = prod.plans.isEmpty ? 'Sale' : prod.plans;
+  //     return pm.ProductModel(
+  //       prod.productId,
+  //       prod.productImage,
+  //       prod.productName,
+  //       prod.price,
+  //       prod.quantity,
+  //       true, // isSelected
+  //       prod.plans.isEmpty ? 'Sale' : prod.plans,
+  //       prod.productCategory,
+  //       0.0, // offerPrice
+  //       0.0, // offPrice
+  //       customerData.region,
+  //       TextEditingController(),
+  //       TextEditingController(),
+  //       prod.price,
+  //       prod.returnProductId,
+  //       0.0, // weight/etc
+  //     );
+  //   }).toList();
+  //
+  //   notifyListeners();
+  //   await fetchCustomerCouponsAd(customerData.customerId);
+  //   await fetchAvailableCouponsAd(customerData.regionId);
+  // }
   Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
     originalFiveGallonDepositAd = customerData.fiveGallonBottle.deposit.toInt();
-    originalFiveGallonFacilityAd = (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
+    originalFiveGallonFacilityAd =
+        (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
     customerBottlePriceAd = customerData.customerPrice;
-    
+
     currentFiveGallonDepositAd = originalFiveGallonDepositAd;
     currentFiveGallonFacilityAd = originalFiveGallonFacilityAd;
 
@@ -718,31 +895,35 @@ class AdminProvider with ChangeNotifier {
       final prod = p as ProductsModel;
       originalProductsMapAd[prod.productId] = prod.quantity;
       originalProductsPlanMapAd[prod.productId] = prod.plans.isEmpty ? 'Sale' : prod.plans;
+
+      // Derive initial salesQty/facilityQty from existing plan + quantity
+      final isFacility = prod.plans == 'Facility';
       return pm.ProductModel(
         prod.productId,
         prod.productImage,
         prod.productName,
         prod.price,
         prod.quantity,
-        true, // isSelected
+        true,
         prod.plans.isEmpty ? 'Sale' : prod.plans,
         prod.productCategory,
-        0.0, // offerPrice
-        0.0, // offPrice
+        0.0,
+        0.0,
         customerData.region,
         TextEditingController(),
         TextEditingController(),
         prod.price,
         prod.returnProductId,
-        0.0, // weight/etc
+        0.0,
+        salesQty: isFacility ? 0 : prod.quantity,
+        facilityQty: isFacility ? prod.quantity : 0,
       );
     }).toList();
-    
+
     notifyListeners();
     await fetchCustomerCouponsAd(customerData.customerId);
     await fetchAvailableCouponsAd(customerData.regionId);
   }
-
   void incrementAdFiveGallonDeposit() {
     currentFiveGallonDepositAd++;
     notifyListeners();
@@ -767,6 +948,31 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+
+  void incrementAdProductSaleQty(pm.ProductModel item) {
+    item.salesQty++;
+    notifyListeners();
+  }
+
+  void decrementAdProductSaleQty(pm.ProductModel item) {
+    if (item.salesQty > 0) {
+      item.salesQty--;
+      notifyListeners();
+    }
+  }
+
+  void incrementAdProductFacilityQty(pm.ProductModel item) {
+    item.facilityQty++;
+    notifyListeners();
+  }
+
+  void decrementAdProductFacilityQty(pm.ProductModel item) {
+    if (item.facilityQty > 0) {
+      item.facilityQty--;
+      notifyListeners();
+    }
+  }
+
   void incrementAdProductQty(pm.ProductModel item) {
     item.salesCount++;
     notifyListeners();
@@ -784,11 +990,38 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // void addExtraProductAd(ProductClass product, CustomerDetailsModel customerData) {
+  //   // Check if product already exists in current list
+  //   int index = currentProductsAd.indexWhere((element) => element.productId == product.productId);
+  //   if (index != -1) {
+  //     currentProductsAd[index].salesCount++;
+  //   } else {
+  //     final regionalPrice = product.getPriceForRegion(customerData.region);
+  //     currentProductsAd.add(pm.ProductModel(
+  //       product.productId,
+  //       product.productImage,
+  //       product.productName,
+  //       regionalPrice?.price ?? 0.0,
+  //       1,
+  //       true,
+  //       'Sale',
+  //       product.productCategoryName,
+  //       regionalPrice?.offerPrice ?? 0.0,
+  //       regionalPrice?.offPrice ?? 0.0,
+  //       customerData.region,
+  //       TextEditingController(),
+  //       TextEditingController(),
+  //       regionalPrice?.price ?? 0.0,
+  //       "",
+  //       0.0,
+  //     ));
+  //   }
+  //   notifyListeners();
+  // }
   void addExtraProductAd(ProductClass product, CustomerDetailsModel customerData) {
-    // Check if product already exists in current list
     int index = currentProductsAd.indexWhere((element) => element.productId == product.productId);
     if (index != -1) {
-      currentProductsAd[index].salesCount++;
+      currentProductsAd[index].salesQty++;
     } else {
       final regionalPrice = product.getPriceForRegion(customerData.region);
       currentProductsAd.add(pm.ProductModel(
@@ -808,11 +1041,12 @@ class AdminProvider with ChangeNotifier {
         regionalPrice?.price ?? 0.0,
         "",
         0.0,
+        salesQty: 1,
+        facilityQty: 0,
       ));
     }
     notifyListeners();
   }
-
 
   double get totalUnifiedPriceAd {
     double total = 0;
@@ -831,65 +1065,137 @@ class AdminProvider with ChangeNotifier {
     return total;
   }
 
+
+  bool updateAgreementLoader = false;
+
   Future<void> submitUnifiedAgreementAd(BuildContext context, {
     required CustomerDetailsModel customerData,
     String? phoneOrderId,
   }) async {
+    updateAgreementLoader = true;
+    notifyListeners();
     try {
       print(customerData.customerId);
       print("customerData.customerId");
       final userData = await getUserData();
       String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
-      
+
       // 1. Identify Extra items
+      // Map<String, dynamic> extraProducts = {};
+      // int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd) ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd) : 0;
+      // int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd) ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd) : 0;
+      // double extraAmount = 0;
+      //
+      // // Calculate extra amount for bottles (if applicable)
+      // extraAmount += extraDeposit * customerData.customerPrice;
+      //
+      // for (var item in currentProductsAd) {
+      //   int initialQty = originalProductsMapAd[item.productId] ?? 0;
+      //   if (item.salesCount > initialQty) {
+      //     int diff = item.salesCount - initialQty;
+      //     extraProducts[item.productId] = {
+      //       "NAME": item.productName,
+      //       "QUANTITY": diff,
+      //       "PLAN": item.plans,
+      //       "PRICE": item.price,
+      //       "IMAGE_URL": item.productImage,
+      //       "CATEGORY": item.productCategory,
+      //     };
+      //     double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
+      //     extraAmount += diff * itemPrice;
+      //   }
+      // }
+      //
+      // // 2. Identify Cancel items
+      // Map<String, dynamic> cancelProducts = {};
+      // int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd) ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd) : 0;
+      // int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd) ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd) : 0;
+      // int cancelBottlesTotal = cancelDeposit + cancelFacility;
+      // double cancelAmount = 0;
+      //
+      // for (var item in currentProductsAd) {
+      //   int initialQty = originalProductsMapAd[item.productId] ?? 0;
+      //   if (item.salesCount < initialQty) {
+      //     int diff = initialQty - item.salesCount;
+      //     cancelProducts[item.productId] = {
+      //       "NAME": item.productName,
+      //       "QUANTITY": diff,
+      //       "PLAN": item.plans,
+      //       "PRICE": item.price,
+      //       "IMAGE_URL": item.productImage,
+      //       "CATEGORY": item.productCategory,
+      //     };
+      //     cancelAmount += diff * item.price;
+      //   }
+      // }
+// 1. Identify Extra items
       Map<String, dynamic> extraProducts = {};
-      int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd) ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd) : 0;
-      int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd) ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd) : 0;
+      int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd)
+          ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd)
+          : 0;
+      int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd)
+          ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd)
+          : 0;
       double extraAmount = 0;
-      
-      // Calculate extra amount for bottles (if applicable)
+
       extraAmount += extraDeposit * customerData.customerPrice;
 
       for (var item in currentProductsAd) {
-        int initialQty = originalProductsMapAd[item.productId] ?? 0;
-        if (item.salesCount > initialQty) {
-          int diff = item.salesCount - initialQty;
+        final origTotal = originalProductsMapAd[item.productId] ?? 0;
+        final origPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+
+        final origSaleQty = (origPlan == 'Facility') ? 0 : origTotal;
+        final origFacilityQty = (origPlan == 'Facility') ? origTotal : 0;
+
+        final extraSale = (item.salesQty > origSaleQty) ? item.salesQty - origSaleQty : 0;
+        final extraFac = (item.facilityQty > origFacilityQty) ? item.facilityQty - origFacilityQty : 0;
+
+        if (extraSale > 0 || extraFac > 0) {
           extraProducts[item.productId] = {
             "NAME": item.productName,
-            "QUANTITY": diff,
-            "PLAN": item.plans,
+            "SALE_QUANTITY": extraSale,
+            "FACILITY_QUANTITY": extraFac,
             "PRICE": item.price,
             "IMAGE_URL": item.productImage,
             "CATEGORY": item.productCategory,
           };
-          double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
-          extraAmount += diff * itemPrice;
+          extraAmount += extraSale * item.price; // facility is free
         }
       }
 
-      // 2. Identify Cancel items
+// 2. Identify Cancel items
       Map<String, dynamic> cancelProducts = {};
-      int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd) ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd) : 0;
-      int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd) ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd) : 0;
+      int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd)
+          ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd)
+          : 0;
+      int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd)
+          ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd)
+          : 0;
       int cancelBottlesTotal = cancelDeposit + cancelFacility;
       double cancelAmount = 0;
 
       for (var item in currentProductsAd) {
-        int initialQty = originalProductsMapAd[item.productId] ?? 0;
-        if (item.salesCount < initialQty) {
-          int diff = initialQty - item.salesCount;
+        final origTotal = originalProductsMapAd[item.productId] ?? 0;
+        final origPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+
+        final origSaleQty = (origPlan == 'Facility') ? 0 : origTotal;
+        final origFacilityQty = (origPlan == 'Facility') ? origTotal : 0;
+
+        final cancelSale = (item.salesQty < origSaleQty) ? origSaleQty - item.salesQty : 0;
+        final cancelFac = (item.facilityQty < origFacilityQty) ? origFacilityQty - item.facilityQty : 0;
+
+        if (cancelSale > 0 || cancelFac > 0) {
           cancelProducts[item.productId] = {
             "NAME": item.productName,
-            "QUANTITY": diff,
-            "PLAN": item.plans,
+            "SALE_QUANTITY": cancelSale,
+            "FACILITY_QUANTITY": cancelFac,
             "PRICE": item.price,
             "IMAGE_URL": item.productImage,
             "CATEGORY": item.productCategory,
           };
-          cancelAmount += diff * item.price;
+          cancelAmount += cancelSale * item.price;
         }
       }
-
       // 3. Submit Extra Agreement if any
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
         String docId = "${timestamp}_EXTRA";
@@ -937,59 +1243,113 @@ class AdminProvider with ChangeNotifier {
       bool couponsChanged = false;
       for (var entry in customerCouponsAd.entries) {
         final original = originalCouponsMapAd[entry.key];
-        if (original != null && 
-            (original["STOCK"] != entry.value.currentStock || 
+        if (original != null &&
+            (original["STOCK"] != entry.value.currentStock ||
              original["LEAF"] != entry.value.totalLeaf)) {
           couponsChanged = true;
           break;
         }
       }
 
+      // Fix productsChanged to use salesQty/facilityQty
       bool productsChanged = false;
       for (var item in currentProductsAd) {
-        int initialQty = originalProductsMapAd[item.productId] ?? 0;
-        String initialPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
-        if (item.salesCount != initialQty || item.plans != initialPlan) {
+        final origTotal = originalProductsMapAd[item.productId] ?? 0;
+        final origPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+        final origSaleQty = (origPlan == 'Facility') ? 0 : origTotal;
+        final origFacilityQty = (origPlan == 'Facility') ? origTotal : 0;
+        if (item.salesQty != origSaleQty || item.facilityQty != origFacilityQty) {
           productsChanged = true;
           break;
         }
       }
 
-      if ((extraDeposit > 0 || extraFacility > 0) || 
+
+
+      if ((extraDeposit > 0 || extraFacility > 0) ||
           (cancelBottlesTotal > 0) ||
           productsChanged ||
           couponsChanged ||
           availableCouponsAd.any((c) => c.isSelected ?? false)) {
-        
+
         // 5. ALSO Update the CUSTOMERS document to keep it in sync
         Map<String, dynamic> updatedProductsMap = {};
         for (var p in currentProductsAd) {
-          updatedProductsMap[p.productId] = {
-            "PRODUCT_ID": p.productId,
-            "NAME": p.productName,
-            "PRICE": p.price,
-            "QUANTITY": p.salesCount,
-            "PLAN": p.plans,
-            "CATEGORY": p.productCategory,
-            "IMAGE_URL": p.productImage,
-          };
-        }
-
-        // 6. Update coupons if any changes were made
-        if (customerCouponsAd.isNotEmpty) {
-          for (var entry in customerCouponsAd.entries) {
-            await db
-                .collection("CUSTOMERS")
-                .doc(customerData.customerId)
-                .collection("COUPONS")
-                .doc(entry.key)
-                .update({
-              "CURRENT_STOCK": entry.value.currentStock,
-              "TOTAL_LEAF": entry.value.totalLeaf,
-            });
+          if (p.salesQty > 0 || p.facilityQty > 0) {
+            updatedProductsMap[p.productId] = {
+              "PRODUCT_ID": p.productId,
+              "NAME": p.productName,
+              "PRICE": p.price,
+              "IMAGE_URL": p.productImage,
+              "CATEGORY": p.productCategory,
+              "facility": {
+                "QUANTITY": p.facilityQty,
+                "PRICE": 0.0,
+              },
+              "sale": {
+                "QUANTITY": p.salesQty,
+                "PRICE": p.price,
+              },
+            };
           }
         }
 
+        // 6. Update coupons if any changes were made
+        // if (customerCouponsAd.isNotEmpty) {
+        //   for (var entry in customerCouponsAd.entries) {
+        //     await db
+        //         .collection("CUSTOMERS")
+        //         .doc(customerData.customerId)
+        //         .collection("COUPONS")
+        //         .doc(entry.key)
+        //         .update({
+        //       "CURRENT_STOCK": entry.value.currentStock,
+        //       "TOTAL_LEAF": entry.value.totalLeaf,
+        //     });
+        //   }
+        // }
+        if (customerCouponsAd.isNotEmpty) {
+          for (var entry in customerCouponsAd.entries) {
+            try {
+              // print("STEP 6 — couponId=${entry.key}, inOriginal=${originalCouponsMapAd.containsKey(entry.key)}, stock=${entry.value.currentStock}, leaf=${entry.value.totalLeaf}");
+
+              final docRef = db
+                  .collection("CUSTOMERS")
+                  .doc(customerData.customerId)
+                  .collection("COUPONS")
+                  .doc(entry.key);
+
+              if (originalCouponsMapAd.containsKey(entry.key)) {
+                // Existed before — update only
+                await docRef.update({
+                  "CURRENT_STOCK": entry.value.currentStock,
+                  "TOTAL_LEAF": entry.value.totalLeaf,
+                });
+                // print("STEP 6 — updated existing coupon ${entry.key} ");
+              } else {
+                // New coupon — set full doc
+                await docRef.set({
+                  'BOTTLE_COUNT': entry.value.leafCount,
+                  'COUPON_ID': entry.value.couponId,
+                  'IMAGE_URL': entry.value.imageUrl,
+                  'COUPON_PRICE': entry.value.price,
+                  'OFFER_PRICE': entry.value.offerPrice,
+                  'LEAF_COUNT': entry.value.leafCount,
+                  'TOTAL_LEAF': entry.value.totalLeaf,
+                  'CURRENT_STOCK': entry.value.currentStock,
+                  'NAME': entry.value.name,
+                  'REGION': entry.value.region,
+                  'SYMBOL': entry.value.symbol,
+                  'USED_LEAF_COUNT': 0,
+                });
+                // print("STEP 6 — set new coupon ${entry.key} ");
+              }
+            } catch (e) {
+              print("=== STEP 6 FAILED for coupon ${entry.key} : $e ===");
+              rethrow;
+            }
+          }
+        }
         // 7. Purchase new coupons
         final selectedNewCoupons = availableCouponsAd.where((c) => c.isSelected ?? false).toList();
         if (selectedNewCoupons.isNotEmpty) {
@@ -1008,28 +1368,29 @@ class AdminProvider with ChangeNotifier {
               'SYMBOL': coupon.symbol,
               'USED_LEAF_COUNT': 0,
             };
-
-            // Check if customer already has this coupon to add to it 
+          print(customerData.customerId);
+          print('sdjbghdbghjdsbghj');
+            // Check if customer already has this coupon to add to it
             // otherwise set new
-            final docRef = db
-                .collection("CUSTOMERS")
-                .doc(customerData.customerId)
-                .collection("COUPONS")
-                .doc(coupon.couponId);
-            
-            final doc = await docRef.get();
-            if (doc.exists) {
-              final existingData = doc.data()!;
-              int existingTotal = (existingData['TOTAL_LEAF'] ?? 0).toInt();
-              int existingStock = (existingData['CURRENT_STOCK'] ?? 0).toInt();
-              
-              await docRef.update({
-                'TOTAL_LEAF': existingTotal + coupon.leafCount,
-                'CURRENT_STOCK': existingStock + coupon.leafCount,
-              });
-            } else {
-              await docRef.set(couponDataToStore);
-            }
+            // final docRef = db
+            //     .collection("CUSTOMERS")
+            //     .doc(customerData.customerId)
+            //     .collection("COUPONS")
+            //     .doc(coupon.couponId);
+            //
+            // final doc = await docRef.get();
+            // if (doc.exists) {
+            //   final existingData = doc.data()!;
+            //   int existingTotal = (existingData['TOTAL_LEAF'] ?? 0).toInt();
+            //   int existingStock = (existingData['CURRENT_STOCK'] ?? 0).toInt();
+            //
+            //   await docRef.set({
+            //     'TOTAL_LEAF': existingTotal + coupon.leafCount,
+            //     'CURRENT_STOCK': existingStock + coupon.leafCount,
+            //   },SetOptions(merge: true));
+            // } else {
+            //   await docRef.set(couponDataToStore);
+            // }
 
             // Record Purchase
             String purchaseId = "${timestamp}_${coupon.couponId}";
@@ -1119,20 +1480,26 @@ class AdminProvider with ChangeNotifier {
         await db.collection("UPDATE_AGREEMENTS").doc(updateDocId).set(updateHistoryMap);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Agreement updated successfully')),
+          const SnackBar(
+                  backgroundColor: Colors.green,
+              content: Text('Agreement updated successfully')),
         );
         Navigator.pop(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No changes detected')),
+          const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text('No changes detected')),
         );
       }
-      
+
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to update agreement: $e')),
       );
     }
+    updateAgreementLoader = false;
+    notifyListeners();
   }
 
 
@@ -5993,164 +6360,235 @@ class AdminProvider with ChangeNotifier {
   List<DsrClearanceRequestsModelForAdmin> filterDsrClearanceRequestsListAdmin =
       [];
   int selectedStatusIndex = 0;
+  String selectedDsrStatus = "REQUESTED";
 
-  void setSelectedIndexs(int index) {
-    selectedStatusIndex = index;
+  void setSelectedStatus(String status) {
+    selectedDsrStatus = status;
     notifyListeners();
   }
 
-  String getSelectedStatus() {
-    return statusItems.isNotEmpty
-        ? statusItems[selectedStatusIndex].name
-        : 'REQUESTED';
-  }
-
-  List<FilterItem> statusItems = [];
-
-  Future<void> onDsrFilterChanged(String status, {String? newRegionId}) async {
-    selectedRegionIds = newRegionId ?? '';
-
-    // Refresh the status counts based on the region
-    await fetchDsrStatusCounts(
-        regionId: selectedRegionIds.isEmpty ? null : selectedRegionIds);
-
-    // Fetch the filtered DSR list
-    await fetchDsrClearanceRequestsAdmin(
-      status,
-    );
-  }
+  List<StatusFilterItem> statusItems = [
+    StatusFilterItem(name: "REQUESTED", count: 0),
+    StatusFilterItem(name: "DSR_CLEARED", count: 0),
+  ];
 
   int totalDsrCount = 0;
-
-  Future<void> fetchDsrStatusCounts({String? regionId}) async {
-    final List<String> statusList = ['REQUESTED', 'DSR_CLEARED'];
-    final List<FilterItem> updatedItems = [];
-    int totalCount = 0;
-
-    for (String status in statusList) {
-      Query query = FirebaseFirestore.instance
-          .collection('DSR_CLEARANCE_REQUESTS')
-          .where('STATUS', isEqualTo: status);
-
-      // ✅ Only filter by region if it's not "All"
-      if (regionId != null && regionId.isNotEmpty && regionId != "All") {
-        query = query.where('REGION_ID', isEqualTo: regionId);
-      }
-
-      final querySnapshot = await query.get();
-      totalCount += querySnapshot.size;
-      updatedItems.add(FilterItem(name: status, count: querySnapshot.size));
-      print(querySnapshot.size.toString() + "khdfkjfdkjkd");
-    }
-
-    statusItems = updatedItems;
-    totalDsrCount = totalCount;
-    notifyListeners();
-  }
-
-  String selectedDSRStatus = "PENDING";
-
-  void setSelectedDSRStatus(String status) {
-    selectedDSRStatus = status;
-    notifyListeners();
-  }
-
   String selectedRegionForDSR = "All";
   String selectedRegionNameForDSR = "All";
-
   void setSelectedRegionForDSR(String region) {
     routeNumberController.clear();
     selectedRegionForDSR = region;
     notifyListeners();
   }
-
-  Future<void> fetchDsrStatusCountsold() async {
-    final List<String> statusList = ['REQUESTED', 'DSR_CLEARED'];
-    final List<FilterItem> updatedItems = [];
-
-    for (String status in statusList) {
-      final querySnapshot = await FirebaseFirestore.instance
-          .collection('DSR_CLEARANCE_REQUESTS')
-          .where('STATUS', isEqualTo: status)
-          .get();
-
-      updatedItems.add(FilterItem(name: status, count: querySnapshot.size));
-    }
-
-    statusItems = updatedItems;
-    notifyListeners();
-  }
-
   bool isDSRLoading = false;
+  ///dsr clearence
 
-  Future<void> fetchDsrClearanceRequestsAdmin(String status,
-      {String? selectedRegion}) async {
-    print("Fetching DSRs with status: $status and region: $selectedRegion");
-    isDSRLoading = true;
+  int dsrClearancePageSize = 10;
+  int dsrClearanceCurrentPageIndex = 0;
+  int dsrClearanceTotalPages = 0;
+  int dsrClearanceDocCount = 0;
 
-    dsrClearanceRequestsListAdmin.clear();
-    filterDsrClearanceRequestsListAdmin.clear();
+  bool isLoadingDsrClearance = false;
+  bool isUsingAlgoliaForDsrClearance = false;
 
-    Query query = db
-        .collection("DSR_CLEARANCE_REQUESTS")
-        .where('STATUS', isEqualTo: status);
+  TextEditingController dsrClearanceSearchQuery = TextEditingController();
 
-    if (selectedRegion != null && selectedRegion != 'All') {
-      query = query.where('REGION_ID', isEqualTo: selectedRegion);
-      print(" jygjhjkkj  $selectedRegion");
-    }
+  void _processFetchedDataForDsrClearance(
+      List<DsrClearanceRequestsModelForAdmin> results) {
+    dsrClearanceRequestsListAdmin = results;
+    filterDsrClearanceRequestsListAdmin =
+    List<DsrClearanceRequestsModelForAdmin>.from(results);
+    notifyListeners();
+  }
+  bool hasActiveDsrClearanceFilters({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      statusQuery,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+  Future<void> fetchInitialDsrClearance({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingDsrClearance = true;
+    notifyListeners();
 
-    final querySnapshot = await query.get();
+    try {
+      final hasFilters = hasActiveDsrClearanceFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
-    for (var element in querySnapshot.docs) {
-      print(" kjnklmklmlk,  $selectedRegion");
-      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-      final addedDate =
-          (map['REQUEST_APPROVED_TIME'] as Timestamp?)?.toDate() ??
-              DateTime.now();
-      dsrClearanceRequestsListAdmin.add(DsrClearanceRequestsModelForAdmin(
-        element.id,
-        map["CUSTOMER_CATEGORY"] ?? "",
-        map["SALES_EXECUTIVE_REMARK"] ?? "",
-        map["MANAGER_REMARK_ADDED_STATUS"] ?? "",
-        map["MANAGER_REMARK"] ?? "",
-        map["BUILDING_NAME"] ?? "",
-        map["BUILDING_ID"] ?? "",
-        map["BUILDING_NUMBER"] ?? "",
-        map["FLOOR"] ?? "",
-        map["ROOM_NUMBER"] ?? "",
-        map["REGION"] ?? "",
-        map["REGION_ID"] ?? "",
-        map["ROUTE_NUMBER"] ?? "",
-        map["DSR_BOTTLES"] ?? 0,
-        map["CUSTOMER_PRICE"] ?? 0,
-        map["CUSTOMER_ID"] ?? '',
-        map["CUSTOMER_NAME"] ?? '',
-        map["CUSTOMER_PHONE"] ?? '',
-        addedDate,
-        map["WHATSAPP_NUMBER"] ?? "",
-        map["DELIVERY_DAY"] ?? "",
-        map["EMAIL_ID"] ?? "",
-        map["LOCATION"] ?? "",
-        map["STREET_NAME"] ?? "",
-        map["MAIN_ROAD"] ?? "",
-        map["STATUS"] ?? "",
-        map['REQUEST_APPROVED_BY_NAME'],
-      ));
-    }
+      if (!hasFilters) {
+        isUsingAlgoliaForDsrClearance = false;
 
-    if (dsrClearanceRequestsListAdmin.isNotEmpty) {
-      print(
-          "Data length changed: ${dsrClearanceRequestsListAdmin.length} length");
+        dsrClearanceRequestsListAdmin.clear();
+        filterDsrClearanceRequestsListAdmin.clear();
+
+        dsrClearanceCurrentPageIndex = 0;
+        dsrClearanceTotalPages = 0;
+        dsrClearanceDocCount = 0;
+      } else {
+        isUsingAlgoliaForDsrClearance = true;
+        dsrClearanceCurrentPageIndex = 0;
+
+        final results = await searchAllDsrClearance(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          statusQuery: statusQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: 0,
+        );
+
+        _processFetchedDataForDsrClearance(results);
+      }
+    } catch (e) {
+      print("Error in fetchInitialDsrClearance: $e");
+    } finally {
+      isLoadingDsrClearance = false;
       notifyListeners();
-    } else {
-      print("No data found for status: $status");
     }
-    isDSRLoading = false;
+  }
+  Future<void> fetchDsrClearanceAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? statusQuery,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (!isUsingAlgoliaForDsrClearance) return;
+
+    if (pageIndex < 0 || pageIndex >= dsrClearanceTotalPages) return;
+
+    isLoadingDsrClearance = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllDsrClearance(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+
+      dsrClearanceCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForDsrClearance(results);
+    } catch (e) {
+      print("Error fetching dsr clearance page: $e");
+    } finally {
+      isLoadingDsrClearance = false;
+      notifyListeners();
+    }
+  }
+  static final SearchClient _dsrClearanceClient = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '3bcd351950942b0e9a651040b7cb2a11',
+  );
+  Future<List<DsrClearanceRequestsModelForAdmin>> searchAllDsrClearance({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final filterableFields = {
+        // 'REGION_ID': (regionQuery == null || regionQuery == "Region")
+        //     ? null
+        //     : regionQuery,
+        'STATUS':
+        (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
+      };
+
+      List<String> filtersList = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+      if (regionQuery != null && regionQuery != "region") {
+        if (regionQuery == "All") {
+          filtersList.add('REGION_ID:*');
+        } else {
+          filtersList.add('REGION_ID:"$regionQuery"');
+        }
+      }
+      /// Date Filter
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+            'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
+      final searchParams = SearchForHits(
+        indexName: 'dsrclearance',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: dsrClearancePageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response = await _dsrClearanceClient.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      dsrClearanceDocCount = result['nbHits'] ?? hits.length;
+      dsrClearanceTotalPages = result['nbPages'] ?? 1;
+      dsrClearanceCurrentPageIndex = result['page'] ?? 0;
+
+      return hits
+          .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
+          Map<String, dynamic>.from(hit as Map)))
+          .toList();
+    } catch (e) {
+      print("Algolia search error dsr clearance: $e");
+      return [];
+    }
+  }
+  void clearDsrClearanceFilters() {
+    dsrClearanceSearchQuery.clear();
+    selectedRegionForDSR = "All";
+    _toDate=null;
+    _fromDate=null;
+    selectedDsrStatus = "REQUESTED";
+
+
 
     notifyListeners();
   }
-
+///
   fetchDsrClearanceRequestsAdminOLd(String status) async {
     print("testtttt");
     print(status + " status");
