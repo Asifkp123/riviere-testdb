@@ -2308,7 +2308,9 @@ class SalesManProvider extends ChangeNotifier {
 
       int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
       int lostQty = lostDepositQuantity;
-      int returnQty = fiveGallonReturnQuantity;
+      // int returnQty = fiveGallonReturnQuantity;
+      int returnQty = fiveGallonReturnQuantity - fiveGallonReturnFoc;
+      if (returnQty < 0) returnQty = 0;
       int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
 
       int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
@@ -2351,17 +2353,18 @@ class SalesManProvider extends ChangeNotifier {
       //   incremented = true;
       // }
       else if (agreements.contains(AgreementType.returnAgreement)) {
-        if (dsrSaleCount < maxSale) dsrSaleCount++;
+        final int currentTotal = dsrReturnCount + soldFocBottles;
+        final int totalReturnMax = activeDsr + focBottles;
 
-        // DSR return increment
-        if (dsrReturnCount < activeDsr) {
-          dsrReturnCount++;
-        }
-
-        // FOC auto-increment when DSR is full
-        if (dsrReturnCount >= activeDsr && soldFocBottles < focBottles - fiveGallonReturnFoc) {
-          soldFocBottles++;
-          focSelectedCountCT.text = soldFocBottles.toString();
+        if (currentTotal < totalReturnMax) {
+          if (dsrReturnCount < activeDsr + fiveGallonReturnFoc) {
+            dsrReturnCount++;
+            // ✅ DSR sale = DSR return (1 bottle returned = 1 sold)
+            if (dsrSaleCount < activeDsr) dsrSaleCount++;
+          } else if (soldFocBottles < focBottles - fiveGallonReturnFoc) {
+            soldFocBottles++;
+            focSelectedCountCT.text = soldFocBottles.toString();
+          }
         }
 
         incremented = true;
@@ -2438,11 +2441,21 @@ class SalesManProvider extends ChangeNotifier {
 
   /// Updates the returnDsrAndFocCt controller based on actual dsrReturnCount and soldFocBottles values
   /// This ensures the combined Return field shows: dsrReturnCount + soldFocBottles
+
+  // void updateReturnDsrAndFocController(CustomerDetailsModel customerData) {
+  //   final extra = customerData.extraRequestedCount ?? 0;
+  //   final mFocCount = customerData.extraRequestedMFOCCount ?? 0;
+  //
+  //   final result = (dsrReturnCount + soldFocBottles + soldMFocBottles) - extra - mFocCount;
+  //
+  //   // If result < 0, use 0
+  //   returnDsrAndFocCt.text = (result < 0 ? 0 : result).toString();
+  // }
   void updateReturnDsrAndFocController(CustomerDetailsModel customerData) {
     final extra = customerData.extraRequestedCount ?? 0;
     final mFocCount = customerData.extraRequestedMFOCCount ?? 0;
-    // final result = (dsrReturnCount + soldFocBottles + soldMFocBottles) - extra - mFocCount;
-    final result = (dsrReturnCount + soldFocBottles + soldMFocBottles + fiveGallonReturnFoc) - extra - mFocCount;
+    final result = (dsrReturnCount + soldFocBottles + soldMFocBottles) - extra - mFocCount;
+    // final result = (dsrReturnCount + soldFocBottles + soldMFocBottles + fiveGallonReturnFoc) - extra - mFocCount;
     final int newValue = result < 0 ? 0 : result;
 
     print("🔷 UPDATE_RETURN_DSR_FOC - newValue=$newValue, current=${returnDsrAndFocCt.text}");
@@ -2836,6 +2849,7 @@ class SalesManProvider extends ChangeNotifier {
 
   void setAgreements(CustomerDetailsModel customerData, int activeDsr,
       dynamic agreementInput) {
+    print("dsdfdsfsdfsdf");
     numberOfCoupons = 0;
     activeDsr = customerData.fiveGallonBottle.deposit +
         customerData.fiveGallonBottle.facility;
