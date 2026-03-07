@@ -446,17 +446,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                     );
                                   }
 
-                                  if (salesManPro.soldFocBottles > 0 && (widget.customerData.extraRequestedMFOCCount??0)>0) {
+                                  if (salesManPro.soldMFocBottles >0) {
                                     tableItems.add(
                                       SalesTableItem(
                                         itemName: 'MFOC Water',
                                         saleType: 'Facility',
                                         price: 0.0,
-                                        quantity: salesManPro.soldFocBottles,
+                                        quantity: salesManPro.soldMFocBottles,
                                         amount: 0.0,
                                       ),
                                     );
-                                  }else if (salesManPro.soldFocBottles > 0) {
+                                  }
+                                  if (salesManPro.soldFocBottles > 0) {
                                     tableItems.add(
                                       SalesTableItem(
                                         itemName: 'FOC Water',
@@ -1373,6 +1374,16 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         amount:0.0,
                                       ),
                                     );
+                                  }if (salesManPro.soldMFocBottles > 0) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: 'MFOC Water',
+                                        saleType: 'Facility',
+                                        price: 0.0,
+                                        quantity: salesManPro.soldMFocBottles,
+                                        amount:0.0,
+                                      ),
+                                    );
                                   }
                                   for (var item in salesManPro.getSelectedProductsItems()) {
                                     tableItems.add(
@@ -1878,13 +1889,13 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         ),
                                       );
                                     }
-                                    if (salesManPro.soldFocBottles > 0 && (widget.customerData.extraRequestedMFOCCount??0)>0) {
+                                    if (salesManPro.soldMFocBottles > 0) {
                                       tableItems.add(
                                         SalesTableItem(
                                           itemName: 'MFOC Water',
                                           saleType: 'Facility',
                                           price: 0.0,
-                                          quantity: salesManPro.soldFocBottles,
+                                          quantity: salesManPro.soldMFocBottles,
                                           amount:0.0,
                                         ),
                                       );
@@ -3410,13 +3421,13 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                       );
                     }
-                    if ((customerData.extraRequestedMFOCCount != 0)) {
+                    if (salesManPro.soldMFocBottles>0) {
                       tableItems.add(
                         SalesTableItem(
                           itemName: 'M-FOC',
                           saleType: 'Facility',
                           price: 0,
-                          quantity: customerData.extraRequestedMFOCCount??0,
+                          quantity: salesManPro.soldMFocBottles,
                           amount: 0,
                         ),
                       );

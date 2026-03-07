@@ -2479,11 +2479,76 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void returnCountUpdate() {
-    // ✅ Return only increases up to existingFoc (approvedFocCount), not beyond
-    final int focForReturn = soldFocBottles.clamp(0, _approvedFocCount);
-    returnDsrAndFocCt.text = (dsrReturnCount + focForReturn).toString();
+  // -------------------- SET M-FOC SELECTED COUNT --------------------
+  int _approvedMFocCount = 0;
+  int   soldMFocBottles = 0;
+  void setMFocSelectedCount(
+      int count,
+      int approvedMarketingFocBottles,
+      int extraRequestedMFOCCount,
+      BuildContext context,
+      ) {
+    _approvedMFocCount = extraRequestedMFOCCount; // ✅ save for use in return calc
+
+    final int minAllowed = extraRequestedMFOCCount > 0 ? extraRequestedMFOCCount : 0;
+    final int maxAllowed = extraRequestedMFOCCount > 0
+        ? extraRequestedMFOCCount + approvedMarketingFocBottles
+        : approvedMarketingFocBottles;
+
+    // Below minimum
+    if (count < minAllowed) {
+      mFocSelectedCountCT.text = minAllowed.toString();
+      soldMFocBottles = minAllowed;
+
+      if (extraRequestedMFOCCount > 0) {
+        showWarningSnackBar(
+          context,
+          '⚠️ Minimum allowed M-FOC is $extraRequestedMFOCCount.',
+        );
+      }
+
+      notifyListeners();
+      return;
+    }
+
+    // Within allowed range
+    if (count <= maxAllowed) {
+      mFocSelectedCountCT.text = count.toString();
+      soldMFocBottles = count;
+    }
+    // Above maximum
+    else {
+      mFocSelectedCountCT.text = maxAllowed.toString();
+      soldMFocBottles = maxAllowed;
+
+      showWarningSnackBar(
+        context,
+        '⚠️ Maximum allowed M-FOC is $maxAllowed.',
+      );
+    }
+
+    notifyListeners();
   }
+
+// -------------------- SET SOLD M-FOC COUNT --------------------
+  void setSoldMFocCount(CustomerDetailsModel customerData) {
+    print(' FRFNRJFNRF ');
+    final mFoc = int.tryParse(mFocSelectedCountCT.text) ?? 0;
+    soldMFocBottles = mFoc;
+    returnCountUpdate();
+    notifyListeners();
+  }
+
+  void returnCountUpdate() {
+    // ✅ FOC: return only up to extraRequestedCount portion
+    final int focForReturn = soldFocBottles.clamp(0, _approvedFocCount);
+    // ✅ M-FOC: subtract the pre-existing extraRequestedMFOCCount portion
+    // only the newly delivered approvedMarketingFocBottles part goes to return
+    final int mFocForReturn = (soldMFocBottles - _approvedMFocCount).clamp(0, soldMFocBottles);
+    returnDsrAndFocCt.text = (dsrReturnCount + focForReturn + mFocForReturn).toString();
+    notifyListeners();
+  }
+
 
   void setMfocSelectedCount(
       int count, int approvedMfocBottles, BuildContext context) {
@@ -5950,6 +6015,11 @@ class SalesManProvider extends ChangeNotifier {
         salesMap["IS_EXTRA_APPROVED_FOC_BILL"]='YES';
       }
 
+      if((customerData.extraRequestedMFOCCount??0)>0){
+        salesMap["EXTRA_APPROVED_MFOC_COUNT"]=customerData.extraRequestedMFOCCount;
+        salesMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
+      }
+
       String couponText = paymentControllers['Coupon']?.text ?? '';
       double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
 
@@ -6553,7 +6623,10 @@ class SalesManProvider extends ChangeNotifier {
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
       };
 
-      if ((customerData.extraRequestedCount ?? 0) != 0) {
+      final int extraFoc = customerData.extraRequestedCount ?? 0;
+      final int extraMfoc = customerData.extraRequestedMFOCCount ?? 0;
+
+      if (extraFoc != 0 || extraMfoc != 0) {
         final DocumentSnapshot customerDoc = await db
             .collection("CUSTOMERS")
             .doc(customerData.customerId)
@@ -6563,16 +6636,27 @@ class SalesManProvider extends ChangeNotifier {
           final Map<String, dynamic> latestData =
           customerDoc.data() as Map<String, dynamic>;
 
-          final int currentApproved =
-          (latestData['APPROVED_FOC_BOTTLES'] ?? 0) as int;
-          final int newApproved =
-              currentApproved + (customerData.extraRequestedCount ?? 0);
+          if (extraFoc != 0) {
+            final int currentApproved =
+            (latestData['APPROVED_FOC_BOTTLES'] ?? 0) as int;
 
-          customerUpdateMap.addAll({
-            'EXTRA_FOC_REQUESTED': 0,
-            'EXTRA_FOC_REQUEST_STATUS': 'NO',
-            'APPROVED_FOC_BOTTLES': newApproved,
-          });
+            customerUpdateMap.addAll({
+              'EXTRA_FOC_REQUESTED': 0,
+              'EXTRA_FOC_REQUEST_STATUS': 'NO',
+              'APPROVED_FOC_BOTTLES': currentApproved + extraFoc,
+            });
+          }
+
+          if (extraMfoc != 0) {
+            final int currentApproved =
+            (latestData['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+
+            customerUpdateMap.addAll({
+              'EXTRA_MFOC_REQUESTED': 0,
+              'EXTRA_MFOC_REQUEST_STATUS': 'NO',
+              'APPROVED_MARKETING_FOC_BOTTLES': currentApproved + extraMfoc,
+            });
+          }
         }
       }
 
@@ -7977,6 +8061,14 @@ class SalesManProvider extends ChangeNotifier {
           agreementMap['EXTRA_APPROVED_FOC_COUNT'] = customerData.extraRequestedCount;
           agreementMap["IS_EXTRA_APPROVED_FOC_BILL"]='YES';
         }
+
+        if((customerData.extraRequestedMFOCCount??0)>0){
+          salesMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedCount;
+          salesMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
+
+          agreementMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedCount;
+          agreementMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
+        }
         break;
 
       case "RETURN":
@@ -8060,7 +8152,8 @@ class SalesManProvider extends ChangeNotifier {
       "FACILITY": facility+ returnFoc,
       "TOTAL_PRICE": deposit * customerData.fiveGallonBottle.depositPrice,
       "TOTAL_COUNT": totalCount+ returnFoc,
-      'EXTRA_APPROVED_FOC_COUNT' : customerData.extraRequestedCount,
+      'EXTRA_APPROVED_FOC_COUNT' : (customerData.extraRequestedCount??0),
+      'EXTRA_APPROVED_MFOC_COUNT': (customerData.extraRequestedMFOCCount??0),
       "RETURN_FOC": returnFoc,
     };
     String couponText = paymentControllers['Coupon']?.text ?? '';
@@ -15341,11 +15434,18 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  void setApprovedFocCount(int focCount,int mFocCount){
+  void setApprovedFocCount(int focCount){
     focSelectedCountCT.text=focCount.toString();
-    soldFocBottles = focCount+mFocCount;
+    soldFocBottles = focCount;
     notifyListeners();
   }
+
+  void setMFocDetails(int approvedMFOC){
+    mFocSelectedCountCT.text = approvedMFOC.toString();
+    soldMFocBottles = approvedMFOC;
+    notifyListeners();
+  }
+
 
 
   // add enquary for all coupons
