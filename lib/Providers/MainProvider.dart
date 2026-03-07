@@ -2643,7 +2643,7 @@ class MainProvider with ChangeNotifier {
           final map = doc.data();
 
           try {
-          // Parse products (only 'Accessories' category)
+
           final Map<String, ProductsModel> products = {};
           if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map<String, dynamic>) {
             final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
@@ -2723,7 +2723,6 @@ class MainProvider with ChangeNotifier {
           }
         }
 
-        // Copy to filtered list
         filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
         print("Total Agreements Fetched: ${serviceAgreementsBySalesManager.length}");
         print("Filtered Agreements Count: ${filterserviceAgreementsBySalesManager.length}");
