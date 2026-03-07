@@ -1236,7 +1236,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 .getSalesManagerRoutesAndExecutives(regionId);
                             salesManagerPro.selectRouteNumber("All",
                                 displayName: 'All', type: 'route');
-
+                            salesManagerPro.fetchFOCRequestOverView(addedRegion);
                             // callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
                             // await salesManagerPro.getRouteNumbersForChange(addedRegion);
                             callNext(
