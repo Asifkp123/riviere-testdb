@@ -120,9 +120,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                   children: [
                     salesmanPro.isAgreementGenerated?Column(
                 children: [
-                ( provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice() ) ||((provider.selectedIndexforinvoice == 1)&&(widget.customerData.extraRequestedCount??0)> 0)
+                ( provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice() ) ||((provider.selectedIndexforinvoice == 1)&&(widget.customerData.extraRequestedCount??0)> 0)||((widget.customerData.extraRequestedMFOCCount??0)> 0 && provider.selectedIndexforinvoice==1)
                       ?
-                  widget.customerData.creditCustomerStatus == "PENDING"||widget.customerData.creditCustomerStatus == ""||(widget.customerData.extraRequestedCount??0)> 0?
+                  widget.customerData.creditCustomerStatus == "PENDING"||widget.customerData.creditCustomerStatus == ""||(widget.customerData.extraRequestedCount??0)> 0||(widget.customerData.extraRequestedMFOCCount??0)> 0?
 
                   AspectRatio(
                     aspectRatio: 1 / 1.41,
@@ -446,7 +446,17 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                     );
                                   }
 
-                                  if (salesManPro.soldFocBottles > 0) {
+                                  if (salesManPro.soldFocBottles > 0 && (widget.customerData.extraRequestedMFOCCount??0)>0) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: 'MFOC Water',
+                                        saleType: 'Facility',
+                                        price: 0.0,
+                                        quantity: salesManPro.soldFocBottles,
+                                        amount: 0.0,
+                                      ),
+                                    );
+                                  }else if (salesManPro.soldFocBottles > 0) {
                                     tableItems.add(
                                       SalesTableItem(
                                         itemName: 'FOC Water',
@@ -952,8 +962,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                         ],
                       ),
                     ),
-                  )
-                  :
+                  ) :
 
 
                   AspectRatio(
@@ -1869,7 +1878,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         ),
                                       );
                                     }
-                                    if (salesManPro.soldFocBottles > 0 && widget.customerData.extraRequestedCount==0) {
+                                    if (salesManPro.soldFocBottles > 0 && (widget.customerData.extraRequestedMFOCCount??0)>0) {
+                                      tableItems.add(
+                                        SalesTableItem(
+                                          itemName: 'MFOC Water',
+                                          saleType: 'Facility',
+                                          price: 0.0,
+                                          quantity: salesManPro.soldFocBottles,
+                                          amount:0.0,
+                                        ),
+                                      );
+                                    }
+                                    if (salesManPro.soldFocBottles > 0 && widget.customerData.extraRequestedCount==0 && (widget.customerData.extraRequestedMFOCCount??0)==0) {
                                       tableItems.add(
                                         SalesTableItem(
                                           itemName: 'FOC Water',
@@ -1880,7 +1900,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         ),
                                       );
                                     }
-                                    if (salesManPro.soldFocBottles == 0 && (widget.customerData.extraRequestedCount??0)!=0) {
+                                    if (salesManPro.soldFocBottles == 0 && (widget.customerData.extraRequestedCount??0)!=0 && (widget.customerData.extraRequestedMFOCCount??0)==0) {
 
                                       tableItems.add(
                                         SalesTableItem(
@@ -1892,7 +1912,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         ),
                                       );
                                     }
-                                    if (salesManPro.soldFocBottles > 0 && (widget.customerData.extraRequestedCount??0)>0) {
+                                    if (salesManPro.soldFocBottles > 0 && (widget.customerData.extraRequestedCount??0)>0 && (widget.customerData.extraRequestedMFOCCount??0)>0) {
                                       tableItems.add(
                                         SalesTableItem(
                                           itemName: 'FOC Water',
@@ -2925,7 +2945,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                    (salesmanPro.isAgreementGenerated &&
                         salesmanPro.shouldShowInvoice() &&
                         !(salesmanPro.selectedPaymentTypes.length == 1 &&
-                            salesmanPro.selectedPaymentTypes.contains("Coupon"))) ||((widget.customerData.extraRequestedCount??0)>0)?
+                            salesmanPro.selectedPaymentTypes.contains("Coupon")))
+                       ||((widget.customerData.extraRequestedCount??0)>0 ||
+                       (widget.customerData.extraRequestedMFOCCount??0)>0)?
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(
@@ -3384,6 +3406,17 @@ class ServiceAgreementContainer extends StatelessWidget {
                           saleType: 'Facility',
                           price: 0,
                           quantity: salesManPro.extraFiveGallonFacilityQty,
+                          amount: 0,
+                        ),
+                      );
+                    }
+                    if ((customerData.extraRequestedMFOCCount != 0)) {
+                      tableItems.add(
+                        SalesTableItem(
+                          itemName: 'M-FOC',
+                          saleType: 'Facility',
+                          price: 0,
+                          quantity: customerData.extraRequestedMFOCCount??0,
                           amount: 0,
                         ),
                       );

@@ -87,6 +87,7 @@ class CustomerDetailsModel {
   final List<CouponDetailModel> couponDetails;
    String? extraRequestedStatus;
    int? extraRequestedCount;
+   int? extraRequestedMFOCCount;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -172,6 +173,7 @@ class CustomerDetailsModel {
     this.couponDetails = const [],
     this.extraRequestedStatus,
     this.extraRequestedCount,
+    this.extraRequestedMFOCCount,
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -401,6 +403,7 @@ class CustomerDetailsModel {
     String? sameCustomerStatus,
     String? extraRequestedStatus,   // ✅ ADDED
     int? extraRequestedCount,       // ✅ ADDED
+    int? extraRequestedMFOCCount,       // ✅ ADDED
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -489,6 +492,7 @@ class CustomerDetailsModel {
       sameCustomerStatus: sameCustomerStatus ?? this.sameCustomerStatus,
       extraRequestedStatus: extraRequestedStatus ?? this.extraRequestedStatus, // ✅ FIXED
       extraRequestedCount: extraRequestedCount ?? this.extraRequestedCount,     // ✅ FIXED
+      extraRequestedMFOCCount: extraRequestedMFOCCount ?? this.extraRequestedMFOCCount,     // ✅ FIXED
     );
   }
 
@@ -650,6 +654,7 @@ class CustomerDetailsModel {
       sameCustomerStatus: sameCustomerStatus,
       extraRequestedStatus: extraRequestedStatus, // ✅ ADDED
       extraRequestedCount: extraRequestedCount,   // ✅ ADDED
+      extraRequestedMFOCCount: extraRequestedMFOCCount,   // ✅ ADDED
     );
   }
 
@@ -874,6 +879,7 @@ class CustomerDetailsModel {
       couponDetails: couponDetails,
       extraRequestedStatus: map['EXTRA_FOC_REQUEST_STATUS'] ?? 'NO',
       extraRequestedCount: (map['EXTRA_FOC_REQUESTED'] as num?)?.toInt() ?? 0,
+      extraRequestedMFOCCount: (map['EXTRA_MFOC_REQUESTED'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -962,6 +968,7 @@ class CustomerDetailsModel {
       'SAME_CUSTOMER_STATUS': sameCustomerStatus,
       'EXTRA_FOC_REQUEST_STATUS': extraRequestedStatus ?? '',
       'EXTRA_FOC_REQUESTED': extraRequestedCount ?? 0,
+      'EXTRA_MFOC_REQUESTED': extraRequestedMFOCCount ?? 0,
     };
   }
 }
