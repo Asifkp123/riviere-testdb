@@ -8,6 +8,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../../Constants/my_functions.dart';
 import '../../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
@@ -181,6 +182,105 @@ class SubserviceAgreementLost extends StatelessWidget {
                   ),
                 ],
               ),
+              sizedBoxHT20,
+              if (customerData.approvedFocBottles > 0)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Image.asset("assets/images/water_bottle.png", scale: 4),
+                          sizedBoxWT15,
+                          Text_Widget(
+                            text: 'FOC',
+                            fontSize: font14,
+                            fontweight: wt600,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: Consumer<SalesManProvider>(
+                        builder: (context, salesmanPro, child) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // Decrement
+                              InkWell(
+                                onTap: () {
+                                  salesmanPro.decrementFocReturnQuantity();
+                                },
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(CupertinoIcons.minus, color: blue3F9D, size: 18),
+                                ),
+                              ),
+
+                              // Editable field
+                              Container(
+                                width: 80,
+                                height: 30,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.grey.shade300),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: TextFormField(
+                                  controller: salesmanPro.returnFocController,
+                                  textAlign: TextAlign.center,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    border: InputBorder.none,
+                                  ),
+                                  onChanged: (value) {
+                                    int? newValue = int.tryParse(value);
+                                    if (newValue == null) {
+                                      salesmanPro.resetFoc();
+                                      return;
+                                    }
+                                    if (newValue > customerData.approvedFocBottles) {
+                                      newValue = customerData.approvedFocBottles;
+                                      salesmanPro.returnFocController.text = newValue.toString();
+                                      salesmanPro.returnFocController.selection =
+                                          TextSelection.fromPosition(
+                                            TextPosition(offset: salesmanPro.returnFocController.text.length),
+                                          );
+                                    }
+                                    salesmanPro.updateFocReturnQuantity(
+                                      newValue,
+                                      customerData.approvedFocBottles,
+                                    );
+                                  },
+                                ),
+                              ),
+
+                              // Increment
+                              InkWell(
+                                onTap: () {
+                                  if (salesmanPro.fiveGallonReturnFoc >= customerData.approvedFocBottles) {
+                                    showSnackbar(context, 'Cannot exceed FOC limit of ${customerData.approvedFocBottles}');
+                                    return;
+                                  }
+                                  salesmanPro.incrementFocReturnQuantity(customerData.approvedFocBottles);
+                                },
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(CupertinoIcons.plus, color: blue3F9D, size: 18),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               sizedBoxHT20,
               const Divider(
                 color: grey9B9B,

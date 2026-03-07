@@ -687,7 +687,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "426")
+        .where("ROUTE_NUMBER", isEqualTo: "616")
         .get();
 
     WriteBatch batch = db.batch();
@@ -719,7 +719,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "426")
+        .where("ROUTE_NUMBER", isEqualTo: "616")
         .get();
 
     WriteBatch batch = db.batch();
@@ -1659,7 +1659,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // syncCouponsToProducts("1757318619480000");
                       // syncCouponsToStaffProducts("1757318619480000","1757396838949");
                       // syncCouponsToAllStaffInRegion("1739871723728000",);
-                      addStockForExistingStaff(context);
+                      // addStockForExistingStaff(context);
                       // deleteCouponsFromAllStaffInRegion("1739871741817000");
 
 
@@ -1694,8 +1694,8 @@ class _LoopScreenState extends State<LoopScreen> {
                        // deleteCustomersWhereKottappadiSerive3616Cus();
                        // deleteCustomersWhereKottappadiSerive616Cus();
                        //
-                       // deleteCustomersWhereKottappadiSerive426Cus();
-                       // deleteCustomersWhereKottappadiSerive426sERs();
+                       deleteCustomersWhereKottappadiSerive426Cus();
+                       deleteCustomersWhereKottappadiSerive426sERs();
 
 
                       // addDocIdToAllProducts(context);

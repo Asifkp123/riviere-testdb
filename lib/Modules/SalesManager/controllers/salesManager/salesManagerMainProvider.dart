@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:developer' as developer;
+import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
@@ -16,12 +15,8 @@ import '../../../../Models/couponModel.dart';
 import '../../../Admin(web)/models/adminModels.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
-import '../../../Sales Executive/models/locationModel.dart';
 import '../../../Salesman/models/SalesManPhoneOrderModel.dart';
-import '../../../Salesman/models/buildingDataModel.dart';
 import '../../../Salesman/models/salesDetailsModel.dart';
-import '../../../Salesman/models/serviceAgreement_model.dart';
-import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 import '../../../Store Operator/modals/class.dart';
 import '../../modalClass/Focrequest.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
@@ -35,7 +30,6 @@ import '../../modelsScreen/percentage_Model.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 import '../Route_Controllers.dart';
 import '../salesExecutiveScreenController.dart';
-import '../salesmanager_Home_Screen_Controller.dart';
 
 class SalesManagerMainProvider with ChangeNotifier {
   SalesManagerMainProvider() {
@@ -77,7 +71,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   /// route deepdive controllers...........
 
   DateTime routeSelectedDate =
-  DateTime.now(); // Define this in your State class
+      DateTime.now(); // Define this in your State class
   DateTime routeCurrentMonth = DateTime.now();
 
   setRouteCurrentDate(DateTime selectDate) {
@@ -95,11 +89,11 @@ class SalesManagerMainProvider with ChangeNotifier {
   TextEditingController customerWhatsappController = TextEditingController();
   TextEditingController customerNameController = TextEditingController();
   TextEditingController customerBuildingLocationController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController customerBuildingNameController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController customerDeliveryDayNameController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController customerRouteController = TextEditingController();
   TextEditingController customerLocationController = TextEditingController();
   TextEditingController customerName = TextEditingController();
@@ -250,7 +244,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       var data = await db
           .collection("CUSTOMER_CATEGORY")
           .where("CUSTOMER_CATEGORY",
-          isEqualTo: buttonName[selectedIndexCustomerTab])
+              isEqualTo: buttonName[selectedIndexCustomerTab])
           .get();
 
       if (data.docs.isNotEmpty) {
@@ -342,9 +336,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
 
     db.collection("CUSTOMERS").doc(customerId).set(
-      addCustomerDetails,
-      SetOptions(merge: true),
-    );
+          addCustomerDetails,
+          SetOptions(merge: true),
+        );
     getAddCustomerCategory();
     getCustomersDetailsSalesManager(addedRegion);
     getCustomersDetailsSalesManagerInactive(addedRegion);
@@ -403,7 +397,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             customerId: _parseStringValue(data["CUSTOMER_ID"]),
             customerCategoryName: _parseStringValue(data["CUSTOMER_CATEGORY"]),
             customerCategoryId:
-            _parseStringValue(data["CUSTOMER_CATEGORY_ID"]) ?? '',
+                _parseStringValue(data["CUSTOMER_CATEGORY_ID"]) ?? '',
             customerRoute: _parseStringValue(data["ROUTE_NUMBER"]),
             customerName: _parseStringValue(data["CUSTOMER_NAME"]),
             customerBachelor: _parseStringValue(data["BACHELOR"]),
@@ -418,7 +412,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             customerFloorNumber: _parseStringValue(data["FLOOR"]),
             customerRoomNumber: _parseStringValue(data["ROOM_NUMBER"]),
             customerBuildingLocation:
-            _parseStringValue(data["BUILDING_LOCATION"]),
+                _parseStringValue(data["BUILDING_LOCATION"]),
             customerLatitude: _parseDouble(data["LATITUDE"]),
             customerLongitude: _parseDouble(data["LONGITUDE"]),
             customerStreetName: _parseStringValue(data["STREET_NAME"]),
@@ -602,7 +596,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           customerBuildingName: data["BUILDING_NAME"],
           customerBuildingNumber: data["BUILDING_NUMBER"],
           customerDeliveryDate:
-          (data["ADDED_BY_DATE"] as Timestamp?)?.toDate().toIso8601String(),
+              (data["ADDED_BY_DATE"] as Timestamp?)?.toDate().toIso8601String(),
           customerFloorNumber: data["FLOOR"],
           customerRoomNumber: data["ROOM"],
           customerBuildingLocation: data["BUILDING_LOCATION"],
@@ -832,10 +826,10 @@ class SalesManagerMainProvider with ChangeNotifier {
   bool _hasMore = true;
   bool get hasMore => _hasMore;
   Future<void> getAllStaffActive(
-      String region,
-      String jobRole, {
-        bool loadMore = false,
-      }) async {
+    String region,
+    String jobRole, {
+    bool loadMore = false,
+  }) async {
     print(
         "Fetching staff for region: $region, jobRole: $jobRole, loadMore: $loadMore");
     if (_isLoadingEmployee) return;
@@ -887,26 +881,26 @@ class SalesManagerMainProvider with ChangeNotifier {
             (map["STAFF_ROUTE"] is List)
                 ? List<String>.from(map["STAFF_ROUTE"])
                 : (map["STAFF_ROUTE"] != null
-                ? [map["STAFF_ROUTE"].toString()]
-                : []),
+                    ? [map["STAFF_ROUTE"].toString()]
+                    : []),
             (map["STAFF_ROUTE_ID"] is List)
                 ? List<String>.from(map["STAFF_ROUTE_ID"])
                 : (map["STAFF_ROUTE_ID"] != null
-                ? [map["STAFF_ROUTE_ID"].toString()]
-                : []),
+                    ? [map["STAFF_ROUTE_ID"].toString()]
+                    : []),
             map["ACTIVE_CUSTOMER"]?.toString() ?? '',
             map['VACATION_STATUS'] ?? '',
             (map['ADDED_TIME'] is Timestamp)
                 ? DateFormat('dd-MM-yyyy')
-                .format((map['ADDED_TIME'] as Timestamp).toDate())
+                    .format((map['ADDED_TIME'] as Timestamp).toDate())
                 : (map['ADDED_TIME'] ?? ''),
             (map['VACATION_FROM'] is Timestamp)
                 ? DateFormat('dd-MM-yyyy')
-                .format((map['VACATION_FROM'] as Timestamp).toDate())
+                    .format((map['VACATION_FROM'] as Timestamp).toDate())
                 : '',
             (map['VACATION_TO'] is Timestamp)
                 ? DateFormat('dd-MM-yyyy')
-                .format((map['VACATION_TO'] as Timestamp).toDate())
+                    .format((map['VACATION_TO'] as Timestamp).toDate())
                 : '',
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0,
@@ -1078,8 +1072,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     return listToSearch.where((driver) {
       return driver.staffEmployeeId
-          .toLowerCase()
-          .contains(query.toLowerCase()) ||
+              .toLowerCase()
+              .contains(query.toLowerCase()) ||
           driver.staffName.toLowerCase().contains(query.toLowerCase());
     }).toList();
   }
@@ -1087,8 +1081,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   bool driverDataloading = false;
 
   Future<void> getActiveDriver(
-      String region,
-      ) async {
+    String region,
+  ) async {
     driverDataloading = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       notifyListeners();
@@ -1188,8 +1182,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> getVacationDriver(
-      String region,
-      ) async {
+    String region,
+  ) async {
     driverDataloading = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       notifyListeners();
@@ -1292,9 +1286,9 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<DriverAssignmentDetails> driverAssignments = [];
 
   Future<void> fetchDriverAssignments(
-      String region,
-      String driverId,
-      ) async {
+    String region,
+    String driverId,
+  ) async {
     try {
       driverAssignments.clear();
 
@@ -1337,8 +1331,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   String searchQuerySalesExecutive = '';
   DateTime? get selectedDateIfAny => _selectedDates; // Getter for selected date
   void searchExecutiveEnquiry(
-      String query,
-      ) {
+    String query,
+  ) {
     searchesQuery = query.toLowerCase().trim();
     print('Search Query: "$searchesQuery"'); // Debug
 
@@ -1350,20 +1344,20 @@ class SalesManagerMainProvider with ChangeNotifier {
     } else {
       filtersalesExecutiveEnquiryList =
           salesExecutiveEnquiryList.where((customer) {
-            final nameMatch =
+        final nameMatch =
             (customer.customerName ?? '').toLowerCase().contains(searchQuery);
-            final mobileMatch =
+        final mobileMatch =
             (customer.customerPhone ?? '').toLowerCase().contains(searchQuery);
-            final buildingMatch =
+        final buildingMatch =
             (customer.buildingName ?? '').toLowerCase().contains(searchQuery);
-            final routeMatch =
+        final routeMatch =
             (customer.route ?? '').toLowerCase().contains(searchQuery);
 
-            print(
-                'Customer: ${customer.customerName}, Name: $nameMatch, Mobile: $mobileMatch, Building: $buildingMatch, Route: $routeMatch'); // Debug
+        print(
+            'Customer: ${customer.customerName}, Name: $nameMatch, Mobile: $mobileMatch, Building: $buildingMatch, Route: $routeMatch'); // Debug
 
-            return nameMatch || mobileMatch || buildingMatch || routeMatch;
-          }).toList();
+        return nameMatch || mobileMatch || buildingMatch || routeMatch;
+      }).toList();
     }
 
     print(
@@ -1546,12 +1540,12 @@ class SalesManagerMainProvider with ChangeNotifier {
   // }
 
   Future<void> getSalesExecutiveEnquiry(
-      String userId,
-      String status,
-      String regionId, {
-        bool filterByDate = false,
-        DateTime? filterDate,
-      }) async {
+    String userId,
+    String status,
+    String regionId, {
+    bool filterByDate = false,
+    DateTime? filterDate,
+  }) async {
     try {
       isExecutiveLoading = true;
       notifyListeners();
@@ -1562,7 +1556,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime? day = filterDate ?? DateTime.now();
       DateTime startDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      startDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          startDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       QuerySnapshot querySnapshot;
       switch (status) {
         case "FOLLOW_UP":
@@ -1739,9 +1733,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     _filtersalesExecutiveenquiryList.clear();
 
     DateTime selectedDateStart =
-    DateTime(date.year, date.month, date.day, 0, 0, 0);
+        DateTime(date.year, date.month, date.day, 0, 0, 0);
     DateTime selectedDateEnd =
-    DateTime(date.year, date.month, date.day, 23, 59, 59);
+        DateTime(date.year, date.month, date.day, 23, 59, 59);
 
     // Print only once for debugging
     print("Filtering for date range: $selectedDateStart to $selectedDateEnd");
@@ -1932,7 +1926,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate =
-    firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+        firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
     QuerySnapshot salesSnapshot = await db
         .collection("ENQUIRIES")
         .where("REGION_ID", isEqualTo: regionId)
@@ -1951,7 +1945,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("ENQUIRY_STATUS", whereIn: ["FOLLOW_UP", "SAVED"])
         .where('FOLLOW_UP_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('FOLLOW_UP_DATE', isLessThanOrEqualTo: endDate)
-    // .where("ENQUIRY_STATUS", isEqualTo: "FOLLOW_UP")
+        // .where("ENQUIRY_STATUS", isEqualTo: "FOLLOW_UP")
 
         .get();
 
@@ -2023,7 +2017,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-      // .orderBy("ADDED_BY_DATE", descending: true)
+          // .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
       salesExecutives = ["All"];
@@ -2058,9 +2052,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
         if (querySnapshot.docs.isNotEmpty) {
           var staffData =
-          querySnapshot.docs.first.data() as Map<String, dynamic>;
+              querySnapshot.docs.first.data() as Map<String, dynamic>;
           List<String> assignedRoutes =
-          List<String>.from(staffData['STAFF_ROUTE'] ?? []);
+              List<String>.from(staffData['STAFF_ROUTE'] ?? []);
 
           routeNumbers = ["All"];
           routeNumbers.addAll(assignedRoutes);
@@ -2172,7 +2166,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       allRoutes = ["All"];
       allRoutes.addAll(querySnapshot.docs
           .map((doc) =>
-      (doc.data() as Map<String, dynamic>)['ROUTE_NO'] as String)
+              (doc.data() as Map<String, dynamic>)['ROUTE_NO'] as String)
           .toList());
 
       // Update current routeNumbers
@@ -2229,9 +2223,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
         if (querySnapshot.docs.isNotEmpty) {
           var staffData =
-          querySnapshot.docs.first.data() as Map<String, dynamic>;
+              querySnapshot.docs.first.data() as Map<String, dynamic>;
           List<String> assignedRoutes =
-          List<String>.from(staffData['STAFF_ROUTE'] ?? []);
+              List<String>.from(staffData['STAFF_ROUTE'] ?? []);
 
           routeNumber = ["Select Route"];
           routeNumber.addAll(assignedRoutes);
@@ -2366,13 +2360,13 @@ class SalesManagerMainProvider with ChangeNotifier {
     } else {
       filteredShiftLocationRequestList = shiftLocationRequestList
           .where((request) =>
-      request.region.toLowerCase().contains(query.toLowerCase()) ||
-          request.location.toLowerCase().contains(query.toLowerCase()) ||
-          request.buildingName
-              .toLowerCase()
-              .contains(query.toLowerCase()) ||
-          request.streetName.toLowerCase().contains(query.toLowerCase()) ||
-          request.mainRoad.toLowerCase().contains(query.toLowerCase()))
+              request.region.toLowerCase().contains(query.toLowerCase()) ||
+              request.location.toLowerCase().contains(query.toLowerCase()) ||
+              request.buildingName
+                  .toLowerCase()
+                  .contains(query.toLowerCase()) ||
+              request.streetName.toLowerCase().contains(query.toLowerCase()) ||
+              request.mainRoad.toLowerCase().contains(query.toLowerCase()))
           .toList();
     }
     notifyListeners();
@@ -2512,17 +2506,17 @@ class SalesManagerMainProvider with ChangeNotifier {
       filteredAssignedShiftLocationRequestList =
           assignedShiftLocationRequestList
               .where((request) =>
-          request.region.toLowerCase().contains(query.toLowerCase()) ||
-              request.location
-                  .toLowerCase()
-                  .contains(query.toLowerCase()) ||
-              request.buildingName
-                  .toLowerCase()
-                  .contains(query.toLowerCase()) ||
-              request.streetName
-                  .toLowerCase()
-                  .contains(query.toLowerCase()) ||
-              request.mainRoad.toLowerCase().contains(query.toLowerCase()))
+                  request.region.toLowerCase().contains(query.toLowerCase()) ||
+                  request.location
+                      .toLowerCase()
+                      .contains(query.toLowerCase()) ||
+                  request.buildingName
+                      .toLowerCase()
+                      .contains(query.toLowerCase()) ||
+                  request.streetName
+                      .toLowerCase()
+                      .contains(query.toLowerCase()) ||
+                  request.mainRoad.toLowerCase().contains(query.toLowerCase()))
               .toList();
     }
     notifyListeners();
@@ -2577,7 +2571,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     } else {
       filteredCustomersList = fullList.where((customer) {
         final nameMatch =
-        (customer.customerName ?? '').toLowerCase().contains(searchQuery);
+            (customer.customerName ?? '').toLowerCase().contains(searchQuery);
         final mobileMatch = (customer.customerMobileNumber ?? '')
             .toLowerCase()
             .contains(searchQuery);
@@ -2585,7 +2579,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             .toLowerCase()
             .contains(searchQuery);
         final routeMatch =
-        (customer.customerRoute ?? '').toLowerCase().contains(searchQuery);
+            (customer.customerRoute ?? '').toLowerCase().contains(searchQuery);
 
         print(
             'Customer: ${customer.customerName}, Name: $nameMatch, Mobile: $mobileMatch, Building: $buildingMatch, Route: $routeMatch'); // Debug
@@ -2614,14 +2608,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     } else {
       filteredSalesManList = fullList.where((customer) {
         final nameMatch =
-        (customer.staffName ?? '').toLowerCase().contains(searchQuery);
+            (customer.staffName ?? '').toLowerCase().contains(searchQuery);
         final mobileMatch = (customer.staffPhoneNumber ?? '')
             .toLowerCase()
             .contains(searchQuery);
         final buildingMatch =
-        (customer.staffId ?? '').toLowerCase().contains(searchQuery);
+            (customer.staffId ?? '').toLowerCase().contains(searchQuery);
         final routeMatch =
-        (customer.staffRegion ?? '').toLowerCase().contains(searchQuery);
+            (customer.staffRegion ?? '').toLowerCase().contains(searchQuery);
 
         print(
             'Customer: ${customer.staffName}, Name: $nameMatch, Mobile: $mobileMatch, Building: $buildingMatch, Route: $routeMatch'); // Debug
@@ -2640,16 +2634,16 @@ class SalesManagerMainProvider with ChangeNotifier {
     if (type.toLowerCase() == 'active') {
       filterSalesExecutiveListActive = salesExecutiveListAcitve
           .where((enquiry) =>
-      enquiry.staffName.toLowerCase().contains(searchQuery) ||
-          enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
-          enquiry.staffEmployeeId.toLowerCase().contains(searchQuery))
+              enquiry.staffName.toLowerCase().contains(searchQuery) ||
+              enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
+              enquiry.staffEmployeeId.toLowerCase().contains(searchQuery))
           .toList();
     } else {
       filterSalesExecutiveListVacation = salesExecutiveListVacation
           .where((enquiry) =>
-      enquiry.staffName.toLowerCase().contains(searchQuery) ||
-          enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
-          enquiry.staffEmployeeId.toLowerCase().contains(searchQuery))
+              enquiry.staffName.toLowerCase().contains(searchQuery) ||
+              enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
+              enquiry.staffEmployeeId.toLowerCase().contains(searchQuery))
           .toList();
     }
 
@@ -2690,11 +2684,11 @@ class SalesManagerMainProvider with ChangeNotifier {
     try {
       final phoneSnapshot = await db
           .collection('CUSTOMERS')
-      // .where("REGION_ID", isEqualTo: regionId)
+          // .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE", isEqualTo: route)
           .where('CUSTOMER_PHONE', isEqualTo: query.trim())
-      // .where('PHONE', isGreaterThanOrEqualTo: query.trim())
-      // .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
+          // .where('PHONE', isGreaterThanOrEqualTo: query.trim())
+          // .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
           .get();
       if (phoneSnapshot.docs.first.exists) {
         debugPrint('Customer with phone  exist');
@@ -2804,10 +2798,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     for (var order in saleManagerPhoneOrdersList) {
       print("mkdmkvodvonvo ${order.phoneOrderId}");
       DocumentReference orderRef =
-      db.collection("PHONE_ORDERS").doc(order.phoneOrderId);
+          db.collection("PHONE_ORDERS").doc(order.phoneOrderId);
       batch.update(orderRef, {
         "VIEWED_BY":
-        FieldValue.arrayUnion([userId]) // Add user ID to viewed list
+            FieldValue.arrayUnion([userId]) // Add user ID to viewed list
       });
     }
     await batch.commit();
@@ -2826,7 +2820,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
     final userStream = db
         .collection("PHONE_ORDERS")
         .where("REGION_ID", isEqualTo: regionId)
@@ -2834,7 +2828,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-    // .where("VIEWED_BY", arrayContains: userId)
+        // .where("VIEWED_BY", arrayContains: userId)
         .snapshots();
     _userNotificationsSub = userStream.listen((userSnapshot) {
       _updateUnseenCount(
@@ -2862,7 +2856,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // Safely access "VIEWED_BY"
       final viewers =
-      (data["VIEWED_BY"] is List) ? List.from(data["VIEWED_BY"]) : [];
+          (data["VIEWED_BY"] is List) ? List.from(data["VIEWED_BY"]) : [];
 
       if (!viewers.contains(userId)) {
         count++;
@@ -2894,7 +2888,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       final querySnapshot;
@@ -3034,7 +3028,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       List<QueryDocumentSnapshot<Map<String, dynamic>>> queryDocs = [];
@@ -3055,9 +3049,9 @@ class SalesManagerMainProvider with ChangeNotifier {
               .where("ROUTE_NUMBER", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
               .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
-              isGreaterThanOrEqualTo: firstDate)
+                  isGreaterThanOrEqualTo: firstDate)
               .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
-              isLessThanOrEqualTo: endDate)
+                  isLessThanOrEqualTo: endDate)
               .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
               .get();
 
@@ -3083,9 +3077,9 @@ class SalesManagerMainProvider with ChangeNotifier {
               .where("ROUTE_NUMBER", isEqualTo: routeNumber)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
               .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
-              isGreaterThanOrEqualTo: firstDate)
+                  isGreaterThanOrEqualTo: firstDate)
               .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
-              isLessThanOrEqualTo: endDate)
+                  isLessThanOrEqualTo: endDate)
               .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
               .get();
           queryDocs = snapshot.docs;
@@ -3191,7 +3185,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
     List<QueryDocumentSnapshot<Map<String, dynamic>>> queryDocs = [];
     try {
       switch (orderStatus) {
@@ -3212,7 +3206,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               .where("ASSIGNED_STAFF_ID", arrayContains: userId)
               .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
               .where('PHONE_ORDER_DELIVERY_DATE',
-              isGreaterThanOrEqualTo: firstDate)
+                  isGreaterThanOrEqualTo: firstDate)
               .where('PHONE_ORDER_DELIVERY_DATE', isLessThanOrEqualTo: endDate)
               .orderBy("PHONE_ORDER_DELIVERY_DATE", descending: true)
               .get();
@@ -3241,9 +3235,9 @@ class SalesManagerMainProvider with ChangeNotifier {
               .where("ASSIGNED_STAFF_ID", arrayContains: userId)
               .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
               .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
-              isGreaterThanOrEqualTo: firstDate)
+                  isGreaterThanOrEqualTo: firstDate)
               .where('PHONE_ORDER_RESCHEDULED_DATE_TIME',
-              isLessThanOrEqualTo: endDate)
+                  isLessThanOrEqualTo: endDate)
               .orderBy("PHONE_ORDER_RESCHEDULED_DATE_TIME", descending: true)
               .get();
           queryDocs = snapshot.docs;
@@ -3350,7 +3344,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     print("Date Range: $firstDate to $endDate");
 
@@ -3539,7 +3533,8 @@ class SalesManagerMainProvider with ChangeNotifier {
           "", // salesexecutive is missing
           map["LATITUDE"] ?? "",
           map["LONGITUDE"] ?? "",
-          map["ADDED_BY_ID"] ?? "",));
+          map["ADDED_BY_ID"] ?? "",
+        ));
       }
     }
 
@@ -3549,22 +3544,23 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  cancelledDsrFilterRouteWise(String sortedValue,String sortedType) {
+  cancelledDsrFilterRouteWise(String sortedValue, String sortedType) {
     if (sortedValue == "All") {
       filterCancelledDsrList = cancelledDsrList;
     } else {
-      if(sortedType == 'route') {
-        print('dfhbbbfhdfh');filterCancelledDsrList = cancelledDsrList
+      if (sortedType == 'route') {
+        print('dfhbbbfhdfh');
+        filterCancelledDsrList = cancelledDsrList
             .where((e) => e.routeNumber == sortedValue)
             .toSet()
             .toList();
-      }
-      else{
+      } else {
         print('fjhdsgfvdgf');
-        filterCancelledDsrList =
-            cancelledDsrList.where((e) => e.addedById == sortedValue)
-                .toSet()
-                .toList();}
+        filterCancelledDsrList = cancelledDsrList
+            .where((e) => e.addedById == sortedValue)
+            .toSet()
+            .toList();
+      }
     }
     notifyListeners();
   }
@@ -3576,8 +3572,13 @@ class SalesManagerMainProvider with ChangeNotifier {
   int totalApprovedCount = 0;
   int totalRejectCount = 0;
   bool isLoadingMissing = false;
-  Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate,
-      String regionId, String sortedValue,String sortedType, String status) async {
+  Future<void> fetchMissingProducts(
+      DateTime? startDate,
+      DateTime? endDate,
+      String regionId,
+      String sortedValue,
+      String sortedType,
+      String status) async {
     isLoadingMissing = true;
     notifyListeners();
     totalMissingRequestsCount = 0;
@@ -3594,11 +3595,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("TYPE", isEqualTo: "Shortage");
 
         if (sortedValue != "All" && sortedValue.isNotEmpty) {
-          if (sortedType  == 'route') {
+          if (sortedType == 'route') {
             countQuery =
                 countQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
-          }
-          else{
+          } else {
             countQuery = countQuery.where("ADDED_BY", isEqualTo: sortedValue);
           }
         }
@@ -3630,10 +3630,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           .where("TYPE", isEqualTo: "Shortage");
 
       if (sortedValue != "All" && sortedValue.isNotEmpty) {
-        if (sortedType  == 'route') {
+        if (sortedType == 'route') {
           query = query.where("ROUTE_NUMBER", arrayContains: sortedValue);
-        }
-        else{
+        } else {
           query = query.where("ADDED_BY", isEqualTo: sortedValue);
         }
       }
@@ -3727,10 +3726,10 @@ class SalesManagerMainProvider with ChangeNotifier {
               approvedQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
           rejectQuery =
               rejectQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
-        }
-        else{
+        } else {
           pendingQuery = pendingQuery.where("ADDED_BY", isEqualTo: sortedValue);
-          approvedQuery = approvedQuery.where("ADDED_BY", isEqualTo: sortedValue);
+          approvedQuery =
+              approvedQuery.where("ADDED_BY", isEqualTo: sortedValue);
           rejectQuery = rejectQuery.where("ADDED_BY", isEqualTo: sortedValue);
         }
       }
@@ -3774,8 +3773,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     missingFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     missingFromDateTime = null;
     selectedRoute = "All";
-    selectedType="route";
-    selectedName="All";
+    selectedType = "route";
+    selectedName = "All";
     notifyListeners();
   }
 
@@ -3790,7 +3789,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   List<MissingAndExcessModel> excessProductsList = [];
   Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate,
-      String regionId, String sortedValue,String sortedType) async {
+      String regionId, String sortedValue, String sortedType) async {
     try {
       isLoadingMissing = true;
       notifyListeners();
@@ -3805,7 +3804,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .get();
       } else {
-        if(sortedType == 'route') {
+        if (sortedType == 'route') {
           querySnapshot = await db
               .collection('SHORTAGE_OR_EXCESS')
               .where("REGION_ID", isEqualTo: regionId)
@@ -3814,8 +3813,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
               .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
               .get();
-        }
-        else{
+        } else {
           querySnapshot = await db
               .collection('SHORTAGE_OR_EXCESS')
               .where("REGION_ID", isEqualTo: regionId)
@@ -3840,8 +3838,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         DateTime addedDate = DateTime.now();
         if (data['ADDED_BY_DATE'] is Timestamp) {
           addedDate = (data['ADDED_BY_DATE'] as Timestamp).toDate();
-        }
-        else{
+        } else {
           addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
         }
 
@@ -3904,8 +3901,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     excessFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
     excessFromDateTime = null;
     selectedRoute = "All";
-    selectedType="route";
-    selectedName="All";
+    selectedType = "route";
+    selectedName = "All";
     notifyListeners();
   }
 
@@ -3931,6 +3928,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     salesReportFromDate = DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+
   String _focReportDate = "";
   String get focReportDate => _focReportDate;
   DateTime? _focReportFromDateTime;
@@ -3942,21 +3940,23 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  resetFocDate(){
-    DateTime day=DateTime.now();
+  resetFocDate() {
+    DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-    salesReportFromDate=DateFormat('dd-MM-yyyy').format(day);
-    salesReportToDate=DateFormat('dd-MM-yyyy').format(day);
-    salesReportFromDateTime =firstDate;
-    salesReportToDateTime =endDate;
+    DateTime endDate =
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    salesReportFromDate = DateFormat('dd-MM-yyyy').format(day);
+    salesReportToDate = DateFormat('dd-MM-yyyy').format(day);
+    salesReportFromDateTime = firstDate;
+    salesReportToDateTime = endDate;
     _focReportDate = DateFormat('dd-MM-yyyy').format(day);
     _focReportFromDateTime = firstDate;
     notifyListeners();
   }
-  setSalesReportToDate(DateTime date){
-    salesReportToDateTime=date;
-    salesReportToDate=DateFormat('dd-MM-yyyy').format(date);
+
+  setSalesReportToDate(DateTime date) {
+    salesReportToDateTime = date;
+    salesReportToDate = DateFormat('dd-MM-yyyy').format(date);
 
     notifyListeners();
   }
@@ -4028,7 +4028,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         if (productPriceMap != null &&
             productPriceMap.containsKey(regionName)) {
           final regionPriceData =
-          productPriceMap[regionName] as Map<String, dynamic>?;
+              productPriceMap[regionName] as Map<String, dynamic>?;
           if (regionPriceData != null) {
             regionPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
@@ -4066,12 +4066,12 @@ class SalesManagerMainProvider with ChangeNotifier {
       if (fiveGallonBottleSnapshot.docs.isNotEmpty) {
         final fiveGallonDoc = fiveGallonBottleSnapshot.docs.first;
         final fiveGallonPriceMap =
-        fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+            fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
 
         if (fiveGallonPriceMap != null &&
             fiveGallonPriceMap.containsKey(regionName)) {
           final regionPriceData =
-          fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
+              fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
           if (regionPriceData != null) {
             fiveGallonPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
@@ -4160,13 +4160,13 @@ class SalesManagerMainProvider with ChangeNotifier {
               double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ??
                   0;
           final fiveGallonVatTotal = double.tryParse(
-              billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ??
-                  '0') ??
+                  billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ??
+                      '0') ??
               0;
           // totalPriceAmount += customerPrice * bottleCount;
           // totalPriceAmount +=fiveGallonVatTotal;
           final couponLeafSoldTotal = double.tryParse(
-              billData["COUPON_LEAF_ALL_SOLD_TOTAL"]?.toString() ?? '0') ??
+                  billData["COUPON_LEAF_ALL_SOLD_TOTAL"]?.toString() ?? '0') ??
               0;
 
           totalPriceAmount += fiveGallonVatTotal + couponLeafSoldTotal;
@@ -4196,8 +4196,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
                   if (productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
                     productAmount = double.tryParse(
-                        productInfo['PRODUCT_VAT_AMOUNT_TOTAL']
-                            .toString()) ??
+                            productInfo['PRODUCT_VAT_AMOUNT_TOTAL']
+                                .toString()) ??
                         0.0;
 
                     final planType = productInfo['PLAN']?.toString() ?? '';
@@ -4206,7 +4206,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                     }
                   } else {
                     final price = double.tryParse(
-                        productInfo['PRICE']?.toString() ?? '0') ??
+                            productInfo['PRICE']?.toString() ?? '0') ??
                         0.0;
                     productAmount = price * quantity;
                   }
@@ -4236,7 +4236,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                             if (couponName.contains('J Coupon- 28+Cooler') ||
                                 couponName.contains('U Coupon Cooler - 11')) {
                               final int couponQuantity =
-                              _safeIntConversion(couponInfo['QUANTITY']);
+                                  _safeIntConversion(couponInfo['QUANTITY']);
                               finalQuantity += couponQuantity;
                               print(
                                   "Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
@@ -4277,7 +4277,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                 final image = couponInfo['IMAGE_URL']?.toString() ?? '';
 
                 final couponVatAmountTotal =
-                _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
+                    _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
 
                 if (quantity > 0) {
                   if (couponDataMap.containsKey(couponId)) {
@@ -4287,7 +4287,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                     couponDataMap[couponId] = existing.copyWith(
                       count: newCount,
                       productTotal:
-                      existing.productTotal + couponVatAmountTotal,
+                          existing.productTotal + couponVatAmountTotal,
                     );
                   } else {
                     couponDataMap[couponId] = CouponDetailsModelNew(
@@ -4393,7 +4393,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       setSalesReportFromDate(firstDate);
       setSalesReportToDate(endDate);
 
@@ -4538,8 +4538,8 @@ class SalesManagerMainProvider with ChangeNotifier {
               double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ??
                   0;
           final fiveGallonVatTotal = double.tryParse(
-              billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ??
-                  '0') ??
+                  billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ??
+                      '0') ??
               0;
           totalPriceAmount += fiveGallonVatTotal;
 
@@ -4568,8 +4568,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
                   if (productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
                     productAmount = double.tryParse(
-                        productInfo['PRODUCT_VAT_AMOUNT_TOTAL']
-                            .toString()) ??
+                            productInfo['PRODUCT_VAT_AMOUNT_TOTAL']
+                                .toString()) ??
                         0.0;
 
                     final planType = productInfo['PLAN']?.toString() ?? '';
@@ -4578,7 +4578,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                     }
                   } else {
                     final price = double.tryParse(
-                        productInfo['PRICE']?.toString() ?? '0') ??
+                            productInfo['PRICE']?.toString() ?? '0') ??
                         0.0;
                     productAmount = price * quantity;
                   }
@@ -4608,7 +4608,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                             if (couponName.contains('J Coupon- 28+Cooler') ||
                                 couponName.contains('U Coupon Cooler - 11')) {
                               final int couponQuantity =
-                              _safeIntConversion(couponInfo['QUANTITY']);
+                                  _safeIntConversion(couponInfo['QUANTITY']);
                               finalQuantity += couponQuantity;
                               print(
                                   "Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
@@ -4648,7 +4648,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                 final image = couponInfo['IMAGE_URL']?.toString() ?? '';
 
                 final couponVatAmountTotal =
-                _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
+                    _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
 
                 if (quantity > 0) {
                   if (couponDataMap.containsKey(couponId)) {
@@ -4658,7 +4658,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                     couponDataMap[couponId] = existing.copyWith(
                       count: newCount,
                       productTotal:
-                      existing.productTotal + couponVatAmountTotal,
+                          existing.productTotal + couponVatAmountTotal,
                     );
                   } else {
                     couponDataMap[couponId] = CouponDetailsModelNew(
@@ -4748,7 +4748,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         if (productPriceMap != null &&
             productPriceMap.containsKey(regionName)) {
           final regionPriceData =
-          productPriceMap[regionName] as Map<String, dynamic>?;
+              productPriceMap[regionName] as Map<String, dynamic>?;
           if (regionPriceData != null) {
             regionPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
@@ -4786,12 +4786,12 @@ class SalesManagerMainProvider with ChangeNotifier {
       if (fiveGallonBottleSnapshot.docs.isNotEmpty) {
         final fiveGallonDoc = fiveGallonBottleSnapshot.docs.first;
         final fiveGallonPriceMap =
-        fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+            fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
 
         if (fiveGallonPriceMap != null &&
             fiveGallonPriceMap.containsKey(regionName)) {
           final regionPriceData =
-          fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
+              fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
           if (regionPriceData != null) {
             fiveGallonPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
@@ -4868,8 +4868,8 @@ class SalesManagerMainProvider with ChangeNotifier {
               double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ??
                   0;
           final fiveGallonVatTotal = double.tryParse(
-              billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ??
-                  '0') ??
+                  billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ??
+                      '0') ??
               0;
           // totalPriceAmount += customerPrice * bottleCount;
 
@@ -4900,8 +4900,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
                   if (productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
                     productAmount = double.tryParse(
-                        productInfo['PRODUCT_VAT_AMOUNT_TOTAL']
-                            .toString()) ??
+                            productInfo['PRODUCT_VAT_AMOUNT_TOTAL']
+                                .toString()) ??
                         0.0;
 
                     final planType = productInfo['PLAN']?.toString() ?? '';
@@ -4910,7 +4910,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                     }
                   } else {
                     final price = double.tryParse(
-                        productInfo['PRICE']?.toString() ?? '0') ??
+                            productInfo['PRICE']?.toString() ?? '0') ??
                         0.0;
                     productAmount = price * quantity;
                   }
@@ -4940,7 +4940,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                             if (couponName.contains('J Coupon- 28+Cooler') ||
                                 couponName.contains('U Coupon Cooler - 11')) {
                               final int couponQuantity =
-                              _safeIntConversion(couponInfo['QUANTITY']);
+                                  _safeIntConversion(couponInfo['QUANTITY']);
                               finalQuantity += couponQuantity;
                               print(
                                   "Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
@@ -4981,7 +4981,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                 final image = couponInfo['IMAGE_URL']?.toString() ?? '';
 
                 final couponVatAmountTotal =
-                _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
+                    _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
 
                 if (quantity > 0) {
                   if (couponDataMap.containsKey(couponId)) {
@@ -4991,7 +4991,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                     couponDataMap[couponId] = existing.copyWith(
                       count: newCount,
                       productTotal:
-                      existing.productTotal + couponVatAmountTotal,
+                          existing.productTotal + couponVatAmountTotal,
                     );
                   } else {
                     couponDataMap[couponId] = CouponDetailsModelNew(
@@ -5129,11 +5129,11 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   double totalProductSales = 0;
   finalTotalProductSales(
-      String regionId,
-      String regionName,
-      DateTime startDate,
-      DateTime endDate,
-      ) async {
+    String regionId,
+    String regionName,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     totalProductSales = 0;
     totalProductSales = await fetchTotalProductSalesAmount(
       regionId: regionId,
@@ -5290,9 +5290,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   List<RoutesForSalesManagerModel> salesManagerRoutes = [];
   String selectedRoute = "";
-  String selectedName="";
+  String selectedName = "";
   String selectedType = "route";
-  void selectRouteNumber(String value, {String? type,String? displayName}) {
+  void selectRouteNumber(String value, {String? type, String? displayName}) {
     Future.microtask(() {
       selectedRoute = value;
       selectedName = displayName!;
@@ -5307,9 +5307,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSalesManagerRoutes(
-      String regionId,
-      ) async {
-
+    String regionId,
+  ) async {
     try {
       salesManagerRoutes.clear();
       // Adding the "All" route first
@@ -5393,19 +5392,20 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
 // inside SalesManagerMainProvider
-  Future<void> reloadFOCData(
-      String region, String sortedValue,String sortedType, String status, BuildContext context) async {
+  Future<void> reloadFOCData(String region, String sortedValue,
+      String sortedType, String status, BuildContext context) async {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     final start = salesReportFromDateTime ?? firstDate;
     final end = salesReportToDateTime ?? endDate;
     // if (sortedValue == 'All') {
     //   // combinedList=originalList;
     //   await fetchFOCStatusWiseData(region, status, start, end, context);
     // } else {
-    await fetchFOCStatusRouteWiseData(region, status, start, end, sortedValue,sortedType);
+    await fetchFOCStatusRouteWiseData(
+        region, status, start, end, sortedValue, sortedType);
     // }
   }
 
@@ -5494,7 +5494,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       int index = missingProductsList.indexWhere((e) => e.docId == docId);
       if (index == -1) {
         print("Document with ID $docId not found.");
@@ -5515,16 +5515,22 @@ class SalesManagerMainProvider with ChangeNotifier {
         "OTHER_PRODUCTS": missingProductsList[index]
             .productsList
             .map((product) => {
-          "productId": product.productId,
-          "productCategory": product.category,
-          "productName": product.productName,
-          "quantity": product.quantity,
-          "PRICE": product.price,
-        })
+                  "productId": product.productId,
+                  "productCategory": product.category,
+                  "productName": product.productName,
+                  "quantity": product.quantity,
+                  "PRICE": product.price,
+                })
             .toList(),
       };
       await db.collection("SHORTAGE_OR_EXCESS").doc(docId).update(map);
-      fetchMissingCounts(firstDate, endDate, regionId, "All",'route',);
+      fetchMissingCounts(
+        firstDate,
+        endDate,
+        regionId,
+        "All",
+        'route',
+      );
       approvingDocId = null;
       notifyListeners();
     } catch (e) {
@@ -5540,7 +5546,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     try {
       int index = missingProductsList.indexWhere((e) => e.docId == docId);
       if (index == -1) return;
@@ -5559,16 +5565,22 @@ class SalesManagerMainProvider with ChangeNotifier {
         "OTHER_PRODUCTS": missingProductsList[index]
             .productsList
             .map((product) => {
-          "productId": product.productId,
-          "productCategory": product.category,
-          "productName": product.productName,
-          "quantity": product.quantity,
-          "PRICE": product.price,
-        })
+                  "productId": product.productId,
+                  "productCategory": product.category,
+                  "productName": product.productName,
+                  "quantity": product.quantity,
+                  "PRICE": product.price,
+                })
             .toList(),
       };
       await db.collection("SHORTAGE_OR_EXCESS").doc(docId).update(map);
-      fetchMissingCounts(firstDate, endDate, regionId, "All",'route',);
+      fetchMissingCounts(
+        firstDate,
+        endDate,
+        regionId,
+        "All",
+        'route',
+      );
       rejectingDocId = null;
       notifyListeners();
     } catch (e) {
@@ -5773,7 +5785,12 @@ class SalesManagerMainProvider with ChangeNotifier {
           if (data['DELIVERY_DAY'] is List) {
             deliveryDays = data['DELIVERY_DAY'];
           } else if (data['DELIVERY_DAY'] is String) {
-            deliveryDays = data['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+            deliveryDays = data['DELIVERY_DAY']
+                .toString()
+                .split(',')
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
           }
 
           for (final day in deliveryDays) {
@@ -6121,7 +6138,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     smCurrentPercent = 0;
     if (completedCustomersCount > 0) {
       smCurrentPercent = ((completedCustomersCount + cancelledCustomersCount) /
-          totalCustomersCount) *
+              totalCustomersCount) *
           100;
     } else {
       smCurrentPercent = 0;
@@ -6399,7 +6416,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     pendingProgressItems = [
       totalCustomersCount - (completedCustomersCount + cancelledCustomersCount),
       (totalBottlesCount -
-          (totalCompletedBottlesCount + totalCancelledBottlesCount))
+              (totalCompletedBottlesCount + totalCancelledBottlesCount))
           .toInt(),
       pendingPhoneOrders,
       0
@@ -6699,7 +6716,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     pendingProgressItems = [
       totalCustomersCount - (completedCustomersCount + cancelledCustomersCount),
       (totalBottlesCount -
-          (totalCompletedBottlesCount + totalCancelledBottlesCount))
+              (totalCompletedBottlesCount + totalCancelledBottlesCount))
           .toInt(),
       pendingPhoneOrders,
       0
@@ -6769,8 +6786,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       final products = Map<String, dynamic>.from(productsRaw);
       totalPetBottles += products.values
           .where((p) =>
-      (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
-          (p['PLAN'] as String).trim() == 'Weekly')
+              (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
+              (p['PLAN'] as String).trim() == 'Weekly')
           .map((p) => p['QUANTITY'] as num? ?? 0)
           .fold<int>(0, (total, q) => total + q.toInt());
     }
@@ -6804,8 +6821,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       final products = Map<String, dynamic>.from(productsRaw);
       totalPetBottles += products.values
           .where((p) =>
-      (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
-          (p['PLAN'] as String).trim() == 'Weekly')
+              (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
+              (p['PLAN'] as String).trim() == 'Weekly')
           .map((p) => p['QUANTITY'] as num? ?? 0)
           .fold<int>(0, (total, q) => total + q.toInt());
     }
@@ -7001,15 +7018,15 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     List<String> billCustomerIds = billQuerySnapshot.docs
         .map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      return (data["CUSTOMER_ID"] ?? "").toString();
-    })
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          return (data["CUSTOMER_ID"] ?? "").toString();
+        })
         .where((id) => id.isNotEmpty)
         .toList();
 
     List<Map<String, dynamic>> filteredCustomers = rawData
         .where((customerData) => billCustomerIds
-        .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+            .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
 
     /// cancelled
@@ -7021,15 +7038,15 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
         .map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      return (data["CUSTOMER_ID"] ?? "").toString();
-    })
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          return (data["CUSTOMER_ID"] ?? "").toString();
+        })
         .where((id) => id.isNotEmpty)
         .toList();
 
     List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
         .where((customerData) => cancelBillCustomerIds
-        .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+            .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
 
     completedCustomersCount = filteredCustomers.length;
@@ -7225,15 +7242,15 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     List<String> billCustomerIds = billQuerySnapshot.docs
         .map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      return (data["CUSTOMER_ID"] ?? "").toString();
-    })
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          return (data["CUSTOMER_ID"] ?? "").toString();
+        })
         .where((id) => id.isNotEmpty)
         .toList();
 
     List<Map<String, dynamic>> filteredCustomers = rawData
         .where((customerData) => billCustomerIds
-        .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+            .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
 
     /// cancelled
@@ -7245,15 +7262,15 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
         .map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      return (data["CUSTOMER_ID"] ?? "").toString();
-    })
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          return (data["CUSTOMER_ID"] ?? "").toString();
+        })
         .where((id) => id.isNotEmpty)
         .toList();
 
     List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
         .where((customerData) => cancelBillCustomerIds
-        .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+            .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
 
     completedCustomersCount = filteredCustomers.length;
@@ -7312,7 +7329,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote)
         .where("DELIVERY_DAY", arrayContains: today)
-    // .where("ADDED_BY_ID", isEqualTo: userId)
+        // .where("ADDED_BY_ID", isEqualTo: userId)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
     print("DEBUG: customersQuery prepared");
 
@@ -7321,7 +7338,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote)
         .where("DELIVERY_DAY", arrayContains: today)
-    // .where("ADDED_BY_ID", isEqualTo: userId)
+        // .where("ADDED_BY_ID", isEqualTo: userId)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
     print("DEBUG: customersQueryForBottles prepared");
 
@@ -7330,7 +7347,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: rote)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-    // .where("ADDED_BY_ID", isEqualTo: userId)
+        // .where("ADDED_BY_ID", isEqualTo: userId)
         .where("DELIVERY_DAY", arrayContains: today);
     print("DEBUG: customersQueryForGet prepared");
 
@@ -7340,7 +7357,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
         .where("REGION_ID", isEqualTo: regionId)
         .where("STATUS", isEqualTo: "COMPLETED")
-    // .where("ADDED_BY_ID", isEqualTo: userId)
+        // .where("ADDED_BY_ID", isEqualTo: userId)
         .where("ROUTE_NUMBER", isEqualTo: rote);
     print("DEBUG: billsCompletedQuery prepared");
 
@@ -7350,7 +7367,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
         .where("STATUS", isEqualTo: "COMPLETED")
         .where("REGION_ID", isEqualTo: regionId)
-    // .where("ADDED_BY_ID", isEqualTo: userId)
+        // .where("ADDED_BY_ID", isEqualTo: userId)
         .where("ROUTE_NUMBER", isEqualTo: rote);
     print("DEBUG: billsCompletedBottlesQuery prepared");
 
@@ -7447,16 +7464,16 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     List<String> billCustomerIds = billQuerySnapshot.docs
         .map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      return (data["CUSTOMER_ID"] ?? "").toString();
-    })
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          return (data["CUSTOMER_ID"] ?? "").toString();
+        })
         .where((id) => id.isNotEmpty)
         .toList();
     // print("DEBUG: billCustomerIds length: ${billCustomerIds.length}");
 
     List<Map<String, dynamic>> filteredCustomers = rawData
         .where((customerData) => billCustomerIds
-        .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+            .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
     // print("DEBUG: filteredCustomers length (completed): ${filteredCustomers.length}");
 
@@ -7468,16 +7485,16 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
         .map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      return (data["CUSTOMER_ID"] ?? "").toString();
-    })
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          return (data["CUSTOMER_ID"] ?? "").toString();
+        })
         .where((id) => id.isNotEmpty)
         .toList();
     // print("DEBUG: cancelBillCustomerIds length: ${cancelBillCustomerIds.length}");
 
     List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
         .where((customerData) => cancelBillCustomerIds
-        .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+            .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
         .toList();
     // print("DEBUG: cancelFilteredCustomers length: ${cancelFilteredCustomers.length}");
 
@@ -7773,7 +7790,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: route)
         .where("DELIVERY_DAY", arrayContains: today)
-    // .where("ADDED_BY_ID", isEqualTo: userId)
+        // .where("ADDED_BY_ID", isEqualTo: userId)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
     // if (form == "salesMen") {
@@ -7785,7 +7802,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: route)
         .where("STATUS", isEqualTo: "COMPLETED")
-    // .where("ADDED_BY_ID", isEqualTo: userId)
+        // .where("ADDED_BY_ID", isEqualTo: userId)
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate);
 
@@ -7999,8 +8016,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       totalCustomersCountSalesMen -
           (completedCustomersCountSalesMen + cancelledCustomersCountSalesMen),
       (totalBottlesCountSalesMen -
-          (totalCompletedBottlesCountSalesMen +
-              totalCancelledBottlesCountSalesMen))
+              (totalCompletedBottlesCountSalesMen +
+                  totalCancelledBottlesCountSalesMen))
           .toInt(),
       pendingPhoneOrdersSalesMen,
       0
@@ -8018,7 +8035,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         .where("REGION_ID", isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: route)
         .where('DELIVERY_DAY', arrayContains: today)
-    // .where("ADDED_BY_ID", isEqualTo: userId)
+        // .where("ADDED_BY_ID", isEqualTo: userId)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
 
     // if (form == "salesMen") {
@@ -8036,8 +8053,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       final products = Map<String, dynamic>.from(productsRaw);
       totalPetBottlesSalesMen += products.values
           .where((p) =>
-      (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
-          (p['PLAN'] as String).trim() == 'Weekly')
+              (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
+              (p['PLAN'] as String).trim() == 'Weekly')
           .map((p) => p['QUANTITY'] as num? ?? 0)
           .fold<int>(0, (total, q) => total + q.toInt());
     }
@@ -8059,7 +8076,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     if (completedCustomersCountSalesMen > 0) {
       smCurrentPercentSalesMen =
           ((completedCustomersCountSalesMen + cancelledCustomersCountSalesMen) /
-              totalCustomersCountSalesMen) *
+                  totalCustomersCountSalesMen) *
               100;
     } else {
       smCurrentPercentSalesMen = 0;
@@ -8271,7 +8288,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
         final totalBuildingBottles = customers.fold<int>(
           0,
-              (total, c) => total + (c.dsrBottles ?? 0),
+          (total, c) => total + (c.dsrBottles ?? 0),
         );
 
         return CustomerModel(
@@ -8417,10 +8434,10 @@ class SalesManagerMainProvider with ChangeNotifier {
   TextEditingController orderController = TextEditingController();
 
   Future<void> updateBuildingOrderNumber(
-      String buildingId,
-      int newOrder,
-      String routeNumber,
-      ) async {
+    String buildingId,
+    int newOrder,
+    String routeNumber,
+  ) async {
     if (selectedWeekDay == null || selectedWeekDay!.isEmpty) return;
 
     final orderField = getOrderFieldFromDay(selectedWeekDay!);
@@ -8635,7 +8652,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   void toggleBuilding(String buildingName) {
     _expandedBuildings[buildingName] =
-    !(_expandedBuildings[buildingName] ?? false);
+        !(_expandedBuildings[buildingName] ?? false);
     notifyListeners();
   }
 
@@ -8651,7 +8668,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       _expandedFloors[buildingName] = {};
     }
     _expandedFloors[buildingName]![floorName] =
-    !(_expandedFloors[buildingName]![floorName] ?? false);
+        !(_expandedFloors[buildingName]![floorName] ?? false);
     notifyListeners();
   }
 
@@ -8677,7 +8694,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('DELIVERY_DAY', arrayContains:deliveryDay)
+          .where('DELIVERY_DAY', arrayContains: deliveryDay)
           .get();
 
       Map<String, CustomerModel> uniqueBuildingsMap = {};
@@ -8734,7 +8751,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('DELIVERY_DAY', arrayContains:deliveryDay)
+          .where('DELIVERY_DAY', arrayContains: deliveryDay)
           .get();
 
       Map<String, CustomerModel> uniqueBuildingsMap = {};
@@ -8793,7 +8810,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('DELIVERY_DAY', arrayContains:deliveryDay)
+          .where('DELIVERY_DAY', arrayContains: deliveryDay)
           .get();
 
       Map<String, CustomerModel> uniqueBuildingsMap = {};
@@ -8968,13 +8985,13 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime today = DateTime.now();
     DateTime startOfDay = DateTime(today.year, today.month, today.day, 0, 0, 0);
     DateTime endOfDay =
-    DateTime(today.year, today.month, today.day, 23, 59, 59);
+        DateTime(today.year, today.month, today.day, 23, 59, 59);
 
     QuerySnapshot querySnapshot = await db
         .collection("STAFF_DETAILS")
         .where("VACATION_STATUS", isEqualTo: "On Vacation")
         .where("VACATION_TO",
-        isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where("VACATION_TO", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
@@ -8990,7 +9007,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<Map<String, List<StockTransferClass>>>
-  getStoreOperatorAddedStockTransferDriver(addedRegion, Staffid) async {
+      getStoreOperatorAddedStockTransferDriver(addedRegion, Staffid) async {
     List<StockTransferClass> loadedOnlyList = [];
     List<StockTransferClass> unloadedOnlyList = [];
     List<StockTransferClass> loadedAndUnloadedList = [];
@@ -9011,7 +9028,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot stockTransferSnapshot = await db
           .collection("STOCK_TRANSFER")
@@ -9090,8 +9107,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             transferStatus: data["TRANSFER_STATUS"],
             approvedDate: data["APPROVED_DATE"] != null
                 ? (data["APPROVED_DATE"] is Timestamp
-                ? data["APPROVED_DATE"].toDate().toString()
-                : data["APPROVED_DATE"].toString())
+                    ? data["APPROVED_DATE"].toDate().toString()
+                    : data["APPROVED_DATE"].toString())
                 : null,
             approvedBy: data["APPROVED_BY"],
             approvedUserType: data["APPROVED_USER_TYPE"],
@@ -9129,7 +9146,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             emptyFiveGallonBottle: loadedTransfer.emptyFiveGallonBottle,
             unloadedFiveGallonBottle: unloadedTransfer.fiveGallonBottle,
             unloadedEmptyFiveGallonBottle:
-            unloadedTransfer.emptyFiveGallonBottle,
+                unloadedTransfer.emptyFiveGallonBottle,
             otherProducts: loadedTransfer.otherProducts,
             addedBy: loadedTransfer.addedBy,
             addedByType: loadedTransfer.addedByType,
@@ -9329,7 +9346,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
             if (enquirySnapshot.docs.isNotEmpty) {
               enquiryData =
-              enquirySnapshot.docs.first.data() as Map<String, dynamic>;
+                  enquirySnapshot.docs.first.data() as Map<String, dynamic>;
             }
           }
 
@@ -9418,7 +9435,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         marketingOriginalList = List.from(marketingCombinedList);
         if (context.mounted) {
           final routeProvider =
-          Provider.of<RouteProvider>(context, listen: false);
+              Provider.of<RouteProvider>(context, listen: false);
           routeProvider.initializeMissingCountFromFOC(marketingCombinedList);
         }
       }
@@ -9435,7 +9452,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       String status,
       DateTime startDate,
       DateTime endDate,
-      String sortedValue,String sortedType) async {
+      String sortedValue,
+      String sortedType) async {
     try {
       marketingCombinedList.clear();
       String dateField;
@@ -9459,16 +9477,15 @@ class SalesManagerMainProvider with ChangeNotifier {
           .where(dateField, isLessThanOrEqualTo: endTimestamp);
 
       if (sortedValue != 'All') {
-        if(sortedType == 'route') {
+        if (sortedType == 'route') {
           query = query.where('ROUTE_NUMBER', isEqualTo: sortedValue);
-        }
-        else{
+        } else {
           query = query.where('ADDED_BY', isEqualTo: sortedValue);
         }
       }
 
       final QuerySnapshot focSnapshot =
-      await query.orderBy(dateField, descending: true).get();
+          await query.orderBy(dateField, descending: true).get();
 
       if (focSnapshot.docs.isNotEmpty) {
         marketingCombinedList.addAll(
@@ -9506,8 +9523,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> reloadMarketingFOCData(String addedRegion, String sortedValue,String sortedType,
-      String status, BuildContext context) async {
+  Future<void> reloadMarketingFOCData(String addedRegion, String sortedValue,
+      String sortedType, String status, BuildContext context) async {
     try {
       // DateTime startDate;
       // DateTime endDate;
@@ -9553,7 +9570,12 @@ class SalesManagerMainProvider with ChangeNotifier {
       // } else {
       resetFocDate();
       await fetchMarketingFOCStatusRouteWiseData(
-          addedRegion, status, salesReportFromDateTime!, salesReportToDateTime!, sortedValue,sortedType);
+          addedRegion,
+          status,
+          salesReportFromDateTime!,
+          salesReportToDateTime!,
+          sortedValue,
+          sortedType);
       if (context.mounted) {
         Provider.of<RouteProvider>(context, listen: false)
             .initializeMissingCountFromFOC(marketingCombinedList);
@@ -9561,6 +9583,63 @@ class SalesManagerMainProvider with ChangeNotifier {
       // }
     } catch (e) {
       print("Error reloading Marketing FOC data: $e");
+    }
+  }
+
+  List<FOCCombinedModel> focRequestOverViewList = [];
+
+  bool _focRequestOverViewVisible = false;
+  bool get focRequestOverViewVisible => _focRequestOverViewVisible;
+
+  void toggleFocRequestOverViewVisible() {
+    _focRequestOverViewVisible = !_focRequestOverViewVisible;
+    notifyListeners();
+  }
+
+  // fetch foc request overview for today
+  Future<void> fetchFOCRequestOverView(String addedRegion) async {
+    try {
+      log('fetching foc ssssssss');
+      focRequestOverViewList.clear();
+
+      // Determine collection based on selected FOC type
+      final String collection = _selectedFocType == 'MARKETING_FOC'
+          ? 'MARKETING_FOC_REQUESTS'
+          : 'FOC_REQUESTS';
+
+      // Build today's date range as Timestamps
+      final DateTime now = DateTime.now();
+      final DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      final DateTime endOfDay =
+          DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+      final Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+      final QuerySnapshot focSnapshot = await db
+          .collection(collection)
+          .where('REGION', isEqualTo: addedRegion)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .get();
+
+      log('[$collection] FOC Overview count for $addedRegion: ${focSnapshot.docs.length}');
+
+      if (focSnapshot.docs.isNotEmpty) {
+        focRequestOverViewList.addAll(
+          focSnapshot.docs.map((focDoc) {
+            final focData = focDoc.data() as Map<String, dynamic>;
+            return FOCCombinedModel.fromData(
+              focData: focData,
+              id: focDoc.id,
+            );
+          }),
+        );
+        notifyListeners();
+      } else {
+        log("No FOC requests found in '$collection' for region: $addedRegion");
+      }
+    } catch (e) {
+      log("Error fetching FOC overview data: $e");
     }
   }
 
@@ -9572,14 +9651,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     _isLoadingForFoc = value;
     notifyListeners();
   }
-  Future<void> fetchFOCStatusWiseData(
-      String addedRegion,
-      String status,
-      DateTime startDate,
-      DateTime endDate,
-      BuildContext context
-      )
-  async {
+
+  Future<void> fetchFOCStatusWiseData(String addedRegion, String status,
+      DateTime startDate, DateTime endDate, BuildContext context) async {
     print(addedRegion);
     print(status);
     _isLoadingForFoc = true;
@@ -9601,8 +9675,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .where(dateField, isLessThanOrEqualTo: endTimestamp)
           .orderBy(dateField, descending: true)
           .get();
-      if(focSnapshot.docs.isNotEmpty){
-
+      if (focSnapshot.docs.isNotEmpty) {
         combinedList.addAll(
           focSnapshot.docs.map((focDoc) {
             final focData = focDoc.data() as Map<String, dynamic>;
@@ -9616,12 +9689,11 @@ class SalesManagerMainProvider with ChangeNotifier {
         originalList = List.from(combinedList);
         countFOC = getFOCCount().toString();
         if (context.mounted) {
-          final routeProvider = Provider.of<RouteProvider>(context, listen: false);
+          final routeProvider =
+              Provider.of<RouteProvider>(context, listen: false);
           routeProvider.initializeMissingCountFromFOC(combinedList);
         }
       }
-
-
     } catch (e, stack) {
       print("Error fetching Pet Bottle FOC data: $e\n$stack");
     } finally {
@@ -9635,9 +9707,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       String status,
       DateTime startDate,
       DateTime endDate,
-      BuildContext context
-      )
-  async {
+      BuildContext context) async {
     _isLoadingForFoc = true;
     notifyListeners();
     try {
@@ -9658,8 +9728,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .orderBy(dateField, descending: true)
           .get();
 
-      if(focSnapshot.docs.isNotEmpty){
-
+      if (focSnapshot.docs.isNotEmpty) {
         combinedList.addAll(
           focSnapshot.docs.map((focDoc) {
             final focData = focDoc.data() as Map<String, dynamic>;
@@ -9673,12 +9742,11 @@ class SalesManagerMainProvider with ChangeNotifier {
         originalList = List.from(combinedList);
         countFOC = getFOCCount().toString();
         if (context.mounted) {
-          final routeProvider = Provider.of<RouteProvider>(context, listen: false);
+          final routeProvider =
+              Provider.of<RouteProvider>(context, listen: false);
           routeProvider.initializeMissingCountFromFOC(combinedList);
         }
       }
-
-
     } catch (e, stack) {
       print("Error fetching Pet Bottle FOC data: $e\n$stack");
     } finally {
@@ -9756,9 +9824,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime endDate,
       String sortedValue,
       String sortedType) async {
-
     try {
-
       _isLoadingForFoc = true;
       notifyListeners();
 
@@ -9778,13 +9844,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       Timestamp startTimestamp = Timestamp.fromDate(startDate);
 
-      DateTime endOfDay = DateTime(
-          endDate.year,
-          endDate.month,
-          endDate.day,
-          23,
-          59,
-          59);
+      DateTime endOfDay =
+          DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
 
       Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
 
@@ -9818,7 +9879,6 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       originalList = List.from(combinedList);
       countFOC = getFOCCount().toString();
-
     } catch (e, stack) {
       print("Error fetching FOC data: $e");
       print("Stack trace: $stack");
@@ -9843,20 +9903,20 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> changeStatusOfFocPending(
-      String enquiryId,
-      String id,
-      String addedbyId,
-      String addedByName,
-      String addedByPhone,
-      BuildContext context,
-      String addedregion,
-      int finalBottleCount,
-      String customerId,
-      String requestFrom,
-      ) async {
-
-    String collectionPath =
-    selectedFocType == "PETBOTTLE_FOC" ? "PETBOTTLE_FOC_REQUESTS" : "FOC_REQUESTS";
+    String enquiryId,
+    String id,
+    String addedbyId,
+    String addedByName,
+    String addedByPhone,
+    BuildContext context,
+    String addedregion,
+    int finalBottleCount,
+    String customerId,
+    String requestFrom,
+  ) async {
+    String collectionPath = selectedFocType == "PETBOTTLE_FOC"
+        ? "PETBOTTLE_FOC_REQUESTS"
+        : "FOC_REQUESTS";
 
     // Update collection status
     await db.collection(collectionPath).doc(id).set({
@@ -9896,14 +9956,14 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     if (customerDoc.exists) {
       await db.collection("CUSTOMERS").doc(customerId).set(
-        customerUpdateData,
-        SetOptions(merge: true),
-      );
+            customerUpdateData,
+            SetOptions(merge: true),
+          );
     } else {
       await db.collection("ENQUIRIES").doc(enquiryId).set(
-        customerUpdateData,
-        SetOptions(merge: true),
-      );
+            customerUpdateData,
+            SetOptions(merge: true),
+          );
     }
 
     notifyListeners();
@@ -9916,15 +9976,15 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> changeStatusOfFocReject(
-      String enquiryId,
-      String id,
-      String addedbyId,
-      String addedByName,
-      String addedByPhone,
-      ) async {
-
-    String collectionPath =
-    selectedFocType == "PETBOTTLE_FOC" ? "PETBOTTLE_FOC_REQUESTS" : "FOC_REQUESTS";
+    String enquiryId,
+    String id,
+    String addedbyId,
+    String addedByName,
+    String addedByPhone,
+  ) async {
+    String collectionPath = selectedFocType == "PETBOTTLE_FOC"
+        ? "PETBOTTLE_FOC_REQUESTS"
+        : "FOC_REQUESTS";
 
     await db.collection(collectionPath).doc(id).set({
       'STATUS': 'REJECTED',
@@ -9944,18 +10004,17 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> changeStatusOfMarketingFocPending(
-      String enquiryId,
-      String id,
-      String addedbyId,
-      String addedByName,
-      String addedByPhone,
-      BuildContext context,
-      String addedregion,
-      int finalBottleCount,
-      String customerId,
-      String requestFrom,
-      ) async {
-
+    String enquiryId,
+    String id,
+    String addedbyId,
+    String addedByName,
+    String addedByPhone,
+    BuildContext context,
+    String addedregion,
+    int finalBottleCount,
+    String customerId,
+    String requestFrom,
+  ) async {
     print('Marketing FOC ID $id $customerId');
 
     var focDoc = await db.collection("MARKETING_FOC_REQUESTS").doc(id).get();
@@ -9985,9 +10044,10 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     int existingBottleCount = 0;
 
-    if (customerDoc.exists &&customerDoc.data() != null) {
+    if (customerDoc.exists && customerDoc.data() != null) {
       existingBottleCount =
-      (customerDoc.data()!['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;}
+          (customerDoc.data()!['APPROVED_MARKETING_FOC_BOTTLES'] ?? 0) as int;
+    }
 
     int totalBottleCount = existingBottleCount + finalBottleCount;
 
@@ -10007,14 +10067,14 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     if (customerDoc.exists) {
       await db.collection("CUSTOMERS").doc(customerId).set(
-        updateData,
-        SetOptions(merge: true),
-      );
+            updateData,
+            SetOptions(merge: true),
+          );
     } else {
       await db.collection("ENQUIRIES").doc(enquiryId).set(
-        updateData,
-        SetOptions(merge: true),
-      );
+            updateData,
+            SetOptions(merge: true),
+          );
     }
 
     removeMarketingFocFromList(id);
@@ -10029,12 +10089,12 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> changeStatusOfMarketingFocReject(
-      String enquiryId,
-      String id,
-      String addedbyId,
-      String addedByName,
-      String addedByPhone,
-      ) async {
+    String enquiryId,
+    String id,
+    String addedbyId,
+    String addedByName,
+    String addedByPhone,
+  ) async {
     db.collection("MARKETING_FOC_REQUESTS").doc(id).set({
       'STATUS': 'REJECTED',
       'REJECTED_BY_ID': addedbyId,
@@ -10100,7 +10160,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       if (fromDate != null) {
         DateTime from =
-        DateTime(fromDate!.year, fromDate!.month, fromDate!.day);
+            DateTime(fromDate!.year, fromDate!.month, fromDate!.day);
         if (itemDate.isBefore(from)) return false;
       }
 
@@ -10187,7 +10247,6 @@ class SalesManagerMainProvider with ChangeNotifier {
   //   print("✅ Filtered items count: ${filteredData.length}");
   // }
 
-
   List<EnquiryModel> filteredEnquirySM = [];
   List<EnquiryModel> enquirySM = [];
   String countString = "";
@@ -10219,6 +10278,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     enquiryToDate = "";
     enquiryFromDateTime = null;
     enquiryToDateTime = null;
+    selectedNewEnquiryRoute = '';
+    selectedNewEnquiryExecutiveId = '';
+    selectedNewEnquiryFilterName = '';
     DateTime startDate = DateTime(
         homeSelectedDate.year, homeSelectedDate.month, homeSelectedDate.day);
     DateTime endDate = startDate.add(
@@ -10240,23 +10302,29 @@ class SalesManagerMainProvider with ChangeNotifier {
   String selectedNewEnquiryExecutiveId = '';
   String selectedNewEnquiryFilterName = '';
 
-  void filterEnquiriesByRouteOrStaff(RouteOrExecutiveModel? suggestion) {
+  void filterEnquiriesByRoute(RouteOrExecutiveModel? suggestion) {
     if (suggestion == null) {
       selectedNewEnquiryRoute = '';
+    } else {
+      selectedNewEnquiryRoute = suggestion.displayName;
+    }
+    notifyListeners();
+    _triggerFetchEnquiries();
+  }
+
+  void filterEnquiriesByExecutive(RouteOrExecutiveModel? suggestion) {
+    if (suggestion == null) {
       selectedNewEnquiryExecutiveId = '';
       selectedNewEnquiryFilterName = '';
     } else {
+      selectedNewEnquiryExecutiveId = suggestion.id;
       selectedNewEnquiryFilterName = suggestion.displayName;
-      if (suggestion.type == 'route') {
-        selectedNewEnquiryRoute = suggestion.displayName;
-        selectedNewEnquiryExecutiveId = '';
-      } else {
-        selectedNewEnquiryExecutiveId = suggestion.id;
-        selectedNewEnquiryRoute = '';
-      }
     }
     notifyListeners();
+    _triggerFetchEnquiries();
+  }
 
+  void _triggerFetchEnquiries() {
     // Re-trigger fetch to apply the new filters using the currently selected date range
     if (enquiryFromDateTime == null) {
       DateTime startDate = DateTime(
@@ -10270,18 +10338,18 @@ class SalesManagerMainProvider with ChangeNotifier {
           enquiryFromDateTime!.month, enquiryFromDateTime!.day);
       DateTime endDate = enquiryToDateTime != null
           ? DateTime(enquiryToDateTime!.year, enquiryToDateTime!.month,
-          enquiryToDateTime!.day, 23, 59, 59, 999)
+              enquiryToDateTime!.day, 23, 59, 59, 999)
           : startDate.add(const Duration(
-          hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
+              hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
       fetchEnquiries(selectedEnquiryRegionId, startDate, endDate);
     }
   }
 
   Future<void> fetchEnquiries(
-      String regionId,
-      DateTime startDate,
-      DateTime endDate,
-      ) async {
+    String regionId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     isEnquiryLoading = true;
     selectedEnquiryRegionId = regionId;
     notifyListeners();
@@ -10403,7 +10471,6 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   List<SalesManPhoneOrderModel> saleExecutiveDriverPhoneOrdersList = [];
   List<SalesManPhoneOrderModel> filterSaleExecutiveDriverPhoneOrdersList = [];
   fetchPhoneOrdersForSaleExecutiveforDriver(
@@ -10413,7 +10480,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
     final QuerySnapshot<Map<String, dynamic>> querySnapshot;
     switch (orderStatus) {
       case "PENDING":
@@ -10512,12 +10579,12 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> getDriverEnquiry(
-      String staffId,
-      String status,
-      String regionId, {
-        bool filterByDate = false,
-        DateTime? filterDate,
-      }) async {
+    String staffId,
+    String status,
+    String regionId, {
+    bool filterByDate = false,
+    DateTime? filterDate,
+  }) async {
     print("Staff ID: $staffId, Status: $status, printRegion: $regionId");
     try {
       isStatusLoading = true;
@@ -10673,12 +10740,12 @@ class SalesManagerMainProvider with ChangeNotifier {
         if (searchQuery.isNotEmpty) {
           filterdriverEnquiryList = driverEnquiryList
               .where((enquiry) =>
-          enquiry.customerName
-              .toLowerCase()
-              .contains(searchQuery.toLowerCase()) ||
-              enquiry.buildingName
-                  .toLowerCase()
-                  .contains(searchQuery.toLowerCase()))
+                  enquiry.customerName
+                      .toLowerCase()
+                      .contains(searchQuery.toLowerCase()) ||
+                  enquiry.buildingName
+                      .toLowerCase()
+                      .contains(searchQuery.toLowerCase()))
               .toList();
         }
       } else {
@@ -10707,10 +10774,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     } else {
       filterdriverEnquiryList = driverEnquiryList
           .where((enquiry) =>
-      enquiry.customerName
-          .toLowerCase()
-          .contains(query.toLowerCase()) ||
-          enquiry.buildingName.toLowerCase().contains(query.toLowerCase()))
+              enquiry.customerName
+                  .toLowerCase()
+                  .contains(query.toLowerCase()) ||
+              enquiry.buildingName.toLowerCase().contains(query.toLowerCase()))
           .toList();
     }
     notifyListeners();
@@ -10724,9 +10791,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     _filterdriverEnquiryList.clear();
 
     DateTime selectedDateStart =
-    DateTime(date.year, date.month, date.day, 0, 0, 0);
+        DateTime(date.year, date.month, date.day, 0, 0, 0);
     DateTime selectedDateEnd =
-    DateTime(date.year, date.month, date.day, 23, 59, 59);
+        DateTime(date.year, date.month, date.day, 23, 59, 59);
 
     print("Filtering for date range: $selectedDateStart to $selectedDateEnd");
 
@@ -10959,12 +11026,12 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<CustomerModel> customerListForSalesMen = [];
 
   Future<void> getCustomerEnquiry(
-      String staffId,
-      String status,
-      String region, {
-        bool filterByDate = false,
-        DateTime? filterDate,
-      }) async {
+    String staffId,
+    String status,
+    String region, {
+    bool filterByDate = false,
+    DateTime? filterDate,
+  }) async {
     bool dataExists = customerListForSalesMen.isNotEmpty;
 
     if (!dataExists) {
@@ -10975,12 +11042,12 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCustomerEnquiries(
-      String staffId,
-      String status,
-      String region, {
-        bool filterByDate = false,
-        DateTime? filterDate,
-      }) async {
+    String staffId,
+    String status,
+    String region, {
+    bool filterByDate = false,
+    DateTime? filterDate,
+  }) async {
     print("Staff ID: $staffId, Region: $region");
     try {
       isStatusLoading = true;
@@ -11129,7 +11196,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       final customersRef = FirebaseFirestore.instance.collection("ENQUIRIES");
       QuerySnapshot querySnapshot;
       print(status);
@@ -11244,10 +11311,10 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       final filteredList = sourceList
           .where((customer) =>
-      customer.customerName
-          .toLowerCase()
-          .contains(query.toLowerCase()) ||
-          customer.customerPhone.contains(query))
+              customer.customerName
+                  .toLowerCase()
+                  .contains(query.toLowerCase()) ||
+              customer.customerPhone.contains(query))
           .toList();
 
       if (_isExecutive) {
@@ -11293,7 +11360,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: staffId)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('ADDED_BY_TYPE',
-            whereIn: ["Driver", "Store Manager", "Store Operator"])
+                whereIn: ["Driver", "Store Manager", "Store Operator"])
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
             .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
 
@@ -11342,7 +11409,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: staffId)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('ADDED_BY_TYPE',
-            whereIn: ["Store Manager", "Store Operator"])
+                whereIn: ["Store Manager", "Store Operator"])
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
             .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
 
@@ -11368,8 +11435,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       executiveName: data['SALES_EXECUTIVE_NAME'],
       routeNumber: data['ROUTE_NUMBER'] != null
           ? (data['ROUTE_NUMBER'] is List
-          ? (data['ROUTE_NUMBER'] as List).join(', ')
-          : data['ROUTE_NUMBER'].toString())
+              ? (data['ROUTE_NUMBER'] as List).join(', ')
+              : data['ROUTE_NUMBER'].toString())
           : '',
       regionName: data['REGION_NAME'],
       regionId: data['REGION_ID'],
@@ -11417,7 +11484,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           : '';
 
       final routeName = transfer.transferToRouteNumber != null &&
-          transfer.transferToRouteNumber!.isNotEmpty
+              transfer.transferToRouteNumber!.isNotEmpty
           ? " ${transfer.transferToRouteNumber}"
           : " ${transfer.routeNumber}";
 
@@ -11598,7 +11665,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             .collection('STOCK_TRANSFER')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('ADDED_BY_TYPE',
-            whereIn: ["Store Operator", "Store Manager"])
+                whereIn: ["Store Operator", "Store Manager"])
             .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
             .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
@@ -11653,8 +11720,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       executiveName: data['SALES_EXECUTIVE_NAME'],
       routeNumber: data['ROUTE_NUMBER'] != null
           ? (data['ROUTE_NUMBER'] is List
-          ? (data['ROUTE_NUMBER'] as List).join(', ')
-          : data['ROUTE_NUMBER'].toString())
+              ? (data['ROUTE_NUMBER'] as List).join(', ')
+              : data['ROUTE_NUMBER'].toString())
           : '',
       regionName: data['REGION_NAME'],
       regionId: data['REGION_ID'],
@@ -11714,10 +11781,10 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> selectDateForReport(
-      BuildContext context,
-      DateTime initialDate,
-      Function(DateTime) onDateSelected,
-      ) async {
+    BuildContext context,
+    DateTime initialDate,
+    Function(DateTime) onDateSelected,
+  ) async {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -11760,9 +11827,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           : '';
 
       final routeName =
-      transfer.addedByType != null && transfer.addedByType!.isNotEmpty
-          ? " ${transfer.addedByType}"
-          : " ${transfer.addedByType}";
+          transfer.addedByType != null && transfer.addedByType!.isNotEmpty
+              ? " ${transfer.addedByType}"
+              : " ${transfer.addedByType}";
 
       String loadedValue = "0";
       String unloadedValue = "0";
@@ -11871,7 +11938,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           ? DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!))
           : '';
       final routeName = transfer.transferToRouteNumber != null &&
-          transfer.transferToRouteNumber!.isNotEmpty
+              transfer.transferToRouteNumber!.isNotEmpty
           ? " ${transfer.transferToRouteNumber}"
           : " ${transfer.routeNumber}";
       String loadedValue = "0";
@@ -11983,9 +12050,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           : '';
 
       final routeName =
-      transfer.addedByType != null && transfer.addedByType!.isNotEmpty
-          ? " ${transfer.addedByType}"
-          : " ${transfer.addedByType}";
+          transfer.addedByType != null && transfer.addedByType!.isNotEmpty
+              ? " ${transfer.addedByType}"
+              : " ${transfer.addedByType}";
 
       String loadedValue = "0";
       String unloadedValue = "0";
@@ -12094,9 +12161,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           ? DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!))
           : '';
       final routeName =
-      transfer.addedByType != null && transfer.addedByType!.isNotEmpty
-          ? " ${transfer.addedByType}"
-          : " ${transfer.addedByType}";
+          transfer.addedByType != null && transfer.addedByType!.isNotEmpty
+              ? " ${transfer.addedByType}"
+              : " ${transfer.addedByType}";
       String loadedValue = "0";
       String unloadedValue = "0";
 
@@ -12200,7 +12267,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     List<List<String>> rows = [];
     var routeTransfers = transfers.where((transfer) {
       bool isWarehouseAdded = (transfer.addedByType == "Store Operator" ||
-          transfer.addedByType == "Store Manager") &&
+              transfer.addedByType == "Store Manager") &&
           transfer.transferToExecutiveId == selectedExecutiveId;
 
       return isWarehouseAdded;
@@ -12217,7 +12284,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           : '';
 
       final routeName = transfer.transferToRouteNumber != null &&
-          transfer.transferToRouteNumber!.isNotEmpty
+              transfer.transferToRouteNumber!.isNotEmpty
           ? " ${transfer.transferToRouteNumber}"
           : " ${transfer.routeNumber}";
 
@@ -12369,7 +12436,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           : '';
 
       final routeName = transfer.transferToRouteNumber != null &&
-          transfer.transferToRouteNumber!.isNotEmpty
+              transfer.transferToRouteNumber!.isNotEmpty
           ? " ${transfer.transferToRouteNumber}"
           : " ${transfer.routeNumber}";
 
@@ -12523,7 +12590,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   Future<void> getAllProductsNameForReport() async {
     try {
       final productData =
-      await FirebaseFirestore.instance.collection("PRODUCTS").get();
+          await FirebaseFirestore.instance.collection("PRODUCTS").get();
       Set<String> uniqueProductNames = {};
 
       for (var doc in productData.docs) {
@@ -12631,7 +12698,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   String dailyClosingStatus = "No Status";
 
   Future<Map<String, List<StockTransferClass>>>
-  getStoreOperatorAddedStockTransfer(String staffId) async {
+      getStoreOperatorAddedStockTransfer(String staffId) async {
     List<StockTransferClass> loadedOnlyList = [];
     List<StockTransferClass> unloadedOnlyList = [];
     List<StockTransferClass> loadedAndUnloadedList = [];
@@ -12642,7 +12709,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot stockTransferSnapshot = await db
           .collection("STOCK_TRANSFER")
@@ -12651,7 +12718,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .where("DAILY_CLOSING_STATUS",
-          whereIn: ["Pending", "Approval Pending"]).get();
+              whereIn: ["Pending", "Approval Pending"]).get();
 
       print(
           "Found ${stockTransferSnapshot.docs.length} documents for route $routes");
@@ -12719,8 +12786,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             transferStatus: data["TRANSFER_STATUS"],
             approvedDate: data["APPROVED_DATE"] != null
                 ? (data["APPROVED_DATE"] is Timestamp
-                ? data["APPROVED_DATE"].toDate().toString()
-                : data["APPROVED_DATE"].toString())
+                    ? data["APPROVED_DATE"].toDate().toString()
+                    : data["APPROVED_DATE"].toString())
                 : null,
             approvedBy: data["APPROVED_BY"],
             approvedUserType: data["APPROVED_USER_TYPE"],
@@ -12757,7 +12824,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             emptyFiveGallonBottle: loadedTransfer.emptyFiveGallonBottle,
             unloadedFiveGallonBottle: unloadedTransfer.fiveGallonBottle,
             unloadedEmptyFiveGallonBottle:
-            unloadedTransfer.emptyFiveGallonBottle,
+                unloadedTransfer.emptyFiveGallonBottle,
             otherProducts: loadedTransfer.otherProducts,
             addedBy: loadedTransfer.addedBy,
             addedByType: loadedTransfer.addedByType,
@@ -12817,13 +12884,13 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot damagedBottlesSnapshot = await db
           .collection("MARK_DAMAGE")
           .where("ROUTE_NUMBER", arrayContains: route)
-      // .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-      // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          // .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          // .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       // print("Found ${damagedBottlesSnapshot.docs.length} damage documents for route '$route'");
@@ -12883,9 +12950,9 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   fetchDailyClosingStatus(
-      String routeId,
-      String regionId,
-      ) async {
+    String routeId,
+    String regionId,
+  ) async {
     dailyClosingStatus = "No Status";
     print("=== DEBUG DAILY CLOSING STATUS ===");
     print("Searching in collection: DAILY_CLOSING");
@@ -12894,7 +12961,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       final query = await db
@@ -12927,7 +12994,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       final query = await db
@@ -12959,7 +13026,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       final query = await db
@@ -12991,7 +13058,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       final query = await db
@@ -13024,13 +13091,13 @@ class SalesManagerMainProvider with ChangeNotifier {
       print("Route Number.....: $routeId");
       // Await the document snapshot properly
       DocumentSnapshot stockSnapshot =
-      await db.collection("STOCKS").doc(routeId).get();
+          await db.collection("STOCKS").doc(routeId).get();
       if (!stockSnapshot.exists) {
         return null;
       }
 
       Map<String, dynamic> driverData =
-      stockSnapshot.data() as Map<String, dynamic>;
+          stockSnapshot.data() as Map<String, dynamic>;
       String driverId = driverData["TYPE_ID"] ?? "";
       String driverName = driverData["TYPE_NAME"] ?? "";
       String regionId = driverData["REGION_ID"] ?? "";
@@ -13055,7 +13122,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       List<CouponItem> coupons = [];
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData =
-        productDoc.data() as Map<String, dynamic>;
+            productDoc.data() as Map<String, dynamic>;
         StockItem item = StockItem.fromMap(productData);
 
         switch (item.categoryName) {
@@ -13111,7 +13178,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       // Get the document
       DocumentSnapshot stockSnapshot = stockQuery.docs.first;
       Map<String, dynamic> driverData =
-      stockSnapshot.data() as Map<String, dynamic>;
+          stockSnapshot.data() as Map<String, dynamic>;
 
       String driverId = driverData["TYPE_ID"] ?? "";
       String driverName = driverData["TYPE_NAME"] ?? "";
@@ -13140,7 +13207,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData =
-        productDoc.data() as Map<String, dynamic>;
+            productDoc.data() as Map<String, dynamic>;
         StockItem item = StockItem.fromMap(productData);
 
         switch (item.categoryName) {
@@ -13192,7 +13259,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       //
       // SharedPreferences prefs = await SharedPreferences.getInstance();
       // String? routeNumber = prefs.getString('route');
@@ -13232,7 +13299,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   Future<Map<String, List<StockTransferClass>>>
-  getStoreOperatorAddedStockTransferForSalesMen(String route) async {
+      getStoreOperatorAddedStockTransferForSalesMen(String route) async {
     List<StockTransferClass> loadedOnlyList = [];
     List<StockTransferClass> unloadedOnlyList = [];
     List<StockTransferClass> loadedAndUnloadedList = [];
@@ -13242,7 +13309,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       String singleRoute = route.split(',')[0].trim();
       dailyClosingStatus = "No Status";
       QuerySnapshot stockTransferSnapshot = await db
@@ -13252,7 +13319,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .where("DAILY_CLOSING_STATUS",
-          whereIn: ["Pending", "Approval Pending"]).get();
+              whereIn: ["Pending", "Approval Pending"]).get();
 
       print(
           "Found ${stockTransferSnapshot.docs.length} documents for route $routes");
@@ -13320,8 +13387,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             transferStatus: data["TRANSFER_STATUS"],
             approvedDate: data["APPROVED_DATE"] != null
                 ? (data["APPROVED_DATE"] is Timestamp
-                ? data["APPROVED_DATE"].toDate().toString()
-                : data["APPROVED_DATE"].toString())
+                    ? data["APPROVED_DATE"].toDate().toString()
+                    : data["APPROVED_DATE"].toString())
                 : null,
             approvedBy: data["APPROVED_BY"],
             approvedUserType: data["APPROVED_USER_TYPE"],
@@ -13358,7 +13425,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             emptyFiveGallonBottle: loadedTransfer.emptyFiveGallonBottle,
             unloadedFiveGallonBottle: unloadedTransfer.fiveGallonBottle,
             unloadedEmptyFiveGallonBottle:
-            unloadedTransfer.emptyFiveGallonBottle,
+                unloadedTransfer.emptyFiveGallonBottle,
             otherProducts: loadedTransfer.otherProducts,
             addedBy: loadedTransfer.addedBy,
             addedByType: loadedTransfer.addedByType,
@@ -13569,11 +13636,11 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     buildingCustomerCount =
         salesBuildingsSMData?.buildings.values.fold<int>(0, (total, building) {
-          return total +
-              building.floors.values.fold<int>(0, (floorTotal, floor) {
-                return floorTotal + floor.enquiries.length;
-              });
-        }) ??
+              return total +
+                  building.floors.values.fold<int>(0, (floorTotal, floor) {
+                    return floorTotal + floor.enquiries.length;
+                  });
+            }) ??
             0;
 
     print('buildingCustomersCount: $buildingCustomerCount');
@@ -13591,7 +13658,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     String today = DateFormat('EEEE').format(startDate);
     DateTime currentDate = DateTime.now();
     DateTime todayDate =
-    DateTime(currentDate.year, currentDate.month, currentDate.day);
+        DateTime(currentDate.year, currentDate.month, currentDate.day);
 
     try {
       // ✅ Step 1: Update vacation status for THIS ROUTE only
@@ -13652,7 +13719,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       // Filter customers using Set.contains (O(1)) instead of List.contains (O(n))
       List<Map<String, dynamic>> filteredCustomers = rawData
           .where((customerData) => !billCustomerIds
-          .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+              .contains((customerData["CUSTOMER_ID"] ?? "").toString()))
           .toList();
 
       // Process building IDs efficiently
@@ -13789,7 +13856,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // ✅ Check if today is within the vacation range (inclusive)
       bool isInVacation = (currentDate.isAfter(vacationFrom) ||
-          currentDate.isAtSameMomentAs(vacationFrom)) &&
+              currentDate.isAtSameMomentAs(vacationFrom)) &&
           (currentDate.isBefore(vacationTo) ||
               currentDate.isAtSameMomentAs(vacationTo));
 
@@ -13814,12 +13881,12 @@ class SalesManagerMainProvider with ChangeNotifier {
       filterBuildingsBySearchQuery(_searchQuery); // Reapply search
     }
     buildingCustomerCount = filterSalesBuildingsSMData?.buildings.values
-        .fold<int>(0, (total, building) {
-      return total +
-          building.floors.values.fold<int>(0, (floorTotal, floor) {
-            return floorTotal + floor.enquiries.length;
-          });
-    }) ??
+            .fold<int>(0, (total, building) {
+          return total +
+              building.floors.values.fold<int>(0, (floorTotal, floor) {
+                return floorTotal + floor.enquiries.length;
+              });
+        }) ??
         0;
     notifyListeners();
     debugPrint("buildingCustomersCount : $buildingCustomerCount");
@@ -13837,7 +13904,8 @@ class SalesManagerMainProvider with ChangeNotifier {
     String today = DateFormat('EEEE').format(startDate);
     final results = await Future.wait([
       // Query 1: Get customers - only fetch required fields
-      db.collection('CUSTOMERS')
+      db
+          .collection('CUSTOMERS')
           .where("DELIVERY_DAY", arrayContains: today)
           .where("SECTION", isEqualTo: section)
           .where("REGION_ID", isEqualTo: regionId)
@@ -13896,7 +13964,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     // Create filtered and sorted customers list
     List<Map<String, dynamic>> filteredCustomers =
-    customerBillDates.keys.map((customerId) {
+        customerBillDates.keys.map((customerId) {
       Map<String, dynamic> customerData = Map.from(customerMap[customerId]!);
       customerData['BILL_DATE'] = customerBillDates[customerId];
       return customerData;
@@ -13938,12 +14006,12 @@ class SalesManagerMainProvider with ChangeNotifier {
       filterBuildingsBySearchQuery(_searchQuery); // Reapply search
     }
     buildingCustomerCount = filterSalesBuildingsSMData?.buildings.values
-        .fold<int>(0, (total, building) {
-      return total +
-          building.floors.values.fold<int>(0, (floorTotal, floor) {
-            return floorTotal + floor.enquiries.length;
-          });
-    }) ??
+            .fold<int>(0, (total, building) {
+          return total +
+              building.floors.values.fold<int>(0, (floorTotal, floor) {
+                return floorTotal + floor.enquiries.length;
+              });
+        }) ??
         0;
     notifyListeners();
   }
@@ -14025,7 +14093,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     if (filterSalesBuildingsSMData == null ||
         filterSalesBuildingsSMData!.buildings.isEmpty) return;
     final updatedBuildings =
-    filterSalesBuildingsSMData!.buildings.map((key, building) {
+        filterSalesBuildingsSMData!.buildings.map((key, building) {
       final updatedFloors = building.floors.map((floorKey, floor) {
         return MapEntry(floorKey, floor.copyWith(floorExpanded: false));
       });
@@ -14059,12 +14127,12 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     // Recalculate buildingCustomerCount
     buildingCustomerCount = filterSalesBuildingsSMData?.buildings.values
-        .fold<int>(0, (total, building) {
-      return total +
-          building.floors.values.fold<int>(0, (floorTotal, floor) {
-            return floorTotal + floor.enquiries.length;
-          });
-    }) ??
+            .fold<int>(0, (total, building) {
+          return total +
+              building.floors.values.fold<int>(0, (floorTotal, floor) {
+                return floorTotal + floor.enquiries.length;
+              });
+        }) ??
         0;
 
     notifyListeners();
@@ -14134,7 +14202,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       final buildingFieldToUpdate = isRouteUpdate ? 'ROUTE' : 'DELIVERY_DAY';
 
       final customerFieldToUpdate =
-      isRouteUpdate ? 'ROUTE_NUMBER' : 'DELIVERY_DAY';
+          isRouteUpdate ? 'ROUTE_NUMBER' : 'DELIVERY_DAY';
 
       print('Updating ${isRouteUpdate ? "route" : "day"} to: $newValue');
       print('Building field: $buildingFieldToUpdate');
@@ -14171,7 +14239,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot;
 
       querySnapshot =
-      await customersRef.where("ADDED_BY_ID", isEqualTo: staffId).get();
+          await customersRef.where("ADDED_BY_ID", isEqualTo: staffId).get();
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -14243,7 +14311,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       for (var doc in querySnapshot.docs) {
         CustomerModel customer =
-        CustomerModel.fromJson(doc.data() as Map<String, dynamic>);
+            CustomerModel.fromJson(doc.data() as Map<String, dynamic>);
         customerListExecutive.add(customer);
       }
       filteredCustomerListForExecutiveCurtomer =
@@ -14268,7 +14336,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     } else {
       filteredCustomerListForExecutiveCurtomer = customerListExecutive
           .where((customer) =>
-          customer.customerName.toLowerCase().contains(query.toLowerCase()))
+              customer.customerName.toLowerCase().contains(query.toLowerCase()))
           .toList();
 
       filteredCustomerListForExecutiveCurtomer.sort((a, b) {
@@ -14304,7 +14372,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         List<String> regionIds =
-        List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
+            List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
 
         if (regionIds.contains(regionId)) {
           NotificationModel notification = NotificationModel(
@@ -14356,14 +14424,14 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   /// new function graph...........
   Future<void> fetchSalesGraphDataForSalesMen(
-      DateTime startDate,
-      DateTime endDate,
-      String routeId,
-      String routeNumber,
-      String regionId,
-      String addedById,
-      String section,
-      ) async {
+    DateTime startDate,
+    DateTime endDate,
+    String routeId,
+    String routeNumber,
+    String regionId,
+    String addedById,
+    String section,
+  ) async {
     print(section);
     print("section123");
 
@@ -14386,7 +14454,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       print("routeNumber1122222");
 
       final results = await Future.wait([
-        db.collection("CUSTOMERS")
+        db
+            .collection("CUSTOMERS")
             .where("DELIVERY_DAY", arrayContains: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("SECTION", isEqualTo: section)
@@ -14422,7 +14491,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .get(),
 
         // 4. Total Customers - CUSTOMERS collection
-        db.collection('CUSTOMERS')
+        db
+            .collection('CUSTOMERS')
             .where("DELIVERY_DAY", arrayContains: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -14481,7 +14551,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .get(),
 
         // 9. Total Bottles - CUSTOMERS collection
-        db.collection('CUSTOMERS')
+        db
+            .collection('CUSTOMERS')
             .where("DELIVERY_DAY", arrayContains: today)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -14521,18 +14592,18 @@ class SalesManagerMainProvider with ChangeNotifier {
       // 2. Completed customers
       Set<String> completedCustomerIds = completedBillsSnapshot.docs
           .map((doc) {
-        final data = doc.data() as Map<String, dynamic>?;
-        return (data?["CUSTOMER_ID"] ?? "").toString();
-      })
+            final data = doc.data() as Map<String, dynamic>?;
+            return (data?["CUSTOMER_ID"] ?? "").toString();
+          })
           .where((id) => id.isNotEmpty)
           .toSet();
 
       // 3. Cancelled customers
       Set<String> cancelledCustomerIds = cancelledBillsSnapshot.docs
           .map((doc) {
-        final data = doc.data() as Map<String, dynamic>?;
-        return (data?["CUSTOMER_ID"] ?? "").toString();
-      })
+            final data = doc.data() as Map<String, dynamic>?;
+            return (data?["CUSTOMER_ID"] ?? "").toString();
+          })
           .where((id) => id.isNotEmpty)
           .toSet();
 
@@ -14572,12 +14643,12 @@ class SalesManagerMainProvider with ChangeNotifier {
       totalBottlesCountSalesMen = (totalBottlesNum ?? 0).toDouble();
 
       num? completedBottlesNum =
-      completedBottlesAggSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE');
+          completedBottlesAggSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE');
       totalCompletedBottlesCountSalesMen =
           (completedBottlesNum ?? 0).toDouble();
 
       num? cancelledBottlesNum =
-      cancelledBottlesAggSnapshot.getSum('DSR_BOTTLES');
+          cancelledBottlesAggSnapshot.getSum('DSR_BOTTLES');
       totalCancelledBottlesCountSalesMen =
           (cancelledBottlesNum ?? 0).toDouble();
 

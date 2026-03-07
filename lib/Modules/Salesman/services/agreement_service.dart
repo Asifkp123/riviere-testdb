@@ -138,6 +138,7 @@ class AgreementService {
     print("Handling Return Agreement");
     if (salesmanPro.fiveGallonReturnDeposit != 0 ||
         salesmanPro.fiveGallonReturnFacility != 0 ||
+        salesmanPro.fiveGallonReturnFoc != 0 ||
         salesmanPro.getSelectedReturnAgreementItems()
             .any((e) => e.salesCount != 0)) {
       await _verifyOrSendOtp(
