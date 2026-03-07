@@ -2421,7 +2421,7 @@ class SalesManProvider extends ChangeNotifier {
     final extra = customerData.extraRequestedCount ?? 0;
     final mFocCount = customerData.extraRequestedMFOCCount ?? 0;
 
-    final result = (dsrReturnCount + soldFocBottles) - extra - mFocCount;
+    final result = (dsrReturnCount + soldFocBottles + soldMFocBottles) - extra - mFocCount;
 
     // If result < 0, use 0
     returnDsrAndFocCt.text = (result < 0 ? 0 : result).toString();
@@ -2532,7 +2532,6 @@ class SalesManProvider extends ChangeNotifier {
 
 // -------------------- SET SOLD M-FOC COUNT --------------------
   void setSoldMFocCount(CustomerDetailsModel customerData) {
-    print(' FRFNRJFNRF ');
     final mFoc = int.tryParse(mFocSelectedCountCT.text) ?? 0;
     soldMFocBottles = mFoc;
     returnCountUpdate();
