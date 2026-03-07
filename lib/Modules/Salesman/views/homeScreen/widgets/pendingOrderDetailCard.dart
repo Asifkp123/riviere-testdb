@@ -166,7 +166,8 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     await salesmanPro.getFiveGallonProductId();
                     salesmanPro.getCustomerCoupons(widget.items.region,
                         customerId: customerDetailsModel.customerId);
-                    salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0),(customerDetailsModel.extraRequestedMFOCCount??0));
+                    salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
+                    salesmanPro.setMFocDetails((customerDetailsModel.extraRequestedMFOCCount??0));
 
                     if (widget.from != 'salesman' && widget.from != 'driver') {
                       hideCustomLoader(context);

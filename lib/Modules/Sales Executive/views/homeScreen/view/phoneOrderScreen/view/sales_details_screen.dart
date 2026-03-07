@@ -579,7 +579,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     child: Text_Widget(
                                       // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
                                       text:
-                                          "${salesmanPro.dsrSaleCount + salesmanPro.soldFocBottles  }",
+                                          "${salesmanPro.dsrSaleCount + salesmanPro.soldFocBottles +   salesmanPro.soldMFocBottles}",
                                       fontSize: font22,
                                       fontweight: wt500,
                                     ),
@@ -1301,41 +1301,190 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ),
                           ),
                         sizedBoxHT20,
-                        if (widget.customerData.approvedMarketingFocBottles! > 0  || (widget.customerData.extraRequestedMFOCCount ?? 0)>0)
+                        if (widget.customerData.approvedMarketingFocBottles! > 0 ||
+                            (widget.customerData.extraRequestedMFOCCount ?? 0) > 0)
                           Padding(
                             padding: const EdgeInsets.only(top: 20),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Row(
-                                  mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       CupertinoIcons.tag,
                                       size: 24,
                                       color: black0000,
                                     ),
-                                    sizedBoxWT10,
-                                    Text_Widget(
-                                      text: 'M-FOC',
-                                      fontSize: font16,
-                                      fontweight: wt600,
+                                    SizedBox(width: 12),
+                                    Text(
+                                      'M-FOC',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ],
                                 ),
-                                Consumer<SalesExecutiveProvider>(
-                                    builder: (context3, provider, child) {
-                                      return SizedBox(
-                                          width: width * .228,
-                                          child: Text_Widget(
-                                            text: (widget.customerData.extraRequestedMFOCCount ?? 0) > 0
-                                                ? (widget.customerData.extraRequestedMFOCCount ?? 0).toString()
-                                                : (provider.approvedMarketingFocBottles ?? 0).toString(),
-                                            fontweight: FontWeight.w500,
-                                            fontSize: 16,
-                                          ));
-                                    }),
+                                widget.customerData.approvedMarketingFocBottles! > 0
+                                    ? Consumer<SalesManProvider>(
+                                  builder: (context3, provider, child) {
+                                    return Row(
+                                      children: [
+                                        /// -------------------- MINUS BUTTON --------------------
+                                        InkWell(
+                                          onTap: () async {
+                                            final current = int.tryParse(provider.mFocSelectedCountCT.text) ?? 0;
+                                            final newValue = current - 1;
+
+                                            provider.setMFocSelectedCount(
+                                              newValue,
+                                              widget.customerData.approvedMarketingFocBottles!,
+                                              widget.customerData.extraRequestedMFOCCount ?? 0,
+                                              context,
+                                            );
+
+                                            provider.mFocSelectedCountCT.selection = TextSelection.fromPosition(
+                                              TextPosition(offset: provider.mFocSelectedCountCT.text.length),
+                                            );
+
+                                            provider.setSoldMFocCount(widget.customerData);
+                                          },
+                                          borderRadius: BorderRadius.circular(15),
+                                          child: const CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: blueF3FF,
+                                            child: Icon(CupertinoIcons.minus,
+                                                color: blue3F9D, size: 18),
+                                          ),
+                                        ),
+
+                                        const SizedBox(width: 8),
+
+                                        /// -------------------- TEXT INPUT BOX --------------------
+                                        Container(
+                                          width: 80,
+                                          height: 30,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: Colors.grey.shade300),
+                                            borderRadius: BorderRadius.circular(4),
+                                          ),
+                                          child: TextFormField(
+                                            controller: provider.mFocSelectedCountCT, // TODO: wire up in next phase
+                                            textAlign: TextAlign.center,
+                                            keyboardType: TextInputType.number,
+                                            onChanged: (value) {
+                                              // ✅ Let user clear the field freely while typing — don't snap yet
+                                              if (value.isEmpty) return;
+
+                                              final newVal = int.tryParse(value);
+
+                                              // ✅ Ignore non-numeric mid-type input silently
+                                              if (newVal == null) return;
+
+                                              provider.setMFocSelectedCount(
+                                                newVal,
+                                                widget.customerData.approvedMarketingFocBottles!,
+                                                widget.customerData.extraRequestedMFOCCount ?? 0,
+                                                context,
+                                              );
+                                              provider.setSoldMFocCount(widget.customerData);
+                                            },
+
+// ✅ Enforce min boundary only when user finishes typing
+                                            onEditingComplete: () {
+                                              final current = int.tryParse(provider.mFocSelectedCountCT.text);
+
+                                              if (current == null || current < (widget.customerData.extraRequestedMFOCCount ?? 0)) {
+                                                provider.setMFocSelectedCount(
+                                                  widget.customerData.extraRequestedMFOCCount ?? 0,
+                                                  widget.customerData.approvedMarketingFocBottles!,
+                                                  widget.customerData.extraRequestedMFOCCount ?? 0,
+                                                  context,
+                                                );
+                                              }
+
+                                              provider.setSoldMFocCount(widget.customerData);
+                                              FocusScope.of(context).unfocus();
+                                            },
+                                            decoration: const InputDecoration(
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.zero,
+                                              border: InputBorder.none,
+                                            ),
+                                          ),
+                                        ),
+
+                                        const SizedBox(width: 8),
+
+                                        /// -------------------- PLUS BUTTON --------------------
+                                        InkWell(
+                                          onTap: () {
+
+                                            final current = int.tryParse(provider.mFocSelectedCountCT.text) ?? 0;
+                                            final newValue = current + 1;
+
+                                            provider.setMFocSelectedCount(
+                                              newValue,
+                                              widget.customerData.approvedMarketingFocBottles!,
+                                              widget.customerData.extraRequestedMFOCCount ?? 0,
+                                              context,
+                                            );
+
+                                            provider.mFocSelectedCountCT.selection = TextSelection.fromPosition(
+                                              TextPosition(offset: provider.mFocSelectedCountCT.text.length),
+                                            );
+
+                                            provider.setSoldMFocCount(widget.customerData);
+                                          },
+                                          borderRadius: BorderRadius.circular(15),
+                                          child: const CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: blueF3FF,
+                                            child: Icon(CupertinoIcons.plus,
+                                                color: blue3F9D, size: 18),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                )
+                                    : Row(
+                                  children: [
+                                    Consumer<SalesManProvider>(
+                                      builder: (context3, provider, child) {
+                                        return Container(
+                                          width: 80,
+                                          height: 30,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: Colors.grey.shade300),
+                                            borderRadius: BorderRadius.circular(4),
+                                          ),
+                                          child: TextFormField(
+                                            style: const TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            enabled: false,
+                                            controller: provider.mFocSelectedCountCT, // TODO: wire up in next phase
+                                            textAlign: TextAlign.center,
+                                            keyboardType: TextInputType.number,
+                                            onChanged: (value) {
+                                              // TODO: add logic in next phase
+                                            },
+                                            decoration: const InputDecoration(
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.zero,
+                                              border: InputBorder.none,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    SizedBox(width: width * 0.1),
+                                  ],
+                                ),
                               ],
                             ),
                           ),
@@ -3077,7 +3226,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               children: [
                                 Text_Widget(
                                   text:
-                                  'MFOC Water (${(widget.customerData.extraRequestedMFOCCount ?? 0) + (widget.customerData.approvedMarketingFocBottles ?? 0)})',
+                                  'MFOC Water (${(salesmanPro.mFocSelectedCountCT.text )})',
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
