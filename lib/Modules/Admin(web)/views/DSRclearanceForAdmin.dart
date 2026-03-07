@@ -248,7 +248,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                               scrollDirection: Axis.horizontal,
                                               itemCount: value.allRegionsList.length,
                                               itemBuilder: (context, index) {
-                                                String currentStatus = index == 0 ? 'PENDING' : 'DSR_CLEARED';
+                                                String currentStatus = index == 0 ? 'REQUESTED' : 'DSR_CLEARED';
                                                 final item = value.allRegionsList[index];
                                                 final bool isSelected = value.selectedRegionForDSR == item.regionID;
 

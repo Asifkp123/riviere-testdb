@@ -5289,7 +5289,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       selectedRoute = value;
       selectedName = displayName!;
       selectedType = type!;
-      print("qqqqqqqqqqqq : ${value}");
       String today = DateFormat('dd-MM-yyyy').format(DateTime.now());
       missingFromDate = today;
       missingToDate = today;
@@ -5302,8 +5301,6 @@ class SalesManagerMainProvider with ChangeNotifier {
   Future<void> fetchSalesManagerRoutes(
     String regionId,
   ) async {
-    print(
-        "regionIDsssssss: $regionId"); // Log the regionId to ensure it's correct
 
     try {
       salesManagerRoutes.clear();
@@ -5396,13 +5393,13 @@ class SalesManagerMainProvider with ChangeNotifier {
         firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     final start = salesReportFromDateTime ?? firstDate;
     final end = salesReportToDateTime ?? endDate;
-    if (sortedValue == 'All') {
-      // combinedList=originalList;
-      await fetchFOCStatusWiseData(region, status, start, end, context);
-    } else {
+    // if (sortedValue == 'All') {
+    //   // combinedList=originalList;
+    //   await fetchFOCStatusWiseData(region, status, start, end, context);
+    // } else {
       await fetchFOCStatusRouteWiseData(
           region, status, start, end, sortedValue, sortedType);
-    }
+    // }
   }
 
   Map<String, int> initialQuantities = {};
@@ -9509,57 +9506,56 @@ class SalesManagerMainProvider with ChangeNotifier {
   Future<void> reloadMarketingFOCData(String addedRegion, String sortedValue,
       String sortedType, String status, BuildContext context) async {
     try {
-      DateTime startDate;
-      DateTime endDate;
+      // DateTime startDate;
+      // DateTime endDate;
+      //
+      // if (salesReportFromDateTime != null) {
+      //   startDate = salesReportFromDateTime!;
+      //   // If SalesReportToDateTime is set, use it, otherwise set end of same day?
+      //   // Logic in pending screen uses salesReportToDate or similar.
+      //   // Let's assume startDate and endDate are updated in provider state by the date picker.
+      //   // We will default to a range if not set.
+      //   if (salesReportToDate.isEmpty) {
+      //        endDate = DateTime(startDate.year, startDate.month, startDate.day, 23, 59, 59);
+      //   } else {
+      //        // Assuming salesReportToDate is a string, we might rely on salesReportToDateTime if it exists (it wasn't in the snippet I saw).
+      //        // Let's use a safe fallback.
+      //        endDate = DateTime.now(); // Placeholder if logic is complex
+      //   }
+      // } else {
+      //   DateTime day = DateTime.now();
+      //   startDate = DateTime(2015);
+      //   endDate = DateTime.now();
+      // }
+      //
+      // // Check current date filters in the provider to match what the screen expects
+      // // In PendingFOCRequestsScreen:
+      // // salesManagerPro.fetchFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), salesManagerPro.salesReportFromDateTime!, endDate, context);
+      //
+      // // We will look at how fetch is called in the new screen and mirror it here.
+      // // But simpler: just accept dates as arguments? The reload function in FOC didn't take dates.
+      // // It implies it uses the provider's current date state.
+      //
+      // // Actually, looking at PendingFOCRequestsScreen again, reloadFOCData is called WITHOUT dates.
+      // // salesManagerPro.reloadFOCData(addedRegion,suggestion.routeName,fromWhere.toUpperCase(),context);
+      //
+      // // So I will implement it to use the provider's date state if set, or default.
+      //  startDate = salesReportFromDateTime ?? DateTime(2015);
+      //  // salesReportToDateTime might not exist in the provider snippet I saw (I saw salesReportToDate string).
+      //  // Let's assume we can parse salesReportToDate or use current time.
+      //  endDate = DateTime.now();
 
-      if (salesReportFromDateTime != null) {
-        startDate = salesReportFromDateTime!;
-        // If SalesReportToDateTime is set, use it, otherwise set end of same day?
-        // Logic in pending screen uses salesReportToDate or similar.
-        // Let's assume startDate and endDate are updated in provider state by the date picker.
-        // We will default to a range if not set.
-        if (salesReportToDate.isEmpty) {
-          endDate = DateTime(
-              startDate.year, startDate.month, startDate.day, 23, 59, 59);
-        } else {
-          // Assuming salesReportToDate is a string, we might rely on salesReportToDateTime if it exists (it wasn't in the snippet I saw).
-          // Let's use a safe fallback.
-          endDate = DateTime.now(); // Placeholder if logic is complex
-        }
-      } else {
-        DateTime day = DateTime.now();
-        startDate = DateTime(2015);
-        endDate = DateTime.now();
-      }
-
-      // Check current date filters in the provider to match what the screen expects
-      // In PendingFOCRequestsScreen:
-      // salesManagerPro.fetchFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), salesManagerPro.salesReportFromDateTime!, endDate, context);
-
-      // We will look at how fetch is called in the new screen and mirror it here.
-      // But simpler: just accept dates as arguments? The reload function in FOC didn't take dates.
-      // It implies it uses the provider's current date state.
-
-      // Actually, looking at PendingFOCRequestsScreen again, reloadFOCData is called WITHOUT dates.
-      // salesManagerPro.reloadFOCData(addedRegion,suggestion.routeName,fromWhere.toUpperCase(),context);
-
-      // So I will implement it to use the provider's date state if set, or default.
-      startDate = salesReportFromDateTime ?? DateTime(2015);
-      // salesReportToDateTime might not exist in the provider snippet I saw (I saw salesReportToDate string).
-      // Let's assume we can parse salesReportToDate or use current time.
-      endDate = DateTime.now();
-
-      if (sortedValue == "All") {
-        await fetchMarketingFOCStatusWiseData(
-            addedRegion, status, startDate, endDate, context);
-      } else {
+      // if (sortedValue == "All") {
+      //   await fetchMarketingFOCStatusWiseData(addedRegion, status, startDate, endDate, context);
+      // } else {
+      resetFocDate();
         await fetchMarketingFOCStatusRouteWiseData(
-            addedRegion, status, startDate, endDate, sortedValue, sortedType);
+            addedRegion, status, salesReportFromDateTime!, salesReportToDateTime!, sortedValue, sortedType);
         if (context.mounted) {
           Provider.of<RouteProvider>(context, listen: false)
               .initializeMissingCountFromFOC(marketingCombinedList);
         }
-      }
+      // }
     } catch (e) {
       print("Error reloading Marketing FOC data: $e");
     }
@@ -9624,6 +9620,73 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> fetchFOCStatusRouteWiseData(
+      String addedRegion,
+      String status,
+  //     DateTime startDate,
+      DateTime endDate,
+      String sortedValue,
+      String sortedType) async {
+  //   try {
+  //     combinedList.clear();
+  //     String dateField;
+  //     if (status == 'PENDING') {
+  //       dateField = 'ADDED_DATE';
+  //     } else if (status == 'APPROVED') {
+  //       dateField = 'APPROVED_TIME';
+  //     } else if (status == 'REJECTED') {
+  //       dateField = 'REJECTED_TIME';
+  //     } else {
+  //       dateField = 'ADDED_DATE';
+  //     }
+  //     Timestamp startTimestamp = Timestamp.fromDate(startDate);
+  //     Timestamp endTimestamp = Timestamp.fromDate(endDate);
+  //
+  //     Query query = db
+  //         .collection('FOC_REQUESTS')
+  //         .where('REGION', isEqualTo: addedRegion)
+  //         .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
+  //         .where(dateField, isLessThanOrEqualTo: endTimestamp)
+  //         .where('STATUS', isEqualTo: status);
+  //
+  //     if (sortedValue.toLowerCase() != 'all') {
+  //       if (sortedType == 'route') {
+  //         query = query.where('ROUTE_NUMBER', isEqualTo: sortedValue);
+  //       } else {
+  //         query = query.where('ADDED_BY', isEqualTo: sortedValue);
+  //       }
+  //     }
+  //
+  //     QuerySnapshot focSnapshot = await query.get();
+  //
+  //     if (focSnapshot.docs.isNotEmpty) {
+  //       for (var focDoc in focSnapshot.docs) {
+  //         final focData = focDoc.data() as Map<String, dynamic>;
+  //         final combined = FOCCombinedModel.fromData(
+  //           focData: focData,
+  //           id: focDoc.id,
+  //         );
+  //
+  //         combinedList.add(combined);
+  //       }
+  //     } else {
+  //
+  //     }
+  //
+  //     originalList = List.from(combinedList);
+  //     countFOC = getFOCCount().toString();
+  //     notifyListeners();
+  //   } catch (e, stack) {
+  //     print("Error fetching FOC data: $e");
+  //     print("Stack trace: $stack");
+  //     combinedList.clear();
+  //     notifyListeners();
+  //   } finally {
+  //     _isLoadingForFoc = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> fetchFOCStatusRouteWiseData(
       String addedRegion,
       String status,
@@ -9632,8 +9695,14 @@ class SalesManagerMainProvider with ChangeNotifier {
       String sortedValue,
       String sortedType) async {
     try {
+
+      _isLoadingForFoc = true;
+      notifyListeners();
+
       combinedList.clear();
+
       String dateField;
+
       if (status == 'PENDING') {
         dateField = 'ADDED_DATE';
       } else if (status == 'APPROVED') {
@@ -9643,15 +9712,25 @@ class SalesManagerMainProvider with ChangeNotifier {
       } else {
         dateField = 'ADDED_DATE';
       }
+
       Timestamp startTimestamp = Timestamp.fromDate(startDate);
-      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+
+      DateTime endOfDay = DateTime(
+          endDate.year,
+          endDate.month,
+          endDate.day,
+          23,
+          59,
+          59);
+
+      Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
 
       Query query = db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: status)
           .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
-          .where(dateField, isLessThanOrEqualTo: endTimestamp)
-          .where('STATUS', isEqualTo: status);
+          .where(dateField, isLessThanOrEqualTo: endTimestamp);
 
       if (sortedValue.toLowerCase() != 'all') {
         if (sortedType == 'route') {
@@ -9663,30 +9742,28 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       QuerySnapshot focSnapshot = await query.get();
 
-      if (focSnapshot.docs.isNotEmpty) {
-        for (var focDoc in focSnapshot.docs) {
-          final focData = focDoc.data() as Map<String, dynamic>;
-          final combined = FOCCombinedModel.fromData(
+      for (var focDoc in focSnapshot.docs) {
+        final focData = focDoc.data() as Map<String, dynamic>;
+
+        combinedList.add(
+          FOCCombinedModel.fromData(
             focData: focData,
             id: focDoc.id,
-          );
-
-          combinedList.add(combined);
-        }
-      } else {}
+          ),
+        );
+      }
 
       originalList = List.from(combinedList);
       countFOC = getFOCCount().toString();
-      notifyListeners();
+
     } catch (e, stack) {
       print("Error fetching FOC data: $e");
       print("Stack trace: $stack");
       combinedList.clear();
-      notifyListeners();
-    } finally {
-      _isLoadingForFoc = false;
-      notifyListeners();
     }
+
+    _isLoadingForFoc = false;
+    notifyListeners();
   }
 
   Future<void> removeApprovedItem(

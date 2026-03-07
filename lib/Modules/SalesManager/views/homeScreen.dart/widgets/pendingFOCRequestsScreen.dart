@@ -73,7 +73,6 @@ class PendingFocRequestsScreen extends StatelessWidget {
                 displayStringForOption: (RouteOrExecutiveModel option) => option.displayName,
 
                 fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                  // Initialize controller with the selected route only if not already set
                   if (controller.text != salesManagerPro.selectedName) {
                     controller.text = salesManagerPro.selectedName.isNotEmpty
                         ? salesManagerPro.selectedName
@@ -165,7 +164,6 @@ class PendingFocRequestsScreen extends StatelessWidget {
                   );
                 },
                 onSelected: (RouteOrExecutiveModel suggestion) {
-                  print("kkkkkkkkkkkk : ${suggestion.displayName}");
                   if(suggestion.type == 'route') {
                     salesManagerPro.selectRouteNumber(suggestion.displayName,type: suggestion.type, displayName:suggestion.displayName,);
                     salesManagerPro.reloadFOCData(
@@ -173,7 +171,6 @@ class PendingFocRequestsScreen extends StatelessWidget {
                         fromWhere.toUpperCase(), context);
                   }
                   else{
-                    print('fghgfbhgfhgf');
                     salesManagerPro.selectRouteNumber(suggestion.id,type: suggestion.type, displayName:suggestion.displayName,);
                     salesManagerPro.reloadFOCData(
                         addedRegion, suggestion.id, suggestion.type,

@@ -7784,117 +7784,129 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   fetchCustomers(
-    var startDate,
-    var endDate,
-    String fromWhere,
-    String userId,
-    String route,
-    String regionId,
-  ) async {
-    loadingCustomersOn();
-    customersList.clear();
-    filterCustomersList.clear();
-    searchAllCustomersList.clear();
-
-    QuerySnapshot querySnapshot;
-    switch (fromWhere) {
-      case "Referral":
-        querySnapshot = await db
-            .collection("CUSTOMERS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ROUTE_NUMBER", isEqualTo: route)
-            .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("SALE_DATE", isLessThanOrEqualTo: endDate)
-            .orderBy('SALE_DATE', descending: true)
-            .get();
-        break;
-      default:
-        querySnapshot = await db
-            .collection("CUSTOMERS")
-            .where("CUSTOMER_STATUS", isEqualTo: "INACTIVE")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: route)
-            .get();
-        break;
-    }
-
-    if (querySnapshot.docs.isNotEmpty) {
+      dynamic startDate,
+      dynamic endDate,
+      String fromWhere,
+      String userId,
+      String route,
+      String regionId,
+      ) async {
+    try {
+      loadingCustomersOn();
       customersList.clear();
       filterCustomersList.clear();
-      for (var element in querySnapshot.docs) {
-        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-        DateTime enquiryDate = DateTime.now();
-        DateTime followUpDate = DateTime.now();
-        DateTime followedUpDate = DateTime.now();
-        if (map['ENQUIRY_DATE'] != null) {
-          Timestamp timestamp = map['ENQUIRY_DATE'];
-          enquiryDate = timestamp.toDate();
-        }
-        if (map['FOLLOW_UP_DATE'] != null) {
-          Timestamp timestamp = map['FOLLOW_UP_DATE'];
-          followUpDate = timestamp.toDate();
-        }
-        if (map['FOLLOWUP_STATUS_DATE'] != null) {
-          Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
-          followedUpDate = timestamp.toDate();
-        }
-        customersList.add(EnquiryModel(
-          map["ENQUIRY_ID"] ?? "",
-          map["CUSTOMER_CATEGORY"] ?? "",
-          map["BUILDING_NAME"] ?? "",
-          map["BUILDING_ID"] ?? "",
-          map["SORT_NUMBER"] ?? 0,
-          map["CUSTOMER_NAME"] ?? "",
-          map["CUSTOMER_PHONE"] ?? "",
-          element.id,
-          map["ROUTE_NUMBER"] ?? "",
-          map["BUILDING_NUMBER"] ?? "",
-          map["BUILDING_LOCATION"] ?? "",
-          map["DND_STATUS"] ?? "",
-          map["RECENTLY_ADDED"] ?? "",
-          map["VACATION_STATUS"] ?? "",
-          map["ENQUIRY_STATUS"] ?? '',
-          map["FOLLOWUP_STATUS"] ?? '',
-          map["ROOM_NUMBER"] ?? '',
-          map["FLOOR"] ?? '',
-          map["DSR_BOTTLES"] ?? 0,
-          map["DSR_BOTTLES"] ?? 0,
-          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-          enquiryDate,
-          followUpDate,
-          followedUpDate,
-          map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
-          map["EMAIL_ID"] ?? "",
-          map["LOCATION"] ?? "",
-          map["STREET_NAME"] ?? "",
-          map["MAIN_ROAD"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-          "",
-          map["LATITUDE"] ?? 0,
-          map["LONGITUDE"] ?? 0,
-          map["ADDED_ADMIN_TYPE"] ?? "",
-          map["REGION"] ?? "",
-          map["LAND_MARK"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-          map["REMARKS"] ?? "",
-          map["SECTION"] ?? "",
-          map["CREDIT_LIMIT"] ?? "",
-          map["PAYMENT_MODE"] ?? "",
-          map["PAYMENT_TERM"] ?? "",
-          map["CURRENT_SUPPLIER"] ?? "",
-        ));
+
+      QuerySnapshot querySnapshot;
+
+      // --- 1. FIRESTORE QUERY PHASE ---
+      switch (fromWhere) {
+        case "Referral":
+          querySnapshot = await db
+              .collection("CUSTOMERS")
+              .where("ADDED_BY_ID", isEqualTo: userId)
+              .where("ROUTE_NUMBER", isEqualTo: route)
+              .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("SALE_DATE", isLessThanOrEqualTo: endDate)
+              .orderBy("SALE_DATE", descending: true)
+              .get();
+          break;
+
+        case "Inactive":
+        // UPDATED: Now filters by INACTIVE_DATE directly in the query
+          querySnapshot = await db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_STATUS", isEqualTo: "INACTIVE")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE_NUMBER", isEqualTo: route)
+              .where("INACTIVE_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("INACTIVE_DATE", isLessThanOrEqualTo: endDate)
+              .orderBy("INACTIVE_DATE", descending: true)
+              .get();
+          break;
+
+        default:
+          querySnapshot = await db
+              .collection("CUSTOMERS")
+              .where("ADDED_BY_ID", isEqualTo: userId)
+              .where("ROUTE_NUMBER", isEqualTo: route)
+              .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("SALE_DATE", isLessThanOrEqualTo: endDate)
+              .orderBy("SALE_DATE", descending: true)
+              .get();
+          break;
       }
-      filterCustomersList = List<EnquiryModel>.from(customersList);
+
+      // --- 2. DATA PROCESSING PHASE ---
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var element in querySnapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          // Helper to convert Timestamps to DateTime safely
+          DateTime getDateTime(String key) {
+            if (map[key] != null && map[key] is Timestamp) {
+              return (map[key] as Timestamp).toDate();
+            }
+            return DateTime.now();
+          }
+
+          customersList.add(EnquiryModel(
+            map["ENQUIRY_ID"] ?? "",
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["BUILDING_ID"] ?? "",
+            map["SORT_NUMBER"] ?? 0,
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
+            element.id,
+            map["ROUTE_NUMBER"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_LOCATION"] ?? "",
+            map["DND_STATUS"] ?? "",
+            map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
+            map["ENQUIRY_STATUS"] ?? '',
+            map["FOLLOWUP_STATUS"] ?? '',
+            map["ROOM_NUMBER"] ?? '',
+            map["FLOOR"] ?? '',
+            map["DSR_BOTTLES"] ?? 0,
+            map["DSR_BOTTLES"] ?? 0,
+            (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+            getDateTime('ENQUIRY_DATE'),
+            getDateTime('FOLLOW_UP_DATE'),
+            getDateTime('FOLLOWUP_STATUS_DATE'),
+            map["WHATSAPP_NUMBER"] ?? "",
+            map["DELIVERY_DAY"] ?? "",
+            map["EMAIL_ID"] ?? "",
+            map["LOCATION"] ?? "",
+            map["STREET_NAME"] ?? "",
+            map["MAIN_ROAD"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            "",
+            map["LATITUDE"] ?? 0,
+            map["LONGITUDE"] ?? 0,
+            map["ADDED_ADMIN_TYPE"] ?? "",
+            map["REGION"] ?? "",
+            map["LAND_MARK"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            map["REMARKS"] ?? "",
+            map["SECTION"] ?? "",
+            map["CREDIT_LIMIT"] ?? "",
+            map["PAYMENT_MODE"] ?? "",
+            map["PAYMENT_TERM"] ?? "",
+            map["CURRENT_SUPPLIER"] ?? "",
+          ));
+        }
+        filterCustomersList = List<EnquiryModel>.from(customersList);
+      }
+
       loadingCustomersOff();
       notifyListeners();
-    } else {
-      customersList.clear();
-      filterCustomersList.clear();
+
+    } catch (e) {
+      print("Error: $e");
       loadingCustomersOff();
     }
   }
-
   String _selectedContainer = "";
   String get selectedContainer => _selectedContainer;
   TextEditingController get searchController => _searchController;

@@ -251,7 +251,7 @@ class ClearanceForm extends StatelessWidget {
     showDialog(
         context: context,
         builder: (c) => AlertDialog(
-          constraints: BoxConstraints(maxHeight: 300,maxWidth: 300),
+          // constraints: BoxConstraints(maxHeight: 300,maxWidth: 300),
               title: Text("Confirm Clearance",
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
               content: Text("Are you sure you want to clear this $tabName record?",
