@@ -446,13 +446,13 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                     );
                                   }
 
-                                  if (salesManPro.soldMFocBottles >0) {
+                                  if ((widget.customerData.extraRequestedMFOCCount??0) >0) {
                                     tableItems.add(
                                       SalesTableItem(
                                         itemName: 'MFOC Water',
                                         saleType: 'Facility',
                                         price: 0.0,
-                                        quantity: salesManPro.soldMFocBottles,
+                                        quantity: (widget.customerData.extraRequestedMFOCCount??0),
                                         amount: 0.0,
                                       ),
                                     );
@@ -3421,13 +3421,13 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                       );
                     }
-                    if (salesManPro.soldMFocBottles>0) {
+                    if ((customerData.extraRequestedMFOCCount??0)>0) {
                       tableItems.add(
                         SalesTableItem(
                           itemName: 'M-FOC',
                           saleType: 'Facility',
                           price: 0,
-                          quantity: salesManPro.soldMFocBottles,
+                          quantity: (customerData.extraRequestedMFOCCount??0),
                           amount: 0,
                         ),
                       );
