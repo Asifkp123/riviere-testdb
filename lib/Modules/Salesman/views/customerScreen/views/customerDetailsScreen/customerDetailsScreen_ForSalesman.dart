@@ -633,6 +633,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Expanded(
+                                  flex: 3,
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -654,12 +655,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 20),
-                                Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  // mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    sizedBoxHT10,
+                                Expanded(
+                                  flex: 2,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    // mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      sizedBoxHT10,
                                     Text_Widget(
                                         text: "Customer ID",
                                         color: grey9B9B,
@@ -670,12 +673,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font14),
                                   ],
                                 )
+                                )
                               ],
                             ),
                             Row(
                               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -693,9 +697,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(
-                                  width: width / 4.5,
+                                  width: 10
                                 ),
-                                SizedBox(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -5142,9 +5146,10 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -5162,9 +5167,9 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(
-                                  width: width / 3.88,
+                                  width: 10
                                 ),
-                                SizedBox(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -5185,9 +5190,9 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                               ],
                             ),
                             Row(
-                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -5205,9 +5210,9 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(
-                                  width: width / 4.5,
+                                  width: 15
                                 ),
-                                SizedBox(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,

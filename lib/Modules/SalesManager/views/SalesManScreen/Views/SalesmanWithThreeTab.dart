@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -193,6 +194,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
         },
       );
     }
+
+    log("From : ${widget.from}");
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_WidgetSalesMen(

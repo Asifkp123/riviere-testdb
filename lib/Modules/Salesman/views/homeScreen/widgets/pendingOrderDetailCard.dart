@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -30,7 +32,7 @@ class PendingOrderDetailCard extends StatefulWidget {
   String addedByName;
   String addedByPhone;
   String userJobRole;
-  String from;
+  final String from;
   dynamic building;
   PendingOrderDetailCard({
     super.key,
@@ -162,12 +164,16 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     salesmanPro.clearProducts();
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
-
+                    log("Start getFiveGallonProductId 1");
                     await salesmanPro.getFiveGallonProductId();
+                    log("Start getCustomerCoupons 1");
                     salesmanPro.getCustomerCoupons(widget.items.region,
                         customerId: customerDetailsModel.customerId);
+                    log("Start setApprovedFocCount 1");
 
                     salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0)!);
+                    log("Start setApprovedFocCount 12");
+                    log("From .....: ${widget.from}");
 
                     if (widget.from != 'salesman' && widget.from != 'driver') {
                       hideCustomLoader(context);
@@ -340,28 +346,32 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
               const SizedBox(
                 height: 5,
               ),
+              if(widget.from == "salesman")
               Align(
                   alignment: Alignment.bottomRight,
                   child: shareToDriver(context))
             ],
           ),
         ),
+      
       );
     });
   }
 
   Widget shareToDriver(BuildContext context) {
-    final isShared =
+    final isShared = 
         widget.building.selectedCustomerIds.contains(widget.items.customerId);
 
     return InkWell(
       onTap: isShared
           ? null
           : () {
-              print(
-                  "Building: ${widget.building.name} (${widget.building.buildingId}) | "
-                  "ShareType: ${widget.building.shareType} | "
+              log(
+                  "Building: ${widget.building.name} (${widget.building.buildingId}) | ");
+              log(
                   "Selected IDs: ${widget.building.selectedCustomerIds}");
+              log(
+                  "ShareType: ${widget.building.shareType} | ");
 
               showAssignCustomerConfirmAlert(
                 context: context,
@@ -485,12 +495,19 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                       customerId: customerDetailsModel.customerId);
                   // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
+                  log("Start clearng couponQrVariables");
                   salesExecutivePro.clearCouponQRVariables();
+                  log("Start clearng qrControllers");
                   salesExecutivePro.clearQrControllers();
+                  log("Start showOtherProducts");
                   salesmanPro.showOtherProducts(customerDetailsModel);
+                  log("Start fetchPetBottlesAndTissue");
                   salesmanPro.fetchPetBottlesAndTissue();
+                  log("Start getFiveGallonProductId 2");
                   await salesmanPro.getFiveGallonProductId();
+                  log("Start salesDetailsGrandTotalSum");
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                  log("Start notifySalesShowCount");
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
                   if (prefs.getString('job_role') != 'Sales Manager') {
                     print('**********in driver pending **********');
@@ -712,10 +729,14 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesExecutivePro.clearCouponQRVariables();
             salesExecutivePro.clearQrControllers();
             salesmanPro.fetchPetBottlesAndTissue();
+            log("Start getFiveGallonProductId");
             await salesmanPro.getFiveGallonProductId();
+            log("Start fetchPhoneOrderProducts 3");
             await salesmanPro
                 .fetchPhoneOrderProducts(customerData.phoneOrderId);
+            log("Start showOtherProducts");
             salesmanPro.showOtherProducts(customerDetailsModel);
+            log("Start salesDetailsGrandTotalSum");
             salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
             salesmanPro.notifySalesShowCount(customerDetailsModel);
             callNext(

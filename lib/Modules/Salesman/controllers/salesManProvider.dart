@@ -373,6 +373,8 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print('Error: $e');
       return null;
+    } finally {
+      log("fiveGallonProductId $fiveGallonProductId");
     }
   }
 
