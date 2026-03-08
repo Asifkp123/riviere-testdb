@@ -6002,7 +6002,7 @@ class AdminProvider with ChangeNotifier {
   String getSelectedStatus() {
     return statusItems.isNotEmpty
         ? statusItems[selectedStatusIndex].name
-        : 'PENDING';
+        : 'REQUESTED';
   }
 
   List<FilterItem> statusItems = [];
@@ -6023,7 +6023,7 @@ class AdminProvider with ChangeNotifier {
   int totalDsrCount = 0;
 
   Future<void> fetchDsrStatusCounts({String? regionId}) async {
-    final List<String> statusList = ['PENDING', 'DSR_CLEARED'];
+    final List<String> statusList = ['REQUESTED', 'DSR_CLEARED'];
     final List<FilterItem> updatedItems = [];
     int totalCount = 0;
 
@@ -6065,7 +6065,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> fetchDsrStatusCountsold() async {
-    final List<String> statusList = ['PENDING', 'DSR_CLEARED'];
+    final List<String> statusList = ['REQUESTED', 'DSR_CLEARED'];
     final List<FilterItem> updatedItems = [];
 
     for (String status in statusList) {

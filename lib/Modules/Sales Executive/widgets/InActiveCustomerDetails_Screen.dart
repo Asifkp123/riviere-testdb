@@ -155,7 +155,7 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                                       text: 'Customer Status', fontSize: font10),
                                   sizedBoxHT3,
                                   Text_Widget(
-                                    text: 'In Active',
+                                    text: 'Inactive',
                                     fontSize: font16,
                                     fontweight: wt700,
                                     color: red30000,

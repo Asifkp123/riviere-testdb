@@ -700,11 +700,15 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                         builder: (context56, smHomePro, child) {
                                           return ElevatedButton(
                                             onPressed: () {
-                                              smHomePro.sendDsrClearanceRequestFromSM(
-                                                context,
-                                                item.docId,
-                                                addedbyname,
-                                                addedbyid,
+                                              showDialog(
+                                                context: context,
+                                                builder: (BuildContext context) {
+                                                  return AddRemarkDialog(
+                                                    docId: item.docId,
+                                                    addedbyid: addedbyid,
+                                                    addedbyname: addedbyname,
+                                                  );
+                                                },
                                               );
                                             },
                                             style: ElevatedButton.styleFrom(
@@ -751,7 +755,9 @@ class DsrClearanceScreenForSM extends StatelessWidget {
 
 class AddRemarkDialog extends StatelessWidget {
   String docId;
-  AddRemarkDialog({super.key,required this.docId});
+  String addedbyname;
+  String addedbyid;
+  AddRemarkDialog({super.key,required this.docId,required this.addedbyname,required this.addedbyid});
 
   @override
   Widget build(BuildContext context) {
@@ -833,6 +839,12 @@ class AddRemarkDialog extends StatelessWidget {
                           onPressed: () {
                             if(smHomePro.dsrClearanceRemarkForSMCt.text.isNotEmpty){
                               smHomePro.addDSRClearanceRemarkForSm(docId);
+                              smHomePro.sendDsrClearanceRequestFromSM(
+                                context,
+                                docId,
+                                addedbyname,
+                                addedbyid,
+                              );
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Remark added successfully')),
                               );

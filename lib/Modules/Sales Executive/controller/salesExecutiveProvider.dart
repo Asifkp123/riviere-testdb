@@ -3614,6 +3614,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void initializeControllers(CustomerDetailsModel customerDetails) {
+    print("FOC DEBUG: ${customerDetails.focBottlesCount}");
+    print("MFOC DEBUG: ${customerDetails.marketingFocBottlesCount}");
     enquiryCustomerNameCt.text = customerDetails.customerName;
     enquiryCustomerPhoneCt.text = customerDetails.customerPhone;
     enquiryCustomerEmailCt.text = customerDetails.email;
@@ -3694,10 +3696,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerStaffPhoneCt.text = customerDetails.staffPhone;
     }
     // else if (customerDetails.classification == "Watchman") {
-    enquiryCustomerFOCBottleCt.text =
-        customerDetails.focBottlesCount.toString();
-    enquiryCustomerMarketingFOCBottleCt.text =
-        customerDetails.marketingFocBottlesCount.toString();
+    // enquiryCustomerFOCBottleCt.text = customerDetails.focBottlesCount.toString();
+    enquiryCustomerFOCBottleCt.text = (customerDetails.focBottlesCount != null && customerDetails.focBottlesCount! > 0)
+        ? customerDetails.focBottlesCount.toString()
+        : numberOfFocBottles.toString();
+    enquiryCustomerMarketingFOCBottleCt.text = customerDetails.marketingFocBottlesCount.toString();
     // }
     fetchBottlePriceCalculation(customerDetails.requiredBottles.toString());
 
@@ -7194,7 +7197,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<CustomerDetailsModel?> getCustomerDetailsFromEnquiriesDepositPrice(
-      String enquiryId) async {
+      String enquiryId)
+  async {
     debugPrint('Customer enquiryid $enquiryId');
     try {
       final docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
@@ -7592,10 +7596,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<Map<String, dynamic>> marketingFocRequestsList = [];
   List<Map<String, dynamic>> priceApprovalRequestsList = [];
 
-  void fetchFocRequestStatus(String customerId) {
+  Future<void> fetchFocRequestStatus(String customerId) async {
     // Cancel previous subscription if exists
     focSubscription?.cancel();
     focRequestsList.clear();
+    final completer = Completer<void>();
     focSubscription = db
         .collection("FOC_REQUESTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -7616,6 +7621,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
       print(focRequestsList);
       notifyListeners();
+      if (!completer.isCompleted) completer.complete();
     }, onError: (e) {
       print("Error listening to FOC request status: $e");
       focRequestsList = [];
@@ -7623,7 +7629,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       approvedFocBottles = 0;
       focRequestStatus = "";
       notifyListeners();
+      if (!completer.isCompleted) completer.complete();
     });
+    await completer.future;
   }
 
   void fetchMarketingFocRequestStatus(String customerId) {
@@ -7830,117 +7838,129 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   fetchCustomers(
-    var startDate,
-    var endDate,
-    String fromWhere,
-    String userId,
-    String route,
-    String regionId,
-  ) async {
-    loadingCustomersOn();
-    customersList.clear();
-    filterCustomersList.clear();
-    searchAllCustomersList.clear();
-
-    QuerySnapshot querySnapshot;
-    switch (fromWhere) {
-      case "Referral":
-        querySnapshot = await db
-            .collection("CUSTOMERS")
-            .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ROUTE_NUMBER", isEqualTo: route)
-            .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("SALE_DATE", isLessThanOrEqualTo: endDate)
-            .orderBy('SALE_DATE', descending: true)
-            .get();
-        break;
-      default:
-        querySnapshot = await db
-            .collection("CUSTOMERS")
-            .where("CUSTOMER_STATUS", isEqualTo: "INACTIVE")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: route)
-            .get();
-        break;
-    }
-
-    if (querySnapshot.docs.isNotEmpty) {
+      dynamic startDate,
+      dynamic endDate,
+      String fromWhere,
+      String userId,
+      String route,
+      String regionId,
+      ) async {
+    try {
+      loadingCustomersOn();
       customersList.clear();
       filterCustomersList.clear();
-      for (var element in querySnapshot.docs) {
-        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-        DateTime enquiryDate = DateTime.now();
-        DateTime followUpDate = DateTime.now();
-        DateTime followedUpDate = DateTime.now();
-        if (map['ENQUIRY_DATE'] != null) {
-          Timestamp timestamp = map['ENQUIRY_DATE'];
-          enquiryDate = timestamp.toDate();
-        }
-        if (map['FOLLOW_UP_DATE'] != null) {
-          Timestamp timestamp = map['FOLLOW_UP_DATE'];
-          followUpDate = timestamp.toDate();
-        }
-        if (map['FOLLOWUP_STATUS_DATE'] != null) {
-          Timestamp timestamp = map['FOLLOWUP_STATUS_DATE'];
-          followedUpDate = timestamp.toDate();
-        }
-        customersList.add(EnquiryModel(
-          map["ENQUIRY_ID"] ?? "",
-          map["CUSTOMER_CATEGORY"] ?? "",
-          map["BUILDING_NAME"] ?? "",
-          map["BUILDING_ID"] ?? "",
-          map["SORT_NUMBER"] ?? 0,
-          map["CUSTOMER_NAME"] ?? "",
-          map["CUSTOMER_PHONE"] ?? "",
-          element.id,
-          map["ROUTE_NUMBER"] ?? "",
-          map["BUILDING_NUMBER"] ?? "",
-          map["BUILDING_LOCATION"] ?? "",
-          map["DND_STATUS"] ?? "",
-          map["RECENTLY_ADDED"] ?? "",
-          map["VACATION_STATUS"] ?? "",
-          map["ENQUIRY_STATUS"] ?? '',
-          map["FOLLOWUP_STATUS"] ?? '',
-          map["ROOM_NUMBER"] ?? '',
-          map["FLOOR"] ?? '',
-          map["DSR_BOTTLES"] ?? 0,
-          map["DSR_BOTTLES"] ?? 0,
-          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-          enquiryDate,
-          followUpDate,
-          followedUpDate,
-          map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
-          map["EMAIL_ID"] ?? "",
-          map["LOCATION"] ?? "",
-          map["STREET_NAME"] ?? "",
-          map["MAIN_ROAD"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-          "",
-          map["LATITUDE"] ?? 0,
-          map["LONGITUDE"] ?? 0,
-          map["ADDED_ADMIN_TYPE"] ?? "",
-          map["REGION"] ?? "",
-          map["LAND_MARK"] ?? "",
-          map["ADDED_BY_NAME"] ?? "",
-          map["REMARKS"] ?? "",
-          map["SECTION"] ?? "",
-          map["CREDIT_LIMIT"] ?? "",
-          map["PAYMENT_MODE"] ?? "",
-          map["PAYMENT_TERM"] ?? "",
-          map["CURRENT_SUPPLIER"] ?? "",
-        ));
+
+      QuerySnapshot querySnapshot;
+
+      // --- 1. FIRESTORE QUERY PHASE ---
+      switch (fromWhere) {
+        case "Referral":
+          querySnapshot = await db
+              .collection("CUSTOMERS")
+              .where("ADDED_BY_ID", isEqualTo: userId)
+              .where("ROUTE_NUMBER", isEqualTo: route)
+              .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("SALE_DATE", isLessThanOrEqualTo: endDate)
+              .orderBy("SALE_DATE", descending: true)
+              .get();
+          break;
+
+        case "Inactive":
+        // UPDATED: Now filters by INACTIVE_DATE directly in the query
+          querySnapshot = await db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_STATUS", isEqualTo: "INACTIVE")
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE_NUMBER", isEqualTo: route)
+              .where("INACTIVE_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("INACTIVE_DATE", isLessThanOrEqualTo: endDate)
+              .orderBy("INACTIVE_DATE", descending: true)
+              .get();
+          break;
+
+        default:
+          querySnapshot = await db
+              .collection("CUSTOMERS")
+              .where("ADDED_BY_ID", isEqualTo: userId)
+              .where("ROUTE_NUMBER", isEqualTo: route)
+              .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("SALE_DATE", isLessThanOrEqualTo: endDate)
+              .orderBy("SALE_DATE", descending: true)
+              .get();
+          break;
       }
-      filterCustomersList = List<EnquiryModel>.from(customersList);
+
+      // --- 2. DATA PROCESSING PHASE ---
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var element in querySnapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          // Helper to convert Timestamps to DateTime safely
+          DateTime getDateTime(String key) {
+            if (map[key] != null && map[key] is Timestamp) {
+              return (map[key] as Timestamp).toDate();
+            }
+            return DateTime.now();
+          }
+
+          customersList.add(EnquiryModel(
+            map["ENQUIRY_ID"] ?? "",
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["BUILDING_ID"] ?? "",
+            map["SORT_NUMBER"] ?? 0,
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
+            element.id,
+            map["ROUTE_NUMBER"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_LOCATION"] ?? "",
+            map["DND_STATUS"] ?? "",
+            map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
+            map["ENQUIRY_STATUS"] ?? '',
+            map["FOLLOWUP_STATUS"] ?? '',
+            map["ROOM_NUMBER"] ?? '',
+            map["FLOOR"] ?? '',
+            map["DSR_BOTTLES"] ?? 0,
+            map["DSR_BOTTLES"] ?? 0,
+            (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+            getDateTime('ENQUIRY_DATE'),
+            getDateTime('FOLLOW_UP_DATE'),
+            getDateTime('FOLLOWUP_STATUS_DATE'),
+            map["WHATSAPP_NUMBER"] ?? "",
+            map["DELIVERY_DAY"] ?? "",
+            map["EMAIL_ID"] ?? "",
+            map["LOCATION"] ?? "",
+            map["STREET_NAME"] ?? "",
+            map["MAIN_ROAD"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            "",
+            map["LATITUDE"] ?? 0,
+            map["LONGITUDE"] ?? 0,
+            map["ADDED_ADMIN_TYPE"] ?? "",
+            map["REGION"] ?? "",
+            map["LAND_MARK"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            map["REMARKS"] ?? "",
+            map["SECTION"] ?? "",
+            map["CREDIT_LIMIT"] ?? "",
+            map["PAYMENT_MODE"] ?? "",
+            map["PAYMENT_TERM"] ?? "",
+            map["CURRENT_SUPPLIER"] ?? "",
+          ));
+        }
+        filterCustomersList = List<EnquiryModel>.from(customersList);
+      }
+
       loadingCustomersOff();
       notifyListeners();
-    } else {
-      customersList.clear();
-      filterCustomersList.clear();
+
+    } catch (e) {
+      print("Error: $e");
       loadingCustomersOff();
     }
   }
-
   String _selectedContainer = "";
   String get selectedContainer => _selectedContainer;
   TextEditingController get searchController => _searchController;
@@ -20922,6 +20942,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       /// 2️⃣ SAVE MARKETING FOC REQUEST ---------------------------
       if (initialMfoc == null || newMfoc != initialMfoc) {
         final mfocUpdateMap = buildBaseMap(newMfoc, watchmanFocRemarkCt.text);
+        mfocUpdateMap["REQUEST_FROM"] = "EXTRA_MFOC";
         String key = "MFOC${DateTime.now().millisecondsSinceEpoch}";
         await db
             .collection("MARKETING_FOC_REQUESTS")

@@ -219,11 +219,9 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                                           await provider.fetchSuppliers();
                                           final prefs = await SharedPreferences.getInstance();
                                           String jobRole= prefs.getString('job_role') ?? '';
-                                          provider.getCustomerDetailsFromEnquiriesDepositPrice(widget.customerData.enquiryId).then((customerDetailsModel)  {
+                                          final customerDetailsModel = await provider.getCustomerDetailsFromEnquiriesDepositPrice(customerData.enquiryId);
                                             if (customerDetailsModel != null) {
                                               provider.initializeControllers(customerDetailsModel);
-
-
                                               callNext(
                                                 EnquiryButtonTabScreen(
                                                   callType: widget.callType ,
@@ -240,7 +238,7 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                                             } else {
                                               print('Customer details not found');
                                             }
-                                          });
+
                                         } catch (e) {
                                           print('Error occurred: $e');
                                         } finally {

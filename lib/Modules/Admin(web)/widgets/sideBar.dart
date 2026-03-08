@@ -313,13 +313,20 @@ class SidebarForAdmin extends StatelessWidget {
                 sidebarProvider.setSelectedIndex(17);
                 adminProvider.refreshUpdatedCustomerReport();
               },
+            ),SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              label: 'DSR Clearence',
+              selected: sidebarProvider.selectedIndex == 18,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(18);
+              },
             ),
             SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
               selected:
-                  sidebarProvider.selectedIndex == 18, // Adjust index as needed
+                  sidebarProvider.selectedIndex == 19, // Adjust index as needed
               onTap: () {
                 authProvider.otpController.clear();
                 if (!_isTapped) {
@@ -564,6 +571,12 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(17);
                 adminProvider.refreshUpdatedCustomerReport();
+              },
+            ),IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              selected: sidebarProvider.selectedIndex == 18,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(18);
               },
             ),
           ],

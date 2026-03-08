@@ -250,20 +250,23 @@ class Cancelleddsrscreen extends StatelessWidget {
                           border: Border.all(color: Colors.white),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: Autocomplete<RoutesForSalesManagerModel>(
+                        child: Autocomplete<RouteOrExecutiveModel>(
                           optionsBuilder: (TextEditingValue textEditingValue) async {
-                            // Only show suggestions if no route is selected or text is being typed
-                            final pattern = textEditingValue.text;
-                            return salesManagerPro.salesManagerRoutes
-                                .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                            final pattern = textEditingValue.text.toLowerCase();
+
+                            if (pattern.isEmpty || pattern == salesManagerPro.selectedName.toLowerCase()) {
+                              return salesManagerPro.combinedRouteAndStaffList;
+                            }
+                            return salesManagerPro.combinedRouteAndStaffList
+                                .where((item) => item.displayName.toLowerCase().contains(pattern))
                                 .toList();
                           },
-                          displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
+                          displayStringForOption: (RouteOrExecutiveModel option) => option.displayName,
+
                           fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                            // Initialize controller with the selected route only if not already set
-                            if (controller.text != salesManagerPro.selectedRoute) {
-                              controller.text = salesManagerPro.selectedRoute.isNotEmpty
-                                  ? salesManagerPro.selectedRoute
+                            if (controller.text != salesManagerPro.selectedName) {
+                              controller.text = salesManagerPro.selectedName.isNotEmpty
+                                  ? salesManagerPro.selectedName
                                   : '';
                             }
                             return TextField(
@@ -275,7 +278,7 @@ class Cancelleddsrscreen extends StatelessWidget {
                               ),
                               // Prevent re-selection of the same route and clear focus
                               onTap: () {
-                                if (controller.text == salesManagerPro.selectedRoute) {
+                                if (controller.text == salesManagerPro.selectedName) {
                                   controller.clear();
                                 }
                               },
@@ -329,16 +332,19 @@ class Cancelleddsrscreen extends StatelessWidget {
                                     shrinkWrap: true,
                                     itemCount: options.length,
                                     itemBuilder: (context, index) {
-                                      final RoutesForSalesManagerModel suggestion = options.elementAt(index);
+                                      final RouteOrExecutiveModel suggestion = options.elementAt(index);
                                       return ListTile(
-        
                                         title: Text(
-                                          suggestion.routeName,
+                                          suggestion.displayName,
                                           style: const TextStyle(
                                             fontSize: 14,
                                             fontFamily: "Poppins",
                                             color: Colors.black,
                                           ),
+                                        ),
+                                        subtitle: Text(
+                                          suggestion.type == 'route' ? 'Route' : 'Sales Executive',
+                                          style: const TextStyle(fontSize: 11, color: Colors.grey),
                                         ),
                                         onTap: () => onSelected(suggestion),
                                       );
@@ -348,9 +354,21 @@ class Cancelleddsrscreen extends StatelessWidget {
                               ),
                             );
                           },
-                          onSelected: (RoutesForSalesManagerModel suggestion) {
-                            salesManagerPro.selectRouteNumber(suggestion.routeName);
-                            salesManagerPro.cancelledDsrFilterRouteWise(suggestion.routeName);
+                          onSelected: (RouteOrExecutiveModel suggestion) {
+                            if(suggestion.type == 'route') {
+                              salesManagerPro.selectRouteNumber(
+                                suggestion.displayName, type: suggestion.type,
+                                displayName: suggestion.displayName,);
+                              salesManagerPro.cancelledDsrFilterRouteWise(
+                                  suggestion.displayName,suggestion.type);
+                            }
+                            else{
+                              salesManagerPro.selectRouteNumber(
+                                suggestion.id, type: suggestion.type,
+                                displayName: suggestion.displayName,);
+                              salesManagerPro.cancelledDsrFilterRouteWise(
+                                  suggestion.id,suggestion.type);
+                            }
                             FocusScope.of(context).unfocus(); // Unfocus after selection
                           },
                         ),
