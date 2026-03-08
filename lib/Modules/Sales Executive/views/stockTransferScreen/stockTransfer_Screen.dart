@@ -158,11 +158,12 @@ class StockTransferScreen extends StatelessWidget {
                                   salesExPro.getExecutiveApprovedCoupons(addedById);
                                   salesExPro.getExecutiveRejectedCoupons(addedById);
                                   value.updateStockTransferTab('Rejected');
-        
-                                  // OPTIONAL: if you want to fetch rejected list
-                                  // Provider.of<SalesExecutiveProvider>(context, listen: false)
-                                  //     .fetchRejectedStockTransfer(addedById);
-                                },
+
+
+    Provider.of<SalesExecutiveProvider>(context, listen: false)
+        .fetchRejectedStockTransfer(firstDate, endDate);
+    },
+
                               );
                             }
                           ),

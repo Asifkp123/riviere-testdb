@@ -72,6 +72,8 @@ class ProductModel {
   double price;
   double editedPrice;
   int salesCount;
+  int salesQty;
+  int facilityQty;
   bool isSelected;
   String plans;
   String productCategory;
@@ -103,7 +105,10 @@ class ProductModel {
       this.fetchedPrice,
       this.returnProductId,
       this.vatAmount,
-      ) : editedPrice = price,
+      {
+        this.salesQty = 0,
+        this.facilityQty = 0,
+      }): editedPrice = price,
         priceController = TextEditingController(text: price.toString());
 
   ProductModel copyWith({
@@ -113,6 +118,8 @@ class ProductModel {
     double? price,
     double? editedPrice,
     int? salesCount,
+    int? salesQty,
+    int? facilityQty,
     bool? isSelected,
     String? plans,
     String? productCategory,
@@ -142,6 +149,8 @@ class ProductModel {
       fetchedPrice ?? this.fetchedPrice,
       returnProductId ?? this.returnProductId,
       vatAmount ?? this.vatAmount,
+      salesQty: salesQty ?? this.salesQty,
+      facilityQty: facilityQty ?? this.facilityQty,
     )..priceController = priceController ?? this.priceController;
   }
 }
