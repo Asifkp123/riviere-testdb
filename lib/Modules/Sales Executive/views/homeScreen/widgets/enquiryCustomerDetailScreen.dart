@@ -219,7 +219,7 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                                           await provider.fetchSuppliers();
                                           final prefs = await SharedPreferences.getInstance();
                                           String jobRole= prefs.getString('job_role') ?? '';
-                                          final customerDetailsModel = await provider.getCustomerDetailsFromEnquiriesDepositPrice(customerData.enquiryId);
+                                          final customerDetailsModel = await provider.getCustomerDetailsFromEnquiriesDepositPrice(widget.customerData.enquiryId);
                                             if (customerDetailsModel != null) {
                                               provider.initializeControllers(customerDetailsModel);
                                               callNext(

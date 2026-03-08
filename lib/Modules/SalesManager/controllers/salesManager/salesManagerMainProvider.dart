@@ -10243,7 +10243,6 @@ resetFocDate(){
 
     if (querySnapshot.docs.isNotEmpty) {
       for (var doc in querySnapshot.docs) {
-        try {
           developer.log("Document Id ${doc.id}");
         var map = doc.data() as Map<String, dynamic>;
         String customerPhone = "";
