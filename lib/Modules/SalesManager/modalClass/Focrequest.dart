@@ -28,6 +28,7 @@ class FOCCombinedModel {
   final String? customerLong;
   final String? focStatus;
   final String? requestFrom;
+  final Map<String, dynamic>? petBottleProducts;
 
   FOCCombinedModel({
     this.id,
@@ -55,6 +56,7 @@ class FOCCombinedModel {
     this.customerLong,
     this.focStatus,
     this.requestFrom,
+    this.petBottleProducts,
   });
 
   factory FOCCombinedModel.fromData({
@@ -90,6 +92,7 @@ class FOCCombinedModel {
       customerLong: focData?['LONGITUDE']?.toString(),
       focStatus: focData?['STATUS']?.toString(),
       requestFrom: focData?['REQUEST_FROM']?.toString(),
+      petBottleProducts: focData['PET_BOTTLE_PRODUCTS'] as Map<String, dynamic>?,
     );
   }
 

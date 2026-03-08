@@ -260,7 +260,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       try {
         HashMap<String, Object> updateMap = HashMap();
         updateMap["NUMBER_OF_BOTTLES"] =
-            int.parse(enquiryCustomerFOCBottleCt.text);
+            int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
+
         updateMap["ENQUIRY_ID"] = enquiryId; // Link to current enquiry
         updateMap["ADDED_DATE"] = DateTime.now(); // Update timestamp
         updateMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
@@ -294,7 +295,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["ADDED_DATE"] = DateTime.now();
       focMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
       focMap["REMARKS"] = watchmanFocRemarkCt.text;
-      focMap["NUMBER_OF_BOTTLES"] = int.parse(enquiryCustomerFOCBottleCt.text);
+      focMap["NUMBER_OF_BOTTLES"] =
+          int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
       focMap["REGION"] = region;
       focMap["REGION_ID"] = regionId;
       focMap["ROUTE_NUMBER"] = route;
@@ -364,6 +366,134 @@ class SalesExecutiveProvider with ChangeNotifier {
       await db.collection("FOC_REQUESTS").doc(key).set(focMap);
       // showSuccessSnackBar(context, 'FOC bottle request sent successfully');
       isFocRequestSuccess = true;
+      notifyListeners();
+    }
+  }
+
+  bool isPetBottleFocRequestSuccess = false;
+  requestSendForPetBottleFOC(
+      BuildContext context,
+      String addedId,
+      String addedName,
+      String addedPhone,
+      String region,
+      String regionId,
+      String route,
+      String customerId,
+      String enquiryId) async {
+    // Check if Pet Bottle FOC request exists for this specific enquiry
+    final queryByEnquiry = await db
+        .collection("PETBOTTLE_FOC_REQUESTS")
+        .where("ENQUIRY_ID", isEqualTo: enquiryId)
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("IS_PET_BOTTLE_FOC", isEqualTo: true)
+        .get();
+
+    Map<String, dynamic> petBottlesFocMap = {};
+    for (var product in petBottleList) {
+      if (product.isSelected && product.focCount > 0) {
+        petBottlesFocMap[product.productName] = {
+          'PRODUCT_ID': product.productId,
+          'NAME': product.productName,
+          'FOC_QUANTITY': product.focCount,
+        };
+      }
+    }
+
+    if (queryByEnquiry.docs.isNotEmpty) {
+      final docId = queryByEnquiry.docs.first.id;
+      try {
+        HashMap<String, Object> updateMap = HashMap();
+        updateMap["PET_BOTTLE_PRODUCTS"] = petBottlesFocMap;
+        updateMap["ENQUIRY_ID"] = enquiryId;
+        updateMap["ADDED_DATE"] = DateTime.now();
+        updateMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+        updateMap["STATUS"] = "PENDING";
+        updateMap["ADDED_BY"] = addedId;
+        updateMap["ADDED_BY_NAME"] = addedName;
+        updateMap["ADDED_BY_PHONE"] = addedPhone;
+        updateMap["REMARKS"] = watchmanFocRemarkCt.text;
+        updateMap["IS_PET_BOTTLE_FOC"] = true;
+
+        await db
+            .collection("PETBOTTLE_FOC_REQUESTS")
+            .doc(docId)
+            .set(updateMap, SetOptions(merge: true));
+
+        isPetBottleFocRequestSuccess = true;
+        notifyListeners();
+      } catch (e) {
+        print("Error updating Pet Bottle FOC request: $e");
+        isPetBottleFocRequestSuccess = false;
+        notifyListeners();
+      }
+    } else {
+      String key = "PBFOC${DateTime.now().millisecondsSinceEpoch}";
+      HashMap<String, Object> focMap = HashMap();
+      focMap["ADDED_DATE"] = DateTime.now();
+      focMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+      focMap["REMARKS"] = watchmanFocRemarkCt.text;
+      focMap["NUMBER_OF_BOTTLES"] = 0;
+      focMap["IS_PET_BOTTLE_FOC"] = true;
+      focMap["PET_BOTTLE_PRODUCTS"] = petBottlesFocMap;
+      focMap["REGION"] = region;
+      focMap["REGION_ID"] = regionId;
+      focMap["ROUTE_NUMBER"] = route;
+      focMap["CUSTOMER_ID"] = customerId;
+      focMap["ENQUIRY_ID"] = enquiryId;
+      focMap["ADDED_BY"] = addedId;
+      focMap["ADDED_BY_NAME"] = addedName;
+      focMap["ADDED_BY_PHONE"] = addedPhone;
+      focMap["STATUS"] = "PENDING";
+      focMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
+      focMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
+      focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      focMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+      focMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+      focMap["SAME_AS_MOBILE"] = isSameAsMobile;
+      focMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      List<String> phoneNumbers = customerPhoneControllers
+          .map((controller) => controller.text.trim())
+          .toList();
+      focMap["CUSTOMER_PHONE"] = phoneNumbers.first.toString();
+      focMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
+      if (isSameAsMobile) {
+        focMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
+      } else {
+        focMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
+      }
+
+      focMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
+      focMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
+      focMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
+      focMap["BUILDING_NAME"] = enquiryCustomerBuildingNameCt.text;
+      focMap["BUILDING_NAME_SEARCH"] =
+          enquiryCustomerBuildingNameCt.text.toLowerCase();
+      focMap["BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
+      focMap["SECTION"] = enquiryCustomerBuildingSectionCt.text;
+      focMap["LOCATION"] = enquiryCustomerLocationCt.text;
+      focMap["BUILDING_ID"] = enquiryCustomerBuildingIdCt.text;
+      focMap["REQUIRED_BOTTLES"] = enquiryCustomerRequiredBottleCt.text.isEmpty
+          ? 0
+          : int.tryParse(enquiryCustomerRequiredBottleCt.text) ?? 0;
+      focMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
+      focMap["ROOM_NUMBER"] =
+          enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
+      focMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
+      focMap["VACATION_STATUS"] = "NO";
+      focMap["DELIVERY_DAY"] = selectedDeliveryDays;
+      focMap["CUSTOMER_PRICE"] = waterPrice;
+      focMap["LATITUDE"] = enquiryBuildingLocationLatitude;
+      focMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
+      focMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
+      focMap["CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+      focMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
+      focMap["FOLLOW_UP_DATE_MILLIS"] =
+          enquiryFollowUpDate.millisecondsSinceEpoch;
+      focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      focMap["REQUEST_FROM"] = 'ENQUIRY';
+      await db.collection("PETBOTTLE_FOC_REQUESTS").doc(key).set(focMap);
+      isPetBottleFocRequestSuccess = true;
       notifyListeners();
     }
   }
@@ -2137,8 +2267,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("enquiryCustomerFOCBottleCt.text ");
     int focBottles = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
     if (focBottles > 0) {
-      print("zzzzzzzzzzzzzzzz");
       await requestSendForFocWatchMan(context, userId, userName, userPhone,
+          region, regionId, route, customerId, enquiryId);
+    }
+
+    bool anyPetBottleFoc =
+        petBottleList.any((p) => p.isSelected && p.focCount > 0);
+    if (anyPetBottleFoc) {
+      await requestSendForPetBottleFOC(context, userId, userName, userPhone,
           region, regionId, route, customerId, enquiryId);
     }
 
@@ -2404,6 +2540,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           'NAME': petBottle.productName,
           'PRICE': petBottle.price,
           'QUANTITY': petBottle.salesCount,
+          'FOC_QUANTITY': petBottle.focCount,
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
         };
@@ -3805,6 +3942,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     isPetBottleCustomer = false;
     isCreditCustomer = false;
     phoneExistsMap.clear();
+    for (var product in petBottleList) {
+      product.isSelected = false;
+      product.salesCount = 0;
+      product.focCount = 0;
+      product.focController.text = "0";
+      product.productSaleQuantity.clear();
+    }
 
     isBachelor = false;
     _localSerialNumbers.clear();
@@ -4051,6 +4195,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         'NAME': petBottle.productName,
         'PRICE': petBottle.price,
         'QUANTITY': petBottle.salesCount,
+        'FOC': petBottle.focCount,
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
       };
@@ -4359,6 +4504,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PRICE': petBottle.price,
         'IMAGE_URL': petBottle.productImage,
         'QUANTITY': petBottle.salesCount,
+        'FOC': petBottle.focCount,
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
         'RETURN_PRODUCT_ID': petBottle.returnProductId,
@@ -21676,6 +21822,21 @@ class SalesExecutiveProvider with ChangeNotifier {
     final period = hour >= 12 ? 'PM' : 'AM';
     final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
     return "$displayHour:$minute $period";
+  }
+
+  void validateAndSetPetBottleFoc(ProductModel product, String value) {
+    if (value.isEmpty) {
+      product.focCount = 0;
+      product.focController.text = "";
+    } else {
+      int? count = int.tryParse(value);
+      if (count != null && count >= 0) {
+        product.focCount = count;
+      } else {
+        product.focController.text = product.focCount.toString();
+      }
+    }
+    notifyListeners();
   }
 }
 
