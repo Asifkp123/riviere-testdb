@@ -428,7 +428,7 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                 if (customer.inHandProducts != null) ...[
                   const SizedBox(height: 8),
                   Align(
-                    alignment: AlignmentGeometry.centerLeft,
+                    alignment: Alignment.centerLeft,
                       child: _buildInHandProductsRow(customer.inHandProducts!)),
                 ],
               ],
