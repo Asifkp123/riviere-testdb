@@ -152,8 +152,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 print('${(customerDetailsModel?.extraRequestedCount??0)} Extraaa ');
 
                 if (customerDetailsModel != null) {
-                  bool isDeliveryToday = salesmanPro
-                      .isDeliveryToday(salesmanPro.dateController.text);
+                  bool isDeliveryToday = salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
 
                   if (isDeliveryToday) {
                     salesExecutivePro.clearQrControllers();
@@ -171,8 +170,12 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                         customerId: customerDetailsModel.customerId);
                     salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
                     salesmanPro.setMFocDetails((customerDetailsModel.extraRequestedMFOCCount??0));
+                    log("Start getCustomerCoupons 222222222222");
+                    log(widget.from );
 
                     if (widget.from != 'salesman' && widget.from != 'driver') {
+                      log("3333333333");
+
                       hideCustomLoader(context);
                       await Future.delayed(const Duration(milliseconds: 200));
 
