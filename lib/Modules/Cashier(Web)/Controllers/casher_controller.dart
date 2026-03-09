@@ -18881,10 +18881,13 @@ class CashierProvider with ChangeNotifier {
           unitPrice * qty,
         );
 
-        if (isCash) {
+        double cashFromBill = (billData['CASH'] ?? 0).toDouble();
+        if (cashFromBill > 0) {
           updateSalesmanData(
-              sid, sname, sroute, 'TOTAL_CASH', (billData['CASH'] ?? 0).toDouble());
+              sid, sname, sroute, 'TOTAL_CASH', cashFromBill);
+        }
 
+        if (isCash) {
           updateSalesmanData(
               sid, sname, sroute, 'TOTAL_5GLN_CASH', qty * unitPrice);
         }
@@ -18892,7 +18895,6 @@ class CashierProvider with ChangeNotifier {
         /// ✅ NEW TOTAL CASH WITHOUT VAT USING UNIT PRICE
         // updateSalesmanData(
         //     sid, sname, sroute, 'TOTAL_CASH_NO_VAT', qty * unitPrice);
-
 
         if (isCard) {
           updateSalesmanData(
@@ -18947,6 +18949,71 @@ class CashierProvider with ChangeNotifier {
 
       salesByCashSummaryRows = [];
 
+      DateTime startDate = DateTime(selectedCashierDateTime.year,
+          selectedCashierDateTime.month, selectedCashierDateTime.day);
+      DateTime endDate = DateTime(
+          selectedCashierDateTime.year,
+          selectedCashierDateTime.month,
+          selectedCashierDateTime.day,
+          23,
+          59,
+          59,
+          999);
+
+      for (var sid in salesmanGroups.keys) {
+        if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+          if (sid != staffId) continue;
+        } else if (!isRouteReportSelected &&
+            searchStaffId.isNotEmpty &&
+            searchStaffId != "All") {
+          if (sid != searchStaffId) continue;
+        }
+
+        var results = await Future.wait([
+          db.collection("SHORTAGE_OR_EXCESS")
+              .where("ADDED_BY_ID", isEqualTo: sid)
+              .where("TYPE", isEqualTo: "Shortage")
+              .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
+              .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+              .get(),
+          db.collection("SHORTAGE_OR_EXCESS")
+              .where("ADDED_BY_ID", isEqualTo: sid)
+              .where("TYPE", isEqualTo: "COUPON_RECEIVED")
+              .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+              .get(),
+          db.collection("SERVICE_AGREEMENTS")
+              .where("ADDED_BY_ID", isEqualTo: sid)
+              .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
+              .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+              .get()
+        ]);
+
+        double shortage = 0;
+        for (var doc in results[0].docs) {
+          List<dynamic> prods = doc.data()["OTHER_PRODUCTS"] ?? [];
+          for (var p in prods) {
+            shortage += (p["PRICE"] ?? 0.0).toDouble() * (p["quantity"] ?? 0);
+          }
+        }
+
+        double couponCash = 0;
+        for (var doc in results[1].docs) {
+          couponCash += (doc.data()["CASH"] ?? 0.0).toDouble();
+        }
+
+        double returnAmt = 0;
+        for (var doc in results[2].docs) {
+          returnAmt += (doc.data()["RETURN_AMOUNT"] ?? 0.0).toDouble();
+        }
+
+        salesmanGroups[sid]!['SHORTAGE_AMNT'] = shortage;
+        salesmanGroups[sid]!['COUPON_REC_CASH'] = couponCash;
+        salesmanGroups[sid]!['DEPOSIT_RETURN'] = returnAmt;
+      }
+
       Map<String, double> totals = {
         'CASH_SALE_QTY': 0,
         'CR_SALE_QTY': 0,
@@ -18985,7 +19052,12 @@ class CashierProvider with ChangeNotifier {
             data['COUPON_FOC'] +
             data['COUPON_LEAF'];
 
-        data['LIQUID_CASH'] = data['TOTAL_CASH'];
+        double totalCash = (data['TOTAL_CASH'] ?? 0.0).toDouble();
+        double shortage = (data['SHORTAGE_AMNT'] ?? 0.0).toDouble();
+        double couponCash = (data['COUPON_REC_CASH'] ?? 0.0).toDouble();
+        double depReturn = (data['DEPOSIT_RETURN'] ?? 0.0).toDouble();
+
+        data['LIQUID_CASH'] = (totalCash + couponCash + shortage) - depReturn.abs();
 
         salesByCashSummaryRows.add(data);
 
