@@ -812,6 +812,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                           // ✅ Always restore field to dsrReturnCount only
                                           // Never use soldFocBottles here — FOC has its own separate field
+
                                           salesManPro.updateReturnDsrAndFocController(widget.customerData);
                                           salesManPro.notifyListeners();
                                         },
