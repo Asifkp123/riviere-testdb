@@ -5766,6 +5766,104 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ── Pet Bottle FOC controls ──────────────────────────────────────────────
+
+  Future<void> incrementProductFoc(
+    BuildContext context,
+    String productName,
+    String productId,
+    int maxApproved,
+  ) async {
+    final index = petBottlesWithTissueList
+        .indexWhere((e) => e.productName == productName);
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
+    }
+
+    final selectedId = await getUnifiedRouteId(context);
+    if (selectedId == null) {
+      showWarningSnackBar(context, '⚠️ Route ID not found');
+      return;
+    }
+    final int stockCount = await getStockCount(selectedId, productId);
+
+    if (petBottlesWithTissueList[index].focCount + 1 > maxApproved) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Cannot exceed approved FOC count ($maxApproved)',
+      );
+      return;
+    }
+    if (petBottlesWithTissueList[index].focCount + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+      return;
+    }
+
+    petBottlesWithTissueList[index].focCount++;
+    petBottlesWithTissueList[index].focController.text =
+        petBottlesWithTissueList[index].focCount.toString();
+    notifyListeners();
+  }
+
+  Future<void> decrementProductFoc(
+    BuildContext context,
+    String productName,
+    String productId,
+  ) async {
+    final index = petBottlesWithTissueList
+        .indexWhere((e) => e.productName == productName);
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
+    }
+    if (petBottlesWithTissueList[index].focCount <= 0) return;
+
+    petBottlesWithTissueList[index].focCount--;
+    petBottlesWithTissueList[index].focController.text =
+        petBottlesWithTissueList[index].focCount.toString();
+    notifyListeners();
+  }
+
+  Future<void> setProductFocQuantity(
+    BuildContext context,
+    int quantity,
+    String productId,
+    int maxApproved,
+  ) async {
+    final index =
+        petBottlesWithTissueList.indexWhere((e) => e.productId == productId);
+    if (index == -1) return;
+
+    final selectedId = await getUnifiedRouteId(context);
+    if (selectedId == null) {
+      showWarningSnackBar(context, '⚠️ Route ID not found');
+      return;
+    }
+    final int stockCount = await getStockCount(selectedId, productId);
+
+    if (quantity > maxApproved) {
+      showWarningSnackBar(
+          context, '⚠️ Cannot exceed approved FOC count ($maxApproved)');
+      petBottlesWithTissueList[index].focCount = 0;
+      petBottlesWithTissueList[index].focController.text = '0';
+    } else if (quantity > stockCount) {
+      showWarningSnackBar(
+          context, '⚠️ Only $stockCount items available in stock');
+      petBottlesWithTissueList[index].focCount = 0;
+      petBottlesWithTissueList[index].focController.text = '0';
+    } else {
+      petBottlesWithTissueList[index].focCount = quantity;
+      petBottlesWithTissueList[index].focController.text = quantity.toString();
+    }
+    notifyListeners();
+  }
+
+  // ────────────────────────────────────────────────────────────────────────
+
   bool isAgreementGenerated = false;
   notifyAgreementPdf(bool value) {
     isAgreementGenerated = value;
@@ -7328,6 +7426,28 @@ class SalesManProvider extends ChangeNotifier {
       );
       index++;
     }
+
+    // ── Add approved FOC items (price = 0) to the bill ─────────────────────
+    final focPetBottles =
+        petBottlesWithTissueList.where((e) => e.focCount > 0).toList();
+    for (var product in focPetBottles) {
+      String productKey = "${baseTime}_foc_$index";
+      productsMap[productKey] = {
+        'AGREEMENT_TYPE': 'FOC',
+        'BILL_ID': "${customerData.route}_$key",
+        'PRODUCT_ID': product.productId,
+        'NAME': product.productName,
+        'IMAGE_URL': product.productImage,
+        'PRICE': 0,
+        'QUANTITY': product.focCount,
+        'PLAN': product.plans,
+        'CATEGORY': product.productCategory,
+        'PRODUCT_VAT_AMOUNT_TOTAL': 0,
+        'RETURN_PRODUCT_ID': product.returnProductId,
+      };
+      index++;
+    }
+    // ───────────────────────────────────────────────────────────────────────
 
     // for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
     //   productsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);

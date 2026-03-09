@@ -6598,7 +6598,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (matchedBuilding != null) {
       enquiryCustomerBuildingNameCt.text = matchedBuilding.buildingName;
       enquiryCustomerBuildingNumberCt.text = matchedBuilding.buildingNumber;
-      enquiryCustomerLocationCt.text = matchedBuilding.location;
+      enquiryCustomerLocationCt.text = matchedBuilding.location??'';
     } else {
       print("elsecoming not clear.......................");
       // enquiryCustomerLocationCt.clear();

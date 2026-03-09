@@ -480,6 +480,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       ),
                                     );
                                   }
+                                  // ── Pet bottle FOC rows ──
+                                  for (var item in salesManPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: '${item.productName} (FOC)',
+                                        saleType: "FOC",
+                                        price: 0.0,
+                                        quantity: item.focCount,
+                                        amount: 0.0,
+                                      ),
+                                    );
+                                  }
 
                                   for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
                                     tableItems.add(
@@ -1396,6 +1408,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       ),
                                     );
                                   }
+                                  // ── Pet bottle FOC rows ──
+                                  for (var item in salesManPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: '${item.productName} (FOC)',
+                                        saleType: "FOC",
+                                        price: 0.0,
+                                        quantity: item.focCount,
+                                        amount: 0.0,
+                                      ),
+                                    );
+                                  }
                                   /// coupons
                                   for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
                                     tableItems.add(
@@ -1942,6 +1966,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                           price: item.price,
                                           quantity: item.salesCount,
                                           amount: item.price * item.salesCount,
+                                        ),
+                                      );
+                                    }
+                                    // ── Pet bottle FOC rows ──
+                                    for (var item in salesManPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+                                      tableItems.add(
+                                        SalesTableItem(
+                                          itemName: '${item.productName} (FOC)',
+                                          saleType: "FOC",
+                                          price: 0.0,
+                                          quantity: item.focCount,
+                                          amount: 0.0,
                                         ),
                                       );
                                     }
@@ -2795,6 +2831,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                             price: item.price,
                                             quantity: item.salesCount,
                                             amount: item.price * item.salesCount,
+                                          ),
+                                        );
+                                      }
+                                      // ── Pet bottle FOC rows ──
+                                      for (var item in salesManPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+                                        tableItems.add(
+                                          SalesTableItem(
+                                            itemName: '${item.productName} (FOC)',
+                                            saleType: "FOC",
+                                            price: 0.0,
+                                            quantity: item.focCount,
+                                            amount: 0.0,
                                           ),
                                         );
                                       }
