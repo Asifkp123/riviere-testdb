@@ -3049,7 +3049,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                   salesmanPro: salesmanPro,
                                   totalAmount: widget.totalAmount,
                                   userPhone: widget.userPhone,
-                                  agreementType: salesmanPro.serviceAgreementType(widget.customerData),showInvoice: (widget.customerData.extraRequestedCount??0)>0?true:false,
+                                  agreementType: salesmanPro.serviceAgreementType(widget.customerData),
+                                  showInvoice: ((widget.customerData.extraRequestedCount??0)>0)||(widget.customerData.extraRequestedMFOCCount??0)>0?true:false,
                                   showDeliveryNote: showDeliveryNote,
                                 );
 

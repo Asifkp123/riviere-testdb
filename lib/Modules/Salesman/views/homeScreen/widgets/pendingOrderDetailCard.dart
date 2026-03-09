@@ -168,8 +168,10 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                         customerId: customerDetailsModel.customerId);
                     salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
                     salesmanPro.setMFocDetails((customerDetailsModel.extraRequestedMFOCCount??0));
-
+                    print(widget.from);
+                    print("fdfffffffffffff");
                     if (widget.from != 'salesman' && widget.from != 'driver') {
+
                       hideCustomLoader(context);
                       await Future.delayed(const Duration(milliseconds: 200));
 
