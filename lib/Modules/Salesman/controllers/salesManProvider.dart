@@ -7006,7 +7006,7 @@ print('ffffffffffffff');
       String phoneOrderId) async {
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
-    if (selectedSaleAgreements.contains(AgreementType.extra) || (customerData.extraRequestedCount??0)>0) {
+    if (selectedSaleAgreements.contains(AgreementType.extra) || (customerData.extraRequestedCount??0)>0  || (customerData.extraRequestedMFOCCount??0)>0) {
       print("sdffffffffffffffff ");
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];

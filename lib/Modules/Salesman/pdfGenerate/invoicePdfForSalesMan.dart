@@ -8497,7 +8497,7 @@ class ServiceAgreementsPdfExportInDb {
     // Add table headers
     bool isLostAdjustment = agreementData.lostProductsNotGiven != null &&
         agreementData.lostProductsNotGiven!.isNotEmpty;
-print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra}");
+print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC ${agreementData.fiveGallonBottle.mFocExtra}");
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
@@ -8537,6 +8537,20 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra}");
             ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
             : '0',
         agreementData.fiveGallonBottle.focExtra.toString(),
+        agreementType == "Lost"
+            ? (agreementData.fiveGallonBottle.facility *
+            agreementData.fiveGallonBottle.depositPrice)
+            .toStringAsFixed(2)
+            : '0.00',
+      ]);
+    }if ((agreementData.fiveGallonBottle.mFocExtra ?? 0 )> 0) {
+      tableData.add([
+        'M-FOC Extra',
+        'Facility',
+        agreementType == "Lost"
+            ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
+            : '0',
+        agreementData.fiveGallonBottle.mFocExtra.toString(),
         agreementType == "Lost"
             ? (agreementData.fiveGallonBottle.facility *
             agreementData.fiveGallonBottle.depositPrice)
@@ -11985,6 +11999,25 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra}");
             _buildTableDataCell(slNo.toString(), font: font),
             _buildTableDataCell('FOC Water', font: font),
             _buildTableDataCell(summaryData.focBottles.toString(), font: font),
+            _buildTableDataCell('0.00', font: font),
+            _buildTableDataCell('0.00', font: font),
+            _buildTableDataCell('5%', font: font),
+            _buildTableDataCell('0.00', font: font),
+            _buildTableDataCell('0.00', font: font),
+          ],
+        ),
+      );
+      slNo++;
+    }
+
+    // Add MFOC Water
+    if (summaryData.mFocBottles > 0) {
+      rows.add(
+        pw.TableRow(
+          children: [
+            _buildTableDataCell(slNo.toString(), font: font),
+            _buildTableDataCell('M-FOC Water', font: font),
+            _buildTableDataCell(summaryData.mFocBottles.toString(), font: font),
             _buildTableDataCell('0.00', font: font),
             _buildTableDataCell('0.00', font: font),
             _buildTableDataCell('5%', font: font),
