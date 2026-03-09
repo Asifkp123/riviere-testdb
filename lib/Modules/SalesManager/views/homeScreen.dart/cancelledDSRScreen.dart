@@ -493,6 +493,27 @@ class Cancelleddsrscreen extends StatelessWidget {
                                               .fromSalesManagerCancelledDsr(item),
                                           showContactButtons: true,
                                         ),
+                                        item.salesexecutiveRemark.isEmpty?SizedBox():sizedBoxHT15,
+                                        item.salesexecutiveRemark.isEmpty?SizedBox.shrink():  Padding(
+                                          padding: const EdgeInsets.only(left: 6),
+                                          child: Text_Widget(
+                                            text: 'Exectuive Remark',
+                                            textAlign: TextAlign.left,
+                                            color: black5454,
+                                            fontSize: font10,
+                                            fontweight: wt500,
+                                          ),
+                                        ),
+                                        item.salesexecutiveRemark.isEmpty?SizedBox.shrink(): Padding(
+                                          padding: const EdgeInsets.only(left: 6),
+                                          child: Text_Widget(
+                                            text: item.salesexecutiveRemark.isEmpty?'':item.salesexecutiveRemark,
+                                            textAlign: TextAlign.left,
+                                            color: Colors.black,
+                                            fontSize: font12,
+                                            fontweight: wt500,
+                                          ),
+                                        ),
 
                                       ],
                                     ),

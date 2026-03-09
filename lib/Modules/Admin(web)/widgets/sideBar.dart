@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../controllers/admin_controllers.dart';
 import '../controllers/admin_web_controller.dart';
 import '../views/LoginScreen/loginScreen.dart';
@@ -30,6 +31,7 @@ class SidebarForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
+    final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context,listen: false);
     final authProvider = Provider.of<AuthProviderForAdmin>(context,listen: false);
     final adminProvider = Provider.of<AdminProvider>(context,listen: false);
     final adminWebProvider = Provider.of<AdminWebProvider>(context,listen: false);
@@ -98,6 +100,8 @@ class SidebarForAdmin extends StatelessWidget {
               label: 'Phone Order',
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
+                // salesExecutiveProvider.repairCustomerDatesInBatches();
+
                 sidebarProvider.setSelectedIndex(1);
                 adminProvider.refresh(context);
                 // adminProvider.fetchAllPhoneOrdersForAdmin();

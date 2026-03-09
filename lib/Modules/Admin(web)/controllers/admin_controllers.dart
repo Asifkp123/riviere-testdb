@@ -185,90 +185,26 @@ class AdminProvider with ChangeNotifier {
         }
 
         // ---- Handle Products ----
-        // if (map['PRODUCTS'] is Map<String, dynamic>) {
-        //   try {
-        //     final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
-        //
-        //     for (var entry in productsMap.entries) {
-        //       // final productId = entry.key; // Not used in original logic
-        //       final productData = Map<String, dynamic>.from(entry.value);
-        //
-        //       final planType = (productData["PLAN"] ?? '').toString();
-        //       final category = (productData["CATEGORY"] ?? '').toString();
-        //       final productName = (productData["NAME"] ?? '').toString();
-        //       final imageUrl = (productData["IMAGE_URL"] ?? '').toString();
-        //       final quantity = (productData["QUANTITY"] ?? 0).toDouble();
-        //       final price = (productData["PRICE"] ?? 0).toDouble();
-        //
-        //       // Include Accessories, Pet Bottles, Dispensers and other relevant categories
-        //       if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES" ||
-        //            category == "Water Dispenser" || category == "Dispenser" || category == "Cooler") &&
-        //            productName != "Tissue (5pcs)") {
-        //         // Use product name as the unique key instead of productId to group same products
-        //         final uniqueKey = productName;
-        //
-        //         results['products'].putIfAbsent(uniqueKey, () => {
-        //           'name': productName,
-        //           'image': imageUrl,
-        //           'price': price,
-        //           'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
-        //           'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
-        //           'total': 0.0,
-        //           'totalCount': 0.0
-        //         });
-        //
-        //         final product = results['products'][uniqueKey];
-        //
-        //         if (existingCustomer == "YES" && agreementType.isEmpty) {
-        //           if (planType == "Facility") {
-        //             product['facility']['issued'] += quantity;
-        //           } else if (planType == "Sale") {
-        //             product['sale']['issued'] += quantity;
-        //           }
-        //         } else {
-        //           if (planType == "Facility") {
-        //             (isNewOrExtra)
-        //                 ? product['facility']['issued'] += quantity
-        //                 : (agreementType == "LOST")
-        //                     ? product['facility']['issued'] -= quantity
-        //                     : (agreementType == "RETURN" || agreementType == "CANCEL")
-        //                         ? product['facility']['return'] += quantity
-        //                         : null;
-        //           } else if (planType == "Sale") {
-        //             (isNewOrExtra)
-        //                 ? product['sale']['issued'] += quantity
-        //                 : (agreementType == "LOST")
-        //                     ? product['sale']['issued'] -= quantity
-        //                     : (agreementType == "RETURN" || agreementType == "CANCEL")
-        //                         ? product['sale']['return'] += quantity
-        //                         : null;
-        //           }
-        //         }
-        //       }
-        //     }
-        //   } catch (e, stackTrace) {
-        //     debugPrint('Error parsing PRODUCTS: $e');
-        //     debugPrintStack(stackTrace: stackTrace);
-        //   }
-        // }
-        // ---- Handle Products ----
         if (map['PRODUCTS'] is Map<String, dynamic>) {
           try {
             final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
 
             for (var entry in productsMap.entries) {
+              // final productId = entry.key; // Not used in original logic
               final productData = Map<String, dynamic>.from(entry.value);
 
+              final planType = (productData["PLAN"] ?? '').toString();
               final category = (productData["CATEGORY"] ?? '').toString();
               final productName = (productData["NAME"] ?? '').toString();
               final imageUrl = (productData["IMAGE_URL"] ?? '').toString();
+              final quantity = (productData["QUANTITY"] ?? 0).toDouble();
               final price = (productData["PRICE"] ?? 0).toDouble();
 
-              if ((category == "Accessories" || category == "Pet Bottles" ||
-                  category == "PET BOTTLES" || category == "Water Dispenser" ||
-                  category == "Dispenser" || category == "Cooler") &&
-                  productName != "Tissue (5pcs)") {
-
+              // Include Accessories, Pet Bottles, Dispensers and other relevant categories
+              if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES" ||
+                   category == "Water Dispenser" || category == "Dispenser" || category == "Cooler") &&
+                   productName != "Tissue (5pcs)") {
+                // Use product name as the unique key instead of productId to group same products
                 final uniqueKey = productName;
 
                 results['products'].putIfAbsent(uniqueKey, () => {
@@ -278,69 +214,34 @@ class AdminProvider with ChangeNotifier {
                   'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
                   'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
                   'total': 0.0,
-                  'totalCount': 0.0,
+                  'totalCount': 0.0
                 });
 
                 final product = results['products'][uniqueKey];
 
-                // ---- NEW structure: nested facility/sale objects ----
-                final hasFacilityNode = productData['facility'] is Map;
-                final hasSaleNode = productData['sale'] is Map;
-
-                if (hasFacilityNode || hasSaleNode) {
-                  // New structure — read from nested facility/sale maps
-                  final facilityQty = hasFacilityNode
-                      ? ((productData['facility'] as Map)['QUANTITY'] ?? 0).toDouble()
-                      : 0.0;
-                  final saleQty = hasSaleNode
-                      ? ((productData['sale'] as Map)['QUANTITY'] ?? 0).toDouble()
-                      : 0.0;
-
-                  if (existingCustomer == "YES" && agreementType.isEmpty) {
-                    product['facility']['issued'] += facilityQty;
-                    product['sale']['issued'] += saleQty;
-                  } else {
-                    if (isNewOrExtra) {
-                      product['facility']['issued'] += facilityQty;
-                      product['sale']['issued'] += saleQty;
-                    } else if (agreementType == "LOST") {
-                      product['facility']['issued'] -= facilityQty;
-                      product['sale']['issued'] -= saleQty;
-                    } else if (agreementType == "RETURN" || agreementType == "CANCEL") {
-                      product['facility']['return'] += facilityQty;
-                      product['sale']['return'] += saleQty;
-                    }
+                if (existingCustomer == "YES" && agreementType.isEmpty) {
+                  if (planType == "Facility") {
+                    product['facility']['issued'] += quantity;
+                  } else if (planType == "Sale") {
+                    product['sale']['issued'] += quantity;
                   }
-
                 } else {
-                  // Old structure — fallback to PLAN + QUANTITY for backwards compatibility
-                  final planType = (productData["PLAN"] ?? '').toString();
-                  final quantity = (productData["QUANTITY"] ?? 0).toDouble();
-
-                  if (existingCustomer == "YES" && agreementType.isEmpty) {
-                    if (planType == "Facility") {
-                      product['facility']['issued'] += quantity;
-                    } else {
-                      product['sale']['issued'] += quantity;
-                    }
-                  } else {
-                    if (planType == "Facility") {
-                      isNewOrExtra
-                          ? product['facility']['issued'] += quantity
-                          : agreementType == "LOST"
-                          ? product['facility']['issued'] -= quantity
-                          : (agreementType == "RETURN" || agreementType == "CANCEL")
-                          ? product['facility']['return'] += quantity
-                          : null;
-                    } else {
-                      isNewOrExtra
-                          ? product['sale']['issued'] += quantity
-                          : agreementType == "LOST"
-                          ? product['sale']['issued'] -= quantity
-                          : (agreementType == "RETURN" || agreementType == "CANCEL")
-                          ? product['sale']['return'] += quantity
-                          : null;
-                    }
+                  if (planType == "Facility") {
+                    (isNewOrExtra)
+                        ? product['facility']['issued'] += quantity
+                        : (agreementType == "LOST")
+                            ? product['facility']['issued'] -= quantity
+                            : (agreementType == "RETURN" || agreementType == "CANCEL")
+                                ? product['facility']['return'] += quantity
+                                : null;
+                  } else if (planType == "Sale") {
+                    (isNewOrExtra)
+                        ? product['sale']['issued'] += quantity
+                        : (agreementType == "LOST")
+                            ? product['sale']['issued'] -= quantity
+                            : (agreementType == "RETURN" || agreementType == "CANCEL")
+                                ? product['sale']['return'] += quantity
+                                : null;
                   }
                 }
               }
@@ -350,6 +251,7 @@ class AdminProvider with ChangeNotifier {
             debugPrintStack(stackTrace: stackTrace);
           }
         }
+        // ---- Handle Products ----
       }
 
       // ---- Final calculations ----
@@ -915,8 +817,8 @@ class AdminProvider with ChangeNotifier {
         prod.price,
         prod.returnProductId,
         0.0,
-        salesQty: isFacility ? 0 : prod.quantity,
-        facilityQty: isFacility ? prod.quantity : 0,
+        salesQty: prod.salesQty,
+        facilityQty: prod.facilityQty,
       );
     }).toList();
 
@@ -1068,6 +970,439 @@ class AdminProvider with ChangeNotifier {
 
   bool updateAgreementLoader = false;
 
+//   Future<void> submitUnifiedAgreementAd(BuildContext context, {
+//     required CustomerDetailsModel customerData,
+//     String? phoneOrderId,
+//   }) async {
+//     updateAgreementLoader = true;
+//     notifyListeners();
+//     try {
+//       print(customerData.customerId);
+//       print("customerData.customerId");
+//       final userData = await getUserData();
+//       String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
+//
+//       // 1. Identify Extra items
+//       // Map<String, dynamic> extraProducts = {};
+//       // int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd) ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd) : 0;
+//       // int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd) ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd) : 0;
+//       // double extraAmount = 0;
+//       //
+//       // // Calculate extra amount for bottles (if applicable)
+//       // extraAmount += extraDeposit * customerData.customerPrice;
+//       //
+//       // for (var item in currentProductsAd) {
+//       //   int initialQty = originalProductsMapAd[item.productId] ?? 0;
+//       //   if (item.salesCount > initialQty) {
+//       //     int diff = item.salesCount - initialQty;
+//       //     extraProducts[item.productId] = {
+//       //       "NAME": item.productName,
+//       //       "QUANTITY": diff,
+//       //       "PLAN": item.plans,
+//       //       "PRICE": item.price,
+//       //       "IMAGE_URL": item.productImage,
+//       //       "CATEGORY": item.productCategory,
+//       //     };
+//       //     double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
+//       //     extraAmount += diff * itemPrice;
+//       //   }
+//       // }
+//       //
+//       // // 2. Identify Cancel items
+//       // Map<String, dynamic> cancelProducts = {};
+//       // int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd) ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd) : 0;
+//       // int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd) ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd) : 0;
+//       // int cancelBottlesTotal = cancelDeposit + cancelFacility;
+//       // double cancelAmount = 0;
+//       //
+//       // for (var item in currentProductsAd) {
+//       //   int initialQty = originalProductsMapAd[item.productId] ?? 0;
+//       //   if (item.salesCount < initialQty) {
+//       //     int diff = initialQty - item.salesCount;
+//       //     cancelProducts[item.productId] = {
+//       //       "NAME": item.productName,
+//       //       "QUANTITY": diff,
+//       //       "PLAN": item.plans,
+//       //       "PRICE": item.price,
+//       //       "IMAGE_URL": item.productImage,
+//       //       "CATEGORY": item.productCategory,
+//       //     };
+//       //     cancelAmount += diff * item.price;
+//       //   }
+//       // }
+// // 1. Identify Extra items
+//       Map<String, dynamic> extraProducts = {};
+//       int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd)
+//           ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd)
+//           : 0;
+//       int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd)
+//           ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd)
+//           : 0;
+//       double extraAmount = 0;
+//
+//       extraAmount += extraDeposit * customerData.customerPrice;
+//
+//       for (var item in currentProductsAd) {
+//         final origTotal = originalProductsMapAd[item.productId] ?? 0;
+//         final origPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+//
+//         final origSaleQty = (origPlan == 'Facility') ? 0 : origTotal;
+//         final origFacilityQty = (origPlan == 'Facility') ? origTotal : 0;
+//
+//         final extraSale = (item.salesQty > origSaleQty) ? item.salesQty - origSaleQty : 0;
+//         final extraFac = (item.facilityQty > origFacilityQty) ? item.facilityQty - origFacilityQty : 0;
+//
+//         if (extraSale > 0 || extraFac > 0) {
+//           extraProducts[item.productId] = {
+//             "NAME": item.productName,
+//             "SALE_QUANTITY": extraSale,
+//             "FACILITY_QUANTITY": extraFac,
+//             "PRICE": item.price,
+//             "IMAGE_URL": item.productImage,
+//             "CATEGORY": item.productCategory,
+//           };
+//           extraAmount += extraSale * item.price; // facility is free
+//         }
+//       }
+//
+// // 2. Identify Cancel items
+//       Map<String, dynamic> cancelProducts = {};
+//       int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd)
+//           ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd)
+//           : 0;
+//       int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd)
+//           ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd)
+//           : 0;
+//       int cancelBottlesTotal = cancelDeposit + cancelFacility;
+//       double cancelAmount = 0;
+//
+//       for (var item in currentProductsAd) {
+//         final origTotal = originalProductsMapAd[item.productId] ?? 0;
+//         final origPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+//
+//         final origSaleQty = (origPlan == 'Facility') ? 0 : origTotal;
+//         final origFacilityQty = (origPlan == 'Facility') ? origTotal : 0;
+//
+//         final cancelSale = (item.salesQty < origSaleQty) ? origSaleQty - item.salesQty : 0;
+//         final cancelFac = (item.facilityQty < origFacilityQty) ? origFacilityQty - item.facilityQty : 0;
+//
+//         if (cancelSale > 0 || cancelFac > 0) {
+//           cancelProducts[item.productId] = {
+//             "NAME": item.productName,
+//             "SALE_QUANTITY": cancelSale,
+//             "FACILITY_QUANTITY": cancelFac,
+//             "PRICE": item.price,
+//             "IMAGE_URL": item.productImage,
+//             "CATEGORY": item.productCategory,
+//           };
+//           cancelAmount += cancelSale * item.price;
+//         }
+//       }
+//       // 3. Submit Extra Agreement if any
+//       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
+//         String docId = "${timestamp}_EXTRA";
+//         Map<String, dynamic> extraMap = {
+//           "AGREEMENT_ID": docId,
+//           "CUSTOMER_ID": customerData.customerId,
+//           "CUSTOMER_NAME": customerData.customerName,
+//           "AGREEMENT_TYPE": "EXTRA",
+//           "ADDED_BY_ID": userData["userId"] ?? "",
+//           "ADDED_BY_NAME": userData["userName"] ?? "",
+//           "STATUS": "COMPLETED",
+//           "FIVE_GALLON_BOTTLE": {
+//             "DEPOSIT": extraDeposit,
+//             "FACILITY": extraFacility,
+//             // "DEPOSIT_PRICE": customerData.customerPrice,
+//           },
+//           "PRODUCTS": extraProducts,
+//           "TOTAL_AMOUNT": extraAmount,
+//         };
+//         await db.collection("SERVICE_AGREEMENTS").doc(docId).set(extraMap);
+//       }
+//
+//       // 4. Submit Lost Agreement if any (used for decrements)
+//       if (cancelBottlesTotal > 0 || cancelProducts.isNotEmpty) {
+//         String docId = "${timestamp}_LOST";
+//         Map<String, dynamic> lostMap = {
+//           "AGREEMENT_ID": docId,
+//           "CUSTOMER_ID": customerData.customerId,
+//           "CUSTOMER_NAME": customerData.customerName,
+//           "AGREEMENT_TYPE": "LOST",
+//           "ADDED_BY_ID": userData["userId"] ?? "",
+//           "ADDED_BY_NAME": userData["userName"] ?? "",
+//           "STATUS": "COMPLETED",
+//           "FIVE_GALLON_BOTTLE": {
+//             "DEPOSIT": cancelDeposit,
+//             "FACILITY": cancelFacility,
+//           },
+//           "PRODUCTS": cancelProducts,
+//           "TOTAL_AMOUNT": cancelAmount,
+//         };
+//         await db.collection("SERVICE_AGREEMENTS").doc(docId).set(lostMap);
+//       }
+//
+//       // 5. Identify Coupon changes
+//       bool couponsChanged = false;
+//       for (var entry in customerCouponsAd.entries) {
+//         final original = originalCouponsMapAd[entry.key];
+//         if (original != null &&
+//             (original["STOCK"] != entry.value.currentStock ||
+//              original["LEAF"] != entry.value.totalLeaf)) {
+//           couponsChanged = true;
+//           break;
+//         }
+//       }
+//
+//       // Fix productsChanged to use salesQty/facilityQty
+//       bool productsChanged = false;
+//       for (var item in currentProductsAd) {
+//         final origTotal = originalProductsMapAd[item.productId] ?? 0;
+//         final origPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+//         final origSaleQty = (origPlan == 'Facility') ? 0 : origTotal;
+//         final origFacilityQty = (origPlan == 'Facility') ? origTotal : 0;
+//         if (item.salesQty != origSaleQty || item.facilityQty != origFacilityQty) {
+//           productsChanged = true;
+//           break;
+//         }
+//       }
+//
+//
+//
+//       if ((extraDeposit > 0 || extraFacility > 0) ||
+//           (cancelBottlesTotal > 0) ||
+//           productsChanged ||
+//           couponsChanged ||
+//           availableCouponsAd.any((c) => c.isSelected ?? false)) {
+//
+//         // 5. ALSO Update the CUSTOMERS document to keep it in sync
+//         Map<String, dynamic> updatedProductsMap = {};
+//         for (var p in currentProductsAd) {
+//           if (p.salesQty > 0 || p.facilityQty > 0) {
+//             updatedProductsMap[p.productId] = {
+//               "PRODUCT_ID": p.productId,
+//               "NAME": p.productName,
+//               "PRICE": p.price,
+//               "IMAGE_URL": p.productImage,
+//               "CATEGORY": p.productCategory,
+//               "facility": {
+//                 "QUANTITY": p.facilityQty,
+//                 "PRICE": 0.0,
+//               },
+//               "sale": {
+//                 "QUANTITY": p.salesQty,
+//                 "PRICE": p.price,
+//               },
+//             };
+//           }
+//         }
+//
+//         // 6. Update coupons if any changes were made
+//         // if (customerCouponsAd.isNotEmpty) {
+//         //   for (var entry in customerCouponsAd.entries) {
+//         //     await db
+//         //         .collection("CUSTOMERS")
+//         //         .doc(customerData.customerId)
+//         //         .collection("COUPONS")
+//         //         .doc(entry.key)
+//         //         .update({
+//         //       "CURRENT_STOCK": entry.value.currentStock,
+//         //       "TOTAL_LEAF": entry.value.totalLeaf,
+//         //     });
+//         //   }
+//         // }
+//         if (customerCouponsAd.isNotEmpty) {
+//           for (var entry in customerCouponsAd.entries) {
+//             try {
+//               // print("STEP 6 — couponId=${entry.key}, inOriginal=${originalCouponsMapAd.containsKey(entry.key)}, stock=${entry.value.currentStock}, leaf=${entry.value.totalLeaf}");
+//
+//               final docRef = db
+//                   .collection("CUSTOMERS")
+//                   .doc(customerData.customerId)
+//                   .collection("COUPONS")
+//                   .doc(entry.key);
+//
+//               if (originalCouponsMapAd.containsKey(entry.key)) {
+//                 // Existed before — update only
+//                 await docRef.update({
+//                   "CURRENT_STOCK": entry.value.currentStock,
+//                   "TOTAL_LEAF": entry.value.totalLeaf,
+//                 });
+//                 // print("STEP 6 — updated existing coupon ${entry.key} ");
+//               } else {
+//                 // New coupon — set full doc
+//                 await docRef.set({
+//                   'BOTTLE_COUNT': entry.value.leafCount,
+//                   'COUPON_ID': entry.value.couponId,
+//                   'IMAGE_URL': entry.value.imageUrl,
+//                   'COUPON_PRICE': entry.value.price,
+//                   'OFFER_PRICE': entry.value.offerPrice,
+//                   'LEAF_COUNT': entry.value.leafCount,
+//                   'TOTAL_LEAF': entry.value.totalLeaf,
+//                   'CURRENT_STOCK': entry.value.currentStock,
+//                   'NAME': entry.value.name,
+//                   'REGION': entry.value.region,
+//                   'SYMBOL': entry.value.symbol,
+//                   'USED_LEAF_COUNT': 0,
+//                 });
+//                 // print("STEP 6 — set new coupon ${entry.key} ");
+//               }
+//             } catch (e) {
+//               print("=== STEP 6 FAILED for coupon ${entry.key} : $e ===");
+//               rethrow;
+//             }
+//           }
+//         }
+//         // 7. Purchase new coupons
+//         final selectedNewCoupons = availableCouponsAd.where((c) => c.isSelected ?? false).toList();
+//         if (selectedNewCoupons.isNotEmpty) {
+//           for (var coupon in selectedNewCoupons) {
+//             Map<String, dynamic> couponDataToStore = {
+//               'BOTTLE_COUNT': coupon.leafCount, // Assuming 1 leaf = 1 bottle for these books
+//               'COUPON_ID': coupon.couponId,
+//               'IMAGE_URL': coupon.imageUrl,
+//               'COUPON_PRICE': coupon.price,
+//               'OFFER_PRICE': coupon.offerPrice,
+//               'LEAF_COUNT': coupon.leafCount,
+//               'TOTAL_LEAF': coupon.leafCount,
+//               'CURRENT_STOCK': coupon.leafCount,
+//               'NAME': coupon.name,
+//               'REGION': coupon.region,
+//               'SYMBOL': coupon.symbol,
+//               'USED_LEAF_COUNT': 0,
+//             };
+//           print(customerData.customerId);
+//           print('sdjbghdbghjdsbghj');
+//             // Check if customer already has this coupon to add to it
+//             // otherwise set new
+//             // final docRef = db
+//             //     .collection("CUSTOMERS")
+//             //     .doc(customerData.customerId)
+//             //     .collection("COUPONS")
+//             //     .doc(coupon.couponId);
+//             //
+//             // final doc = await docRef.get();
+//             // if (doc.exists) {
+//             //   final existingData = doc.data()!;
+//             //   int existingTotal = (existingData['TOTAL_LEAF'] ?? 0).toInt();
+//             //   int existingStock = (existingData['CURRENT_STOCK'] ?? 0).toInt();
+//             //
+//             //   await docRef.set({
+//             //     'TOTAL_LEAF': existingTotal + coupon.leafCount,
+//             //     'CURRENT_STOCK': existingStock + coupon.leafCount,
+//             //   },SetOptions(merge: true));
+//             // } else {
+//             //   await docRef.set(couponDataToStore);
+//             // }
+//
+//             // Record Purchase
+//             String purchaseId = "${timestamp}_${coupon.couponId}";
+//             Map<String, dynamic> purchaseMap = {
+//               "PURCHASE_ID": purchaseId,
+//               "CUSTOMER_ID": customerData.customerId,
+//               "CUSTOMER_NAME": customerData.customerName,
+//               "COUPON_ID": coupon.couponId,
+//               "COUPON_NAME": coupon.name,
+//               "COUPON_PRICE": coupon.price,
+//               "QUANTITY": 1,
+//               "TOTAL_AMOUNT": coupon.price,
+//               "ADDED_BY_ID": userData["userId"] ?? "",
+//               "ADDED_BY_NAME": userData["userName"] ?? "",
+//               "ADDED_TIME": FieldValue.serverTimestamp(),
+//               "STATUS": "COMPLETED",
+//             };
+//             await db.collection("COUPON_PURCHASE_DETAILS").doc(purchaseId).set(purchaseMap);
+//           }
+//         }
+//
+//         // 7. Recalculate 'inHandProducts' structure which Customer Care widgets rely on
+//         // First wait for the new agreement(s) to be fully available (minor delay for safety)
+//         await Future.delayed(const Duration(milliseconds: 500));
+//         await fetchInHandProducts(customerData.customerId);
+//
+//         await db.collection("CUSTOMERS").doc(customerData.customerId).update({
+//           "FIVE_GALLON_BOTTLE": {
+//             "DEPOSIT": currentFiveGallonDepositAd,
+//             "FACILITY": currentFiveGallonFacilityAd,
+//             "TOTAL_PRICE": (currentFiveGallonDepositAd + currentFiveGallonFacilityAd) * customerBottlePriceAd,
+//             "TOTAL_COUNT": (currentFiveGallonDepositAd + currentFiveGallonFacilityAd).toDouble(),
+//             "DEPOSIT_PRICE": customerBottlePriceAd,
+//           },
+//           "PRODUCTS": updatedProductsMap,
+//           "inHandProducts": inHandProductData, // Use the recalculated results
+//           "UPDATED_AT": FieldValue.serverTimestamp(),
+//         });
+//
+//         // 8. Log the update to UPDATE_AGREEMENTS
+//         String updateDocId = "${timestamp}_UPDATE";
+//         Map<String, dynamic> updateHistoryMap = {
+//           "ENQUIRY_ID": updateDocId,
+//           "CUSTOMER_CATEGORY": customerData.classification,
+//           "BUILDING_NAME": customerData.buildingName,
+//           "BUILDING_ID": customerData.buildingId,
+//           "CUSTOMER_NAME": customerData.customerName,
+//           "CUSTOMER_PHONE": customerData.customerPhone,
+//           "CUSTOMER_ID": customerData.customerId,
+//           "ROUTE_NUMBER": customerData.route,
+//           "BUILDING_NUMBER": customerData.buildingNumber,
+//           "DND_STATUS": customerData.dndStatus,
+//           "RECENTLY_ADDED": "NO",
+//           "VACATION_STATUS": customerData.vacationRemarks.isNotEmpty ? "YES" : "NO",
+//           "ENQUIRY_STATUS": "COMPLETED",
+//           "FOLLOWUP_STATUS": "COMPLETED",
+//           "ROOM_NUMBER": customerData.roomNumber,
+//           "FLOOR": customerData.floor,
+//           "REQUIRED_BOTTLES": currentFiveGallonDepositAd,
+//           "DSR_BOTTLES": currentFiveGallonFacilityAd,
+//           "CUSTOMER_PRICE": customerData.customerPrice,
+//           "VAT_AMOUNT": customerData.totalVatAmount,
+//           "ENQUIRY_DATE": FieldValue.serverTimestamp(),
+//           "FOLLOW_UP_DATE": FieldValue.serverTimestamp(),
+//           "ADDED_DATE": FieldValue.serverTimestamp(),
+//           "WHATSAPP_NUMBER": customerData.whatsappNumber,
+//           "DELIVERY_DAY": customerData.serviceDay,
+//           "EMAIL_ID": customerData.email,
+//           "LOCATION": customerData.location,
+//           "STREET_NAME": customerData.streetName,
+//           "MAIN_ROAD": customerData.mainRoad,
+//           "ADDED_BY_NAME": userData["userName"] ?? "",
+//           "ADDED_BY_ID": userData["userId"] ?? "",
+//           "LATITUDE": customerData.latitude,
+//           "LONGITUDE": customerData.longitude,
+//           "ADDED_ADMIN_TYPE": userData["job_role"] ?? "Admin",
+//           "REGION": customerData.region,
+//           "LAND_MARK": customerData.landMark,
+//           "REMARKS": customerData.remarks,
+//           "SECTION": customerData.section ?? "",
+//           "CUSTOMER_STATUS": customerData.customerStatus,
+//           "CUSTOMER_TAX_CATEGORY": customerData.customerTaxCategory ?? "",
+//           "PRODUCTS": updatedProductsMap,
+//           "COUPON_DATA": customerData.coupons,
+//           "UPDATED_AT": FieldValue.serverTimestamp(),
+//         };
+//         await db.collection("UPDATE_AGREEMENTS").doc(updateDocId).set(updateHistoryMap);
+//
+//         ScaffoldMessenger.of(context).showSnackBar(
+//           const SnackBar(
+//                   backgroundColor: Colors.green,
+//               content: Text('Agreement updated successfully')),
+//         );
+//         Navigator.pop(context);
+//       } else {
+//         ScaffoldMessenger.of(context).showSnackBar(
+//           const SnackBar(
+//               backgroundColor: Colors.red,
+//               content: Text('No changes detected')),
+//         );
+//       }
+//
+//     } catch (e) {
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         SnackBar(content: Text('Failed to update agreement: $e')),
+//       );
+//     }
+//     updateAgreementLoader = false;
+//     notifyListeners();
+//   }
   Future<void> submitUnifiedAgreementAd(BuildContext context, {
     required CustomerDetailsModel customerData,
     String? phoneOrderId,
@@ -1081,121 +1416,54 @@ class AdminProvider with ChangeNotifier {
       String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
 
       // 1. Identify Extra items
-      // Map<String, dynamic> extraProducts = {};
-      // int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd) ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd) : 0;
-      // int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd) ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd) : 0;
-      // double extraAmount = 0;
-      //
-      // // Calculate extra amount for bottles (if applicable)
-      // extraAmount += extraDeposit * customerData.customerPrice;
-      //
-      // for (var item in currentProductsAd) {
-      //   int initialQty = originalProductsMapAd[item.productId] ?? 0;
-      //   if (item.salesCount > initialQty) {
-      //     int diff = item.salesCount - initialQty;
-      //     extraProducts[item.productId] = {
-      //       "NAME": item.productName,
-      //       "QUANTITY": diff,
-      //       "PLAN": item.plans,
-      //       "PRICE": item.price,
-      //       "IMAGE_URL": item.productImage,
-      //       "CATEGORY": item.productCategory,
-      //     };
-      //     double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
-      //     extraAmount += diff * itemPrice;
-      //   }
-      // }
-      //
-      // // 2. Identify Cancel items
-      // Map<String, dynamic> cancelProducts = {};
-      // int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd) ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd) : 0;
-      // int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd) ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd) : 0;
-      // int cancelBottlesTotal = cancelDeposit + cancelFacility;
-      // double cancelAmount = 0;
-      //
-      // for (var item in currentProductsAd) {
-      //   int initialQty = originalProductsMapAd[item.productId] ?? 0;
-      //   if (item.salesCount < initialQty) {
-      //     int diff = initialQty - item.salesCount;
-      //     cancelProducts[item.productId] = {
-      //       "NAME": item.productName,
-      //       "QUANTITY": diff,
-      //       "PLAN": item.plans,
-      //       "PRICE": item.price,
-      //       "IMAGE_URL": item.productImage,
-      //       "CATEGORY": item.productCategory,
-      //     };
-      //     cancelAmount += diff * item.price;
-      //   }
-      // }
-// 1. Identify Extra items
       Map<String, dynamic> extraProducts = {};
-      int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd)
-          ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd)
-          : 0;
-      int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd)
-          ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd)
-          : 0;
+      int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd) ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd) : 0;
+      int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd) ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd) : 0;
       double extraAmount = 0;
 
+      // Calculate extra amount for bottles (if applicable)
       extraAmount += extraDeposit * customerData.customerPrice;
 
       for (var item in currentProductsAd) {
-        final origTotal = originalProductsMapAd[item.productId] ?? 0;
-        final origPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
-
-        final origSaleQty = (origPlan == 'Facility') ? 0 : origTotal;
-        final origFacilityQty = (origPlan == 'Facility') ? origTotal : 0;
-
-        final extraSale = (item.salesQty > origSaleQty) ? item.salesQty - origSaleQty : 0;
-        final extraFac = (item.facilityQty > origFacilityQty) ? item.facilityQty - origFacilityQty : 0;
-
-        if (extraSale > 0 || extraFac > 0) {
+        int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        if (item.salesCount > initialQty) {
+          int diff = item.salesCount - initialQty;
           extraProducts[item.productId] = {
             "NAME": item.productName,
-            "SALE_QUANTITY": extraSale,
-            "FACILITY_QUANTITY": extraFac,
+            "QUANTITY": diff,
+            "PLAN": item.plans,
             "PRICE": item.price,
             "IMAGE_URL": item.productImage,
             "CATEGORY": item.productCategory,
           };
-          extraAmount += extraSale * item.price; // facility is free
+          double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
+          extraAmount += diff * itemPrice;
         }
       }
 
-// 2. Identify Cancel items
+      // 2. Identify Cancel items
       Map<String, dynamic> cancelProducts = {};
-      int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd)
-          ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd)
-          : 0;
-      int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd)
-          ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd)
-          : 0;
+      int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd) ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd) : 0;
+      int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd) ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd) : 0;
       int cancelBottlesTotal = cancelDeposit + cancelFacility;
       double cancelAmount = 0;
 
       for (var item in currentProductsAd) {
-        final origTotal = originalProductsMapAd[item.productId] ?? 0;
-        final origPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
-
-        final origSaleQty = (origPlan == 'Facility') ? 0 : origTotal;
-        final origFacilityQty = (origPlan == 'Facility') ? origTotal : 0;
-
-        final cancelSale = (item.salesQty < origSaleQty) ? origSaleQty - item.salesQty : 0;
-        final cancelFac = (item.facilityQty < origFacilityQty) ? origFacilityQty - item.facilityQty : 0;
-
-        if (cancelSale > 0 || cancelFac > 0) {
+        int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        if (item.salesCount < initialQty) {
+          int diff = initialQty - item.salesCount;
           cancelProducts[item.productId] = {
             "NAME": item.productName,
-            "SALE_QUANTITY": cancelSale,
-            "FACILITY_QUANTITY": cancelFac,
+            "QUANTITY": diff,
+            "PLAN": item.plans,
             "PRICE": item.price,
             "IMAGE_URL": item.productImage,
             "CATEGORY": item.productCategory,
           };
-          cancelAmount += cancelSale * item.price;
+          cancelAmount += diff * item.price;
         }
       }
+
       // 3. Submit Extra Agreement if any
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
         String docId = "${timestamp}_EXTRA";
@@ -1245,26 +1513,21 @@ class AdminProvider with ChangeNotifier {
         final original = originalCouponsMapAd[entry.key];
         if (original != null &&
             (original["STOCK"] != entry.value.currentStock ||
-             original["LEAF"] != entry.value.totalLeaf)) {
+                original["LEAF"] != entry.value.totalLeaf)) {
           couponsChanged = true;
           break;
         }
       }
 
-      // Fix productsChanged to use salesQty/facilityQty
       bool productsChanged = false;
       for (var item in currentProductsAd) {
-        final origTotal = originalProductsMapAd[item.productId] ?? 0;
-        final origPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
-        final origSaleQty = (origPlan == 'Facility') ? 0 : origTotal;
-        final origFacilityQty = (origPlan == 'Facility') ? origTotal : 0;
-        if (item.salesQty != origSaleQty || item.facilityQty != origFacilityQty) {
+        int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        String initialPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+        if (item.salesCount != initialQty || item.plans != initialPlan) {
           productsChanged = true;
           break;
         }
       }
-
-
 
       if ((extraDeposit > 0 || extraFacility > 0) ||
           (cancelBottlesTotal > 0) ||
@@ -1273,25 +1536,54 @@ class AdminProvider with ChangeNotifier {
           availableCouponsAd.any((c) => c.isSelected ?? false)) {
 
         // 5. ALSO Update the CUSTOMERS document to keep it in sync
+        // Map<String, dynamic> updatedProductsMap = {};
+        // for (var p in currentProductsAd) {
+        //   updatedProductsMap[p.productId] = {
+        //     "PRODUCT_ID": p.productId,
+        //     "NAME": p.productName,
+        //     "PRICE": p.price,
+        //     "QUANTITY": p.salesQty+ p.facilityQty,
+        //     "PLAN": p.plans,
+        //     "CATEGORY": p.productCategory,
+        //     "IMAGE_URL": p.productImage,
+        //   };
+        // }
+
         Map<String, dynamic> updatedProductsMap = {};
         for (var p in currentProductsAd) {
-          if (p.salesQty > 0 || p.facilityQty > 0) {
-            updatedProductsMap[p.productId] = {
-              "PRODUCT_ID": p.productId,
-              "NAME": p.productName,
-              "PRICE": p.price,
-              "IMAGE_URL": p.productImage,
-              "CATEGORY": p.productCategory,
-              "facility": {
-                "QUANTITY": p.facilityQty,
-                "PRICE": 0.0,
-              },
-              "sale": {
-                "QUANTITY": p.salesQty,
-                "PRICE": p.price,
-              },
-            };
-          }
+          updatedProductsMap[p.productId] = {
+            "PRODUCT_ID": p.productId,
+            "NAME": p.productName,
+            "PRICE": p.price,
+            "QUANTITY": p.salesQty + p.facilityQty, // total (kept for backward compat)
+            "SALE_QUANTITY": p.salesQty,             // new
+            "FACILITY_QUANTITY": p.facilityQty,      // new
+            "PLAN": p.plans,
+            "CATEGORY": p.productCategory,
+            "IMAGE_URL": p.productImage,
+          };
+        }
+        Map<String, dynamic> inHandProductsProducts = {};
+        for (var p in currentProductsAd) {
+          final uniqueKey = p.productName;
+          inHandProductsProducts[uniqueKey] = {
+            'name': p.productName,
+            'image': p.productImage,
+            'price': p.price,
+            'facility': {
+              'issued': p.facilityQty.toDouble(),
+              'return': 0.0,
+              'net': p.facilityQty.toDouble(),
+            },
+            'sale': {
+              'issued': p.salesQty.toDouble(),
+              'return': 0.0,
+              'net': p.salesQty.toDouble(),
+              'total': p.salesQty * p.price,
+            },
+            'total': p.salesQty * p.price,
+            'totalCount': (p.salesQty + p.facilityQty).toDouble(),
+          };
         }
 
         // 6. Update coupons if any changes were made
@@ -1368,8 +1660,8 @@ class AdminProvider with ChangeNotifier {
               'SYMBOL': coupon.symbol,
               'USED_LEAF_COUNT': 0,
             };
-          print(customerData.customerId);
-          print('sdjbghdbghjdsbghj');
+            print(customerData.customerId);
+            print('sdjbghdbghjdsbghj');
             // Check if customer already has this coupon to add to it
             // otherwise set new
             // final docRef = db
@@ -1426,8 +1718,10 @@ class AdminProvider with ChangeNotifier {
             "DEPOSIT_PRICE": customerBottlePriceAd,
           },
           "PRODUCTS": updatedProductsMap,
-          "inHandProducts": inHandProductData, // Use the recalculated results
-          "UPDATED_AT": FieldValue.serverTimestamp(),
+          "inHandProducts": {
+            ...inHandProductData,
+            "products": inHandProductsProducts,
+          },          "UPDATED_AT": FieldValue.serverTimestamp(),
         });
 
         // 8. Log the update to UPDATE_AGREEMENTS
@@ -1481,7 +1775,7 @@ class AdminProvider with ChangeNotifier {
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-                  backgroundColor: Colors.green,
+              backgroundColor: Colors.green,
               content: Text('Agreement updated successfully')),
         );
         Navigator.pop(context);
@@ -1501,7 +1795,6 @@ class AdminProvider with ChangeNotifier {
     updateAgreementLoader = false;
     notifyListeners();
   }
-
 
   Future<Map<String, String?>> getUserData() async {
     final prefs = await SharedPreferences.getInstance();
