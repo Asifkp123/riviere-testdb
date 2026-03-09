@@ -2434,13 +2434,28 @@ class SalesManProvider extends ChangeNotifier {
   /// Updates the returnDsrAndFocCt controller based on actual dsrReturnCount and soldFocBottles values
   /// This ensures the combined Return field shows: dsrReturnCount + soldFocBottles
   void updateReturnDsrAndFocController(CustomerDetailsModel customerData) {
+    log("5.1.1: updateReturnDsrAndFocController called");
+    log("5.1.2: customerData.extraRequestedCount = ${customerData.extraRequestedCount}");
+    log("5.1.3: customerData.extraRequestedMFOCCount = ${customerData.extraRequestedMFOCCount}");
+
     final extra = customerData.extraRequestedCount ?? 0;
+    log("5.1.4: extra = $extra");
+
     final mFocCount = customerData.extraRequestedMFOCCount ?? 0;
+    log("5.1.5: mFocCount = $mFocCount");
+
+    log("5.1.6: dsrReturnCount = $dsrReturnCount");
+    log("5.1.7: soldFocBottles = $soldFocBottles");
 
     final result = (dsrReturnCount + soldFocBottles) - extra - mFocCount;
+    log("5.1.8: Calculation: ($dsrReturnCount + $soldFocBottles) - $extra - $mFocCount = $result");
 
     // If result < 0, use 0
-    returnDsrAndFocCt.text = (result < 0 ? 0 : result).toString();
+    final finalValue = result < 0 ? 0 : result;
+    log("5.1.9: finalValue = $finalValue (result was negative: ${result < 0})");
+
+    returnDsrAndFocCt.text = finalValue.toString();
+    log("5.1.10: returnDsrAndFocCt.text set to: ${returnDsrAndFocCt.text}");
   }
   int _approvedFocCount = 0;
 
@@ -5086,50 +5101,92 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   clearSaleDetailsControllers(CustomerDetailsModel? customerData) {
+    log("Reach Line No 1: clearSaleDetailsControllers called");
     selectedCoupons.clear();
+    log("Reach Line No 2: selectedCoupons cleared");
     _isProcessing = false;
+    log("Reach Line No 3: _isProcessing set to false");
     phoneOrderPaymentStatus = '';
+    log("Reach Line No 4: phoneOrderPaymentStatus cleared");
     bankTransferAmount = 0;
+    log("Reach Line No 5: bankTransferAmount set to 0");
     returnDsrCt.text = "0";
+    log("Reach Line No 6: returnDsrCt cleared");
     focSelectedCountCT.text = "0";
+    log("Reach Line No 7: focSelectedCountCT cleared");
     updateReturnDsrAndFocController(customerData!);
+    log("Reach Line No 8: updateReturnDsrAndFocController called");
     selectedPaymentTypes = [];
+    log("Reach Line No 9: selectedPaymentTypes cleared");
     selectedSaleAgreements = [];
+    log("Reach Line No 10: selectedSaleAgreements cleared");
     selectedSalePaymentType = '';
+    log("Reach Line No 11: selectedSalePaymentType cleared");
     isCancelAgreement = "";
+    log("Reach Line No 12: isCancelAgreement cleared");
     errorText1 = null;
+    log("Reach Line No 13: errorText1 set to null");
     errorText2 = null;
+    log("Reach Line No 14: errorText2 set to null");
     errorText3 = null;
+    log("Reach Line No 15: errorText3 set to null");
     salesDetailsGrandTotal = 0;
+    log("Reach Line No 16: salesDetailsGrandTotal reset");
     extraAgreementGrandTotal = 0;
+    log("Reach Line No 17: extraAgreementGrandTotal reset");
     returnAgreementGrandTotal = 0;
+    log("Reach Line No 18: returnAgreementGrandTotal reset");
     lostAgreementGrandTotal = 0;
+    log("Reach Line No 19: lostAgreementGrandTotal reset");
     cancelAgreementGrandTotal = 0;
+    log("Reach Line No 20: cancelAgreementGrandTotal reset");
     cancelAgreementTotalAmount = 0;
+    log("Reach Line No 21: cancelAgreementTotalAmount reset");
     cancelAgreementLostGrandTotal = 0;
+    log("Reach Line No 22: cancelAgreementLostGrandTotal reset");
     cancelAgreementDepositReturnAmount = 0;
+    log("Reach Line No 23: cancelAgreementDepositReturnAmount reset");
     extraFiveGallonDepositQty = 0;
+    log("Reach Line No 24: extraFiveGallonDepositQty reset");
     extraFiveGallonFacilityQty = 0;
+    log("Reach Line No 25: extraFiveGallonFacilityQty reset");
     fiveGallonReturnQuantity = 0;
+    log("Reach Line No 26: fiveGallonReturnQuantity reset");
     lostDepositQuantity = 0;
+    log("Reach Line No 27: lostDepositQuantity reset");
     dsrSaleCount = 0;
+    log("Reach Line No 28: dsrSaleCount reset");
     soldFocBottles = 0;
+    log("Reach Line No 29: soldFocBottles reset");
     soldMfocBottles = 0;
+    log("Reach Line No 30: soldMfocBottles reset");
     numberOfCoupons = 0;
+    log("Reach Line No 31: numberOfCoupons reset");
     focSelectedCountCT.text = "0";
+    log("Reach Line No 32: focSelectedCountCT reset");
     mFocSelectedCountCT.text = "0";
+    log("Reach Line No 33: mFocSelectedCountCT reset");
     dsrReturnCount = 0;
+    log("Reach Line No 34: dsrReturnCount reset");
     couponViewMore = false;
+    log("Reach Line No 35: couponViewMore set to false");
     isAgreementGenerated = false;
+    log("Reach Line No 36: isAgreementGenerated set to false");
     checkGrandAmountEqual = false;
+    log("Reach Line No 37: checkGrandAmountEqual set to false");
     for (var element in petBottlesWithTissueList) {
+      log("Reach Line No 38: Clearing petBottlesWithTissueList item");
       element.isSelected = false;
       element.salesCount = 0;
     }
+    log("Reach Line No 39: petBottlesWithTissueList loop completed");
     for (var element in couponsDataList) {
+      log("Reach Line No 40: Clearing couponsDataList item");
       element.isSelected = false;
     }
+    log("Reach Line No 41: couponsDataList loop completed");
     notifyListeners();
+    log("Reach Line No 42: notifyListeners called");
   }
 
   clearProducts() {
