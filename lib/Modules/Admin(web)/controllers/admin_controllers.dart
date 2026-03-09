@@ -1424,20 +1424,43 @@ class AdminProvider with ChangeNotifier {
       // Calculate extra amount for bottles (if applicable)
       extraAmount += extraDeposit * customerData.customerPrice;
 
+      // for (var item in currentProductsAd) {
+      //   int initialQty = originalProductsMapAd[item.productId] ?? 0;
+      //   if (item.salesCount > initialQty) {
+      //     int diff = item.salesCount - initialQty;
+      //     extraProducts[item.productId] = {
+      //       "NAMEE": item.productName,
+      //       "QUANTITY": diff,
+      //       "PLAN": item.plans,
+      //       "PRICE": item.price,
+      //       "IMAGE_URL": item.productImage,
+      //       "CATEGORY": item.productCategory,
+      //     };
+      //     double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
+      //     extraAmount += diff * itemPrice;
+      //   }
+      // }
       for (var item in currentProductsAd) {
-        int initialQty = originalProductsMapAd[item.productId] ?? 0;
-        if (item.salesCount > initialQty) {
-          int diff = item.salesCount - initialQty;
-          extraProducts[item.productId] = {
+        // int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        if ((item.facilityQty) != 0) {
+          extraProducts["${item.productId}_0"] = {
             "NAME": item.productName,
-            "QUANTITY": diff,
-            "PLAN": item.plans,
+            "QUANTITY": item.facilityQty,
+            "PLAN": "Facility",
             "PRICE": item.price,
             "IMAGE_URL": item.productImage,
             "CATEGORY": item.productCategory,
           };
-          double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
-          extraAmount += diff * itemPrice;
+        }
+        if ((item.salesQty) != 0) {
+          extraProducts["${item.productId}_1"] = {
+            "NAME": item.productName,
+            "QUANTITY": item.salesQty,
+            "PLAN": "Sale",
+            "PRICE": item.price,
+            "IMAGE_URL": item.productImage,
+            "CATEGORY": item.productCategory,
+          };
         }
       }
 
@@ -1463,17 +1486,23 @@ class AdminProvider with ChangeNotifier {
           cancelAmount += diff * item.price;
         }
       }
-
+      final SharedPreferences pref = await SharedPreferences.getInstance();
+       String? adminPhone = pref.getString("adminPhone",);
+       String? adminName = pref.getString('adminName',);
+       String? adminId = pref.getString('adminId',);
       // 3. Submit Extra Agreement if any
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
-        String docId = "${timestamp}_EXTRA";
+        String docId = timestamp;
         Map<String, dynamic> extraMap = {
+          "ADDED_DATE": FieldValue.serverTimestamp(),
+          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           "AGREEMENT_ID": docId,
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
+          "CUSTOMER_PHONE": customerData.customerPhone,
           "AGREEMENT_TYPE": "EXTRA",
-          "ADDED_BY_ID": userData["userId"] ?? "",
-          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_ID": adminId ?? "",
+          "ADDED_BY_NAME": adminName ?? "",
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": extraDeposit,
@@ -1551,18 +1580,43 @@ class AdminProvider with ChangeNotifier {
 
         Map<String, dynamic> updatedProductsMap = {};
         for (var p in currentProductsAd) {
-          updatedProductsMap[p.productId] = {
-            "PRODUCT_ID": p.productId,
-            "NAME": p.productName,
-            "PRICE": p.price,
-            "QUANTITY": p.salesQty + p.facilityQty, // total (kept for backward compat)
-            "SALE_QUANTITY": p.salesQty,             // new
-            "FACILITY_QUANTITY": p.facilityQty,      // new
-            "PLAN": p.plans,
-            "CATEGORY": p.productCategory,
-            "IMAGE_URL": p.productImage,
-          };
+          if ((p.facilityQty) != 0) {
+            updatedProductsMap['${p.productId}_0'] = {
+              "LAST_MODIFIED": FieldValue.serverTimestamp(),
+              "PRODUCT_ID": p.productId,
+              "NAME": p.productName,
+              "PRICE": p.price,
+              "PRODUCT_VAT_AMOUNT_TOTAL": p.vatAmount,
+              "QUANTITY": p.facilityQty,
+              "PLAN": "Facility",
+              "CATEGORY": p.productCategory,
+              "IMAGE_URL": p.productImage,
+              "ROUTE_NUMBER": customerData.route,
+              "REGION": customerData.region,
+              "REGION_ID": customerData.regionId,
+              "CUSTOMER_ID": customerData.customerId,
+            };
+          }
+
+          if ((p.salesQty) != 0) {
+            updatedProductsMap['${p.productId}_1'] = {
+              "LAST_MODIFIED": FieldValue.serverTimestamp(),
+              "PRODUCT_ID": p.productId,
+              "NAME": p.productName,
+              "PRICE": p.price,
+              "PRODUCT_VAT_AMOUNT_TOTAL": p.vatAmount,
+              "QUANTITY": p.salesQty,
+              "PLAN": "Sale",
+              "CATEGORY": p.productCategory,
+              "IMAGE_URL": p.productImage,
+              "ROUTE_NUMBER": customerData.route,
+              "REGION": customerData.region,
+              "REGION_ID": customerData.regionId,
+              "CUSTOMER_ID": customerData.customerId,
+            };
+          }
         }
+
         Map<String, dynamic> inHandProductsProducts = {};
         for (var p in currentProductsAd) {
           final uniqueKey = p.productName;
@@ -1710,6 +1764,7 @@ class AdminProvider with ChangeNotifier {
         await fetchInHandProducts(customerData.customerId);
 
         await db.collection("CUSTOMERS").doc(customerData.customerId).update({
+          "DSR_BOTTLES": currentFiveGallonDepositAd + currentFiveGallonFacilityAd,
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": currentFiveGallonDepositAd,
             "FACILITY": currentFiveGallonFacilityAd,

@@ -8276,6 +8276,9 @@ print('ffffffffffffff');
       if (extraFields != null) ...extraFields,
     });
 
+    print(updateFiveGallonMap as Map<String, dynamic>);
+    print('sahdbahbfdhfbdfh');
+
     await db
         .collection("CUSTOMERS")
         .doc(customerData.customerId)
@@ -9194,7 +9197,7 @@ print('ffffffffffffff');
   bool isProcessingF = false;
   Future<void> incrementFiveGallonFacility(BuildContext context) async {
     print("Incrementing facility qty...");
-    if (isProcessingF) return;
+    // if (isProcessingF) return;
     isProcessingF = true;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();

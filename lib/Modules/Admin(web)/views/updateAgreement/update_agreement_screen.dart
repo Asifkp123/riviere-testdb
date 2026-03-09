@@ -305,6 +305,7 @@ class UpdateAgreementScreen extends StatelessWidget {
           SizedBox(width: 20,),
           InkWell(
             onTap: () {
+              adminPro.getAllProducts();
               callNext(UpdateAgreementsListingScreen(), context);
             },
 

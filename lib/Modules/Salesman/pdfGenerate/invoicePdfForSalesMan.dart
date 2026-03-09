@@ -5986,7 +5986,7 @@ class CombinedPdfExport {
 
     if ((customerData.extraRequestedMFOCCount??0)>0) {
       tableData.add([
-        'M-FOC ',
+        'Five Gallon',
         'Facility',
         '0',
         customerData.extraRequestedMFOCCount.toString(),
@@ -8545,7 +8545,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
       ]);
     }if ((agreementData.fiveGallonBottle.mFocExtra ?? 0 )> 0) {
       tableData.add([
-        'M-FOC Extra',
+        'Five Gallon',
         'Facility',
         agreementType == "Lost"
             ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
