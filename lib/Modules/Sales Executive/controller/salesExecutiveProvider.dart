@@ -10164,7 +10164,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<StockTransferModel> rejectedFilterStockTransferList = [];
 
   Future<void> fetchRejectedStockTransfer(
-      String inputUserId, DateTime startDate, DateTime endDate) async {
+       DateTime startDate, DateTime endDate) async {
     print(' FJNRJKNRJKNRF ');
     final prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
@@ -12397,7 +12397,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   TextEditingController dsrClearanceRemarkForSeCt = TextEditingController();
 
-  addDSRClearanceRequest(CustomerDetailsModel customerData) {
+  addDSRClearanceRequest(CustomerDetailsModel customerData) async {
     HashMap<String, Object> dsrMap = HashMap();
     String key = "${DateTime.now().millisecondsSinceEpoch}";
     dsrMap["ADDED_DATE"] = DateTime.now();
@@ -12440,6 +12440,21 @@ class SalesExecutiveProvider with ChangeNotifier {
         .collection("CUSTOMERS")
         .doc(customerData.customerId)
         .set({"DSR_CLEARANCE_REQUEST_SENT": "YES"}, SetOptions(merge: true));
+
+    QuerySnapshot snapshot =  await db
+        .collection("BILLS")
+        .where("CUSTOMER_ID", isEqualTo: customerData.customerId)
+        .where("STATUS", isEqualTo: "CANCELLED")
+        .limit(1)
+        .get();
+
+    if (snapshot.docs.isNotEmpty) {
+       db.collection("BILLS")
+          .doc(snapshot.docs.first.id)
+          .set({
+        "SALES_EXECUTIVE_REMARK": dsrClearanceRemarkForSeCt.text
+      }, SetOptions(merge: true));
+    }
     db.collection("DSR_CLEARANCE_REQUESTS").doc(key).set(dsrMap);
   }
 

@@ -18449,8 +18449,284 @@ class CashierProvider with ChangeNotifier {
       }
     }
   }
+  //
+  // Future<void> prepareSalesByCashSummaryForScreen({
+  //   String? staffName,
+  //   List<String>? staffRoutes,
+  //   String? fromWhere,
+  //   String? staffId,
+  // }) async {
+  //   if (staffName != null) searchStaffName = staffName;
+  //   if (staffRoutes != null) searchStaffRoute = staffRoutes;
+  //
+  //   try {
+  //     final Map<String, Map<String, dynamic>> salesmanGroups = {};
+  //
+  //     void updateSalesmanData(
+  //         String id, String name, String route, String field, double value) {
+  //       if (!salesmanGroups.containsKey(id)) {
+  //         salesmanGroups[id] = {
+  //           'sl': salesmanGroups.length + 1,
+  //           'name': name,
+  //           'route': route,
+  //           'CASH_SALE_QTY': 0.0,
+  //           'CR_SALE_QTY': 0.0,
+  //           'FREE': 0.0,
+  //           'M_FOC': 0.0,
+  //           'COUPON_FOC': 0.0,
+  //           'COUPON_LEAF': 0.0,
+  //           'TOTAL_BOTTLE': 0.0,
+  //           'TOTAL_5GLN_CASH': 0.0,
+  //           'BOTTLE_DEPOSIT': 0.0,
+  //           'LOSS_CHARGE': 0.0,
+  //           'COOLER_SALE': 0.0,
+  //           'PUMP_AMNT': 0.0,
+  //           'DISPENSER_AMNT': 0.0,
+  //           'COUPON_BOOK_SALE': 0.0,
+  //           'PET_TISSUE_AMNT': 0.0,
+  //           'TOTAL_CASH_NO_VAT': 0.0,
+  //           'VAT_COLLECTED': 0.0,
+  //           'CARD_SALES': 0.0,
+  //           'TOTAL_CASH': 0.0,
+  //           'ROUND_OFF': 0.0,
+  //           'EXCESS_SHORT': 0.0,
+  //         };
+  //       }
+  //
+  //       salesmanGroups[id]![field] =
+  //           (salesmanGroups[id]![field] ?? 0.0) + value;
+  //     }
+  //
+  //     // ================= PRELOAD STAFF =================
+  //     List<SearchSalesmanDetailsModel> staffToProcess = [];
+  //
+  //     if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+  //       // Create a mock staff details object for the single executive
+  //       final mockStaff = SearchSalesmanDetailsModel(staffId, staffId,
+  //           searchStaffName, '', [], [], '', '', true, 0.0, '');
+  //       staffToProcess = [mockStaff];
+  //     } else {
+  //       staffToProcess = isRouteReportSelected
+  //           ? searchedSalesMansList
+  //           : searchedSalesMansList.where((s) => s.isSelected).toList();
+  //     }
+  //
+  //     for (var staff in staffToProcess) {
+  //       final sid = staff.staffId;
+  //       final sname = staff.staffName;
+  //       final sroute = staff.routeNumber.isNotEmpty
+  //           ? staff.routeNumber.first.toString()
+  //           : '';
+  //       updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY', 0);
+  //     }
+  //
+  //     // ================= PROCESS BILLS =================
+  //
+  //     todayBillsMap.forEach((billId, billData) {
+  //       final String sid = (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
+  //       final String sname =
+  //           (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
+  //               .toString();
+  //       final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString();
+  //
+  //       /// 🔥 FIXED PAYMENT TYPE HANDLING
+  //       List<String> paymentList = [];
+  //       final paymentTypeRaw = billData['PAYMENT_TYPE'];
+  //
+  //       if (paymentTypeRaw is List) {
+  //         paymentList = List<String>.from(paymentTypeRaw);
+  //       } else if (paymentTypeRaw is String) {
+  //         paymentList = [paymentTypeRaw];
+  //       }
+  //
+  //       bool isCash = paymentList.any((p) => p.toUpperCase() == 'CASH');
+  //       bool isCredit = paymentList.any((p) => p.toUpperCase() == 'CREDIT');
+  //       bool isCard = paymentList.any((p) => p.toUpperCase() == 'CARD');
+  //
+  //       final String billTaxCategory =
+  //           (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString().toUpperCase();
+  //
+  //       final List<dynamic> couponDetailsList =
+  //           (billData['COUPON_DETAILS'] as List?) ?? [];
+  //
+  //       double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+  //
+  //       double couponCount = couponDetailsList.fold(
+  //           0.0,
+  //           (sum, entry) =>
+  //               sum +
+  //               ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
+  //                   .toDouble());
+  //
+  //       double foc = (billData['FOC_BOTTLES'] ?? 0).toDouble();
+  //       double mfoc = (billData['M_FOC_BOTTLES'] ?? 0).toDouble();
+  //
+  //       if (isCash) {
+  //         updateSalesmanData(
+  //             sid, sname, sroute, 'CASH_SALE_QTY', filled - couponCount);
+  //       }
+  //
+  //       if (isCredit) {
+  //         updateSalesmanData(
+  //             sid, sname, sroute, 'CR_SALE_QTY', filled - couponCount);
+  //       }
+  //
+  //       updateSalesmanData(sid, sname, sroute, 'FREE', foc);
+  //       updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
+  //       updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
+  //
+  //       double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+  //
+  //       updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
+  //
+  //       if (isCash) {
+  //         updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH',
+  //             (billData['CASH'] ?? 0).toDouble());
+  //
+  //         // double cash5g = 0;
+  //         //
+  //         // if (billTaxCategory == 'INCLUDING') {
+  //         //   cash5g =
+  //         //       ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0)) /
+  //         //           1.05;
+  //         // } else {
+  //         //   cash5g = (filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0);
+  //         // }
+  //         //
+  //         // updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
+  //
+  //
+  //         double unitPrice =
+  //         (billData['UNIT_PRICE'] ?? billData['CUSTOMER_PRICE'] ?? 0).toDouble();
+  //
+  //         double qty = filled - couponCount;
+  //
+  //         if (isCash) {
+  //           updateSalesmanData(
+  //               sid,
+  //               sname,
+  //               sroute,
+  //               'TOTAL_5GLN_CASH',
+  //               qty * unitPrice
+  //           );
+  //         }
+  //       }
+  //       if (isCard) {
+  //         updateSalesmanData(
+  //             sid, sname, sroute, 'CARD_SALES', filled - couponCount);
+  //       }
+  //
+  //       // ============ PRODUCT CATEGORY SALES =============
+  //
+  //       if (billData['PRODUCTS'] is Map) {
+  //         (billData['PRODUCTS'] as Map).forEach((key, product) {
+  //           if (product is Map) {
+  //             String name = (product['NAME'] ?? '').toString().toUpperCase();
+  //
+  //             double qty = (product['QUANTITY'] ?? 0).toDouble();
+  //             double price = (product['PRICE'] ?? 0).toDouble();
+  //
+  //             if (name.contains('COOLER')) {
+  //               updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', qty);
+  //             } else if (name.contains('PUMP')) {
+  //               updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', qty);
+  //             } else if (name.contains('DISPENSER')) {
+  //               updateSalesmanData(sid, sname, sroute, 'DISPENSER_AMNT', qty);
+  //             } else if (name.contains('COUPON BOOK')) {
+  //               updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', qty);
+  //             } else if (name.contains('PET') ||
+  //                 name.contains('TISSUE') ||
+  //                 name.contains('330ML')) {
+  //               updateSalesmanData(sid, sname, sroute, 'PET_TISSUE_AMNT', qty);
+  //             }
+  //           }
+  //         });
+  //       }
+  //       // ============ BOTTLE DEPOSIT =============
+  //
+  //       if (billData['FIVE_GALLON_BOTTLE'] is Map) {
+  //         double depQty =
+  //             (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
+  //         double depPrice =
+  //             (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0).toDouble();
+  //
+  //         updateSalesmanData(sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty);
+  //       }
+  //     });
+  //
+  //     // ================= LOST ADJUSTMENTS =================
+  //
+  //     todayLostAdjustmentMap.forEach((id, data) {
+  //       final sid = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
+  //       final sname = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
+  //       final sroute = (data['ROUTE_NUMBER'] ?? '').toString();
+  //
+  //       updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
+  //           (data['TOTAL_PRICE'] ?? 0).toDouble());
+  //     });
+  //
+  //     // ================= FINALIZE TOTALS =================
+  //
+  //     salesByCashSummaryRows = [];
+  //
+  //     Map<String, double> totals = {
+  //       'CASH_SALE_QTY': 0,
+  //       'CR_SALE_QTY': 0,
+  //       'FREE': 0,
+  //       'M_FOC': 0,
+  //       'COUPON_FOC': 0,
+  //       'COUPON_LEAF': 0,
+  //       'TOTAL_BOTTLE': 0,
+  //       'TOTAL_5GLN_CASH': 0,
+  //       'BOTTLE_DEPOSIT': 0,
+  //       'LOSS_CHARGE': 0,
+  //       'COOLER_SALE': 0,
+  //       'PUMP_AMNT': 0,
+  //       'DISPENSER_AMNT': 0,
+  //       'COUPON_BOOK_SALE': 0,
+  //       'PET_TISSUE_AMNT': 0,
+  //       'TOTAL_CASH_NO_VAT': 0,
+  //       'VAT_COLLECTED': 0,
+  //       'CARD_SALES': 0,
+  //       'TOTAL_CASH': 0,
+  //     };
+  //
+  //     salesmanGroups.forEach((sid, data) {
+  //       if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
+  //         if (sid != staffId) return;
+  //       } else if (!isRouteReportSelected &&
+  //           searchStaffId.isNotEmpty &&
+  //           searchStaffId != "All") {
+  //         if (sid != searchStaffId) return;
+  //       }
+  //
+  //       data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
+  //           data['CR_SALE_QTY'] +
+  //           data['FREE'] +
+  //           data['M_FOC'] +
+  //           data['COUPON_FOC'] +
+  //           data['COUPON_LEAF'];
+  //
+  //       data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
+  //
+  //       data['LIQUID_CASH'] = data['TOTAL_CASH'];
+  //
+  //       salesByCashSummaryRows.add(data);
+  //
+  //       totals.forEach((key, value) {
+  //         totals[key] = value + (data[key] ?? 0.0);
+  //       });
+  //     });
+  //
+  //     salesByCashSummaryTotals = totals;
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error preparing Sales By Cash summary: $e");
+  //   }
+  // }
 
-  Future<void> prepareSalesByCashSummaryForScreen({
+    Future<void> prepareSalesByCashSummaryForScreen({
     String? staffName,
     List<String>? staffRoutes,
     String? fromWhere,
@@ -18497,13 +18773,13 @@ class CashierProvider with ChangeNotifier {
             (salesmanGroups[id]![field] ?? 0.0) + value;
       }
 
-      // ================= PRELOAD STAFF =================
+      /// ================= PRELOAD STAFF =================
+
       List<SearchSalesmanDetailsModel> staffToProcess = [];
 
       if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
-        // Create a mock staff details object for the single executive
-        final mockStaff = SearchSalesmanDetailsModel(staffId, staffId,
-            searchStaffName, '', [], [], '', '', true, 0.0, '');
+        final mockStaff = SearchSalesmanDetailsModel(
+            staffId, staffId, searchStaffName, '', [], [], '', '', true, 0.0, '');
         staffToProcess = [mockStaff];
       } else {
         staffToProcess = isRouteReportSelected
@@ -18514,22 +18790,22 @@ class CashierProvider with ChangeNotifier {
       for (var staff in staffToProcess) {
         final sid = staff.staffId;
         final sname = staff.staffName;
-        final sroute = staff.routeNumber.isNotEmpty
-            ? staff.routeNumber.first.toString()
-            : '';
+        final sroute =
+        staff.routeNumber.isNotEmpty ? staff.routeNumber.first.toString() : '';
+
         updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY', 0);
       }
 
-      // ================= PROCESS BILLS =================
+      /// ================= PROCESS BILLS =================
 
       todayBillsMap.forEach((billId, billData) {
         final String sid = (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
         final String sname =
-            (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
-                .toString();
+        (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
+            .toString();
         final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString();
 
-        /// 🔥 FIXED PAYMENT TYPE HANDLING
+        /// PAYMENT TYPE
         List<String> paymentList = [];
         final paymentTypeRaw = billData['PAYMENT_TYPE'];
 
@@ -18543,18 +18819,16 @@ class CashierProvider with ChangeNotifier {
         bool isCredit = paymentList.any((p) => p.toUpperCase() == 'CREDIT');
         bool isCard = paymentList.any((p) => p.toUpperCase() == 'CARD');
 
-        final String billTaxCategory =
-            (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString().toUpperCase();
-
         final List<dynamic> couponDetailsList =
             (billData['COUPON_DETAILS'] as List?) ?? [];
 
-        double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+        double filled =
+        (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
 
         double couponCount = couponDetailsList.fold(
             0.0,
-            (sum, entry) =>
-                sum +
+                (sum, entry) =>
+            sum +
                 ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
                     .toDouble());
 
@@ -18575,41 +18849,62 @@ class CashierProvider with ChangeNotifier {
         updateSalesmanData(sid, sname, sroute, 'M_FOC', mfoc);
         updateSalesmanData(sid, sname, sroute, 'COUPON_LEAF', couponCount);
 
-        double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+        // double vat = (billData['VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+        //
+        // updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
 
-        updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
+        double customerPrice =
+        (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
+
+        double unitPrice =
+        (billData['UNIT_PRICE'] ?? customerPrice).toDouble();
+
+        double qty = filled - couponCount;
+
+        /// VAT collected from customer
+        double vat = (customerPrice - unitPrice) * qty;
+
+        updateSalesmanData(
+          sid,
+          sname,
+          sroute,
+          'VAT_COLLECTED',
+          vat,
+        );
+
+        /// Total cash without VAT
+        updateSalesmanData(
+          sid,
+          sname,
+          sroute,
+          'TOTAL_CASH_NO_VAT',
+          unitPrice * qty,
+        );
 
         if (isCash) {
-          updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH',
-              (billData['CASH'] ?? 0).toDouble());
+          updateSalesmanData(
+              sid, sname, sroute, 'TOTAL_CASH', (billData['CASH'] ?? 0).toDouble());
 
-          double cash5g = 0;
-
-          if (billTaxCategory == 'INCLUDING') {
-            cash5g =
-                ((filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0)) /
-                    1.05;
-          } else {
-            cash5g = (filled - couponCount) * (billData['CUSTOMER_PRICE'] ?? 0);
-          }
-
-          updateSalesmanData(sid, sname, sroute, 'TOTAL_5GLN_CASH', cash5g);
+          updateSalesmanData(
+              sid, sname, sroute, 'TOTAL_5GLN_CASH', qty * unitPrice);
         }
+
+        /// ✅ NEW TOTAL CASH WITHOUT VAT USING UNIT PRICE
+        // updateSalesmanData(
+        //     sid, sname, sroute, 'TOTAL_CASH_NO_VAT', qty * unitPrice);
+
 
         if (isCard) {
           updateSalesmanData(
               sid, sname, sroute, 'CARD_SALES', filled - couponCount);
         }
 
-        // ============ PRODUCT CATEGORY SALES =============
-
+        /// PRODUCT CATEGORY SALES
         if (billData['PRODUCTS'] is Map) {
           (billData['PRODUCTS'] as Map).forEach((key, product) {
             if (product is Map) {
               String name = (product['NAME'] ?? '').toString().toUpperCase();
-
               double qty = (product['QUANTITY'] ?? 0).toDouble();
-              double price = (product['PRICE'] ?? 0).toDouble();
 
               if (name.contains('COOLER')) {
                 updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', qty);
@@ -18627,30 +18922,28 @@ class CashierProvider with ChangeNotifier {
             }
           });
         }
-        // ============ BOTTLE DEPOSIT =============
 
+        /// BOTTLE DEPOSIT
         if (billData['FIVE_GALLON_BOTTLE'] is Map) {
           double depQty =
-              (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
-          double depPrice =
-              (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0).toDouble();
+          (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
 
           updateSalesmanData(sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty);
         }
       });
 
-      // ================= LOST ADJUSTMENTS =================
+      /// ================= LOST ADJUSTMENTS =================
 
       todayLostAdjustmentMap.forEach((id, data) {
         final sid = (data['ADDED_BY_ID'] ?? 'Unknown').toString();
         final sname = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
         final sroute = (data['ROUTE_NUMBER'] ?? '').toString();
 
-        updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
-            (data['TOTAL_PRICE'] ?? 0).toDouble());
+        updateSalesmanData(
+            sid, sname, sroute, 'LOSS_CHARGE', (data['TOTAL_PRICE'] ?? 0).toDouble());
       });
 
-      // ================= FINALIZE TOTALS =================
+      /// ================= FINALIZE TOTALS =================
 
       salesByCashSummaryRows = [];
 
@@ -18692,8 +18985,6 @@ class CashierProvider with ChangeNotifier {
             data['COUPON_FOC'] +
             data['COUPON_LEAF'];
 
-        data['TOTAL_CASH_NO_VAT'] = data['TOTAL_CASH'] - data['VAT_COLLECTED'];
-
         data['LIQUID_CASH'] = data['TOTAL_CASH'];
 
         salesByCashSummaryRows.add(data);
@@ -18710,7 +19001,6 @@ class CashierProvider with ChangeNotifier {
       print("Error preparing Sales By Cash summary: $e");
     }
   }
-
   Future<void> downloadSalesByCashSummaryPDF({
     String? staffName,
     String? fromWhere,

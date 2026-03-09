@@ -3531,6 +3531,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["MAIN_ROAD"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
           "", // salesexecutive is missing
+          map["SALES_EXECUTIVE_REMARK"] ?? "",
           map["LATITUDE"] ?? "",
           map["LONGITUDE"] ?? "",
           map["ADDED_BY_ID"] ?? "",
