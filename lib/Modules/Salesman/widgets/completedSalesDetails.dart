@@ -1037,7 +1037,26 @@ class _CompletedSalesDetailsScreenState
                                   ],
                                 ),
                                 sizedBoxHT5,
-
+                                Visibility(visible: summary.mFocBottles>0,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text:
+                                          'M-FOC Water (${summary.mFocBottles})',
+                                          fontSize: font14,
+                                        ),
+                                        Text_Widget(
+                                          text: "0.0 AED",
+                                          fontSize: font14,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                                 // Water Section - Differentiate between coupon and other payment methods
                                 if (summary.filledfivegallonbottle > 0) ...[
                                   // Calculate total coupon quantity
