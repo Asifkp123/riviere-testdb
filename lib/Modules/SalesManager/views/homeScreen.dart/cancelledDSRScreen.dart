@@ -493,6 +493,7 @@ class Cancelleddsrscreen extends StatelessWidget {
                                               .fromSalesManagerCancelledDsr(item),
                                           showContactButtons: true,
                                         ),
+
                                       ],
                                     ),
                                   ));

@@ -257,6 +257,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                     width: width / 1.15,
                     height: height / 17,
                     onPressed: () {
+                      print("sdssdsdssss");
                       String agreementText =
                           getAgreementTextForCategory(category);
                       _showCustomBottomSheetAndNavigate(context, agreementText);
@@ -622,8 +623,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                   height: height / 17,
                   onPressed: () {
                     salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
-                    String agreementText =
-                        getAgreementTextForCategory(category);
+                    String agreementText = getAgreementTextForCategory(category);
                     _showCustomBottomSheetAndNavigate(context, agreementText);
                     salesmanPro.skipButtonFunction(
                         context,

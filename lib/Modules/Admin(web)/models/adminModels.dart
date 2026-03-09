@@ -698,6 +698,8 @@ class CustomerComplaintModel {
   });
 }
 class DsrClearanceRequestsModelForAdmin {
+  int serialNumber = 0;
+
   String docId;
   String customerCategory;
   String executiveRemark;
@@ -754,8 +756,48 @@ class DsrClearanceRequestsModelForAdmin {
       this.road,
       this.status,
       this.addedBy,
-
       );
+
+  factory DsrClearanceRequestsModelForAdmin.fromMap(
+      Map<String, dynamic> map) {
+    return DsrClearanceRequestsModelForAdmin(
+      map['objectID'] ?? "",
+
+      map["CUSTOMER_CATEGORY"] ?? "",
+      map["SALES_EXECUTIVE_REMARK"] ?? "",
+      map["MANAGER_REMARK_ADDED_STATUS"] ?? "",
+      map["MANAGER_REMARK"] ?? "",
+
+      map["BUILDING_NAME"] ?? "",
+      map["BUILDING_ID"] ?? "",
+      map["BUILDING_NUMBER"] ?? "",
+      map["FLOOR"] ?? "",
+      map["ROOM_NUMBER"] ?? "",
+
+      map["REGION"] ?? "",
+      map["REGION_ID"] ?? "",
+      map["ROUTE_NUMBER"] ?? "",
+
+      map["DSR_BOTTLES"] ?? 0,
+      (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+
+      map["CUSTOMER_ID"] ?? "",
+      map["CUSTOMER_NAME"] ?? "",
+      map["CUSTOMER_PHONE"] ?? "",
+
+      DateTime.fromMillisecondsSinceEpoch(
+          map["REQUEST_APPROVED_TIME"] ?? DateTime.now().millisecondsSinceEpoch),
+
+      map["WHATSAPP_NUMBER"] ?? "",
+      map["DELIVERY_DAY"] ?? "",
+      map["EMAIL_ID"] ?? "",
+      map["LOCATION"] ?? "",
+      map["STREET_NAME"] ?? "",
+      map["MAIN_ROAD"] ?? "",
+      map["STATUS"] ?? "",
+      map["REQUEST_APPROVED_BY_NAME"] ?? "",
+    );
+  }
 }
 
 

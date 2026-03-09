@@ -270,6 +270,14 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                           fontweight: wt600,
                         ),
                       ),
+                      Visibility(visible: (customerData.approvedMarketingFocBottles??0)>0,
+                        child: Text_Widget(
+                          text:'MFOC ${customerData.approvedMarketingFocBottles}' ,
+                          fontSize: 13,
+                          color: Colors.black,
+                          fontweight: wt600,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(

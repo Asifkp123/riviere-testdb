@@ -8120,7 +8120,74 @@ class SalesExecutiveProvider with ChangeNotifier {
     isLoadingCustomers = false;
     notifyListeners();
   }
+  Future<void> repairCustomerDatesInBatches() async {
+    try {
+      print("🚀 Starting Batch Cleanup...");
 
+      // 1. Get all documents from the CUSTOMERS collection
+      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection("CUSTOMERS").get();
+
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+      int operationCount = 0; // Tracks operations in current batch (Max 500)
+      int totalFixed = 0;     // Tracks total docs changed
+      int totalProcessed = 0; // Tracks progress through the list
+
+      for (var doc in snapshot.docs) {
+        totalProcessed++;
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        bool needsFix = false;
+
+        // --- LOGIC: Identify if this document needs a fix ---
+        if (data.containsKey("INACTIVE_DATE")) {
+          var rawValue = data["INACTIVE_DATE"];
+
+          if (rawValue == "") {
+            print("Batch Progress: $totalProcessed/${snapshot.docs.length} | ID: ${doc.id} | Action: DELETE EMPTY STRING");
+            batch.update(doc.reference, {"INACTIVE_DATE": FieldValue.delete()});
+            needsFix = true;
+          }
+          else if (rawValue is String) {
+            DateTime? parsed = DateTime.tryParse(rawValue);
+            if (parsed != null) {
+              print("Batch Progress: $totalProcessed/${snapshot.docs.length} | ID: ${doc.id} | Action: CONVERT STRING TO TIMESTAMP");
+              batch.update(doc.reference, {"INACTIVE_DATE": Timestamp.fromDate(parsed)});
+              needsFix = true;
+            } else {
+              // If it's a weird string like "N/A" or "unknown", we delete it to keep data clean
+              print("Batch Progress: $totalProcessed/${snapshot.docs.length} | ID: ${doc.id} | Action: DELETE INVALID STRING ('$rawValue')");
+              batch.update(doc.reference, {"INACTIVE_DATE": FieldValue.delete()});
+              needsFix = true;
+            }
+          }
+        }
+
+        // --- BATCH MANAGEMENT ---
+        if (needsFix) {
+          operationCount++;
+          totalFixed++;
+
+          // Firestore limit is 500 operations per batch
+          if (operationCount >= 490) {
+            print("💾 Committing batch of 500 operations...");
+            await batch.commit();
+            batch = FirebaseFirestore.instance.batch(); // Start a new batch
+            operationCount = 0;
+          }
+        }
+      }
+
+      // Commit any remaining operations in the last batch
+      if (operationCount > 0) {
+        print("💾 Committing final batch...");
+        await batch.commit();
+      }
+
+      print("✅ Done! Processed $totalProcessed docs. Fixed $totalFixed docs.");
+
+    } catch (e) {
+      print("❌ Critical Error during batch cleanup: $e");
+    }
+  }
   fetchCustomers(
       dynamic startDate,
       dynamic endDate,

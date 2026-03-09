@@ -138,7 +138,12 @@ class FilterItem {
 
   FilterItem({required this.name, required this.count});
 }
+class StatusFilterItem {
+  final String name;
+  final int count;
 
+  StatusFilterItem({required this.name, required this.count});
+}
 class FilterButtonsForAdmin extends StatelessWidget {
   final List<FilterItem> items;
   final Function(FilterItem) onItemSelected;
@@ -268,6 +273,107 @@ class FilterButtonsForAdmin extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+class FilterButtonsForAdmin2 extends StatelessWidget {
+  final List<StatusFilterItem> items;
+  final Function(StatusFilterItem) onItemSelected;
+  final double borderRadius;
+  final Color unSelectedColor;
+  final Color borderColor;
+  final Color unSelectedTextColor;
+  final bool isStatusFilter;
+
+  const FilterButtonsForAdmin2({
+    super.key,
+    required this.items,
+    required this.onItemSelected,
+    this.borderRadius = 30,
+    required this.unSelectedColor,
+    required this.borderColor,
+    required this.unSelectedTextColor,
+    this.isStatusFilter = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+
+    var width = MediaQuery.of(context).size.width;
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Consumer<AdminProvider>(
+        builder: (ctx,adminController,child) {
+          return Row(
+            children: items.map((item) {
+
+              bool isSelected = adminController.selectedDsrStatus == item.name;
+
+              return GestureDetector(
+                onTap: () {
+                  adminController.setSelectedStatus(item.name);
+                  onItemSelected(item);
+                },
+                child: Padding(
+                  padding: EdgeInsets.only(right: width / 80),
+                  child: Container(
+                    height: 41,
+                    padding: EdgeInsets.symmetric(horizontal: width / 80),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(borderRadius),
+                      border: Border.all(
+                        color: isSelected ? blue3F9D : borderColor,
+                      ),
+                      color: isSelected ? blue3F9D : unSelectedColor,
+                    ),
+                    child: Row(
+                      children: [
+
+                        Text(
+                          item.name,
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              fontSize: 15,
+                              color: isSelected
+                                  ? whiteFFFF
+                                  : unSelectedTextColor,
+                            ),
+                          ),
+                        ),
+
+                        if (isSelected) ...[
+                          const SizedBox(width: 8),
+
+                          Container(
+                            width: width / 41.23,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              color: const Color(0x26FFFFFF),
+                            ),
+                            child: Center(
+                              child: Text(
+                                '${item.count}',
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    color: whiteFFFF,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ]
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          );
+        }
+      ),
     );
   }
 }
