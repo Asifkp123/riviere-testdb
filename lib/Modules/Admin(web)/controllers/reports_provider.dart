@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:universal_html/html.dart' as html;
 
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
+import '../models/adminModels.dart';
 import '../models/coupon_customers_model.dart';
 import '../models/lost_adjustment_model.dart';
 import '../models/missing_adjustment_model.dart';
@@ -1274,5 +1275,210 @@ try{
     isUsingLostAdjustmentAlgolia = false;
     notifyListeners();
   }
+///dsr clearance report
+  ///dsr clearence
 
+  int dsrClearanceReportPageSize = 10;
+  int dsrClearanceReportCurrentPageIndex = 0;
+  int dsrClearanceReportTotalPages = 0;
+  int dsrClearanceReportDocCount = 0;
+
+  bool isLoadingDsrClearanceReport = false;
+  bool isUsingAlgoliaForDsrClearanceReport = false;
+  List<DsrClearanceRequestsModelForAdmin> dsrClearanceReportListAdmin=[];
+  List<DsrClearanceRequestsModelForAdmin> filterDsrClearanceReportListAdmin=[];
+  TextEditingController dsrClearanceSearchQuery = TextEditingController();
+
+  void _processFetchedDataForDsrClearance(
+      List<DsrClearanceRequestsModelForAdmin> results) {
+    dsrClearanceReportListAdmin = results;
+    filterDsrClearanceReportListAdmin =
+    List<DsrClearanceRequestsModelForAdmin>.from(results);
+    notifyListeners();
+  }
+  bool hasActiveDsrClearanceFilters({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    return [
+      queryText,
+      regionQuery,
+      statusQuery,
+      fromDate,
+      toDate,
+    ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+  Future<void> fetchInitialDsrClearance({
+    String? queryText,
+    String? regionQuery,
+    String? route,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingDsrClearanceReport = true;
+    notifyListeners();
+
+    try {
+      final hasFilters = hasActiveDsrClearanceFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: route,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (!hasFilters) {
+        isUsingAlgoliaForDsrClearanceReport = false;
+
+        dsrClearanceReportListAdmin.clear();
+        filterDsrClearanceReportListAdmin.clear();
+
+        dsrClearanceReportCurrentPageIndex = 0;
+        dsrClearanceReportTotalPages = 0;
+        dsrClearanceReportDocCount = 0;
+      } else {
+        isUsingAlgoliaForDsrClearanceReport = true;
+        dsrClearanceReportCurrentPageIndex = 0;
+
+        final results = await searchAllDsrClearance(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          statusQuery: route,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: 0,
+        );
+
+        _processFetchedDataForDsrClearance(results);
+      }
+    } catch (e) {
+      print("Error in fetchInitialDsrClearance: $e");
+    } finally {
+      isLoadingDsrClearanceReport = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchDsrClearanceAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? statusQuery,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (!isUsingAlgoliaForDsrClearanceReport) return;
+
+    if (pageIndex < 0 || pageIndex >= dsrClearanceReportTotalPages) return;
+
+    isLoadingDsrClearanceReport = true;
+    notifyListeners();
+
+    try {
+      final results = await searchAllDsrClearance(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+
+      dsrClearanceReportCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForDsrClearance(results);
+    } catch (e) {
+      print("Error fetching dsr clearance page: $e");
+    } finally {
+      isLoadingDsrClearanceReport = false;
+      notifyListeners();
+    }
+  }
+  static final SearchClient _dsrClearanceClient = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '3bcd351950942b0e9a651040b7cb2a11',
+  );
+  Future<List<DsrClearanceRequestsModelForAdmin>> searchAllDsrClearance({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final filterableFields = {
+        'STATUS':"DSR_CLEARED",
+        'ROUTE_NUMBER':statusQuery!=null||statusQuery!="Route"?statusQuery:null,
+      };
+
+      List<String> filtersList = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+      if (regionQuery != null && regionQuery != "region") {
+        if (regionQuery == "All") {
+          filtersList.add('REGION:*');
+        } else {
+          filtersList.add('REGION:"$regionQuery"');
+        }
+      }
+      /// Date Filter
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+            'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
+      final searchParams = SearchForHits(
+        indexName: 'dsrclearance',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: dsrClearanceReportPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response = await _dsrClearanceClient.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      dsrClearanceReportDocCount = result['nbHits'] ?? hits.length;
+      dsrClearanceReportTotalPages = result['nbPages'] ?? 1;
+      dsrClearanceReportCurrentPageIndex = result['page'] ?? 0;
+
+      return hits
+          .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
+          Map<String, dynamic>.from(hit as Map)))
+          .toList();
+    } catch (e) {
+      print("Algolia search error dsr clearance: $e");
+      return [];
+    }
+  }
+  void clearDsrClearanceFilters() {
+    dsrClearanceSearchQuery.clear();
+    // selectedRegionForDSR = "All";
+    // _toDate=null;
+    // _fromDate=null;
+    // selectedDsrStatus = "REQUESTED";
+
+
+
+    notifyListeners();
+  }
 }
