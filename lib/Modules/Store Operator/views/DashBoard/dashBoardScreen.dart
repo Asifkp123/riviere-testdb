@@ -34,7 +34,7 @@ class dashBoardScreen extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1, value1, child) {
-          int totalDamage = value1.totalFilledDamaged.toInt() + value1.totalEmptyDamaged.toInt();
+          int totalDamage = value1.totalFilledDamaged.toInt();
           int totalBottles = value1.fiveGallonData['filled']! +
               value1.fiveGallonData['empty']!;
           return  value1.isDashLoading?

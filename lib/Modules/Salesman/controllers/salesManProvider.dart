@@ -2435,8 +2435,9 @@ class SalesManProvider extends ChangeNotifier {
   /// This ensures the combined Return field shows: dsrReturnCount + soldFocBottles
   void updateReturnDsrAndFocController(CustomerDetailsModel customerData) {
     final extra = customerData.extraRequestedCount ?? 0;
+    final mFocCount = customerData.extraRequestedMFOCCount ?? 0;
 
-    final result = (dsrReturnCount + soldFocBottles) - extra;
+    final result = (dsrReturnCount + soldFocBottles) - extra - mFocCount;
 
     // If result < 0, use 0
     returnDsrAndFocCt.text = (result < 0 ? 0 : result).toString();
@@ -15373,11 +15374,12 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  void setApprovedFocCount(int count){
-    focSelectedCountCT.text=count.toString();
-    soldFocBottles = count;
+  void setApprovedFocCount(int focCount,int mFocCount){
+    focSelectedCountCT.text=focCount.toString();
+    soldFocBottles = focCount+mFocCount;
     notifyListeners();
   }
+
 
   // add enquary for all coupons
   List<CouponPurchaseModel> allCouponsList = [];

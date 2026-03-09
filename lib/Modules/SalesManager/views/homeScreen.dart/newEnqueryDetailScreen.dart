@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -14,10 +15,13 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../modalClass/MissingAndExcessModel.dart';
 
 class Newenquerydetailscreen extends StatelessWidget {
   String addedRegion;
-  Newenquerydetailscreen({super.key, required this.addedRegion});
+  String regionId;
+  Newenquerydetailscreen(
+      {super.key, required this.addedRegion, required this.regionId});
   final List<String> customerType = [
     'Corparate Customer',
     'Residence Customer',
@@ -48,16 +52,17 @@ class Newenquerydetailscreen extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () {
-                          salesManagerPro.selectedEnquiries('Enq');
-                          // _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                          salesManagerPro.selectedEnquiries('Enq', regionId);
                         },
                         child: Container(
-                          width: width /3.5,
-                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
+                          width: width / 3.5,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 8, horizontal: 5),
                           decoration: BoxDecoration(
-                            color: salesManagerPro.selectedEnquiriesType == 'Enq'
-                                ? blue3F9D
-                                : whiteFFFF,
+                            color:
+                                salesManagerPro.selectedEnquiriesType == 'Enq'
+                                    ? blue3F9D
+                                    : whiteFFFF,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: blue3F9D),
                           ),
@@ -65,7 +70,8 @@ class Newenquerydetailscreen extends StatelessWidget {
                             child: Text(
                               'Enquiries',
                               style: TextStyle(
-                                color: salesManagerPro.selectedEnquiriesType == 'Enq'
+                                color: salesManagerPro.selectedEnquiriesType ==
+                                        'Enq'
                                     ? whiteFFFF
                                     : blue3F9D,
                                 fontWeight: FontWeight.w600,
@@ -77,18 +83,17 @@ class Newenquerydetailscreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       InkWell(
                         onTap: () {
-                          salesManagerPro.selectedEnquiries('Sale');
-                          // _fetchDataForCa/tegory(context, selectedCategory, salesManagerPro);
+                          salesManagerPro.selectedEnquiries('Sale', regionId);
                         },
                         child: Container(
-                          width: width /3.5,
+                          width: width / 3.5,
                           padding: const EdgeInsets.symmetric(
                               vertical: 8, horizontal: 5),
                           decoration: BoxDecoration(
-                            color: salesManagerPro.selectedEnquiriesType ==
-                                    'Sale'
-                                ? blue3F9D
-                                : whiteFFFF,
+                            color:
+                                salesManagerPro.selectedEnquiriesType == 'Sale'
+                                    ? blue3F9D
+                                    : whiteFFFF,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: blue3F9D),
                           ),
@@ -109,11 +114,11 @@ class Newenquerydetailscreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       InkWell(
                         onTap: () {
-                          salesManagerPro.selectedEnquiries('followUp');
-                          // _fetchDataForCa/tegory(context, selectedCategory, salesManagerPro);
+                          salesManagerPro.selectedEnquiries(
+                              'followUp', regionId);
                         },
                         child: Container(
-                          width: width /3.5,
+                          width: width / 3.5,
                           padding: const EdgeInsets.symmetric(
                               vertical: 8, horizontal: 5),
                           decoration: BoxDecoration(
@@ -143,12 +148,242 @@ class Newenquerydetailscreen extends StatelessWidget {
                 );
               },
             ),
-            SizedBox(height: 5,),
+            Consumer<SalesManagerMainProvider>(
+                builder: (context32, salesManagerPro, child) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Consumer<SalesManagerMainProvider>(
+                      builder: (context32, salesManagerPro, child) {
+                        List<RouteOrExecutiveModel> routeList = salesManagerPro
+                            .combinedRouteAndStaffList
+                            .where((e) => e.type == "route")
+                            .toList();
+
+                        return Expanded(
+                          flex: 1,
+                          child: Container(
+                            width: width,
+                            height: 40,
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.white),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Autocomplete<RouteOrExecutiveModel>(
+                              optionsBuilder:
+                                  (TextEditingValue textEditingValue) {
+                                if (textEditingValue.text.isEmpty) {
+                                  return routeList;
+                                }
+
+                                return routeList.where((item) =>
+                                    item.displayName.toLowerCase().contains(
+                                        textEditingValue.text.toLowerCase()));
+                              },
+                              displayStringForOption: (option) =>
+                                  option.displayName,
+                              fieldViewBuilder: (context, controller, focusNode,
+                                  onFieldSubmitted) {
+                                if (salesManagerPro
+                                        .selectedNewEnquiryRoute.isEmpty &&
+                                    controller.text.isNotEmpty) {
+                                  controller.text = '';
+                                } else if (salesManagerPro
+                                        .selectedNewEnquiryRoute.isNotEmpty &&
+                                    controller.text !=
+                                        salesManagerPro
+                                            .selectedNewEnquiryRoute) {
+                                  controller.text =
+                                      salesManagerPro.selectedNewEnquiryRoute;
+                                }
+
+                                return TextField(
+                                  controller: controller,
+                                  focusNode: focusNode,
+                                  onChanged: (text) {
+                                    if (text.isEmpty) {
+                                      salesManagerPro
+                                          .filterEnquiriesByRoute(null);
+                                    }
+                                  },
+                                  decoration: InputDecoration(
+                                    hintText: "Route",
+                                    border: InputBorder.none,
+                                    suffixIcon: salesManagerPro
+                                            .selectedNewEnquiryRoute.isNotEmpty
+                                        ? InkWell(
+                                            onTap: () {
+                                              controller.clear();
+                                              salesManagerPro
+                                                  .filterEnquiriesByRoute(null);
+                                              FocusScope.of(context).unfocus();
+                                            },
+                                            child: const Icon(Icons.clear),
+                                          )
+                                        : const Icon(Icons.keyboard_arrow_down),
+                                  ),
+                                );
+                              },
+                              optionsViewBuilder:
+                                  (context, onSelected, options) {
+                                return Material(
+                                  elevation: 4,
+                                  child: Container(
+                                    constraints:
+                                        const BoxConstraints(maxHeight: 200),
+                                    child: ListView.builder(
+                                      itemCount: options.length,
+                                      itemBuilder: (context, index) {
+                                        final suggestion =
+                                            options.elementAt(index);
+
+                                        return ListTile(
+                                          title: Text(suggestion.displayName),
+                                          onTap: () => onSelected(suggestion),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                );
+                              },
+                              onSelected: (RouteOrExecutiveModel suggestion) {
+                                salesManagerPro
+                                    .filterEnquiriesByRoute(suggestion);
+                                FocusScope.of(context).unfocus();
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    SizedBox(
+                      width: 8,
+                    ),
+                    Consumer<SalesManagerMainProvider>(
+                      builder: (context32, salesManagerPro, child) {
+                        List<RouteOrExecutiveModel> executiveList =
+                            salesManagerPro.combinedRouteAndStaffList
+                                .where((e) => e.type == "executive")
+                                .toList();
+
+                        return Expanded(
+                          flex: 1,
+                          child: Container(
+                            height: 40,
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.white),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Autocomplete<RouteOrExecutiveModel>(
+                              optionsBuilder:
+                                  (TextEditingValue textEditingValue) {
+                                if (textEditingValue.text.isEmpty) {
+                                  return executiveList;
+                                }
+
+                                return executiveList.where((item) =>
+                                    item.displayName.toLowerCase().contains(
+                                        textEditingValue.text.toLowerCase()));
+                              },
+                              displayStringForOption: (option) =>
+                                  option.displayName,
+                              fieldViewBuilder: (context, controller, focusNode,
+                                  onFieldSubmitted) {
+                                if (salesManagerPro
+                                        .selectedNewEnquiryExecutiveId
+                                        .isEmpty &&
+                                    controller.text.isNotEmpty) {
+                                  controller.text = '';
+                                } else if (salesManagerPro
+                                        .selectedNewEnquiryExecutiveId
+                                        .isNotEmpty &&
+                                    controller.text !=
+                                        salesManagerPro
+                                            .selectedNewEnquiryFilterName) {
+                                  controller.text = salesManagerPro
+                                      .selectedNewEnquiryFilterName;
+                                }
+
+                                return TextField(
+                                  controller: controller,
+                                  focusNode: focusNode,
+                                  onChanged: (text) {
+                                    if (text.isEmpty) {
+                                      salesManagerPro
+                                          .filterEnquiriesByExecutive(null);
+                                    }
+                                  },
+                                  decoration: InputDecoration(
+                                    hintText: "Sales Executive",
+                                    border: InputBorder.none,
+                                    suffixIcon: salesManagerPro
+                                            .selectedNewEnquiryExecutiveId
+                                            .isNotEmpty
+                                        ? InkWell(
+                                            onTap: () {
+                                              controller.clear();
+                                              salesManagerPro
+                                                  .filterEnquiriesByExecutive(
+                                                      null);
+                                              FocusScope.of(context).unfocus();
+                                            },
+                                            child: const Icon(Icons.clear),
+                                          )
+                                        : const Icon(Icons.keyboard_arrow_down),
+                                  ),
+                                );
+                              },
+                              optionsViewBuilder:
+                                  (context, onSelected, options) {
+                                return Material(
+                                  elevation: 4,
+                                  child: Container(
+                                    constraints:
+                                        const BoxConstraints(maxHeight: 200),
+                                    child: ListView.builder(
+                                      itemCount: options.length,
+                                      itemBuilder: (context, index) {
+                                        final suggestion =
+                                            options.elementAt(index);
+
+                                        return ListTile(
+                                          title: Text(suggestion.displayName),
+                                          onTap: () => onSelected(suggestion),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                );
+                              },
+                              onSelected: (RouteOrExecutiveModel suggestion) {
+                                salesManagerPro
+                                    .filterEnquiriesByExecutive(suggestion);
+                                FocusScope.of(context).unfocus();
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    )
+                  ],
+                ),
+              );
+            }),
+            SizedBox(
+              height: 5,
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
                 children: [
-                  Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
+                  Consumer2<SalesManagerMainProvider,
+                      SalesManagerHomeScreenProvider>(
                     builder: (context32, salesManagerPro, smPro, child) {
                       return Expanded(
                         flex: 1,
@@ -161,18 +396,30 @@ class Newenquerydetailscreen extends StatelessWidget {
                               initialDate: DateTime.now(),
                               iconColor: blue3F9D,
                               onDateSelected: (DateTime selectedDate) async {
-                                // if (salesManagerPro.selectedRoute != '') {
-                                //   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day).toUtc();
-                                //   DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                                //   salesManagerPro.setSalesReportFromDate(selectedDate);
-                                //   if (salesManagerPro.selectedRoute == "All") {
-                                //     salesManagerPro.fetchFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate,context);
-                                //   } else {
-                                //     salesManagerPro.fetchFOCStatusRouteWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate, salesManagerPro.selectedRoute);
-                                //   }
-                                // } else {
-                                //   showSnackbar(context, "Please select route");
-                                // }
+                                salesManagerPro
+                                    .setEnquiryFromDate(selectedDate);
+                                if (salesManagerPro.enquiryToDateTime != null) {
+                                  DateTime startDate = DateTime(
+                                      selectedDate.year,
+                                      selectedDate.month,
+                                      selectedDate.day);
+                                  DateTime endDate = DateTime(
+                                      salesManagerPro.enquiryToDateTime!.year,
+                                      salesManagerPro.enquiryToDateTime!.month,
+                                      salesManagerPro.enquiryToDateTime!.day,
+                                      23,
+                                      59,
+                                      59,
+                                      999);
+
+                                  if (!startDate.isAfter(endDate)) {
+                                    salesManagerPro.fetchEnquiries(
+                                        regionId, startDate, endDate);
+                                  } else {
+                                    showSnackbar(context,
+                                        "From Date cannot be after To Date");
+                                  }
+                                }
                               },
                             );
                           },
@@ -188,13 +435,15 @@ class Newenquerydetailscreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: salesManagerPro.salesReportFromDate.isNotEmpty
-                                      ? salesManagerPro.salesReportFromDate
-                                      : "From Date",
+                                  text:
+                                      salesManagerPro.enquiryFromDate.isNotEmpty
+                                          ? salesManagerPro.enquiryFromDate
+                                          : "From Date",
                                   fontSize: font13,
                                 ),
                                 const SizedBox(width: 7),
-                                const Icon(Icons.calendar_month_outlined, color: violet3F9D),
+                                const Icon(Icons.calendar_month_outlined,
+                                    color: violet3F9D),
                               ],
                             ),
                           ),
@@ -203,7 +452,8 @@ class Newenquerydetailscreen extends StatelessWidget {
                     },
                   ),
                   sizedBoxWT15,
-                  Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
+                  Consumer2<SalesManagerMainProvider,
+                      SalesManagerHomeScreenProvider>(
                     builder: (context32, salesManagerPro, smPro, child) {
                       return Expanded(
                         flex: 1,
@@ -216,33 +466,35 @@ class Newenquerydetailscreen extends StatelessWidget {
                               initialDate: DateTime.now(),
                               iconColor: blue3F9D,
                               onDateSelected: (DateTime selectedDate) async {
-                                // if (salesManagerPro.salesReportFromDateTime != null) {
-                                //   if (!selectedDate.isBefore(salesManagerPro.salesReportFromDateTime!)) {
-                                //     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                                //     salesManagerPro.setSalesReportToDate(selectedDate);
-                                //     if (salesManagerPro.selectedRoute == "All") {
-                                //       salesManagerPro.fetchFOCStatusWiseData(
-                                //           addedRegion,
-                                //           fromWhere.toUpperCase(),
-                                //           salesManagerPro.salesReportFromDateTime!,
-                                //           endDate,
-                                //           context
-                                //       );
-                                //     } else {
-                                //       salesManagerPro.fetchFOCStatusRouteWiseData(
-                                //         addedRegion,
-                                //         fromWhere.toUpperCase(),
-                                //         salesManagerPro.salesReportFromDateTime!,
-                                //         endDate,
-                                //         salesManagerPro.selectedRoute,
-                                //       );
-                                //     }
-                                //   } else {
-                                //     showSnackbar(context, "Please select a To Date that is after the From Date");
-                                //   }
-                                // } else {
-                                //   showSnackbar(context, "Please select from Date");
-                                // }
+                                if (salesManagerPro.enquiryFromDateTime !=
+                                    null) {
+                                  DateTime startDate = DateTime(
+                                      salesManagerPro.enquiryFromDateTime!.year,
+                                      salesManagerPro
+                                          .enquiryFromDateTime!.month,
+                                      salesManagerPro.enquiryFromDateTime!.day);
+                                  DateTime endDate = DateTime(
+                                      selectedDate.year,
+                                      selectedDate.month,
+                                      selectedDate.day,
+                                      23,
+                                      59,
+                                      59,
+                                      999);
+
+                                  if (!endDate.isBefore(startDate)) {
+                                    salesManagerPro
+                                        .setEnquiryToDate(selectedDate);
+                                    salesManagerPro.fetchEnquiries(
+                                        regionId, startDate, endDate);
+                                  } else {
+                                    showSnackbar(context,
+                                        "Please select a To Date that is after the From Date");
+                                  }
+                                } else {
+                                  showSnackbar(
+                                      context, "Please select From Date first");
+                                }
                               },
                             );
                           },
@@ -258,13 +510,14 @@ class Newenquerydetailscreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: salesManagerPro.salesReportToDate.isNotEmpty
-                                      ? salesManagerPro.salesReportToDate
+                                  text: salesManagerPro.enquiryToDate.isNotEmpty
+                                      ? salesManagerPro.enquiryToDate
                                       : "To Date",
                                   fontSize: font13,
                                 ),
                                 const SizedBox(width: 7),
-                                const Icon(Icons.calendar_month_outlined, color: violet3F9D),
+                                const Icon(Icons.calendar_month_outlined,
+                                    color: violet3F9D),
                               ],
                             ),
                           ),
@@ -275,7 +528,9 @@ class Newenquerydetailscreen extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: 5,),
+            SizedBox(
+              height: 5,
+            ),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(14.0),
