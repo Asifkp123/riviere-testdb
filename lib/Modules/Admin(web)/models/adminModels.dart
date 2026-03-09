@@ -879,6 +879,7 @@ class CustomerReportModel {
   final int hotAndCoolDispenserCount;
   final Map<String, dynamic>? products;
   final Map<String, dynamic>? couponData;
+  final Map<String, dynamic>? inHandProducts;
 
 
   CustomerReportModel(
@@ -929,6 +930,7 @@ class CustomerReportModel {
       this.hotAndCoolDispenserCount,
       this.products,
       this.couponData,
+      this.inHandProducts,
       {this.serialNo});
 
 
@@ -987,6 +989,7 @@ class CustomerReportModel {
       products,
       couponData ?? this.couponData,
       serialNo: serialNo,
+      inHandProducts,
     );
   }
 
@@ -1045,6 +1048,9 @@ class CustomerReportModel {
         map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map
             ? Map<String, dynamic>.from(map["COUPON_DATA"] as Map)
             : null,
+        map["inHandProducts"] != null && map["inHandProducts"] is Map
+            ? Map<String, dynamic>.from(map["inHandProducts"] as Map)
+            : null,
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1053,7 +1059,7 @@ class CustomerReportModel {
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
           0, 0, 0.0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
           "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',0,0,0,
-          null, null
+          null, null, null,
       );
     }
   }
