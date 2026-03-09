@@ -1311,6 +1311,13 @@ try{
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+  void assignSerialNumbersDsrReport(List<DsrClearanceRequestsModelForAdmin> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+
   Future<void> fetchInitialDsrClearance({
     String? queryText,
     String? regionQuery,
@@ -1351,6 +1358,7 @@ try{
           toDate: toDate,
           page: 0,
         );
+        assignSerialNumbersDsrReport(results, start: 1);
 
         _processFetchedDataForDsrClearance(results);
       }
@@ -1388,6 +1396,10 @@ try{
 
 
       dsrClearanceReportCurrentPageIndex = pageIndex;
+      assignSerialNumbersDsrReport(
+        results,
+        start: pageIndex * dsrClearanceReportPageSize + 1,
+      );
 
       _processFetchedDataForDsrClearance(results);
     } catch (e) {

@@ -859,7 +859,7 @@ class AddRemarkDialog extends StatelessWidget {
                         return ElevatedButton(
                           onPressed: () {
                             if(smHomePro.dsrClearanceRemarkForSMCt.text.isNotEmpty){
-                              smHomePro.addDSRClearanceRemarkForSm(docId);
+                              smHomePro.addDSRClearanceRemarkForSm(docId,addedbyname);
                               smHomePro.sendDsrClearanceRequestFromSM(
                                 context,
                                 docId,

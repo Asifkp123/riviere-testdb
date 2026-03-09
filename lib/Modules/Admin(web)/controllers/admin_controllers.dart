@@ -6885,6 +6885,8 @@ class AdminProvider with ChangeNotifier {
           map["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ?? "",
           Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"] ?? {}),
           Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
+          map["SALES_EXECUTIVE_NAME"] ?? "",
+          map["SALES_MANAGER_NAME"] ?? "",
         ));
       }
 

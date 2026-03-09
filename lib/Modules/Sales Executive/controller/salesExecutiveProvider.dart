@@ -12399,6 +12399,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   addDSRClearanceRequest(CustomerDetailsModel customerData) async {
     HashMap<String, Object> dsrMap = HashMap();
+    final prefs = await SharedPreferences.getInstance();
+    String? staffName = prefs.getString("userName");
     String key = "${DateTime.now().millisecondsSinceEpoch}";
     dsrMap["ADDED_DATE"] = DateTime.now();
     dsrMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
@@ -12432,6 +12434,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     dsrMap["BUILDING_LOCATION"] = customerData.buildingLocation;
     dsrMap["CUSTOMER_CATEGORY"] = customerData.classification;
     dsrMap["SALES_EXECUTIVE_REMARK"] = dsrClearanceRemarkForSeCt.text;
+    dsrMap["SALES_EXECUTIVE_NAME"] = staffName??'';
     dsrMap["SE_REMARK_ADDED_DATE"] = DateTime.now();
     dsrMap["STATUS"] = "PENDING";
     dsrMap["MANAGER_REMARK_ADDED_STATUS"] = "NO";

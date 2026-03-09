@@ -53,54 +53,20 @@ class DSRClearanceReportScreen extends StatelessWidget {
 
     for (var report in reports) {
 
+      List<List<String>> productRows = [];
+
       /// FIVE GALLON BOTTLE
       if (report.fiveGallonBottle.isNotEmpty) {
 
         if ((report.fiveGallonBottle["FACILITY"] ?? 0) > 0) {
-          rows.add([
-            report.serialNumber.toString(),
-            report.region,
-            report.routeNumber,
-            report.executiveRemark,
-            report.executiveRemark,
-            report.managerRemark,
-            report.managerRemark,
-            report.customerCategory,
-            report.customerName,
-            report.customerId,
-            report.customerPhone,
-            report.serviceDay,
-            report.dsrBottle.toString(),
-            report.location,
-            report.buildingName,
-            report.buildingNumber,
-            report.floor,
-            report.roomNumber,
+          productRows.add([
             "Five Gallon Bottle (Facility)",
             report.fiveGallonBottle["FACILITY"].toString()
           ]);
         }
 
         if ((report.fiveGallonBottle["DEPOSIT"] ?? 0) > 0) {
-          rows.add([
-            report.serialNumber.toString(),
-            report.region,
-            report.routeNumber,
-            report.executiveRemark,
-            report.executiveRemark,
-            report.managerRemark,
-            report.managerRemark,
-            report.customerCategory,
-            report.customerName,
-            report.customerId,
-            report.customerPhone,
-            report.serviceDay,
-            report.dsrBottle.toString(),
-            report.location,
-            report.buildingName,
-            report.buildingNumber,
-            report.floor,
-            report.roomNumber,
+          productRows.add([
             "Five Gallon Bottle (Deposit)",
             report.fiveGallonBottle["DEPOSIT"].toString()
           ]);
@@ -109,87 +75,65 @@ class DSRClearanceReportScreen extends StatelessWidget {
 
       /// FOC
       if (report.foc.isNotEmpty) {
-        rows.add([
-          report.serialNumber.toString(),
-          report.region,
-          report.routeNumber,
-          report.executiveRemark,
-          report.executiveRemark,
-          report.managerRemark,
-          report.managerRemark,
-          report.customerCategory,
-          report.customerName,
-          report.customerId,
-          report.customerPhone,
-          report.serviceDay,
-          report.dsrBottle.toString(),
-          report.location,
-          report.buildingName,
-          report.buildingNumber,
-          report.floor,
-          report.roomNumber,
-          "FOC",
-          report.foc
-        ]);
+        productRows.add(["FOC", report.foc]);
       }
 
       /// MFOC
       if (report.mfoc.isNotEmpty) {
-        rows.add([
-          report.serialNumber.toString(),
-          report.region,
-          report.routeNumber,
-          report.executiveRemark,
-          report.executiveRemark,
-          report.managerRemark,
-          report.managerRemark,
-          report.customerCategory,
-          report.customerName,
-          report.customerId,
-          report.customerPhone,
-          report.serviceDay,
-          report.dsrBottle.toString(),
-          report.location,
-          report.buildingName,
-          report.buildingNumber,
-          report.floor,
-          report.roomNumber,
-          "MFOC",
-          report.mfoc
-        ]);
+        productRows.add(["MFOC", report.mfoc]);
       }
 
-      /// PRODUCTS MAP
+      /// PRODUCTS
       report.products.forEach((key, value) {
-        rows.add([
-          report.serialNumber.toString(),
-          report.region,
-          report.routeNumber,
-          report.executiveRemark,
-          report.executiveRemark,
-          report.managerRemark,
-          report.managerRemark,
-          report.customerCategory,
-          report.customerName,
-          report.customerId,
-          report.customerPhone,
-          report.serviceDay,
-          report.dsrBottle.toString(),
-          report.location,
-          report.buildingName,
-          report.buildingNumber,
-          report.floor,
-          report.roomNumber,
+        productRows.add([
           value["NAME"].toString(),
           value["QUANTITY"].toString()
         ]);
       });
+
+      /// ADD ROWS
+      for (int i = 0; i < productRows.length; i++) {
+
+        if (i == 0) {
+          /// FIRST ROW → FULL CUSTOMER DATA
+          rows.add([
+            report.serialNumber.toString(),
+            report.region,
+            report.routeNumber,
+            report.executiveName,
+            report.executiveRemark,
+            report.managerName,
+            report.managerRemark,
+            report.customerCategory,
+            report.customerName,
+            report.customerId,
+            report.customerPhone,
+            report.serviceDay,
+            report.dsrBottle.toString(),
+            report.location,
+            report.buildingName,
+            report.buildingNumber,
+            report.floor,
+            report.roomNumber,
+            productRows[i][0],
+            productRows[i][1],
+          ]);
+        } else {
+          /// NEXT ROWS → ONLY PRODUCT DATA
+          rows.add([
+            "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+            productRows[i][0],
+            productRows[i][1],
+          ]);
+        }
+      }
     }
 
     return rows;
   }
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
+    bool isWhite = false;
     if (rows.isEmpty) {
       return SizedBox(
         width: double.infinity,
@@ -241,17 +185,32 @@ class DSRClearanceReportScreen extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? clFFFFFF : whiteF7F7,
-                  ),
-                  cells: [
-                    ...rows[index].map((cell) => DataCell(Text(
-                        cell,
-                        style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15)
-                    ))),
-                  ],
-                ),
+                    (index) {
+                  /// If SL column has value → new customer group
+                  if (rows[index][0].isNotEmpty) {
+                    isWhite = !isWhite;
+                  }
+
+                  return DataRow(
+                    color: MaterialStateProperty.all(
+                      isWhite ? clFFFFFF : whiteF7F7,
+                    ),
+                    cells: [
+                      ...rows[index].map(
+                            (cell) => DataCell(
+                          Text(
+                            cell,
+                            style: GoogleFonts.poppins(
+                              color: black1111,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -453,10 +412,10 @@ class DSRClearanceReportScreen extends StatelessWidget {
               ),
             ),
           ),
-          Consumer<AdminProvider>(builder: (context, va, child) {
+          Consumer<ReportsProvider>(builder: (context, va, child) {
             return Padding(
                 padding: const EdgeInsets.all(16),
-                child: va.isLoadingCustomers
+                child: va.isLoadingDsrClearanceReport
                     ? const SizedBox(
                   width: 24,
                   height: 24,
@@ -464,8 +423,7 @@ class DSRClearanceReportScreen extends StatelessWidget {
                     color: blue0DED,
                     // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
                   ),
-                )
-                    : PaginationCustomerWidget());
+                ) : PaginationDsrWidget());
           }),
 
         ],
@@ -475,64 +433,49 @@ class DSRClearanceReportScreen extends StatelessWidget {
 
 
 }
-class PaginationCustomerWidget extends StatelessWidget {
-  const PaginationCustomerWidget({super.key});
+class PaginationDsrWidget extends StatelessWidget {
+  const PaginationDsrWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AdminProvider>(
-      builder: (context, provider, child) {
+    return Consumer2<AdminProvider,ReportsProvider>(
+      builder: (context, provider,rp, child) {
         return FirestorePaginationWidget(
-          totalDocCount: provider.customersDocCount,
-          pageSize: provider.customersPageSize,
-          currentPageIndex: provider.customersCurrentPageIndex,
-          isLoading: provider.isLoadingCustomers,
+          totalDocCount: rp.dsrClearanceReportDocCount,
+          pageSize: rp.dsrClearanceReportPageSize,
+          currentPageIndex: rp.dsrClearanceReportCurrentPageIndex,
+          isLoading: rp.isLoadingDsrClearanceReport,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            provider.fetchCustomersReportAtPage(
+            rp.fetchDsrClearanceAtPage(
                 pageIndex,
-                routeNumber: provider.selectedRouteNoForReport,
-                serviceDayQuery: provider.selectedServiceDayForReport,
+                statusQuery: provider.selectedRouteNoForReport,
                 regionQuery: provider.selectedRegionForCustomerReport,
-                dsrBottlesQuery: provider.dsrbottlecontroller.text,
                 queryText: provider.searchControllerforCustomerReport.text,
                 fromDate: provider.fromCustomerReportDate,
                 toDate: provider.toCustomerReportDate,
-                statusQuery: provider.selectedCustomerStatus,
-                customerTypeQuery: provider.selectedCustomerTypeForReport,
-                salesExecutiveQuery: provider.selectedValueforreport
 
             );
           },
           onPreviousPage: () {
             provider.fetchCustomersReportAtPage(
-                provider.customersCurrentPageIndex - 1,
-                routeNumber: provider.selectedRouteNoForReport,
-                serviceDayQuery: provider.selectedServiceDayForReport,
-                regionQuery: provider.selectedRegionForCustomerReport,
-                dsrBottlesQuery: provider.dsrbottlecontroller.text,
-                queryText: provider.searchControllerforCustomerReport.text,
-                fromDate: provider.fromCustomerReportDate,
-                toDate: provider.toCustomerReportDate,
-                statusQuery: provider.selectedCustomerStatus,
-                customerTypeQuery: provider.selectedCustomerTypeForReport,
-                salesExecutiveQuery: provider.selectedValueforreport
+                rp.dsrClearanceReportCurrentPageIndex - 1,
+              statusQuery: provider.selectedRouteNoForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: provider.searchControllerforCustomerReport.text,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
 
             );
           },
           onNextPage: (callType) {
             provider.fetchCustomersReportAtPage(
-                provider.customersCurrentPageIndex + 1,
-                routeNumber: provider.selectedRouteNoForReport,
-                serviceDayQuery: provider.selectedServiceDayForReport,
-                regionQuery: provider.selectedRegionForCustomerReport,
-                dsrBottlesQuery: provider.dsrbottlecontroller.text,
-                queryText: provider.searchControllerforCustomerReport.text,
-                fromDate: provider.fromCustomerReportDate,
-                toDate: provider.toCustomerReportDate,
-                statusQuery: provider.selectedCustomerStatus,
-                customerTypeQuery: provider.selectedCustomerTypeForReport,
-                salesExecutiveQuery: provider.selectedValueforreport
+                rp.dsrClearanceReportCurrentPageIndex + 1,
+              statusQuery: provider.selectedRouteNoForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: provider.searchControllerforCustomerReport.text,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
 
             );
           },
