@@ -5348,6 +5348,22 @@ class CombinedPdfExport {
 
     }
 
+
+    if (salesmanPro.soldMFocBottles > 0) {
+      itemsList.add({
+        'name': 'M-FOC Water',
+        'type': 'Facility',
+        'quantity': salesmanPro.soldMFocBottles,
+      });
+    }else if ((customerData.extraRequestedMFOCCount??0) > 0) {
+      itemsList.add({
+        'name': 'M-FOC Water',
+        'type': 'Facility',
+        'quantity': (customerData.extraRequestedMFOCCount??0)
+      });
+
+    }
+
     // Add other products
     for (var item in salesmanPro.getSelectedProductsItems()) {
       itemsList.add({
@@ -5556,6 +5572,18 @@ class CombinedPdfExport {
         },
       );
     }
+
+    if (salesmanPro.soldMFocBottles > 0) {
+      tableItems.add(
+        {
+          'itemName': 'M-FOC Water',
+          'saleType': 'Facility',
+          'price': 0.0,
+          'quantity': salesmanPro.soldMFocBottles,
+        },
+      );
+    }
+
     for (var item in salesmanPro.getSelectedProductsItems()) {
       tableItems.add(
         {
@@ -5956,6 +5984,15 @@ class CombinedPdfExport {
       ]);
     }
 
+    if ((customerData.extraRequestedMFOCCount??0)>0) {
+      tableData.add([
+        'M-FOC ',
+        'Facility',
+        '0',
+        customerData.extraRequestedMFOCCount.toString(),
+        '0',
+      ]);
+    }
     for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
       if (item.plans == "Facility") {
         tableData.add([
