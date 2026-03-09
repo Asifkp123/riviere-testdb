@@ -13,6 +13,7 @@ import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'dart:math';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+import 'package:riviere/utils/extention.dart';
 
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Customer Care (Web)/modalClass/modals.dart';
@@ -902,7 +903,7 @@ class NewAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,style: const TextStyle(
+                DataCell(Text(model.serviceDay.toShortDays(),style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1105,7 +1106,7 @@ class ExtraAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,
+                DataCell(Text(model.serviceDay.toShortDays(),
                   style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
@@ -1249,7 +1250,7 @@ class ReturnAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,style: const TextStyle(
+                DataCell(Text(model.serviceDay.toShortDays(),style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
@@ -1400,7 +1401,7 @@ class LostAgreementTable extends StatelessWidget {
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),
-                DataCell(Text(model.serviceDay,style: const TextStyle(
+                DataCell(Text(model.serviceDay.toShortDays(),style: const TextStyle(
                     color: Color(0xFF545454),
                     fontSize: 14,
                     fontWeight: FontWeight.w600),)),

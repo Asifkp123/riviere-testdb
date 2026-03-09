@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/utils/extention.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Providers/MainProvider.dart';
@@ -317,10 +318,11 @@ TableRow _buildTableRow(
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
         child: Text(
-          cell,
+          cell.toShortDays(),
           textAlign: TextAlign.center,
           softWrap: false,
           overflow: TextOverflow.ellipsis,
+          maxLines: 3,
           style: GoogleFonts.poppins(
             fontWeight: wt500,
             fontSize: font12,
