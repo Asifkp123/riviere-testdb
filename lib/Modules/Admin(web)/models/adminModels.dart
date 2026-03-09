@@ -698,7 +698,7 @@ class CustomerComplaintModel {
   });
 }
 class DsrClearanceRequestsModelForAdmin {
-  int serialNumber = 0;
+  int? serialNumber;
 
   String docId;
   String customerCategory;
@@ -728,6 +728,15 @@ class DsrClearanceRequestsModelForAdmin {
   String status;
   String addedBy;
 
+
+  /// NEW FIELDS
+  String foc;
+  String mfoc;
+  Map<String, dynamic> fiveGallonBottle;
+  Map<String, dynamic> products;
+  String executiveName;
+  String managerName;
+
   DsrClearanceRequestsModelForAdmin(
       this.docId,
       this.customerCategory,
@@ -756,6 +765,14 @@ class DsrClearanceRequestsModelForAdmin {
       this.road,
       this.status,
       this.addedBy,
+
+      /// NEW
+      this.foc,
+      this.mfoc,
+      this.fiveGallonBottle,
+      this.products,
+      this.executiveName,
+      this.managerName,
       );
 
   factory DsrClearanceRequestsModelForAdmin.fromMap(
@@ -786,7 +803,9 @@ class DsrClearanceRequestsModelForAdmin {
       map["CUSTOMER_PHONE"] ?? "",
 
       DateTime.fromMillisecondsSinceEpoch(
-          map["REQUEST_APPROVED_TIME"] ?? DateTime.now().millisecondsSinceEpoch),
+        map["REQUEST_APPROVED_TIME"] ??
+            DateTime.now().millisecondsSinceEpoch,
+      ),
 
       map["WHATSAPP_NUMBER"] ?? "",
       map["DELIVERY_DAY"] ?? "",
@@ -796,6 +815,14 @@ class DsrClearanceRequestsModelForAdmin {
       map["MAIN_ROAD"] ?? "",
       map["STATUS"] ?? "",
       map["REQUEST_APPROVED_BY_NAME"] ?? "",
+
+      /// NEW DATA FROM DSR_CLEARANCE_REQUESTS
+      map["APPROVED_FOC_BOTTLES"]?.toString() ?? "",
+      map["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ?? "",
+      Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"] ?? {}),
+      Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
+      map["SALES_EXECUTIVE_NAME"] ?? "",
+      map["SALES_MANAGER_NAME"] ?? "",
     );
   }
 }

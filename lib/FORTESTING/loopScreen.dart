@@ -1694,9 +1694,9 @@ class _LoopScreenState extends State<LoopScreen> {
                        // deleteCustomersWhereKottappadiSerive3616Cus();
                        // deleteCustomersWhereKottappadiSerive616Cus();
                        //
-                       deleteCustomersWhereKottappadiSerive426Cus();
-                       deleteCustomersWhereKottappadiSerive426sERs();
-
+                       // deleteCustomersWhereKottappadiSerive426Cus();
+                       // deleteCustomersWhereKottappadiSerive426sERs();
+                      // addStockForExistingStaff(context);
 
                       // addDocIdToAllProducts(context);
                     },
@@ -3976,13 +3976,14 @@ Future<void> addStockForExistingStaff(BuildContext context) async {
 
     final FirebaseFirestore db = FirebaseFirestore.instance;
     // ✅ Fixed values from your staff data
-    const String staffId = "1768628761583981";
-    const String staffName = "MUHAMMED NASEEM C";
+      const String staffId = "1768207340591139";
+    const String staffName = "ALI SHAFEEQ AWF";
     const String staffJobRole = "Salesman";
-    const String regionId = "1739871723728000";
-    const String regionName = "Abu Dhabi";
-    const List<String> routes = ["101"];
-    const List<String> routeIds = ["Route1764841272584"];
+    const String regionId = "1767778309532000";
+    const String regionName =
+        "Fujairah";
+    const List<String> routes = ["805"];
+    const List<String> routeIds = ["Route1767778413196"];
 
     final now = DateTime.now();
     final timestampNow = Timestamp.fromDate(now);
@@ -4091,7 +4092,7 @@ Future<void> addStockForExistingStaff(BuildContext context) async {
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Stock added successfully for MUHAMMED NASEEM C!'),
+        content: Text('Stock added successfully for "UMMAR FAROOQ MECHEERI"!'),
         backgroundColor: Colors.green,
       ),
     );

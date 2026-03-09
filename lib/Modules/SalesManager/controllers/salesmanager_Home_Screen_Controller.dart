@@ -3210,13 +3210,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   TextEditingController dsrClearanceRemarkForSMCt = TextEditingController();
 
-  addDSRClearanceRemarkForSm(String docId) {
+  addDSRClearanceRemarkForSm(String docId,name) {
     dsrClearanceRequestsList[
             dsrClearanceRequestsList.indexWhere((e) => e.docId == docId)]
         .managerRemarkStatus = "YES";
     db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({
       "MANAGER_REMARK": dsrClearanceRemarkForSMCt.text,
-      "MANAGER_REMARK_ADDED_STATUS": "YES"
+      "MANAGER_REMARK_ADDED_STATUS": "YES",
+      "SALES_MANAGER_NAME": name,
     }, SetOptions(merge: true));
     notifyListeners();
   }

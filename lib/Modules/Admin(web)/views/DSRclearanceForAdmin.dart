@@ -13,7 +13,6 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../controllers/admin_controllers.dart';
 import '../widgets/filter_buttons_for_admin.dart';
-import 'manageNotificationScreen/manageNotificationsScreee.dart';
 
 class Dsrclearanceforadmin extends StatelessWidget {
   Dsrclearanceforadmin({Key? key}) : super(key: key);
@@ -226,48 +225,48 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                                           ),
                                                         ),
                                                       ),
-                                                      const SizedBox(width: 8),
-                                                      Visibility(
-                                                        visible: value
-                                                                .selectedRegionForDSR ==
-                                                            "All",
-                                                        child: Container(
-                                                          width: width / 41.23,
-                                                          height: 22,
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  horizontal:
-                                                                      2),
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        18),
-                                                            color: const Color(
-                                                                0x26FFFFFF),
-                                                          ),
-                                                          child: Center(
-                                                            child: Text(
-                                                              '${value.totalDsrCount}',
-                                                              // '${value.routeDocCount}',
-
-                                                              style: GoogleFonts
-                                                                  .poppins(
-                                                                textStyle:
-                                                                    TextStyle(
-                                                                  color:
-                                                                      whiteFFFF,
-                                                                  fontSize: 15,
-                                                                  fontWeight:
-                                                                      wt400,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      )
+                                                      // const SizedBox(width: 8),
+                                                      // Visibility(
+                                                      //   visible: value
+                                                      //           .selectedRegionForDSR ==
+                                                      //       "All",
+                                                      //   child: Container(
+                                                      //     width: width / 41.23,
+                                                      //     height: 22,
+                                                      //     padding:
+                                                      //         const EdgeInsets
+                                                      //             .symmetric(
+                                                      //             horizontal:
+                                                      //                 2),
+                                                      //     decoration:
+                                                      //         BoxDecoration(
+                                                      //       borderRadius:
+                                                      //           BorderRadius
+                                                      //               .circular(
+                                                      //                   18),
+                                                      //       color: const Color(
+                                                      //           0x26FFFFFF),
+                                                      //     ),
+                                                      //     child: Center(
+                                                      //       child: Text(
+                                                      //         '${value.totalDsrCount}',
+                                                      //         // '${value.routeDocCount}',
+                                                      //
+                                                      //         style: GoogleFonts
+                                                      //             .poppins(
+                                                      //           textStyle:
+                                                      //               TextStyle(
+                                                      //             color:
+                                                      //                 whiteFFFF,
+                                                      //             fontSize: 15,
+                                                      //             fontWeight:
+                                                      //                 wt400,
+                                                      //           ),
+                                                      //         ),
+                                                      //       ),
+                                                      //     ),
+                                                      //   ),
+                                                      // )
                                                     ],
                                                   ),
                                                 ),
@@ -350,45 +349,45 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                                               ),
                                                             ),
                                                           ),
-                                                          const SizedBox(
-                                                              width: 8),
-                                                          if (isSelected)
-                                                            Container(
-                                                              width:
-                                                                  width / 41.23,
-                                                              height: 22,
-                                                              padding:
-                                                                  const EdgeInsets
-                                                                      .symmetric(
-                                                                      horizontal:
-                                                                          2),
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            18),
-                                                                color: const Color(
-                                                                    0x26FFFFFF),
-                                                              ),
-                                                              child: Center(
-                                                                child: Text(
-                                                                  '${value.totalDsrCount}',
-                                                                  style: GoogleFonts
-                                                                      .poppins(
-                                                                    textStyle:
-                                                                        TextStyle(
-                                                                      color:
-                                                                          whiteFFFF,
-                                                                      fontSize:
-                                                                          15,
-                                                                      fontWeight:
-                                                                          wt400,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
+                                                          // const SizedBox(
+                                                          //     width: 8),
+                                                          // if (isSelected)
+                                                          //   Container(
+                                                          //     width:
+                                                          //         width / 41.23,
+                                                          //     height: 22,
+                                                          //     padding:
+                                                          //         const EdgeInsets
+                                                          //             .symmetric(
+                                                          //             horizontal:
+                                                          //                 2),
+                                                          //     decoration:
+                                                          //         BoxDecoration(
+                                                          //       borderRadius:
+                                                          //           BorderRadius
+                                                          //               .circular(
+                                                          //                   18),
+                                                          //       color: const Color(
+                                                          //           0x26FFFFFF),
+                                                          //     ),
+                                                          //     child: Center(
+                                                          //       child: Text(
+                                                          //         '${value.totalDsrCount}',
+                                                          //         style: GoogleFonts
+                                                          //             .poppins(
+                                                          //           textStyle:
+                                                          //               TextStyle(
+                                                          //             color:
+                                                          //                 whiteFFFF,
+                                                          //             fontSize:
+                                                          //                 15,
+                                                          //             fontWeight:
+                                                          //                 wt400,
+                                                          //           ),
+                                                          //         ),
+                                                          //       ),
+                                                          //     ),
+                                                          //   ),
                                                         ],
                                                       ),
                                                     ),

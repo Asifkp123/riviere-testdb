@@ -3425,7 +3425,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if ((customerData.extraRequestedMFOCCount??0)>0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'M-FOC',
+                          itemName: 'Five Gallon',
                           saleType: 'Facility',
                           price: 0,
                           quantity: (customerData.extraRequestedMFOCCount??0),
