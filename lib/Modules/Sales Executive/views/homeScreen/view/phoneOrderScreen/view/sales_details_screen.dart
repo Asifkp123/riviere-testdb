@@ -709,6 +709,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           // ─────────────────────────────────────────
                                           if (newCount == 0) {
                                             if (salesManPro.fiveGallonReturnFoc > 0) return;
+                                            if (salesManPro.fiveGallonReturnQuantity > 0) return;
                                             // 🔹 FOC minimum — cannot go below extraRequestedCount
                                             final int minFoc = widget.customerData.extraRequestedCount ?? 0;
 
@@ -764,13 +765,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           }
 
                                           final int diff = newCount - prevCount;
-                                          print("🟢 TEXT_FIELD - newCount=$newCount, prevCount=$prevCount, diff=$diff, dsrReturnCount=${salesManPro.dsrReturnCount}, soldFocBottles=${salesManPro.soldFocBottles}, fiveGallonReturnFoc=${salesManPro.fiveGallonReturnFoc}");
+
+                                          print("🟢 TEXT_FIELD - newCount=$newCount, prevCount=$prevCount, diff=$diff, dsrReturnCount=${salesManPro.dsrReturnCount}, soldFocBottles=${salesManPro.soldFocBottles}, fiveGallonReturnFoc=${salesManPro.fiveGallonReturnFoc}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
                                           if (diff > 0) {
                                             // ─────────────────────────────────────────
                                             // ➕ INCREMENT
                                             // ─────────────────────────────────────────
                                             for (int i = 0; i < diff; i++) {
-                                              print("🟢 LOOP i=$i - dsrSaleCount=${salesManPro.dsrSaleCount}, soldFocBottles=${salesManPro.soldFocBottles}, dsrReturnCount=${salesManPro.dsrReturnCount}");
+                                              print("🟢 LOOP i=$i - dsrSaleCount=${salesManPro.dsrSaleCount}, soldFocBottles=${salesManPro.soldFocBottles}, dsrReturnCount=${salesManPro.dsrReturnCount}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
                                               if (salesManPro.dsrSaleCount >= maxDsr) {
                                                 showWarningSnackBar(
                                                     context, '⚠️ You can return up to $maxDsr bottles only');
@@ -812,6 +814,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                           // ✅ Always restore field to dsrReturnCount only
                                           // Never use soldFocBottles here — FOC has its own separate field
+
+                                          // salesManPro.sumOfDsrAndFOC(widget.customerData).text =
+                                          //     salesManPro.dsrReturnCount.toString();
+                                          // salesManPro.notifyListeners();
 
                                           salesManPro.updateReturnDsrAndFocController(widget.customerData);
                                           salesManPro.notifyListeners();
