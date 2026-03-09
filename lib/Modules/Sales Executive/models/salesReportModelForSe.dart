@@ -279,7 +279,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         taxCategory: _parseTaxCategory(map["TAX_CATEGORY"]),
         vatAmount: (map["VAT_AMOUNT"] ?? 0).toDouble(),
         focBottles: (map["FOC_BOTTLES"] ?? 0).toInt() ,
-        mfocBottles: (map["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0).toInt() ,
+        mfocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt() ,
         couponDetails: couponDetailsList, addedByName: map["ADDED_BY_NAME"] ?? "",
       );
     }

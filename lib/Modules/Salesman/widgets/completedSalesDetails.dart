@@ -843,7 +843,7 @@ class _CompletedSalesDetailsScreenState
                                     type.toString().toUpperCase() == "COUPON"))||((summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice)==summary.totalBillAmount);
                                     bool agreementType=summary.agreementType=='CANCEL';
 
-                                    return (!agreementType &&!isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData))||((summary.fiveGallonBottle.focExtra??0)>0)?
+                                    return (!agreementType &&!isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData))||((summary.fiveGallonBottle.focExtra??0)>0 || (summary.fiveGallonBottle.mFocExtra??0)>0)?
                                     Container(
                                       margin: const EdgeInsets.only(top: 15,bottom: 10),
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
