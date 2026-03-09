@@ -304,7 +304,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                 // if (salesManagerPro.selectedRoute == "All") {
                                 //   salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate,context);
                                 // } else {
-                                  salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate, salesManagerPro.selectedRoute, salesManagerPro.selectedType);
+                                  salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate, salesManagerPro.selectedRoute, salesManagerPro.selectedType, context);
                                 // }
                               } else {
                                 showSnackbar(context, "Please select route");
@@ -372,6 +372,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                       endDate,
                                       salesManagerPro.selectedRoute,
                                       salesManagerPro.selectedType,
+                                      context
                                     );
                                   // }
                                 } else {

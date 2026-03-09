@@ -5405,7 +5405,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     //   await fetchFOCStatusWiseData(region, status, start, end, context);
     // } else {
     await fetchFOCStatusRouteWiseData(
-        region, status, start, end, sortedValue, sortedType);
+        region, status, start, end, sortedValue, sortedType, context);
     // }
   }
 
@@ -9437,6 +9437,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           final routeProvider =
               Provider.of<RouteProvider>(context, listen: false);
           routeProvider.initializeMissingCountFromFOC(marketingCombinedList);
+          routeProvider.initializePetBottleCounts(marketingCombinedList);
         }
       }
     } catch (e, stack) {
@@ -9453,7 +9454,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime startDate,
       DateTime endDate,
       String sortedValue,
-      String sortedType) async {
+      String sortedType,
+      BuildContext context) async {
     try {
       marketingCombinedList.clear();
       String dateField;
@@ -9502,6 +9504,12 @@ class SalesManagerMainProvider with ChangeNotifier {
       }
 
       marketingOriginalList = List.from(marketingCombinedList);
+      if (context.mounted) {
+        final routeProvider =
+            Provider.of<RouteProvider>(context, listen: false);
+        routeProvider.initializeMissingCountFromFOC(marketingCombinedList);
+        routeProvider.initializePetBottleCounts(marketingCombinedList);
+      }
       notifyListeners();
     } catch (e) {
       print("Error fetching FOC data: $e");
@@ -9575,10 +9583,13 @@ class SalesManagerMainProvider with ChangeNotifier {
           salesReportFromDateTime!,
           salesReportToDateTime!,
           sortedValue,
-          sortedType);
+          sortedType,
+          context);
       if (context.mounted) {
         Provider.of<RouteProvider>(context, listen: false)
             .initializeMissingCountFromFOC(marketingCombinedList);
+        Provider.of<RouteProvider>(context, listen: false)
+            .initializePetBottleCounts(marketingCombinedList);
       }
       // }
     } catch (e) {
@@ -9697,6 +9708,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         if (context.mounted) {
           final routeProvider = Provider.of<RouteProvider>(context, listen: false);
           routeProvider.initializeMissingCountFromFOC(combinedList);
+          routeProvider.initializePetBottleCounts(combinedList);
         }
       }
 
@@ -9752,6 +9764,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           final routeProvider =
               Provider.of<RouteProvider>(context, listen: false);
           routeProvider.initializeMissingCountFromFOC(combinedList);
+          routeProvider.initializePetBottleCounts(combinedList);
         }
       }
     } catch (e, stack) {
@@ -9830,7 +9843,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime startDate,
       DateTime endDate,
       String sortedValue,
-      String sortedType) async {
+      String sortedType,
+      BuildContext context) async {
     try {
       _isLoadingForFoc = true;
       notifyListeners();
@@ -9886,6 +9900,12 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       originalList = List.from(combinedList);
       countFOC = getFOCCount().toString();
+      if (context.mounted) {
+        final routeProvider =
+            Provider.of<RouteProvider>(context, listen: false);
+        routeProvider.initializeMissingCountFromFOC(combinedList);
+        routeProvider.initializePetBottleCounts(combinedList);
+      }
     } catch (e, stack) {
       print("Error fetching FOC data: $e");
       print("Stack trace: $stack");
@@ -9919,14 +9939,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     String addedregion,
     int finalBottleCount,
     String customerId,
-    String requestFrom,
-  ) async {
+    String requestFrom, {
+    Map<String, dynamic>? updatedPetBottleProducts,
+  }) async {
     String collectionPath = selectedFocType == "PETBOTTLE_FOC"
         ? "PETBOTTLE_FOC_REQUESTS"
         : "FOC_REQUESTS";
 
-    // Update collection status
-    await db.collection(collectionPath).doc(id).set({
+    Map<String, dynamic> updateRequestData = {
       'STATUS': 'APPROVED',
       'APPROVED_BY_ID': addedbyId,
       'APPROVED_BY_NAME': addedByName,
@@ -9934,7 +9954,17 @@ class SalesManagerMainProvider with ChangeNotifier {
       'APPROVED_TIME': DateTime.now(),
       'REQUIRED_BOTTLES': finalBottleCount,
       'APPROVED_FOC_BOTTLES': finalBottleCount,
-    }, SetOptions(merge: true));
+    };
+
+    if (updatedPetBottleProducts != null) {
+      updateRequestData['PET_BOTTLE_PRODUCTS'] = updatedPetBottleProducts;
+    }
+
+    // Update collection status
+    await db
+        .collection(collectionPath)
+        .doc(id)
+        .set(updateRequestData, SetOptions(merge: true));
 
     // Check if customer exists
     var customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
@@ -9951,6 +9981,10 @@ class SalesManagerMainProvider with ChangeNotifier {
         'APPROVED_FOC_BOTTLES': finalBottleCount,
         'FOC_STATUS': 'APPROVED',
       };
+    }
+
+    if (updatedPetBottleProducts != null) {
+      customerUpdateData['PET_BOTTLE_PRODUCTS'] = updatedPetBottleProducts;
     }
 
     // 🔥 Add EXTRA_FOC fields when requestFrom == "EXTRA_FOC"

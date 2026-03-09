@@ -262,6 +262,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
               }
                 salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
                 salesExPro.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
+                salesExPro.fetchPetBottleFocStatus(customerDetailsModel.customerId);
               // }
               callNext(
                 EnquiryCustomerDetailsScreen(

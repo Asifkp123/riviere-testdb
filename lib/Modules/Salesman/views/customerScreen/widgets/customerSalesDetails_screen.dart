@@ -109,6 +109,7 @@ class _CustomerSalesDetailsScreenState
 
       salesExePro.fetchMarketingFocRequestStatus(widget.customerId);
       salesExePro.fetchFocRequestStatus(widget.customerId);
+      salesExePro.fetchPetBottleFocStatus(widget.customerId);
 
       if (!salesExePro.salesPaymentType.contains("Coupon")) {
         salesExePro.salesPaymentControllers['Coupon']?.clear();
@@ -1033,6 +1034,9 @@ class _CustomerSalesDetailsScreenState
                 ),
                 sizedBoxHT15,
 
+
+                sizedBoxHT15,
+
                 ///miniwater dispenser
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -1043,14 +1047,38 @@ class _CustomerSalesDetailsScreenState
                         return ListView.builder(
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: provider.petBottleList
-                                .where((product) => product.isSelected)
+                                .where((product) =>
+                                    product.isSelected ||
+                                    (provider.petBottleFocRequestStatus ==
+                                            "APPROVED" &&
+                                        provider.petBottleFocProducts?.values
+                                                .any((focItem) =>
+                                                    focItem['PRODUCT_ID']
+                                                        .toString() ==
+                                                    product.productId) ==
+                                            true))
                                 .length,
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context59, int index) {
                               var item = provider.petBottleList
-                                  .where((product) => product.isSelected)
-                                  .toSet()
+                                  .where((product) =>
+                                      product.isSelected ||
+                                      (provider.petBottleFocRequestStatus ==
+                                              "APPROVED" &&
+                                          provider.petBottleFocProducts?.values
+                                                  .any((focItem) =>
+                                                      focItem['PRODUCT_ID']
+                                                          .toString() ==
+                                                      product.productId) ==
+                                              true))
                                   .toList()[index];
+
+                              final focEntry = (provider.petBottleFocRequestStatus == "APPROVED" && provider.petBottleFocProducts != null)
+                                  ? provider.petBottleFocProducts!.values.firstWhere(
+                                      (f) => f['PRODUCT_ID'].toString() == item.productId,
+                                      orElse: () => null)
+                                  : null;
+                              final int maxApproved = focEntry != null ? (focEntry['FOC_QUANTITY'] as num).toInt() : 0;
 
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 16.0),
@@ -1295,6 +1323,124 @@ class _CustomerSalesDetailsScreenState
                                           ),
                                         ],
                                       ),
+                                      if (maxApproved > 0)
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 15),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              SizedBox(
+                                                width: width / 3.7,
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceAround,
+                                                  children: [
+                                                    const Icon(
+                                                      CupertinoIcons.tag,
+                                                      size: 24,
+                                                      // color: greenCF08,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: "FOC ($maxApproved)",
+                                                      fontSize: font16,
+                                                      fontweight: wt600,
+                                                      // color: greenCF08,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              SizedBox(
+                                                width: width / 2.4,
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    InkWell(
+                                                      onTap: () => provider
+                                                          .decrementPetBottleFoc(
+                                                              context,
+                                                              item.productName,
+                                                              item.productId),
+                                                      child: const CircleAvatar(
+                                                        radius: 15,
+                                                        backgroundColor:
+                                                            blueF3FF,
+                                                        child: Icon(
+                                                          CupertinoIcons.minus,
+                                                          color: blue3F9D,
+                                                          size: 18,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Container(
+                                                      width: 70,
+                                                      height: 30,
+                                                      alignment:
+                                                          Alignment.center,
+                                                      decoration: BoxDecoration(
+                                                        border: Border.all(
+                                                            color: Colors.grey
+                                                                .shade300),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(4),
+                                                      ),
+                                                      child: TextFormField(
+                                                        controller:
+                                                            item.focController,
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        keyboardType:
+                                                            TextInputType
+                                                                .number,
+                                                        onChanged: (val) {
+                                                          final int? q =
+                                                              int.tryParse(val);
+                                                          if (q != null) {
+                                                            provider.setPetBottleFocQuantity(
+                                                                context,
+                                                                q,
+                                                                item.productId,
+                                                                maxApproved);
+                                                          }
+                                                        },
+                                                        decoration:
+                                                            const InputDecoration(
+                                                          isDense: true,
+                                                          contentPadding:
+                                                              EdgeInsets.zero,
+                                                          border:
+                                                              InputBorder.none,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    InkWell(
+                                                      onTap: () => provider
+                                                          .incrementPetBottleFoc(
+                                                              context,
+                                                              item.productName,
+                                                              item.productId,
+                                                              maxApproved),
+                                                      child: const CircleAvatar(
+                                                        radius: 15,
+                                                        backgroundColor:
+                                                            blueF3FF,
+                                                        child: Icon(
+                                                          CupertinoIcons.plus,
+                                                          color: blue3F9D,
+                                                          size: 18,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       sizedBoxHT15,
                                       const Divider(
                                         color: grey9B9B,
@@ -2809,40 +2955,81 @@ class _CustomerSalesDetailsScreenState
                       // ),
                       Consumer<SalesExecutiveProvider>(
                         builder: (context3, provider, child) {
-                          return ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: provider.petBottleList
-                                .where((product) => product.isSelected)
-                                .toList()
-                                .length,
-                            itemBuilder: (BuildContext context55, int index) {
-                              final item = provider.petBottleList
-                                  .where((product) => product.isSelected)
-                                  .toList()[index];
-                              final totalPrice = (item.price * item.salesCount)
-                                  .toStringAsFixed(2);
+                          return Column(
+                            children: [
+                              ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: provider.petBottleList
+                                    .where((product) => product.isSelected)
+                                    .toList()
+                                    .length,
+                                itemBuilder: (BuildContext context55, int index) {
+                                  final item = provider.petBottleList
+                                      .where((product) => product.isSelected)
+                                      .toList()[index];
+                                  final totalPrice = (item.price * item.salesCount)
+                                      .toStringAsFixed(2);
 
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 5),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Text_Widget(
-                                        text:
-                                            "${item.productName} - Sale (${item.salesCount})",
-                                        fontSize: font14,
-                                      ),
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text:
+                                                "${item.productName} - Sale (${item.salesCount})",
+                                            fontSize: font14,
+                                          ),
+                                        ),
+                                        Text_Widget(
+                                          text: "$totalPrice AED",
+                                          fontSize: font14,
+                                        ),
+                                      ],
                                     ),
-                                    Text_Widget(
-                                      text: "$totalPrice AED",
-                                      fontSize: font14,
+                                  );
+                                },
+                              ),
+                              ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: provider.petBottleList
+                                    .where((product) => product.focCount > 0)
+                                    .toList()
+                                    .length,
+                                itemBuilder: (BuildContext contextFoc, int index) {
+                                  final item = provider.petBottleList
+                                      .where((product) => product.focCount > 0)
+                                      .toList()[index];
+
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text:
+                                                "${item.productName} - FOC (${item.focCount})",
+                                            fontSize: font14,
+                                            // color: greenCF08,
+                                          ),
+                                        ),
+                                         Text_Widget(
+                                          text: "0.00 AED",
+                                          fontSize: font14,
+                                          // color: greenCF08,
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              );
-                            },
+                                  );
+                                },
+                              ),
+                            ],
                           );
                         },
                       ),
@@ -3133,7 +3320,8 @@ class _CustomerSalesDetailsScreenState
                           (provider.depositQuantity != 0 ||
                               provider.facilityQuantity != 0) ||
                           provider.approvedFocBottles > 0 ||
-                          provider.approvedMarketingFocBottles > 0
+                          provider.approvedMarketingFocBottles > 0 ||
+                          provider.petBottleList.any((p) => p.focCount > 0)
                       ? Padding(
                           padding: const EdgeInsets.only(
                               top: 16, left: 16, right: 16),

@@ -1046,6 +1046,7 @@ class ProductsModel {
   final String productName;
   final double price;
   int quantity;
+  int focCount;
   String plans;
   String productImage;
   String productCategory;
@@ -1058,6 +1059,7 @@ class ProductsModel {
     required this.productName,
     required this.price,
     this.quantity = 0,
+    this.focCount = 0,
     this.plans = '',
     this.productImage = '',
     this.productCategory = '',
@@ -1071,7 +1073,8 @@ class ProductsModel {
       productId: map['PRODUCT_ID'] as String? ?? '',
       productName: map['NAME'] as String? ?? '',
       price: (map['PRICE'] as num? ?? 0).toDouble(),
-      quantity: (map['QUANTITY'] as num? ?? 1).toInt(),
+      quantity: (map['QUANTITY'] as num? ?? 0).toInt(),
+      focCount: (map['FOC'] as num? ?? 0).toInt(),
       plans: map['PLAN'] as String? ?? '',
       productImage: map['IMAGE_URL'] as String? ?? '',
       productCategory: map['CATEGORY'] as String? ?? '',
@@ -1087,6 +1090,7 @@ class ProductsModel {
       'NAME': productName,
       'PRICE': price,
       'QUANTITY': quantity,
+      'FOC': focCount,
       'PLAN': plans,
       'CATEGORY': productCategory,
       'SALE_COUNT': salesCount,
@@ -1101,6 +1105,7 @@ class ProductsModel {
     String? productName,
     double? price,
     int? quantity,
+    int? focCount,
     String? plans,
     String? productImage,
     String? category,
@@ -1113,6 +1118,7 @@ class ProductsModel {
       productName: productName ?? this.productName,
       price: price ?? this.price,
       quantity: quantity ?? this.quantity,
+      focCount: focCount ?? this.focCount,
       plans: plans ?? this.plans,
       productImage: productImage ?? this.productImage,
       productCategory: category ?? this.productCategory,
@@ -1130,6 +1136,7 @@ class ProductsModel {
       productName: productName,
       price: price,
       quantity: quantity,
+      focCount: focCount,
       plans: plans,
       productImage: productImage,
       productCategory: productCategory,

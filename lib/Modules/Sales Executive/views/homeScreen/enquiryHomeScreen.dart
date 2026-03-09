@@ -119,6 +119,8 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                         provider.getCustomerWiseBottlePrice(item.enquiryId, 'ENQUIRY');
                         provider.fetchPetBottlesAndAccessories(region);
                         await provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                        await provider.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
+                        await provider.fetchPetBottleFocStatus(customerDetailsModel.customerId);
 
                         print("customerDetailsModel.customerId ${customerDetailsModel.customerId}");
 
@@ -143,6 +145,8 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                         await  provider.getCouponWiseSaleDetails(customerDetailsModel.customerId);
                         provider.getCustomerWiseBottlePrice(item.customerId, 'SALES');
                         provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                        provider.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
+                        provider.fetchPetBottleFocStatus(customerDetailsModel.customerId);
                         provider.weeklyAverageConsumption(customerDetailsModel.customerId);
                         provider.isViewAgreement(false);
                         provider.isViewInvoice(false);

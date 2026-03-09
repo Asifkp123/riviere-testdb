@@ -293,6 +293,19 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               });
                             }
 
+                            /// Pet Bottle FOC
+                            for (var p in provider.petBottleList) {
+                              if (p.focCount > 0) {
+                                items.add({
+                                  'name': '${p.productName} - FOC',
+                                  'type': 'Facility',
+                                  'quantity': p.focCount,
+                                  'rate': '0.0',
+                                  'amount': '0.0',
+                                });
+                              }
+                            }
+
         // -- Five Gallon Bottle Deposit --
                             final bottle = customerDetailsModel.fiveGallonBottle;
 
