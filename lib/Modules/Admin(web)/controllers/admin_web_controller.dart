@@ -6023,6 +6023,7 @@ class AdminProviderTwo with ChangeNotifier {
       return [];
     } finally {
       isLoadingInventoryReports = false;
+      notifyListeners();
     }
   }
 

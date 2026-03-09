@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -47,6 +49,7 @@ class BMPendingOrderDetailCard extends StatelessWidget {
         builder: (context12,salesmanPro,salesmanHomePro,child) {
           return InkWell(
             onTap: () => runOnce(()async {
+              log("From where sales details called: $from");
 
               if (salesmanPro.customerDetailsLoading) {
                 showCustomSnackBar(context);
@@ -87,7 +90,7 @@ class BMPendingOrderDetailCard extends StatelessWidget {
                           );
                         }
                       } else {
-                        showSnackbar(context, "Sales not allowed today");
+                        // showSnackbar(context, "Sales not allowed today");
                         print("✘ Sale not allowed today");
                       }
 
