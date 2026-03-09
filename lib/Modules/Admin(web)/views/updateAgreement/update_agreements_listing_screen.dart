@@ -141,290 +141,357 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: whiteEBEB),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Image.asset(
-                            'assets/icons/personWithCircle.png',
-                            width: 25,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            customer.customerName,
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: black0000,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               Image.asset(
-                                'assets/icons/buildingblackicon.png',
+                                'assets/icons/personWithCircle.png',
                                 width: 25,
                               ),
                               const SizedBox(width: 10),
                               Text(
-                                customer.buildingName,
+                                customer.customerName,
                                 style: GoogleFonts.poppins(
                                   fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: black1111,
+                                  fontWeight: FontWeight.w500,
+                                  color: black0000,
                                 ),
                               ),
                             ],
                           ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Image.asset(
+                                    'assets/icons/buildingblackicon.png',
+                                    width: 25,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    customer.buildingName,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: black1111,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Image.asset(
+                                    'assets/icons/mage_building-b.png',
+                                    width: 25,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    customer.buildingNumber,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      color: black1111,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
                           Row(
                             children: [
-                              Image.asset(
-                                'assets/icons/mage_building-b.png',
-                                width: 25,
-                              ),
-                              const SizedBox(width: 3),
                               Text(
-                                customer.buildingNumber,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  color: black1111,
-                                ),
+                                "${customer.customerPhone} | ${customer
+                                    .location} | ${customer.customerPrice
+                                    .toStringAsFixed(2)} AED",
+                                style: GoogleFonts.poppins(fontSize: 16),
                               ),
                             ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Text(
-                            "${customer.customerPhone} | ${customer
-                                .location} | ${customer.customerPrice
-                                .toStringAsFixed(2)} AED",
-                            style: GoogleFonts.poppins(fontSize: 16),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Column(
-                  children: [
-                    Consumer<AdminProvider>(
-                        builder: (context, value10, child) {
-                          return Row(
-                            children: [
-                              InkWell(
-                                  onTap: () {
-                                    value10.fetchInHandProducts(
-                                        customer.customerId);
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) =>
-                                          AlertDialog(
-                                            backgroundColor: Colors.white,
-                                            title: Text(
-                                              'In-Hand Products - ${customer
-                                                  .customerName}',
-                                              style: GoogleFonts.poppins(
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 18,
-                                              ),
-                                            ),
-                                            content: SizedBox(
-                                              width: width / 2,
-                                              child: Consumer<AdminProvider>(
-                                                builder: (context, provider,
-                                                    child) {
-                                                  if (provider
-                                                      .isLoadingInHandProducts) {
-                                                    return const Center(
-                                                      child: CircularProgressIndicator(
-                                                          color: blue3F9D),
-                                                    );
-                                                  }
-                                                  return SingleChildScrollView(
-                                                    child: ProductGridViewForAdmin(
-                                                      inHandProductData: provider
-                                                          .inHandProductData,
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            ),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () =>
-                                                    Navigator.pop(context),
-                                                child: Text(
-                                                  'Close',
-                                                  style: GoogleFonts.poppins(
-                                                      color: blue3F9D),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: blue8ED0,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Image.asset('assets/icons/editbutton.png',
-                                            width: 16, height: 16, color: clFFFFFF),
-                                        // Icon(Icons.edit, size: 14, color: textColor),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          'Products',
-                                          style: GoogleFonts.poppins(
-                                            color: clFFFFFF,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  )),
-                              sizedBoxHT10,
-
-                              InkWell(
-                                onTap: () async {
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (context) => const Center(
-                                      child: CircularProgressIndicator(color: blue3F9D),
-                                    ),
-                                  );
-                                  try {
-                                    final doc = await FirebaseFirestore.instance
-                                        .collection('CUSTOMERS')
-                                        .doc(customer.customerId)
-                                        .get();
-                                    Navigator.pop(context); // hide loading
-
-                                    if (doc.exists && doc.data() != null) {
-                                      CustomerDetailsModel customerDetails = 
-                                          CustomerDetailsModel.fromMap(doc.data()!, customer.customerId);
-                                      print(customerDetails.couponDetails as List<CouponDetailModel>);
-                                      print(customerDetails.customerId);
-                                      print("customerDetails");
-                                      callNext(AdminServiceAgreementSubscreen(
-                                        customerData: customerDetails,
-                                        fromWhere: "Admin",
-                                        phoneOrderId: "",
-                                        fromShiftLocation: "",
-                                      ), context);
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Customer not found in Firestore')),
-                                      );
-                                    }
-                                  } catch (e) {
-                                    if (context.mounted) Navigator.pop(context);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('Error fetching customer: $e')),
-                                    );
-                                  }
-                                },
-                                child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: blue8ED0,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child:  Row(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Image.asset('assets/icons/editbutton.png',
-                                            width: 16, height: 16, color: clFFFFFF),
-                                        // Icon(Icons.edit, size: 14, color: textColor),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          'Update Agreement',
-                                          style: GoogleFonts.poppins(
-                                            color: clFFFFFF,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    )),
-                              ),
-
-                            ],
-                          );
-                        }),
-                    const SizedBox(height: 10),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 5, horizontal: 10),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            size: 14,
-                            Icons.person_outline,
-                            color: blue3F9D,
-                          ),
-                          Text(
-                            customer.customerCategory,
-                            style: GoogleFonts.poppins(
-                              fontSize: 11,
-                              color: blue3F9D,
-                            ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 25),
-                    Row(
+                    Column(
                       children: [
-                        Image.asset(
-                          'assets/mapButton.png',
-                          scale: 2.5,
+                        Consumer<AdminProvider>(
+                            builder: (context, value10, child) {
+                              return Row(
+                                children: [
+                                  InkWell(
+                                      onTap: () {
+                                        value10.fetchInHandProducts(
+                                            customer.customerId);
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) =>
+                                              AlertDialog(
+                                                backgroundColor: Colors.white,
+                                                title: Text(
+                                                  'In-Hand Products - ${customer
+                                                      .customerName}',
+                                                  style: GoogleFonts.poppins(
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 18,
+                                                  ),
+                                                ),
+                                                content: SizedBox(
+                                                  width: width / 2,
+                                                  child: Consumer<AdminProvider>(
+                                                    builder: (context, provider,
+                                                        child) {
+                                                      if (provider
+                                                          .isLoadingInHandProducts) {
+                                                        return const Center(
+                                                          child: CircularProgressIndicator(
+                                                              color: blue3F9D),
+                                                        );
+                                                      }
+                                                      return SingleChildScrollView(
+                                                        child: ProductGridViewForAdmin(
+                                                          inHandProductData: provider
+                                                              .inHandProductData,
+                                                        ),
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.pop(context),
+                                                    child: Text(
+                                                      'Close',
+                                                      style: GoogleFonts.poppins(
+                                                          color: blue3F9D),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                        );
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: blue8ED0,
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Image.asset('assets/icons/editbutton.png',
+                                                width: 16, height: 16, color: clFFFFFF),
+                                            // Icon(Icons.edit, size: 14, color: textColor),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              'Products',
+                                              style: GoogleFonts.poppins(
+                                                color: clFFFFFF,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      )),
+                                  sizedBoxHT10,
+
+                                  InkWell(
+                                    onTap: () async {
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (context) => const Center(
+                                          child: CircularProgressIndicator(color: blue3F9D),
+                                        ),
+                                      );
+                                      try {
+                                        final doc = await FirebaseFirestore.instance
+                                            .collection('CUSTOMERS')
+                                            .doc(customer.customerId)
+                                            .get();
+                                        Navigator.pop(context); // hide loading
+
+                                        if (doc.exists && doc.data() != null) {
+                                          CustomerDetailsModel customerDetails =
+                                              CustomerDetailsModel.fromMap(doc.data()!, customer.customerId);
+                                          print(customerDetails.couponDetails as List<CouponDetailModel>);
+                                          print(customerDetails.customerId);
+                                          print("customerDetails");
+                                          callNext(AdminServiceAgreementSubscreen(
+                                            customerData: customerDetails,
+                                            fromWhere: "Admin",
+                                            phoneOrderId: "",
+                                            fromShiftLocation: "",
+                                          ), context);
+                                        } else {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('Customer not found in Firestore')),
+                                          );
+                                        }
+                                      } catch (e) {
+                                        if (context.mounted) Navigator.pop(context);
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text('Error fetching customer: $e')),
+                                        );
+                                      }
+                                    },
+                                    child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: blue8ED0,
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child:  Row(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Image.asset('assets/icons/editbutton.png',
+                                                width: 16, height: 16, color: clFFFFFF),
+                                            // Icon(Icons.edit, size: 14, color: textColor),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              'Update Agreement',
+                                              style: GoogleFonts.poppins(
+                                                color: clFFFFFF,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        )),
+                                  ),
+
+                                ],
+                              );
+                            }),
+                        const SizedBox(height: 10),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 5, horizontal: 10),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                size: 14,
+                                Icons.person_outline,
+                                color: blue3F9D,
+                              ),
+                              Text(
+                                customer.customerCategory,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 11,
+                                  color: blue3F9D,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(width: 8),
-                        Image.asset(
-                          'assets/whatsAppButton.png',
-                          scale: 2.5,
-                        ),
-                        const SizedBox(width: 8),
-                        Image.asset(
-                          'assets/callButton.png',
-                          scale: 2.5,
+                        const SizedBox(height: 25),
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/mapButton.png',
+                              scale: 2.5,
+                            ),
+                            const SizedBox(width: 8),
+                            Image.asset(
+                              'assets/whatsAppButton.png',
+                              scale: 2.5,
+                            ),
+                            const SizedBox(width: 8),
+                            Image.asset(
+                              'assets/callButton.png',
+                              scale: 2.5,
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                if (customer.inHandProducts != null) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: AlignmentGeometry.centerLeft,
+                      child: _buildInHandProductsRow(customer.inHandProducts!)),
+                ],
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildInHandProductsRow(Map<String, dynamic> inHandProducts) {
+    final productsMap = inHandProducts['products'];
+    if (productsMap == null || productsMap is! Map || productsMap.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final products = Map<String, dynamic>.from(productsMap);
+
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: products.entries.map((entry) {
+        final product = Map<String, dynamic>.from(entry.value as Map);
+        final name = product['name']?.toString() ?? entry.key;
+        final totalCount = (product['totalCount'] ?? 0.0);
+        final saleNet = (product['sale']?['net'] ?? 0.0);
+        final facilityNet = (product['facility']?['net'] ?? 0.0);
+
+        // Skip products with zero count
+        if (totalCount == 0) return const SizedBox.shrink();
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: blueF3FF,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: blue3F9D.withOpacity(0.3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                style: GoogleFonts.poppins(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: blue3F9D,
+                ),
+              ),
+              if (saleNet > 0)
+                Text(
+                  'Sale: ${saleNet.toStringAsFixed(0)}',
+                  style: GoogleFonts.poppins(fontSize: 10, color: Colors.black87),
+                ),
+              if (facilityNet > 0)
+                Text(
+                  'Facility: ${facilityNet.toStringAsFixed(0)}',
+                  style: GoogleFonts.poppins(fontSize: 10, color: Colors.black87),
+                ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 
