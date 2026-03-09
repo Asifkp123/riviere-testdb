@@ -22,7 +22,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart'; // For DateFormat
 
 class ApprovedFocRequestsScreen extends StatefulWidget {
-  final String addedRegion,regionId,fromWhere;
+  final String addedRegion, regionId, fromWhere;
 
   ApprovedFocRequestsScreen({
     super.key,
@@ -32,7 +32,8 @@ class ApprovedFocRequestsScreen extends StatefulWidget {
   });
 
   @override
-  _ApprovedFocRequestsScreenState createState() => _ApprovedFocRequestsScreenState();
+  _ApprovedFocRequestsScreenState createState() =>
+      _ApprovedFocRequestsScreenState();
 }
 
 class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
@@ -47,7 +48,8 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
   void initState() {
     super.initState();
     // Access the SalesManagerMainProvider and set the default route to "All"
-    final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    final salesManagerPro =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
     // salesManagerPro.selectRouteNumber("All");
   }
 
@@ -145,7 +147,8 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
               return Container(
                 width: width,
                 height: 40,
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   border: Border.all(color: Colors.white),
@@ -155,16 +158,20 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                   optionsBuilder: (TextEditingValue textEditingValue) async {
                     final pattern = textEditingValue.text.toLowerCase();
 
-                    if (pattern.isEmpty || pattern == salesManagerPro.selectedRoute.toLowerCase()) {
+                    if (pattern.isEmpty ||
+                        pattern ==
+                            salesManagerPro.selectedRoute.toLowerCase()) {
                       return salesManagerPro.combinedRouteAndStaffList;
                     }
                     return salesManagerPro.combinedRouteAndStaffList
-                        .where((item) => item.displayName.toLowerCase().contains(pattern))
+                        .where((item) =>
+                            item.displayName.toLowerCase().contains(pattern))
                         .toList();
                   },
-                  displayStringForOption: (RouteOrExecutiveModel option) => option.displayName,
-
-                  fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+                  displayStringForOption: (RouteOrExecutiveModel option) =>
+                      option.displayName,
+                  fieldViewBuilder:
+                      (context, controller, focusNode, onFieldSubmitted) {
                     if (controller.text != salesManagerPro.selectedName) {
                       controller.text = salesManagerPro.selectedName.isNotEmpty
                           ? salesManagerPro.selectedName
@@ -204,7 +211,8 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                         elevation: 1.0,
                         borderRadius: BorderRadius.circular(14),
                         child: Container(
-                          constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
+                          constraints: const BoxConstraints(
+                              maxHeight: 200, maxWidth: 200),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
@@ -219,59 +227,96 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                           ),
                           child: options.isEmpty
                               ? const Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: Text(
-                              'No routes found',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontFamily: "Poppins",
-                                color: Colors.black,
-                              ),
-                            ),
-                          )
-                              : ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: options.length,
-                            itemBuilder: (context, index) {
-                              final RouteOrExecutiveModel suggestion = options.elementAt(index);
-                              return ListTile(
-                                title: Text(
-                                  suggestion.displayName,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
+                                  padding: EdgeInsets.all(8.0),
+                                  child: Text(
+                                    'No routes found',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: "Poppins",
+                                      color: Colors.black,
+                                    ),
                                   ),
+                                )
+                              : ListView.builder(
+                                  shrinkWrap: true,
+                                  itemCount: options.length,
+                                  itemBuilder: (context, index) {
+                                    final RouteOrExecutiveModel suggestion =
+                                        options.elementAt(index);
+                                    return ListTile(
+                                      title: Text(
+                                        suggestion.displayName,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontFamily: "Poppins",
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                      subtitle: Text(
+                                        suggestion.type == 'route'
+                                            ? 'Route'
+                                            : 'Sales Executive',
+                                        style: const TextStyle(
+                                            fontSize: 11, color: Colors.grey),
+                                      ),
+                                      onTap: () => onSelected(suggestion),
+                                    );
+                                  },
                                 ),
-                                subtitle: Text(
-                                  suggestion.type == 'route' ? 'Route' : 'Sales Executive',
-                                  style: const TextStyle(fontSize: 11, color: Colors.grey),
-                                ),
-                                onTap: () => onSelected(suggestion),
-                              );
-                            },
-                          ),
                         ),
                       ),
                     );
                   },
                   onSelected: (RouteOrExecutiveModel suggestion) {
                     print("kkkkkkkkkkkk11 : ${suggestion.displayName}");
-                    if(suggestion.type == 'route') {
+                    if (suggestion.type == 'route') {
                       print('routeIsWorking....');
-                      salesManagerPro.selectRouteNumber(suggestion.displayName,type: suggestion.type, displayName:suggestion.displayName,);
+                      salesManagerPro.selectRouteNumber(
+                        suggestion.displayName,
+                        type: suggestion.type,
+                        displayName: suggestion.displayName,
+                      );
                       salesManagerPro.reloadFOCData(
-                          widget.addedRegion, suggestion.displayName,
-                          suggestion.type, widget.fromWhere.toUpperCase(),
+                          widget.addedRegion,
+                          suggestion.displayName,
+                          suggestion.type,
+                          widget.fromWhere.toUpperCase(),
                           context);
-                    }
-                    else{
+                      // Refresh overview: route + any active date filters combined
+                      salesManagerPro.fetchFOCRequestOverView(
+                        widget.addedRegion,
+                        routeNumber: suggestion.displayName,
+                        fromDate: salesManagerPro.salesReportFromDate.isNotEmpty
+                            ? salesManagerPro.salesReportFromDateTime
+                            : null,
+                        toDate: salesManagerPro.salesReportToDate.isNotEmpty
+                            ? salesManagerPro.salesReportToDateTime
+                            : null,
+                      );
+                    } else {
                       print('sddadasdasd');
-                      salesManagerPro.selectRouteNumber(suggestion.id,type: suggestion.type, displayName:suggestion.displayName,);
+                      salesManagerPro.selectRouteNumber(
+                        suggestion.id,
+                        type: suggestion.type,
+                        displayName: suggestion.displayName,
+                      );
                       salesManagerPro.reloadFOCData(
-                          widget.addedRegion, suggestion.id,
-                          suggestion.type, widget.fromWhere.toUpperCase(),
+                          widget.addedRegion,
+                          suggestion.id,
+                          suggestion.type,
+                          widget.fromWhere.toUpperCase(),
                           context);
+                      // Refresh overview: staff + any active date filters combined
+                      salesManagerPro.fetchFOCRequestOverView(
+                        widget.addedRegion,
+                        addedBy: suggestion.id,
+                        fromDate: salesManagerPro.salesReportFromDate.isNotEmpty
+                            ? salesManagerPro.salesReportFromDateTime
+                            : null,
+                        toDate: salesManagerPro.salesReportToDate.isNotEmpty
+                            ? salesManagerPro.salesReportToDateTime
+                            : null,
+                      );
                     }
                     FocusScope.of(context).unfocus();
                   },
@@ -284,7 +329,8 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 5),
             child: Row(
               children: [
-                Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
+                Consumer2<SalesManagerMainProvider,
+                    SalesManagerHomeScreenProvider>(
                   builder: (context32, salesManagerPro, smPro, child) {
                     return Expanded(
                       flex: 1,
@@ -298,14 +344,44 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                             iconColor: blue3F9D,
                             onDateSelected: (DateTime selectedDate) async {
                               if (salesManagerPro.selectedRoute != '') {
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day).toUtc();
-                                DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                                salesManagerPro.setSalesReportFromDate(selectedDate);
+                                DateTime firstDate = DateTime(selectedDate.year,
+                                        selectedDate.month, selectedDate.day)
+                                    .toUtc();
+                                DateTime endDate = DateTime(
+                                        selectedDate.year,
+                                        selectedDate.month,
+                                        selectedDate.day,
+                                        23,
+                                        59,
+                                        59,
+                                        999)
+                                    .toUtc();
+                                salesManagerPro
+                                    .setSalesReportFromDate(selectedDate);
                                 // if (salesManagerPro.selectedRoute == "All") {
                                 //   salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate,context);
                                 // } else {
-                                  salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'APPROVED', firstDate, endDate, salesManagerPro.selectedRoute, salesManagerPro.selectedType);
+                                salesManagerPro.fetchFOCStatusRouteWiseData(
+                                    widget.addedRegion,
+                                    'APPROVED',
+                                    firstDate,
+                                    endDate,
+                                    salesManagerPro.selectedRoute,
+                                    salesManagerPro.selectedType);
                                 // }
+                                // Refresh overview: fromDate + any active route/staff combined
+                                salesManagerPro.fetchFOCRequestOverView(
+                                  widget.addedRegion,
+                                  fromDate: selectedDate,
+                                  routeNumber:
+                                      salesManagerPro.selectedType == 'route'
+                                          ? salesManagerPro.selectedRoute
+                                          : null,
+                                  addedBy:
+                                      salesManagerPro.selectedType != 'route'
+                                          ? salesManagerPro.selectedRoute
+                                          : null,
+                                );
                               } else {
                                 showSnackbar(context, "Please select route");
                               }
@@ -324,13 +400,15 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: salesManagerPro.salesReportFromDate.isNotEmpty
+                                text: salesManagerPro
+                                        .salesReportFromDate.isNotEmpty
                                     ? salesManagerPro.salesReportFromDate
                                     : "From Date",
                                 fontSize: font13,
                               ),
                               const SizedBox(width: 7),
-                              const Icon(Icons.calendar_month_outlined, color: violet3F9D),
+                              const Icon(Icons.calendar_month_outlined,
+                                  color: violet3F9D),
                             ],
                           ),
                         ),
@@ -339,7 +417,8 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                   },
                 ),
                 sizedBoxWT15,
-                Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
+                Consumer2<SalesManagerMainProvider,
+                    SalesManagerHomeScreenProvider>(
                   builder: (context32, salesManagerPro, smPro, child) {
                     return Expanded(
                       flex: 1,
@@ -352,10 +431,21 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                             initialDate: DateTime.now(),
                             iconColor: blue3F9D,
                             onDateSelected: (DateTime selectedDate) async {
-                              if (salesManagerPro.salesReportFromDateTime != null) {
-                                if (!selectedDate.isBefore(salesManagerPro.salesReportFromDateTime!)) {
-                                  DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                                  salesManagerPro.setSalesReportToDate(selectedDate);
+                              if (salesManagerPro.salesReportFromDateTime !=
+                                  null) {
+                                if (!selectedDate.isBefore(
+                                    salesManagerPro.salesReportFromDateTime!)) {
+                                  DateTime endDate = DateTime(
+                                          selectedDate.year,
+                                          selectedDate.month,
+                                          selectedDate.day,
+                                          23,
+                                          59,
+                                          59,
+                                          999)
+                                      .toUtc();
+                                  salesManagerPro
+                                      .setSalesReportToDate(selectedDate);
                                   // if (salesManagerPro.selectedRoute == "All") {
                                   //   salesManagerPro.fetchFOCStatusWiseData(
                                   //     widget.addedRegion,
@@ -365,20 +455,37 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                   //       context
                                   //   );
                                   // } else {
-                                    salesManagerPro.fetchFOCStatusRouteWiseData(
-                                      widget.addedRegion,
-                                      'APPROVED',
-                                      salesManagerPro.salesReportFromDateTime!,
-                                      endDate,
-                                      salesManagerPro.selectedRoute,
-                                      salesManagerPro.selectedType,
-                                    );
+                                  salesManagerPro.fetchFOCStatusRouteWiseData(
+                                    widget.addedRegion,
+                                    'APPROVED',
+                                    salesManagerPro.salesReportFromDateTime!,
+                                    endDate,
+                                    salesManagerPro.selectedRoute,
+                                    salesManagerPro.selectedType,
+                                  );
+                                  // Refresh overview: from + to + any active route/staff combined
+                                  salesManagerPro.fetchFOCRequestOverView(
+                                    widget.addedRegion,
+                                    fromDate:
+                                        salesManagerPro.salesReportFromDateTime,
+                                    toDate: selectedDate,
+                                    routeNumber:
+                                        salesManagerPro.selectedType == 'route'
+                                            ? salesManagerPro.selectedRoute
+                                            : null,
+                                    addedBy:
+                                        salesManagerPro.selectedType != 'route'
+                                            ? salesManagerPro.selectedRoute
+                                            : null,
+                                  );
                                   // }
                                 } else {
-                                  showSnackbar(context, "Please select a To Date that is after the From Date");
+                                  showSnackbar(context,
+                                      "Please select a To Date that is after the From Date");
                                 }
                               } else {
-                                showSnackbar(context, "Please select from Date");
+                                showSnackbar(
+                                    context, "Please select from Date");
                               }
                             },
                           );
@@ -395,13 +502,15 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: salesManagerPro.salesReportToDate.isNotEmpty
-                                    ? salesManagerPro.salesReportToDate
-                                    : "To Date",
+                                text:
+                                    salesManagerPro.salesReportToDate.isNotEmpty
+                                        ? salesManagerPro.salesReportToDate
+                                        : "To Date",
                                 fontSize: font13,
                               ),
                               const SizedBox(width: 7),
-                              const Icon(Icons.calendar_month_outlined, color: violet3F9D),
+                              const Icon(Icons.calendar_month_outlined,
+                                  color: violet3F9D),
                             ],
                           ),
                         ),
@@ -416,7 +525,8 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
           Consumer<SalesManagerMainProvider>(
             builder: (context25, val, child) {
               if (val.isLoading) {
-                return  Center(child: Image.asset('assets/loading.gif', scale: 4.5));
+                return Center(
+                    child: Image.asset('assets/loading.gif', scale: 4.5));
               }
               List<FOCCombinedModel> customerType = val.originalList;
               if (customerType.isNotEmpty) {
@@ -424,18 +534,21 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
                   itemCount: customerType.length,
-                  itemBuilder: (context, index) => FOCRequestedApproveDetailCard(
+                  itemBuilder: (context, index) =>
+                      FOCRequestedApproveDetailCard(
                     showRedGreenIcon: false,
                     customerType: customerType[index],
                   ),
                   separatorBuilder: (context, index) => sizedBoxHT10,
                 );
               } else {
-                return  SizedBox(
-                    height: height/2,
+                return SizedBox(
+                    height: height / 2,
                     child: const Center(
                       child: Text_Widget(
-                        text: "No records found",fontSize: 15,),
+                        text: "No records found",
+                        fontSize: 15,
+                      ),
                     ));
               }
             },
@@ -447,11 +560,11 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
 }
 
 class FOCRequestedApproveDetailCard extends StatelessWidget {
-  const FOCRequestedApproveDetailCard(
-      {super.key,
-        required this.customerType,
-        required this.showRedGreenIcon,
-       });
+  const FOCRequestedApproveDetailCard({
+    super.key,
+    required this.customerType,
+    required this.showRedGreenIcon,
+  });
   final FOCCombinedModel customerType;
   final bool showRedGreenIcon;
 
@@ -498,7 +611,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
                         child: customerType == "Residence Customer"
-                            ? Icon(
+                            ? const Icon(
                                 CupertinoIcons.person,
                                 color: Colors
                                     .blue, // Replace with your blue3F9D color
@@ -582,7 +695,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
             price: customerType.price.toString(),
             customerlat: customerType.customerLat.toString(),
             customerlong: customerType.customerLong.toString(),
-            routenumber:  customerType.routeNumber.toString(),
+            routenumber: customerType.routeNumber.toString(),
           ),
           sizedBoxHT8,
           Row(
@@ -608,7 +721,6 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
   }
 }
 
-
 class DatePickerButtons extends StatefulWidget {
   final Function(List<FOCCombinedModel>) onFilterApplied;
 
@@ -617,6 +729,7 @@ class DatePickerButtons extends StatefulWidget {
   @override
   _DatePickerButtonsState createState() => _DatePickerButtonsState();
 }
+
 class _DatePickerButtonsState extends State<DatePickerButtons> {
   DateTime? fromDate;
   DateTime? toDate;
@@ -626,7 +739,8 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
     DateTime firstDate = DateTime(2000);
     DateTime lastDate = DateTime(2100);
 
-    final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    final provider =
+        Provider.of<SalesManagerMainProvider>(context, listen: false);
 
     final DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -648,7 +762,8 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
 
       // Call the filterData function in provider
       provider.filterData(); // ✅ Call filter function here
-      widget.onFilterApplied(provider.filteredData); // ✅ Then send the updated data
+      widget.onFilterApplied(
+          provider.filteredData); // ✅ Then send the updated data
     }
   }
 
@@ -664,7 +779,8 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
             child: GestureDetector(
               onTap: () => selectDate(context, true),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(13),
@@ -676,7 +792,7 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
                       fromDate != null
                           ? DateFormat('dd-MM-yyyy').format(fromDate!)
                           : 'From Date',
-                      style: TextStyle(color: Colors.black),
+                      style: const TextStyle(color: Colors.black),
                     ),
                     const SizedBox(width: 8),
                     const Icon(Icons.calendar_month, color: Colors.black),
@@ -691,7 +807,8 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
             child: GestureDetector(
               onTap: () => selectDate(context, false),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(13),
@@ -703,7 +820,7 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
                       toDate != null
                           ? DateFormat('dd-MM-yyyy').format(toDate!)
                           : 'To Date',
-                      style: TextStyle(color: Colors.black),
+                      style: const TextStyle(color: Colors.black),
                     ),
                     const SizedBox(width: 8),
                     const Icon(Icons.calendar_month, color: Colors.black),

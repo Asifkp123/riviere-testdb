@@ -49,7 +49,7 @@ class AdminProvider with ChangeNotifier {
   AdminProvider() {
     fetchRegionsFromFirestore();
     fetchStaffTypes();
-    getAllProducts();
+    // getAllProducts();
     fetchAllRegions();
     // getBuildingDetails();
     getRegionsForAdmin();
@@ -6100,62 +6100,6 @@ class AdminProvider with ChangeNotifier {
 //   }
 
 // Function to fetch all filter counts
-  Future<void> _fetchAllFilterCountsexist() async {
-    try {
-      // Get all unique staff roles and regions first
-      await _getAvailableFilters();
-
-      // Clear existing counts
-      staffRoleCounts.clear();
-      regionCount.clear();
-
-      // Count for "All" staff roles (considering region filter)
-      Query allRolesQuery = db.collection("STAFF_DETAILS");
-      if (selectedRegionIds.isNotEmpty) {
-        allRolesQuery =
-            allRolesQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
-      }
-      final allRolesCount = await allRolesQuery.count().get();
-      staffRoleCounts['All'] = allRolesCount.count ?? 0;
-
-      // Count for each specific staff role (considering region filter)
-      for (String role in availableStaffRoles) {
-        Query roleQuery = db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_JOB_ROLE", isEqualTo: role);
-        if (selectedRegionIds.isNotEmpty) {
-          roleQuery =
-              roleQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
-        }
-        final roleCount = await roleQuery.count().get();
-        staffRoleCounts[role] = roleCount.count ?? 0;
-      }
-
-      // Count for "All" regions (considering staff role filter)
-      Query allRegionsQuery = db.collection("STAFF_DETAILS");
-      if (selectedStaffRole != 'All') {
-        allRegionsQuery = allRegionsQuery.where("STAFF_JOB_ROLE",
-            isEqualTo: selectedStaffRole);
-      }
-      final allRegionsCount = await allRegionsQuery.count().get();
-      regionCount['All'] = allRegionsCount.count ?? 0;
-
-      // Count for each specific region (considering staff role filter)
-      for (String regionId in availableRegions) {
-        Query regionQuery = db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId);
-        if (selectedStaffRole != 'All') {
-          regionQuery =
-              regionQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
-        }
-        final reginCount = await regionQuery.count().get();
-        regionCount[regionId] = reginCount.count ?? 0;
-      }
-    } catch (e) {
-      print("Error fetching filter counts: $e");
-    }
-  }
 
 // Function to get available filters (roles and regions)
   Future<void> _getAvailableFilters() async {
@@ -6966,6 +6910,10 @@ class AdminProvider with ChangeNotifier {
           map["MAIN_ROAD"] ?? "",
           map["STATUS"] ?? "",
           map['REQUEST_APPROVED_BY_NAME'],
+          map["APPROVED_FOC_BOTTLES"]?.toString() ?? "",
+          map["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ?? "",
+          Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"] ?? {}),
+          Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
         ));
       }
 
@@ -6981,25 +6929,81 @@ class AdminProvider with ChangeNotifier {
   }
 
   sendDsrClearanceRequestFromAdmin(
-    BuildContext context,
-    String docId,
-  ) async {
+      BuildContext context,
+      String docId,
+      String customerId,
+      ) async {
     final prefs = await SharedPreferences.getInstance();
-    String forwardedById = prefs.getString('adminDocId') ?? 'Unknown';
+    String forwardedById = prefs.getString('adminId') ?? 'Unknown';
     String forwardedByName = prefs.getString('adminName') ?? 'Unknown';
-    dsrClearanceRequestsListAdmin[
-            dsrClearanceRequestsListAdmin.indexWhere((e) => e.docId == docId)]
-        .status = "REQUESTED";
-    db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({
+
+    /// 🔹 Get CUSTOMER DATA
+    DocumentSnapshot customerDoc =
+    await db.collection("CUSTOMERS").doc(customerId).get();
+
+    Map<String, dynamic> updateData = {};
+
+    if (customerDoc.exists) {
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      /// FOC
+      if (customerData.containsKey("APPROVED_FOC_BOTTLES")) {
+        updateData["APPROVED_FOC_BOTTLES"] = customerData["APPROVED_FOC_BOTTLES"];
+      }
+
+      /// MFOC
+      if (customerData.containsKey("APPROVED_MARKETING_FOC_BOTTLES")) {
+        updateData["APPROVED_MARKETING_FOC_BOTTLES"] = customerData["APPROVED_MARKETING_FOC_BOTTLES"];
+      }
+
+      /// FIVE GALLON BOTTLE
+      if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
+        updateData["FIVE_GALLON_BOTTLE"] =
+        customerData["FIVE_GALLON_BOTTLE"];
+      }
+
+      /// PRODUCTS FILTER
+      if (customerData.containsKey("PRODUCTS")) {
+        Map<String, dynamic> products = customerData["PRODUCTS"];
+
+        Map<String, dynamic> filteredProducts = {};
+
+        products.forEach((key, value) {
+          if (value is Map) {
+            if (value["CATEGORY"] == "Accessories" &&
+                value["PLAN"] == "Facility") {
+              filteredProducts[key] = value;
+            }
+          }
+        });
+
+        if (filteredProducts.isNotEmpty) {
+          updateData["PRODUCTS"] = filteredProducts;
+        }
+      }
+    }
+
+    /// 🔹 UPDATE DSR CLEARANCE REQUEST
+    updateData.addAll({
       "STATUS": "DSR_CLEARED",
       "DSR_CLEARED_BY_ID": forwardedById,
       "DSR_CLEARED_BY_NAME": forwardedByName,
-      "DSR_CLEAREDDATE": DateTime.now()
-    }, SetOptions(merge: true));
+      "DSR_CLEAREDDATE": DateTime.now(),
+    });
+
+    await db
+        .collection("DSR_CLEARANCE_REQUESTS")
+        .doc(docId)
+        .set(updateData, SetOptions(merge: true));
+
+    /// UI UPDATE
     dsrClearanceRequestsListAdmin.removeWhere(
-      (element) => element.docId == docId,
+          (element) => element.docId == docId,
     );
+
     notifyListeners();
+
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
       backgroundColor: Colors.green,
       content: Text("DSR Cleared"),

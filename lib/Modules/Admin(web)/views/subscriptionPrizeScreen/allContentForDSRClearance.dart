@@ -227,37 +227,68 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                             ],
                           ),
                           sizedBoxHT10,
-                          InkWell(
-                            onTap: (){
-                              adpro.sendDsrClearanceRequestFromAdmin(context,order.docId);
-                            },
-                            child: Container(
-                              alignment: Alignment.center,
-                              width: width / 9.14,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: width / 106.6,
-                                vertical: width / 128,
-                              ),
-                              decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0xFF333333),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 10,
-                                    spreadRadius: -2,
-                                  ),
-                                ],
-                              ),
-                              child: Text_Widget(
-                                text: "Clear",
-                                fontSize: width / 80,
-                                fontweight: wt500,
-                                color: whiteFFFF,
-                              ),
+                        InkWell(
+                          onTap: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return AlertDialog(
+                                  title: const Text("Confirm Clearance"),
+                                  content: const Text("Are you sure you want to clear this DSR?"),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(context); // close dialog
+                                      },
+                                      child: const Text("Cancel"),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+
+                                        adpro.sendDsrClearanceRequestFromAdmin(
+                                          context,
+                                          order.docId,
+                                          order.customerId,
+                                        );
+                                      },
+                                      child: const Text(
+                                        "Yes, Clear",
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
+                          child: Container(
+                            alignment: Alignment.center,
+                            width: width / 9.14,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: width / 106.6,
+                              vertical: width / 128,
+                            ),
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0xFF333333),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 10,
+                                  spreadRadius: -2,
+                                ),
+                              ],
+                            ),
+                            child: Text_Widget(
+                              text: "Clear",
+                              fontSize: width / 80,
+                              fontweight: wt500,
+                              color: whiteFFFF,
                             ),
                           ),
+                        )
                         ],
                       )
                     ],
@@ -554,11 +585,7 @@ Widget allClearedForDSRRequest(BuildContext context) {
                             sizedBoxHT10,
                             Row(
                               children: [
-                                Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 3,
-                                ),
-                                sizedBoxWT8,
+
                                 Image.asset(
                                   'assets/whatsAppButton.png',
                                   scale: 3,
