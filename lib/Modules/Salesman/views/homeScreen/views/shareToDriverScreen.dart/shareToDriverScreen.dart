@@ -55,7 +55,6 @@ class ShareToDriverScreen extends StatelessWidget {
                  building: building,
                  provider: provider,
                  addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: 'SHARE TO DRIVER',
-                 from: '',
                ),
                           );
                },

@@ -21,8 +21,9 @@ import 'package:provider/provider.dart';
 class BuildingWithFloorsCardList extends StatelessWidget {
   String addedById;
   String addedByName;
-  String addedByPhone, from;
-  BuildingWithFloorsCardList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone, required this.from});
+  String addedByPhone;
+  bool? isShareButtonHide;
+  BuildingWithFloorsCardList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone, this.isShareButtonHide = true});
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +98,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
               building: building,
               provider: provider,
               addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-              from: from,
+              isShareButtonHide: isShareButtonHide,
             );
           },
         );
@@ -111,7 +112,8 @@ class BuildingTile extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  String fromWhere, from;
+  String fromWhere;
+  bool? isShareButtonHide;
 
    BuildingTile({
     super.key,
@@ -120,7 +122,7 @@ class BuildingTile extends StatelessWidget {
     required this.addedById,required this.addedByName,
      required this.addedByPhone,
      required this.fromWhere,
-     required this.from,
+    this.isShareButtonHide = true,
   });
 
   @override
@@ -270,13 +272,13 @@ class BuildingTile extends StatelessWidget {
           const SizedBox(height: 5),
           // Floor list (visible when expanded)
           if (isExpanded)
-            _buildFloorsList(context, building,addedById,addedByName,addedByPhone, from),
+            _buildFloorsList(context, building,addedById,addedByName,addedByPhone, isShareButtonHide??true),
         ],
       ),
     );
   }
 
-  Widget _buildFloorsList(BuildContext context, dynamic building,String addedById,String addedByName,String addedByPhone, String from) {
+  Widget _buildFloorsList(BuildContext context, dynamic building,String addedById,String addedByName,String addedByPhone, bool isShareButtonHide) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -295,7 +297,7 @@ class BuildingTile extends StatelessWidget {
             floor: building.floorsList[index],
             provider: provider,
             addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-            from: from,
+            isShareButtonHide: isShareButtonHide,
           );
         },
       ),
@@ -308,7 +310,8 @@ class FloorTile extends StatelessWidget {
   final SalesManProvider provider;
   String addedById;
   String addedByName;
-  String addedByPhone, from;
+  String addedByPhone;
+  bool? isShareButtonHide;
 
    FloorTile({
     super.key,
@@ -316,7 +319,7 @@ class FloorTile extends StatelessWidget {
     required this.floor,
     required this.provider,
     required this.addedById,required this.addedByName,required this.addedByPhone,
-    required this.from,
+    this.isShareButtonHide = true,
   });
 
   @override
@@ -390,13 +393,13 @@ class FloorTile extends StatelessWidget {
           ),
           // Enquiry list (visible when expanded)
           if (isExpanded)
-            _buildEnquiriesList(context,addedById,addedByName,addedByPhone,building, from),
+            _buildEnquiriesList(context,addedById,addedByName,addedByPhone,building, isShareButtonHide ?? true),
         ],
       ),
     );
   }
 
-  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone,dynamic building, String from) {
+  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone,dynamic building, bool isShareButtonHide) {
     // Use ListView.builder instead of generating all items at once
     final sortedEnquiries = List.from(floor.enquiries)
       ..sort((a, b) {
@@ -411,7 +414,7 @@ class FloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailCard(items: sortedEnquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: from, userJobRole: '',building: building,),
+          child: PendingOrderDetailCard(items: sortedEnquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from: '', userJobRole: '',building: building, isHideShareButton: isShareButtonHide),
         );
       },
     );

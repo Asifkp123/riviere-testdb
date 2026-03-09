@@ -32,8 +32,9 @@ class PendingOrderDetailCard extends StatefulWidget {
   String addedByName;
   String addedByPhone;
   String userJobRole;
-  final String from;
+  String from;
   dynamic building;
+  bool? isHideShareButton;
   PendingOrderDetailCard({
     super.key,
     this.ordersCount,
@@ -45,7 +46,8 @@ class PendingOrderDetailCard extends StatefulWidget {
     required this.addedByPhone,
     required this.userJobRole,
     required this.from,
-    this.building,
+    this.building, 
+    this.isHideShareButton = true,
   });
 
   @override
@@ -163,9 +165,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     salesmanPro.clearProducts();
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
-                    log("Start getFiveGallonProductId 1");
                     await salesmanPro.getFiveGallonProductId();
-                    log("Start getCustomerCoupons 1");
                     salesmanPro.getCustomerCoupons(widget.items.region,
                         customerId: customerDetailsModel.customerId);
                     salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
@@ -346,14 +346,13 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
               const SizedBox(
                 height: 5,
               ),
-              if(widget.from == "salesman")
+              if(widget.isHideShareButton == false)
               Align(
                   alignment: Alignment.bottomRight,
                   child: shareToDriver(context))
             ],
           ),
         ),
-      
       );
     });
   }
@@ -366,13 +365,6 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
       onTap: isShared
           ? null
           : () {
-              log(
-                  "Building: ${widget.building.name} (${widget.building.buildingId}) | ");
-              log(
-                  "Selected IDs: ${widget.building.selectedCustomerIds}");
-              log(
-                  "ShareType: ${widget.building.shareType} | ");
-
               showAssignCustomerConfirmAlert(
                 context: context,
                 buildingId: widget.items.buildingId,
