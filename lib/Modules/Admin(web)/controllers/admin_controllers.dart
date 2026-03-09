@@ -1424,20 +1424,43 @@ class AdminProvider with ChangeNotifier {
       // Calculate extra amount for bottles (if applicable)
       extraAmount += extraDeposit * customerData.customerPrice;
 
+      // for (var item in currentProductsAd) {
+      //   int initialQty = originalProductsMapAd[item.productId] ?? 0;
+      //   if (item.salesCount > initialQty) {
+      //     int diff = item.salesCount - initialQty;
+      //     extraProducts[item.productId] = {
+      //       "NAMEE": item.productName,
+      //       "QUANTITY": diff,
+      //       "PLAN": item.plans,
+      //       "PRICE": item.price,
+      //       "IMAGE_URL": item.productImage,
+      //       "CATEGORY": item.productCategory,
+      //     };
+      //     double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
+      //     extraAmount += diff * itemPrice;
+      //   }
+      // }
       for (var item in currentProductsAd) {
-        int initialQty = originalProductsMapAd[item.productId] ?? 0;
-        if (item.salesCount > initialQty) {
-          int diff = item.salesCount - initialQty;
-          extraProducts[item.productId] = {
+        // int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        if ((item.facilityQty) != 0) {
+          extraProducts["${item.productId}_0"] = {
             "NAME": item.productName,
-            "QUANTITY": diff,
-            "PLAN": item.plans,
+            "QUANTITY": item.facilityQty,
+            "PLAN": "Facility",
             "PRICE": item.price,
             "IMAGE_URL": item.productImage,
             "CATEGORY": item.productCategory,
           };
-          double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
-          extraAmount += diff * itemPrice;
+        }
+        if ((item.salesQty) != 0) {
+          extraProducts["${item.productId}_1"] = {
+            "NAME": item.productName,
+            "QUANTITY": item.salesQty,
+            "PLAN": "Sale",
+            "PRICE": item.price,
+            "IMAGE_URL": item.productImage,
+            "CATEGORY": item.productCategory,
+          };
         }
       }
 
@@ -1463,20 +1486,23 @@ class AdminProvider with ChangeNotifier {
           cancelAmount += diff * item.price;
         }
       }
-      // final SharedPreferences pref = await SharedPreferences.getInstance();
-      //  pref.setString("adminPhone", adminPhone);
-      //  pref.setString('adminName', adminName);
-      //  pref.setString('adminId', adminId);
+      final SharedPreferences pref = await SharedPreferences.getInstance();
+       String? adminPhone = pref.getString("adminPhone",);
+       String? adminName = pref.getString('adminName',);
+       String? adminId = pref.getString('adminId',);
       // 3. Submit Extra Agreement if any
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
         String docId = timestamp;
         Map<String, dynamic> extraMap = {
+          "ADDED_DATE": FieldValue.serverTimestamp(),
+          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           "AGREEMENT_ID": docId,
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
+          "CUSTOMER_PHONE": customerData.customerPhone,
           "AGREEMENT_TYPE": "EXTRA",
-          "ADDED_BY_ID": userData["userId"] ?? "",
-          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_ID": adminId ?? "",
+          "ADDED_BY_NAME": adminName ?? "",
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": extraDeposit,
