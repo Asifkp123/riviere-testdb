@@ -1,4 +1,4 @@
-// ignore_for_file: unused_local_variable
+// ignore_for_file: file_names, avoid_print, unused_local_variable
 
 import 'dart:async';
 import 'dart:collection';
@@ -282,7 +282,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   // add Customer .............
   Future<void> addCustomersBySalesManager(
       String addedname, String addedphone, String addedRegion) async {
-    String customerId = "SM" + DateTime.now().millisecondsSinceEpoch.toString();
+    String customerId = "SM${DateTime.now().millisecondsSinceEpoch}";
     await getAddCustomerCategory();
 
     Map<String, dynamic> addCustomerDetails = {
@@ -665,7 +665,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       String addedPhone, String addedRegion) async {
     if (customerBuildingLocationController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Please select a building location"),
           backgroundColor: redF0303,
         ),
@@ -696,7 +696,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         customerStreetName.text.isEmpty ||
         customerLandmark.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Please fill all the required details before saving.'),
           backgroundColor: redF0303,
         ),
@@ -709,7 +709,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     back(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Text('Customer added successfully!'),
         backgroundColor: greenE100,
       ),
@@ -1929,7 +1929,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate =
-        firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     QuerySnapshot salesSnapshot = await db
         .collection("ENQUIRIES")
         .where("REGION_ID", isEqualTo: regionId)
@@ -5455,7 +5455,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
           ),
           backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
@@ -5471,7 +5471,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
           ),
           backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -5490,7 +5490,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
           ),
           backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -11340,7 +11340,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       final customersRef = FirebaseFirestore.instance.collection("ENQUIRIES");
       QuerySnapshot querySnapshot;
       print(status);
@@ -11937,7 +11937,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: Colors.blue,
               onPrimary: Colors.white,
               onSurface: Colors.black,
