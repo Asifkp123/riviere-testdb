@@ -36,7 +36,7 @@ class Text_Widget extends StatelessWidget {
             color: color??black0000,
           fontWeight:fontweight??wt400,
           fontSize: fontSize,
-          overflow: textOverflow
+          overflow: textOverflow,
         ),
     ),textAlign: textAlign,
     );

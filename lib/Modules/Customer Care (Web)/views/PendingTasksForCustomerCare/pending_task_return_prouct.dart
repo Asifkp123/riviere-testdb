@@ -708,7 +708,7 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                                 alignment: Alignment.centerLeft,
                                                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                 child: Text(
-                                                                  activity.deliveryDay,
+                                                                  activity.deliveryDay.join(', '),
                                                                   style: GoogleFonts.poppins(
                                                                     color: Colors.black,
                                                                     fontWeight: FontWeight.w400,

@@ -40,7 +40,7 @@ class CustomerDetailsModel {
   final String streetName;
   final String mainRoad;
   final String landMark;
-  final String serviceDay;
+  final List<dynamic> serviceDay;
   final double latitude;
   final double longitude;
   final int requiredBottles;
@@ -88,6 +88,7 @@ class CustomerDetailsModel {
    String? extraRequestedStatus;
    int? extraRequestedCount;
    int? extraRequestedMFOCCount;
+  final Map<String, dynamic> petBottleProducts;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -126,7 +127,7 @@ class CustomerDetailsModel {
     this.streetName = '',
     this.mainRoad = '',
     this.landMark = '',
-    this.serviceDay = '',
+    this.serviceDay = const [],
     this.latitude = 0,
     this.longitude = 0,
     this.requiredBottles = 0,
@@ -174,6 +175,7 @@ class CustomerDetailsModel {
     this.extraRequestedStatus,
     this.extraRequestedCount,
     this.extraRequestedMFOCCount,
+    this.petBottleProducts = const {},
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -202,13 +204,14 @@ class CustomerDetailsModel {
       createdAt: order.addedDate,
       email: order.email,
       followUpDate: order.addedDate.add(const Duration(days: 7)),
-      serviceDay: order.serviceDay,
+      serviceDay: _parseList(order.serviceDay),
       landMark: order.landMark,
       requiredBottles: 0,
       customerPrice: 0,
       totalAmount: 0,
       totalVatAmount: 0,
       sameCustomerStatus: "",
+      petBottleProducts: order.petBottleProducts ?? {},
     );
   }
 
@@ -246,7 +249,7 @@ class CustomerDetailsModel {
         streetName: 'Marina Promenade',
         mainRoad: 'Sheikh Zayed Road',
         landMark: 'Near Marina Mall',
-        serviceDay: 'Monday',
+        serviceDay: ['Monday'],
         latitude: 25.0657,
         longitude: 55.1417,
         requiredBottles: 8,
@@ -316,7 +319,8 @@ class CustomerDetailsModel {
         lastServiceDate: DateTime.now(),
         inActiveDate: DateTime.now(),
         section: "Section A",
-        totalVatAmount: 0);
+        totalVatAmount: 0,
+        petBottleProducts: const {});
   }
 
   // ✅ FIXED copyWith - now includes extraRequestedStatus and extraRequestedCount
@@ -357,7 +361,7 @@ class CustomerDetailsModel {
     String? streetName,
     String? mainRoad,
     String? landMark,
-    String? serviceDay,
+    List<dynamic>? serviceDay,
     double? latitude,
     double? longitude,
     int? requiredBottles,
@@ -403,7 +407,8 @@ class CustomerDetailsModel {
     String? sameCustomerStatus,
     String? extraRequestedStatus,   // ✅ ADDED
     int? extraRequestedCount,       // ✅ ADDED
-    int? extraRequestedMFOCCount,       // ✅ ADDED
+    int? extraRequestedMFOCCount,
+    Map<String, dynamic>? petBottleProducts,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -493,6 +498,7 @@ class CustomerDetailsModel {
       extraRequestedStatus: extraRequestedStatus ?? this.extraRequestedStatus, // ✅ FIXED
       extraRequestedCount: extraRequestedCount ?? this.extraRequestedCount,     // ✅ FIXED
       extraRequestedMFOCCount: extraRequestedMFOCCount ?? this.extraRequestedMFOCCount,     // ✅ FIXED
+      petBottleProducts: petBottleProducts ?? this.petBottleProducts,
     );
   }
 
@@ -655,6 +661,7 @@ class CustomerDetailsModel {
       extraRequestedStatus: extraRequestedStatus, // ✅ ADDED
       extraRequestedCount: extraRequestedCount,   // ✅ ADDED
       extraRequestedMFOCCount: extraRequestedMFOCCount,   // ✅ ADDED
+      petBottleProducts: Map.from(petBottleProducts),
     );
   }
 
@@ -746,6 +753,19 @@ class CustomerDetailsModel {
       }
     }
 
+    Map<String, dynamic> petBottleProducts = {};
+    if (map['PET_BOTTLE_PRODUCTS'] != null) {
+      try {
+        final petMap = map['PET_BOTTLE_PRODUCTS'] as Map<String, dynamic>;
+        petMap.forEach((key, value) {
+          petBottleProducts[key] =
+              ProductsModel.fromMap(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing PET_BOTTLE_PRODUCTS: $e');
+      }
+    }
+
     Map<String, CouponModel> coupons = {};
 
     return CustomerDetailsModel(
@@ -793,7 +813,7 @@ class CustomerDetailsModel {
       streetName: map['STREET_NAME'] ?? '',
       mainRoad: map['MAIN_ROAD'] ?? '',
       landMark: map['LAND_MARK'] ?? '',
-      serviceDay: map['DELIVERY_DAY'] ?? '',
+      serviceDay: _parseList(map['DELIVERY_DAY']),
       latitude: _toDoubleSafe(map['LATITUDE']),
       longitude: _toDoubleSafe(map['LONGITUDE']),
       requiredBottles: _toIntSafe(map['REQUIRED_BOTTLES']),
@@ -880,7 +900,18 @@ class CustomerDetailsModel {
       extraRequestedStatus: map['EXTRA_FOC_REQUEST_STATUS'] ?? 'NO',
       extraRequestedCount: (map['EXTRA_FOC_REQUESTED'] as num?)?.toInt() ?? 0,
       extraRequestedMFOCCount: (map['EXTRA_MFOC_REQUESTED'] as num?)?.toInt() ?? 0,
+      petBottleProducts: petBottleProducts,
     );
+  }
+
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(', ').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return value != null ? [value.toString()] : [];
   }
 
   Map<String, dynamic> toMap() {
@@ -969,6 +1000,7 @@ class CustomerDetailsModel {
       'EXTRA_FOC_REQUEST_STATUS': extraRequestedStatus ?? '',
       'EXTRA_FOC_REQUESTED': extraRequestedCount ?? 0,
       'EXTRA_MFOC_REQUESTED': extraRequestedMFOCCount ?? 0,
+      'PET_BOTTLE_PRODUCTS': petBottleProducts,
     };
   }
 }
@@ -1039,6 +1071,7 @@ class ProductsModel {
   final String productName;
   final double price;
   int quantity;
+  int focCount;
   String plans;
   String productImage;
   String productCategory;
@@ -1053,6 +1086,7 @@ class ProductsModel {
     required this.productName,
     required this.price,
     this.quantity = 0,
+    this.focCount = 0,
     this.plans = '',
     this.productImage = '',
     this.productCategory = '',
@@ -1068,7 +1102,8 @@ class ProductsModel {
       productId: map['PRODUCT_ID'] as String? ?? '',
       productName: map['NAME'] as String? ?? '',
       price: (map['PRICE'] as num? ?? 0).toDouble(),
-      quantity: (map['QUANTITY'] as num? ?? 1).toInt(),
+      quantity: (map['QUANTITY'] as num? ?? 0).toInt(),
+      focCount: (map['FOC'] as num? ?? map['FOC_QUANTITY'] as num? ?? 0).toInt(),
       plans: map['PLAN'] as String? ?? '',
       productImage: map['IMAGE_URL'] as String? ?? '',
       productCategory: map['CATEGORY'] as String? ?? '',
@@ -1086,6 +1121,7 @@ class ProductsModel {
       'NAME': productName,
       'PRICE': price,
       'QUANTITY': quantity,
+      'FOC': focCount,
       'PLAN': plans,
       'CATEGORY': productCategory,
       'SALE_COUNT': salesCount,
@@ -1102,6 +1138,7 @@ class ProductsModel {
     String? productName,
     double? price,
     int? quantity,
+    int? focCount,
     String? plans,
     String? productImage,
     String? category,
@@ -1114,6 +1151,7 @@ class ProductsModel {
       productName: productName ?? this.productName,
       price: price ?? this.price,
       quantity: quantity ?? this.quantity,
+      focCount: focCount ?? this.focCount,
       plans: plans ?? this.plans,
       productImage: productImage ?? this.productImage,
       productCategory: category ?? this.productCategory,
@@ -1131,6 +1169,7 @@ class ProductsModel {
       productName: productName,
       price: price,
       quantity: quantity,
+      focCount: focCount,
       plans: plans,
       productImage: productImage,
       productCategory: productCategory,

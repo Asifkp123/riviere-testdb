@@ -125,6 +125,8 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                             },
                                           ),
                                         ),
+
+
                                       ],
                                     ),
                                   ),
@@ -182,6 +184,49 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                              const SizedBox(height: 10),
+
+                              Column(
+                                crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                      text: "Foc",
+                                      fontSize: font13,
+                                      fontweight: wt400,
+                                      color: grey5454),
+                                  const SizedBox(height: 5),
+                                  Container(
+                                    height: 46,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                          color: Colors.grey.shade300),
+                                      borderRadius:
+                                      BorderRadius.circular(15),
+                                    ),
+                                    child: TextFormField(
+                                      key: ValueKey(
+                                          'field_petbottle_foc_${item.productId}'),
+                                      controller: item.focController,
+                                      textAlign: TextAlign.center,
+                                      keyboardType: TextInputType.number,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly
+                                      ],
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        contentPadding: EdgeInsets.zero,
+                                        border: InputBorder.none,
+                                      ),
+                                      onChanged: (value) {
+                                        provider.validateAndSetPetBottleFoc(item, value);
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
+
                               sizedBoxHT5,
                             ],
                           ),

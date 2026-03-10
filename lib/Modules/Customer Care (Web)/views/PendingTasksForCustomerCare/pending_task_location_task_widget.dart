@@ -614,7 +614,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
                                                                   child: Text(
-                                                                    activity.customerDeliveryDay,
+                                                                    activity.customerDeliveryDay.join(', '),
                                                                     style: GoogleFonts.poppins(
                                                                       color: Colors.black,
                                                                       fontWeight: FontWeight.w500,

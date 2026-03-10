@@ -30,33 +30,36 @@ class RegionTabAllEmployeesForNotifcation extends StatelessWidget {
       regionCounts[staff.notificationRegionName.toString()] = (regionCounts[staff.notificationRegionName] ?? 0) + 1;
     }
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildRegionTab(
-          context: context,
-          regionName: 'All',
-          count: staffDetails.notificationList.length,
-          isSelected: staffDetails.showAllNotification,
-          staffDetails: staffDetails,
-        ),
-
-        // Dynamic regions from Firebase
-        ...staffDetails.regionModelList.map((region) {
-          return _buildRegionTab(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildRegionTab(
             context: context,
-            regionName: region.regionName,
-            count: staffDetails.notificationList
-                .where((staff) => staff.notificationRegionName == region.regionName)
-                .length,
-            isSelected: region.regionName == 'All'
-                ? staffDetails.showAllNotification
-                : staffDetails.selectedNotificationRegion == region.regionName,
+            regionName: 'All',
+            count: staffDetails.notificationList.length,
+            isSelected: staffDetails.showAllNotification,
             staffDetails: staffDetails,
-          );
-        }).toList(),
-      ],
+          ),
+      
+          // Dynamic regions from Firebase
+          ...staffDetails.regionModelList.map((region) {
+            return _buildRegionTab(
+              context: context,
+              regionName: region.regionName,
+              count: staffDetails.notificationList
+                  .where((staff) => staff.notificationRegionName == region.regionName)
+                  .length,
+              isSelected: region.regionName == 'All'
+                  ? staffDetails.showAllNotification
+                  : staffDetails.selectedNotificationRegion == region.regionName,
+              staffDetails: staffDetails,
+            );
+          }).toList(),
+        ],
+      ),
     );
   }
 

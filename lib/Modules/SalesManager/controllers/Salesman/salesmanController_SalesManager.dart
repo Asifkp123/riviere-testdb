@@ -547,14 +547,14 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
       db.collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .count()
           .get(),
       db.collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .aggregate(sum('DSR_BOTTLES'))
           .get(),
@@ -564,7 +564,7 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .get(),
 
       // Query 4: Get bills for date range
@@ -713,7 +713,7 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
       db.collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .get(),
       db.collection("BILLS")
@@ -816,7 +816,7 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
     if (querySnap.docs.isEmpty) return 0;

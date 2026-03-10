@@ -477,7 +477,7 @@ print(" activity.calledStatus ");
                                           width,
                                           height,
                                         ),
-                                        tableCellText(activity.deliveryDay, width, height),
+                                        tableCellText(activity.deliveryDay.join(', '), width, height),
                                         tableCellText(activity.dsrBottles, width, height),
                                         tableCellText(activity.customerBuildingName, width, height),
                                         tableCellText(activity.customerFloorNo, width, height),

@@ -334,7 +334,7 @@ class ChangeScreen extends StatelessWidget {
         report.customerName,
         report.customerId,
         report.customerPhone,
-        report.serviceDay,
+        report.serviceDay.join(', '),
         report.dsrBottles.toString(),
         report.customerPrice.toString(),
 

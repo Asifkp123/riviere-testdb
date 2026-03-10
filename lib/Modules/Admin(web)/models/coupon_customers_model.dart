@@ -12,7 +12,7 @@ class CouponCustomersModel {
   String customerName;
   String customerPhone;
   String customerCategory;
-  String deliveryDay;
+  List<dynamic> deliveryDay;
   int dsrBottles;
   int totalCouponBooks;
   String couponId;
@@ -57,7 +57,7 @@ class CouponCustomersModel {
       final String customerName = _parseString(map['CUSTOMER_NAME']);
       final String customerPhone = _parseString(map['CUSTOMER_PHONE']);
       final String customerCategory = _parseString(map['CUSTOMER_CATEGORY']);
-      final String deliveryDay = _parseString(map['DELIVERY_DAY']);
+      final List<dynamic> deliveryDay = _parseList(map['DELIVERY_DAY']);
       final int dsrBottles = _parseInt(map['DSR_BOTTLES']);
 
       if (couponData is Map && couponData.isNotEmpty) {
@@ -95,6 +95,16 @@ class CouponCustomersModel {
     if (v == null) return '-';
     if (v is String) return v;
     return v.toString();
+  }
+
+  static List<dynamic> _parseList(dynamic v) {
+    if (v == null) return [];
+    if (v is List) return v;
+    if (v is String) {
+      if (v.isEmpty) return [];
+      return v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [v.toString()];
   }
 
   static int _parseInt(dynamic v) {
