@@ -76,6 +76,7 @@ import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
 import 'Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/splashScreenForCustomer.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/activityLogsProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/callback_alert_provider.dart';

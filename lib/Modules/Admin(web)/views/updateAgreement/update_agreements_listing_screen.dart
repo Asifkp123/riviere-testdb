@@ -425,11 +425,11 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                if (customer.inHandProducts != null) ...[
+                if (customer.products != null) ...[
                   const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerLeft,
-                      child: _buildInHandProductsRow(customer.inHandProducts!)),
+                      child: _buildProductsRow(customer.products!)),
                 ],
               ],
             ),
@@ -439,25 +439,52 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInHandProductsRow(Map<String, dynamic> inHandProducts) {
-    final productsMap = inHandProducts['products'];
-    if (productsMap == null || productsMap is! Map || productsMap.isEmpty) {
+  Widget _buildProductsRow(Map<String, dynamic>? productsMap) {
+    if (productsMap == null || productsMap.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    final products = Map<String, dynamic>.from(productsMap);
+    final Map<String, Map<String, dynamic>> merged = {};
+
+    for (final entry in productsMap.entries) {
+      final product = Map<String, dynamic>.from(entry.value as Map);
+      final productId = product['PRODUCT_ID']?.toString() ?? entry.key;
+      final name = product['NAME']?.toString() ?? productId;
+      final plan = product['PLAN']?.toString() ?? '';
+      final quantity = _parseInt(product['QUANTITY']);
+
+      if (!merged.containsKey(productId)) {
+        merged[productId] = {
+          'name': name,
+          'saleQuantity': 0,
+          'facilityQuantity': 0,
+        };
+      }
+
+      if (plan == 'Sale') {
+        merged[productId]!['saleQuantity'] =
+            (merged[productId]!['saleQuantity'] as int) + quantity;
+      } else {
+        merged[productId]!['facilityQuantity'] =
+            (merged[productId]!['facilityQuantity'] as int) + quantity;
+      }
+    }
+
+    final nonEmpty = merged.entries.where((e) {
+      final sale = e.value['saleQuantity'] as int;
+      final facility = e.value['facilityQuantity'] as int;
+      return sale > 0 || facility > 0;
+    }).toList();
+
+    if (nonEmpty.isEmpty) return const SizedBox.shrink();
 
     return Wrap(
       spacing: 6,
       runSpacing: 6,
-      children: products.entries.map((entry) {
-        final product = Map<String, dynamic>.from(entry.value as Map);
-        final name = product['name']?.toString() ?? entry.key;
-        final totalCount = (product['totalCount'] ?? 0.0);
-        final saleNet = (product['sale']?['net'] ?? 0.0);
-        final facilityNet = (product['facility']?['net'] ?? 0.0);
-
-        if (totalCount == 0) return const SizedBox.shrink();
+      children: nonEmpty.map((entry) {
+        final name = entry.value['name'] as String;
+        final saleQty = entry.value['saleQuantity'] as int;
+        final facilityQty = entry.value['facilityQuantity'] as int;
 
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -477,14 +504,14 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                   color: blue3F9D,
                 ),
               ),
-              if (saleNet > 0)
+              if (saleQty > 0)
                 Text(
-                  'Sale: ${saleNet.toStringAsFixed(0)}',
+                  'Sale: $saleQty',
                   style: GoogleFonts.poppins(fontSize: 10, color: Colors.black87),
                 ),
-              if (facilityNet > 0)
+              if (facilityQty > 0)
                 Text(
-                  'Facility: ${facilityNet.toStringAsFixed(0)}',
+                  'Facility: $facilityQty',
                   style: GoogleFonts.poppins(fontSize: 10, color: Colors.black87),
                 ),
             ],
@@ -492,6 +519,13 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
         );
       }).toList(),
     );
+  }
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
   }
 
   Widget buildCustomerHeader(BuildContext context, AdminProvider adminPro) {

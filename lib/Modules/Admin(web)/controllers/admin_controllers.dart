@@ -1617,28 +1617,28 @@ class AdminProvider with ChangeNotifier {
           }
         }
 
-        Map<String, dynamic> inHandProductsProducts = {};
-        for (var p in currentProductsAd) {
-          final uniqueKey = p.productName;
-          inHandProductsProducts[uniqueKey] = {
-            'name': p.productName,
-            'image': p.productImage,
-            'price': p.price,
-            'facility': {
-              'issued': p.facilityQty.toDouble(),
-              'return': 0.0,
-              'net': p.facilityQty.toDouble(),
-            },
-            'sale': {
-              'issued': p.salesQty.toDouble(),
-              'return': 0.0,
-              'net': p.salesQty.toDouble(),
-              'total': p.salesQty * p.price,
-            },
-            'total': p.salesQty * p.price,
-            'totalCount': (p.salesQty + p.facilityQty).toDouble(),
-          };
-        }
+        // Map<String, dynamic> inHandProductsProducts = {};
+        // for (var p in currentProductsAd) {
+        //   final uniqueKey = p.productName;
+        //   inHandProductsProducts[uniqueKey] = {
+        //     'name': p.productName,
+        //     'image': p.productImage,
+        //     'price': p.price,
+        //     'facility': {
+        //       'issued': p.facilityQty.toDouble(),
+        //       'return': 0.0,
+        //       'net': p.facilityQty.toDouble(),
+        //     },
+        //     'sale': {
+        //       'issued': p.salesQty.toDouble(),
+        //       'return': 0.0,
+        //       'net': p.salesQty.toDouble(),
+        //       'total': p.salesQty * p.price,
+        //     },
+        //     'total': p.salesQty * p.price,
+        //     'totalCount': (p.salesQty + p.facilityQty).toDouble(),
+        //   };
+        // }
 
         // 6. Update coupons if any changes were made
         // if (customerCouponsAd.isNotEmpty) {
@@ -1775,7 +1775,7 @@ class AdminProvider with ChangeNotifier {
           "PRODUCTS": updatedProductsMap,
           "inHandProducts": {
             ...inHandProductData,
-            "products": inHandProductsProducts,
+            // "products": inHandProductsProducts,
           },          "UPDATED_AT": FieldValue.serverTimestamp(),
         });
 
