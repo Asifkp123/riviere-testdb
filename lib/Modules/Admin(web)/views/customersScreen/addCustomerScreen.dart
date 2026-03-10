@@ -3119,15 +3119,15 @@ Widget buildDeliveryDayDropdown(
                           child: Consumer<CustomerCareWebMainProvider>(
                             builder: (context, provider, child) {
                               // Ensure selectedDay is valid; if not, reset to null
-                              if (provider.selectedDeliveryDay != null &&
-                                  !defaultDays.contains(provider.selectedDeliveryDay)) {
-                                provider.setDeliveryDayName(
-                                    null, -1); // Reset to null to show hint
+                              if (provider.selectedDeliveryDays.isNotEmpty &&
+                                  !defaultDays.contains(provider.selectedDeliveryDays.first)) {
+                                provider.setDeliveryDay(
+                                    null); // Reset to null to show hint
                               }
 
                               return DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(
-                                  value: provider.selectedDeliveryDay.join(','),
+                                  value: provider.selectedDeliveryDays.isNotEmpty ? provider.selectedDeliveryDays.first : null,
                                   isExpanded: true,
                                   hint: Text(
                                     'Select Service Day',
@@ -3155,8 +3155,7 @@ Widget buildDeliveryDayDropdown(
                                   }).toList(),
                                   onChanged: (String? newValue) {
                                     if (newValue != null) {
-                                      int index = defaultDays.indexOf(newValue);
-                                      provider.setDeliveryDayName(newValue, index);
+                                      provider.setDeliveryDay(newValue);
                                       serviceDayController.text =
                                           newValue; // Update the controller
                                     }

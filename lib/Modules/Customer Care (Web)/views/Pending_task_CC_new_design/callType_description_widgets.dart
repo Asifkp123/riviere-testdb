@@ -59,6 +59,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/utils/extention.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -3185,7 +3186,7 @@ print(" task.selectedChannel");
           ),
           const SizedBox(height: 4),
           Text(
-           value is List ? _getSafeListAsString(value) : value.toString().isNotEmpty ? value : '-',
+           value is List ? _getSafeListAsString(value).toShortDays() : value.toString().isNotEmpty ? value.toString().toShortDays() : '-',
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff008ED0) : black1111,
               fontWeight: FontWeight.w500,
