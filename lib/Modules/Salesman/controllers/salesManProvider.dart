@@ -2343,6 +2343,7 @@ class SalesManProvider extends ChangeNotifier {
       bool incremented = false;
       print("⚡ INCREMENT SALE CALLED - dsrSaleCount=$dsrSaleCount, soldFocBottles=$soldFocBottles, fiveGallonReturnQuantity=$fiveGallonReturnQuantity, fiveGallonReturnFoc=$fiveGallonReturnFoc, dsrReturnCount=$dsrReturnCount");
       print("⚡ INCREMENT SALE - maxSale will be: activeDsr=$activeDsr + focBottles=$focBottles - returnQty=${fiveGallonReturnQuantity}");
+      print("🔴 LOST CHECK - lostFocQuantity=$lostFocQuantity, fiveGallonLostFacility=$fiveGallonLostFacility, lostDepositQuantity=$lostDepositQuantity, activeDsr=$activeDsr, focBottles=$focBottles, effectiveMax=${activeDsr + focBottles - lostFocQuantity}, agreements=$agreements");
       // -------------------------------
       // 🚀 MAIN LOGIC
       // -------------------------------
@@ -2359,11 +2360,37 @@ class SalesManProvider extends ChangeNotifier {
           incremented = true;
         }
       } else if (agreements.contains(AgreementType.lost)) {
-        if (dsrSaleCount < maxSale) dsrSaleCount++;
-        if (enteredDsrQty < activeDsr - lostQty) dsrReturnCount++;
+        final int totalLost = fiveGallonLostFacility + lostFocQuantity;
+        final int effectiveMaxLost = activeDsr + focBottles - totalLost;
+        if (effectiveMaxLost <= 0) {
+          showWarningSnackBar(context, '⚠️ All bottles marked as lost. Cannot sale.');
+          return;
+        }
+        final int totalSoldNow = dsrSaleCount + soldFocBottles;
+        if (totalSoldNow >= effectiveMaxLost) {
+          showWarningSnackBar(context, '⚠️ Cannot increment — bottles marked as lost.');
+          return;
+        }
+        // if (dsrSaleCount < maxSale) dsrSaleCount++;
+        final int effectiveDsr = activeDsr - fiveGallonLostFacility;
+        if (dsrReturnCount < effectiveDsr) {
+          dsrSaleCount++;
+          dsrReturnCount++;
+        } else if (soldFocBottles < focBottles - lostFocQuantity) {
+          soldFocBottles++;
+          focSelectedCountCT.text = soldFocBottles.toString();
+        }
         incremented = true;
       }
 
+      /// second............
+      // } else if (agreements.contains(AgreementType.lost)) {
+      //   if (dsrSaleCount < maxSale) dsrSaleCount++;
+      //   if (enteredDsrQty < activeDsr - lostQty) dsrReturnCount++;
+      //   incremented = true;
+      // }
+
+      /// first.......
       // else if (agreements.contains(AgreementType.returnAgreement)) {
       //   if (dsrSaleCount < maxSale) dsrSaleCount++;
       //   if (enteredDsrQty < activeDsr) dsrReturnCount++;
