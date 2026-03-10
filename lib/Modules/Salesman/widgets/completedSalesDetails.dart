@@ -2168,6 +2168,7 @@ class _CompletedSalesDetailsScreenState
                             salesmanPro.getCustomerCoupons(
                                 updatedCustomerDetails.region,
                                 customerId: updatedCustomerDetails.customerId);
+                            salesmanPro.setMFocDetails((updatedCustomerDetails.extraRequestedMFOCCount??0));
                             await salesmanPro.getFiveGallonProductId();
                             hideCustomLoader(context);
                             await Future.delayed(

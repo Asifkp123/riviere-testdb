@@ -10095,11 +10095,13 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Map<String, dynamic> updateData = {};
 
-    if (requestFrom == "EXTRA_MFOC") {
+    if (requestFrom == "EXTRA_MFOC" || requestFrom == "ENQUIRY") {
       updateData = {
         'EXTRA_MFOC_REQUEST_STATUS': 'YES',
         'EXTRA_MFOC_REQUESTED': finalBottleCount,
+        'MARKETING_FOC_STATUS' :  'APPROVED',
       };
+
     } else {
       updateData = {
         'APPROVED_MARKETING_FOC_BOTTLES': totalBottleCount,
