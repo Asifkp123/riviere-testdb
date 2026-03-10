@@ -446,13 +446,14 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                     );
                                   }
 
-                                  if ((widget.customerData.extraRequestedMFOCCount??0) >0) {
+                                  if (salesManPro.soldMFocBottles>0) {
+                                  // if ((widget.customerData.extraRequestedMFOCCount??0) >0) {
                                     tableItems.add(
                                       SalesTableItem(
                                         itemName: 'MFOC Water',
                                         saleType: 'Facility',
                                         price: 0.0,
-                                        quantity: (widget.customerData.extraRequestedMFOCCount??0),
+                                        quantity: salesManPro.soldMFocBottles,
                                         amount: 0.0,
                                       ),
                                     );
@@ -477,6 +478,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                         price: item.price,
                                         quantity: item.salesCount,
                                         amount: item.price * item.salesCount,
+                                      ),
+                                    );
+                                  }
+                                  // ── Pet bottle FOC rows ──
+                                  for (var item in salesManPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: '${item.productName} (FOC)',
+                                        saleType: "FOC",
+                                        price: 0.0,
+                                        quantity: item.focCount,
+                                        amount: 0.0,
                                       ),
                                     );
                                   }
@@ -1400,6 +1413,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       ),
                                     );
                                   }
+                                  // ── Pet bottle FOC rows ──
+                                  for (var item in salesManPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+                                    tableItems.add(
+                                      SalesTableItem(
+                                        itemName: '${item.productName} (FOC)',
+                                        saleType: "FOC",
+                                        price: 0.0,
+                                        quantity: item.focCount,
+                                        amount: 0.0,
+                                      ),
+                                    );
+                                  }
                                   /// coupons
                                   for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
                                     tableItems.add(
@@ -1946,6 +1971,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                           price: item.price,
                                           quantity: item.salesCount,
                                           amount: item.price * item.salesCount,
+                                        ),
+                                      );
+                                    }
+                                    // ── Pet bottle FOC rows ──
+                                    for (var item in salesManPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+                                      tableItems.add(
+                                        SalesTableItem(
+                                          itemName: '${item.productName} (FOC)',
+                                          saleType: "FOC",
+                                          price: 0.0,
+                                          quantity: item.focCount,
+                                          amount: 0.0,
                                         ),
                                       );
                                     }
@@ -2799,6 +2836,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                             price: item.price,
                                             quantity: item.salesCount,
                                             amount: item.price * item.salesCount,
+                                          ),
+                                        );
+                                      }
+                                      // ── Pet bottle FOC rows ──
+                                      for (var item in salesManPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+                                        tableItems.add(
+                                          SalesTableItem(
+                                            itemName: '${item.productName} (FOC)',
+                                            saleType: "FOC",
+                                            price: 0.0,
+                                            quantity: item.focCount,
+                                            amount: 0.0,
                                           ),
                                         );
                                       }

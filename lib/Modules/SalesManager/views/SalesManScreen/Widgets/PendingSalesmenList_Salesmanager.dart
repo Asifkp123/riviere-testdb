@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -477,6 +479,7 @@ class FloorTileForSm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+     log("Buidling : ${building}");
     final isExpanded = provider.isFloorExpanded(building.name, floor.name);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
@@ -547,13 +550,13 @@ class FloorTileForSm extends StatelessWidget {
 
           // Enquiry list (visible when expanded)
           if (isExpanded)
-            _buildEnquiriesList(context,addedById,addedByName,addedByPhone,userJobRole),
+            _buildEnquiriesList(context,addedById,addedByName,addedByPhone,userJobRole, building),
         ],
       ),
     );
   }
 
-  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone,String userJobRole) {
+  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone,String userJobRole, dynamic building) {
     // Use ListView.builder instead of generating all items at once
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
@@ -563,7 +566,7 @@ class FloorTileForSm extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
           child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,
-              addedById: addedById,addedByName: addedByName,from:'salesman',userJobRole: userJobRole,),
+              addedById: addedById,addedByName: addedByName,from:'salesmanager',userJobRole: userJobRole,building: building,),
         );
       },
     );

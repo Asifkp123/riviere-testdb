@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +34,7 @@ class PendingOrderDetailCard extends StatefulWidget {
   String userJobRole;
   String from;
   dynamic building;
+  bool? isHideShareButton;
   PendingOrderDetailCard({
     super.key,
     this.ordersCount,
@@ -43,7 +46,8 @@ class PendingOrderDetailCard extends StatefulWidget {
     required this.addedByPhone,
     required this.userJobRole,
     required this.from,
-    this.building,
+    this.building, 
+    this.isHideShareButton = true,
   });
 
   @override
@@ -150,8 +154,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 print('${(customerDetailsModel?.extraRequestedCount??0)} Extraaa ');
 
                 if (customerDetailsModel != null) {
-                  bool isDeliveryToday = salesmanPro
-                      .isDeliveryToday(salesmanPro.dateController.text);
+                  bool isDeliveryToday = salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
 
                   if (isDeliveryToday) {
                     salesExecutivePro.clearQrControllers();
@@ -162,15 +165,16 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     salesmanPro.clearProducts();
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                     salesmanPro.notifySalesShowCount(customerDetailsModel);
-
                     await salesmanPro.getFiveGallonProductId();
                     salesmanPro.getCustomerCoupons(widget.items.region,
                         customerId: customerDetailsModel.customerId);
                     salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
                     salesmanPro.setMFocDetails((customerDetailsModel.extraRequestedMFOCCount??0));
-                    print(widget.from);
-                    print("fdfffffffffffff");
+                    log("Start getCustomerCoupons 222222222222");
+                    log(widget.from );
+
                     if (widget.from != 'salesman' && widget.from != 'driver') {
+                      log("3333333333");
 
                       hideCustomLoader(context);
                       await Future.delayed(const Duration(milliseconds: 200));
@@ -342,6 +346,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
               const SizedBox(
                 height: 5,
               ),
+              if(widget.isHideShareButton == false)
               Align(
                   alignment: Alignment.bottomRight,
                   child: shareToDriver(context))
@@ -353,18 +358,13 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
   }
 
   Widget shareToDriver(BuildContext context) {
-    final isShared =
+    final isShared = 
         widget.building.selectedCustomerIds.contains(widget.items.customerId);
 
     return InkWell(
       onTap: isShared
           ? null
           : () {
-              print(
-                  "Building: ${widget.building.name} (${widget.building.buildingId}) | "
-                  "ShareType: ${widget.building.shareType} | "
-                  "Selected IDs: ${widget.building.selectedCustomerIds}");
-
               showAssignCustomerConfirmAlert(
                 context: context,
                 buildingId: widget.items.buildingId,
@@ -487,12 +487,19 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                       customerId: customerDetailsModel.customerId);
                   // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
+                  log("Start clearng couponQrVariables");
                   salesExecutivePro.clearCouponQRVariables();
+                  log("Start clearng qrControllers");
                   salesExecutivePro.clearQrControllers();
+                  log("Start showOtherProducts");
                   salesmanPro.showOtherProducts(customerDetailsModel);
+                  log("Start fetchPetBottlesAndTissue");
                   salesmanPro.fetchPetBottlesAndTissue();
+                  log("Start getFiveGallonProductId 2");
                   await salesmanPro.getFiveGallonProductId();
+                  log("Start salesDetailsGrandTotalSum");
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                  log("Start notifySalesShowCount");
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
                   if (prefs.getString('job_role') != 'Sales Manager') {
                     print('**********in driver pending **********');
@@ -714,10 +721,14 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesExecutivePro.clearCouponQRVariables();
             salesExecutivePro.clearQrControllers();
             salesmanPro.fetchPetBottlesAndTissue();
+            log("Start getFiveGallonProductId");
             await salesmanPro.getFiveGallonProductId();
+            log("Start fetchPhoneOrderProducts 3");
             await salesmanPro
                 .fetchPhoneOrderProducts(customerData.phoneOrderId);
+            log("Start showOtherProducts");
             salesmanPro.showOtherProducts(customerDetailsModel);
+            log("Start salesDetailsGrandTotalSum");
             salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
             salesmanPro.notifySalesShowCount(customerDetailsModel);
             callNext(

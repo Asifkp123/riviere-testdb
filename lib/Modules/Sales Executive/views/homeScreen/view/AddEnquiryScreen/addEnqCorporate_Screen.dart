@@ -32,6 +32,7 @@ import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
+import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 
 import 'petBottleSelectionDialog.dart';
@@ -604,22 +605,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       padding: const EdgeInsets.only(
                         left: 15.0,
                       ),
-                      child: TextFormField2_Widget(
-                        onPressed: () {
-                          provider.setSelectedDeliveryDay();
-                          showWeekBottomSheet(context,
-                              provider.enquiryCustomerDeliveryDayCt.text);
-                        },
-                        readOnly: true,
-                        controller: provider.enquiryCustomerDeliveryDayCt,
-                        showMandatoryIcon: true,
-                        title: "Delivery day",
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please select your Delivery day",';
-                          }
-                          return null;
-                        },
+                      child: DeliveryDaySelectionButton_Widget(
+                        provider: provider,
                       ),
                     ),
                   );
@@ -627,6 +614,12 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               ],
             );
           }),
+          Consumer<SalesExecutiveProvider>(
+            builder: (context, provider, child) {
+              return SelectedDeliveryDaysChips_Widget(provider: provider);
+            },
+          ),
+          const SizedBox(height: 10),
 
 
           Consumer<SalesExecutiveProvider>(builder: (context14, value3, child) {
@@ -1759,6 +1752,10 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                             child: SecondaryButton_Widget(
                                 text: 'Save',
                                 onPressed: () {
+                                   if(value3.selectedDeliveryDays.isEmpty) {
+                                   showSnackbar(context, "Please select delivery days");
+                                   return;
+                                   }
                                   if (value.isExistingCustomer) {
                                     if (formKey.currentState!.validate()) {
                                       if (fromWhere == "NEW") {
@@ -1996,6 +1993,10 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                               : SecondaryButton_Widget(
                                   text: 'Save as Enquiry',
                                   onPressed: () {
+                                     if(value3.selectedDeliveryDays.isEmpty) {
+                                   showSnackbar(context, "Please select delivery days");
+                                   return;
+                                   }
                                     if (formKey.currentState!.validate()) {
                                       if (value3.enquiryCustomerBuildingNameCt
                                               .text.isEmpty &&

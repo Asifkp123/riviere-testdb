@@ -373,7 +373,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: data!.serviceDay,
+                                          text: data!.serviceDay.join(', '),
                                           fontSize: font14),
                                     ],
                                   ),
@@ -1220,7 +1220,8 @@ class CustomerDetailsScreen extends StatelessWidget {
   String calculateNextServiceDate() {
     try {
       DateTime now = DateTime.now();
-      String serviceDayLower = data!.serviceDay.toLowerCase();
+      if (data!.serviceDay.isEmpty) return "No service day set";
+
       Map<String, int> dayMap = {
         'monday': 1,
         'tuesday': 2,
@@ -1231,19 +1232,33 @@ class CustomerDetailsScreen extends StatelessWidget {
         'sunday': 7,
       };
 
-      int? targetWeekday = dayMap[serviceDayLower];
-      if (targetWeekday == null) {
-        return "Invalid service day";
-      }
+      List<int> targetWeekdays = data!.serviceDay
+          .map((day) => dayMap[day.toString().toLowerCase()])
+          .where((day) => day != null)
+          .cast<int>()
+          .toList();
+
+      if (targetWeekdays.isEmpty) return "Invalid service day";
+
       int currentWeekday = now.weekday;
-      int daysUntilTarget = (targetWeekday - currentWeekday) % 7;
-      if (daysUntilTarget == 0) daysUntilTarget = 7;
-      DateTime nextServiceDate = now.add(Duration(days: daysUntilTarget));
-      return "${nextServiceDate.day.toString().padLeft(2, '0')}/${nextServiceDate.month.toString().padLeft(2, '0')}/${nextServiceDate.year}";
+      int minDaysUntilTarget = 8;
+
+      for (int targetWeekday in targetWeekdays) {
+        int daysUntilTarget = (targetWeekday - currentWeekday) % 7;
+        if (daysUntilTarget == 0) daysUntilTarget = 7;
+        if (daysUntilTarget < minDaysUntilTarget) {
+          minDaysUntilTarget = daysUntilTarget;
+        }
+      }
+
+      DateTime nextServiceDate = now.add(Duration(days: minDaysUntilTarget));
+      return "${nextServiceDate.day}/${nextServiceDate.month}/${nextServiceDate.year}";
     } catch (e) {
-      return "Date calculation error";
+      return "N/A";
     }
   }
+
+
 
   void showRegisterComplaintDialog(
       BuildContext context, CustomerDetailsModel customerData) {

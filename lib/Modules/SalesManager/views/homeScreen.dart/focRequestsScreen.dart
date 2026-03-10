@@ -218,7 +218,6 @@ class FocRequestsScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 10),
                           InkWell(
                             onTap: () {
                               salesManagerPro.resetFocDate();
@@ -243,14 +242,40 @@ class FocRequestsScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(color: blue3F9D),
                               ),
-                              child: Text(
-                                'Marketing FOC',
-                                style: TextStyle(
-                                  color: salesManagerPro.selectedFocType ==
-                                          'MARKETING_FOC'
-                                      ? whiteFFFF
-                                      : blue3F9D,
-                                  fontWeight: FontWeight.w600,
+                              child: Center(
+                                child: Text(
+                                  'Marketing FOC',
+                                  style: TextStyle(
+                                    color: salesManagerPro.selectedFocType == 'MARKETING_FOC' ? whiteFFFF : blue3F9D,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          InkWell(
+                            onTap: () {
+                              salesManagerPro.setSelectedFocType('PETBOTTLE_FOC');
+                              _fetchDataForCategory(context, selectedCategory, salesManagerPro);
+                            },
+                            child: Container(
+                              width: width / 3.3,
+                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                              decoration: BoxDecoration(
+                                color: salesManagerPro.selectedFocType == 'PETBOTTLE_FOC' ? blue3F9D : whiteFFFF,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: blue3F9D),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Pet Bottle FOC',
+                                  style: TextStyle(
+                                    color: salesManagerPro.selectedFocType == 'PETBOTTLE_FOC' ? whiteFFFF : blue3F9D,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 10,
+                                  ),
                                 ),
                               ),
                             ),
@@ -260,6 +285,61 @@ class FocRequestsScreen extends StatelessWidget {
                     );
                   },
                 ),
+                Consumer<SalesManagerMainProvider>(
+                  builder: (context, smPro, __) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate: DateTime.now(),
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    smPro.setFocReportDate(selectedDate);
+                                    _fetchDataForCategory(context, selectedCategory, smPro);
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height: 50,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: whiteFFFF,
+                                  border: Border.all(color: blue3F9D, width: 0.5),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text_Widget(
+                                      text: smPro.focReportDate.isNotEmpty
+                                          ? smPro.focReportDate
+                                          : 'Select Date',
+                                      fontSize: 14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Icon(Icons.calendar_month, color: blue3F9D, size: 20),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                sizedBoxHT10,
                 Consumer<SalesManagerMainProvider>(
                   builder: (context25, salesManagerPro, child) {
                     return CustomToggleSwitchForRoute(
@@ -322,10 +402,11 @@ class FocRequestsScreen extends StatelessWidget {
       }
       salesManagerPro.setLoading(true);
       salesManagerPro.clearFocData(); // Clear previous data
-      salesManagerPro.errorMessage = ''; // Reset error message
+      salesManagerPro.errorMessage = ''; // Error message reset
 
+      DateTime? fromDate = salesManagerPro.focReportFromDateTime;
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime firstDate = fromDate ?? DateTime(day.year, day.month, day.day);
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
@@ -339,7 +420,20 @@ class FocRequestsScreen extends StatelessWidget {
 
       if (salesManagerPro.selectedFocType == 'MARKETING_FOC') {
         await salesManagerPro.fetchMarketingFOCStatusWiseData(
-            addedRegion, category.toUpperCase(), firstDate, endDate, context);
+          addedRegion,
+          category.toUpperCase(),
+          firstDate,
+          endDate,
+          context
+        );
+      } else if (salesManagerPro.selectedFocType == 'PETBOTTLE_FOC') {
+        await salesManagerPro.fetchPetBottleFOCStatusWiseData(
+          addedRegion,
+          category.toUpperCase(),
+          firstDate,
+          endDate,
+          context
+        );
       } else {
         await salesManagerPro.fetchFOCStatusWiseData(
             addedRegion, category.toUpperCase(), firstDate, endDate, context);

@@ -453,7 +453,7 @@ List<List<String>> convertCustomerReportToRows(
       report.customerName,
       report.customerId,
       report.customerPhone,
-      report.serviceDay,
+      report.serviceDay.join(', '),
       report.dsrBottles.toString(),
       report.location,
       report.buildingName,

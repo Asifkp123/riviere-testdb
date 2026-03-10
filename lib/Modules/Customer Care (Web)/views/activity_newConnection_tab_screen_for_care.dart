@@ -475,7 +475,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
 
                                                             tableCellText(activity.customerCategory, width, height),
                                                             tableCellText(activity.customerName, width, height),
-                                                            tableCellText(activity.deliveryDay, width, height),
+                                                            tableCellText(activity.deliveryDay.join(', '), width, height),
                                                             tableCellText(activity.customerBuildingName, width, height),
                                                             tableCellText(activity.customerFloorNo, width, height),
                                                             tableCellText(activity.customerRoomNo, width, height),

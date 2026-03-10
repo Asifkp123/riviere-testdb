@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/utils/extention.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -343,7 +344,7 @@ Widget _infoItem({
           color: grey9B9B,
         ),
         Text_Widget(
-          text: value,
+          text: value.toShortDays(),
           fontSize: 14,
           fontweight: wt400,
           color: black1111,

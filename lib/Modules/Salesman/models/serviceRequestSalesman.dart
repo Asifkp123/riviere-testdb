@@ -38,7 +38,7 @@ class ServiceRequestSalesManOld {
   final String salesexeutiveName;
   final String region;
   final double customerPrice;
-  final String deliveryDay;
+  final List<dynamic> deliveryDay;
   final List<Map<String, dynamic>> charges;
   final FiveGallonBottleModelServiceRequest? fiveGallonBottle; // Made nullable
   final Map<String, ProductsModelServiceRequest>? products;
@@ -150,7 +150,9 @@ class ServiceRequestSalesManOld {
         salesexeutiveName:data['ADDED_BY_NAME'] ?? '',
         region:data['REGION'] ?? '',
       customerPrice: (data['CUSTOMER_PRICE'] as double?) ?? 0.0,
-      deliveryDay: data['DELIVERY_DAY'] ?? '',
+      deliveryDay: data['DELIVERY_DAY'] is List
+          ? data['DELIVERY_DAY']
+          : (data['DELIVERY_DAY'] != null ? [data['DELIVERY_DAY']] : []),
       charges: chargesList, //
       fiveGallonBottle: data['FIVE_GALLON_BOTTLE'] != null
           ? FiveGallonBottleModelServiceRequest.fromMap(data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>)
@@ -246,7 +248,7 @@ class ServiceRequestSalesMan {
   final String salesexeutiveName;
   final String region;
   final double customerPrice;
-  final String deliveryDay;
+  final List<dynamic> deliveryDay;
   final String serialNumber;
   final List<Map<String, dynamic>> charges;
   // final FiveGallonBottleModelServiceRequest? fiveGallonBottle; // Made nullable
@@ -380,7 +382,9 @@ class ServiceRequestSalesMan {
         salesexeutiveName:data['ADDED_BY_NAME'] ?? '',
         region:data['REGION'] ?? '',
         customerPrice: (data['CUSTOMER_PRICE'] as double?) ?? 0.0,
-        deliveryDay: data['DELIVERY_DAY'] ?? '',
+        deliveryDay: data['DELIVERY_DAY'] is List
+          ? data['DELIVERY_DAY']
+          : (data['DELIVERY_DAY'] != null ? [data['DELIVERY_DAY']] : []),
         serialNumber: data['SERIAL_NUMBER'] ?? '',
         charges: chargesList, //
         // fiveGallonBottle: data['FIVE_GALLON_BOTTLE'] != null

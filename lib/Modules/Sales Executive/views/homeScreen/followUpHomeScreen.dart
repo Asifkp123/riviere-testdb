@@ -61,6 +61,8 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                             provider.setFollowupNotRequired(false);
                             // if(item.customerCategory=="Watchman"){
                               provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                              provider.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
+                              provider.fetchPetBottleFocStatus(customerDetailsModel.customerId);
                             // }
                             provider.fetchCouponRegionWise(region);
                             provider.fetchPetBottlesAndAccessories(region);
@@ -112,6 +114,8 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                             provider.editFollowUpDate(customerDetailsModel.followUpDate!,customerDetailsModel.remarks!);
                             // if(item.customerDetailsModelomerCategory=="Watchman"){
                               provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                              provider.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
+                              provider.fetchPetBottleFocStatus(customerDetailsModel.customerId);
                             // }customerId
                             // callNextt(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT', fromTasks: '', taskId: '', callType: '',), context);

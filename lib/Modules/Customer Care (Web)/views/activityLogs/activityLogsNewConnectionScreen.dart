@@ -765,7 +765,7 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
                                                   tableCellText(activity.customerName ?? "N/A", width, height),
                                                   // tableCellText(activity.customerId ?? "N/A", width, height),
                                                   // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                  tableCellText(activity.customerDeliveryDay ?? "N/A", width, height),
+                                                  tableCellText(_getSafeListAsString(activity.customerDeliveryDay) ?? "N/A", width, height),
                                                   tableCellText(activity.customerBuildingName ?? "N/A", width, height),
                                                   tableCellText(activity.customerFloorNo ?? "N/A", width, height),
                                                   tableCellText(activity.customerRoomNo ?? "N/A", width, height),
@@ -840,5 +840,25 @@ class ActivityLogsNewConnectionScreen extends StatelessWidget {
 
   String formatDate(DateTime? date) {
     return date != null ? "${date.day}/${date.month}/${date.year}" : "Select Date";
+  }
+
+  String _getSafeListAsString(List<dynamic>? values) {
+    if (values == null || values.isEmpty) {
+      return 'N/A';
+    }
+
+    final filtered = values
+        .where((e) =>
+            e != null &&
+            e.toString().trim().isNotEmpty &&
+            e.toString().trim() != '-')
+        .map((e) => e.toString().trim().toLowerCase())
+        .toList();
+
+    if (filtered.isEmpty) {
+      return 'N/A';
+    }
+
+    return filtered.join(', ');
   }
 }

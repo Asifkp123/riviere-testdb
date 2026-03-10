@@ -1019,7 +1019,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                       customer.customerId,
                       formattedJoinedDate,
                       customer.customerPhone,
-                      customer.serviceDay,
+                      customer.serviceDay.join(','),
                       // "Monday",
                       customer.dsrBottles.toString(),
                       customer.location,

@@ -410,7 +410,7 @@ class BMCustomerDetailsScreenForSalesman extends StatelessWidget {
                             Row(
                               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -422,15 +422,13 @@ class BMCustomerDetailsScreenForSalesman extends StatelessWidget {
                                       sizedBoxHT5,
                                       Text_Widget(
                                           text:
-                                          customerData.serviceDay,
+                                          customerData.serviceDay.join(', '),
                                           fontSize: font14),
                                     ],
                                   ),
                                 ),
-                                SizedBox(
-                                  width: width / 3.88,
-                                ),
-                                SizedBox(
+                                const SizedBox(width: 20),
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     // mainAxisAlignment: MainAxisAlignment.center,
