@@ -428,7 +428,7 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                 if (customer.inHandProducts != null) ...[
                   const SizedBox(height: 8),
                   Align(
-                    alignment: AlignmentGeometry.centerLeft,
+                    alignment: Alignment.centerLeft,
                       child: _buildInHandProductsRow(customer.inHandProducts!)),
                 ],
               ],
@@ -457,7 +457,6 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
         final saleNet = (product['sale']?['net'] ?? 0.0);
         final facilityNet = (product['facility']?['net'] ?? 0.0);
 
-        // Skip products with zero count
         if (totalCount == 0) return const SizedBox.shrink();
 
         return Container(

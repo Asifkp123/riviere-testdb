@@ -1244,7 +1244,7 @@ LoginProvider(){
 
           final SharedPreferences pref = await SharedPreferences.getInstance();
           await pref.setString("adminPhone", phone);
-          await pref.setString('adminName', adminPhone);
+          await pref.setString('adminName', adminName);
           await pref.setString('adminId', adminId);
           adWebPro.fetchInitialEnquiriesAlgolia(
               fromDate: adWebPro.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),

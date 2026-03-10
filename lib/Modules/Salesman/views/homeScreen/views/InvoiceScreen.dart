@@ -3049,7 +3049,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                   salesmanPro: salesmanPro,
                                   totalAmount: widget.totalAmount,
                                   userPhone: widget.userPhone,
-                                  agreementType: salesmanPro.serviceAgreementType(widget.customerData),showInvoice: (widget.customerData.extraRequestedCount??0)>0?true:false,
+                                  agreementType: salesmanPro.serviceAgreementType(widget.customerData),
+                                  showInvoice: ((widget.customerData.extraRequestedCount??0)>0)||(widget.customerData.extraRequestedMFOCCount??0)>0?true:false,
                                   showDeliveryNote: showDeliveryNote,
                                 );
 
@@ -3424,7 +3425,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if ((customerData.extraRequestedMFOCCount??0)>0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'M-FOC',
+                          itemName: 'Five Gallon',
                           saleType: 'Facility',
                           price: 0,
                           quantity: (customerData.extraRequestedMFOCCount??0),

@@ -9597,10 +9597,20 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // fetch foc request overview for today
-  Future<void> fetchFOCRequestOverView(String addedRegion) async {
+  // fetch foc request overview
+  // Scenarios:
+  //   1. No fromDate / toDate → default to today only
+  //   2. fromDate only        → fetch all docs >= fromDate (no upper bound)
+  //   3. fromDate + toDate    → fetch docs in [fromDate, toDate]
+  Future<void> fetchFOCRequestOverView(
+    String addedRegion, {
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? routeNumber, // pass when a route is selected
+    String? addedBy, // pass when a staff/executive is selected
+  }) async {
     try {
-      log('fetching foc ssssssss');
+      log('fetching foc overview – fromDate=$fromDate, toDate=$toDate');
       focRequestOverViewList.clear();
 
       // Determine collection based on selected FOC type
@@ -9608,20 +9618,50 @@ class SalesManagerMainProvider with ChangeNotifier {
           ? 'MARKETING_FOC_REQUESTS'
           : 'FOC_REQUESTS';
 
-      // Build today's date range as Timestamps
-      final DateTime now = DateTime.now();
-      final DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      final DateTime endOfDay =
-          DateTime(now.year, now.month, now.day, 23, 59, 59);
-      final Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
-      final Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+      Query query =
+          db.collection(collection).where('REGION', isEqualTo: addedRegion);
+      // route/staff filter
+      if (routeNumber != null &&
+          routeNumber.isNotEmpty &&
+          routeNumber.toLowerCase() != 'all') {
+        query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+      } else if (addedBy != null && addedBy.isNotEmpty) {
+        query = query.where('ADDED_BY', isEqualTo: addedBy);
+      }
 
-      final QuerySnapshot focSnapshot = await db
-          .collection(collection)
-          .where('REGION', isEqualTo: addedRegion)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-          .get();
+      // date
+      if (fromDate == null && toDate == null) {
+        // Scenario 1: default – today only
+        final DateTime now = DateTime.now();
+        final DateTime startOfDay = DateTime(now.year, now.month, now.day);
+        final DateTime endOfDay =
+            DateTime(now.year, now.month, now.day, 23, 59, 59);
+        final Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+        final Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+      } else if (fromDate != null && toDate == null) {
+        // Scenario 2: only fromDate selected – fetch from that date onwards
+        final DateTime startOfFromDay =
+            DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final Timestamp startTimestamp = Timestamp.fromDate(startOfFromDay);
+        query =
+            query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp);
+      } else if (fromDate != null && toDate != null) {
+        // Scenario 3: both dates selected – use the range
+        final DateTime startOfFromDay =
+            DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final DateTime endOfToDay =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        final Timestamp startTimestamp = Timestamp.fromDate(startOfFromDay);
+        final Timestamp endTimestamp = Timestamp.fromDate(endOfToDay);
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+      }
+
+      final QuerySnapshot focSnapshot = await query.get();
 
       log('[$collection] FOC Overview count for $addedRegion: ${focSnapshot.docs.length}');
 
@@ -9638,6 +9678,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         notifyListeners();
       } else {
         log("No FOC requests found in '$collection' for region: $addedRegion");
+        notifyListeners();
       }
     } catch (e) {
       log("Error fetching FOC overview data: $e");

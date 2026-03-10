@@ -342,29 +342,29 @@ class FilterButtonsForAdmin2 extends StatelessWidget {
                           ),
                         ),
 
-                        if (isSelected) ...[
-                          const SizedBox(width: 8),
-
-                          Container(
-                            width: width / 41.23,
-                            height: 22,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18),
-                              color: const Color(0x26FFFFFF),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '${item.count}',
-                                style: GoogleFonts.poppins(
-                                  textStyle: TextStyle(
-                                    color: whiteFFFF,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ]
+                        // if (isSelected) ...[
+                        //   const SizedBox(width: 8),
+                        //
+                        //   Container(
+                        //     width: width / 41.23,
+                        //     height: 22,
+                        //     decoration: BoxDecoration(
+                        //       borderRadius: BorderRadius.circular(18),
+                        //       color: const Color(0x26FFFFFF),
+                        //     ),
+                        //     child: Center(
+                        //       child: Text(
+                        //         '${item.count}',
+                        //         style: GoogleFonts.poppins(
+                        //           textStyle: TextStyle(
+                        //             color: whiteFFFF,
+                        //             fontSize: 15,
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ]
                       ],
                     ),
                   ),

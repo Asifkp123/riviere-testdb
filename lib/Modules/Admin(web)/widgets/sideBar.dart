@@ -31,8 +31,7 @@ class SidebarForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
-    final salesExecutiveProvider = Provider.of<SalesExecutiveProvider>(context,listen: false);
-    final authProvider = Provider.of<AuthProviderForAdmin>(context,listen: false);
+                                                                                                                                                                                                                                                                                                                                                                                                                                              final authProvider = Provider.of<AuthProviderForAdmin>(context,listen: false);
     final adminProvider = Provider.of<AdminProvider>(context,listen: false);
     final adminWebProvider = Provider.of<AdminWebProvider>(context,listen: false);
     bool _isTapped = false;
@@ -100,7 +99,6 @@ class SidebarForAdmin extends StatelessWidget {
               label: 'Phone Order',
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
-                // salesExecutiveProvider.repairCustomerDatesInBatches();
 
                 sidebarProvider.setSelectedIndex(1);
                 adminProvider.refresh(context);
@@ -323,6 +321,16 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 18,
               onTap: () {
                 sidebarProvider.setSelectedIndex(18);
+                adminProvider.clearDsrClearanceFilters();
+                adminProvider.fetchInitialDsrClearance(
+                  queryText: adminProvider.dsrClearanceSearchQuery.text,
+                  regionQuery: adminProvider.selectedRegionForDSR == "All"
+                      ? null
+                      : adminProvider.selectedRegionForDSR,
+                  statusQuery: adminProvider.selectedDsrStatus,
+                  fromDate: adminProvider.fromDate,
+                  toDate: adminProvider.toDate,
+                );
               },
             ),
             SidebarItemForAdmin(
@@ -791,16 +799,19 @@ class ReportSidebarForAdmin extends StatelessWidget {
             //   selected: sidebarProvider.selectedReportIndex == 14,
             //   onTap: () => sidebarProvider.setSelectedReportIndex(14),
             // ),
-            // ReportSidebarItemForAdmin(
-            //   label: 'DSR Clearance Report',
-            //   selected: sidebarProvider.selectedReportIndex == 15,
-            //   onTap: () => sidebarProvider.setSelectedReportIndex(15),
-            // ),
             ReportSidebarItemForAdmin(
-              label: 'Store Report',
+              label: 'DSR Clearance Report',
               selected: sidebarProvider.selectedReportIndex == 10,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(10);
+                reportsPro.clearDsrClearanceFilters(adminPro);
+              }
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Store Report',
+              selected: sidebarProvider.selectedReportIndex == 11,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(11);
               adminPro2. calculateTotalPages();
 
               adminPro2.calculateTotalPagesInvetry('Inventory In');
@@ -815,9 +826,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
               },
             ),ReportSidebarItemForAdmin(
               label: 'Lost Adjustment Report',
-              selected: sidebarProvider.selectedReportIndex == 11,
+              selected: sidebarProvider.selectedReportIndex == 12,
               onTap: () {
-                sidebarProvider.setSelectedReportIndex(11);
+                sidebarProvider.setSelectedReportIndex(12);
                 reportsPro.refreshLostAdjustmentReport(adminPro);
 
               // sidebarProvider.setSelectedIndex(3);

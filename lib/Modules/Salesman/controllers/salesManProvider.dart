@@ -6079,7 +6079,8 @@ print('ffffffffffffff');
       salesMap["TAXABLE_TOTAL"] = taxableTotal;
       salesMap["FOC_BOTTLES"] = int.tryParse(focSelectedCountCT.text) ?? 0;
       // Always set M_FOC_BOTTLES from approvedMarketingFocBottles (like FOC, no user input)
-      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+      soldMfocBottles = int.tryParse(mFocSelectedCountCT.text) ?? 0 ;
+      // soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       salesMap["M_FOC_BOTTLES"] = soldMfocBottles;
       print(
           "✅ Setting M_FOC_BOTTLES in salesMap: $soldMfocBottles (from approvedMarketingFocBottles: ${customerData.approvedMarketingFocBottles})");
@@ -7005,7 +7006,7 @@ print('ffffffffffffff');
       String phoneOrderId) async {
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
-    if (selectedSaleAgreements.contains(AgreementType.extra) || (customerData.extraRequestedCount??0)>0) {
+    if (selectedSaleAgreements.contains(AgreementType.extra) || (customerData.extraRequestedCount??0)>0  || (customerData.extraRequestedMFOCCount??0)>0) {
       print("sdffffffffffffffff ");
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
@@ -8275,6 +8276,9 @@ print('ffffffffffffff');
       if (extraFields != null) ...extraFields,
     });
 
+    print(updateFiveGallonMap as Map<String, dynamic>);
+    print('sahdbahbfdhfbdfh');
+
     await db
         .collection("CUSTOMERS")
         .doc(customerData.customerId)
@@ -9193,7 +9197,7 @@ print('ffffffffffffff');
   bool isProcessingF = false;
   Future<void> incrementFiveGallonFacility(BuildContext context) async {
     print("Incrementing facility qty...");
-    if (isProcessingF) return;
+    // if (isProcessingF) return;
     isProcessingF = true;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
@@ -10533,6 +10537,10 @@ print('ffffffffffffff');
       types.add("Foc Extra");
     }
 
+    if(customerData!=null && (customerData.extraRequestedMFOCCount??0)>0){
+      types.add("M-Foc Extra");
+    }
+
     return types.isNotEmpty ? types.join(", ") : "None";
   }
 
@@ -11579,7 +11587,8 @@ print('ffffffffffffff');
       final int updatedEmptyStock =
           actualEmptyGallonStock + (returnBottleCount - emptyDamage)
               - totalFocDeduction ;
-      print('Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
+
+      print('$totalMFocDeduction Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
 
       Map<String, String> allBillProducts = {};
       Map<String, int> productSalesMap = {};

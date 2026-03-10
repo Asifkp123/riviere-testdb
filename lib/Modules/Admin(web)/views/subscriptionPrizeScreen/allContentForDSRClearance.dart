@@ -64,13 +64,13 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                               children: [
                                 Image.asset(
                                   'assets/icons/personWithCircle.png',
-                                  width: width / 67.36,
+                                  width: width /80,
                                 ),
                                 sizedBoxWT10,
                                 Text(
                                   order.customerName,
                                   style: GoogleFonts.poppins(
-                                    fontSize: width / 80,
+                                    fontSize: width / 90,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -160,23 +160,23 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                                 Text('Enquiry By',
                                     style: GoogleFonts.poppins(
                                         textStyle: TextStyle(
-                                            fontSize: width / 80,
+                                            fontSize: width / 90,
                                             fontWeight: wt400,
                                             color: grey5454))),
                                 sizedBoxWT3,
                                 Text(order.addedBy,
                                     style: GoogleFonts.poppins(
                                         textStyle: TextStyle(
-                                            fontSize: width / 80,
+                                            fontSize: width / 90,
                                             fontWeight: wt500,
                                             color: black1111))),
                               ],
                             ),
                             Text(
-                              "Manager Remark: ${order.managerRemark}",
+                              "Sales Manager Remark: ${order.managerRemark}",
                               style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  fontSize: width / 80,
+                                  fontSize: width / 90,
                                   fontWeight: wt500,
                                   color: black1111,
                                 ),
@@ -187,7 +187,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                               "Executive Remark: ${order.executiveRemark}",
                               style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  fontSize: width / 80,
+                                  fontSize: width / 90,
                                   fontWeight: wt500,
                                   color: black1111,
                                 ),
@@ -205,59 +205,90 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                           Text(order.addedDate.toUtc().toString(),
                               style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
-                                      fontSize: width / 91.42, color: black1111))),
+                                      fontSize: width /100, color: black1111))),
 
+                          // sizedBoxHT10,
+                          // Row(
+                          //   children: [
+                          //     Image.asset(
+                          //       'assets/mapButton.png',
+                          //       scale: 3,
+                          //     ),
+                          //     sizedBoxWT8,
+                          //     Image.asset(
+                          //       'assets/whatsAppButton.png',
+                          //       scale: 3,
+                          //     ),
+                          //     sizedBoxWT8,
+                          //     Image.asset(
+                          //       'assets/callButton.png',
+                          //       scale: 3,
+                          //     ),
+                          //   ],
+                          // ),
                           sizedBoxHT10,
-                          Row(
-                            children: [
-                              Image.asset(
-                                'assets/mapButton.png',
-                                scale: 3,
-                              ),
-                              sizedBoxWT8,
-                              Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
-                              ),
-                              sizedBoxWT8,
-                              Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-                          InkWell(
-                            onTap: (){
-                              adpro.sendDsrClearanceRequestFromAdmin(context,order.docId);
-                            },
-                            child: Container(
-                              alignment: Alignment.center,
-                              width: width / 9.14,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: width / 106.6,
-                                vertical: width / 128,
-                              ),
-                              decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0xFF333333),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 10,
-                                    spreadRadius: -2,
-                                  ),
-                                ],
-                              ),
-                              child: Text_Widget(
-                                text: "Clear",
-                                fontSize: width / 80,
-                                fontweight: wt500,
-                                color: whiteFFFF,
-                              ),
+                          order.status=="DSR_CLEARED"?SizedBox():  InkWell(
+                          onTap: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return AlertDialog(
+                                  title: const Text("Confirm Clearance"),
+                                  content: const Text("Are you sure you want to clear this DSR?"),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(context); // close dialog
+                                      },
+                                      child: const Text("Cancel"),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+
+                                        adpro.sendDsrClearanceRequestFromAdmin(
+                                          context,
+                                          order.docId,
+                                          order.customerId,
+                                        );
+                                      },
+                                      child: const Text(
+                                        "Yes, Clear",
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
+                          child: Container(
+                            height: 40,
+                            alignment: Alignment.center,
+                            width: width / 9.14,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: width / 106.6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0xFF333333),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 10,
+                                  spreadRadius: -2,
+                                ),
+                              ],
+                            ),
+                            child: Text_Widget(
+                              text: "Clear",
+                              fontSize: width / 90,
+                              fontweight: wt500,
+                              color: whiteFFFF,
                             ),
                           ),
+                        )
                         ],
                       )
                     ],
@@ -274,88 +305,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
 
 Widget allClearedForDSRRequest(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
-  List<Map<String, dynamic>> orders = [
-    {
-      'type': 'Residence Customer',
-      'name': 'Muhammed Irfan',
-      'buildingName': 'Shadiya Building',
-      'phone': '055 748 3347',
-      'customerId': '987654',
-      'price': '6.5 AED',
-      'dsr': '2',
-      'floor': '5',
-      'room': '306',
-      'region': 'Ajman',
-      'route': '109',
-      'buildingNo': '101',
-      'orderedBy': 'Muhammed Irfan',
-      'timeSlot': '12:00 Am - 01:00 PM',
-      'timestamp': '20/05/2024 10:56 Am',
-      'agent': 'CC Agent- Wati',
-      'gallons': '2',
-      'status': 'Delivered'
-    },
-    {
-      'type': 'Corporate Customer',
-      'name': 'Muhammed Irfan',
-      'buildingName': 'Shadiya Building',
-      'phone': '055 748 3347',
-      'customerId': '987654',
-      'price': '6.5 AED',
-      'dsr': '2',
-      'floor': '5',
-      'room': '306',
-      'region': 'Ajman',
-      'route': '109',
-      'buildingNo': '101',
-      'orderedBy': 'Muhammed Irfan',
-      'timeSlot': '12:00 Am - 01:00 PM',
-      'timestamp': '20/05/2024 10:56 Am',
-      'agent': 'CC Agent- Wati',
-      'gallons': '2',
-      'status': 'Delivered'
-    },
-    {
-      'type': 'Watchman',
-      'name': 'Muhammed Irfan',
-      'buildingName': 'Shadiya Building',
-      'phone': '055 748 3347',
-      'customerId': '987654',
-      'price': '6.5 AED',
-      'dsr': '2',
-      'floor': '5',
-      'room': '306',
-      'region': 'Ajman',
-      'route': '109',
-      'buildingNo': '101',
-      'orderedBy': 'Muhammed Irfan',
-      'timeSlot': '12:00 Am - 01:00 PM',
-      'timestamp': '20/05/2024 10:56 Am',
-      'agent': 'CC Agent- Wati',
-      'gallons': '2',
-      'status': 'Delivered'
-    },
-    {
-      'type': 'Shop',
-      'name': 'Muhammed Irfan',
-      'buildingName': 'Shadiya Building',
-      'phone': '055 748 3347',
-      'customerId': '987654',
-      'price': '6.5 AED',
-      'dsr': '2',
-      'floor': '5',
-      'room': '306',
-      'region': 'Ajman',
-      'route': '109',
-      'buildingNo': '101',
-      'orderedBy': 'Muhammed Irfan',
-      'timeSlot': '12:00 Am - 01:00 PM',
-      'timestamp': '20/05/2024 10:56 Am',
-      'agent': 'CC Agent- Wati',
-      'gallons': '2',
-      'status': 'Delivered'
-    },
-  ];
+
 
   return Column(
     children: [
@@ -410,13 +360,13 @@ Widget allClearedForDSRRequest(BuildContext context) {
                                 children: [
                                   Image.asset(
                                     'assets/icons/personWithCircle.png',
-                                    width: width / 67.36,
+                                    width: width / 80,
                                   ),
                                   sizedBoxWT10,
                                   Text(
                                     order.customerName,
                                     style: GoogleFonts.poppins(
-                                      fontSize: width / 80,
+                                      fontSize: width / 90,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -506,21 +456,21 @@ Widget allClearedForDSRRequest(BuildContext context) {
                                   Text('Enquiry By',
                                       style: GoogleFonts.poppins(
                                           textStyle: TextStyle(
-                                              fontSize: width / 80,
+                                              fontSize: width / 90,
                                               fontWeight: wt400,
                                               color: grey5454))),
                                   sizedBoxWT3,
                                   Text(order.addedBy,
                                       style: GoogleFonts.poppins(
                                           textStyle: TextStyle(
-                                              fontSize: width / 80,
+                                              fontSize: width / 90,
                                               fontWeight: wt500,
                                               color: black1111))),
                                   Text(
-                                    "Manager Remark: ${order.managerRemark}",
+                                    "Sales Manager Remark: ${order.managerRemark}",
                                     style: GoogleFonts.poppins(
                                       textStyle: TextStyle(
-                                        fontSize: width / 80,
+                                        fontSize: width / 90,
                                         fontWeight: wt500,
                                         color: black1111,
                                       ),
@@ -531,7 +481,7 @@ Widget allClearedForDSRRequest(BuildContext context) {
                                     "Executive Remark: ${order.executiveRemark}",
                                     style: GoogleFonts.poppins(
                                       textStyle: TextStyle(
-                                        fontSize: width / 80,
+                                        fontSize: width / 90,
                                         fontWeight: wt500,
                                         color: black1111,
                                       ),
@@ -549,27 +499,23 @@ Widget allClearedForDSRRequest(BuildContext context) {
                             Text(order.addedDate.toUtc().toString(),
                                 style: GoogleFonts.poppins(
                                     textStyle: TextStyle(
-                                        fontSize: width / 91.42, color: black1111))),
+                                        fontSize: width / 90, color: black1111))),
 
-                            sizedBoxHT10,
-                            Row(
-                              children: [
-                                Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 3,
-                                ),
-                                sizedBoxWT8,
-                                Image.asset(
-                                  'assets/whatsAppButton.png',
-                                  scale: 3,
-                                ),
-                                sizedBoxWT8,
-                                Image.asset(
-                                  'assets/callButton.png',
-                                  scale: 3,
-                                ),
-                              ],
-                            ),
+                            // sizedBoxHT10,
+                            // Row(
+                            //   children: [
+                            //
+                            //     Image.asset(
+                            //       'assets/whatsAppButton.png',
+                            //       scale: 3,
+                            //     ),
+                            //     sizedBoxWT8,
+                            //     Image.asset(
+                            //       'assets/callButton.png',
+                            //       scale: 3,
+                            //     ),
+                            //   ],
+                            // ),
                             sizedBoxHT10,
 
                           ],
@@ -592,14 +538,14 @@ Widget _buildInfoRow(String label, String value, String labelValue,
     children: [
       Image.asset(
         iconPath,
-        width: width / 67.36,
+        width: width / 80,
         color: isBlue ? blue8ED0 : null,
       ),
       sizedBoxWT5,
       Text(
         value,
         style: GoogleFonts.poppins(
-          fontSize: width / 80,
+          fontSize: width / 90,
           fontWeight: wt400,
           color: isBlue ? blue8ED0 : black1111,
         ),
@@ -608,7 +554,7 @@ Widget _buildInfoRow(String label, String value, String labelValue,
       Text(
         labelValue,
         style: GoogleFonts.poppins(
-          fontSize: width / 80,
+          fontSize: width / 90,
           fontWeight: wt600,
           color: isBlue ? blue8ED0 : black1111,
         ),

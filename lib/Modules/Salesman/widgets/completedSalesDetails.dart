@@ -843,7 +843,7 @@ class _CompletedSalesDetailsScreenState
                                     type.toString().toUpperCase() == "COUPON"))||((summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice)==summary.totalBillAmount);
                                     bool agreementType=summary.agreementType=='CANCEL';
 
-                                    return (!agreementType &&!isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData))||((summary.fiveGallonBottle.focExtra??0)>0)?
+                                    return (!agreementType &&!isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData))||((summary.fiveGallonBottle.focExtra??0)>0 || (summary.fiveGallonBottle.mFocExtra??0)>0)?
                                     Container(
                                       margin: const EdgeInsets.only(top: 15,bottom: 10),
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
@@ -1037,7 +1037,26 @@ class _CompletedSalesDetailsScreenState
                                   ],
                                 ),
                                 sizedBoxHT5,
-
+                                Visibility(visible: summary.mFocBottles>0,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text:
+                                          'M-FOC Water (${summary.mFocBottles})',
+                                          fontSize: font14,
+                                        ),
+                                        Text_Widget(
+                                          text: "0.0 AED",
+                                          fontSize: font14,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                                 // Water Section - Differentiate between coupon and other payment methods
                                 if (summary.filledfivegallonbottle > 0) ...[
                                   // Calculate total coupon quantity

@@ -49,7 +49,7 @@ class AdminProvider with ChangeNotifier {
   AdminProvider() {
     fetchRegionsFromFirestore();
     fetchStaffTypes();
-    getAllProducts();
+    // getAllProducts();
     fetchAllRegions();
     // getBuildingDetails();
     getRegionsForAdmin();
@@ -1424,20 +1424,43 @@ class AdminProvider with ChangeNotifier {
       // Calculate extra amount for bottles (if applicable)
       extraAmount += extraDeposit * customerData.customerPrice;
 
+      // for (var item in currentProductsAd) {
+      //   int initialQty = originalProductsMapAd[item.productId] ?? 0;
+      //   if (item.salesCount > initialQty) {
+      //     int diff = item.salesCount - initialQty;
+      //     extraProducts[item.productId] = {
+      //       "NAMEE": item.productName,
+      //       "QUANTITY": diff,
+      //       "PLAN": item.plans,
+      //       "PRICE": item.price,
+      //       "IMAGE_URL": item.productImage,
+      //       "CATEGORY": item.productCategory,
+      //     };
+      //     double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
+      //     extraAmount += diff * itemPrice;
+      //   }
+      // }
       for (var item in currentProductsAd) {
-        int initialQty = originalProductsMapAd[item.productId] ?? 0;
-        if (item.salesCount > initialQty) {
-          int diff = item.salesCount - initialQty;
-          extraProducts[item.productId] = {
+        // int initialQty = originalProductsMapAd[item.productId] ?? 0;
+        if ((item.facilityQty) != 0) {
+          extraProducts["${item.productId}_0"] = {
             "NAME": item.productName,
-            "QUANTITY": diff,
-            "PLAN": item.plans,
+            "QUANTITY": item.facilityQty,
+            "PLAN": "Facility",
             "PRICE": item.price,
             "IMAGE_URL": item.productImage,
             "CATEGORY": item.productCategory,
           };
-          double itemPrice = (item.plans == 'Facility') ? 0.0 : item.price;
-          extraAmount += diff * itemPrice;
+        }
+        if ((item.salesQty) != 0) {
+          extraProducts["${item.productId}_1"] = {
+            "NAME": item.productName,
+            "QUANTITY": item.salesQty,
+            "PLAN": "Sale",
+            "PRICE": item.price,
+            "IMAGE_URL": item.productImage,
+            "CATEGORY": item.productCategory,
+          };
         }
       }
 
@@ -1463,17 +1486,23 @@ class AdminProvider with ChangeNotifier {
           cancelAmount += diff * item.price;
         }
       }
-
+      final SharedPreferences pref = await SharedPreferences.getInstance();
+       String? adminPhone = pref.getString("adminPhone",);
+       String? adminName = pref.getString('adminName',);
+       String? adminId = pref.getString('adminId',);
       // 3. Submit Extra Agreement if any
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
-        String docId = "${timestamp}_EXTRA";
+        String docId = timestamp;
         Map<String, dynamic> extraMap = {
+          "ADDED_DATE": FieldValue.serverTimestamp(),
+          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           "AGREEMENT_ID": docId,
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
+          "CUSTOMER_PHONE": customerData.customerPhone,
           "AGREEMENT_TYPE": "EXTRA",
-          "ADDED_BY_ID": userData["userId"] ?? "",
-          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_ID": adminId ?? "",
+          "ADDED_BY_NAME": adminName ?? "",
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": extraDeposit,
@@ -1551,18 +1580,43 @@ class AdminProvider with ChangeNotifier {
 
         Map<String, dynamic> updatedProductsMap = {};
         for (var p in currentProductsAd) {
-          updatedProductsMap[p.productId] = {
-            "PRODUCT_ID": p.productId,
-            "NAME": p.productName,
-            "PRICE": p.price,
-            "QUANTITY": p.salesQty + p.facilityQty, // total (kept for backward compat)
-            "SALE_QUANTITY": p.salesQty,             // new
-            "FACILITY_QUANTITY": p.facilityQty,      // new
-            "PLAN": p.plans,
-            "CATEGORY": p.productCategory,
-            "IMAGE_URL": p.productImage,
-          };
+          if ((p.facilityQty) != 0) {
+            updatedProductsMap['${p.productId}_0'] = {
+              "LAST_MODIFIED": FieldValue.serverTimestamp(),
+              "PRODUCT_ID": p.productId,
+              "NAME": p.productName,
+              "PRICE": p.price,
+              "PRODUCT_VAT_AMOUNT_TOTAL": p.vatAmount,
+              "QUANTITY": p.facilityQty,
+              "PLAN": "Facility",
+              "CATEGORY": p.productCategory,
+              "IMAGE_URL": p.productImage,
+              "ROUTE_NUMBER": customerData.route,
+              "REGION": customerData.region,
+              "REGION_ID": customerData.regionId,
+              "CUSTOMER_ID": customerData.customerId,
+            };
+          }
+
+          if ((p.salesQty) != 0) {
+            updatedProductsMap['${p.productId}_1'] = {
+              "LAST_MODIFIED": FieldValue.serverTimestamp(),
+              "PRODUCT_ID": p.productId,
+              "NAME": p.productName,
+              "PRICE": p.price,
+              "PRODUCT_VAT_AMOUNT_TOTAL": p.vatAmount,
+              "QUANTITY": p.salesQty,
+              "PLAN": "Sale",
+              "CATEGORY": p.productCategory,
+              "IMAGE_URL": p.productImage,
+              "ROUTE_NUMBER": customerData.route,
+              "REGION": customerData.region,
+              "REGION_ID": customerData.regionId,
+              "CUSTOMER_ID": customerData.customerId,
+            };
+          }
         }
+
         Map<String, dynamic> inHandProductsProducts = {};
         for (var p in currentProductsAd) {
           final uniqueKey = p.productName;
@@ -1710,6 +1764,7 @@ class AdminProvider with ChangeNotifier {
         await fetchInHandProducts(customerData.customerId);
 
         await db.collection("CUSTOMERS").doc(customerData.customerId).update({
+          "DSR_BOTTLES": currentFiveGallonDepositAd + currentFiveGallonFacilityAd,
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": currentFiveGallonDepositAd,
             "FACILITY": currentFiveGallonFacilityAd,
@@ -6071,62 +6126,6 @@ class AdminProvider with ChangeNotifier {
 //   }
 
 // Function to fetch all filter counts
-  Future<void> _fetchAllFilterCountsexist() async {
-    try {
-      // Get all unique staff roles and regions first
-      await _getAvailableFilters();
-
-      // Clear existing counts
-      staffRoleCounts.clear();
-      regionCount.clear();
-
-      // Count for "All" staff roles (considering region filter)
-      Query allRolesQuery = db.collection("STAFF_DETAILS");
-      if (selectedRegionIds.isNotEmpty) {
-        allRolesQuery =
-            allRolesQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
-      }
-      final allRolesCount = await allRolesQuery.count().get();
-      staffRoleCounts['All'] = allRolesCount.count ?? 0;
-
-      // Count for each specific staff role (considering region filter)
-      for (String role in availableStaffRoles) {
-        Query roleQuery = db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_JOB_ROLE", isEqualTo: role);
-        if (selectedRegionIds.isNotEmpty) {
-          roleQuery =
-              roleQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
-        }
-        final roleCount = await roleQuery.count().get();
-        staffRoleCounts[role] = roleCount.count ?? 0;
-      }
-
-      // Count for "All" regions (considering staff role filter)
-      Query allRegionsQuery = db.collection("STAFF_DETAILS");
-      if (selectedStaffRole != 'All') {
-        allRegionsQuery = allRegionsQuery.where("STAFF_JOB_ROLE",
-            isEqualTo: selectedStaffRole);
-      }
-      final allRegionsCount = await allRegionsQuery.count().get();
-      regionCount['All'] = allRegionsCount.count ?? 0;
-
-      // Count for each specific region (considering staff role filter)
-      for (String regionId in availableRegions) {
-        Query regionQuery = db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId);
-        if (selectedStaffRole != 'All') {
-          regionQuery =
-              regionQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
-        }
-        final reginCount = await regionQuery.count().get();
-        regionCount[regionId] = reginCount.count ?? 0;
-      }
-    } catch (e) {
-      print("Error fetching filter counts: $e");
-    }
-  }
 
 // Function to get available filters (roles and regions)
   Future<void> _getAvailableFilters() async {
@@ -6937,6 +6936,12 @@ class AdminProvider with ChangeNotifier {
           map["MAIN_ROAD"] ?? "",
           map["STATUS"] ?? "",
           map['REQUEST_APPROVED_BY_NAME'],
+          map["APPROVED_FOC_BOTTLES"]?.toString() ?? "",
+          map["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ?? "",
+          Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"] ?? {}),
+          Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
+          map["SALES_EXECUTIVE_NAME"] ?? "",
+          map["SALES_MANAGER_NAME"] ?? "",
         ));
       }
 
@@ -6952,25 +6957,81 @@ class AdminProvider with ChangeNotifier {
   }
 
   sendDsrClearanceRequestFromAdmin(
-    BuildContext context,
-    String docId,
-  ) async {
+      BuildContext context,
+      String docId,
+      String customerId,
+      ) async {
     final prefs = await SharedPreferences.getInstance();
-    String forwardedById = prefs.getString('adminDocId') ?? 'Unknown';
+    String forwardedById = prefs.getString('adminId') ?? 'Unknown';
     String forwardedByName = prefs.getString('adminName') ?? 'Unknown';
-    dsrClearanceRequestsListAdmin[
-            dsrClearanceRequestsListAdmin.indexWhere((e) => e.docId == docId)]
-        .status = "REQUESTED";
-    db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({
+
+    /// 🔹 Get CUSTOMER DATA
+    DocumentSnapshot customerDoc =
+    await db.collection("CUSTOMERS").doc(customerId).get();
+
+    Map<String, dynamic> updateData = {};
+
+    if (customerDoc.exists) {
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      /// FOC
+      if (customerData.containsKey("APPROVED_FOC_BOTTLES")) {
+        updateData["APPROVED_FOC_BOTTLES"] = customerData["APPROVED_FOC_BOTTLES"];
+      }
+
+      /// MFOC
+      if (customerData.containsKey("APPROVED_MARKETING_FOC_BOTTLES")) {
+        updateData["APPROVED_MARKETING_FOC_BOTTLES"] = customerData["APPROVED_MARKETING_FOC_BOTTLES"];
+      }
+
+      /// FIVE GALLON BOTTLE
+      if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
+        updateData["FIVE_GALLON_BOTTLE"] =
+        customerData["FIVE_GALLON_BOTTLE"];
+      }
+
+      /// PRODUCTS FILTER
+      if (customerData.containsKey("PRODUCTS")) {
+        Map<String, dynamic> products = customerData["PRODUCTS"];
+
+        Map<String, dynamic> filteredProducts = {};
+
+        products.forEach((key, value) {
+          if (value is Map) {
+            if (value["CATEGORY"] == "Accessories" &&
+                value["PLAN"] == "Facility") {
+              filteredProducts[key] = value;
+            }
+          }
+        });
+
+        if (filteredProducts.isNotEmpty) {
+          updateData["PRODUCTS"] = filteredProducts;
+        }
+      }
+    }
+
+    /// 🔹 UPDATE DSR CLEARANCE REQUEST
+    updateData.addAll({
       "STATUS": "DSR_CLEARED",
       "DSR_CLEARED_BY_ID": forwardedById,
       "DSR_CLEARED_BY_NAME": forwardedByName,
-      "DSR_CLEAREDDATE": DateTime.now()
-    }, SetOptions(merge: true));
+      "DSR_CLEAREDDATE": DateTime.now(),
+    });
+
+    await db
+        .collection("DSR_CLEARANCE_REQUESTS")
+        .doc(docId)
+        .set(updateData, SetOptions(merge: true));
+
+    /// UI UPDATE
     dsrClearanceRequestsListAdmin.removeWhere(
-      (element) => element.docId == docId,
+          (element) => element.docId == docId,
     );
+
     notifyListeners();
+
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
       backgroundColor: Colors.green,
       content: Text("DSR Cleared"),
