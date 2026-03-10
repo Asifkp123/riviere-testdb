@@ -710,6 +710,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           if (newCount == 0) {
                                             if (salesManPro.fiveGallonReturnFoc > 0) return;
                                             if (salesManPro.fiveGallonReturnQuantity > 0) return;
+                                            if (salesManPro.lostFocQuantity > 0) return;
                                             // 🔹 FOC minimum — cannot go below extraRequestedCount
                                             final int minFoc = widget.customerData.extraRequestedCount ?? 0;
 
@@ -750,6 +751,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 salesManPro.dsrReturnCount.toString();
                                             salesManPro.fiveGallonReturnFoc = 0;
                                             salesManPro.returnFocController.text = '0';
+                                            salesmanPro.lostFocQuantity  =0;
                                             salesManPro.notifyListeners();
                                             return;
                                           }
@@ -843,11 +845,18 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         }
 
                                         // 🔒 Set flag to TRUE immediately to block other taps
-                                        salesManPro.isIncrementSaleLoading =
-                                            true;
+                                        salesManPro.isIncrementSaleLoading = true;
                                         salesManPro.notifyListeners();
                                         print("worked");
 
+                                        if (salesManPro.lostFocQuantity > 0 &&
+                                            salesManPro.dsrSaleCount >= widget.customerData.dsrBottles &&
+                                            salesManPro.soldFocBottles >= widget.customerData.approvedFocBottles - salesManPro.lostFocQuantity) {
+                                          showWarningSnackBar(context, '⚠️ ${salesManPro.lostFocQuantity} FOC bottle(s) marked as lost');
+                                          salesManPro.isIncrementSaleLoading = false;
+                                          salesManPro.notifyListeners();
+                                          return;
+                                        }
                                         try {
                                           final productId =
                                               salesManPro.fiveGallonProductId;
@@ -1173,6 +1182,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                     provider.focSelectedCountCT
                                                         .text) ??
                                                 0;
+                                            final int maxAllowedFoc = widget.customerData.approvedFocBottles - provider.lostFocQuantity;
+                                            if (current >= maxAllowedFoc) {
+                                              showWarningSnackBar(context, '⚠️ ${provider.lostFocQuantity} FOC bottle(s) marked as lost');
+                                              return;
+                                            }
                                             final newValue = current + 1;
 
                                             provider.setFocSelectedCount(
@@ -2142,6 +2156,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesmanPro.clearCouponSelection();
                                 salesmanPro.resetSaleAndReturnCounts(widget.customerData);
                                 salesmanPro.cancelledFocBottles = 0;
+                                salesmanPro.lostFocQuantity = 0;
                                 salesmanPro.salesDetailsGrandTotalSum(
                                     widget.customerData);
                                 callNext(
@@ -3727,6 +3742,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             builder: (context33, salesmanPro, child) {
                           return salesmanPro.fiveGallonLostDeposit != 0 ||
                                   salesmanPro.fiveGallonLostFacility != 0 ||
+                              salesmanPro.lostFocQuantity != 0 ||
                                   salesmanPro
                                       .getSelectedLostAgreementItems()
                                       .any((e) => e.salesCount != 0)
@@ -3806,6 +3822,31 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 )
                               : emptySizedBox;
                         }),
+                        Consumer<SalesManProvider>(
+                            builder: (context34, salesmanPro, child) {
+                              return salesmanPro.lostFocQuantity != 0
+                                  ? Padding(
+                                padding: const EdgeInsets.only(top: 5),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Five Gallon - FOC (${salesmanPro.lostFocQuantity})',
+                                      fontSize: font13,
+                                      fontweight: wt400,
+                                      color: Colors.black,
+                                    ),
+                                    Text_Widget(
+                                      text: '${salesmanPro.lostFocQuantity * widget.customerData.fiveGallonBottle.depositPrice} AED',
+                                      fontSize: font13,
+                                      fontweight: wt400,
+                                      color: Colors.black,
+                                    ),
+                                  ],
+                                ),
+                              )
+                                  : emptySizedBox;
+                            }),
                         Consumer<SalesManProvider>(
                             builder: (context33, salesExPro, child) {
                           return salesExPro

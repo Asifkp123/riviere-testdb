@@ -5301,8 +5301,7 @@ print('ffffffffffffff');
     double lostItemsDeposit = 0;
 
     // LOST AGREEMENT — FACILITY (Taxable)
-    double lostFacility =
-        fiveGallonLostFacility * customerData.fiveGallonBottle.depositPrice;
+    double lostFacility = (fiveGallonLostFacility + lostFocQuantity) * customerData.fiveGallonBottle.depositPrice;
 
     double lostItemsFacility = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Facility")
@@ -8540,6 +8539,7 @@ print('ffffffffffffff');
     fiveGallonLostDeposit = 0;
     lostAgreementGrandTotal = 0;
     lostFiveGallonTotalPrice = 0;
+    lostFocQuantity = 0;
     for (var element in lostAccessoriesList) {
       element.salesCount = 0;
     }
@@ -17261,7 +17261,29 @@ print("Region ID for Algolia Search: $regionId");
     notifyListeners();
   }
 
+/// foc lost section................
 
+  int lostFocQuantity = 0;
+
+  void incrementLostFoc(int approvedFocBottles, CustomerDetailsModel customerData) {
+    double depositPrice = customerData.fiveGallonBottle.depositPrice;
+    if (lostFocQuantity < approvedFocBottles) {
+      lostFocQuantity++;
+      lostFiveGallonTotalPrice = (fiveGallonLostFacility + lostFocQuantity) * depositPrice;
+      lostGrandTotal();
+    }
+    notifyListeners();
+  }
+
+  void decrementLostFoc(CustomerDetailsModel customerData) {
+    double depositPrice = customerData.fiveGallonBottle.depositPrice;
+    if (lostFocQuantity > 0) {
+      lostFocQuantity--;
+      lostFiveGallonTotalPrice = (fiveGallonLostFacility + lostFocQuantity) * depositPrice;
+      lostGrandTotal();
+    }
+    notifyListeners();
+  }
 
 
 
