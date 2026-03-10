@@ -3049,6 +3049,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       previousAmount: log.previousAmountController.text,
                                       room: log.roomController.text,
                                       assignTo: log.jobRollsList,
+                                      serviceDays: log.selectedDeliveryDays,
                                       log: log);
 
                                   if (validationResult['isValid']) {
@@ -3831,6 +3832,7 @@ Map<String, dynamic> validateForm(
     required String previousWeeklyConception,
     required String previousAmount,
     required List<JobRolls> assignTo,
+    required List<String> serviceDays,
     required CustomerCareWebMainProvider log}) {
   final Map<String, dynamic> validationResult = {
     'isValid': true,
@@ -3971,6 +3973,13 @@ Map<String, dynamic> validateForm(
     validationResult['isValid'] = false;
     validationResult['errors']['room'] = 'Room is required';
   }
+
+  // Validate Service Days
+  if (serviceDays.isEmpty) {
+    validationResult['isValid'] = false;
+    validationResult['errors']['serviceDays'] = 'At least one service day is required';
+  }
+
   // Validate Previous Weekly Consumption - REMOVED: Not mandatory
   // if (previousWeeklyConception.isEmpty) {
   //   validationResult['isValid'] = false;
@@ -4456,32 +4465,68 @@ Widget buildDeliveryDayDropdown(
                   ),
                   const SizedBox(width: 12),
                   
-                  // Clear All Button
-                  Container(
-                    height: 48,
-                    width: 48,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.15),
-                          offset: const Offset(0, 3),
-                          blurRadius: 6,
+                  // Select All and Clear All Buttons
+                  Row(
+                    children: [
+                      // Select All Button
+                      Container(
+                        height: 48,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.15),
+                              offset: const Offset(0, 3),
+                              blurRadius: 6,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.close,
-                        color: Colors.black,
-                        size: 20,
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.check_circle,
+                            color: Colors.green,
+                            size: 20,
+                          ),
+                          onPressed: () {
+                            provider.selectedDeliveryDays.clear();
+                            provider.selectedDeliveryDays.addAll(defaultDays);
+                            serviceDayController.text = provider.selectedDeliveryDays.join(', ');
+                            provider.notifyListeners();
+                          },
+                        ),
                       ),
-                      onPressed: () {
-                        provider.clearAllDeliveryDays();
-                        serviceDayController.clear();
-                      },
-                    ),
+                      const SizedBox(width: 8),
+                      
+                      // Clear All Button
+                      Container(
+                        height: 48,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.15),
+                              offset: const Offset(0, 3),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.close,
+                            color: Colors.black,
+                            size: 20,
+                          ),
+                          onPressed: () {
+                            provider.clearAllDeliveryDays();
+                            serviceDayController.clear();
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

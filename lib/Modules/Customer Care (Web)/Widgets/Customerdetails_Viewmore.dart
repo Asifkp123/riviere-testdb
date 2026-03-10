@@ -1506,6 +1506,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/CustomerDetails_edit.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/utils/extention.dart';
 
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../views/widgets/copy_to_clipboard_widget.dart';
@@ -2039,7 +2040,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               Text_Widget(
-                                text: value.getCustomerValue("DELIVERY_DAY", "-"),
+                                text: value.getCustomerValue("DELIVERY_DAY", "-").toShortDays(),
                                 fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,

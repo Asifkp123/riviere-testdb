@@ -3993,9 +3993,6 @@ class SalesManagerMainProvider with ChangeNotifier {
     required DateTime endDate,
   }) async {
     try {
-      log("Starting fetchProductSalesReportForSm...");
-      log("Region: $regionName (ID: $regionId)");
-      log("Date Range: ${startDate.toString()} - ${endDate.toString()}");
 
       // Store region context for filter re-triggers
       _productWiseSalesReportRegionId = regionId;
@@ -4141,14 +4138,12 @@ class SalesManagerMainProvider with ChangeNotifier {
       // Apply route or executive filter
 
       if (selectedNewEnquiryRouteForProductWiseSalesReport.isNotEmpty) {
-        log("Selected Route: $selectedNewEnquiryRouteForProductWiseSalesReport");
         billQuery = billQuery
             .where("ROUTE_NUMBER",
                 isEqualTo: selectedNewEnquiryRouteForProductWiseSalesReport)
             .where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
       } else if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport
           .isNotEmpty) {
-        log("Selected Executive: $selectedNewEnquiryExecutiveIdForProductWiseSalesReport");
         billQuery = billQuery.where("ADDED_BY_ID",
             isEqualTo: selectedNewEnquiryExecutiveIdForProductWiseSalesReport);
       }
