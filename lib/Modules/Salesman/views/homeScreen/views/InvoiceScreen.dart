@@ -75,6 +75,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
     print("🔴 Lost facility: ${salesmanPro.fiveGallonLostFacility}");
     print("🔴 Lost deposit: ${salesmanPro.fiveGallonLostDeposit}");
     print("🔴 Lost items: ${salesmanPro.getSelectedLostAgreementItems().length}");
+    print("🔴 lostFocQuantity: ${salesmanPro.lostFocQuantity}");
     return PopScope(
       canPop: false,
       child: Consumer2<ServiceAgreementProviderForSE,SalesManProvider>(
@@ -525,10 +526,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
 
                                   if (salesManPro.fiveGallonLostFacility != 0 ||
-                                      salesManPro.fiveGallonLostDeposit != 0) {
-                                    // Facility row - amount with price
-                                    // if (salesManPro.fiveGallonLostFacility != 0) {
+                                      salesManPro.fiveGallonLostDeposit != 0||
+                                    salesManPro.lostFocQuantity != 0) {
                                     if (salesManPro.fiveGallonLostFacility != 0 || salesManPro.lostFocQuantity != 0) {
+
                                       final int lostTotal = salesManPro.fiveGallonLostFacility + salesManPro.lostFocQuantity;
                                       tableItems.add(
                                         SalesTableItem(
@@ -3016,7 +3017,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                         !(salesmanPro.selectedPaymentTypes.length == 1 &&
                             salesmanPro.selectedPaymentTypes.contains("Coupon")))
                        ||((widget.customerData.extraRequestedCount??0)>0 ||
-                       (widget.customerData.extraRequestedMFOCCount??0)>0)?
+                       (widget.customerData.extraRequestedMFOCCount??0)>0)||
+                       (salesmanPro.isAgreementGenerated && salesmanPro.lostFocQuantity > 0)?
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(

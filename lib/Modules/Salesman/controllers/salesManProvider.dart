@@ -1289,7 +1289,8 @@ class SalesManProvider extends ChangeNotifier {
   } // ✅ Updated version - removes problematic Firestore filter
 
   Future<void> _updateRouteVacationStatus(String regionId, String routeNumber,
-      String today, String section, DateTime currentDate) async {
+      String today, String section, DateTime currentDate)
+  async {
     try {
       // Get ALL customers in this route (no vacation filter to avoid index issues)
       final snapshot = await db
@@ -2496,7 +2497,7 @@ class SalesManProvider extends ChangeNotifier {
     final int minAllowed = approvedFocCount > 0 ? approvedFocCount : 0;
     final int maxAllowed = approvedFocCount > 0
         ? approvedFocCount + approvedFocBottles
-        : approvedFocBottles;
+        : approvedFocBottles - lostFocQuantity;
 
     print("🟡 SET_FOC_SELECTED - minAllowed=$minAllowed, maxAllowed=$maxAllowed");
 
@@ -11481,7 +11482,8 @@ print('ffffffffffffff');
   }
 
   Future<void> decrementInStocks(String routeId, String regionId,
-      String routeNumber, String billId, String userId,CustomerDetailsModel? customerData,) async {
+      String routeNumber, String billId, String userId,CustomerDetailsModel? customerData,)
+  async {
     if (kDebugMode) {
       print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
