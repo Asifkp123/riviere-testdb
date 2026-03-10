@@ -747,9 +747,9 @@ class CashierHomeScreenPdfService {
 
                       // PET & TISSUE
                       _cell(
-                          (row['PET_TISSUE_AMNT'] ?? 0) == 0
+                          (row['PET_TISSUE_QTY'] ?? 0) == 0
                               ? ''
-                              : (row['PET_TISSUE_AMNT'] as double)
+                              : (row['PET_TISSUE_QTY'] as double)
                                   .toStringAsFixed(0),
                           font,
                           align: pw.TextAlign.center),
@@ -892,9 +892,9 @@ class CashierHomeScreenPdfService {
                         boldFont,
                         align: pw.TextAlign.center),
                     _cell(
-                        (columnTotals['PET_TISSUE_AMNT'] ?? 0) == 0
+                        (columnTotals['PET_TISSUE_QTY'] ?? 0) == 0
                             ? ''
-                            : (columnTotals['PET_TISSUE_AMNT']!)
+                            : (columnTotals['PET_TISSUE_QTY']!)
                                 .toStringAsFixed(0),
                         boldFont,
                         align: pw.TextAlign.center),
