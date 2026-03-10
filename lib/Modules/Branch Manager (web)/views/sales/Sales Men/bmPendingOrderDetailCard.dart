@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -47,35 +49,51 @@ class BMPendingOrderDetailCard extends StatelessWidget {
         builder: (context12,salesmanPro,salesmanHomePro,child) {
           return InkWell(
             onTap: () => runOnce(()async {
+              log("Reach Line No 1: From where sales details called: $from");
 
               if (salesmanPro.customerDetailsLoading) {
+                log("Reach Line No 2: Customer details loading");
                 showCustomSnackBar(context);
                 return;
               }
+              log("Reach Line No 3: Setting customer details loader");
               salesmanPro.customerDetailsLoader(true);
               salesmanPro.toggleDismiss();
 
               try {
+                log("Reach Line No 4: Switch statement - Status: ${salesmanHomePro.selectedStatusCategory}");
                 switch (salesmanHomePro.selectedStatusCategory) {
                   case "Pending":
+                    log("Reach Line No 5: Case Pending");
                     salesmanPro.toggleDismiss();
+                    log("Reach Line No 5.1: Case Pending");
                     salesmanPro.clearSaleDetailsControllers(null);
+                    log("Reach Line No 5.2: Case Pending");
                     salesmanPro.clearExtraAgreementControllers();
+                    log("Reach Line No 5.3: Case Pending");
                     salesmanPro.clearReturnControllers();
+                    log("Reach Line No 5.4: Case Pending");
                     salesmanPro.clearLostControllers();
+                    log("Reach Line No 5.5: Case Pending");
                     salesmanPro.clearCancelAgreement();
+                    log("Reach Line No 5.6: Case Pending");
                     salesmanPro.notifyAgreementPdf(false);
+                    log("Reach Line No 6: Fetching customer details");
                     var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                     if (customerDetailsModel != null) {
+                      log("Reach Line No 7: Customer details found");
                       bool isDeliveryToday = salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
                       if (isDeliveryToday) {
+                        log("Reach Line No 8: Delivery is today");
                         // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                         salesExecutivePro.clearQrControllers();
                         salesExecutivePro.clearCouponQRVariables();
                         salesmanPro.showOtherProducts(customerDetailsModel);
                         salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                         salesmanPro.notifySalesShowCount(customerDetailsModel);
+                        log("Reach Line No 9: Checking from parameter - $from");
                         if(from!='salesman'&&from!='driver')  {
+                          log("Reach Line No 10: Navigating to sales details screen");
                           callNext(
                             BMViewSalesDetailsScreen(
                               customerData: customerDetailsModel,
@@ -87,27 +105,33 @@ class BMPendingOrderDetailCard extends StatelessWidget {
                           );
                         }
                       } else {
-                        showSnackbar(context, "Sales not allowed today");
+                        log("Reach Line No 11: Delivery not today");
+                        // showSnackbar(context, "Sales not allowed today");
                         print("✘ Sale not allowed today");
                       }
 
                     }
                     else {
+                      log("Reach Line No 12: Customer details not found");
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Customer details not found')),
                       );
                     }
                     break;
                   case "Completed":
+                    log("Reach Line No 13: Case Completed");
                     await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,'SALE',"branchManager");
                     break;
                   case "Cancelled":
+                    log("Reach Line No 14: Case Cancelled");
                     await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole,"branchManager");
                     break;
                   default:
+                    log("Reach Line No 15: Default case");
                     break;
                 }
               } finally {
+                log("Reach Line No 16: Finally block - resetting loader");
                 salesmanPro.customerDetailsLoader(false); // Ensure loader resets
               }
             }),

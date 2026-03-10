@@ -591,10 +591,10 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                                   //     height),
                                                                   tableCellText("${activity.customerPhoneNumber[0]}", width, height),
 
-                                                                  tableCellText(
-                                                                      activity.deliveryDay,
-                                                                      width,
-                                                                      height),
+                                                                    tableCellText(
+                                                                        activity.deliveryDay.join(', '),
+                                                                        width,
+                                                                        height),
                                                                   tableCellText(
                                                                       activity.dsrBottles,
                                                                       width,

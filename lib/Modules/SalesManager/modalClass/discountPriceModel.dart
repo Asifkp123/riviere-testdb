@@ -26,7 +26,7 @@ class DiscountPriceModel {
   DateTime approvedDate;
   DateTime rejectedDate;
   String whatsappNumber;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String email;
   String location;
   String street;
@@ -125,7 +125,7 @@ class DiscountPriceModel {
         (map["APPROVED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         (map["REJECTED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
-        _parseString(map["DELIVERY_DAY"]),
+        _parseList(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
         _parseString(map["LOCATION"]),
         _parseString(map["STREET_NAME"]),
@@ -155,7 +155,7 @@ class DiscountPriceModel {
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       final fallback = DiscountPriceModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
-          0, 0, 0.0, DateTime.now(),DateTime.now(),DateTime.now(), "", "", "", "", "", "", 0.0, 0.0, "", "",
+          0, 0, 0.0, DateTime.now(),DateTime.now(),DateTime.now(), "", [], "", "", "", "", 0.0, 0.0, "", "",
           "", "", "", "", "", "", "", "", 0,0);
       fallback.discountController = TextEditingController(text: "0.0");
       return fallback;
@@ -173,6 +173,16 @@ class DiscountPriceModel {
     if (value is int) return value;
     if (value is String) return int.tryParse(value) ?? 0;
     return 0;
+  }
+
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [value.toString()];
   }
 
   static double _parseDouble(dynamic value) {

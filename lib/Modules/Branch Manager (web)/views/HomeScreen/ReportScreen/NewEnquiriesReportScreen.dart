@@ -280,7 +280,7 @@ class NewEnquiriesReportScreenBM extends StatelessWidget {
         report.customerName,
         report.customerId,
         report.phoneNumber,
-        report.serviceDay,
+        report.serviceDay.join(', '),
         report.dsrBottles.toString(),
         report.address,
         report.buildingName,

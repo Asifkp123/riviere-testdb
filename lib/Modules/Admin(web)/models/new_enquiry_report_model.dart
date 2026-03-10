@@ -12,7 +12,7 @@ class NewEnquiryReportModel {
   final String customerName;
   final String customerId;
   final String phoneNumber;
-  final String serviceDay;
+  final List<dynamic> serviceDay;
   final int dsrBottles;
   final String address;
   final String buildingName;
@@ -53,7 +53,7 @@ class NewEnquiryReportModel {
         customerName: _parseString(map["CUSTOMER_NAME"]),
         customerId: _parseString(map["CUSTOMER_ID"]),
         phoneNumber: _parseString(map["CUSTOMER_PHONE"]),
-        serviceDay: _parseString(map["DELIVERY_DAY"]),
+        serviceDay: _parseList(map["DELIVERY_DAY"]),
         dsrBottles: _parseInt(map["DSR_BOTTLES"]),
         address: _parseString(map["BUILDING_LOCATION"]),
         buildingName: _parseString(map["BUILDING_NAME"]),
@@ -73,7 +73,7 @@ class NewEnquiryReportModel {
         customerName: "",
         customerId: "",
         phoneNumber: "",
-        serviceDay: "",
+        serviceDay: [],
         dsrBottles: 0,
         address: "",
         buildingName: "",
@@ -111,6 +111,16 @@ class NewEnquiryReportModel {
     if (value == null) return '-';
     if (value is String) return value;
     return value.toString();
+  }
+
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [value.toString()];
   }
 
   static int _parseInt(dynamic value) {

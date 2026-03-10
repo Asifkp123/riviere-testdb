@@ -16,7 +16,7 @@ class Customer {
   final String? route_number;
   final String? weekly_consumption;
   final String? custWhatsppNumber;
-  final String? deliveryDay;
+  final List<dynamic>? deliveryDay;
   final String? building_numbert;
   final double? customer_price;
 
@@ -62,7 +62,7 @@ class Customer {
       route_number: _safeString(map['ROUTE_NUMBER']),
       weekly_consumption: _safeString(map['WEEKLY_CONSUMPTION']),
       custWhatsppNumber: _safeString(map['WHATSAPP_NUMBER']),
-      deliveryDay: _safeString(map['DELIVERY_DAY']),
+      deliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : (map['DELIVERY_DAY'] != null ? [map['DELIVERY_DAY']] : []),
       building_numbert: _safeString(map['BUILDING_NUMBER']),
       customer_price: map['CUSTOMER_PRICE'] is String
           ? double.tryParse(map['CUSTOMER_PRICE']) ?? 0.0

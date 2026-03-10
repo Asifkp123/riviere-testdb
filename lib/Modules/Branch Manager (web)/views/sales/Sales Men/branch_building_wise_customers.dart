@@ -279,7 +279,7 @@ class BranchBuildingWiseCustomers extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: enquiry.deliveryDay, fontSize: font14),
+                                            text: enquiry.deliveryDay.join(','), fontSize: font14),
                                       ],
                                     ),
                                   ),

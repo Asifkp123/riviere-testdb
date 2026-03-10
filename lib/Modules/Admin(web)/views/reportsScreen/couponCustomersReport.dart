@@ -302,7 +302,7 @@ class CouponCustomersReport extends StatelessWidget {
                       model.isFirstForCustomer?model.customerName:'',
                       model.isFirstForCustomer?model.customerId:'',
                       model.isFirstForCustomer?model.customerPhone:'',
-                      model.isFirstForCustomer?model.deliveryDay:'',
+                      model.isFirstForCustomer?model.deliveryDay.join(', '):'',
                       model.isFirstForCustomer?model.dsrBottles.toString():'',
                     ].map((cell) => DataCell(Text(
                       cell,

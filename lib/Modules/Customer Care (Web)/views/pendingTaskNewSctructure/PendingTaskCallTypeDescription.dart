@@ -2026,8 +2026,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 
   // Helper method to safely get string values
-  String _getSafeString(String? value) {
-    return (value?.isNotEmpty == true) ? value! : 'N/A';
+  String _getSafeString(dynamic value) {
+    if (value == null) return 'N/A';
+    if (value is String) return value.isNotEmpty ? value : 'N/A';
+    if (value is List) return value.isNotEmpty ? value.join(', ') : 'N/A';
+    return value.toString();
   }
 
   // Build call type specific details

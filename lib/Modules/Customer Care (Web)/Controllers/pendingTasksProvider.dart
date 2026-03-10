@@ -11,7 +11,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide Dropdown
 // import 'package:universal_html/html.dart' as web_file show Url;
 // import 'package:universal_html/html.dart';
 
-import '../../../Models/newProductModel.dart';
+// import '../../../Models/newProductModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
@@ -33,19 +33,7 @@ class PendingTasksProvider with ChangeNotifier {
     getRegionsForAdmin();
   }
 
-  // Helper function to safely parse int from dynamic values
-  int _parseToInt(dynamic value) {
-    if (value == null) return 0;
-    if (value is int) return value;
-    if (value is double) return value.toInt();
-    if (value is String) {
-      final parsed = int.tryParse(value);
-      if (parsed != null) return parsed;
-      final parsedDouble = double.tryParse(value);
-      if (parsedDouble != null) return parsedDouble.toInt();
-    }
-    return 0;
-  }
+
 
   ValueNotifier<String?> selectedPendingTaskRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedPendingTaskRoute = ValueNotifier<String?>(null);
@@ -2648,249 +2636,12 @@ print("pro.selectedComplaintType");
       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
       // Rest of the code remains unchanged (date formatting, product processing, etc.)
-      String createdAt = "-";
-      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
-        createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
-      }
-      String formattedTime = "-";
-      if (map["TIME"] != null && map["TIME"] is String) {
-        try {
-          DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
-          formattedTime = DateFormat('hh:mm a').format(parsedTime);
-        } catch (e) {
-          formattedTime = map["TIME"];
-        }
-      }
-      String formattedDate = "-";
-      if (map["DATE"] != null) {
-        if (map["DATE"] is Timestamp) {
-          formattedDate = DateFormat('dd MMMM yyyy').format((map["DATE"] as Timestamp).toDate());
-        } else if (map["DATE"] is String) {
-          try {
-            DateTime parsedDate = DateTime.parse(map["DATE"]);
-            formattedDate = DateFormat('dd MMMM yyyy').format(parsedDate);
-          } catch (e) {
-            formattedDate = map["DATE"];
-          }
-        }
-      }
-      String formattedVacationFromDate = "-";
-      if (map["VACATION_FROM"] != null) {
-        if (map["VACATION_FROM"] is Timestamp) {
-          formattedVacationFromDate = DateFormat('dd-MM-yyyy').format((map["VACATION_FROM"] as Timestamp).toDate());
-        } else if (map["VACATION_FROM"] is String) {
-          try {
-            DateTime parsedDate = DateTime.parse(map["VACATION_FROM"]);
-            formattedVacationFromDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            formattedVacationFromDate = map["VACATION_FROM"];
-          }
-        }
-      }
-      String formattedNextDeliveryDate = "-";
-      if (map["VACATION_NEXT_DELIVERY_DATE"] != null) {
-        if (map["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
-          formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format((map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
-        } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
-          try {
-            DateTime parsedDate = DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
-            formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            formattedNextDeliveryDate = map["VACATION_NEXT_DELIVERY_DATE"];
-          }
-        }
-      }
-      String scheduledDate = "";
-      if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
-        if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
-          scheduledDate = DateFormat('dd-MM-yyyy')
-              .format((map["PHONE_ORDER_RESCHEDULED_DATE"] as Timestamp).toDate());
-        } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] is String) {
-          try {
-            DateTime parsedDate = DateTime.parse(map["PHONE_ORDER_RESCHEDULED_DATE"]);
-            scheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            scheduledDate = map["PHONE_ORDER_RESCHEDULED_DATE"];
-          }
-        }
-      }
-      String formattedVacationToDate = "-";
-      DateTime? vacationTo;
-      if (map["VACATION_TO"] != null) {
-        if (map["VACATION_TO"] is Timestamp) {
-          vacationTo = (map["VACATION_TO"] as Timestamp).toDate();
-          formattedVacationToDate = DateFormat('dd-MM-yyyy').format((map["VACATION_TO"] as Timestamp).toDate());
-        } else if (map["VACATION_TO"] is String) {
-          try {
-            DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
-            vacationTo = parsedDate;
-            formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            formattedVacationToDate = map["VACATION_TO"];
-          }
-        }
-      }
-      String shiftedDate = "-";
-      if (map["SHIFTING_DATE"] != null) {
-        if (map["SHIFTING_DATE"] is Timestamp) {
-          shiftedDate = DateFormat('dd-MM-yyyy').format((map["SHIFTING_DATE"] as Timestamp).toDate());
-        } else if (map["SHIFTING_DATE"] is String) {
-          try {
-            DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
-            shiftedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            shiftedDate = map["SHIFTING_DATE"];
-          }
-        }
-      }
-
-      int fiveGallonCount = 0;
-      int miniDispenserCount = 0;
-      int bottleRack = 0;
-      int hotcoolDispenser = 0;
-
-      if (map.containsKey("PRODUCTS")) {
-        var products = map["PRODUCTS"];
-        if (products is Map) {
-          products.forEach((key, value) {
-            String lowerKey = key.toString().toLowerCase();
-            if (lowerKey.contains("mini") && lowerKey.contains("dispenser")) {
-              if (value is Map && value.containsKey("QUANTITY")) {
-                miniDispenserCount = int.tryParse(value["QUANTITY"].toString()) ?? 0;
-              }
-            } else if (lowerKey.contains("hot") && lowerKey.contains("cool")) {
-              if (value is Map && value.containsKey("QUANTITY")) {
-                hotcoolDispenser = int.tryParse(value["QUANTITY"].toString()) ?? 0;
-              }
-            } else if (lowerKey.contains("bottle") && lowerKey.contains("rack")) {
-              if (value is Map && value.containsKey("QUANTITY")) {
-                bottleRack = int.tryParse(value["QUANTITY"].toString()) ?? 0;
-              }
-            }
-          });
-        }
-      }
-
-      String deliveryDate = map["DELIVERY_DATE"]?.toString() ?? "-";
-      bool isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
-
-      List<SelectedProduct> selectedProductsForCC = [];
-      if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
-        Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
-        productsMap.forEach((productId, productData) {
-          selectedProductsForCC.add(
-            SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
-          );
-        });
-      }
-
-      String? imageUrl;
-      Uint8List? imageBytes;
-      if (map["image"] != null) {
-        try {
-          if (map["image"] is Blob) {
-            imageBytes = (map["image"] as Blob).bytes;
-          } else if (map["image"] is String) {
-            imageUrl = map["image"];
-          }
-        } catch (e) {
-          print("Error handling image data: $e");
-        }
-      }
-
-      String phoneOrderDeliveryDate = "-";
-      if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
-        phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
-      }
-
-      String calledStatus = map["CALLED_STATUS"]?.toString() ?? "-";
-      String calledBy = map["CALLED_BY"]?.toString() ?? "-";
-      String calledDate = map["CALLED_DATE"] != null ? convertDate(map["CALLED_DATE"]) : "-";
-      String calledTime = map["CALLED_TIME"] != null ? convertTo12HourFormat(map["CALLED_TIME"]) : "-";
-      String subIssue = map["SUB_ISSUE"]?.toString() ?? "-";
-      String subDetaiIssue = map["SUB_DETAILS_ISSUE"]?.toString() ?? "-";
+      String callType = map["CALL_TYPE"]?.toString() ?? "-";
       String phoneOrderStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
-      String phoneOrderPaymentStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
-      String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
-      String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
-      String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
-      String addedByCustomerType = map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-";
-      String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
-      String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
-      String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
-
-      DateTime createdAtDateTime = map["CREATED_AT"] is Timestamp
-          ? (map["CREATED_AT"] as Timestamp).toDate()
-          : DateTime.now();
-
-      List<dynamic> customerPhoneNumbers = [];
-      if (map.containsKey("CUSTOMER_PHONE_NUMBERS")) {
-        var phoneNumbers = map["CUSTOMER_PHONE_NUMBERS"];
-        if (phoneNumbers is List) {
-          customerPhoneNumbers = List<dynamic>.from(phoneNumbers);
-        } else {
-          print("Warning: CUSTOMER_PHONE_NUMBERS is not a List for document ${doc.id}");
-        }
-      } else {
-        print("Warning: CUSTOMER_PHONE_NUMBERS not found for document ${doc.id}");
-      }
-
-      Map<String, dynamic>? productReturnData;
-      if (map["PRODUCT_RETURN_DATA"] != null && map["PRODUCT_RETURN_DATA"] is Map) {
-        productReturnData = Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
-        if (productReturnData['fiveGallonBottle'] != null && productReturnData['fiveGallonBottle'] is Map) {
-          productReturnData['fiveGallonBottle'] = Map<String, dynamic>.from(productReturnData['fiveGallonBottle']);
-        }
-        if (productReturnData['products'] != null && productReturnData['products'] is Map) {
-          productReturnData['products'] = Map<String, dynamic>.from(productReturnData['products']);
-        }
-      }
-
-      Uint8List? transactionBytes;
-      if (map["TRANSACTION_IMAGE"] != null) {
-        try {
-          if (map["TRANSACTION_IMAGE"] is Blob) {
-            transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-          }
-        } catch (e) {
-          print("Error handling image data: $e");
-        }
-      }
-
-      double shiftLocLat = map["SHIFTED_STREET_LAT"]?.toDouble() ?? 0;
-      double shiftLocLong = map["SHIFTED_STREET_LONG"]?.toDouble() ?? 0;
-      String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
-
-      Uint8List? transactionImage;
-      if (map["TRANSACTION_IMAGE"] != null) {
-        try {
-          if (map["TRANSACTION_IMAGE"] is Blob) {
-            transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-          }
-        } catch (e) {
-          print("Error handling image data: $e");
-        }
-      }
-      DateTime? returnDate;
-      if (map["RETURN_DATE"] != null) {
-        print("Raw RETURN_DATE for doc ${doc.id}: ${map["RETURN_DATE"]} (${map["RETURN_DATE"].runtimeType})");
-        if (map["RETURN_DATE"] is Timestamp) {
-          returnDate = (map["RETURN_DATE"] as Timestamp).toDate();
-        } else if (map["RETURN_DATE"] is String) {
-          try {
-            returnDate = DateTime.parse(map["RETURN_DATE"]);
-          } catch (e) {
-            returnDate = null;
-          }
-        }
-      }
-
       int serialNumber = startSerialNumber + i;
 
       // ✅ FIX: Skip cancelled/rescheduled phone orders when viewing "All"
       // These orders should only appear in their specific categories
-      String callType = map["CALL_TYPE"]?.toString() ?? "-";
-      
       if ((selectedCallTypeNotifier.value == "ALL" || selectedCallTypeNotifier.value == "All" || selectedCallTypeNotifier.value == null) &&
           callType.toUpperCase() == "PHONEORDER" &&
           (phoneOrderStatus.toUpperCase() == "CANCELLED" || phoneOrderStatus.toUpperCase() == "RESCHEDULED")) {
@@ -2898,141 +2649,7 @@ print("pro.selectedComplaintType");
         continue; // Skip this document
       }
 
-      pendingTaskList.add(ActivityModel(
-        serialNumber,
-        doc.id,
-        callType,
-        map["COMPLAINT_BRIEF"]?.toString() ?? "-",
-        createdAt,
-        map["CUSTOMER_ID"]?.toString() ?? "-",
-        map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
-        map["CUSTOMER_NAME"]?.toString() ?? "-",
-        map["CUSTOMER_WHATSAP"]?.toString() ?? "-",
-        customerPhoneNumbers,
-        map["REGION"]?.toString() ?? "-",
-        map["ROUTE_NUMBER"]?.toString() ?? "-",
-        formattedDate,
-        map["FORWARDED_BY_ID"]?.toString() ?? "-",
-        map["ADDED_BY_NAME"]?.toString() ?? "-",
-        map["ISSUE"]?.toString() ?? "-",
-        map["ROLE"]?.toString() ?? "-",
-        formattedTime,
-        map["BUILDING_NAME"]?.toString() ?? "-",
-        map["CUSTOMER_CATEGORY"]?.toString() ?? "-",
-        map["DELIVARY_DAY"]?.toString() ?? "-",
-        map["FLOOR"]?.toString() ?? "-",
-        map["ROOM_NUMBER"]?.toString() ?? "-",
-        formattedVacationFromDate,
-        formattedVacationToDate,
-          vacationTo ?? DateTime.now(),
-        map["ASSIGNED_TO"]?.toString() ?? "-",
-        List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
-        List<String>.from(map["DELIVERY_DAYS"] ?? []),
-
-        map["DELIVERY_DAY"]?.toString() ?? "-",
-        map["DSR_IN_SHIFT"]?.toString() ?? "-",
-        map["LAND_MARK"]?.toString() ?? "-",
-        shiftedDate,
-        map["SHIFTED_BUILDING_NAME"]?.toString() ?? "-",
-        map["SHIFTED_BUILDING_NUMBER"]?.toString() ?? "-",
-        map["SHIFTED_FLOOR"]?.toString() ?? "-",
-        map["SHIFTED_LAND_MARK"]?.toString() ?? "-",
-        map["SHIFTED_ROOM_NUMBER"]?.toString() ?? "-",
-        map["SHIFTED_STREET_NAME"]?.toString() ?? "-",
-        map["SHIFTED_REGION"]?.toString() ?? "-",
-        map["SHIFTED_ROUTE"]?.toString() ?? "-",
-        map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
-        map["LOCATION"]?.toString() ?? "-",
-        map["STREET_NAME"]?.toString() ?? "-",
-        map["MAIN_ROAD"]?.toString() ?? "-",
-        fiveGallonCount.toString(),
-        miniDispenserCount.toString(),
-        bottleRack.toString(),
-        hotcoolDispenser.toString(),
-        deliveryDate,
-        map["COMPLAINT_STATUS"]?.toString() ?? map["CUSTOMER_STATUS"]?.toString() ?? "-",
-        formattedNextDeliveryDate,
-        imageBytes,
-        map["PAYMENT_TYPE"]?.toString() ?? "-",
-        _parseToInt(map["REQUIRED_BOTTLES"]),
-        map["NEW_REGION"]?.toString() ?? "-",
-        map["NEW_ROUTE"]?.toString() ?? "-",
-        map["NEW_CUSTOMERCATEGORY"]?.toString() ?? "-",
-        map["NEW_BUILDINGNAME"]?.toString() ?? "-",
-        map["NEW_CUSTOMERNAME"]?.toString() ?? "-",
-        selectedProductsForCC,
-        isUrgentOrder,
-        phoneOrderDeliveryDate,
-        calledStatus,
-        calledBy,
-        calledDate,
-        calledTime,
-        subIssue,
-        subDetaiIssue,
-        mainIssue,
-        createdAtDateTime,
-        phoneOrderStatus,
-        phoneOrderPaymentStatus,
-        map["CUSTOMER_PHONE"]?.toString() ?? "",
-        map["SHIFTING_LOCATION"]?.toString() ?? "No Location selected",
-        map["CANCELLATION_REASON"]?.toString() ?? "",
-        shiftLocLat,
-        shiftLocLong,
-        shiftedStatus,
-        addedByRegion,
-        addedByRoute,
-        addedByCustomerType,
-        addedByCustomerName,
-        addedByBuildingName,
-        map["ADDED_BY_BUILDING_NUMBER"]?.toString() ?? "-",
-
-        map["VACATION_STATUS"]?.toString() ?? "",
-        map["COMPLAINT_STATUS"]?.toString() ?? "",
-        scheduledDate,
-        map["DSR_BOTTLES"] ?? 0,
-        map["ATTENDED_BY"] ?? "",
-        cancelledOrderStatus,
-        map["ASSIGNED_ROUTE"]?.toString() ?? "",
-        map["RETURN_STATUS"]?.toString() ?? "PENDING",
-        productReturnData,
-        map["CALL_TYPE_STATUS"] ?? "PENDING",
-        transactionBytes,
-        returnDate,
-        map["remark"]?.toString() ?? "-",
-        map["SELECTED_CHANNEL"]?.toString() ??"-",
-        map["ORDERED_PRODUCTS"] ?? {},
-        map["BUILDING_NUMBER"]?.toString() ??"-",
-        map["BUILDING_LOCATION"]?.toString() ??"-",
-        map["EMAIL_ID"]?.toString() ??"-",
-        _parseToInt(map["CUSTOMER_PRICE"]),
-        map["DND_STATUS"]?.toString() ?? "-",
-        map["CURRENT_SUPPLIER"]?.toString() ?? "-",
-        map["ADDED_BY_DSR"] ??0,
-        map["NEW_CONNECTION_ADDED_BY"]?.toString() ??"-",
-        map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
-        map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
-        map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
-        map["ADDED_BY_SERVICE_DAY"]?.toString() ??"-",
-        map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
-        map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
-        map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
-        map["CREDIT_LIMIT"]?.toString() ??"-",
-        map["PAYMENT_TERM"]?.toString() ??"-",
-        map["PAYMENT_MODE"]?.toString() ??"-",
-        map["CREDIT_CUSTOMER"]?.toString() ??"-",
-
-
-
-
-
-
-
-
-
-
-
-
-      ));
+      pendingTaskList.add(ActivityModel.fromMap(map, sl: serialNumber, docId: doc.id));
     }
 
     filterpendingTaskList = List.from(pendingTaskList);
@@ -4233,7 +3850,7 @@ print("asdasdasdasasdasd");
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',

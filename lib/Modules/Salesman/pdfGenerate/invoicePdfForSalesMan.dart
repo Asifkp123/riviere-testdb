@@ -2886,6 +2886,14 @@ class InvoicePdfExport {
         'quantity': item.salesCount,
       });
     }
+    // ── Pet bottle FOC rows ──
+    for (var item in salesmanPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+      itemsList.add({
+        'name': '${item.productName} (FOC)',
+        'type': 'FOC',
+        'quantity': item.focCount,
+      });
+    }
 
     // Add coupons
     for (var coupon
@@ -3072,6 +3080,15 @@ class InvoicePdfExport {
         'saleType': 'Sale',
         'price': item.price,
         'quantity': item.salesCount,
+      });
+    }
+    // ── Pet bottle FOC rows ──
+    for (var item in salesmanPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+      itemsList.add({
+        'itemName': '${item.productName} (FOC)',
+        'saleType': 'FOC',
+        'price': 0.0,
+        'quantity': item.focCount,
       });
     }
 
@@ -3623,6 +3640,15 @@ class AgreementPdfExport {
         '--',
         "Sale",
         item.salesCount.toString(),
+      ]);
+    }
+    // ── Pet bottle FOC rows ──
+    for (var item in salesmanPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+      tableData.add([
+        '${item.productName} (FOC)',
+        '--',
+        'FOC',
+        item.focCount.toString(),
       ]);
     }
     // Add extra agreement items
@@ -5372,6 +5398,14 @@ class CombinedPdfExport {
         'quantity': item.salesCount,
       });
     }
+    // ── Pet bottle FOC rows ──
+    for (var item in salesmanPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+      itemsList.add({
+        'name': '${item.productName} (FOC)',
+        'type': 'FOC',
+        'quantity': item.focCount,
+      });
+    }
 
     // Add coupons
     for (var coupon
@@ -5591,6 +5625,17 @@ class CombinedPdfExport {
           'saleType': "Sale",
           'price': item.price,
           'quantity': item.salesCount,
+        },
+      );
+    }
+    // ── Pet bottle FOC rows ──
+    for (var item in salesmanPro.petBottlesWithTissueList.where((e) => e.focCount > 0)) {
+      tableItems.add(
+        {
+          'itemName': '${item.productName} (FOC)',
+          'saleType': 'FOC',
+          'price': 0.0,
+          'quantity': item.focCount,
         },
       );
     }

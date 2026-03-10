@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_print, unnecessary_null_comparison
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -1001,15 +1003,15 @@ selectedRouteForVacationCustomer(String route){
           productReturnData =
           Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
           // Ensure nested structure is preserved
-          if (productReturnData!['fiveGallonBottle'] != null &&
-              productReturnData!['fiveGallonBottle'] is Map) {
-            productReturnData!['fiveGallonBottle'] = Map<String, dynamic>.from(
-                productReturnData!['fiveGallonBottle']);
+          if (productReturnData['fiveGallonBottle'] != null &&
+              productReturnData['fiveGallonBottle'] is Map) {
+            productReturnData['fiveGallonBottle'] = Map<String, dynamic>.from(
+                productReturnData['fiveGallonBottle']);
           }
-          if (productReturnData!['products'] != null &&
-              productReturnData!['products'] is Map) {
-            productReturnData!['products'] =
-            Map<String, dynamic>.from(productReturnData!['products']);
+          if (productReturnData['products'] != null &&
+              productReturnData['products'] is Map) {
+            productReturnData['products'] =
+            Map<String, dynamic>.from(productReturnData['products']);
           }
         }
 
@@ -1158,7 +1160,7 @@ selectedRouteForVacationCustomer(String route){
           map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
-          map["ADDED_BY_SERVICE_DAY"]?.toString() ??"-",
+          map["ADDED_BY_SERVICE_DAY"]?.toList() ??[],
           map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
           map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
@@ -3062,7 +3064,7 @@ selectedRouteForVacationCustomer(String route){
   setSelectedDriverDetails(StaffDetailsClass item){
     driverItem=item;
     if (driverItem != null) {
-      print('${driverItem!.staffName} KRFMRLFRF');
+      print('${driverItem.staffName} KRFMRLFRF');
     }
     notifyListeners();
   }
@@ -4340,11 +4342,11 @@ selectedRouteForVacationCustomer(String route){
           selectedProductName = product.productName;
 
           if (selectedProductName != null) {
-            if (selectedProductName!.toLowerCase().contains('empty') &&
-                selectedProductName!.toLowerCase().contains('gallon')) {
+            if (selectedProductName.toLowerCase().contains('empty') &&
+                selectedProductName.toLowerCase().contains('gallon')) {
               selectedProductType = 'EMPTY_BOTTLE';
-            } else if (selectedProductName!.toLowerCase().contains('filled') &&
-                selectedProductName!.toLowerCase().contains('gallon')) {
+            } else if (selectedProductName.toLowerCase().contains('filled') &&
+                selectedProductName.toLowerCase().contains('gallon')) {
               selectedProductType = 'FILLED_BOTTLE';
             }
           }
@@ -4821,11 +4823,11 @@ selectedRouteForVacationCustomer(String route){
           selectedProductName = product.productName;
 
           if (selectedProductName != null) {
-            if (selectedProductName!.toLowerCase().contains('empty') &&
-                selectedProductName!.toLowerCase().contains('gallon')) {
+            if (selectedProductName.toLowerCase().contains('empty') &&
+                selectedProductName.toLowerCase().contains('gallon')) {
               selectedProductType = 'EMPTY_BOTTLE';
-            } else if (selectedProductName!.toLowerCase().contains('filled') &&
-                selectedProductName!.toLowerCase().contains('gallon')) {
+            } else if (selectedProductName.toLowerCase().contains('filled') &&
+                selectedProductName.toLowerCase().contains('gallon')) {
               selectedProductType = 'FILLED_BOTTLE';
             }
           }
@@ -8731,8 +8733,8 @@ selectedRouteForVacationCustomer(String route){
   void filterSalesExecutive() {
     filterCustomersReportList = customersReportList.where((order) {
       final salesExecutivematch = selectedValueforreport == "Sales Executive" ||
-          ((order.salesman != null && order.salesman!.trim().isNotEmpty)
-              ? order.salesman!.trim().toLowerCase() ==
+          ((order.salesman != null && order.salesman.trim().isNotEmpty)
+              ? order.salesman.trim().toLowerCase() ==
               selectedValueforreport.toLowerCase()
               : false);
 
@@ -8758,8 +8760,9 @@ selectedRouteForVacationCustomer(String route){
               dsrbottlecontroller.text.trim();
 
       final servicedaysatus = selectedServiceDayForReport == "Service Day" ||
-          (order.serviceDay?.trim().toLowerCase() ?? '') ==
-              selectedServiceDayForReport.trim().toLowerCase();
+          order.serviceDay.any((day) =>
+              day.toString().trim().toLowerCase() ==
+              selectedServiceDayForReport.trim().toLowerCase());
 
       final routeMatch = _selectedRouteNoForReport == null ||
           _selectedRouteNoForReport.trim().isEmpty ||
@@ -9060,7 +9063,7 @@ selectedRouteForVacationCustomer(String route){
 
     // 🔹 2. Staff Role Filter
     if (selectedStaffRole != null &&
-        selectedStaffRole!.isNotEmpty &&
+        selectedStaffRole.isNotEmpty &&
         selectedStaffRole != 'All') {
       query = query.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
     }
@@ -9074,7 +9077,7 @@ selectedRouteForVacationCustomer(String route){
     }
 
     // 🔹 4. Status Filter
-    if (selectedStatuss != null && selectedStatuss!.isNotEmpty) {
+    if (selectedStatuss != null && selectedStatuss.isNotEmpty) {
       query = query.where(
         "STATUS",
         isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION',
@@ -9198,10 +9201,10 @@ selectedRouteForVacationCustomer(String route){
   int routeDocCount = 0;
   final int routePageSize = 5;
   Query _applyRouteFilters(Query query) {
-    if (selectedRegions != 'All' && selectedRegions!.isNotEmpty) {
+    if (selectedRegions != 'All' && selectedRegions.isNotEmpty) {
       query = query.where("REGION_NAME", isEqualTo: selectedRegions);
     }
-    if (selectedRouteNoForReport != 'All' &&selectedRouteNoForReport != 'Route' && selectedRouteNoForReport!.isNotEmpty) {
+    if (selectedRouteNoForReport != 'All' &&selectedRouteNoForReport != 'Route' && selectedRouteNoForReport.isNotEmpty) {
       query = query.where("ROUTE_NO", isEqualTo: selectedRouteNoForReport);
     }
 
@@ -9981,7 +9984,7 @@ selectedRouteForVacationCustomer(String route){
       settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
           DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis!))
+              settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
@@ -10152,7 +10155,7 @@ selectedRouteForVacationCustomer(String route){
       settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
           DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis!))
+              settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
@@ -10276,7 +10279,7 @@ selectedRouteForVacationCustomer(String route){
       settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
           DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis!))
+              settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
@@ -10406,7 +10409,7 @@ selectedRouteForVacationCustomer(String route){
       settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
           DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis!))
+              settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
@@ -10529,7 +10532,7 @@ selectedRouteForVacationCustomer(String route){
       settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
           DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis!))
+              settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
@@ -11907,7 +11910,7 @@ selectedRouteForVacationCustomer(String route){
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
           .value =
       enquiry.dateTime != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime!)
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime)
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))

@@ -37,6 +37,7 @@ import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.da
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
 import 'petBottleSelectionDialog.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
+import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 
 class AddEnquiryWatchman_Screen extends StatelessWidget {
   String callType,
@@ -495,21 +496,8 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                       padding: const EdgeInsets.only(
                         left: 15.0,
                       ),
-                      child: TextFormField2_Widget(
-                        onPressed: () {
-                          showWeekBottomSheet(context,
-                              provider.enquiryCustomerDeliveryDayCt.text);
-                        },
-                        readOnly: true,
-                        controller: provider.enquiryCustomerDeliveryDayCt,
-                        showMandatoryIcon: true,
-                        title: "Delivery day",
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please select your Delivery day",';
-                          }
-                          return null;
-                        },
+                      child: DeliveryDaySelectionButton_Widget(
+                        provider: provider,
                       ),
                     ),
                   );
@@ -517,6 +505,12 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               ],
             );
           }),
+          Consumer<SalesExecutiveProvider>(
+            builder: (context, provider, child) {
+              return SelectedDeliveryDaysChips_Widget(provider: provider);
+            },
+          ),
+          const SizedBox(height: 10),
 
           Consumer<SalesExecutiveProvider>(builder: (context14, value3, child) {
             return Row(
@@ -1597,6 +1591,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                       child: SecondaryButton_Widget(
                                           text: 'Save & Request FOC',
                                       onPressed: () {
+                                           if(value3.selectedDeliveryDays.isEmpty) {
+                                         showSnackbar(context, "Please select delivery days");
+                                         return;
+                                        }
                                         if (formKey.currentState!.validate()) {
                                           if (value3
                                                   .enquiryCustomerBuildingNameCt
@@ -1736,6 +1734,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',
                                                 onPressed: () async {
+                                                     if(value3.selectedDeliveryDays.isEmpty) {
+                                   showSnackbar(context, "Please select delivery days");
+                                   return;
+                                   }
                                                   if (formKey.currentState!
                                                       .validate()) {
                                                     if (value3

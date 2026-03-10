@@ -50,7 +50,7 @@ class BuildingModel {
   final String region;
   final String regionId;
   final String routeNumber;
-  final String deliveryDay;
+  final List<dynamic> deliveryDay;
   final double latitude;
   final double longitude;
   final String addedBy;
@@ -111,7 +111,7 @@ class BuildingModel {
       region: json['REGION'] ?? '',
       regionId: json['REGION_ID'] ?? '',
       routeNumber: json['ROUTE_NUMBER'] ?? '',
-      deliveryDay: json['DELIVERY_DAY'] ?? '',
+      deliveryDay: json['DELIVERY_DAY'] is List ? json['DELIVERY_DAY'] : (json['DELIVERY_DAY'] is String ? json['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       latitude: getDoubleValue(json['LATITUDE'], 0.0),
       longitude: getDoubleValue(json['LONGITUDE'], 0.0),
       addedBy: json['ADDED_BY'] ?? '',
@@ -154,7 +154,7 @@ class CustomerModel {
   final String customerPhone;
   final double customerPrice;
   final String customerStatus;
-  final String deliveryDay;
+  final List<dynamic> deliveryDay;
   final String dndStatus;
   final int dsrBottles;
   final String emailId;
@@ -292,7 +292,7 @@ class CustomerModel {
       customerPhone: json['CUSTOMER_PHONE'] ?? '',
       customerPrice: getDoubleValue(json['CUSTOMER_PRICE'], 0.0),
       customerStatus: json['CUSTOMER_STATUS'] ?? '',
-      deliveryDay: json['DELIVERY_DAY'] ?? '',
+      deliveryDay: json['DELIVERY_DAY'] is List ? json['DELIVERY_DAY'] : (json['DELIVERY_DAY'] is String ? json['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       dndStatus: json['DND_STATUS'] ?? '',
       dsrBottles: json['DSR_BOTTLES'] != null ? json['DSR_BOTTLES'].toInt() : 0,
       emailId: json['EMAIL_ID'] ?? '',
