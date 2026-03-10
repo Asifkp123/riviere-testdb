@@ -35,7 +35,7 @@ dependencies:
   animated_text_kit: ^4.2.2
   ant_design_flutter: ^0.0.1+5
   barcode_widget: ^2.0.1
-  cached_network_image: ^3.3.0
+  cached_network_image: ^3.4.1
   carousel_slider: ^5.0.0
   cloud_firestore: ^5.6.5
   connectivity_plus: ^6.1.4
