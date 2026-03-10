@@ -5721,7 +5721,7 @@ print('ffffffffffffff');
   }
 
 
-
+///asif newwww
   Future<void> decrementProduct(
       BuildContext context, ProductModel item, List<String> stockId) async {
     // 🔒 Prevent multiple simultaneous calls
