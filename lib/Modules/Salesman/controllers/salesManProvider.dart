@@ -2032,7 +2032,7 @@ class SalesManProvider extends ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
-            
+
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -4782,6 +4782,35 @@ print('ffffffffffffff');
         .compareTo(extractVolumeInML(a.productName)));
     notifyListeners();
   }
+
+  void initializeSelectedProductsFromCustomer(
+      Map<String, dynamic> customerProducts) {
+    ///wwwwwwwwwwwwwwwwwww
+    // First clear existing selections to be safe
+    for (var p in petBottlesWithTissueList) {
+      p.isSelected = false;
+      p.salesCount = 0;
+      p.plans = "";
+    }
+
+    // Now populate from customerProducts
+    customerProducts.forEach((key, value) {
+      if (value is ProductsModel) {
+        final cp = value;
+        for (var p in petBottlesWithTissueList) {
+          if (p.productId == cp.productId) {
+            log("value: is ProductsModel and productId matched");
+            p.isSelected = true;
+            p.salesCount = cp.quantity;
+            p.plans = cp.plans;
+          }
+        }
+      }
+    });
+
+    notifyListeners();
+  }
+
 
   // void setEditedPrice(String productId, double newPrice,
   //     {bool updateController = true}) {
