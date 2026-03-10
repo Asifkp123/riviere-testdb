@@ -1235,8 +1235,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             // salesManagerPro.getRouteNumbersForChange(regionId);
                             salesManagerPro.fetchFOCStatusWiseData(addedRegion,
                                 'PENDING', firstDate, endDate, context);
-                            salesManagerPro
-                                .getSalesManagerRoutesAndExecutives(regionId);
+                            salesManagerPro.resetFocDate();
+                            salesManagerPro.getSalesManagerRoutesAndExecutives(regionId);
                             salesManagerPro.selectRouteNumber("All",
                                 displayName: 'All', type: 'route');
                             salesManagerPro
