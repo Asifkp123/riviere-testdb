@@ -1,3 +1,5 @@
+// ignore_for_file: unused_local_variable
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:developer' as developer;
@@ -3990,9 +3992,13 @@ class SalesManagerMainProvider with ChangeNotifier {
     required DateTime endDate,
   }) async {
     try {
-      print("Starting fetchProductSalesReportForSm...");
-      print("Region: $regionName (ID: $regionId)");
-      print("Date Range: ${startDate.toString()} - ${endDate.toString()}");
+      log("Starting fetchProductSalesReportForSm...");
+      log("Region: $regionName (ID: $regionId)");
+      log("Date Range: ${startDate.toString()} - ${endDate.toString()}");
+
+      // Store region context for filter re-triggers
+      _productWiseSalesReportRegionId = regionId;
+      _productWiseSalesReportRegionName = regionName;
 
       productReportIsLoadingForSm = true;
       productReportPetBottlesForSm.clear();
@@ -4119,13 +4125,35 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // Step 3: Fetch bills data
       // print("Fetching bills data...");
-      final billSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .orderBy("ADDED_BY_DATE", descending: true)
-          .get();
+      Query<Map<String, dynamic>> billQuery = db.collection("BILLS");
+
+      billQuery = billQuery.where("REGION_ID", isEqualTo: regionId);
+      billQuery =
+          billQuery.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate);
+      billQuery =
+          billQuery.where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      // // Only include bills created by SALESMAN or DRIVER
+      // billQuery = billQuery
+      //     .where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
+
+      // Apply route or executive filter
+
+      if (selectedNewEnquiryRouteForProductWiseSalesReport.isNotEmpty) {
+        log("Selected Route: $selectedNewEnquiryRouteForProductWiseSalesReport");
+        billQuery = billQuery
+            .where("ROUTE_NUMBER",
+                isEqualTo: selectedNewEnquiryRouteForProductWiseSalesReport)
+            .where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
+      } else if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+          .isNotEmpty) {
+        log("Selected Executive: $selectedNewEnquiryExecutiveIdForProductWiseSalesReport");
+        billQuery = billQuery.where("ADDED_BY_ID",
+            isEqualTo: selectedNewEnquiryExecutiveIdForProductWiseSalesReport);
+      }
+
+      final billSnapshot =
+          await billQuery.orderBy("ADDED_BY_DATE", descending: true).get();
 
       // print("Found ${billSnapshot.docs.length} bills");
 
@@ -10326,8 +10354,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void selectedEnquiries(String type, String regionId) {
-    _selectedEnquiriesType = type;
+  void clearFilter() {
     enquiryFromDate = "";
     enquiryToDate = "";
     enquiryFromDateTime = null;
@@ -10335,11 +10362,24 @@ class SalesManagerMainProvider with ChangeNotifier {
     selectedNewEnquiryRoute = '';
     selectedNewEnquiryExecutiveId = '';
     selectedNewEnquiryFilterName = '';
+    notifyListeners();
+  }
+
+  void selectedEnquiries(String type, String regionId) {
+    _selectedEnquiriesType = type;
+    // enquiryFromDate = "";
+    // enquiryToDate = "";
+    // enquiryFromDateTime = null;
+    // enquiryToDateTime = null;
+    // selectedNewEnquiryRoute = '';
+    // selectedNewEnquiryExecutiveId = '';
+    // selectedNewEnquiryFilterName = '';
     DateTime startDate = DateTime(
         homeSelectedDate.year, homeSelectedDate.month, homeSelectedDate.day);
     DateTime endDate = startDate.add(
         const Duration(hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
-    fetchEnquiries(regionId, startDate, endDate);
+    fetchEnquiries(regionId, enquiryFromDateTime ?? startDate,
+        enquiryToDateTime ?? endDate);
     notifyListeners();
   }
 
@@ -10376,6 +10416,71 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
     _triggerFetchEnquiries();
+  }
+
+  ///product wise sales report
+  String selectedNewEnquiryRouteForProductWiseSalesReport = '';
+  String selectedNewEnquiryExecutiveIdForProductWiseSalesReport = '';
+  String selectedNewEnquiryFilterNameForProductWiseSalesReport = '';
+
+  // Store current fetch params so the trigger can re-fire the fetch
+  String _productWiseSalesReportRegionId = '';
+  String _productWiseSalesReportRegionName = '';
+
+  void clearProductWiseSalesReportFilters() {
+    selectedNewEnquiryRouteForProductWiseSalesReport = '';
+    selectedNewEnquiryExecutiveIdForProductWiseSalesReport = '';
+    selectedNewEnquiryFilterNameForProductWiseSalesReport = '';
+    notifyListeners();
+   
+  }
+
+  void filterEnquiriesByRouteForProductWiseSalesReport(
+      RouteOrExecutiveModel? suggestion) {
+    if (suggestion == null) {
+      // Pressing X — only clear route variables
+      selectedNewEnquiryRouteForProductWiseSalesReport = '';
+    } else {
+      // New selection — set route and clear executive
+      selectedNewEnquiryRouteForProductWiseSalesReport = suggestion.displayName;
+      selectedNewEnquiryExecutiveIdForProductWiseSalesReport = '';
+      selectedNewEnquiryFilterNameForProductWiseSalesReport = '';
+    }
+    notifyListeners();
+    _triggerFetchEnquiriesForProductWiseSalesReport();
+  }
+
+  void filterEnquiriesByExecutiveForProductWiseSalesReport(
+      RouteOrExecutiveModel? suggestion) {
+    if (suggestion == null) {
+      // Pressing X — only clear executive variables
+      selectedNewEnquiryExecutiveIdForProductWiseSalesReport = '';
+      selectedNewEnquiryFilterNameForProductWiseSalesReport = '';
+    } else {
+      // New selection — set executive and clear route
+      selectedNewEnquiryExecutiveIdForProductWiseSalesReport = suggestion.id;
+      selectedNewEnquiryFilterNameForProductWiseSalesReport =
+          suggestion.displayName;
+      selectedNewEnquiryRouteForProductWiseSalesReport = '';
+    }
+    notifyListeners();
+    _triggerFetchEnquiriesForProductWiseSalesReport();
+  }
+
+  void _triggerFetchEnquiriesForProductWiseSalesReport() {
+    if (salesReportFromDateTime == null) return;
+    DateTime startDate = DateTime(salesReportFromDateTime!.year,
+        salesReportFromDateTime!.month, salesReportFromDateTime!.day);
+    DateTime endDate = salesReportToDateTime != null
+        ? DateTime(salesReportToDateTime!.year, salesReportToDateTime!.month,
+            salesReportToDateTime!.day, 23, 59, 59, 999)
+        : startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    fetchProductSalesReportForSm(
+      regionId: _productWiseSalesReportRegionId,
+      regionName: _productWiseSalesReportRegionName,
+      startDate: startDate,
+      endDate: endDate,
+    );
   }
 
   void _triggerFetchEnquiries() {
