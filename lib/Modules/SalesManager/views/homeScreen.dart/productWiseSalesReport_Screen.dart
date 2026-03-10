@@ -1,4 +1,5 @@
-import 'dart:developer';
+
+// ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -13,10 +14,10 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 
-class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
-  String regionId;
-  String regionName;
-  ProductWiseSalesReportScreenForSalesManager(
+class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget { 
+ final String regionId;
+  final String regionName;
+  const ProductWiseSalesReportScreenForSalesManager(
       {super.key, required this.regionId, required this.regionName});
   @override
   Widget build(BuildContext context) {
@@ -61,7 +62,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                               child: Container(
                                 width: width,
                                 height: 40,
-                                padding: EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   border: Border.all(color: Colors.white),
@@ -169,7 +170,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                             );
                           },
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 8,
                         ),
                         Consumer<SalesManagerMainProvider>(
@@ -185,7 +186,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                               flex: 1,
                               child: Container(
                                 height: 40,
-                                padding: EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   border: Border.all(color: Colors.white),
@@ -471,7 +472,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                       fontweight: wt600,
                                       color: black1111,
                                     ))
-                                : SizedBox.shrink(),
+                                : const SizedBox.shrink(),
                             sizedBoxHT10,
                             Consumer<SalesManagerMainProvider>(
                                 builder: (context23, salesReportPro, child) {
@@ -497,7 +498,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                           color: black1111),
                                     ),
                                   )
-                                : SizedBox.shrink(),
+                                : const SizedBox.shrink(),
                             sizedBoxHT5,
                             salesReportPro
                                     .productReportPetBottlesForSm.isNotEmpty
@@ -526,7 +527,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                       },
                                     );
                                   })
-                                : SizedBox.shrink(),
+                                : const SizedBox.shrink(),
                             salesReportPro
                                     .productReportAccessoriesForSm.isNotEmpty
                                 ? Padding(
@@ -540,7 +541,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                           color: black1111),
                                     ),
                                   )
-                                : SizedBox.shrink(),
+                                : const SizedBox.shrink(),
                             const SizedBox(height: 5),
                             salesReportPro
                                     .productReportAccessoriesForSm.isNotEmpty
@@ -568,7 +569,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                       },
                                     );
                                   })
-                                : SizedBox.shrink(),
+                                : const SizedBox.shrink(),
                             const SizedBox(height: 5),
                             salesReportPro.others.isNotEmpty
                                 ? Padding(
@@ -606,7 +607,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                       },
                                     );
                                   })
-                                : SizedBox.shrink(),
+                                : const SizedBox.shrink(),
                             const SizedBox(height: 5),
                             salesReportPro.productReportCoupons.isNotEmpty
                                 ? Padding(
@@ -645,7 +646,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                       },
                                     );
                                   })
-                                : SizedBox.shrink(),
+                                : const SizedBox.shrink(),
                           ],
                         )
                       : Center(
