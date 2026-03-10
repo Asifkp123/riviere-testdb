@@ -783,7 +783,8 @@ class AdminProvider with ChangeNotifier {
   //   await fetchCustomerCouponsAd(customerData.customerId);
   //   await fetchAvailableCouponsAd(customerData.regionId);
   // }
-  Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
+
+    Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
     originalFiveGallonDepositAd = customerData.fiveGallonBottle.deposit.toInt();
     originalFiveGallonFacilityAd =
         (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
@@ -793,39 +794,103 @@ class AdminProvider with ChangeNotifier {
     currentFiveGallonFacilityAd = originalFiveGallonFacilityAd;
 
     originalProductsMapAd = {};
-    currentProductsAd = customerData.products.values.map((p) {
-      final prod = p as ProductsModel;
-      originalProductsMapAd[prod.productId] = prod.quantity;
-      originalProductsPlanMapAd[prod.productId] = prod.plans.isEmpty ? 'Sale' : prod.plans;
+    originalProductsPlanMapAd = {};
 
-      // Derive initial salesQty/facilityQty from existing plan + quantity
-      final isFacility = prod.plans == 'Facility';
-      return pm.ProductModel(
-        prod.productId,
-        prod.productImage,
-        prod.productName,
-        prod.price,
-        prod.quantity,
-        true,
-        prod.plans.isEmpty ? 'Sale' : prod.plans,
-        prod.productCategory,
-        0.0,
-        0.0,
-        customerData.region,
-        TextEditingController(),
-        TextEditingController(),
-        prod.price,
-        prod.returnProductId,
-        0.0,
-        salesQty: prod.salesQty,
-        facilityQty: prod.facilityQty,
-      );
-    }).toList();
+    final Map<String, pm.ProductModel> mergedMap = {};
+
+    for (final p in customerData.products.values) {
+      final prod = p as ProductsModel;
+
+      final isSale = prod.plans.isEmpty || prod.plans == 'Sale';
+      final saleQty    = isSale ? prod.quantity : 0;
+      final facilityQty = isSale ? 0 : prod.quantity;
+
+      if (mergedMap.containsKey(prod.productId)) {
+        final existing = mergedMap[prod.productId]!;
+        existing.salesQty    += saleQty;
+        existing.facilityQty += facilityQty;
+
+        // Accumulate original qty
+        originalProductsMapAd[prod.productId] =
+            (originalProductsMapAd[prod.productId] ?? 0) + prod.quantity;
+      } else {
+        originalProductsMapAd[prod.productId] = prod.quantity;
+        originalProductsPlanMapAd[prod.productId] = isSale ? 'Sale' : prod.plans;
+
+        mergedMap[prod.productId] = pm.ProductModel(
+          prod.productId,
+          prod.productImage,
+          prod.productName,
+          prod.price,
+          prod.quantity,
+          true,
+          isSale ? 'Sale' : prod.plans,
+          prod.productCategory,
+          0.0,
+          0.0,
+          customerData.region,
+          TextEditingController(),
+          TextEditingController(),
+          prod.price,
+          prod.returnProductId,
+          0.0,
+          salesQty: saleQty,
+          facilityQty: facilityQty,
+        );
+      }
+    }
+
+    currentProductsAd = mergedMap.values.toList();
 
     notifyListeners();
     await fetchCustomerCouponsAd(customerData.customerId);
     await fetchAvailableCouponsAd(customerData.regionId);
   }
+
+  // Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
+  //   originalFiveGallonDepositAd = customerData.fiveGallonBottle.deposit.toInt();
+  //   originalFiveGallonFacilityAd =
+  //       (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
+  //   customerBottlePriceAd = customerData.customerPrice;
+  //
+  //   currentFiveGallonDepositAd = originalFiveGallonDepositAd;
+  //   currentFiveGallonFacilityAd = originalFiveGallonFacilityAd;
+  //
+  //   originalProductsMapAd = {};
+  //   currentProductsAd = customerData.products.values.map((p) {
+  //     final prod = p as ProductsModel;
+  //     originalProductsMapAd[prod.productId] = prod.quantity;
+  //     originalProductsPlanMapAd[prod.productId] = prod.plans.isEmpty ? 'Sale' : prod.plans;
+  //
+  //     // Derive initial salesQty/facilityQty from existing plan + quantity
+  //     final isFacility = prod.plans == 'Facility';
+  //     return pm.ProductModel(
+  //       prod.productId,
+  //       prod.productImage,
+  //       prod.productName,
+  //       prod.price,
+  //       prod.quantity,
+  //       true,
+  //       prod.plans.isEmpty ? 'Sale' : prod.plans,
+  //       prod.productCategory,
+  //       0.0,
+  //       0.0,
+  //       customerData.region,
+  //       TextEditingController(),
+  //       TextEditingController(),
+  //       prod.price,
+  //       prod.returnProductId,
+  //       0.0,
+  //       salesQty: prod.salesQty,
+  //       facilityQty: prod.facilityQty,
+  //     );
+  //   }).toList();
+  //
+  //   notifyListeners();
+  //   await fetchCustomerCouponsAd(customerData.customerId);
+  //   await fetchAvailableCouponsAd(customerData.regionId);
+  // }
+
   void incrementAdFiveGallonDeposit() {
     currentFiveGallonDepositAd++;
     notifyListeners();
@@ -1494,8 +1559,6 @@ class AdminProvider with ChangeNotifier {
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
         String docId = timestamp;
         Map<String, dynamic> extraMap = {
-          "ADDED_DATE": FieldValue.serverTimestamp(),
-          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           "AGREEMENT_ID": docId,
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
@@ -1523,8 +1586,8 @@ class AdminProvider with ChangeNotifier {
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
           "AGREEMENT_TYPE": "LOST",
-          "ADDED_BY_ID": userData["userId"] ?? "",
-          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_ID": adminId ?? "",
+          "ADDED_BY_NAME": adminName ?? "",
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": cancelDeposit,
@@ -1617,28 +1680,28 @@ class AdminProvider with ChangeNotifier {
           }
         }
 
-        Map<String, dynamic> inHandProductsProducts = {};
-        for (var p in currentProductsAd) {
-          final uniqueKey = p.productName;
-          inHandProductsProducts[uniqueKey] = {
-            'name': p.productName,
-            'image': p.productImage,
-            'price': p.price,
-            'facility': {
-              'issued': p.facilityQty.toDouble(),
-              'return': 0.0,
-              'net': p.facilityQty.toDouble(),
-            },
-            'sale': {
-              'issued': p.salesQty.toDouble(),
-              'return': 0.0,
-              'net': p.salesQty.toDouble(),
-              'total': p.salesQty * p.price,
-            },
-            'total': p.salesQty * p.price,
-            'totalCount': (p.salesQty + p.facilityQty).toDouble(),
-          };
-        }
+        // Map<String, dynamic> inHandProductsProducts = {};
+        // for (var p in currentProductsAd) {
+        //   final uniqueKey = p.productName;
+        //   inHandProductsProducts[uniqueKey] = {
+        //     'name': p.productName,
+        //     'image': p.productImage,
+        //     'price': p.price,
+        //     'facility': {
+        //       'issued': p.facilityQty.toDouble(),
+        //       'return': 0.0,
+        //       'net': p.facilityQty.toDouble(),
+        //     },
+        //     'sale': {
+        //       'issued': p.salesQty.toDouble(),
+        //       'return': 0.0,
+        //       'net': p.salesQty.toDouble(),
+        //       'total': p.salesQty * p.price,
+        //     },
+        //     'total': p.salesQty * p.price,
+        //     'totalCount': (p.salesQty + p.facilityQty).toDouble(),
+        //   };
+        // }
 
         // 6. Update coupons if any changes were made
         // if (customerCouponsAd.isNotEmpty) {
@@ -1775,7 +1838,7 @@ class AdminProvider with ChangeNotifier {
           "PRODUCTS": updatedProductsMap,
           "inHandProducts": {
             ...inHandProductData,
-            "products": inHandProductsProducts,
+            // "products": inHandProductsProducts,
           },          "UPDATED_AT": FieldValue.serverTimestamp(),
         });
 
