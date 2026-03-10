@@ -399,14 +399,15 @@ class _AdminServiceAgreementSubscreenState
                                         onDecrement: () => adminPro.decrementAdProductSaleQty(item),
                                         onIncrement: () => adminPro.incrementAdProductSaleQty(item),
                                       ),
-                                      const SizedBox(height: 6),
-                                      _buildLabeledStepper(
+                                      item.productCategory != "Pet Bottles"?
+                                      const SizedBox(height: 6):SizedBox.shrink(),
+                                      item.productCategory != "Pet Bottles"?_buildLabeledStepper(
                                         label: "Facility",
                                         qty: item.facilityQty,
                                         color: blue3F9D,
                                         onDecrement: () => adminPro.decrementAdProductFacilityQty(item),
                                         onIncrement: () => adminPro.incrementAdProductFacilityQty(item),
-                                      ),
+                                      ):SizedBox.shrink(),
                                     ],
                                   ),
                                 ],
