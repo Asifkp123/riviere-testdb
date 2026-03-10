@@ -1276,6 +1276,7 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> _updateRouteVacationStatus(String regionId, String routeNumber,
       String today, String section, DateTime currentDate) async {
     try {
+      print('$today $section $regionId $routeNumber MRF RMFRF ');
       // Get ALL customers in this route (no vacation filter to avoid index issues)
       final snapshot = await db
           .collection('CUSTOMERS')
@@ -1286,7 +1287,7 @@ class SalesManProvider extends ChangeNotifier {
           .get();
 
       if (snapshot.docs.isEmpty) {
-        print('⚠️ No customers found in this route');
+        print('⚠️ No customers found in this route iii ');
         return;
       }
 
