@@ -373,8 +373,6 @@ class SalesManProvider extends ChangeNotifier {
     } catch (e) {
       print('Error: $e');
       return null;
-    } finally {
-      log("fiveGallonProductId $fiveGallonProductId");
     }
   }
 
@@ -972,8 +970,6 @@ class SalesManProvider extends ChangeNotifier {
         buildings: LinkedHashMap.fromEntries(sortedEntries),
       );
 
-      log("filterSalesBuildingsData?.buildings.toString() ${filterSalesBuildingsData?.buildings.values.toString()}");
-
       final int count = filterSalesBuildingsData!.buildings.values.fold<int>(
         0,
         (total, building) =>
@@ -1171,19 +1167,12 @@ class SalesManProvider extends ChangeNotifier {
     try {
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
-      log("Route Id : $routeId");
-      log("Start Date : $startDate");
-      log("End Date : $endDate");
-      log("REGION_ID : $regionId");
-      log("ROUTE_NUMBER : $routeNumber");
-      log("SECTION : $section");
-      log("CUSTOMER_STATUS : $section");
-      log("CUSTOMER_STATUS : $section");
 
       final results = await Future.wait([
+
         db
             .collection('CUSTOMERS')
-            .where("DELIVERY_DAY", arrayContains: today)
+            .where("DELIVERY_DAY", isEqualTo: today)
             .where("SECTION", isEqualTo: section)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -1210,10 +1199,6 @@ class SalesManProvider extends ChangeNotifier {
       final customersSnapshot = results[0];
       final billQuerySnapshot = results[1];
       final driverSalesSnapshot = results[2];
-
-      log("customersSnapshot : ${customersSnapshot.docs.length}");
-      log("billQuerySnapshot : ${billQuerySnapshot.docs.length}");
-      log("driverSalesSnapshot : ${driverSalesSnapshot.docs.length}");
 
       List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data();
@@ -1294,7 +1279,7 @@ class SalesManProvider extends ChangeNotifier {
       // Get ALL customers in this route (no vacation filter to avoid index issues)
       final snapshot = await db
           .collection('CUSTOMERS')
-          .where("DELIVERY_DAY", arrayContains: today)
+          .where("DELIVERY_DAY", isEqualTo: today)
           .where("SECTION", isEqualTo: section)
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -1435,7 +1420,7 @@ class SalesManProvider extends ChangeNotifier {
         // Query 1: Get customers - only fetch required fields
         db
             .collection('CUSTOMERS')
-            .where("DELIVERY_DAY", arrayContains: today)
+            .where("DELIVERY_DAY", isEqualTo: today)
             .where("SECTION", isEqualTo: section)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -2047,7 +2032,6 @@ class SalesManProvider extends ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
-            
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -2467,9 +2451,9 @@ class SalesManProvider extends ChangeNotifier {
   //   // If result < 0, use 0
   //   returnDsrAndFocCt.text = (result < 0 ? 0 : result).toString();
   // }
-  void updateReturnDsrAndFocController(CustomerDetailsModel? customerData) {
-    final extra = customerData?.extraRequestedCount ?? 0;
-    final mFocCount = customerData?.extraRequestedMFOCCount ?? 0;
+  void updateReturnDsrAndFocController(CustomerDetailsModel customerData) {
+    final extra = customerData.extraRequestedCount ?? 0;
+    final mFocCount = customerData.extraRequestedMFOCCount ?? 0;
     final result = (dsrReturnCount + soldFocBottles + soldMFocBottles) - extra - mFocCount;
     // final result = (dsrReturnCount + soldFocBottles + soldMFocBottles + fiveGallonReturnFoc) - extra - mFocCount;
     final int newValue = result < 0 ? 0 : result;
@@ -4798,34 +4782,6 @@ print('ffffffffffffff');
     notifyListeners();
   }
 
-  void initializeSelectedProductsFromCustomer(
-      Map<String, dynamic> customerProducts) {
-    // First clear existing selections to be safe
-    for (var p in petBottlesWithTissueList) {
-      p.isSelected = false;
-      p.salesCount = 0;
-      p.plans = "";
-    }
-
-    // Now populate from customerProducts
-    customerProducts.forEach((key, value) {
-      if (value is ProductsModel) {
-        final cp = value;
-        for (var p in petBottlesWithTissueList) {
-          if (p.productId == cp.productId) {
-            log("value: is ProductsModel and productId matched");
-            p.isSelected = true;
-            p.salesCount = cp.quantity;
-            p.plans = cp.plans;
-          }
-        }
-      }
-    });
-
-    notifyListeners();
-  }
-
-
   // void setEditedPrice(String productId, double newPrice,
   //     {bool updateController = true}) {
   //   if (newPrice < 8 || newPrice > 10) {
@@ -5084,91 +5040,57 @@ print('ffffffffffffff');
     CustomerDetailsModel customerData,
     String fromWhere,
   ) {
-    log("6.1.1: checkGrandTotalAmount called with field='$field', fromWhere='$fromWhere'");
     // ------------- PAYMENT VALUES ----------------
-    log("6.1.2: Starting PAYMENT VALUES extraction");
     double cashAmount =
         double.tryParse(paymentControllers["Cash"]?.text ?? "0") ?? 0.0;
-    log("6.1.3: cashAmount = $cashAmount");
     double cardAmount =
         double.tryParse(paymentControllers["Card"]?.text ?? "0") ?? 0.0;
-    log("6.1.4: cardAmount = $cardAmount");
 
     // ------------- MULTI-COUPON COUNT ------------
-    log("6.1.5: Starting MULTI-COUPON COUNT calculation");
     int totalCouponUnits = selectedCoupons.fold(
       0,
       (sum, c) => sum + c.redeemedCount,
     );
-    log("6.1.6: totalCouponUnits = $totalCouponUnits");
 
     double couponDiscount = totalCouponUnits * customerData.customerPrice;
-    log("6.1.7: couponDiscount = $couponDiscount (units × price)");
 
     // ------------- TOTAL ENTERED ------------------
-    log("6.1.8: Starting TOTAL ENTERED calculation");
     double totalEntered = cashAmount + cardAmount + couponDiscount;
-    log("6.1.9: totalEntered = $totalEntered (cash + card + coupon)");
 
     // ------------- CALCULATE GRAND TOTAL ----------
-    log("6.1.10: Calling salesDetailsGrandTotalSum()");
     salesDetailsGrandTotalSum(customerData);
-    log("6.1.11: salesDetailsGrandTotalSum completed, salesDetailsGrandTotal = $salesDetailsGrandTotal");
 
     double grandTotal = salesDetailsGrandTotal + couponDiscount;
-    log("6.1.12: grandTotal = $grandTotal (salesDetailsGrandTotal + couponDiscount)");
 
     // ------------- RESET ERRORS -------------------
-    log("6.1.13: Starting ERROR RESET");
     errorText1 = null;
-    log("6.1.14: errorText1 reset to null");
     errorText2 = null;
-    log("6.1.15: errorText2 reset to null");
     errorText3 = null;
-    log("6.1.16: errorText3 reset to null");
     checkGrandAmountEqual = false;
-    log("6.1.17: checkGrandAmountEqual set to false");
 
     // ------------- VALIDATIONS --------------------
-    log("6.1.18: Starting VALIDATIONS");
 
     // ❗ RULE 1: COUPON UNITS SHOULD NOT EXCEED DSR SALE
-    log("6.1.19: RULE 1 - Checking if totalCouponUnits ($totalCouponUnits) > dsrSaleCount ($dsrSaleCount)");
     if (totalCouponUnits > dsrSaleCount) {
-      log("6.1.20: RULE 1 FAILED - Coupon units exceed DSR sale count");
       errorText3 = "Coupon count cannot exceed $dsrSaleCount";
-      log("6.1.21: errorText3 set to: $errorText3");
       checkGrandAmountEqual = true;
-      log("6.1.22: checkGrandAmountEqual set to true");
       notifyListeners();
-      log("6.1.23: notifyListeners called, returning early");
       return;
     }
-    log("6.1.24: RULE 1 PASSED - Coupon units within limit");
-    
     // ❗ RULE 2: ENTERED amounts MUST match calculated total
-    log("6.1.25: RULE 2 - Checking if totalEntered (${totalEntered.toStringAsFixed(2)}) == grandTotal (${grandTotal.toStringAsFixed(2)})");
     if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
-      log("6.1.26: RULE 2 FAILED - Amounts do not match");
       if (field == "Cash") {
         errorText1 = "Amount must equal Total";
-        log("6.1.27: field is Cash, errorText1 set");
       } else if (field == "Card") {
         errorText2 = "Amount must equal Total";
-        log("6.1.28: field is Card, errorText2 set");
       } else {
         errorText3 = "Amount must equal Total";
-        log("6.1.29: field is Coupon, errorText3 set");
       }
 
       checkGrandAmountEqual = true;
-      log("6.1.30: checkGrandAmountEqual set to true");
     }
-    log("6.1.31: RULE 2 check completed");
 
-    log("6.1.32: Calling notifyListeners()");
     notifyListeners();
-    log("6.1.33: checkGrandTotalAmount completed");
   }
 
   // Helper method to re-validate payments after total changes (without recalculating total)
@@ -5225,92 +5147,50 @@ print('ffffffffffffff');
   }
 
   clearSaleDetailsControllers(CustomerDetailsModel? customerData) {
-    log("Reach Line No 5.1.1: clearSaleDetailsControllers called");
     selectedCoupons.clear();
-    log("Reach Line No 5.1.2: selectedCoupons cleared");
     _isProcessing = false;
-    log("Reach Line No 5.1.3: _isProcessing set to false");
     phoneOrderPaymentStatus = '';
-    log("Reach Line No 5.1.4: phoneOrderPaymentStatus cleared");
     bankTransferAmount = 0;
-    log("Reach Line No 5.1.5: bankTransferAmount set to 0");
     returnDsrCt.text = "0";
-    log("Reach Line No 5.1.6: returnDsrCt cleared");
     focSelectedCountCT.text = "0";
-    log("Reach Line No 5.1.7: focSelectedCountCT cleared $customerData");
-    updateReturnDsrAndFocController(customerData);
-    log("Reach Line No 5.1.8: updateReturnDsrAndFocController called");
+    updateReturnDsrAndFocController(customerData!);
     selectedPaymentTypes = [];
-    log("Reach Line No 5.1.9: selectedPaymentTypes cleared");
     selectedSaleAgreements = [];
-    log("Reach Line No 5.1.10: selectedSaleAgreements cleared");
     selectedSalePaymentType = '';
-    log("Reach Line No 5.1.11: selectedSalePaymentType cleared");
     isCancelAgreement = "";
-    log("Reach Line No 5.1.12: isCancelAgreement cleared");
     errorText1 = null;
-    log("Reach Line No 5.1.13: errorText1 set to null");
     errorText2 = null;
-    log("Reach Line No 5.1.14: errorText2 set to null");
     errorText3 = null;
-    log("Reach Line No 5.1.15: errorText3 set to null");
     salesDetailsGrandTotal = 0;
-    log("Reach Line No 5.1.16: salesDetailsGrandTotal reset");
     extraAgreementGrandTotal = 0;
-    log("Reach Line No 5.1.17: extraAgreementGrandTotal reset");
     returnAgreementGrandTotal = 0;
-    log("Reach Line No 5.1.18: returnAgreementGrandTotal reset");
     lostAgreementGrandTotal = 0;
-    log("Reach Line No 5.1.19: lostAgreementGrandTotal reset");
     cancelAgreementGrandTotal = 0;
-    log("Reach Line No 5.1.20: cancelAgreementGrandTotal reset");
     cancelAgreementTotalAmount = 0;
-    log("Reach Line No 5.1.21: cancelAgreementTotalAmount reset");
     cancelAgreementLostGrandTotal = 0;
-    log("Reach Line No 5.1.22: cancelAgreementLostGrandTotal reset");
     cancelAgreementDepositReturnAmount = 0;
-    log("Reach Line No 5.1.23: cancelAgreementDepositReturnAmount reset");
     extraFiveGallonDepositQty = 0;
-    log("Reach Line No 5.1.24: extraFiveGallonDepositQty reset");
     extraFiveGallonFacilityQty = 0;
-    log("Reach Line No 5.1.25: extraFiveGallonFacilityQty reset");
     fiveGallonReturnQuantity = 0;
-    log("Reach Line No 5.1.26: fiveGallonReturnQuantity reset");
     lostDepositQuantity = 0;
-    log("Reach Line No 5.1.27: lostDepositQuantity reset");
     dsrSaleCount = 0;
-    log("Reach Line No 5.1.28: dsrSaleCount reset");
     soldFocBottles = 0;
-    log("Reach Line No 5.1.29: soldFocBottles reset");
     soldMfocBottles = 0;
-    log("Reach Line No 5.1.30: soldMfocBottles reset");
     numberOfCoupons = 0;
-    log("Reach Line No 5.1.31: numberOfCoupons reset");
     focSelectedCountCT.text = "0";
-    log("Reach Line No 5.1.32: focSelectedCountCT reset");
     mFocSelectedCountCT.text = "0";
-    log("Reach Line No 5.1.33: mFocSelectedCountCT reset");
     dsrReturnCount = 0;
-    log("Reach Line No 5.1.34: dsrReturnCount reset");
     couponViewMore = false;
-    log("Reach Line No 5.1.35: couponViewMore set to false");
     isAgreementGenerated = false;
-    log("Reach Line No 5.1.36: isAgreementGenerated set to false");
     checkGrandAmountEqual = false;
-    log("Reach Line No 5.1.37: checkGrandAmountEqual set to false");
     for (var element in petBottlesWithTissueList) {
-      log("Reach Line No 5.1.38: Clearing petBottlesWithTissueList item");
       element.isSelected = false;
       element.salesCount = 0;
     }
-    log("Reach Line No 5.1.39: petBottlesWithTissueList loop completed");
     for (var element in couponsDataList) {
-      log("Reach Line No 5.1.40: Clearing couponsDataList item");
       element.isSelected = false;
     }
-    log("Reach Line No 5.1.41: couponsDataList loop completed");
     notifyListeners();
-    log("Reach Line No 5.1.42: notifyListeners called");
   }
 
   clearProducts() {
@@ -5340,103 +5220,76 @@ print('ffffffffffffff');
   double taxableTotal = 0.0;
   double positiveOnlyGrandTotal = 0.0;
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
-    log("5.1.1: salesDetailsGrandTotalSum called");
     // RESET ALL VALUES
     salesDetailsGrandTotal = 0;
-    log("5.1.2: salesDetailsGrandTotal reset to 0");
     salesGrandTotal = 0.0;
-    log("5.1.3: salesGrandTotal reset to 0.0");
     totalSalesAmount = 0.0;
-    log("5.1.4: totalSalesAmount reset to 0.0");
     totalSalesOnly = 0.0;
-    log("5.1.5: totalSalesOnly reset to 0.0");
     vatValue = 0.0;
-    log("5.1.6: vatValue reset to 0.0");
     depositTotal = 0.0;
-    log("5.1.7: depositTotal reset to 0.0");
     taxableTotal = 0.0;
-    log("5.1.8: taxableTotal reset to 0.0");
     positiveOnlyGrandTotal = 0.0;
-    log("5.1.9: positiveOnlyGrandTotal reset to 0.0");
 
     bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
         (customerData.customerTaxCategory?.isEmpty ?? true));
-    log("5.1.10: isExcludingTax = $isExcludingTax");
 
     // ---------------------------------------------
     // 🧮 MULTI-COUPON SYSTEM
     // ---------------------------------------------
-    log("5.1.11: Starting MULTI-COUPON SYSTEM");
     int totalCouponUnits = selectedCoupons.fold(
       0,
       (sum, item) => sum + item.redeemedCount,
     );
-    log("5.1.12: totalCouponUnits = $totalCouponUnits");
 
     double couponDiscount = totalCouponUnits * customerData.customerPrice;
-    log("5.1.13: couponDiscount = $couponDiscount");
 
     // 💡 couponAmount used only for UI summaries (not discount)
     double couponAmountForSummary = selectedCoupons.fold(
       0.0,
       (sum, c) => sum + (c.leafPrice * c.redeemedCount),
     );
-    log("5.1.14: couponAmountForSummary = $couponAmountForSummary");
 
     // ---------------------------------------------
     // 🧮 STEP 1 — NORMAL PRODUCT TOTALS
     // ---------------------------------------------
-    log("5.1.15: Starting STEP 1 - NORMAL PRODUCT TOTALS");
     double productTotal = petBottlesWithTissueList
         .where((e) => e.isSelected)
         .fold(0.0,
             (total, product) => total + (product.price * product.salesCount));
-    log("5.1.16: productTotal = $productTotal");
 
     double couponProductsTotal = couponsDataList
         .where((e) => e.isSelected)
         .fold(0.0, (total, product) => total + product.couponPrice);
-    log("5.1.17: couponProductsTotal = $couponProductsTotal");
 
     // ---------------------------------------------
     // 🧾 STEP 2 — BASE TOTAL (NO VAT)
     // ---------------------------------------------
-    log("5.1.18: Starting STEP 2 - BASE TOTAL (NO VAT)");
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
         productTotal +
         couponProductsTotal +
         extraAgreementGrandTotal -
         returnAgreementGrandTotal -
         couponDiscount;
-    log("5.1.19: baseTotal = $baseTotal");
 
     // ---------------------------------------------
     // 🧱 STEP 3 — DEPOSITS (EXTRA, RETURN, LOST)
     // ---------------------------------------------
-    log("5.1.20: Starting STEP 3 - DEPOSITS");
 
     // EXTRA AGREEMENT DEPOSITS
-    log("5.1.21: Calculating EXTRA AGREEMENT DEPOSITS");
     double extraDeposit = extraFiveGallonTotalPrice;
-    log("5.1.22: extraDeposit = $extraDeposit");
 
     double extraItemsDeposit = getSelectedExtraAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
-    log("5.1.23: extraItemsDeposit = $extraItemsDeposit");
 
     // RETURN AGREEMENT DEPOSITS (NEGATIVE)
-    log("5.1.24: Calculating RETURN AGREEMENT DEPOSITS (NEGATIVE)");
     double returnDeposit = -returnFiveGallonTotalPrice;
-    log("5.1.25: returnDeposit = $returnDeposit");
 
     double returnItemsDeposit = getSelectedReturnAgreementItems()
         .where((item) => item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
-    log("5.1.26: returnItemsDeposit = $returnItemsDeposit");
 
     // LOST AGREEMENT — DEPOSIT
-    log("5.1.27: Calculating LOST AGREEMENT - DEPOSIT");
     // double lostDeposit =
     //     fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
     //
@@ -5444,82 +5297,59 @@ print('ffffffffffffff');
     //     .where((item) => item.plans == "Deposit")
     //     .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
      double lostDeposit = 0;
-    log("5.1.28: lostDeposit = $lostDeposit");
 
     double lostItemsDeposit = 0;
-    log("5.1.29: lostItemsDeposit = $lostItemsDeposit");
 
     // LOST AGREEMENT — FACILITY (Taxable)
-    log("5.1.30: Calculating LOST AGREEMENT - FACILITY (Taxable)");
     double lostFacility =
         fiveGallonLostFacility * customerData.fiveGallonBottle.depositPrice;
-    log("5.1.31: lostFacility = $lostFacility");
 
     double lostItemsFacility = getSelectedLostAgreementItems()
         .where((item) => item.plans == "Facility")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
-    log("5.1.32: lostItemsFacility = $lostItemsFacility");
 
     double lostAgreementTotalFacility = lostFacility + lostItemsFacility;
-    log("5.1.33: lostAgreementTotalFacility = $lostAgreementTotalFacility");
 
     // SUM OF ALL DEPOSITS
-    log("5.1.34: Calculating SUM OF ALL DEPOSITS");
     double totalDepositAmount = extraDeposit +
         extraItemsDeposit +
         returnDeposit +
         returnItemsDeposit +
         lostDeposit +
         lostItemsDeposit;
-    log("5.1.35: totalDepositAmount = $totalDepositAmount");
 
     // FOR CALCULATING VAT
-    log("5.1.36: Calculating VAT components");
     double extraDepositAmount = extraDeposit + extraItemsDeposit;
-    log("5.1.37: extraDepositAmount = $extraDepositAmount");
     double returnDepositAmount = returnDeposit + returnItemsDeposit;
-    log("5.1.38: returnDepositAmount = $returnDepositAmount");
 
     // ----------------------------------------
     // 🧮 STEP 4 — TAXABLE AMOUNT
     // ----------------------------------------
-    log("5.1.39: Starting STEP 4 - TAXABLE AMOUNT");
 
     double taxableAmount = baseTotal - extraDepositAmount - returnDepositAmount;
-    log("5.1.40: taxableAmount = $taxableAmount");
 
-    if (taxableAmount < 0) {
-      log("5.1.41: taxableAmount was negative, clamping to 0");
-      taxableAmount = 0;
-    }
-    log("5.1.42: Final taxableAmount = $taxableAmount");
+    if (taxableAmount < 0) taxableAmount = 0;
 
     // ----------------------------------------
     // ⚖️ STEP 5 — VAT CALCULATION
     // ----------------------------------------
-    log("5.1.43: Starting STEP 5 - VAT CALCULATION");
 
     double vatAmount = 0.0;
     double totalAfterVat = 0.0;
 
     if (isExcludingTax && taxableAmount > 0) {
-      log("5.1.44: Applying EXCLUDING tax calculation");
       vatAmount = taxableAmount * 0.05;
-      log("5.1.45: vatAmount = $vatAmount");
       totalAfterVat = baseTotal +
           vatAmount +
           lostAgreementTotalFacility +
           lostDeposit +
           lostItemsDeposit;
-      log("5.1.46: totalAfterVat (EXCLUDING) = $totalAfterVat");
     } else {
-      log("5.1.47: Applying INCLUDING tax calculation");
       // INCLUDING tax or zero taxable
       totalAfterVat = baseTotal +
           lostAgreementTotalFacility +
           lostDeposit +
           lostItemsDeposit;
-      log("5.1.48: totalAfterVat (INCLUDING) = $totalAfterVat");
     }
 
     // ----------------------------------------
@@ -5783,104 +5613,6 @@ print('ffffffffffffff');
     item.isSelected = false;
     notifyListeners();
   }
-
-  // ── Pet Bottle FOC controls ──────────────────────────────────────────────
-
-  Future<void> incrementProductFoc(
-    BuildContext context,
-    String productName,
-    String productId,
-    int maxApproved,
-  ) async {
-    final index = petBottlesWithTissueList
-        .indexWhere((e) => e.productName == productName);
-    if (index == -1) {
-      showWarningSnackBar(context, '⚠️ Product not found');
-      return;
-    }
-
-    final selectedId = await getUnifiedRouteId(context);
-    if (selectedId == null) {
-      showWarningSnackBar(context, '⚠️ Route ID not found');
-      return;
-    }
-    final int stockCount = await getStockCount(selectedId, productId);
-
-    if (petBottlesWithTissueList[index].focCount + 1 > maxApproved) {
-      showWarningSnackBar(
-        context,
-        '⚠️ Cannot exceed approved FOC count ($maxApproved)',
-      );
-      return;
-    }
-    if (petBottlesWithTissueList[index].focCount + 1 > stockCount) {
-      showWarningSnackBar(
-        context,
-        '⚠️ Only $stockCount items available in stock',
-      );
-      return;
-    }
-
-    petBottlesWithTissueList[index].focCount++;
-    petBottlesWithTissueList[index].focController.text =
-        petBottlesWithTissueList[index].focCount.toString();
-    notifyListeners();
-  }
-
-  Future<void> decrementProductFoc(
-    BuildContext context,
-    String productName,
-    String productId,
-  ) async {
-    final index = petBottlesWithTissueList
-        .indexWhere((e) => e.productName == productName);
-    if (index == -1) {
-      showWarningSnackBar(context, '⚠️ Product not found');
-      return;
-    }
-    if (petBottlesWithTissueList[index].focCount <= 0) return;
-
-    petBottlesWithTissueList[index].focCount--;
-    petBottlesWithTissueList[index].focController.text =
-        petBottlesWithTissueList[index].focCount.toString();
-    notifyListeners();
-  }
-
-  Future<void> setProductFocQuantity(
-    BuildContext context,
-    int quantity,
-    String productId,
-    int maxApproved,
-  ) async {
-    final index =
-        petBottlesWithTissueList.indexWhere((e) => e.productId == productId);
-    if (index == -1) return;
-
-    final selectedId = await getUnifiedRouteId(context);
-    if (selectedId == null) {
-      showWarningSnackBar(context, '⚠️ Route ID not found');
-      return;
-    }
-    final int stockCount = await getStockCount(selectedId, productId);
-
-    if (quantity > maxApproved) {
-      showWarningSnackBar(
-          context, '⚠️ Cannot exceed approved FOC count ($maxApproved)');
-      petBottlesWithTissueList[index].focCount = 0;
-      petBottlesWithTissueList[index].focController.text = '0';
-    } else if (quantity > stockCount) {
-      showWarningSnackBar(
-          context, '⚠️ Only $stockCount items available in stock');
-      petBottlesWithTissueList[index].focCount = 0;
-      petBottlesWithTissueList[index].focController.text = '0';
-    } else {
-      petBottlesWithTissueList[index].focCount = quantity;
-      petBottlesWithTissueList[index].focController.text = quantity.toString();
-    }
-    notifyListeners();
-  }
-
-  // ────────────────────────────────────────────────────────────────────────
 
   bool isAgreementGenerated = false;
   notifyAgreementPdf(bool value) {
@@ -7445,28 +7177,6 @@ print('ffffffffffffff');
       );
       index++;
     }
-
-    // ── Add approved FOC items (price = 0) to the bill ─────────────────────
-    final focPetBottles =
-        petBottlesWithTissueList.where((e) => e.focCount > 0).toList();
-    for (var product in focPetBottles) {
-      String productKey = "${baseTime}_foc_$index";
-      productsMap[productKey] = {
-        'AGREEMENT_TYPE': 'FOC',
-        'BILL_ID': "${customerData.route}_$key",
-        'PRODUCT_ID': product.productId,
-        'NAME': product.productName,
-        'IMAGE_URL': product.productImage,
-        'PRICE': 0,
-        'QUANTITY': product.focCount,
-        'PLAN': product.plans,
-        'CATEGORY': product.productCategory,
-        'PRODUCT_VAT_AMOUNT_TOTAL': 0,
-        'RETURN_PRODUCT_ID': product.returnProductId,
-      };
-      index++;
-    }
-    // ───────────────────────────────────────────────────────────────────────
 
     // for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
     //   productsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
@@ -14206,7 +13916,7 @@ print('ffffffffffffff');
             .where("SECTION", isEqualTo: section)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where("DELIVERY_DAY", arrayContainsAny: deliveryDays)
+            .where("DELIVERY_DAY", whereIn: deliveryDays)
             .get(),
 
         // Query 2: Completed bills in the date range
@@ -14347,7 +14057,7 @@ print('ffffffffffffff');
             .where("SECTION", isEqualTo: section)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where("DELIVERY_DAY", arrayContainsAny: deliveryDays)
+            .where("DELIVERY_DAY", whereIn: deliveryDays)
             .get(),
       ]);
 
@@ -14434,7 +14144,7 @@ print('ffffffffffffff');
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-            .where("DELIVERY_DAY", arrayContainsAny: deliveryDays)
+            .where("DELIVERY_DAY", whereIn: deliveryDays)
             .get(),
 
         // Stock transfer/bills in date range
