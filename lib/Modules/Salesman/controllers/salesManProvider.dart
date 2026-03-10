@@ -5616,6 +5616,104 @@ print('ffffffffffffff');
     notifyListeners();
   }
 
+  // ── Pet Bottle FOC controls ──────────────────────────────────────────────
+
+  Future<void> incrementProductFoc(
+    BuildContext context,
+    String productName,
+    String productId,
+    int maxApproved,
+  ) async {
+    final index = petBottlesWithTissueList
+        .indexWhere((e) => e.productName == productName);
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
+    }
+
+    final selectedId = await getUnifiedRouteId(context);
+    if (selectedId == null) {
+      showWarningSnackBar(context, '⚠️ Route ID not found');
+      return;
+    }
+    final int stockCount = await getStockCount(selectedId, productId);
+
+    if (petBottlesWithTissueList[index].focCount + 1 > maxApproved) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Cannot exceed approved FOC count ($maxApproved)',
+      );
+      return;
+    }
+    if (petBottlesWithTissueList[index].focCount + 1 > stockCount) {
+      showWarningSnackBar(
+        context,
+        '⚠️ Only $stockCount items available in stock',
+      );
+      return;
+    }
+
+    petBottlesWithTissueList[index].focCount++;
+    petBottlesWithTissueList[index].focController.text =
+        petBottlesWithTissueList[index].focCount.toString();
+    notifyListeners();
+  }
+///sreeee
+  Future<void> decrementProductFoc(
+    BuildContext context,
+    String productName,
+    String productId,
+  ) async {
+    final index = petBottlesWithTissueList
+        .indexWhere((e) => e.productName == productName);
+    if (index == -1) {
+      showWarningSnackBar(context, '⚠️ Product not found');
+      return;
+    }
+    if (petBottlesWithTissueList[index].focCount <= 0) return;
+
+    petBottlesWithTissueList[index].focCount--;
+    petBottlesWithTissueList[index].focController.text =
+        petBottlesWithTissueList[index].focCount.toString();
+    notifyListeners();
+  }
+
+  Future<void> setProductFocQuantity(
+    BuildContext context,
+    int quantity,
+    String productId,
+    int maxApproved,
+  ) async {
+    final index =
+        petBottlesWithTissueList.indexWhere((e) => e.productId == productId);
+    if (index == -1) return;
+
+    final selectedId = await getUnifiedRouteId(context);
+    if (selectedId == null) {
+      showWarningSnackBar(context, '⚠️ Route ID not found');
+      return;
+    }
+    final int stockCount = await getStockCount(selectedId, productId);
+
+    if (quantity > maxApproved) {
+      showWarningSnackBar(
+          context, '⚠️ Cannot exceed approved FOC count ($maxApproved)');
+      petBottlesWithTissueList[index].focCount = 0;
+      petBottlesWithTissueList[index].focController.text = '0';
+    } else if (quantity > stockCount) {
+      showWarningSnackBar(
+          context, '⚠️ Only $stockCount items available in stock');
+      petBottlesWithTissueList[index].focCount = 0;
+      petBottlesWithTissueList[index].focController.text = '0';
+    } else {
+      petBottlesWithTissueList[index].focCount = quantity;
+      petBottlesWithTissueList[index].focController.text = quantity.toString();
+    }
+    notifyListeners();
+  }
+
+  // ────────────────────────────────────────────────────────────────────────
+
   bool isAgreementGenerated = false;
   notifyAgreementPdf(bool value) {
     isAgreementGenerated = value;
