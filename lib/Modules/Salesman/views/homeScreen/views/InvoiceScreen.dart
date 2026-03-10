@@ -120,7 +120,12 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                   children: [
                     salesmanPro.isAgreementGenerated?Column(
                 children: [
-                ( provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice() ) ||((provider.selectedIndexforinvoice == 1)&&(widget.customerData.extraRequestedCount??0)> 0)||((widget.customerData.extraRequestedMFOCCount??0)> 0 && provider.selectedIndexforinvoice==1)
+                // ( provider.selectedIndexforinvoice == 1&&salesmanPro.shouldShowInvoice() ) ||((provider.selectedIndexforinvoice == 1)&&(widget.customerData.extraRequestedCount??0)> 0)||((widget.customerData.extraRequestedMFOCCount??0)> 0 && provider.selectedIndexforinvoice==1)
+                  provider.selectedIndexforinvoice == 1 &&
+                      (salesmanPro.shouldShowInvoice() ||
+                          (widget.customerData.extraRequestedCount??0) > 0 ||
+                          (widget.customerData.extraRequestedMFOCCount??0) > 0 ||
+                          salesmanPro.lostFocQuantity > 0)
                       ?
                   widget.customerData.creditCustomerStatus == "PENDING"||widget.customerData.creditCustomerStatus == ""||(widget.customerData.extraRequestedCount??0)> 0||(widget.customerData.extraRequestedMFOCCount??0)> 0?
 
