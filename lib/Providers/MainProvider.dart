@@ -1,3 +1,7 @@
+import 'dart:developer' as developer;
+import 'dart:developer';
+
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -2896,7 +2900,8 @@ class MainProvider with ChangeNotifier {
         for (var doc in billQuerySnapshot.docs) {
           final map = doc.data();
 
-          /// PRODUCTS
+          try {
+          // Parse products (only 'Accessories' category)
           final Map<String, ProductsModel> products = {};
 
           if (map['PRODUCTS'] != null &&
@@ -2956,7 +2961,7 @@ class MainProvider with ChangeNotifier {
             products: products,
             isExpanded: false,
             totalPrice: safeDouble(map["TOTAL_PRICE"]),
-            serviceDay: safeString(map["DELIVERY_DAY"]),
+            serviceDay: map["DELIVERY_DAY"] is List ? List<dynamic>.from(map["DELIVERY_DAY"]) : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
             email: safeString(map["EMAIL_ID"]),
             addedByName: safeString(map['ADDED_BY_NAME']),
             addedBy: safeString(map['ADDED_ADMIN_TYPE']),
@@ -2965,6 +2970,10 @@ class MainProvider with ChangeNotifier {
             focBottles: safeInt(map["FOC_BOTTLES"]),
             addedById: map['ADDED_BY_ID'] ?? '',
           ));
+          } catch (e) {
+            log("Error parsing service agreement: $e");
+            continue;
+          }
         }
 
         /// COPY TO FILTER LIST
@@ -3165,7 +3174,7 @@ class MainProvider with ChangeNotifier {
             products: products,
             isExpanded: false,
             totalPrice: safeDouble(map["TOTAL_PRICE"]),
-            serviceDay: map["DELIVERY_DAY"] ?? '',
+            serviceDay: map["DELIVERY_DAY"] is List ? List<dynamic>.from(map["DELIVERY_DAY"]) : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
             email: map["EMAIL_ID"] ?? '',
             addedByName: map['ADDED_BY_NAME'] ?? '',
             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
@@ -3291,7 +3300,7 @@ class MainProvider with ChangeNotifier {
             products: products,
             isExpanded: false,
             totalPrice: map["TOTAL_PRICE"] ?? 0,
-            serviceDay: map["DELIVERY_DAY"] ?? '',
+            serviceDay: map["DELIVERY_DAY"] is List ? List<dynamic>.from(map["DELIVERY_DAY"]) : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
             email: map["EMAIL_ID"] ?? '',
             addedByName: map['ADDED_BY_NAME'] ?? '',
             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',

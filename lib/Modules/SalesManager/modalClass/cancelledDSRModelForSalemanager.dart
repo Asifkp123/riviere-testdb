@@ -19,7 +19,7 @@ class CancelledDsrModelForSalesManager {
    String customerPhone;
    DateTime addedDate;
    String whatsappNumber;
-   String serviceDay;
+   List<dynamic> serviceDay;
    String email;
    String location;
    String street;
@@ -86,7 +86,7 @@ class DsrClearanceRequestsModelForSM {
    String customerPhone;
    DateTime addedDate;
    String whatsappNumber;
-   String serviceDay;
+   List<dynamic> serviceDay;
    String email;
    String location;
    String street;

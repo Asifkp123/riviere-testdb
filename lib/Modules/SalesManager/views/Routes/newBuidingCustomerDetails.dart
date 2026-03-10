@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -21,6 +22,39 @@ class NewBuildingCustomerDetailScreen extends StatelessWidget {
   NewBuildingCustomerDetailScreen({
     super.key,required this.enquiry,required this.addedRegion
   });
+
+  String getNextDeliveryDate(List<dynamic> deliveryDays) {
+    DateTime today = DateTime.now();
+  
+    Map<String, int> weekDays = {
+      "Monday": DateTime.monday,
+      "Tuesday": DateTime.tuesday,
+      "Wednesday": DateTime.wednesday,
+      "Thursday": DateTime.thursday,
+      "Friday": DateTime.friday,
+      "Saturday": DateTime.saturday,
+      "Sunday": DateTime.sunday,
+    };
+  
+    List<int> deliveryWeekDays =
+        deliveryDays.map((day) => weekDays[day]!).toList();
+  
+    // Start from tomorrow
+    DateTime nextDate = today.add(const Duration(days: 1));
+  
+    for (int i = 0; i < 7; i++) {
+      if (deliveryWeekDays.contains(nextDate.weekday)) {
+        String day = nextDate.day.toString().padLeft(2, '0');
+        String month = nextDate.month.toString().padLeft(2, '0');
+        String year = nextDate.year.toString();
+  
+        return "$day/$month/$year";
+      }
+      nextDate = nextDate.add(const Duration(days: 1));
+    }
+  
+    return "";
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -314,9 +348,11 @@ class NewBuildingCustomerDetailScreen extends StatelessWidget {
                                 ],
                               ),
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
+                                    flex: 3,
                                     child: SizedBox(
                                       child: Column(
                                         crossAxisAlignment:
@@ -329,13 +365,14 @@ class NewBuildingCustomerDetailScreen extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: enquiry.deliveryDay, fontSize: font14),
+                                              text: enquiry.deliveryDay.join(','), fontSize: font14),
                                         ],
                                       ),
                                     ),
                                   ),
+                                  const SizedBox(width: 15),
                                   Expanded(
-                                    child: SizedBox(
+                                    flex: 2,
                                       child: Column(
                                         crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -347,11 +384,10 @@ class NewBuildingCustomerDetailScreen extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: "12/12/2024", fontSize: font14),
+                                              text: getNextDeliveryDate(enquiry.deliveryDay), fontSize: font14),
                                         ],
                                       ),
-                                    ),
-                                  )
+                                  ),
                                 ],
                               ),
                               sizedBoxHT10,

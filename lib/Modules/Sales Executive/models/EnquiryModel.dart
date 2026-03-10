@@ -34,7 +34,7 @@ class EnquiryModel {
   DateTime followUpDate;
   DateTime followedUpDate;
   String whatsappNumber;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String email;
   String location;
   String street;
@@ -110,7 +110,8 @@ class EnquiryModel {
       "12345",
       "Residence Customer",
       "Dummy Building",
-        "1234567890",3,
+      "1234567890",
+      3,
       "John Doe",
       "1234567890",
       "CT1740056145380",
@@ -130,17 +131,26 @@ class EnquiryModel {
       DateTime.now(),
       DateTime.now().add(const Duration(days: 7)),
       DateTime.now().add(const Duration(days: 7)),
-      "+4444444443"
-     "MONDAY",
+      "+4444444443",
+      ["MONDAY"],
       "abc@gmail.com",
       "Dubai",
       "tfdfdf",
       "hgggggg",
       "hgggggg",
       "testtt",
-      "tesdd1",
-        2.43333333,
-        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",'','','',''
+      2.43333333,
+      3.555555,
+      "Salesman",
+      'Dubai',
+      'Near Mosque',
+      "Ssasddd",
+      "",
+      "Section A",
+      '',
+      '',
+      '',
+      ''
 
     );
   }
@@ -181,7 +191,7 @@ class EnquiryModel {
       order.orderByDate.add(const Duration(days: 7)),
       order.orderByDate.add(const Duration(days: 7)),
         order.whatsappNumber,
-      order.serviceDay,
+      _parseList(order.serviceDay),
       order.email,
       order.location,
       order.street,
@@ -224,7 +234,7 @@ class EnquiryModel {
         DateTime.now().add(const Duration(days: 7)),
         DateTime.now().add(const Duration(days: 7)),
         order.whatsappNumber,
-        order.serviceDay,
+        _parseList(order.serviceDay),
         order.email,
         order.location,
         order.street,
@@ -264,7 +274,7 @@ class EnquiryModel {
     DateTime.now().add(const Duration(days: 7)),
     DateTime.now().add(const Duration(days: 7)),
         order.whatsappNumber,
-        order.serviceDay,
+        _parseList(order.serviceDay),
         order.email,
         order.location,
         order.street,
@@ -303,7 +313,7 @@ class EnquiryModel {
       DateTime.now().add(const Duration(days: 7)),
       DateTime.now().add(const Duration(days: 7)),
         order.customerWhatsappNumber??"",
-        order.customerDeliveryDate??"",
+        _parseList(order.customerDeliveryDate),
         order.customerEmail??"",
         order.customerLocation??"",
         order.customerStreetName??"",
@@ -341,7 +351,7 @@ class EnquiryModel {
       DateTime.now().add(const Duration(days: 7)),
       DateTime.now().add(const Duration(days: 7)),
       order.customerwhatsapp??"",
-      order.deliveryTime??"",
+      _parseList(order.deliveryTime),
       order.customerEmail??"",
       order.customerlocation??"",
       order.customerstreet??"",
@@ -380,7 +390,7 @@ class EnquiryModel {
      customer.followUpDate.toDate(),
      customer.followUpDate.toDate(),
        customer.whatsappNumber,
-     customer.deliveryDay,
+     _parseList(customer.deliveryDay),
       customer.emailId,
        customer.location,
       customer.streetName,
@@ -431,7 +441,7 @@ class EnquiryModel {
         _parseDate(map["FOLLOWED_UP_DATE"]),
 
         _parseString(map["WHATSAPP_NUMBER"]),
-        _parseString(map["SERVICE_DAY"]),
+        _parseList(map["SERVICE_DAY"]),
         _parseString(map["EMAIL"]),
         _parseString(map["LOCATION"]),
         _parseString(map["STREET"]),
@@ -461,6 +471,7 @@ class EnquiryModel {
   static String _parseString(dynamic value) {
     if (value == null) return '';
     if (value is String) return value;
+    if (value is List) return value.join(', ');
     if (value is int || value is double) return value.toString();
     return value.toString(); // Fallback for other types
   }
@@ -496,6 +507,16 @@ class EnquiryModel {
     }
 
     return DateTime.now();
+  }
+
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(', ').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [value.toString()];
   }
   // Factory Constructor to create an object from a Map
   // factory EnquiryModel.fromMap(Map<String, dynamic> map) {
@@ -576,6 +597,7 @@ class EnquiryModel {
       "PAYMENT_MODE": paymentMode,
       "PAYMENT_TERM": paymentTerm,
       "CURRENT_SUPPLIER": currentSupplier,
+      "SERVICE_DAY": serviceDay,
     };
   }
 }
@@ -624,7 +646,7 @@ class AdminEnquiryModel {
   DateTime enquiryDate;
   DateTime followUpDate;
   String whatsappNumber;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String email;
   String location;
   String street;
@@ -724,7 +746,7 @@ class AdminEnquiryModel {
       DateTime.now(),
       DateTime.now().add(const Duration(days: 7)),
       "+4444444443",
-      "MONDAY",
+      ["MONDAY"],
       "abc@gmail.com",
       "Dubai",
       "tfdfdf",
@@ -784,7 +806,7 @@ class AdminEnquiryModel {
       order.orderByDate,
       order.orderByDate.add(const Duration(days: 7)),
       order.whatsappNumber,
-      order.serviceDay,
+      _parseList(order.serviceDay),
       order.email,
       order.location,
       order.street,
@@ -833,7 +855,7 @@ class AdminEnquiryModel {
         order.addedDate,
         DateTime.now().add(const Duration(days: 7)),
         order.whatsappNumber,
-        order.serviceDay,
+        _parseList(order.serviceDay),
         order.email,
         order.location,
         order.street,
@@ -883,7 +905,7 @@ class AdminEnquiryModel {
         order.addedDate,
         DateTime.now().add(const Duration(days: 7)),
         order.whatsappNumber,
-        order.serviceDay,
+        _parseList(order.serviceDay),
         order.email,
         order.location,
         order.street,
@@ -916,7 +938,7 @@ class AdminEnquiryModel {
         order.customerBuildingName ?? '',
         order.customerId ?? '',
         order.customerName ?? '',
-        order.customerMobileNumber != null ? [order.customerMobileNumber!] : [], // Ensure non-null
+        order.customerMobileNumber != null ? [order.customerMobileNumber.toString()] : [], // Ensure non-null
         order.customerId ?? '',
         order.customerRoute ?? '',
         order.customerBuildingNumber ?? '','',
@@ -933,7 +955,7 @@ class AdminEnquiryModel {
         DateTime.now(),
         DateTime.now().add(const Duration(days: 7)),
         order.customerWhatsappNumber ?? "",
-        order.customerDeliveryDate ?? "",
+        _parseList(order.customerDeliveryDate),
         order.customerEmail ?? "",
         order.customerLocation ?? "",
         order.customerStreetName ?? "",
@@ -983,7 +1005,7 @@ class AdminEnquiryModel {
         DateTime.now(),
         DateTime.now().add(const Duration(days: 7)),
         order.customerwhatsapp ?? "",
-        order.deliveryTime ?? "",
+        _parseList(order.deliveryTime),
         order.customerEmail ?? "",
         order.customerlocation ?? "",
         order.customerstreet ?? "",
@@ -1035,7 +1057,7 @@ class AdminEnquiryModel {
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
-        _parseString(map["DELIVERY_DAY"]),
+        _parseList(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
         _parseString(map["LOCATION"]),
         _parseString(map["STREET_NAME"]),
@@ -1087,7 +1109,7 @@ class AdminEnquiryModel {
         DateTime.now(), // enquiryDate
         DateTime.now(), // followUpDate
         "",          // whatsappNumber
-        "",          // serviceDay
+        [],          // serviceDay
         "",          // email
         "",          // location
         "",          // street
@@ -1133,6 +1155,24 @@ class AdminEnquiryModel {
     if (value is int) return value.toDouble();
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
+  }
+
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(', ').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return value != null ? [value.toString()] : [];
+  }
+
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is Timestamp) return value.toDate();
+    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+    if (value is String) return DateTime.tryParse(value) ?? DateTime.now();
+    return DateTime.now();
   }
 
   static List<String> _parseStringList(dynamic value) {

@@ -108,7 +108,7 @@ class DSRClearanceReportScreen extends StatelessWidget {
             report.customerName,
             report.customerId,
             report.customerPhone,
-            report.serviceDay,
+            report.serviceDay.toString(),
             report.dsrBottle.toString(),
             report.location,
             report.buildingName,

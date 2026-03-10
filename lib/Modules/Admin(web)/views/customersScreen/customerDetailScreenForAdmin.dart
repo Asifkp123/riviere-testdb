@@ -170,7 +170,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
     ];
 
     final List<Widget> column2ExpandedItems = [
-      _buildInfoItem(label: 'Service Day', value: customer!.serviceDay),
+      _buildInfoItem(label: 'Service Day', value: customer!.serviceDay.join(', ')),
       _buildInfoItem(label: 'Region', value: customer!.region),
       _buildInfoItem(label: 'Main Road', value: customer!.mainRoad),
       _buildInfoItem(label: 'Salesman', value: 'Not Set'),

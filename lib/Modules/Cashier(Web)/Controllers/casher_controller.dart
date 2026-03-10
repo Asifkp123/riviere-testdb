@@ -4783,7 +4783,7 @@ class CashierProvider with ChangeNotifier {
           'coolerAmnt': 0.0,
           'pumpAmnt': 0.0,
           'dispenserAmnt': 0.0,
-          'petBottleTissueAmnt': 0.0,
+          'petBottleTissueQty': 0.0,
           'totalSalesAmount': 0.0, // Grand Total Revenue
         };
       }
@@ -4913,7 +4913,6 @@ class CashierProvider with ChangeNotifier {
         else if (coupon > 0) {
           String couponName = (data["COUPON_NAME"] ?? "").toString().trim();
           if (couponName.isEmpty) couponName = "Coupon";
-
           allCoupons.add(couponName);
           var staffEntry = staffData[staffId]!;
           if (!staffEntry.containsKey('coupons')) {
@@ -4922,7 +4921,6 @@ class CashierProvider with ChangeNotifier {
           var coupons = staffEntry['coupons'] as Map<String, double>;
           coupons[couponName] = (coupons[couponName] ?? 0) + coupon;
         }
-
         // --- Process Coupon Book Data (COUPON_DATA) ---
         if (data['COUPON_DATA'] != null && data['COUPON_DATA'] is Map) {
           final couponDataMap = data['COUPON_DATA'] as Map<String, dynamic>;
@@ -4953,11 +4951,9 @@ class CashierProvider with ChangeNotifier {
             }
           }
         }
-
         // --- Process FOC Data ---
         double focBottles = (data["FOC_BOTTLES"] ?? 0).toDouble();
         double mFocBottles = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-
         // Add to FOC structure
         if (focBottles > 0 || mFocBottles > 0) {
           var staffEntry = staffData[staffId]!;
@@ -5003,7 +4999,7 @@ class CashierProvider with ChangeNotifier {
                     'totalSalesAmount': 0.0,
                     'pumpAmnt': 0.0,
                     'dispenserAmnt': 0.0,
-                    'petBottleTissueAmnt': 0.0,
+                    'petBottleTissueQty': 0.0,
                     'coolerQty': 0.0,
                     'coolerAmnt': 0.0,
                   });
@@ -5060,8 +5056,8 @@ class CashierProvider with ChangeNotifier {
                 // PET / Tissue
                 else if (category.replaceAll(" ", "").contains("PETBOTTLE") ||
                     category.contains("TISSUE")) {
-                  staffEntry['petBottleTissueAmnt'] =
-                      (staffEntry['petBottleTissueAmnt'] as double) + qty;
+                  staffEntry['petBottleTissueQty'] =
+                      (staffEntry['petBottleTissueQty'] as double) + qty;
                 }
 
                 // Cooler
@@ -5115,7 +5111,7 @@ class CashierProvider with ChangeNotifier {
       columnTotals['COOLER_AMNT'] = 0;
       columnTotals['PUMP_AMNT'] = 0;
       columnTotals['DISPENSER_AMNT'] = 0;
-      columnTotals['PET_TISSUE_AMNT'] = 0;
+      columnTotals['PET_TISSUE_QTY'] = 0;
       columnTotals['TOTAL_SALES'] = 0;
 
       for (var staff in staffToProcess) {
@@ -5127,6 +5123,7 @@ class CashierProvider with ChangeNotifier {
           'route': entry['route'], // Pass route
           'total': entry['total'], // This is double
         };
+
         columnTotals['total'] =
             (columnTotals['total']!) + (entry['total'] as double);
 
@@ -5206,21 +5203,25 @@ class CashierProvider with ChangeNotifier {
         // Add Other Products
         double pumpAmnt = (entry['pumpAmnt'] as double?) ?? 0;
         double dispenserAmnt = (entry['dispenserAmnt'] as double?) ?? 0;
-        double petTissueAmnt = (entry['petBottleTissueAmnt'] as double?) ?? 0;
+
+        // double petTissueAmnt = (entry['petBottleTissueAmnt'] as double?) ?? 0;
+        double petTissueQty = (entry['petBottleTissueQty'] as double?) ?? 0;
 
         row['PUMP_AMNT'] = pumpAmnt;
         row['DISPENSER_AMNT'] = dispenserAmnt;
-        row['PET_TISSUE_AMNT'] = petTissueAmnt;
+        // row['PET_TISSUE_AMNT'] = petTissueAmnt;
+        row['PET_TISSUE_QTY'] = petTissueQty;
 
         columnTotals['PUMP_AMNT'] = (columnTotals['PUMP_AMNT']!) + pumpAmnt;
         columnTotals['DISPENSER_AMNT'] =
             (columnTotals['DISPENSER_AMNT']!) + dispenserAmnt;
-        columnTotals['PET_TISSUE_AMNT'] =
-            (columnTotals['PET_TISSUE_AMNT']!) + petTissueAmnt;
-
+        // columnTotals['PET_TISSUE_AMNT'] =
+        //     (columnTotals['PET_TISSUE_AMNT']!) + petTissueAmnt;
+        columnTotals['PET_TISSUE_QTY'] =
+            (columnTotals['PET_TISSUE_QTY']!) + petTissueQty;
         // Add Total Sales
         double depositAmount = (entry['depositAmount'] as double?) ?? 0;
-           // + PUMP + DISPENSER + PET_TISSUE
+        // + PUMP + DISPENSER + PET_TISSUE
         double finalTotal = total5GallonSalesAmount +
             totalCouponBookAmount +
             depositAmount +
@@ -5228,7 +5229,7 @@ class CashierProvider with ChangeNotifier {
             coolerAmnt +
             pumpAmnt +
             dispenserAmnt +
-            petTissueAmnt;
+            petTissueQty;
 
         row['TOTAL_SALES'] = finalTotal;
         columnTotals['TOTAL_SALES'] =
@@ -5265,6 +5266,7 @@ class CashierProvider with ChangeNotifier {
       if (selectedCashierDateTime == null) return;
       isExcelLoading = true;
       notifyListeners();
+
 
       // 1. Fetch Data
       List<SearchSalesmanDetailsModel> staffToProcess;
@@ -5355,7 +5357,7 @@ class CashierProvider with ChangeNotifier {
           'coolerAmnt': 0.0,
           'pumpAmnt': 0.0,
           'dispenserAmnt': 0.0,
-          'petBottleTissueAmnt': 0.0,
+          'petBottleTissueQty': 0.0,
           'totalSalesAmount': 0.0,
         };
       }
@@ -5729,10 +5731,12 @@ class CashierProvider with ChangeNotifier {
                 } else if (nameUpper.contains("MINI WATER DISPENSER")) {
                   staffEntry['dispenserAmnt'] =
                       (staffEntry['dispenserAmnt'] as double) + vatAmount;
-                } else if (categoryUpper.contains("PET BOTTLE") ||
+                } else if (categoryUpper
+                        .replaceAll(" ", "")
+                        .contains("PETBOTTLE") ||
                     categoryUpper.contains("TISSUE")) {
-                  staffEntry['petBottleTissueAmnt'] =
-                      (staffEntry['petBottleTissueAmnt'] as double) + vatAmount;
+                  staffEntry['petBottleTissueQty'] =
+                      (staffEntry['petBottleTissueQty'] as double) + qty;
                 } else if (nameUpper.contains("HOT & COOL DISPENSER")) {
                   staffEntry['coolerQty'] =
                       (staffEntry['coolerQty'] as double) + qty;
@@ -5776,7 +5780,7 @@ class CashierProvider with ChangeNotifier {
       columnTotals['COOLER_AMNT'] = 0;
       columnTotals['PUMP_AMNT'] = 0;
       columnTotals['DISPENSER_AMNT'] = 0;
-      columnTotals['PET_TISSUE_AMNT'] = 0;
+      columnTotals['PET_TISSUE_QTY'] = 0;
       columnTotals['TOTAL_SALES'] = 0;
 
       columnTotals['DEPOSIT_QTY'] = 0;
@@ -5787,7 +5791,7 @@ class CashierProvider with ChangeNotifier {
       columnTotals['COOLER_AMNT'] = 0;
       columnTotals['PUMP_AMNT'] = 0;
       columnTotals['DISPENSER_AMNT'] = 0;
-      columnTotals['PET_TISSUE_AMNT'] = 0;
+      columnTotals['PET_TISSUE_QTY'] = 0;
       columnTotals['TOTAL_SALES'] = 0;
 
       for (var staff in staffToProcess) {
@@ -5851,7 +5855,7 @@ class CashierProvider with ChangeNotifier {
 
         double pumpAmnt = (entry['pumpAmnt'] as double?) ?? 0;
         double dispenserAmnt = (entry['dispenserAmnt'] as double?) ?? 0;
-        double petTissueAmnt = (entry['petBottleTissueAmnt'] as double?) ?? 0;
+        double petTissueQty = (entry['petBottleTissueQty'] as double?) ?? 0;
 
         // Formula specified by User:
         // 5 GALLON (qty*unit) + COUPON (qty*unit) + DEPOSIT + LOSS + COOLER
@@ -5863,7 +5867,7 @@ class CashierProvider with ChangeNotifier {
             coolerAmnt +
             pumpAmnt +
             dispenserAmnt +
-            petTissueAmnt;
+            petTissueQty;
 
         print(
             "====== TOTAL SALES EXCEL CALCULATION for ${entry['staffName']} ======");
@@ -5875,7 +5879,7 @@ class CashierProvider with ChangeNotifier {
         print("Cooler Sale Amount: \$${coolerAmnt}");
         print("Pump Amount: \$${pumpAmnt}");
         print("Dispenser Amount: \$${dispenserAmnt}");
-        print("Pet Bottle & Tissue Amount: \$${petTissueAmnt}");
+        print("Pet Bottle & Tissue Amount: \$${petTissueQty}");
         print(
             "---------------------------------------------------------------");
         print("FINAL TOTAL ADDED TO CELL: \$${finalTotal}");
@@ -5885,6 +5889,10 @@ class CashierProvider with ChangeNotifier {
         row['TOTAL_SALES'] = finalTotal;
         columnTotals['TOTAL_SALES'] =
             (columnTotals['TOTAL_SALES']!) + finalTotal;
+
+        row['PET_TISSUE_QTY'] = petTissueQty;
+        columnTotals['PET_TISSUE_QTY'] =
+            (columnTotals['PET_TISSUE_QTY']!) + petTissueQty;
 
         dataRows.add(row);
       }
@@ -6031,7 +6039,7 @@ class CashierProvider with ChangeNotifier {
             'coolerAmnt': 0.0,
             'pumpAmnt': 0.0,
             'dispenserAmnt': 0.0,
-            'petBottleTissueAmnt': 0.0,
+            'petBottleTissueQty': 0.0,
             'totalSalesAmount': 0.0,
             'depositQty': 0.0,
             'depositAmount': 0.0,
@@ -6189,7 +6197,7 @@ class CashierProvider with ChangeNotifier {
                   entry['dispenserAmnt'] += vat;
                 } else if (cat.contains("PET BOTTLE") ||
                     cat.contains("TISSUE")) {
-                  entry['petBottleTissueAmnt'] += vat;
+                  entry['petBottleTissueQty'] += q;
                 } else if (name.contains("HOT & COOL DISPENSER")) {
                   entry['coolerQty'] += q;
                   entry['coolerAmnt'] += vat;
@@ -6218,7 +6226,7 @@ class CashierProvider with ChangeNotifier {
         'COOLER_AMNT': 0,
         'PUMP_AMNT': 0,
         'DISPENSER_AMNT': 0,
-        'PET_TISSUE_AMNT': 0,
+        'PET_TISSUE_QTY': 0,
         'TOTAL_SALES': 0
       };
       for (var p in sortedPrices) colTotals[p] = 0;
@@ -6270,7 +6278,7 @@ class CashierProvider with ChangeNotifier {
         row['COOLER_AMNT'] = entry['coolerAmnt'];
         row['PUMP_AMNT'] = entry['pumpAmnt'];
         row['DISPENSER_AMNT'] = entry['dispenserAmnt'];
-        row['PET_TISSUE_AMNT'] = entry['petBottleTissueAmnt'];
+        row['PET_TISSUE_QTY'] = entry['petBottleTissueQty'];
 
         colTotals['DEPOSIT_QTY'] =
             (colTotals['DEPOSIT_QTY']!) + entry['depositQty'];
@@ -6287,8 +6295,8 @@ class CashierProvider with ChangeNotifier {
         colTotals['PUMP_AMNT'] = (colTotals['PUMP_AMNT']!) + entry['pumpAmnt'];
         colTotals['DISPENSER_AMNT'] =
             (colTotals['DISPENSER_AMNT']!) + entry['dispenserAmnt'];
-        colTotals['PET_TISSUE_AMNT'] =
-            (colTotals['PET_TISSUE_AMNT']!) + entry['petBottleTissueAmnt'];
+        colTotals['PET_TISSUE_QTY'] =
+            (colTotals['PET_TISSUE_QTY']!) + entry['petBottleTissueQty'];
 
         double finalTotal =
             entry['totalSalesAmount'] + entry['depositAmount'] + cbAmt;
@@ -18726,7 +18734,7 @@ class CashierProvider with ChangeNotifier {
   //   }
   // }
 
-    Future<void> prepareSalesByCashSummaryForScreen({
+  Future<void> prepareSalesByCashSummaryForScreen({
     String? staffName,
     List<String>? staffRoutes,
     String? fromWhere,
@@ -18762,7 +18770,7 @@ class CashierProvider with ChangeNotifier {
             'PET_TISSUE_AMNT': 0.0,
             'TOTAL_CASH_NO_VAT': 0.0,
             'VAT_COLLECTED': 0.0,
-            'CARD_SALES': 0.0,
+            'CARD_SALE_QTY': 0.0,
             'TOTAL_CASH': 0.0,
             'ROUND_OFF': 0.0,
             'EXCESS_SHORT': 0.0,
@@ -18773,25 +18781,50 @@ class CashierProvider with ChangeNotifier {
             (salesmanGroups[id]![field] ?? 0.0) + value;
       }
 
+      // Determine the resolved staff ID to filter on when in staff view.
+      String resolvedFilterId =
+          staffId != null && staffId.isNotEmpty ? staffId : searchStaffId;
+      if (!isRouteReportSelected &&
+          resolvedFilterId.isNotEmpty &&
+          resolvedFilterId != "All") {
+        try {
+          final staff = searchedSalesMansList.firstWhere(
+            (item) =>
+                item.staffId == resolvedFilterId ||
+                item.docId == resolvedFilterId,
+          );
+          resolvedFilterId = staff.staffId;
+        } catch (_) {}
+      }
+
       /// ================= PRELOAD STAFF =================
-
       List<SearchSalesmanDetailsModel> staffToProcess = [];
-
       if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
-        final mockStaff = SearchSalesmanDetailsModel(
-            staffId, staffId, searchStaffName, '', [], [], '', '', true, 0.0, '');
+        final mockStaff = SearchSalesmanDetailsModel(staffId, staffId,
+            searchStaffName, '', [], [], '', '', true, 0.0, '');
         staffToProcess = [mockStaff];
       } else {
-        staffToProcess = isRouteReportSelected
-            ? searchedSalesMansList
-            : searchedSalesMansList.where((s) => s.isSelected).toList();
+        if (!isRouteReportSelected &&
+            resolvedFilterId.isNotEmpty &&
+            resolvedFilterId != "All") {
+          staffToProcess = searchedSalesMansList
+              .where((s) =>
+                  s.staffId == resolvedFilterId || s.docId == resolvedFilterId)
+              .toList();
+        } else {
+          staffToProcess = isRouteReportSelected
+              ? searchedSalesMansList
+              : searchedSalesMansList.where((s) => s.isSelected).toList();
+        }
       }
 
       for (var staff in staffToProcess) {
         final sid = staff.staffId;
         final sname = staff.staffName;
-        final sroute =
-        staff.routeNumber.isNotEmpty ? staff.routeNumber.first.toString() : '';
+        print("wevjnbjk " + sname);
+        final sroute = staff.routeNumber.isNotEmpty
+            ? staff.routeNumber.first.toString()
+            : '';
 
         updateSalesmanData(sid, sname, sroute, 'CASH_SALE_QTY', 0);
       }
@@ -18801,8 +18834,8 @@ class CashierProvider with ChangeNotifier {
       todayBillsMap.forEach((billId, billData) {
         final String sid = (billData['ADDED_BY_ID'] ?? 'Unknown').toString();
         final String sname =
-        (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
-            .toString();
+            (billData['ADDED_BY_NAME'] ?? billData['STAFF_NAME'] ?? 'Unknown')
+                .toString();
         final String sroute = (billData['ROUTE_NUMBER'] ?? '').toString();
 
         /// PAYMENT TYPE
@@ -18822,13 +18855,12 @@ class CashierProvider with ChangeNotifier {
         final List<dynamic> couponDetailsList =
             (billData['COUPON_DETAILS'] as List?) ?? [];
 
-        double filled =
-        (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
+        double filled = (billData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toDouble();
 
         double couponCount = couponDetailsList.fold(
             0.0,
-                (sum, entry) =>
-            sum +
+            (sum, entry) =>
+                sum +
                 ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
                     .toDouble());
 
@@ -18853,11 +18885,9 @@ class CashierProvider with ChangeNotifier {
         //
         // updateSalesmanData(sid, sname, sroute, 'VAT_COLLECTED', vat);
 
-        double customerPrice =
-        (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
+        double customerPrice = (billData['CUSTOMER_PRICE'] ?? 0).toDouble();
 
-        double unitPrice =
-        (billData['UNIT_PRICE'] ?? customerPrice).toDouble();
+        double unitPrice = (billData['UNIT_PRICE'] ?? customerPrice).toDouble();
 
         double qty = filled - couponCount;
 
@@ -18883,8 +18913,7 @@ class CashierProvider with ChangeNotifier {
 
         double cashFromBill = (billData['CASH'] ?? 0).toDouble();
         if (cashFromBill > 0) {
-          updateSalesmanData(
-              sid, sname, sroute, 'TOTAL_CASH', cashFromBill);
+          updateSalesmanData(sid, sname, sroute, 'TOTAL_CASH', cashFromBill);
         }
 
         if (isCash) {
@@ -18898,7 +18927,7 @@ class CashierProvider with ChangeNotifier {
 
         if (isCard) {
           updateSalesmanData(
-              sid, sname, sroute, 'CARD_SALES', filled - couponCount);
+              sid, sname, sroute, 'CARD_SALE_QTY', filled - couponCount);
         }
 
         /// PRODUCT CATEGORY SALES
@@ -18928,7 +18957,7 @@ class CashierProvider with ChangeNotifier {
         /// BOTTLE DEPOSIT
         if (billData['FIVE_GALLON_BOTTLE'] is Map) {
           double depQty =
-          (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
+              (billData['FIVE_GALLON_BOTTLE']['DEPOSIT'] ?? 0).toDouble();
 
           updateSalesmanData(sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty);
         }
@@ -18941,8 +18970,8 @@ class CashierProvider with ChangeNotifier {
         final sname = (data['ADDED_BY_NAME'] ?? 'Unknown').toString();
         final sroute = (data['ROUTE_NUMBER'] ?? '').toString();
 
-        updateSalesmanData(
-            sid, sname, sroute, 'LOSS_CHARGE', (data['TOTAL_PRICE'] ?? 0).toDouble());
+        updateSalesmanData(sid, sname, sroute, 'LOSS_CHARGE',
+            (data['TOTAL_PRICE'] ?? 0).toDouble());
       });
 
       /// ================= FINALIZE TOTALS =================
@@ -18964,26 +18993,29 @@ class CashierProvider with ChangeNotifier {
         if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
           if (sid != staffId) continue;
         } else if (!isRouteReportSelected &&
-            searchStaffId.isNotEmpty &&
-            searchStaffId != "All") {
-          if (sid != searchStaffId) continue;
+            resolvedFilterId.isNotEmpty &&
+            resolvedFilterId != "All") {
+          if (sid != resolvedFilterId) continue;
         }
 
         var results = await Future.wait([
-          db.collection("SHORTAGE_OR_EXCESS")
+          db
+              .collection("SHORTAGE_OR_EXCESS")
               .where("ADDED_BY_ID", isEqualTo: sid)
               .where("TYPE", isEqualTo: "Shortage")
               .where("APPROVAL_STATUS", whereIn: ["PENDING", 'REJECT'])
               .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
               .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
               .get(),
-          db.collection("SHORTAGE_OR_EXCESS")
+          db
+              .collection("SHORTAGE_OR_EXCESS")
               .where("ADDED_BY_ID", isEqualTo: sid)
               .where("TYPE", isEqualTo: "COUPON_RECEIVED")
               .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
               .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
               .get(),
-          db.collection("SERVICE_AGREEMENTS")
+          db
+              .collection("SERVICE_AGREEMENTS")
               .where("ADDED_BY_ID", isEqualTo: sid)
               .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
               .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
@@ -19032,17 +19064,19 @@ class CashierProvider with ChangeNotifier {
         'PET_TISSUE_AMNT': 0,
         'TOTAL_CASH_NO_VAT': 0,
         'VAT_COLLECTED': 0,
-        'CARD_SALES': 0,
+        'CARD_SALE_QTY': 0,
         'TOTAL_CASH': 0,
       };
 
       salesmanGroups.forEach((sid, data) {
+        print(
+            "Evaluating sid: $sid against resolvedFilterId: $resolvedFilterId, fromWhere: $fromWhere, staffId: $staffId");
         if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
           if (sid != staffId) return;
         } else if (!isRouteReportSelected &&
-            searchStaffId.isNotEmpty &&
-            searchStaffId != "All") {
-          if (sid != searchStaffId) return;
+            resolvedFilterId.isNotEmpty &&
+            resolvedFilterId != "All") {
+          if (sid != resolvedFilterId) return;
         }
 
         data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
@@ -19057,7 +19091,8 @@ class CashierProvider with ChangeNotifier {
         double couponCash = (data['COUPON_REC_CASH'] ?? 0.0).toDouble();
         double depReturn = (data['DEPOSIT_RETURN'] ?? 0.0).toDouble();
 
-        data['LIQUID_CASH'] = (totalCash + couponCash + shortage) - depReturn.abs();
+        data['LIQUID_CASH'] =
+            (totalCash + couponCash + shortage) - depReturn.abs();
 
         salesByCashSummaryRows.add(data);
 
@@ -19073,6 +19108,7 @@ class CashierProvider with ChangeNotifier {
       print("Error preparing Sales By Cash summary: $e");
     }
   }
+
   Future<void> downloadSalesByCashSummaryPDF({
     String? staffName,
     String? fromWhere,
@@ -19092,13 +19128,26 @@ class CashierProvider with ChangeNotifier {
         if (fromWhere == "SALES_EXECUTIVE") {
           effectiveStaffId = staffId;
         } else {
+          effectiveStaffId = searchStaffId.isNotEmpty ? searchStaffId : staffId;
           try {
             final staff = searchedSalesMansList
                 .cast<SearchSalesmanDetailsModel>()
                 .firstWhere(
-                    (item) => item.staffId == staffId || item.docId == staffId);
+                  (item) =>
+                      item.staffId == effectiveStaffId ||
+                      item.docId == effectiveStaffId,
+                );
+
             effectiveStaffId = staff.staffId;
-          } catch (_) {}
+
+            print("Staff Found:");
+            print("staffId: ${staff.staffId}");
+            print("docId: ${staff.staffName}");
+            print("effectiveStaffId: $effectiveStaffId");
+          } catch (e) {
+            print("Staff not found for staffId: $staffId");
+            print("Error: $e");
+          }
         }
       }
 
@@ -19112,8 +19161,10 @@ class CashierProvider with ChangeNotifier {
       await prepareSalesByCashSummaryForScreen(
         staffName: staffName,
         fromWhere: fromWhere,
-        staffId: staffId,
+        staffId: effectiveStaffId ?? staffId,
       );
+      print("staff nameee " + staffName.toString());
+      print("staff nameee " + searchStaffName.toString());
       if (salesByCashSummaryRows.isEmpty) {
         isSalesByCashPdfLoading = false;
         notifyListeners();
@@ -19125,7 +19176,7 @@ class CashierProvider with ChangeNotifier {
         dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
-        staffName: staffName,
+        staffName: searchStaffName.isNotEmpty ? searchStaffName : staffName,
         fromWhere: fromWhere,
       );
     } catch (e) {
@@ -19155,11 +19206,13 @@ class CashierProvider with ChangeNotifier {
         if (fromWhere == "SALES_EXECUTIVE") {
           effectiveStaffId = staffId;
         } else {
+          effectiveStaffId = searchStaffId.isNotEmpty ? searchStaffId : staffId;
           try {
             final staff = searchedSalesMansList
                 .cast<SearchSalesmanDetailsModel>()
-                .firstWhere(
-                    (item) => item.staffId == staffId || item.docId == staffId);
+                .firstWhere((item) =>
+                    item.staffId == effectiveStaffId ||
+                    item.docId == effectiveStaffId);
             effectiveStaffId = staff.staffId;
           } catch (_) {}
         }
@@ -19175,7 +19228,7 @@ class CashierProvider with ChangeNotifier {
       await prepareSalesByCashSummaryForScreen(
         staffName: staffName,
         fromWhere: fromWhere,
-        staffId: staffId,
+        staffId: effectiveStaffId ?? staffId,
       );
       if (salesByCashSummaryRows.isEmpty) {
         isSalesByCashExcelLoading = false;
@@ -19188,7 +19241,7 @@ class CashierProvider with ChangeNotifier {
         dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
-        staffName: staffName,
+        staffName: searchStaffName.isNotEmpty ? searchStaffName : staffName,
         fromWhere: fromWhere,
       );
     } catch (e) {

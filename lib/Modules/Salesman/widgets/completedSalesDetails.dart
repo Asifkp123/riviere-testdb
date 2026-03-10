@@ -1163,6 +1163,84 @@ class _CompletedSalesDetailsScreenState
                                     ),
                                   ),
 
+                                // Pet Bottle FOC Section
+                                Builder(builder: (context) {
+                                  // Use bill's PET_BOTTLE_PRODUCTS if available, else fall back to customer data
+                                  final Map<String, dynamic> focPetBottleMap =
+                                      summary.petBottleProducts.isNotEmpty
+                                          ? summary.petBottleProducts
+                                          : widget.customerData.petBottleProducts;
+
+                                  if (focPetBottleMap.isEmpty) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  final focEntries = focPetBottleMap.entries
+                                      .where((e) {
+                                    final val = e.value;
+                                    int qty = 0;
+                                    if (val is Map) {
+                                      qty = (val['FOC_QUANTITY'] ?? val['FOC'] ?? 0) as int;
+                                    }
+                                    return qty > 0;
+                                  }).toList();
+
+                                  if (focEntries.isEmpty) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      // "FOC Pet Bottles" label badge
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 6, bottom: 4),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: Colors.green.withOpacity(0.1),
+                                                borderRadius: BorderRadius.circular(26),
+                                                border: Border.all(color: Colors.green.withOpacity(0.3)),
+                                              ),
+                                              child: Text_Widget(
+                                                text: 'FOC Pet Bottles',
+                                                fontSize: font10,
+                                                color: Colors.green,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      ...focEntries.map((entry) {
+                                        final String name = entry.key;
+                                        final dynamic val = entry.value;
+                                        int focQty = 0;
+                                        if (val is Map) {
+                                          focQty = (val['FOC_QUANTITY'] ?? val['FOC'] ?? 0) as int;
+                                        }
+                                        return Padding(
+                                          padding: const EdgeInsets.only(bottom: 3),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: '$name ($focQty)',
+                                                fontSize: font13,
+                                              ),
+                                              Text_Widget(
+                                                text: '0.0 AED',
+                                                fontSize: font13,
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ],
+                                  );
+                                }),
+
                                 // Pet Bottles Section
                                 summary.products.values
                                             .where((e) =>

@@ -212,7 +212,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Service Day",
-                                    value: data!.serviceDay,
+                                    value: data!.serviceDay.join(', '),
                                   ),
                                 ),
 
@@ -828,7 +828,6 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
   String calculateNextServiceDate() {
     try {
       DateTime now = DateTime.now();
-      String serviceDayLower = data!.serviceDay.toLowerCase();
       Map<String, int> dayMap = {
         'monday': 1,
         'tuesday': 2,
@@ -839,14 +838,24 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
         'sunday': 7,
       };
 
-      int? targetWeekday = dayMap[serviceDayLower];
-      if (targetWeekday == null) {
-        return "Invalid service day";
+      if (data!.serviceDay.isEmpty) return "No service day";
+
+      int? minDays;
+      for (var day in data!.serviceDay) {
+        String serviceDayLower = day.toString().toLowerCase();
+        int? targetWeekday = dayMap[serviceDayLower];
+        if (targetWeekday == null) continue;
+        int currentWeekday = now.weekday;
+        int daysUntilTarget = (targetWeekday - currentWeekday) % 7;
+        if (daysUntilTarget == 0) daysUntilTarget = 7;
+        if (minDays == null || daysUntilTarget < minDays) {
+          minDays = daysUntilTarget;
+        }
       }
-      int currentWeekday = now.weekday;
-      int daysUntilTarget = (targetWeekday - currentWeekday) % 7;
-      if (daysUntilTarget == 0) daysUntilTarget = 7;
-      DateTime nextServiceDate = now.add(Duration(days: daysUntilTarget));
+
+      if (minDays == null) return "Invalid service day";
+
+      DateTime nextServiceDate = now.add(Duration(days: minDays));
       return "${nextServiceDate.day.toString().padLeft(2, '0')}/${nextServiceDate.month.toString().padLeft(2, '0')}/${nextServiceDate.year}";
     } catch (e) {
       return "Date calculation error";

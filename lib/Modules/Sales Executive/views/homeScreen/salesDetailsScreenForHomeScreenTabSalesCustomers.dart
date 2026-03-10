@@ -41,10 +41,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
     super.initState();
     // Fetch agreement ID when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      print("initState Salesdetailsscreen reached");
+      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
       if (widget.customerData.enquiryId.isNotEmpty) {
-        Provider.of<SalesExecutiveProvider>(context, listen: false)
-            .getCustomerAgreement(widget.customerData.enquiryId);
+        provider.getCustomerAgreement(widget.customerData.enquiryId);
       }
+      provider.fetchPetBottleFocStatus(widget.customerData.customerId);
+      provider.fetchPetBottleDiscountByCustomerId(widget.customerData.customerId);
     });
   }
 
@@ -515,7 +518,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                           sizedBoxHT5,
                                           Text_Widget(
                                               text: widget
-                                                  .customerData.serviceDay,
+                                                  .customerData.serviceDay.join(", "),
                                               fontSize: font14),
                                         ],
                                       ),
@@ -1282,48 +1285,30 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                 ? value.plans ??
                                                                     ''
                                                                 : 'Sale';
-                                                            final amount = value
-                                                                        .plans ==
-                                                                    'Facility'
+                                                            final amount = value.plans == 'Facility'
+                                                                ? 0.0
+                                                                : value.price * value.quantity;
+                                                            final rate = value.plans == 'Facility'
                                                                 ? '0.0'
-                                                                : value.price *
-                                                                    value
-                                                                        .quantity;
-                                                            final rate = value
-                                                                        .plans ==
-                                                                    'Facility'
-                                                                ? '0.0'
-                                                                : value.price
-                                                                    ?.toString();
+                                                                : value.price?.toString();
 
-                                                            if (value
-                                                                    .productCategory ==
-                                                                "Accessories") {
-                                                              if (value.plans ==
-                                                                  'Sale') {
-                                                                items.add({
-                                                                  'name': value
-                                                                      .productName,
-                                                                  'type':
-                                                                      planType,
-                                                                  'quantity': value
-                                                                      .quantity,
-                                                                  'rate': rate,
-                                                                  'amount': amount
-                                                                      .toString(),
-                                                                });
-                                                              }
-                                                            } else {
+                                                            if (value.quantity > 0) {
                                                               items.add({
-                                                                'name': value
-                                                                    .productName,
-                                                                'type':
-                                                                    planType,
-                                                                'quantity': value
-                                                                    .quantity,
+                                                                'name': value.productName,
+                                                                'type': planType,
+                                                                'quantity': value.quantity,
                                                                 'rate': rate,
-                                                                'amount': amount
-                                                                    .toString(),
+                                                                'amount': amount.toString(),
+                                                              });
+                                                            }
+
+                                                            if (value.focCount > 0) {
+                                                              items.add({
+                                                                'name': value.productName,
+                                                                'type': 'FOC',
+                                                                'quantity': value.focCount,
+                                                                'rate': '0.0',
+                                                                'amount': '0.0',
                                                               });
                                                             }
                                                           });
@@ -1391,10 +1376,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                   .createdAt!),
                                                           serviceDay: widget
                                                               .customerData
-                                                              .serviceDay,
+                                                              .serviceDay.join(", "),
                                                           salesExecutive: widget
                                                               .customerData
-                                                              .serviceDay,
+                                                              .serviceDay.join(", "),
                                                           paymentType: widget
                                                               .customerData
                                                               .paymentType
@@ -1575,45 +1560,30 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                     'Facility')
                                                             ? value.plans ?? ''
                                                             : 'Sale';
-                                                        final amount = value
-                                                                    .plans ==
-                                                                'Facility'
+                                                        final amount = value.plans == 'Facility'
+                                                            ? 0.0
+                                                            : value.price * value.quantity;
+                                                        final rate = value.plans == 'Facility'
                                                             ? '0.0'
-                                                            : (value.price *
-                                                                    value
-                                                                        .quantity)
-                                                                .toString();
-                                                        final rate = value
-                                                                    .plans ==
-                                                                'Facility'
-                                                            ? '0.0'
-                                                            : value.price
-                                                                ?.toString();
+                                                            : value.price?.toString();
 
-                                                        if (value
-                                                                .productCategory ==
-                                                            "Accessories") {
-                                                          if (value.plans ==
-                                                              'Sale') {
-                                                            items.add({
-                                                              'name': value
-                                                                  .productName,
-                                                              'type': planType,
-                                                              'quantity': value
-                                                                  .quantity,
-                                                              'rate': rate,
-                                                              'amount': amount,
-                                                            });
-                                                          }
-                                                        } else {
+                                                        if (value.quantity > 0) {
                                                           items.add({
-                                                            'name': value
-                                                                .productName,
+                                                            'name': value.productName,
                                                             'type': planType,
-                                                            'quantity':
-                                                                value.quantity,
+                                                            'quantity': value.quantity,
                                                             'rate': rate,
-                                                            'amount': amount,
+                                                            'amount': amount.toString(),
+                                                          });
+                                                        }
+
+                                                        if (value.focCount > 0) {
+                                                          items.add({
+                                                            'name': value.productName,
+                                                            'type': 'FOC',
+                                                            'quantity': value.focCount,
+                                                            'rate': '0.0',
+                                                            'amount': '0.0',
                                                           });
                                                         }
                                                       });
@@ -1676,10 +1646,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                               .createdAt!),
                                                       serviceDay: widget
                                                           .customerData
-                                                          .serviceDay,
+                                                          .serviceDay.join(", "),
                                                       salesExecutive: widget
                                                           .customerData
-                                                          .serviceDay,
+                                                          .serviceDay.join(", "),
                                                       paymentType: widget
                                                           .customerData
                                                           .paymentType
@@ -1960,27 +1930,58 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                           .customerData.products.values
                                           .toList();
                                       var item = productsList[index];
-                                      return Padding(
-                                        padding: const EdgeInsets.only(top: 5),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Expanded(
-                                              child: Text_Widget(
-                                                text:
-                                                    "${item.productName}-${item.plans}(${item.quantity})",
-                                                fontSize: font14,
+                                      return Column(
+                                        children: [
+                                          if (item.quantity > 0)
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.only(top: 5),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Expanded(
+                                                    child: Text_Widget(
+                                                      text:
+                                                          "${item.productName}-${item.plans}(${item.quantity})",
+                                                      fontSize: font14,
+                                                    ),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: item.plans ==
+                                                            'Facility'
+                                                        ? '0.0 AED'
+                                                        : "${(item.price * item.quantity).toStringAsFixed(2)} AED",
+                                                    fontSize: font14,
+                                                  ),
+                                                ],
                                               ),
                                             ),
-                                            Text_Widget(
-                                              text: item.plans == 'Facility'
-                                                  ? '0.0 AED'
-                                                  : "${item.price * item.quantity} AED",
-                                              fontSize: font14,
+                                          if (item.focCount > 0)
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.only(top: 5),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Expanded(
+                                                    child: Text_Widget(
+                                                      text:
+                                                          "${item.productName} - FOC(${item.focCount})",
+                                                      fontSize: font14,
+                                                    ),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: "0.0 AED",
+                                                    fontSize: font14,
+                                                  ),
+                                                ],
+                                              ),
                                             ),
-                                          ],
-                                        ),
+                                        ],
                                       );
                                     }),
                                 // if(widget.customerData.approvedFocBottles>0)
@@ -2337,8 +2338,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
         email: widget.customerData.email,
         refNo: widget.customerData.customerId,
         date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-        serviceDay: widget.customerData.serviceDay,
-        salesExecutive: widget.customerData.serviceDay,
+        serviceDay: widget.customerData.serviceDay.join(", "),
+        salesExecutive: widget.customerData.serviceDay.join(", "),
         paymentType: widget.customerData.paymentType.join(','),
         items: items,
         totalAmount: totalAmount,
@@ -2493,8 +2494,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
         email: widget.customerData.email,
         refNo: widget.customerData.customerId,
         date: provider.outputDateFormat.format(widget.customerData.createdAt!),
-        serviceDay: widget.customerData.serviceDay,
-        salesExecutive: widget.customerData.serviceDay,
+        serviceDay: widget.customerData.serviceDay.join(", "),
+        salesExecutive: widget.customerData.serviceDay.join(", "),
         paymentType: widget.customerData.paymentType.join(','),
         items: items,
         totalAmount: totalAmount,

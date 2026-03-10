@@ -584,8 +584,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                                           .customerPhoneNumber[0]}",
                                                                       width, height),
                                                                   tableCellText(
-                                                                      activity
-                                                                          .deliveryDay,
+                                                                      activity.deliveryDay.join(', '),
                                                                       width, height),
                                                                   tableCellText(
                                                                       activity

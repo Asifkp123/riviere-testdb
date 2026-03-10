@@ -3021,11 +3021,18 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
   }
 
   // Helper method to safely get string values
-  String _getSafeString(String? value) {
-    if (value == null || value.isEmpty || value.trim() == '-') {
+  String _getSafeString(dynamic value) {
+    if (value == null) {
       return 'N/A';
     }
-    return value;
+    if (value is List) {
+      return value.isEmpty ? 'N/A' : value.join(', ');
+    }
+    String stringValue = value.toString();
+    if (stringValue.isEmpty || stringValue.trim() == '-') {
+      return 'N/A';
+    }
+    return stringValue;
   }
 
   // Build call type specific details
@@ -3149,7 +3156,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
     ];
   }
 
-  Widget _buildDetailItem(String label, String value, {bool isClickable = false}) {
+  Widget _buildDetailItem(String label, dynamic value, {bool isClickable = false}) {
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
       child: Column(
@@ -3165,7 +3172,7 @@ class CalltypeDescriptionWidgetsForCustomerCareManager extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            value??"-",
+            value is List ? value.join(',') : value??"-",
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff008ED0) : black1111,
               fontWeight: FontWeight.w500,

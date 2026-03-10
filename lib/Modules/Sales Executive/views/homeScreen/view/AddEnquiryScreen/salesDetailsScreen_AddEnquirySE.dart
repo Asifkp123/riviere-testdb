@@ -84,6 +84,7 @@ class _SalesDetailsScreen_AddEnquirySEState
     // Call async functions after first frame is built
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      final salesexe = Provider.of<SalesExecutiveProvider>(context, listen: false);
       salesmanPro.selectedCustomerCoupons.clear();
       log("Cleared selectedCustomerCoupons in initState of SalesDetailsScreen_AddEnquirySE ${salesmanPro.selectedCustomerCoupons.length}");
       await salesmanPro.fetchCouponsStaff(widget.userId);
@@ -91,6 +92,7 @@ class _SalesDetailsScreen_AddEnquirySEState
       if (salesmanPro.allCouponsList.isEmpty) {
         await salesmanPro.getAllCoupons();
       }
+       salesexe.calculateOrderTotal(context);
 
       loadCoupons();
     });

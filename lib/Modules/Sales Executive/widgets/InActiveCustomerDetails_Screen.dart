@@ -374,7 +374,7 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: data!.serviceDay, fontSize: font14),
+                                          text: data!.serviceDay.join(', '), fontSize: font14),
                                     ],
                                   ),
                                 ),

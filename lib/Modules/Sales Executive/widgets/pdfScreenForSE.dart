@@ -352,7 +352,7 @@ class ServiceAgreementsPdfExportInDbforSE {
                           crossAxisAlignment: pw.CrossAxisAlignment.end,
                           children: [
                             pw.Text(
-                              "Service Day : ${customerData.serviceDay}",
+                              "Service Day : ${customerData.serviceDay.join(', ')}",
                               style: pw.TextStyle(
                                 fontSize: 7,
                                 color: PdfColors.black,
@@ -1201,7 +1201,7 @@ class ServiceAgreementsPdfExportInDbforSE {
                           crossAxisAlignment: pw.CrossAxisAlignment.end,
                           children: [
                             pw.Text(
-                              "Service Day : ${customerData.serviceDay}",
+                              "Service Day : ${customerData.serviceDay.join(', ')}",
                               style: pw.TextStyle(
                                 fontSize: 7,
                                 color: PdfColors.black,

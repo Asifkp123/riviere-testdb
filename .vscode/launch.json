@@ -15,6 +15,16 @@
             ]
         },
         {
+            "name": "Riviere - Driver",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "Driver",
+                "--no-enable-impeller"
+            ]
+        },
+        {
             "name": "Riviere (profile mode)",
             "request": "launch",
             "type": "dart",

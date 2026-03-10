@@ -6929,7 +6929,7 @@ class AdminProvider with ChangeNotifier {
           map["CUSTOMER_PHONE"] ?? '',
           addedDate,
           map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
+          map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
           map["EMAIL_ID"] ?? "",
           map["LOCATION"] ?? "",
           map["STREET_NAME"] ?? "",
@@ -11510,7 +11510,7 @@ print("waterPrice124");
             customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
             status: data['CUSTOMER_STATUS']?.toString() ?? 'ACTIVE',
             addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
-            serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
+            serviceDay: data['DELIVERY_DAY'] is List ? List<dynamic>.from(data['DELIVERY_DAY']) : (data['DELIVERY_DAY'] != null ? [data['DELIVERY_DAY'].toString()] : []),
             mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
             dsrBottleCount: _toInt(data['DSR_BOTTLES']),
             followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
@@ -11669,7 +11669,7 @@ print("waterPrice124");
     required bool isExistingCustomer,
     required bool doNotDisturb,
     required String buildingLocation,
-    required String deliveryDay,
+    required List<dynamic> deliveryDay,
     required double currentPrize,
     required double currentWeeklyConsumption,
     required String enquiryId,
@@ -11763,7 +11763,7 @@ print("waterPrice124");
     required bool isExistingCustomer,
     required bool doNotDisturb,
     required String buildingLocation,
-    required String deliveryDay,
+    required List<dynamic> deliveryDay,
     required double currentPrize,
     required double currentWeeklyConsumption,
     required String enquiryId,
@@ -12444,7 +12444,7 @@ print("waterPrice124");
         'BUILDING_NAME': customerDataSalesMan.buildingName ?? '',
         'BUILDING_NUMBER': customerDataSalesMan.buildingNumber ?? '',
         'CUSTOMER_CATEGORY': customerDataSalesMan.classification ?? '',
-        'DELIVERY_DAY': customerDataSalesMan.serviceDay ?? '',
+        'DELIVERY_DAY': customerDataSalesMan.serviceDay ?? [],
         'FLOOR': customerDataSalesMan.floor ?? '',
         'CUSTOMER_NAME': customerDataSalesMan.customerName ?? '',
         'CUSTOMER_PHONE': customerDataSalesMan.customerPhone ?? '',
@@ -12495,7 +12495,7 @@ print("waterPrice124");
           'BUILDING_NAME': '',
           'BUILDING_NUMBER': '',
           'CUSTOMER_CATEGORY': '',
-          'DELIVERY_DAY': '',
+          'DELIVERY_DAY': [],
           'FLOOR': '',
           'CUSTOMER_NAME': userName,
           'CUSTOMER_PHONE': '',
@@ -12531,7 +12531,7 @@ print("waterPrice124");
             'BUILDING_NAME': '',
             'BUILDING_NUMBER': '',
             'CUSTOMER_CATEGORY': '',
-            'DELIVERY_DAY': '',
+            'DELIVERY_DAY': [],
             'FLOOR': '',
             'CUSTOMER_NAME': userName,
             'CUSTOMER_PHONE': '',
@@ -12697,7 +12697,7 @@ print("waterPrice124");
       'CUSTOMER_ID': userId,
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
       'FLOOR': customerData['FLOOR'] ?? '',
       'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
       'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
@@ -15388,7 +15388,7 @@ print("waterPrice124");
             products: products,
             isExpanded: false,
             totalPrice: map["TOTAL_PRICE"] ?? 0,
-            serviceDay: map["DELIVERY_DAY"] ?? '',
+            serviceDay: map["DELIVERY_DAY"] is List ? List<dynamic>.from(map["DELIVERY_DAY"]) : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
             email: map["EMAIL_ID"] ?? '',
           ));
         }
@@ -16742,7 +16742,7 @@ print("searchParams");
         enquiry.customerName ?? '-',
         enquiry.customerId ?? '-',
         enquiry.phoneNumber ?? '-',
-        enquiry.serviceDay ?? '-',
+        enquiry.serviceDay.join(', '),
         enquiry.dsrBottles?.toString() ?? '-',
         enquiry.address ?? '-',
         enquiry.buildingName ?? '-',
@@ -16753,7 +16753,7 @@ print("searchParams");
 
       // Replace commas to avoid breaking CSV
       csvBuffer.writeln(
-          row.map((e) => e.replaceAll(',', ';')).join(',')
+          row.map((e) => e.toString().replaceAll(',', ';')).join(',')
       );
     }
 
@@ -17555,7 +17555,7 @@ String _searchQuery='';
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
-          'DELIVERY_DAY': fromServiceDay ?? '',
+          'DELIVERY_DAY': fromServiceDay != null && fromServiceDay.isNotEmpty ? [fromServiceDay] : [],
           'SALES_EXECUTIVE': fromSalesExecutive ?? '',
           'SALES_MAN': fromSalesExecutive ?? '',
         },
@@ -17566,7 +17566,7 @@ String _searchQuery='';
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
-          'DELIVERY_DAY': toServiceDay ?? '',
+          'DELIVERY_DAY': toServiceDay != null && toServiceDay.isNotEmpty ? [toServiceDay] : [],
           'SALES_EXECUTIVE': toSalesExecutive ?? '',
           'SALES_MAN': toSalesExecutive ?? '',
         },
@@ -17586,7 +17586,7 @@ String _searchQuery='';
         if (toBuilding?.isNotEmpty ?? false)
           updateData['BUILDING_NAME'] = toBuilding;
         if (toServiceDay?.isNotEmpty ?? false)
-          updateData['DELIVERY_DAY'] = toServiceDay;
+          updateData['DELIVERY_DAY'] = [toServiceDay];
         if (toSalesExecutive?.isNotEmpty ?? false)
           updateData['ADDED_BY_NAME'] = toSalesExecutive;
         if (toSalesExecutive?.isNotEmpty ?? false)
@@ -18837,8 +18837,7 @@ String _searchQuery='';
               dsrbottlecontroller.text.trim();
 
       final servicedaysatus = selectedServiceDayForReport == "Service Day" ||
-          (order.serviceDay?.trim().toLowerCase() ?? '') ==
-              selectedServiceDayForReport.trim().toLowerCase();
+          (order.serviceDay.any((d) => d.toString().trim().toLowerCase() == selectedServiceDayForReport.trim().toLowerCase()));
 
       final routeMatch = _selectedRouteNoForReport == null ||
           _selectedRouteNoForReport.trim().isEmpty ||

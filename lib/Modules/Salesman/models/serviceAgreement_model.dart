@@ -22,12 +22,13 @@ class ServiceAgreementModelForSalesman {
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, AgreementProductModel> products;
   bool isExpanded;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String email;
   int focBottles;
   int filledFiveGallonBottle;
   String trn;
   Map<String, dynamic>? lostProductsNotGiven;
+  Map<String, dynamic>? petBottleProducts;
   ServiceAgreementModelForSalesman({
     required this.agreementId,
     required this.billId,
@@ -56,6 +57,7 @@ class ServiceAgreementModelForSalesman {
     required this.filledFiveGallonBottle,
     required this.trn,
     this.lostProductsNotGiven,
+    this.petBottleProducts,
   }) : fiveGallonBottle = fiveGallonBottle ??
       FiveGallonBottleModel(
         deposit: 0,
@@ -108,6 +110,7 @@ class ServiceAgreementModelForSalesman {
       filledFiveGallonBottle:0,
       trn: order.trnNumber,
       lostProductsNotGiven: null,
+      petBottleProducts: order.petBottleProducts,
     );
   }
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
@@ -147,14 +150,14 @@ class ServiceAgreementModelForSalesman {
           ? (map["TOTAL_SALES_AMOUNT"] as int).toDouble()
           : (map["TOTAL_SALES_AMOUNT"] as num).toDouble())
           : 0.0,
-      serviceDay: map["DELIVERY_DAY"] ?? '',
+      serviceDay: map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] is String ? map["DELIVERY_DAY"].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       email: map["EMAIL_ID"] ?? '',
       focBottles: map["FOC_BOTTLES"] ?? 0,
       filledFiveGallonBottle: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
       agreementId: map["AGREEMENT_ID"]??"",
       trn: map["TRN_NUMBER"]??'',
       lostProductsNotGiven: map["LOST_PRODUCTS_NOT_GIVEN"] as Map<String, dynamic>?,
-
+      petBottleProducts: map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?,
     );
   }
 
@@ -187,6 +190,7 @@ class ServiceAgreementModelForSalesman {
       "EMAIL_ID": email,
       "FOC_BOTTLES": focBottles,
       if (lostProductsNotGiven != null) "LOST_PRODUCTS_NOT_GIVEN": lostProductsNotGiven,
+      if (petBottleProducts != null) "PET_BOTTLE_PRODUCTS": petBottleProducts,
     };
   }
 }
@@ -274,7 +278,7 @@ class PhoneOrderModelForSalesManager{
 int fiveGallonBottle;
   final Map<String, dynamic> products;
   bool isExpanded;
-  String  serviceDay;
+  List<dynamic>  serviceDay;
   String  email;
   int  focBottles;
   PhoneOrderModelForSalesManager({
