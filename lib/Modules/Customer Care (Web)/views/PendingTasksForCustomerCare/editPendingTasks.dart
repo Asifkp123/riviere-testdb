@@ -475,13 +475,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 ];
 
                                 // Validate the selected value
-                                final selectedValue = days.contains(provider.selectedDeliveryDay)
-                                    ? provider.selectedDeliveryDay
+                                final selectedValue = provider.selectedDeliveryDays.isNotEmpty && days.contains(provider.selectedDeliveryDays.first)
+                                    ? provider.selectedDeliveryDays.first
                                     : null;
 
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
-                                    value: selectedValue?.join(','), // only valid if in list
+                                    value: selectedValue, // only valid if in list
                                     hint: Text(
                                       "Select Delivery Day",
                                       style: GoogleFonts.poppins(
