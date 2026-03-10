@@ -446,13 +446,14 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                     );
                                   }
 
-                                  if ((widget.customerData.extraRequestedMFOCCount??0) >0) {
+                                  if (salesManPro.soldMFocBottles>0) {
+                                  // if ((widget.customerData.extraRequestedMFOCCount??0) >0) {
                                     tableItems.add(
                                       SalesTableItem(
                                         itemName: 'MFOC Water',
                                         saleType: 'Facility',
                                         price: 0.0,
-                                        quantity: (widget.customerData.extraRequestedMFOCCount??0),
+                                        quantity: salesManPro.soldMFocBottles,
                                         amount: 0.0,
                                       ),
                                     );
@@ -521,14 +522,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                   if (salesManPro.fiveGallonLostFacility != 0 ||
                                       salesManPro.fiveGallonLostDeposit != 0) {
                                     // Facility row - amount with price
-                                    if (salesManPro.fiveGallonLostFacility != 0) {
+                                    // if (salesManPro.fiveGallonLostFacility != 0) {
+                                    if (salesManPro.fiveGallonLostFacility != 0 || salesManPro.lostFocQuantity != 0) {
+                                      final int lostTotal = salesManPro.fiveGallonLostFacility + salesManPro.lostFocQuantity;
                                       tableItems.add(
                                         SalesTableItem(
                                           itemName: 'Five Gallon (Lost)',
                                           saleType: 'Facility',
                                           price: widget.customerData.fiveGallonBottle.depositPrice,
-                                          quantity: salesManPro.fiveGallonLostFacility,
-                                          amount: salesManPro.fiveGallonLostFacility * widget.customerData.fiveGallonBottle.depositPrice,
+                                          // quantity: salesManPro.fiveGallonLostFacility,
+                                          // amount: salesManPro.fiveGallonLostFacility * widget.customerData.fiveGallonBottle.depositPrice,
+                                          quantity: lostTotal,
+                                          amount: lostTotal * widget.customerData.fiveGallonBottle.depositPrice,
                                         ),
                                       );
                                     }
@@ -3567,14 +3572,18 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                       );
                     }
-                    if (salesManPro.fiveGallonLostFacility != 0) {
+                    // if (salesManPro.fiveGallonLostFacility != 0) {
+                    if (salesManPro.fiveGallonLostFacility != 0 || salesManPro.lostFocQuantity != 0) {
+                      final int lostTotal = salesManPro.fiveGallonLostFacility + salesManPro.lostFocQuantity;
                       tableItems.add(
                         SalesTableItem(
                           itemName: 'Five Gallon(Lost)',
                           saleType: 'Facility',
                           price: customerData.fiveGallonBottle.depositPrice,
-                          quantity: salesManPro.fiveGallonLostFacility,
-                          amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
+                          // quantity: salesManPro.fiveGallonLostFacility,
+                          // amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
+                          quantity: lostTotal,
+                          amount: lostTotal * customerData.fiveGallonBottle.depositPrice,
                         ),
                       );
                     }

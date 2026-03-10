@@ -1136,12 +1136,15 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               salesmanPro, child) {
                         return InkWell(
                           onTap: () {
+                            smMainPro.clearProductWiseSalesReportFilters();
                             DateTime day = DateTime.now();
                             DateTime firstDate =
                                 DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(
                                 hours: 23, seconds: 59, minutes: 59));
                             smMainPro.setSalesReportFromDate(day);
+                            smMainPro
+                                .getSalesManagerRoutesAndExecutives(regionId);
                             smMainPro.setSalesReportToDate(day);
                             smMainPro.fetchProductSalesReportForSm(
                                 regionId: regionId,
@@ -1232,11 +1235,12 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             // salesManagerPro.getRouteNumbersForChange(regionId);
                             salesManagerPro.fetchFOCStatusWiseData(addedRegion,
                                 'PENDING', firstDate, endDate, context);
-                            salesManagerPro
-                                .getSalesManagerRoutesAndExecutives(regionId);
+                            salesManagerPro.resetFocDate();
+                            salesManagerPro.getSalesManagerRoutesAndExecutives(regionId);
                             salesManagerPro.selectRouteNumber("All",
                                 displayName: 'All', type: 'route');
-                            salesManagerPro.fetchFOCRequestOverView(addedRegion);
+                            salesManagerPro
+                                .fetchFOCRequestOverView(addedRegion);
                             // callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
                             // await salesManagerPro.getRouteNumbersForChange(addedRegion);
                             callNext(
@@ -1305,13 +1309,16 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           builder: (context58, salesManagerPro, smpro, child) {
                         return InkWell(
                           onTap: () {
+                            salesManagerPro.clearFilter();
                             DateTime day = salesManagerPro.homeSelectedDate;
                             DateTime firstDate =
                                 DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(
                                 hours: 23, seconds: 59, minutes: 59));
-                            salesManagerPro.getSalesManagerRoutesAndExecutives(regionId);
-                            salesManagerPro.fetchEnquiries(regionId, firstDate, endDate);
+                            salesManagerPro
+                                .getSalesManagerRoutesAndExecutives(regionId);
+                            salesManagerPro.fetchEnquiries(
+                                regionId, firstDate, endDate);
 
                             callNext(
                                 Newenquerydetailscreen(
