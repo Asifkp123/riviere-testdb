@@ -180,7 +180,7 @@ class CustomerCareTaskClass {
   String date;
   String deliveryDate;
   String deliveryDateMillies;
-  String deliveryDay;
+  List<dynamic> deliveryDay;
   String documentImage;
   int fiveGallonBottle;
   String floor;
@@ -538,7 +538,7 @@ class CustomerCareTaskClass {
       date: json['DATE']?.toString() ?? '-',
       deliveryDate: json['DELIVERY_DATE']?.toString() ?? '-',
       deliveryDateMillies: json['DELIVERY_DATE_MILLIES']?.toString() ?? '-',
-      deliveryDay: json['DELIVERY_DAY'] ?? '-',
+      deliveryDay: json['DELIVERY_DAY'] is List ? json['DELIVERY_DAY'] : (json['DELIVERY_DAY'] is String ? json['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       documentImage: json['DOCUMENT_IMAGE'] ?? '-',
       fiveGallonBottle: json['FIVE_GALLON_BOTTLE'] is int
           ? json['FIVE_GALLON_BOTTLE'] ?? 0

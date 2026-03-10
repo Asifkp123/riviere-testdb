@@ -271,7 +271,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                                 firstDate,
                                 endDate,
                                 salesManagerPro.selectedRoute,
-                                salesManagerPro.selectedType,
+                                salesManagerPro.selectedType, context
                               );
                               // }
                               // Refresh overview: fromDate + any active route/staff combined
@@ -367,6 +367,7 @@ class PendingMarketingFocRequestsScreen extends StatelessWidget {
                                   endDate,
                                   salesManagerPro.selectedRoute,
                                   salesManagerPro.selectedType,
+                                    context
                                 );
                                 // }
                                 // Refresh overview: from + to + any active route/staff combined

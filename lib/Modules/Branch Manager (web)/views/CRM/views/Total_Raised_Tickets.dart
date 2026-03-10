@@ -408,13 +408,13 @@ class TotalRaisedTickets extends StatelessWidget {
     );
   }
 
-  Widget tableCellText(String text, double width, double height, {double? customHeight}) {
+  Widget tableCellText(dynamic text, double width, double height, {double? customHeight}) {
     return TableCell(
       child: Container(
         alignment: Alignment.centerLeft,
         height: customHeight ?? height / 15,
         child: Text(
-          text,
+          text is List ? text.join(',') : text,
           style: GoogleFonts.poppins(
             color: Colors.black,
             fontWeight: FontWeight.w500,

@@ -1748,7 +1748,7 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                               child: Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, provider, _) {
                                   return Text(
-                                    provider.selectedDeliveryDay ?? "Select Delivery Day",
+                                    provider.selectedDeliveryDay.join(',') ?? "Select Delivery Day",
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
@@ -4011,7 +4011,7 @@ Widget buildDeliveryDayDropdown() {
 
               return DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
-                  value: provider.selectedDeliveryDay,
+                  value: provider.selectedDeliveryDay.join(','),
                   isExpanded: true,
                   hint: Text(
                     'Select Delivery Day',

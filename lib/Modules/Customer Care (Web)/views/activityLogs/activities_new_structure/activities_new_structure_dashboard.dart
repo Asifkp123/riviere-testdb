@@ -2464,7 +2464,7 @@ shape: BoxShape.circle
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
             Expanded(child: _buildDetailItem('WhatsApp Number', _getSafeString(task.customerMainPhoneNumber))),
-            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
+            Expanded(child: _buildDetailItem('Service Day', _getSafeListAsString(task.deliveryDay))),
             Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
           ],
@@ -4199,7 +4199,7 @@ shape: BoxShape.circle
     );
   }
 
-  Widget _buildDetailItem(String label, String value, {bool isClickable = false}) {
+  Widget _buildDetailItem(String label, dynamic value, {bool isClickable = false}) {
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
       child: Column(
@@ -4215,7 +4215,7 @@ shape: BoxShape.circle
           ),
           const SizedBox(height: 4),
           Text(
-            value.isNotEmpty ? value : '-',
+           value is List ? _getSafeListAsString(value) : value.isNotEmpty ? value : '-',
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff3F9DD1) : black1111,
               fontWeight: FontWeight.w500,
@@ -4411,4 +4411,24 @@ String _getAgentName(ActivityModel task) {
   return task.agentName.isNotEmpty
       ? task.agentName
       : 'Unassigned';
+}
+
+String _getSafeListAsString(List<dynamic>? values) {
+  if (values == null || values.isEmpty) {
+    return 'N/A';
+  }
+
+  final filtered = values
+      .where((e) =>
+          e != null &&
+          e.toString().trim().isNotEmpty &&
+          e.toString().trim() != '-')
+      .map((e) => e.toString().trim().toLowerCase())
+      .toList();
+
+  if (filtered.isEmpty) {
+    return 'N/A';
+  }
+
+  return filtered.join(', ');
 }

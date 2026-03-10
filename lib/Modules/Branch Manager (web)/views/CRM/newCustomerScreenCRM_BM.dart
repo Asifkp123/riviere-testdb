@@ -885,7 +885,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                                           tableCellText("${activity.customerPhoneNumber[0]}", width, height),
 
                                           tableCellText(
-                                              activity.deliveryDay,
+                                              activity.deliveryDay.join(','),
                                               width,
                                               height),
                                           tableCellText(

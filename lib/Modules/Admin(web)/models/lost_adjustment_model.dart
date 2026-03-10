@@ -12,7 +12,7 @@ class LostAdjustmentCustomerReportModel {
   final String customerName;
   final String customerId;
   final String phoneNumber;
-  final String serviceDay;
+  final List<dynamic> serviceDay;
   final int dsrBottles;
   final String buildingName;
   final String floor;
@@ -71,7 +71,7 @@ class LostAdjustmentCustomerReportModel {
       customerName: _str(map['CUSTOMER_NAME']),
       customerId: _str(map['CUSTOMER_ID']),
       phoneNumber: _str(map['CUSTOMER_PHONE']),
-      serviceDay: _str(map['DELIVERY_DAY']),
+      serviceDay: _parseList(map['DELIVERY_DAY']),
       dsrBottles: _int(map['DSR_BOTTLES']),
       buildingName: _str(map['BUILDING_NAME']),
       floor: _str(map['FLOOR']),
@@ -83,6 +83,16 @@ class LostAdjustmentCustomerReportModel {
 
 
   static String _str(dynamic v) => v?.toString() ?? '-';
+
+  static List<dynamic> _parseList(dynamic v) {
+    if (v == null) return [];
+    if (v is List) return v;
+    if (v is String) {
+      if (v.isEmpty) return [];
+      return v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [v.toString()];
+  }
 
   static int _int(dynamic v) =>
       v is int ? v : int.tryParse(v.toString()) ?? 0;

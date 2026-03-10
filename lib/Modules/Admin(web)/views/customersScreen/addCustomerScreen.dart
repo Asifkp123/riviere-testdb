@@ -3127,7 +3127,7 @@ Widget buildDeliveryDayDropdown(
 
                               return DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(
-                                  value: provider.selectedDeliveryDay,
+                                  value: provider.selectedDeliveryDay.join(','),
                                   isExpanded: true,
                                   hint: Text(
                                     'Select Service Day',

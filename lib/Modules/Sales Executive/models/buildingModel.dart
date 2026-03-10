@@ -9,7 +9,7 @@ class BuildingModel {
   String buildingRoute;
   String buildingLocation;
   String location;
-  String deliveryDay;
+  List<dynamic> deliveryDay;
   String region;
   String regionId;
   double latitude;

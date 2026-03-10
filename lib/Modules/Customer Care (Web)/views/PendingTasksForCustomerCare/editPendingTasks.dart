@@ -481,7 +481,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
 
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
-                                    value: selectedValue, // only valid if in list
+                                    value: selectedValue?.join(','), // only valid if in list
                                     hint: Text(
                                       "Select Delivery Day",
                                       style: GoogleFonts.poppins(

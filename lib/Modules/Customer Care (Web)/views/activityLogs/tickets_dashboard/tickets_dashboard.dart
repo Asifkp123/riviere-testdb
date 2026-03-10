@@ -1604,7 +1604,7 @@ class TicketsDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailItem(String label, String value, {bool isClickable = false}) {
+  Widget _buildDetailItem(String label, dynamic value, {bool isClickable = false}) {
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
       child: Column(
@@ -1620,7 +1620,7 @@ class TicketsDescription extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            value.isNotEmpty ? value : '-',
+            value is List ? _getSafeListAsString(value) : value.isNotEmpty ? value : '-',
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff3F9DD1) : black1111,
               fontWeight: FontWeight.w500,
@@ -1814,4 +1814,24 @@ print("statusasweeeeeee");
       },
     );
   }
+}
+
+String _getSafeListAsString(List<dynamic>? values) {
+  if (values == null || values.isEmpty) {
+    return 'N/A';
+  }
+
+  final filtered = values
+      .where((e) =>
+          e != null &&
+          e.toString().trim().isNotEmpty &&
+          e.toString().trim() != '-')
+      .map((e) => e.toString().trim().toLowerCase())
+      .toList();
+
+  if (filtered.isEmpty) {
+    return 'N/A';
+  }
+
+  return filtered.join(', ');
 }

@@ -237,7 +237,7 @@ void activityLogsShowDialogue(BuildContext context, ActivityModel model) {
                             color: grey9B9B,
                           ),
                           Text_Widget(
-                            text: model.deliveryDay ?? model.customerDeliveryDay ?? "-",
+                            text: model.deliveryDay.join(',') ?? model.customerDeliveryDay.join(',') ?? "-",
                             fontSize: font10,
                             fontweight: wt400,
                             color: black1111,

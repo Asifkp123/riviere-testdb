@@ -329,7 +329,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         salesexeutiveName: '', // you can fill if needed
         region: customerData['REGION'] ?? '',
         customerPrice: 0,
-        deliveryDay: '',
+        deliveryDay: [],
         serialNumber: '',
         charges: [],
         // fiveGallonBottle: null,
@@ -544,7 +544,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         salesexeutiveName: '', // you can fill if needed
         region: customerData['REGION'] ?? '',
         customerPrice: 0,
-        deliveryDay: '',
+        deliveryDay: [],
         serialNumber: '',
         charges: [],
         // fiveGallonBottle: null,

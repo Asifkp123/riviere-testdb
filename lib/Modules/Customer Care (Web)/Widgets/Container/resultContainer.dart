@@ -239,7 +239,9 @@ class resultContainerWidget extends StatelessWidget {
                                     color: grey9B9B,
                                   ),
                                   Text_Widget(
-                                    text: customer.deliveryDay ?? 'N/A',
+                                    text: (customer.deliveryDay is List && customer.deliveryDay!.isNotEmpty) 
+                                        ? customer.deliveryDay!.join(', ') 
+                                        : 'N/A',
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: black1111,
