@@ -1559,8 +1559,6 @@ class AdminProvider with ChangeNotifier {
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
         String docId = timestamp;
         Map<String, dynamic> extraMap = {
-          "ADDED_DATE": FieldValue.serverTimestamp(),
-          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           "AGREEMENT_ID": docId,
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
@@ -1588,8 +1586,8 @@ class AdminProvider with ChangeNotifier {
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
           "AGREEMENT_TYPE": "LOST",
-          "ADDED_BY_ID": userData["userId"] ?? "",
-          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_ID": adminId ?? "",
+          "ADDED_BY_NAME": adminName ?? "",
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": cancelDeposit,
