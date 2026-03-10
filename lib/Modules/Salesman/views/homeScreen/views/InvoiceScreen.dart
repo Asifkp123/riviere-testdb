@@ -446,13 +446,14 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                     );
                                   }
 
-                                  if ((widget.customerData.extraRequestedMFOCCount??0) >0) {
+                                  if (salesManPro.soldMFocBottles>0) {
+                                  // if ((widget.customerData.extraRequestedMFOCCount??0) >0) {
                                     tableItems.add(
                                       SalesTableItem(
                                         itemName: 'MFOC Water',
                                         saleType: 'Facility',
                                         price: 0.0,
-                                        quantity: (widget.customerData.extraRequestedMFOCCount??0),
+                                        quantity: salesManPro.soldMFocBottles,
                                         amount: 0.0,
                                       ),
                                     );

@@ -8394,10 +8394,10 @@ print('ffffffffffffff');
         }
 
         if((customerData.extraRequestedMFOCCount??0)>0){
-          salesMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedCount;
+          salesMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedMFOCCount??0;
           salesMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
 
-          agreementMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedCount;
+          agreementMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedMFOCCount??0;
           agreementMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
         }
         break;
@@ -11862,13 +11862,14 @@ print('ffffffffffffff');
           damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int emptyDamage =
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      final int totalMFocDeduction =
+          totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
 
       print(mfocBottleCount);
       final int updatedFilledStock = actualFilledGallonStock -
-          (filledSoldCount + filledDamage + focBottleCount + mfocBottleCount);
+          (filledSoldCount + filledDamage + focBottleCount + mfocBottleCount + totalMFocDeduction);
       print("mfocBottleCount - FOC $focBottleCount ${customerData?.extraRequestedCount!} KRKNF $updatedFilledStock");
-      final int totalMFocDeduction =
-          totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
+
       // final int updatedEmptyStock =
       //     actualEmptyGallonStock + (returnBottleCount - emptyDamage)  - (customerData?.extraRequestedCount??0);
       final int totalFocDeduction =
@@ -11876,7 +11877,7 @@ print('ffffffffffffff');
 
       final int updatedEmptyStock =
           actualEmptyGallonStock + (returnBottleCount - emptyDamage)
-              - totalFocDeduction ;
+              - totalFocDeduction + totalMFocDeduction;
 
       print('$totalMFocDeduction Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
 
