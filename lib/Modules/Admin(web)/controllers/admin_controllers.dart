@@ -14305,7 +14305,7 @@ print("waterPrice124");
   String selectedStatusNew = "PENDING";
   String selectedCitys = "All";
 
-  void setSelectedPhoneOrderStatusIndex(int index, String status) {
+  Future<void> setSelectedPhoneOrderStatusIndex(int index, String status) async {
     selectedPhoneOrderStatusIndex = index;
     _selectedStatus = status.toUpperCase().trim(); // Use this consistently
 
