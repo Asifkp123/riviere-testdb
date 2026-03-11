@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -476,6 +478,7 @@ class Bottlestatus_Web extends StatelessWidget {
     );
   }
 Widget _buildCouponContainer(double width, double height, Map<String, dynamic> couponItem) {
+  // log("${couponItem['couponImage']} couponImage");
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     child: Container(
@@ -497,7 +500,10 @@ Widget _buildCouponContainer(double width, double height, Map<String, dynamic> c
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
+              child:couponItem['couponImage']!=null? Image.network(
+                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${couponItem['couponImage']}",
+                fit: BoxFit.cover,
+              ):Image.asset(
                 'assets/coupen_Img.png',
                 fit: BoxFit.cover,
               ),

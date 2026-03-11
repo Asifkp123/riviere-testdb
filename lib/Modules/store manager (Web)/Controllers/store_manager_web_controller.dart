@@ -11061,6 +11061,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
         String productImage = productData['PRODUCT_IMAGE'] ?? '';
+        String couponImage = productData['COUPON_IMAGE'] ?? '';
         int stock = productData['STOCK'] ?? 0;
 
         String couponId = productData['COUPON_ID'] ?? '';
@@ -11081,6 +11082,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           productInfo['serialNumber'] = serialNumber;
           productInfo['leafCount'] = leafCount;
           productInfo['couponPrice'] = couponPrice;
+          productInfo['couponImage'] = couponImage;
         }
 
         if (productCategory == "Pet Bottles") {

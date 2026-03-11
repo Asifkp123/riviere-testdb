@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
@@ -116,6 +117,7 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
           String name = 'Unknown Coupon';
           int leafCount = 0;
           double price = 0;
+          String couponImage = '';
           int currentStockInLeaf = 0;
           String region = '';
           String serialNumber = '';
@@ -128,6 +130,7 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
             leafCount = value.totalLeaf;
             currentStockInLeaf = value.currentStock;
             region = value.region;
+            couponImage = value.imageUrl;
             // Try to extract serial number from coupon name (first character)
             serialNumber = name.isNotEmpty
                 ? name.trim().substring(0, 1).toUpperCase()
@@ -143,6 +146,7 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
                 ? value['CURRENT_STOCK']
                 : int.tryParse(value['CURRENT_STOCK'].toString()) ?? 0;
             region = value['REGION']?.toString() ?? '';
+            couponImage = value['IMAGE_URL']?.toString() ?? '';
             serialNumber =
                 value['SERIAL_NUMBER']?.toString().trim().toUpperCase() ?? '';
           }
@@ -152,7 +156,7 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
 
           log("Coupon: $name, Price: $price, Leaf Count: $leafCount, Used: $usedLeafCount, Balance: $balance");
 
-          final assetPath = _getCouponAssetPath(region, serialNumber);
+          // final assetPath = _getCouponAssetPath(region, serialNumber);
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -170,7 +174,7 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
                   Expanded(
                     flex: 3,
                     child: _buildCouponCard(
-                      assetPath: assetPath,
+                      imageUrl: couponImage,
                       title: name,
                       totalLeafs: '$leafCount Coupons',
                       price: '$price AED',
@@ -281,7 +285,7 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
   }
 
   Widget _buildCouponCard({
-    required String? assetPath,
+    required String? imageUrl,
     required String title,
     required String totalLeafs,
     required String price,
@@ -297,16 +301,25 @@ class _CustomerDetailsCouponsState extends State<CustomerDetailsCoupons> {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: assetPath != null
-                ? Image.asset(
-                    assetPath,
+            child: imageUrl != null
+                ? CachedNetworkImage(
+                    imageUrl: imageUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
+                    errorWidget: (context, url, error) => Container(
                       color: Colors.grey[300],
                       child:
                           const Icon(Icons.image, size: 20, color: Colors.grey),
                     ),
                   )
+                // Image.asset(
+                //     imageUrl,
+                //     fit: BoxFit.cover,
+                //     errorBuilder: (context, error, stackTrace) => Container(
+                //       color: Colors.grey[300],
+                //       child:
+                //           const Icon(Icons.image, size: 20, color: Colors.grey),
+                //     ),
+                //   )
                 : Container(
                     color: Colors.grey[300],
                     child:
