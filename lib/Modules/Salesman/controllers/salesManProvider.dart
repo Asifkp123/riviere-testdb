@@ -6766,12 +6766,12 @@ class SalesManProvider extends ChangeNotifier {
 
       salesMap["ROUTE_NUMBER"] = routeNumberForBill;
       // Ensure M_FOC_BOTTLES is set before saving (final check)
-      if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
-        soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
-        salesMap["M_FOC_BOTTLES"] = soldMfocBottles;
-        print(
-            "✅ Final check - Setting M_FOC_BOTTLES before DB save: $soldMfocBottles");
-      }
+      // if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+      //   soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+      //   salesMap["M_FOC_BOTTLES"] = soldMfocBottles;
+      //   print(
+      //       "✅ Final check - Setting M_FOC_BOTTLES before DB save: $soldMfocBottles");
+      // }
       print(
           "📋 salesMap M_FOC_BOTTLES value before save: ${salesMap["M_FOC_BOTTLES"]}");
       await db
@@ -7175,7 +7175,7 @@ class SalesManProvider extends ChangeNotifier {
     double grandTotalAmount = salesDetailsGrandTotal;
 
     // Always initialize M-FOC from approvedMarketingFocBottles (no user input, like FOC)
-    soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+    // soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
 
     if (dsrSaleCount + soldFocBottles + soldMfocBottles > 0) {
       safeAdd("FILLED_FIVE_GALLON_BOTTLE", dsrSaleCount);
@@ -7222,10 +7222,10 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     // Always ensure M_FOC_BOTTLES is added if approvedMarketingFocBottles > 0
-    if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
-      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
-      safeAdd("M_FOC_BOTTLES", soldMfocBottles);
-    }
+    // if ((customerData.approvedMarketingFocBottles ?? 0) > 0) {
+    //   soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+    //   safeAdd("M_FOC_BOTTLES", soldMfocBottles);
+    // }
 
     // Base user + bill details
     safeAdd("ADDED_BY_ID", userData["userId"] ?? "");
@@ -7305,9 +7305,12 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.extra) || (customerData.extraRequestedCount??0)>0  || (customerData.extraRequestedMFOCCount??0)>0) {
-      print("sdffffffffffffffff ");
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
+      if((customerData.extraRequestedCount??0)>0  || (customerData.extraRequestedMFOCCount??0)>0){
+        salesMap['RETURN_BOTTLES'] = int.parse(salesMap['RETURN_BOTTLES'].toString()) +  (soldMFocBottles - (customerData.extraRequestedMFOCCount??0)) +
+              (soldFocBottles - (customerData.extraRequestedCount??0));
+      }
       int index = 0;
       int baseTime = DateTime.now().millisecondsSinceEpoch;
       for (var accessory in getSelectedExtraAgreementItems()
@@ -11686,6 +11689,18 @@ class SalesManProvider extends ChangeNotifier {
             .aggregate(sum('EXTRA_APPROVED_FOC_COUNT'))
             .get(),
 
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
+            .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('EXTRA_APPROVED_MFOC_COUNT'))
+            .get(),
+
         // Add after totalFocDeductionQuery
 
       ]);
@@ -11704,7 +11719,8 @@ class SalesManProvider extends ChangeNotifier {
       final couponTransferDocs = futures[11] as QuerySnapshot;
       final couponBillDocs = futures[12] as QuerySnapshot;
       final serviceReturnQuery = futures[13] as QuerySnapshot;
-      // final AggregateQuerySnapshot totalFocDeductionQuery = futures[14] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot totalFocDeductionQuery = futures[14] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot totalMFocDeductionQuery = futures[15] as AggregateQuerySnapshot;
 
       print("==================DEBUG COUPON QUERIES==================");
 
@@ -11884,17 +11900,32 @@ class SalesManProvider extends ChangeNotifier {
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
 
       print(mfocBottleCount);
+
+      print("actualFilledGallonStock: $actualFilledGallonStock");
+      print("filledSoldCount: $filledSoldCount");
+      print("filledDamage: $filledDamage");
+      print("focBottleCount: $focBottleCount");
+      print("mfocBottleCount: $mfocBottleCount");
+
+
       final int updatedFilledStock = actualFilledGallonStock -
-          (filledSoldCount + filledDamage + focBottleCount + mfocBottleCount );
+          (filledSoldCount + filledDamage + focBottleCount + mfocBottleCount);
+
+      print("updatedFilledStock: $updatedFilledStock");
+
       print("mfocBottleCount - FOC $focBottleCount ${customerData?.extraRequestedCount!} KRKNF $updatedFilledStock");
 
       // final int updatedEmptyStock =
       //     actualEmptyGallonStock + (returnBottleCount - emptyDamage)  - (customerData?.extraRequestedCount??0);
-      // final int totalFocDeduction =
-      //     totalFocDeductionQuery.getSum('EXTRA_APPROVED_FOC_COUNT')?.toInt() ?? 0;
+      final int totalFocDeduction =
+          totalFocDeductionQuery.getSum('EXTRA_APPROVED_FOC_COUNT')?.toInt() ?? 0;
 
+      final int totalMFocDeduction =
+          totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
+
+      print('MFOC $totalMFocDeduction FOC $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
       final int updatedEmptyStock =
-          actualEmptyGallonStock + (returnBottleCount - emptyDamage);
+          actualEmptyGallonStock + (returnBottleCount - emptyDamage) ;
 
       print(' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
 
