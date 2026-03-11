@@ -14,7 +14,14 @@ import '../models/coupon_customers_model.dart';
 import '../models/lost_adjustment_model.dart';
 import '../models/missing_adjustment_model.dart';
 import 'admin_controllers.dart';
+import 'dart:typed_data';
 
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import 'package:printing/printing.dart';
+
+import 'package:excel/excel.dart' as excelLib;
 class ReportsProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
@@ -1500,4 +1507,5 @@ try{
 
     notifyListeners();
   }
+
 }

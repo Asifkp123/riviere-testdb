@@ -805,6 +805,16 @@ class CurrentStatusScreen extends StatelessWidget {
                                             if (snapshot.hasData) {
                                               String assetPath = snapshot.data!;
                                               // print("Loading coupon asset: $assetPath");
+                                              // return Image.network(
+                                              //   coupon.image,
+                                              //   fit: BoxFit.cover,
+                                              //   errorBuilder: (context, error, stackTrace) {
+                                              //     return Image.asset(
+                                              //       'assets/coupen_Img.png',
+                                              //       fit: BoxFit.cover,
+                                              //     );
+                                              //   },
+                                              // );
                                               return Image.asset(
                                                 assetPath,
                                                 // fit: BoxFit.cover,

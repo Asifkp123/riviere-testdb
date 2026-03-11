@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -26,83 +25,74 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Container(
         decoration: _pageDecoration(),
-        child: Consumer<AdminProvider>(
-          builder: (context345,adminCtrl,child) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 25.0,horizontal: 8),
-              child: Column(
-                children: [
-                  HeaderRow(width: width, adminCtrl: adminCtrl),
-                  sizedBoxHT20,
-                  FiltersContainer(
-                    width: width,
-                    adminCtrl: adminCtrl,
-                    dateCtrl: adminCtrl,
-                  ),
-
-                  sizedBoxHT10,
-                  Expanded(
-                    child: Container(
-                      padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: clFFFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: cl000000.withValues(alpha: 0.12),
-                            spreadRadius: 0,
-                            blurRadius: 15,
-                            offset: Offset(1, 4)
-                          )
-                        ]
-                      ),
-                      child: Column(
-                        children: [
-                          buildTableHeader(),
-                          sizedBoxHT10,
-                          Expanded(
-                            child: OrdersListView(
-                              adminCtrl: adminCtrl,
-                              width: width,
-                            ),
+        child: Consumer<AdminProvider>(builder: (context345, adminCtrl, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 25.0, horizontal: 8),
+            child: Column(
+              children: [
+                HeaderRow(width: width, adminCtrl: adminCtrl),
+                sizedBoxHT20,
+                FiltersContainer(
+                  width: width,
+                  adminCtrl: adminCtrl,
+                  dateCtrl: adminCtrl,
+                ),
+                sizedBoxHT10,
+                Expanded(
+                  child: Container(
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: clFFFFFF, boxShadow: [
+                      BoxShadow(
+                          color: cl000000.withValues(alpha: 0.12),
+                          spreadRadius: 0,
+                          blurRadius: 15,
+                          offset: Offset(1, 4))
+                    ]),
+                    child: Column(
+                      children: [
+                        buildTableHeader(),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: OrdersListView(
+                            adminCtrl: adminCtrl,
+                            width: width,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-
-                  sizedBoxHT3,
-
-                  PaginationBar(
-                    adminCtrl: adminCtrl,
-                    width: width,
-                  ),
-                ],
-              ),
-            );
-          }
-        ),
+                ),
+                sizedBoxHT3,
+                PaginationBar(
+                  adminCtrl: adminCtrl,
+                  width: width,
+                ),
+              ],
+            ),
+          );
+        }),
       ),
     );
   }
 
   BoxDecoration _pageDecoration() => BoxDecoration(
-    color: whiteFFFF,
-    boxShadow:  [
-      BoxShadow(
-        color: Color(0xFF000000).withOpacity(0.1),
-        offset: Offset(0, 10),
-        blurRadius: 10,
-        spreadRadius: -10,
-      ),
-      BoxShadow(
-        color: Color(0xFF000000).withOpacity(0.2),
-        offset: Offset(0, 20),
-        blurRadius: 20,
-        spreadRadius: -20,
-      ),
-    ],
-    borderRadius: BorderRadius.circular(10),
-  );
+        color: whiteFFFF,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0xFF000000).withOpacity(0.1),
+            offset: Offset(0, 10),
+            blurRadius: 10,
+            spreadRadius: -10,
+          ),
+          BoxShadow(
+            color: Color(0xFF000000).withOpacity(0.2),
+            offset: Offset(0, 20),
+            blurRadius: 20,
+            spreadRadius: -20,
+          ),
+        ],
+        borderRadius: BorderRadius.circular(10),
+      );
 }
 
 class HeaderRow extends StatelessWidget {
@@ -124,7 +114,9 @@ class HeaderRow extends StatelessWidget {
             fontweight: wt500,
             color: black1111,
           ),
-        CustomSearchField(controller:  adminCtrl.searchPhoneOrderController, hintText: "Search here")
+          CustomSearchField(
+              controller: adminCtrl.searchPhoneOrderController,
+              hintText: "Search here")
         ],
       ),
     );
@@ -203,39 +195,39 @@ class FiltersContainer extends StatelessWidget {
                     //   }
                     // ),
 
-                    Consumer<AdminProvider>(
-                        builder: (context1,adPro,_) {
-                          return SizedBox(
-                            width: 100,
-                            height: 44,
-                            child: CustomAutocompleteForRoute(
-                              width: 100,
-                              height: 44,
-                              controller: adPro.routeNumberController,
-                              key: ValueKey(adPro.selectedRegionNameForDSR),
-                              showTitle: false,
-                              title: "",
-                              hintText: "Routes",
-                              hintTextSize: 13,
-                              options: adPro.getRoutesByRegion(context, adPro.selectedRegionNameForDSR),
-                              onSelected: (String? selection) {
-                                if (selection != null) {
-                                  adPro.setSelectedRouteForCustomerReport(selection);
-                                }
-                              },
-                              onChanged: (value) {
-                                if (value.isEmpty) {
-                                  adPro.setSelectedRouteForCustomerReport('');
-                                  adPro.routeNumberController.clear();
-                                }
-                              },
-                              borderRadius: 30,
-                              borderColor: grey9B9B,
-                              showShadow: true,
-                            ),
-                          );
-                        }
-                    ),
+                    Consumer<AdminProvider>(builder: (context1, adPro, _) {
+                      return SizedBox(
+                        width: 100,
+                        height: 44,
+                        child: CustomAutocompleteForRoute(
+                          width: 100,
+                          height: 44,
+                          controller: adPro.routeNumberController,
+                          key: ValueKey(adPro.selectedRegionNameForDSR),
+                          showTitle: false,
+                          title: "",
+                          hintText: "Routes",
+                          hintTextSize: 13,
+                          options: adPro.getRoutesByRegion(
+                              context, adPro.selectedRegionNameForDSR),
+                          onSelected: (String? selection) {
+                            if (selection != null) {
+                              adPro
+                                  .setSelectedRouteForCustomerReport(selection);
+                            }
+                          },
+                          onChanged: (value) {
+                            if (value.isEmpty) {
+                              adPro.setSelectedRouteForCustomerReport('');
+                              adPro.routeNumberController.clear();
+                            }
+                          },
+                          borderRadius: 30,
+                          borderColor: grey9B9B,
+                          showShadow: true,
+                        ),
+                      );
+                    }),
 
                     sizedBoxWT5,
                     Expanded(
@@ -249,25 +241,21 @@ class FiltersContainer extends StatelessWidget {
               ),
             ],
           ),
-
           sizedBoxHT20,
-
           Row(
             children: [
               Expanded(
                 child: StatusFilterBar(adminCtrl: adminCtrl, width: width),
               ),
-              Consumer<AdminProvider>(
-                builder: (context34,value,child) {
-                  return ActionButtonsRow(
-                    adminCtrl: adminCtrl,
-                    width: width,
-                    onRefresh: () {
-                      value.refresh(context);
-                    },
-                  );
-                }
-              ),
+              Consumer<AdminProvider>(builder: (context34, value, child) {
+                return ActionButtonsRow(
+                  adminCtrl: adminCtrl,
+                  width: width,
+                  onRefresh: () {
+                    value.refresh(context);
+                  },
+                );
+              }),
             ],
           ),
         ],
@@ -276,16 +264,6 @@ class FiltersContainer extends StatelessWidget {
   }
 }
 
-
-
-
-
-
-
-
-
-
-
 /// ---------------------------------------------------------------------------
 /// 4. Full Orders List
 /// ---------------------------------------------------------------------------
@@ -293,16 +271,23 @@ class OrdersListView extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const OrdersListView({required this.adminCtrl, required this.width, super.key});
+  const OrdersListView(
+      {required this.adminCtrl, required this.width, super.key});
 
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(
       builder: (_, value, __) {
-
         if (value.isLoadingPhoneOrders) {
-          return const Center(child:SizedBox(height:40,width:40,child: CircularProgressIndicator(color: Colors.blue,)));
-        }   if (value.filterAdminPhoneOrdersList.isEmpty) {
+          return const Center(
+              child: SizedBox(
+                  height: 40,
+                  width: 40,
+                  child: CircularProgressIndicator(
+                    color: Colors.blue,
+                  )));
+        }
+        if (value.filterAdminPhoneOrdersList.isEmpty) {
           return const Center(child: Text("No data found"));
         }
 
@@ -323,7 +308,6 @@ class OrdersListView extends StatelessWidget {
   }
 }
 
-
 class OrderCard extends StatelessWidget {
   final dynamic order;
   final double width;
@@ -337,7 +321,7 @@ class OrderCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: whiteEBEB,width: 1),
+        border: Border.all(color: whiteEBEB, width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,10 +334,17 @@ class OrderCard extends StatelessWidget {
                 sizedBoxHT12,
                 Row(
                   children: [
-                    Image.asset('assets/icons/personWithCircle.png', width:24,height: 24,),
+                    Image.asset(
+                      'assets/icons/personWithCircle.png',
+                      width: 24,
+                      height: 24,
+                    ),
                     sizedBoxWT8,
                     Text(order.customerName,
-                        style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w500,color: black1111)),
+                        style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: black1111)),
                     const _StatusIcons(),
                   ],
                 ),
@@ -361,47 +352,58 @@ class OrderCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _infoRow('assets/icons/buildingblackicon.png', 'Building Name:', order.buildingName,),
-                    _infoRow('assets/icons/mage_building-b.png', 'Building No:', order.buildingNumber),
+                    _infoRow(
+                      'assets/icons/buildingblackicon.png',
+                      'Building Name:',
+                      order.buildingName,
+                    ),
+                    _infoRow('assets/icons/mage_building-b.png', 'Building No:',
+                        order.buildingNumber),
                   ],
                 ),
-
                 sizedBoxHT12,
-
-                  Row(
-                  children: [
-                    _infoRow('assets/icons/call.png', 'Phone:', order.customerPhone),
-                    sizedBoxWT10,
-                    _infoRow('assets/icons/customer id.png', 'Customer ID', order.customerId),
-                    sizedBoxWT10,
-                    _infoRow('assets/icons/price.png', 'Price:', order.customerPrice.toString()),
-                  ],
-                ),
-
-                sizedBoxHT12,
-
                 Row(
                   children: [
-                    _infoRow('assets/icons/emptyGallonBottleNew.png', 'DSR', order.dsr.toString()),
+                    _infoRow(
+                        'assets/icons/call.png', 'Phone:', order.customerPhone),
+                    sizedBoxWT10,
+                    _infoRow('assets/icons/customer id.png', 'Customer ID',
+                        order.customerId),
+                    sizedBoxWT10,
+                    _infoRow('assets/icons/price.png', 'Price:',
+                        order.customerPrice.toString()),
+                  ],
+                ),
+                sizedBoxHT12,
+                Row(
+                  children: [
+                    _infoRow('assets/icons/emptyGallonBottleNew.png', 'DSR',
+                        order.dsr.toString()),
                     sizedBoxWT16,
                     _infoRow('assets/icons/floor.png', 'Floor:', order.floor),
                     sizedBoxWT16,
                     _infoRow('assets/images/bed.png', 'Room', order.roomNumber),
                     sizedBoxWT16,
-                    _infoRow('assets/images/location.png', 'Region:', order.region,color: blue8ED0),
+                    _infoRow(
+                        'assets/images/location.png', 'Region:', order.region,
+                        color: blue8ED0),
                     sizedBoxWT16,
-                    _infoRow('assets/icons/routeIcon.png', 'Route:', order.route),
+                    _infoRow(
+                        'assets/icons/routeIcon.png', 'Route:', order.route),
                   ],
                 ),
-
                 sizedBoxHT16,
-
                 Row(
                   children: [
                     Text('Ordered By',
-                        style: GoogleFonts.poppins(fontSize:16, color: grey5454,fontWeight: wt400)),
-                    SizedBox(width: 8,),
-                    Text(order.orderByName, style: GoogleFonts.poppins(fontSize:16, color: cl000000,fontWeight: wt500)),
+                        style: GoogleFonts.poppins(
+                            fontSize: 16, color: grey5454, fontWeight: wt400)),
+                    SizedBox(
+                      width: 8,
+                    ),
+                    Text(order.orderByName,
+                        style: GoogleFonts.poppins(
+                            fontSize: 16, color: cl000000, fontWeight: wt500)),
                   ],
                 ),
               ],
@@ -415,10 +417,12 @@ class OrderCard extends StatelessWidget {
               Row(
                 children: [
                   Text('Five Gallon : ${order.fiveGallonBottle}',
-                      style: GoogleFonts.poppins(fontSize: width / 100, fontWeight: FontWeight.w500)),
+                      style: GoogleFonts.poppins(
+                          fontSize: width / 100, fontWeight: FontWeight.w500)),
                   sizedBoxWT20,
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7.5),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 7.5),
                     decoration: BoxDecoration(
                       color: getPhoneStatusBgColor(order.phoneOrderStatus),
                       borderRadius: BorderRadius.circular(42),
@@ -433,35 +437,47 @@ class OrderCard extends StatelessWidget {
                       ),
                     ),
                   )
-
                 ],
               ),
               sizedBoxHT10,
+
               // Consumer<SalesmenHomescreenProvider>(
-              //                                 builder: (context, ref, child) {
-              //                                   var customerName;
-              //                                   return ref.isUpdateDeliveryTime == true &&
-              //                                       customerName == 'Customer Name 1'
-              //                                       ? EditDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '',)
-              //                                       : UpdateDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '');
-              //                                 },
-              //                               ),
+              //   builder: (context, ref, child) {
+              //     var customerName;
+              //     return ref.isUpdateDeliveryTime == true &&
+              //             customerName == 'Customer Name 1'
+              //         ? EditDeliveryTimeButton(
+              //             deliveryTime: '',
+              //             customerId: '',
+              //             phoneOrderId: '',
+              //           )
+              //         : UpdateDeliveryTimeButton(
+              //             deliveryTime: '', customerId: '', phoneOrderId: '');
+              //   },
+              // ),
+
+              Text("Delivery Time : " + order.deliveryTime,
+                  style: GoogleFonts.poppins(
+                      fontSize: width / 91.42, color: black1111)),
 
               sizedBoxHT27,
               sizedBoxHT12,
 
               // Date & Ordered‑by
               Text(DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime),
-                  style: GoogleFonts.poppins(fontSize: width / 91.42, color: black1111)),
+                  style: GoogleFonts.poppins(
+                      fontSize: width / 91.42, color: black1111)),
               sizedBoxHT10,
               Text('${order.orderByDesignation} - ${order.orderByName}',
-                  style: GoogleFonts.poppins(fontSize: width / 91.42, color: black1111)),
+                  style: GoogleFonts.poppins(
+                      fontSize: width / 91.42, color: black1111)),
             ],
           ),
         ],
       ),
     );
   }
+
   Color getPhoneStatusBgColor(String status) {
     switch (status.toLowerCase()) {
       case 'completed':
@@ -473,7 +489,7 @@ class OrderCard extends StatelessWidget {
       case 'rescheduled':
         return Color(0xffEBF0FA);
       default:
-        return  Color(0xffE0FFE5);
+        return Color(0xffE0FFE5);
     }
   }
 
@@ -488,34 +504,39 @@ class OrderCard extends StatelessWidget {
       case 'rescheduled':
         return Color(0xff1B53B0);
       default:
-        return  Color(0xffE0FFE5);
+        return Color(0xffE0FFE5);
     }
   }
 
   Widget customerCategoryBadge(String text) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7.5),
-    decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(20)),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Image.asset('assets/images/user.png', width: 10,height: 10, color: blue3F9D),
-        sizedBoxWT5,
-        Text(text,
-            style: GoogleFonts.poppins(fontSize: 10, color: blue3F9D, fontWeight: wt500)),
-      ],
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7.5),
+        decoration: BoxDecoration(
+            color: blueF3FF, borderRadius: BorderRadius.circular(20)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset('assets/images/user.png',
+                width: 10, height: 10, color: blue3F9D),
+            sizedBoxWT5,
+            Text(text,
+                style: GoogleFonts.poppins(
+                    fontSize: 10, color: blue3F9D, fontWeight: wt500)),
+          ],
+        ),
+      );
 
-  Widget _infoRow(String icon, String label, String value,{Color? color}) {
+  Widget _infoRow(String icon, String label, String value, {Color? color}) {
     return Row(
       children: [
-        Image.asset(icon, width: 24,height: 24, color: color??cl000000),
+        Image.asset(icon, width: 24, height: 24, color: color ?? cl000000),
         sizedBoxWT8,
         Text(label,
-            style: GoogleFonts.poppins(fontSize:16, fontWeight: wt400, color: black1111)),
+            style: GoogleFonts.poppins(
+                fontSize: 16, fontWeight: wt400, color: black1111)),
         sizedBoxWT10,
         Text(value,
-            style: GoogleFonts.poppins(fontSize: 16, fontWeight: wt600, color: black1111)),
+            style: GoogleFonts.poppins(
+                fontSize: 16, fontWeight: wt600, color: black1111)),
       ],
     );
   }
@@ -528,19 +549,22 @@ class _StatusIcons extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Stack(
       children: [
-        SizedBox(width: 30, child: Icon(Icons.circle, size: 14, color: greenCF08)),
-        Positioned(right: 0, child: Icon(Icons.remove_circle, size: 14, color: red30000)),
+        SizedBox(
+            width: 30, child: Icon(Icons.circle, size: 14, color: greenCF08)),
+        Positioned(
+            right: 0,
+            child: Icon(Icons.remove_circle, size: 14, color: red30000)),
       ],
     );
   }
 }
 
-
 class PaginationBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const PaginationBar({required this.adminCtrl, required this.width, super.key});
+  const PaginationBar(
+      {required this.adminCtrl, required this.width, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -551,7 +575,8 @@ class PaginationBar extends StatelessWidget {
     final currentPage = currentIdx + 1;
 
     return Container(
-      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width - 32),
+      constraints:
+          BoxConstraints(maxWidth: MediaQuery.of(context).size.width - 32),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -571,10 +596,10 @@ class PaginationBar extends StatelessWidget {
 
           // Page numbers
           ..._visiblePages(currentPage, totalPages).map((p) => _pageBtn(
-            text: p.toString(),
-            selected: p == currentPage,
-            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(p - 1),
-          )),
+                text: p.toString(),
+                selected: p == currentPage,
+                onTap: () => adminCtrl.fetchPhoneOrdersAtPage(p - 1),
+              )),
 
           // ▶ Next
           _pageBtn(
@@ -624,12 +649,12 @@ class PaginationBar extends StatelessWidget {
           child: Center(
             child: text != null
                 ? Text(
-              text,
-              style: TextStyle(
-                color: selected ? Colors.white : Colors.black,
-                fontWeight: FontWeight.w500,
-              ),
-            )
+                    text,
+                    style: TextStyle(
+                      color: selected ? Colors.white : Colors.black,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  )
                 : Icon(icon, color: selected ? Colors.white : Colors.black),
           ),
         ),

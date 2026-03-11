@@ -40,7 +40,13 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
   String addedByPhone;
   String fromWhere;
 
-  ViewExisitingCustomerDetails({super.key, this.data,  required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere});
+  ViewExisitingCustomerDetails(
+      {super.key,
+      this.data,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone,
+      required this.fromWhere});
 
   int selectedindex = 0;
 
@@ -61,11 +67,12 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Consumer2<MainProvider,SalesExecutiveProvider>(builder: (context, value, v10,child) {
+              Consumer2<MainProvider, SalesExecutiveProvider>(
+                  builder: (context, value, v10, child) {
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   margin: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
@@ -84,8 +91,6 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                     children: [
                       sizedBoxHT10,
 
-
-
                       Row(
                         children: [
                           /// CUSTOMER STATUS
@@ -93,7 +98,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                             child: _summaryCard(
                               title: "Customer Status",
                               value: data!.customerStatus ?? "-",
-                              valueColor: greenCB00,
+                              valueColor: data!.customerStatus == "ACTIVE"
+                                  ? greenCB00
+                                  : redE3000,
                             ),
                           ),
                           sizedBoxWT8,
@@ -115,7 +122,8 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                           Expanded(
                             child: _summaryCard(
                               title: "Customer Price",
-                              value: "${data!.customerPrice.toStringAsFixed(2)} AED",
+                              value:
+                                  "${data!.customerPrice.toStringAsFixed(2)} AED",
                               valueColor: blue3F9D,
                             ),
                           ),
@@ -132,43 +140,110 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                             runSpacing: 16,
                             children: [
                               SizedBox(
-                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
+                                child: infoTile(
+                                  title: "Customer Name",
+                                  value: data!.customerName ?? '-',
+                                ),
+                              ),
+                              if (data!.customerStatus != "ACTIVE")
+                                SizedBox(
+                                  width: isWide
+                                      ? constraints.maxWidth / 3 - 20
+                                      : constraints.maxWidth,
+                                  child: infoTile(
+                                    title: "In-Active Date",
+                                    value: outputDateTimeFormat.format(
+                                        data!.inActiveDate ?? DateTime.now()),
+                                  ),
+                                ),
+                              ...data!.customerPhoneNumbers.isNotEmpty
+                                  ? data!.customerPhoneNumbers
+                                      .asMap()
+                                      .entries
+                                      .map((entry) {
+                                      print(
+                                          "Phone number index: ${entry.key}, value: ${entry.value}");
+                                      final index = entry.key;
+                                      final label = index == 0
+                                          ? "Phone Number 1"
+                                          : index == 1
+                                              ? "Phone Number 2"
+                                              : index == 2
+                                                  ? "Phone Number 3"
+                                                  : "Phone Number ${index + 1}";
+                                      return SizedBox(
+                                        width: isWide
+                                            ? constraints.maxWidth / 3 - 20
+                                            : constraints.maxWidth,
+                                        child: infoTile(
+                                          title: label,
+                                          value: entry.value,
+                                        ),
+                                      );
+                                    }).toList()
+                                  : [
+                                      SizedBox(
+                                        width: isWide
+                                            ? constraints.maxWidth / 3 - 20
+                                            : constraints.maxWidth,
+                                        child: infoTile(
+                                          title: "Mobile Number",
+                                          value: '-',
+                                        ),
+                                      ),
+                                    ],
+                              SizedBox(
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Building Name",
                                   value: data!.buildingName ?? '-',
                                 ),
                               ),
                               SizedBox(
-                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Building Number",
                                   value: data!.buildingNumber ?? '-',
                                 ),
                               ),
                               SizedBox(
-                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Region",
                                   value: data!.region ?? '-',
                                 ),
                               ),
-
                               SizedBox(
-                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Route",
                                   value: data!.route ?? '-',
                                 ),
                               ),
                               SizedBox(
-                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Floor",
                                   value: data!.floor,
                                 ),
                               ),
                               SizedBox(
-                                width: isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth,
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
                                 child: infoTile(
                                   title: "Room Number",
                                   value: data!.roomNumber,
@@ -179,26 +254,26 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                         },
                       ),
 
-
                       // Expanded content
                       if (value.isExpanded)
                         LayoutBuilder(
                           builder: (context, constraints) {
                             final isWide = constraints.maxWidth > 700;
-                            final itemWidth =
-                            isWide ? constraints.maxWidth / 3 - 20 : constraints.maxWidth;
+                            final itemWidth = isWide
+                                ? constraints.maxWidth / 3 - 20
+                                : constraints.maxWidth;
 
                             return Wrap(
                               spacing: 20,
                               runSpacing: 16,
                               children: [
-
                                 /// --- BASIC DETAILS ---
                                 SizedBox(
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Bottle Price",
-                                    value: "${data!.customerPrice.toStringAsFixed(2)} AED",
+                                    value:
+                                        "${data!.customerPrice.toStringAsFixed(2)} AED",
                                   ),
                                 ),
                                 SizedBox(
@@ -227,26 +302,26 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 /// --- PHONE NUMBERS ---
                                 ...data!.customerPhoneNumbers.length > 1
                                     ? data!.customerPhoneNumbers
-                                    .asMap()
-                                    .entries
-                                    .where((e) => e.key > 0)
-                                    .map((entry) {
-                                  final index = entry.key;
-                                  final label = index == 1
-                                      ? "Second Mobile Number"
-                                      : index == 2
-                                      ? "Third Mobile Number"
-                                      : index == 3
-                                      ? "Fourth Mobile Number"
-                                      : "Mobile Number ${index + 1}";
-                                  return SizedBox(
-                                    width: itemWidth,
-                                    child: infoTile(
-                                      title: label,
-                                      value: entry.value,
-                                    ),
-                                  );
-                                }).toList()
+                                        .asMap()
+                                        .entries
+                                        .where((e) => e.key > 0)
+                                        .map((entry) {
+                                        final index = entry.key;
+                                        final label = index == 1
+                                            ? "Second Mobile Number"
+                                            : index == 2
+                                                ? "Third Mobile Number"
+                                                : index == 3
+                                                    ? "Fourth Mobile Number"
+                                                    : "Mobile Number ${index + 1}";
+                                        return SizedBox(
+                                          width: itemWidth,
+                                          child: infoTile(
+                                            title: label,
+                                            value: entry.value,
+                                          ),
+                                        );
+                                      }).toList()
                                     : [],
 
                                 SizedBox(
@@ -260,7 +335,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   width: itemWidth,
                                   child: infoTile(
                                     title: "Email ID",
-                                    value: data!.email.isNotEmpty ? data!.email : "NIL",
+                                    value: data!.email.isNotEmpty
+                                        ? data!.email
+                                        : "NIL",
                                   ),
                                 ),
                                 SizedBox(
@@ -281,7 +358,8 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 ),
 
                                 /// --- CORPORATE CUSTOMER ---
-                                if (data!.classification == "Corporate Customer") ...[
+                                if (data!.classification ==
+                                    "Corporate Customer") ...[
                                   SizedBox(
                                     width: itemWidth,
                                     child: infoTile(
@@ -354,13 +432,15 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 ),
 
                                 /// --- FOC ---
-                                if (int.tryParse(v10.enquiryCustomerFOCBottleCt.text) !=
+                                if (int.tryParse(
+                                        v10.enquiryCustomerFOCBottleCt.text) !=
                                     data!.approvedFocBottles)
                                   SizedBox(
                                     width: itemWidth,
                                     child: infoTile(
                                       title: "Requested Bottles",
-                                      value: v10.enquiryCustomerFOCBottleCt.text,
+                                      value:
+                                          v10.enquiryCustomerFOCBottleCt.text,
                                     ),
                                   ),
 
@@ -369,7 +449,8 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     width: itemWidth,
                                     child: infoTile(
                                       title: "Total FOC Bottles",
-                                      value: data!.approvedFocBottles.toString(),
+                                      value:
+                                          data!.approvedFocBottles.toString(),
                                     ),
                                   ),
 
@@ -385,7 +466,6 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                             );
                           },
                         ),
-
 
                       Align(
                         alignment: Alignment.center,
@@ -425,38 +505,38 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                               ),
                             )
 
-                          // Container(
-                          //     margin: EdgeInsets.symmetric(vertical: 8),
-                          //     padding: const EdgeInsets.all(5),
-                          //     width: width / 1.2,
-                          //     alignment: Alignment.center,
-                          //     decoration: BoxDecoration(
-                          //       borderRadius: BorderRadius.circular(8),
-                          //       color: greyF4F5,
-                          //     ),
-                          //     child: Row(
-                          //       mainAxisAlignment: MainAxisAlignment.center,
-                          //       children: [
-                          //         value.isExpanded
-                          //             ? Image.asset(
-                          //                 'assets/icons/compactModeIcon.png',
-                          //                 scale: 3,
-                          //                 color: blue3F9D,
-                          //               )
-                          //             : Image.asset(
-                          //                 'assets/icons/ExpandModeIcon.png',
-                          //                 scale: 3,
-                          //                 color: blue3F9D,
-                          //               ),
-                          //         sizedBoxWT5,
-                          //         Text_Widget(
-                          //           text: value.isExpanded ? 'Compact' : 'Expand',
-                          //           fontSize: font16,
-                          //           color: blue3F9D,
-                          //         ),
-                          //       ],
-                          //     )),
-                        ),
+                            // Container(
+                            //     margin: EdgeInsets.symmetric(vertical: 8),
+                            //     padding: const EdgeInsets.all(5),
+                            //     width: width / 1.2,
+                            //     alignment: Alignment.center,
+                            //     decoration: BoxDecoration(
+                            //       borderRadius: BorderRadius.circular(8),
+                            //       color: greyF4F5,
+                            //     ),
+                            //     child: Row(
+                            //       mainAxisAlignment: MainAxisAlignment.center,
+                            //       children: [
+                            //         value.isExpanded
+                            //             ? Image.asset(
+                            //                 'assets/icons/compactModeIcon.png',
+                            //                 scale: 3,
+                            //                 color: blue3F9D,
+                            //               )
+                            //             : Image.asset(
+                            //                 'assets/icons/ExpandModeIcon.png',
+                            //                 scale: 3,
+                            //                 color: blue3F9D,
+                            //               ),
+                            //         sizedBoxWT5,
+                            //         Text_Widget(
+                            //           text: value.isExpanded ? 'Compact' : 'Expand',
+                            //           fontSize: font16,
+                            //           color: blue3F9D,
+                            //         ),
+                            //       ],
+                            //     )),
+                            ),
                       ),
                     ],
                   ),
@@ -468,144 +548,143 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                   children: [
                     Consumer<CustomerDetailsProvider>(
                         builder: (context25, customerPro, child) {
-                          return InkWell(
-                            onTap: () {
-                              customerPro
-                                  .fetchCustomerActivities(data!.customerId);
-                              callNext(CustomerDetailsActivity(), context);
+                      return InkWell(
+                        onTap: () {
+                          customerPro.fetchCustomerActivities(data!.customerId);
+                          callNext(CustomerDetailsActivity(), context);
 
-                              // Navigator.push(
-                              //   context,
-                              //   MaterialPageRoute(
-                              //       builder: (context) => ActivityScreen()),
-                              // );
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.only(left: 15),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
+                          // Navigator.push(
+                          //   context,
+                          //   MaterialPageRoute(
+                          //       builder: (context) => ActivityScreen()),
+                          // );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.only(left: 15),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Row(
+                            children: [
+                              Text_Widget(
+                                text: "Activity",
+                                fontSize: font14,
                               ),
-                              child: Row(
-                                children: [
-                                  Text_Widget(
-                                    text: "Activity",
-                                    fontSize: font14,
-                                  ),
-                                  const Spacer(),
-                                  const Padding(
-                                    padding: EdgeInsets.all(10),
-                                    child: Icon(
-                                      Icons.navigate_next_outlined,
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
+                              const Spacer(),
+                              const Padding(
+                                padding: EdgeInsets.all(10),
+                                child: Icon(
+                                  Icons.navigate_next_outlined,
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
                     sizedBoxHT20,
                     Consumer<CustomerDetailsProvider>(
                         builder: (context25, customerPro, child) {
-                          return InkWell(
-                            onTap: () {
-                              DateTime day = DateTime.now();
-                              DateTime firstDate =
+                      return InkWell(
+                        onTap: () {
+                          DateTime day = DateTime.now();
+                          DateTime firstDate =
                               DateTime(day.year, day.month, day.day);
-                              DateTime endDate = DateTime(
-                                  day.year, day.month, day.day, 23, 59, 59, 999);
-                              customerPro.setSalesFromDate(day);
-                              customerPro.setSalesToDate(day);
-                              customerPro.fetchSalesForCustomer(
-                                  data!.customerId ?? "", firstDate, endDate);
-                              callNext(
-                                  SalesScreenForSalesman(
-                                    customerId: data!.customerId ?? "",
-                                  ),
-                                  context);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.only(left: 15),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
+                          DateTime endDate = DateTime(
+                              day.year, day.month, day.day, 23, 59, 59, 999);
+                          customerPro.setSalesFromDate(day);
+                          customerPro.setSalesToDate(day);
+                          customerPro.fetchSalesForCustomer(
+                              data!.customerId ?? "", firstDate, endDate);
+                          callNext(
+                              SalesScreenForSalesman(
+                                customerId: data!.customerId ?? "",
                               ),
-                              child: Row(
-                                children: [
-                                  Text_Widget(
-                                    text: "Sales",
-                                    fontSize: font14,
-                                  ),
-                                  const Spacer(),
-                                  const Padding(
-                                    padding: EdgeInsets.all(10),
-                                    child: Icon(
-                                      Icons.navigate_next_outlined,
-                                    ),
-                                  )
-                                ],
+                              context);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.only(left: 15),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Row(
+                            children: [
+                              Text_Widget(
+                                text: "Sales",
+                                fontSize: font14,
                               ),
-                            ),
-                          );
-                        }),
+                              const Spacer(),
+                              const Padding(
+                                padding: EdgeInsets.all(10),
+                                child: Icon(
+                                  Icons.navigate_next_outlined,
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
                   ],
                 ),
               ),
               sizedBoxHT8,
               Consumer<CustomerDetailsProvider>(
                   builder: (context25, customerPro, child) {
-                    return InkWell(
-                      onTap: () {
-                        DateTime day = DateTime.now();
-                        DateTime firstDate = DateTime(day.year, day.month, day.day);
-                        DateTime endDate =
+                return InkWell(
+                  onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate =
                         DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                        customerPro.fetchPhoneOrdersForCustomer(
-                            data!.customerId, firstDate, endDate);
-                        customerPro.defaultPhoneOrderDate(day);
-                        callNext(
-                            PhoneOrderScreenForSalesman(
-                              customerId: data!.customerId,
-                            ),
-                            context);
-                      },
-                      // onTap: () => Navigator.push(
-                      //     context,
-                      //     MaterialPageRoute(
-                      //       builder: (context) => PhoneOrderScreen(),
-                      //     )),
-                      child: Container(
-                        margin:
+                    customerPro.fetchPhoneOrdersForCustomer(
+                        data!.customerId, firstDate, endDate);
+                    customerPro.defaultPhoneOrderDate(day);
+                    callNext(
+                        PhoneOrderScreenForSalesman(
+                          customerId: data!.customerId,
+                        ),
+                        context);
+                  },
+                  // onTap: () => Navigator.push(
+                  //     context,
+                  //     MaterialPageRoute(
+                  //       builder: (context) => PhoneOrderScreen(),
+                  //     )),
+                  child: Container(
+                    margin:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: whiteFFFF,
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: blueF0FF,
+                          child: ImageIcon(AssetImage('assets/icons/order.png'),
+                              color: blue66FF, size: 23),
                         ),
-                        child: Row(
-                          children: [
-                            const CircleAvatar(
-                              backgroundColor: blueF0FF,
-                              child: ImageIcon(AssetImage('assets/icons/order.png'),
-                                  color: blue66FF, size: 23),
-                            ),
-                            sizedBoxWT10,
-                            Text_Widget(
-                              text: "Phone Order",
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            const Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: Icon(
-                                Icons.navigate_next_outlined,
-                              ),
-                            )
-                          ],
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Phone Order",
+                          fontSize: font14,
                         ),
-                      ),
-                    );
-                  }),
+                        const Spacer(),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              }),
 
               /// yasar commented
               // Consumer<CustomerDetailsProvider>(
@@ -706,95 +785,95 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
               ///service agreement
               Consumer<ServiceAgreementProviderForSE>(
                   builder: (context55, serviceProvider, child) {
-                    return InkWell(
-                      onTap: () {
-                        serviceProvider.fetchServiceAgreementsForCustomer(
-                            data!.customerId, "NEW");
-                        callNext(
-                            ServiceAgreementsScreen(
-                              customerId: data!.customerId,
-                            ),
-                            context);
-                      },
-                      child: Container(
-                        margin:
+                return InkWell(
+                  onTap: () {
+                    serviceProvider.fetchServiceAgreementsForCustomer(
+                        data!.customerId, "NEW");
+                    callNext(
+                        ServiceAgreementsScreen(
+                          customerId: data!.customerId,
+                        ),
+                        context);
+                  },
+                  child: Container(
+                    margin:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: whiteFFFF,
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: greenFCE6,
+                          child: ImageIcon(
+                              AssetImage(
+                                  'assets/icons/serviceAgreements_Icon.png'),
+                              color: greenE100,
+                              size: 20),
                         ),
-                        child: Row(
-                          children: [
-                            const CircleAvatar(
-                              backgroundColor: greenFCE6,
-                              child: ImageIcon(
-                                  AssetImage(
-                                      'assets/icons/serviceAgreements_Icon.png'),
-                                  color: greenE100,
-                                  size: 20),
-                            ),
-                            sizedBoxWT10,
-                            Text_Widget(
-                              text: "Service Agreements",
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            const Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: Icon(
-                                Icons.navigate_next_outlined,
-                              ),
-                            )
-                          ],
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Service Agreements",
+                          fontSize: font14,
                         ),
-                      ),
-                    );
-                  }),
+                        const Spacer(),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              }),
               Consumer<CustomerDetailsProvider>(
                   builder: (context25, customerPro, child) {
-                    return InkWell(
-                      onTap: () {
-                        customerPro.loadInHandProductData(data!.customerId);
-                        callNext(const InHandProductForSalesman(), context);
-                        // callNext(const InhandProductsForExecutive(), context);
-                      },
-                      child: Container(
-                        margin:
+                return InkWell(
+                  onTap: () {
+                    customerPro.loadInHandProductData(data!.customerId);
+                    callNext(const InHandProductForSalesman(), context);
+                    // callNext(const InhandProductsForExecutive(), context);
+                  },
+                  child: Container(
+                    margin:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            const CircleAvatar(
-                              backgroundColor: violet00DA,
-                              child: ImageIcon(
-                                  AssetImage(
-                                    'assets/icons/inHandIcon.png',
-                                  ),
-                                  color: violet100DA,
-                                  size: 20),
-                            ),
-                            sizedBoxWT10,
-                            Text_Widget(
-                              text: "In Hand Products",
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            const Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: Icon(
-                                Icons.navigate_next_outlined,
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: violet00DA,
+                          child: ImageIcon(
+                              AssetImage(
+                                'assets/icons/inHandIcon.png',
                               ),
-                            )
-                          ],
+                              color: violet100DA,
+                              size: 20),
                         ),
-                      ),
-                    );
-                  }),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "In Hand Products",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              }),
 
               sizedBoxHT10,
             ],
@@ -803,6 +882,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
       ),
     );
   }
+
   Widget infoTile({
     required String title,
     required String value,
@@ -893,14 +973,14 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
           child: StatefulBuilder(
             builder: (context, setState) {
               bool isReplacementSelected =
-              selectedComplaints.contains('Replacement');
+                  selectedComplaints.contains('Replacement');
               bool isQualitySelected = selectedComplaints.contains('Quality');
               bool isServiceSelected =
-              selectedComplaints.contains('Service Issue');
+                  selectedComplaints.contains('Service Issue');
               bool isEquipmentIssueSelected =
-              selectedComplaints.contains('Equipment Issue');
+                  selectedComplaints.contains('Equipment Issue');
               bool isSupportAgentSelected =
-              selectedComplaints.contains('Support Agent');
+                  selectedComplaints.contains('Support Agent');
               bool isOtherSelected = selectedComplaints.contains('Other');
               bool isWaterQualitySelected =
                   selectedBottleType == 'Water Quality';
@@ -920,7 +1000,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
               return Container(
                 width: width,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -968,9 +1048,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   setState(() {
                                     selectedBottleType = "Five Gallon Bottle";
                                     selectedBottleProductId =
-                                    exe.fiveGallonList.isNotEmpty
-                                        ? exe.fiveGallonList.first.productId
-                                        : '';
+                                        exe.fiveGallonList.isNotEmpty
+                                            ? exe.fiveGallonList.first.productId
+                                            : '';
                                     print("productid,,,,,,,,,,,,,,," +
                                         selectedBottleProductId);
                                   });
@@ -985,7 +1065,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   ),
                                   child: Row(
                                     mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
                                         text: "Five Gallon Bottle",
@@ -1002,7 +1082,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                               color: blue3F9D, width: 1),
                                           shape: BoxShape.circle,
                                           color: selectedBottleType ==
-                                              "Five Gallon Bottle"
+                                                  "Five Gallon Bottle"
                                               ? blue3F9D
                                               : Colors.transparent,
                                         ),
@@ -1105,7 +1185,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   ),
                                   child: Row(
                                     mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
                                         text: product.productName,
@@ -1236,9 +1316,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color:
-                                    selectedBottleType == 'Bottle Quality'
-                                        ? blue3F9D
-                                        : Colors.transparent,
+                                        selectedBottleType == 'Bottle Quality'
+                                            ? blue3F9D
+                                            : Colors.transparent,
                                   ),
                                 )
                               ],
@@ -1321,7 +1401,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color: selectedBottleType ==
-                                        'Delivery Problems'
+                                            'Delivery Problems'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1370,7 +1450,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color: selectedBottleType ==
-                                        'Salesman Behavior'
+                                            'Salesman Behavior'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1419,7 +1499,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color: selectedBottleType ==
-                                        'Subscription Issues'
+                                            'Subscription Issues'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1516,9 +1596,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color:
-                                    selectedBottleType == 'Cooler Problems'
-                                        ? blue3F9D
-                                        : Colors.transparent,
+                                        selectedBottleType == 'Cooler Problems'
+                                            ? blue3F9D
+                                            : Colors.transparent,
                                   ),
                                 )
                               ],
@@ -1566,7 +1646,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color: selectedBottleType ==
-                                        'Bottle Dispenser Issues'
+                                            'Bottle Dispenser Issues'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1700,7 +1780,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color: selectedBottleType ==
-                                        'Issue Not Resolved'
+                                            'Issue Not Resolved'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1749,9 +1829,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color:
-                                    selectedBottleType == 'Delayed Response'
-                                        ? blue3F9D
-                                        : Colors.transparent,
+                                        selectedBottleType == 'Delayed Response'
+                                            ? blue3F9D
+                                            : Colors.transparent,
                                   ),
                                 )
                               ],
@@ -1799,7 +1879,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color: selectedBottleType ==
-                                        'Gave Incorrect Information'
+                                            'Gave Incorrect Information'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1848,7 +1928,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ),
                                     shape: BoxShape.circle,
                                     color: selectedBottleType ==
-                                        'Ignored Complaint'
+                                            'Ignored Complaint'
                                         ? blue3F9D
                                         : Colors.transparent,
                                   ),
@@ -1971,110 +2051,110 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                           Expanded(
                             child: Consumer<AdminProvider>(
                                 builder: (context, value, child) {
-                                  return PrimaryButton_Widget(
-                                      text: 'Submit',
-                                      onPressed: () async {
-                                        bool isValid = true;
-                                        String errorMessage =
-                                            'Please fill in all required fields';
+                              return PrimaryButton_Widget(
+                                  text: 'Submit',
+                                  onPressed: () async {
+                                    bool isValid = true;
+                                    String errorMessage =
+                                        'Please fill in all required fields';
 
-                                        // Basic validation
-                                        if (selectedComplaints.isEmpty) {
-                                          isValid = false;
-                                        }
+                                    // Basic validation
+                                    if (selectedComplaints.isEmpty) {
+                                      isValid = false;
+                                    }
 
-                                        if (complaintDetailsController
-                                            .text.isEmpty) {
-                                          isValid = false;
-                                        }
+                                    if (complaintDetailsController
+                                        .text.isEmpty) {
+                                      isValid = false;
+                                    }
 
-                                        // Specific validations based on complaint type
-                                        if (isReplacementSelected &&
-                                            (selectedBottleType == null ||
-                                                selectedBottleType!.isEmpty ||
-                                                bottleCount == 0)) {
-                                          isValid = false;
-                                        }
+                                    // Specific validations based on complaint type
+                                    if (isReplacementSelected &&
+                                        (selectedBottleType == null ||
+                                            selectedBottleType!.isEmpty ||
+                                            bottleCount == 0)) {
+                                      isValid = false;
+                                    }
 
-                                        if (isQualitySelected) {
-                                          if (selectedBottleType == null ||
-                                              selectedBottleType!.isEmpty) {
-                                            isValid = false;
-                                          }
+                                    if (isQualitySelected) {
+                                      if (selectedBottleType == null ||
+                                          selectedBottleType!.isEmpty) {
+                                        isValid = false;
+                                      }
 
-                                          if (selectedBottleType ==
+                                      if (selectedBottleType ==
                                               'Water Quality' &&
-                                              selectedWaterQualityIssues.isEmpty) {
-                                            isValid = false;
-                                            errorMessage =
+                                          selectedWaterQualityIssues.isEmpty) {
+                                        isValid = false;
+                                        errorMessage =
                                             'Please select at least one water quality issue';
-                                          }
-                                        }
+                                      }
+                                    }
 
-                                        if (!isValid) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(errorMessage),
-                                              backgroundColor: Colors.red,
-                                            ),
-                                          );
-                                          return;
-                                        }
+                                    if (!isValid) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(errorMessage),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
 
-                                        showDialog(
-                                          context: context,
-                                          barrierDismissible: false,
-                                          builder: (BuildContext context) {
-                                            return const Center(
-                                              child: CircularProgressIndicator(),
-                                            );
-                                          },
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (BuildContext context) {
+                                        return const Center(
+                                          child: CircularProgressIndicator(),
                                         );
+                                      },
+                                    );
 
-                                        // Prepare data for submission
-                                        Map<String, dynamic> additionalData = {};
+                                    // Prepare data for submission
+                                    Map<String, dynamic> additionalData = {};
 
-                                        if (isWaterQualitySelected) {
-                                          additionalData['waterQualityIssues'] =
-                                              selectedWaterQualityIssues;
-                                        }
+                                    if (isWaterQualitySelected) {
+                                      additionalData['waterQualityIssues'] =
+                                          selectedWaterQualityIssues;
+                                    }
 
-                                        // Add complaint to Firebase...
-                                        value.addCustomerComplaint(
-                                          data!.customerId,
-                                          data!.customerName,
-                                          selectedComplaints,
-                                          selectedBottleType!,
-                                          isReplacementSelected ||
+                                    // Add complaint to Firebase...
+                                    value.addCustomerComplaint(
+                                      data!.customerId,
+                                      data!.customerName,
+                                      selectedComplaints,
+                                      selectedBottleType!,
+                                      isReplacementSelected ||
                                               (isQualitySelected &&
                                                   selectedBottleType !=
                                                       'Water Quality')
-                                              ? bottleCount
-                                              : 0,
-                                          '', // mainSubIssue
-                                          complaintDetailsController.text,
-                                          selectedBottleProductId,
-                                          additionalData: additionalData,
-                                          customerDataSalesMan: data!,
-                                        );
+                                          ? bottleCount
+                                          : 0,
+                                      '', // mainSubIssue
+                                      complaintDetailsController.text,
+                                      selectedBottleProductId,
+                                      additionalData: additionalData,
+                                      customerDataSalesMan: data!,
+                                    );
 
-                                        // Close loading dialog
-                                        Navigator.pop(context);
+                                    // Close loading dialog
+                                    Navigator.pop(context);
 
-                                        // Close complaint dialog
-                                        Navigator.pop(context);
+                                    // Close complaint dialog
+                                    Navigator.pop(context);
 
-                                        // Show success message
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                                'Complaint submitted successfully!'),
-                                            backgroundColor: Colors.green,
-                                          ),
-                                        );
-                                      });
-                                }),
+                                    // Show success message
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                            'Complaint submitted successfully!'),
+                                        backgroundColor: Colors.green,
+                                      ),
+                                    );
+                                  });
+                            }),
                           ),
                         ],
                       ),
@@ -3472,6 +3552,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
 //   );
 // }
 }
+
 Widget _summaryCard({
   required String title,
   required String value,
