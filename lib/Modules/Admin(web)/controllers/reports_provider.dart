@@ -14,7 +14,14 @@ import '../models/coupon_customers_model.dart';
 import '../models/lost_adjustment_model.dart';
 import '../models/missing_adjustment_model.dart';
 import 'admin_controllers.dart';
+import 'dart:typed_data';
+import 'dart:html' as html;
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
+import 'package:printing/printing.dart';
+
+import 'package:excel/excel.dart' as excelLib;
 class ReportsProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
@@ -1499,5 +1506,223 @@ try{
 
 
     notifyListeners();
+  }
+  ///excel and pdf
+  Future<void> generateDsrClearancePdf(
+      List<DsrClearanceRequestsModelForAdmin> list) async {
+
+    final pdf = pw.Document();
+
+    List<List<String>> tableData = [];
+
+    int sl = 1;
+
+    for (var data in list) {
+
+      String address =
+          "${data.location}, ${data.street}, ${data.road}";
+
+      String serviceDay = data.serviceDay.join(",");
+
+      /// PRODUCTS LOOP
+      data.products.forEach((productName, quantity) {
+
+        tableData.add([
+          sl.toString(),
+          data.region,
+          data.routeNumber,
+          data.executiveName,
+          data.executiveRemark,
+          data.managerName,
+          data.managerRemark,
+          data.customerCategory,
+          data.customerName,
+          data.customerId,
+          data.customerPhone,
+          serviceDay,
+          data.dsrBottle.toString(),
+          address,
+          data.buildingName,
+          data.buildingNumber,
+          data.floor,
+          data.roomNumber,
+          productName.toString(),
+          quantity.toString(),
+        ]);
+
+        sl++;
+      });
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4.landscape,
+        margin: const pw.EdgeInsets.all(15),
+        build: (context) => [
+
+          pw.Center(
+            child: pw.Text(
+              "DSR CLEARANCE REPORT",
+              style: pw.TextStyle(
+                fontSize: 18,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+          ),
+
+          pw.SizedBox(height: 20),
+
+          pw.Table.fromTextArray(
+            headers: [
+              'SL',
+              'Region',
+              'Route',
+              'Sales Executive',
+              'Executive Remark',
+              'Sales Manager',
+              'Sales Manager Remark',
+              'Customer Type',
+              'Customer Name',
+              'Customer ID',
+              'Phone Number',
+              'Service Day',
+              'DSR Bottles',
+              'Address',
+              'Building Name',
+              'Building Number',
+              'Floor',
+              'Room Number',
+              'Product',
+              'Quantity'
+            ],
+
+            data: tableData,
+
+            border: pw.TableBorder.all(width: 0.5),
+
+            headerDecoration:
+            pw.BoxDecoration(color: PdfColors.grey300),
+
+            headerStyle: pw.TextStyle(
+              fontWeight: pw.FontWeight.bold,
+              fontSize: 8,
+            ),
+
+            cellStyle: pw.TextStyle(fontSize: 8),
+
+            cellAlignment: pw.Alignment.centerLeft,
+          ),
+        ],
+      ),
+    );
+
+    final bytes = await pdf.save();
+  }
+  Future<void> generateDsrClearanceExcel(
+      List<DsrClearanceRequestsModelForAdmin> list) async {
+
+    var excel = excelLib.Excel.createExcel();
+    excelLib.Sheet sheet = excel['Sheet1'];
+
+    List<String> headers = [
+      'SL',
+      'Region',
+      'Route',
+      'Sales Executive',
+      'Executive Remark',
+      'Sales Manager',
+      'Sales Manager Remark',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Product',
+      'Quantity'
+    ];
+
+    sheet.appendRow(headers);
+
+    /// HEADER STYLE
+    for (int i = 0; i < headers.length; i++) {
+      var cell = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(
+          columnIndex: i,
+          rowIndex: 0,
+        ),
+      );
+
+      cell.cellStyle = excelLib.CellStyle(
+        bold: true,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+      );
+    }
+
+    int sl = 1;
+
+    for (var data in list) {
+
+      String address =
+          "${data.location}, ${data.street}, ${data.road}";
+
+      String serviceDay = data.serviceDay.join(",");
+
+      data.products.forEach((productName, quantity) {
+
+        List<dynamic> row = [
+          sl,
+          data.region,
+          data.routeNumber,
+          data.executiveName,
+          data.executiveRemark,
+          data.managerName,
+          data.managerRemark,
+          data.customerCategory,
+          data.customerName,
+          data.customerId,
+          data.customerPhone,
+          serviceDay,
+          data.dsrBottle,
+          address,
+          data.buildingName,
+          data.buildingNumber,
+          data.floor,
+          data.roomNumber,
+          productName,
+          quantity
+        ];
+
+        sheet.appendRow(row);
+
+        sl++;
+      });
+    }
+
+    /// COLUMN WIDTH
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColWidth(i, 20);
+    }
+
+    final bytes = excel.encode();
+
+    if (bytes == null) return;
+
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    html.AnchorElement(href: url)
+      ..setAttribute(
+        "download",
+        "DSR_Clearance_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx",
+      )
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
   }
 }
