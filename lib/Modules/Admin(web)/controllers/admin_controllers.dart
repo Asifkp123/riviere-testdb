@@ -9135,6 +9135,7 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> fiveGallonList = [];
   List<ProductClass> petBottlesList = [];
   List<ProductClass> accessoriesList = [];
+  List<ProductClass> othersList = [];
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
   List<String> allProductsList = [];
@@ -9232,6 +9233,8 @@ bool productLoading=false;
           print('Pet Bottle products ${petBottlesList.length}');
         } else if (product.productCategoryName == "Accessories") {
           accessoriesList.add(product);
+        } else if (product.productCategoryName == "Others") {
+          othersList.add(product);
         }
       }
     } catch (e) {
@@ -14961,7 +14964,7 @@ print("waterPrice124");
   int _totalRouteDocCount = 0;
   int get totalRouteDocCount => _totalRouteDocCount;
   int routeDocCount = 0;
-  final int routePageSize = 5;
+  final int routePageSize = 20;
 
   void setCurrentPageIndex(int index) {
     routeCurrentPageIndex = index;

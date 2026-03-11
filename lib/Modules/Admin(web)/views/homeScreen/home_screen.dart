@@ -31,6 +31,7 @@ import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/
 import 'package:riviere/Modules/Admin(web)/views/updateAgreement/update_agreement_screen.dart';
 import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscriptionPrizeScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/routeDetailScreenForBM.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
 
 import 'package:riviere/Providers/storeManagerProvider.dart';
@@ -174,7 +175,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           //   route: sidebarProvider.selectedRoute!,
           // );
 
-          return RouteDetailScreenForAdmin(
+          return RouteDetailScreenForBM(
           routeNumber: sidebarProvider.selectedRoute?.routeNo??'',
             regionName: sidebarProvider.selectedRoute?.regionName??'',
             routeId: sidebarProvider.selectedRoute?.routID??'',
@@ -183,6 +184,18 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           );
         }
         return sections[2];
+
+      case 3:
+        if (sidebarProvider.showRouteDetail == true) {
+          return RouteDetailScreenForBM(
+            routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
+            regionName: sidebarProvider.selectedRoute?.regionName ?? '',
+            routeId: sidebarProvider.selectedRoute?.routID ?? '',
+            regionId: sidebarProvider.selectedRoute?.regionID ?? '',
+            region: sidebarProvider.selectedRoute?.regionName ?? '',
+          );
+        }
+        return sections[3];
 
       case 4:
         if (sidebarProvider.showAddCoupon == true) {

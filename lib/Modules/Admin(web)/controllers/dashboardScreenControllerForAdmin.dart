@@ -305,8 +305,10 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
 
   AdminViewRoutesModel? selectedRoute;
   void showRouteScreen(AdminViewRoutesModel route) {
+    print("showRouteScreen called with route: ${route.routeName}");
     selectedRoute = route;
     showRouteDetail = true;
+    print("Selected route: ${selectedRoute?.routeName}, showRouteDetail: $showRouteDetail");
     notifyListeners();
   }
 

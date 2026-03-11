@@ -1,9 +1,13 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/routeDetailScreen_for_admin.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/routeDetailScreenForBM.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -604,7 +608,10 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
               bmSalesProvider.setBranchRoute(routeData.routeNo,);
               bmSalesProvider.getDashBoardCountAdmin(routeData.routeNo,routeData.regionID);
               provider.showRouteScreen(routeData);
+              print("Selected route: ${provider.selectedRoute?.routeName}, showRouteDetail: ${provider.showRouteDetail}");
               adminWebProvider.setRegionId = routeData.regionID;
+              log("Selected Route: ${routeData.routeNo}, Region: ${routeData.regionID}");
+
             },
             child: Container(
               decoration: BoxDecoration(
