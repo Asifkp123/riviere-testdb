@@ -47,23 +47,25 @@ class RegionSalesReportPdfService {
                   pw.Container(
                     width: double.infinity,
                     height: 30,
-                    alignment: pw.Alignment.center,
                     padding: const pw.EdgeInsets.symmetric(horizontal: 5),
                     decoration: pw.BoxDecoration(border: pw.Border.all()),
-                    child: pw.Stack(
-                      alignment: pw.Alignment.center,
+                    child: pw.Row(
                       children: [
-                        pw.Text('REGION SALES REPORT',
-                            style: pw.TextStyle(font: boldFont, fontSize: 14),
-                            textAlign: pw.TextAlign.center),
-                        pw.Positioned(
-                          right: 0,
-                          child: pw.Text('Date: $dateText',
-                              style: pw.TextStyle(font: font, fontSize: 8)),
+                        pw.Expanded(
+                          child: pw.Center(
+                            child: pw.Text(
+                              'REGION SALES REPORT',
+                              style: pw.TextStyle(font: boldFont, fontSize: 14),
+                            ),
+                          ),
+                        ),
+                        pw.Text(
+                          'Date: $dateText',
+                          style: pw.TextStyle(font: font, fontSize: 8),
                         ),
                       ],
                     ),
-                  ),
+                  )
                 ],
               ),
             ),
