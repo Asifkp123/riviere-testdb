@@ -1037,6 +1037,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
                 endDate, mainprovider.selectedSalesReportRoute ?? "");
 
             print(dateProvider.startDateForRegionSalesReport.toString() + ' FJRFNRJKFRNF ');
+            print(dateProvider.endDateForRegionSalesReport.toString() + ' FJRFNRJKFRNF ');
 
             final startday = dateProvider.startDateForRegionSalesReport;
             final endday = dateProvider.endDateForRegionSalesReport;
