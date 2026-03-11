@@ -10,14 +10,16 @@ extension DayShortener on String {
       "Sunday": "Sun",
     };
 
-    if (!contains(",")) return this;
+    String value = replaceAll("[", "").replaceAll("]", "").trim();
 
-    List<String> days = split(",").map((e) => e.trim()).toList();
+    if (!value.contains(",")) return value;
 
-    bool allDaysValid = days.every((day) => dayMap.containsKey(day));
+    List<String> days = value.split(",").map((e) => e.trim()).toList();
 
-    if (!allDaysValid) return this;
+    bool allValid = days.every((d) => dayMap.containsKey(d));
 
-    return days.map((day) => dayMap[day]!).join(", ");
+    if (!allValid) return value;
+
+    return days.map((d) => dayMap[d]!).join(", ");
   }
 }
