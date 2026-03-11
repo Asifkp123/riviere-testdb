@@ -213,6 +213,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
             child: CachedNetworkImage(
               imageUrl:
                   "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl",
+                  
               fit: BoxFit.cover,
               errorWidget: (context, url, error) => Container(
                 color: Colors.grey[300],
