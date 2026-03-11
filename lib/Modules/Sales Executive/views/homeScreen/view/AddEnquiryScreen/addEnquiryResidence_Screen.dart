@@ -1753,7 +1753,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                   "Please select route");
                                             }
                                           }
-                                          bool isSameCustomer =
+                                          // bool isSameCustomer =
                                           //
                                           //         !value3.roomExists &&
                                           //         !value3.hasAnyPhoneConflict;
