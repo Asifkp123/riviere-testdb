@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -30,32 +29,37 @@ class RegionFilterBar extends StatelessWidget {
             regionButton(
               label: 'All',
               isSelected: value.selectedRegionForDSR == "All",
-                onTap: () {
+              onTap: () {
                 value.setSelectedRegionForDSR("All");
-                },
+              },
               count: value.filterAdminPhoneOrdersList.length,
             ),
-            const SizedBox(width: 14,),
-
+            const SizedBox(
+              width: 14,
+            ),
             Expanded(
               child: SizedBox(
                 height: 41,
                 child: ListView.separated(
-                  separatorBuilder: (context, index) => const SizedBox(width: 14,),
+                  separatorBuilder: (context, index) => const SizedBox(
+                    width: 14,
+                  ),
                   scrollDirection: Axis.horizontal,
                   itemCount: value.allRegionsList.length,
                   itemBuilder: (_, i) {
                     final region = value.allRegionsList[i];
-                    final selected = value.selectedRegionForDSR == region.regionID;
+                    final selected =
+                        value.selectedRegionForDSR == region.regionID;
                     return regionButton(
                       label: region.regionName,
                       isSelected: selected,
                       onTap: () {
-
                         value.setSelectedRegionForDSR(region.regionID);
-                        value. selectedRegionNameForDSR=region.regionName;
+                        value.selectedRegionNameForDSR = region.regionName;
                       },
-                      count: selected ? value.filterAdminPhoneOrdersList.length : null,
+                      count: selected
+                          ? value.filterAdminPhoneOrdersList.length
+                          : null,
                     );
                   },
                 ),
@@ -77,12 +81,20 @@ class RegionFilterBar extends StatelessWidget {
       onTap: onTap,
       child: Container(
         height: 41,
-        padding: const EdgeInsets.symmetric(horizontal:16),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          boxShadow:  [
-            BoxShadow(color: cl000000.withValues(alpha: 0.05), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
-            BoxShadow(color:  cl000000.withValues(alpha: 0.10), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
+          boxShadow: [
+            BoxShadow(
+                color: cl000000.withValues(alpha: 0.05),
+                offset: Offset(0, 4),
+                blurRadius: 4,
+                spreadRadius: -1),
+            BoxShadow(
+                color: cl000000.withValues(alpha: 0.10),
+                offset: Offset(0, 4),
+                blurRadius: 4,
+                spreadRadius: -1),
           ],
           border: Border.all(
             color: isSelected ? blue3F9D : grey9B9B,
@@ -130,6 +142,7 @@ class RegionFilterBar extends StatelessWidget {
     );
   }
 }
+
 ///date section
 class DateRangePickerRow extends StatelessWidget {
   final double width;
@@ -145,9 +158,13 @@ class DateRangePickerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: _datePicker('From Date', dateCtrl.fromDate, () => dateCtrl.selectFromDate(context))),
+        Expanded(
+            child: _datePicker('From Date', dateCtrl.fromDate,
+                () => dateCtrl.selectFromDate(context))),
         sizedBoxWT10,
-        Expanded(child: _datePicker('To Date', dateCtrl.toDate, () => dateCtrl.selectToDate(context))),
+        Expanded(
+            child: _datePicker('To Date', dateCtrl.toDate,
+                () => dateCtrl.selectToDate(context))),
       ],
     );
   }
@@ -162,8 +179,16 @@ class DateRangePickerRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           border: Border.all(color: grey9B9B),
           boxShadow: const [
-            BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
-            BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
+            BoxShadow(
+                color: Color(0x1A000000),
+                offset: Offset(0, 4),
+                blurRadius: 4,
+                spreadRadius: -1),
+            BoxShadow(
+                color: Color(0x33000000),
+                offset: Offset(0, 4),
+                blurRadius: 4,
+                spreadRadius: -1),
           ],
           color: Colors.white,
         ),
@@ -171,7 +196,9 @@ class DateRangePickerRow extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text_Widget(
-              text: selected != null ? DateFormat('dd/MM/yyyy').format(selected) : hint,
+              text: selected != null
+                  ? DateFormat('dd/MM/yyyy').format(selected)
+                  : hint,
               fontSize: 14,
               fontweight: wt400,
               color: grey5454,
@@ -183,11 +210,13 @@ class DateRangePickerRow extends StatelessWidget {
     );
   }
 }
+
 class StatusFilterBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
 
-  const StatusFilterBar({required this.adminCtrl, required this.width, super.key});
+  const StatusFilterBar(
+      {required this.adminCtrl, required this.width, super.key});
 
   static const _statuses = ["PENDING", "COMPLETED", "CANCELLED", "RESCHEDULED"];
   @override
@@ -204,15 +233,25 @@ class StatusFilterBar extends StatelessWidget {
               final status = _statuses[i];
               final selected = provider.selectedPhoneOrderStatusIndex == i;
               return GestureDetector(
-                onTap: () => provider.setSelectedPhoneOrderStatusIndex(i, status),
+                onTap: () async {
+                  await provider.setSelectedPhoneOrderStatusIndex(i, status);
+                  provider.fetchInitialPhoneOrders(
+                    toDate: provider.toDate,
+                    fromDate: provider.fromDate,
+                    regionQuery: provider.selectedRegionForDSR,
+                    routeQuery: provider.selectedRouteNoForReport,
+                    queryText: provider.searchPhoneOrderController.text,
+                    statusQuery: provider.selectedStatus,
+                  );
+                },
                 child: Padding(
-                  padding: EdgeInsets.only(right:16),
+                  padding: EdgeInsets.only(right: 16),
                   child: Container(
                     height: 32,
-                    padding: EdgeInsets.symmetric(horizontal:5,vertical: 5),
+                    padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
-                      color: selected ? blue3F9D :greyF3F3,
+                      color: selected ? blue3F9D : greyF3F3,
                     ),
                     // alignment: AlignmentGeometry.center,
                     alignment: Alignment.center,
@@ -255,13 +294,14 @@ class ActionButtonsRow extends StatelessWidget {
         Consumer<AdminProvider>(builder: (_, prov, __) {
           return SearchButton(
             onTap: () => prov.fetchInitialPhoneOrders(
-            toDate: prov.toDate,
-            fromDate: prov.fromDate,
-            regionQuery: prov.selectedRegionForDSR,
-            routeQuery: prov.selectedRouteNoForReport,
-            queryText: prov.searchPhoneOrderController.text,
-            statusQuery: prov.selectedStatus,
-          ),);
+              toDate: prov.toDate,
+              fromDate: prov.fromDate,
+              regionQuery: prov.selectedRegionForDSR,
+              routeQuery: prov.selectedRouteNoForReport,
+              queryText: prov.searchPhoneOrderController.text,
+              statusQuery: prov.selectedStatus,
+            ),
+          );
         }),
         const SizedBox(width: 15),
         RefreshButton(onTap: onRefresh),
@@ -271,36 +311,44 @@ class ActionButtonsRow extends StatelessWidget {
             onTap: ctrl.isDownloading
                 ? null
                 : () async {
-              try {
-                await ctrl.downloadFilteredPhoneordersAsExcel();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Excel file downloaded successfully!'),
-                    backgroundColor: Colors.green,
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Error downloading file: $e'),
-                    backgroundColor: Colors.red,
-                    duration: const Duration(seconds: 3),
-                  ),
-                );
-              }
-            },
+                    try {
+                      await ctrl.downloadFilteredPhoneordersAsExcel();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Excel file downloaded successfully!'),
+                          backgroundColor: Colors.green,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Error downloading file: $e'),
+                          backgroundColor: Colors.red,
+                          duration: const Duration(seconds: 3),
+                        ),
+                      );
+                    }
+                  },
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal:12, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: ctrl.isDownloading ? Colors.grey : blue3F9D,
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: ctrl.isDownloading
                     ? []
-                    :  [
-                  BoxShadow(color: cl000000.withValues(alpha: 0.05), offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
-                  BoxShadow(color: cl000000.withValues(alpha: 0.10),offset: Offset(0, 4), blurRadius: 4, spreadRadius: -1),
-                ],
+                    : [
+                        BoxShadow(
+                            color: cl000000.withValues(alpha: 0.05),
+                            offset: Offset(0, 4),
+                            blurRadius: 4,
+                            spreadRadius: -1),
+                        BoxShadow(
+                            color: cl000000.withValues(alpha: 0.10),
+                            offset: Offset(0, 4),
+                            blurRadius: 4,
+                            spreadRadius: -1),
+                      ],
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -315,11 +363,12 @@ class ActionButtonsRow extends StatelessWidget {
                       ),
                     )
                   else
-                    Image.asset("assets/images/excel icon.png", width: 24, height: 24),
+                    Image.asset("assets/images/excel icon.png",
+                        width: 24, height: 24),
                   const SizedBox(width: 10),
                   Text_Widget(
                     text: ctrl.isDownloading ? "Downloading..." : "Download",
-                    fontSize:16,
+                    fontSize: 16,
                     fontweight: wt500,
                     color: greyF4F4,
                   ),
@@ -332,6 +381,7 @@ class ActionButtonsRow extends StatelessWidget {
     );
   }
 }
+
 Widget buildTableHeader() {
   final headers = [
     {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
@@ -358,24 +408,26 @@ Widget buildTableHeader() {
       scrollDirection: Axis.horizontal,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: headers.map((header) => Padding(
-          padding: const EdgeInsets.only(right: 10),
-          child: Row(
-            children: [
-              Image.asset(header['icon']!, width: 24),
-              const SizedBox(width: 5),
-              Text(
-                header['text']!,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                  color: cl000000,
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-          ),
-        )).toList(),
+        children: headers
+            .map((header) => Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: Row(
+                    children: [
+                      Image.asset(header['icon']!, width: 24),
+                      const SizedBox(width: 5),
+                      Text(
+                        header['text']!,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: cl000000,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ),
+                ))
+            .toList(),
       ),
     ),
   );

@@ -24,6 +24,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/sal
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/SplashScreen/splashScreenForBM.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
@@ -62,6 +63,7 @@ import 'package:riviere/Modules/stock_clear/stock_clearence_provider.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/web_splashscreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/add_customer.dart';
 
@@ -560,7 +562,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForSalesMan(),
 
             // home: SplashScreenForServiceTechnician(),
-            // home:SplashScreenForCashier(),
+            home:SplashScreenForCashier(),
             //   home:SplashScreenForBranchManager (),
             // home:SplashScreenForSalesMan(),
 
