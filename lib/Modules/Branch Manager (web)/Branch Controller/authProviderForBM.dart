@@ -336,9 +336,6 @@ class AuthProviderForBM with ChangeNotifier {
       bmProvider.fetchRoutesByRegion(staffRegion);
       bmProvider.fetchRegions();
       salesManPro.fetchCoupons(staffRegionId);
-      // fetchCurrentStockStatus();
-      // fetchSalesExecutives();
-      // getPendingTransfer();
       bmProvider.getAllProductsForCurrentReport();
       bmProvider.fetchCurrentStockStatus();
       bmProvider.fetchSalesExecutives();

@@ -1330,7 +1330,48 @@ class BranchManagerSalesProvider extends ChangeNotifier{
 
   List<BranchWiseExcecutiveModel> branchWiseExcecutivesList=[];
   List<BranchWiseExcecutiveModel> filterBranchWiseExcecutivesList=[];
+  Future<void> _loadImagesInBackground() async {
+    try {
+      final ids = branchWiseExcecutivesList.map((e) => e.id).toList();
+      if (ids.isEmpty) return;
 
+      for (int i = 0; i < ids.length; i += 10) {
+        final chunk = ids.sublist(i, i + 10 > ids.length ? ids.length : i + 10);
+        final querySnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get();
+
+        final imageMap = <String, String>{};
+        for (var doc in querySnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          imageMap[doc.id] = data['STAFF_IMAGE_BASE64'] ?? '';
+        }
+
+        for (int j = 0; j < branchWiseExcecutivesList.length; j++) {
+          final image = imageMap[branchWiseExcecutivesList[j].id] ?? '';
+          if (image.isNotEmpty) {
+            branchWiseExcecutivesList[j] = BranchWiseExcecutiveModel(
+              branchWiseExcecutivesList[j].id,
+              branchWiseExcecutivesList[j].name,
+              branchWiseExcecutivesList[j].empID,
+              branchWiseExcecutivesList[j].phoneNumber,
+              branchWiseExcecutivesList[j].routeNo,
+              branchWiseExcecutivesList[j].emiratesID,
+              branchWiseExcecutivesList[j].regionID,
+              branchWiseExcecutivesList[j].regionName,
+              branchWiseExcecutivesList[j].jobRole,
+              base64Image: image,
+            );
+          }
+        }
+        filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error loading images: $e');
+    }
+  }
   bool excecutiveLoader = false;
   Future<void> getRegionWiseExcecutives(String status) async {
     branchWiseExcecutivesList.clear();
@@ -1344,7 +1385,7 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           .collection('STAFF_DETAILS')
           .where('STAFF_REGION_ID', isEqualTo: regionID)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-          .where('STATUS', isEqualTo: status) // ✅ Only active executives
+          .where('STATUS', isEqualTo: status)
           .get();
 
       for (var doc in querySnapshot.docs) {
@@ -1355,8 +1396,6 @@ class BranchManagerSalesProvider extends ChangeNotifier{
           routeNo = (data['STAFF_ROUTE'] as List).join(', ');
         }
 
-        // print(doc.id+' RFNRKFJRF ');
-        // print(data['STAFF_NAME'] );
         branchWiseExcecutivesList.add(
           BranchWiseExcecutiveModel(
             doc.id,
@@ -1368,16 +1407,17 @@ class BranchManagerSalesProvider extends ChangeNotifier{
             data['STAFF_REGION_ID'] ?? '',
             data['STAFF_REGION'] ?? '',
             data['STAFF_JOB_ROLE'] ?? '',
-            base64Image: data['STAFF_IMAGE_BASE64'] ?? '', // ✅ added this
+            base64Image: '',
           ),
         );
-
       }
 
-      // Set the filtered list to full initially
       filterBranchWiseExcecutivesList = List.from(branchWiseExcecutivesList);
       excecutiveLoader = false;
       notifyListeners();
+
+      _loadImagesInBackground();
+
     } catch (e) {
       excecutiveLoader = false;
       notifyListeners();
