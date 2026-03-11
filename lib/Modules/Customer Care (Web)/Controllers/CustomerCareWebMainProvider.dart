@@ -762,7 +762,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '',
         'CUSTOMER_PRICE': _parseToInt(customerData['CUSTOMER_PRICE']),
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
@@ -1983,7 +1983,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             data["ROUTE_NUMBER"] ?? "",
             data["BUILDING_LOCATION"] ?? "",
             data["LOCATION"] ?? "",
-            data["DELIVERY_DAY"] ?? "",
+            data["DELIVERY_DAY"] is List ? data["DELIVERY_DAY"] : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
             latitude,
@@ -2108,7 +2108,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void cleardata() {
     print("SDdssdsd");
     selectedDeliveryDays.clear();
-    _selectedDeliveryDay = null;
     _selectedDeliveryDays.clear();
     customerDeliveryDayNameController.text = '';
     customerBuildingLocation.clear();
@@ -3992,8 +3991,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //   }
 //
 
-  void setDeliveryDay(String day) {
-    _selectedDeliveryDay = day;
+  void setDeliveryDay(dynamic day) {
+    if (day is List) {
+      _selectedDeliveryDays = List<String>.from(day);
+    } else {
+      _selectedDeliveryDays = day != null ? [day.toString()] : [];
+    }
+    customerDeliveryDayNameController.text = _selectedDeliveryDays.join(', ');
     notifyListeners();
   }
 
@@ -4113,8 +4117,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
-      map["DELIVERY_DAY"] = selectedDeliveryDay ?? "";
-      map["DELIVERY_DAYS"] = selectedDeliveryDays; // Array of all selected days
+      map["DELIVERY_DAYS"] = selectedDeliveryDays;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text.trim();
       map["BUILDING_LOCATION_LOWERCASE"] =
           customerBuildingLocation.text.trim().toLowerCase();
@@ -4227,7 +4230,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";
         map["ADDED_BY_BUILDING_LOCATION"] =
             customerData["BUILDING_LOCATION"] ?? "";
-        map["ADDED_BY_SERVICE_DAY"] = customerData["DELIVERY_DAY"] ?? "";
+        map["ADDED_BY_SERVICE_DAY"] = customerData["DELIVERY_DAY"] ?? [];
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim().isEmpty
@@ -4491,6 +4494,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         await showAutoCloseAlert(context, cust);
       }
 
+      log("Enquiry Id: $id");
       if (selectedIndex == 0) {
         await db
             .collection("ENQUIRIES")
@@ -4682,8 +4686,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
-      map["DELIVERY_DAY"] = selectedDeliveryDay ?? "";
-      map["DELIVERY_DAYS"] = selectedDeliveryDays; // Array of all selected days
+      map["DELIVERY_DAYS"] = selectedDeliveryDays;
 
       map["BUILDING_LOCATION"] = customerBuildingLocation.text.trim();
       map["BUILDING_LOCATION_LOWERCASE"] =
@@ -5214,7 +5217,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     floorController.clear();
     roomController.clear();
     selectedDeliveryDays.clear();
-    _selectedDeliveryDay = null;
     _selectedDeliveryDays.clear();
     customerDeliveryDayNameController.text = '';
     customerBuildingLocation.clear();
@@ -6068,7 +6070,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerValue = customer.landMark?.toLowerCase();
             break;
           case 'DELIVERY_DAY':
-            customerValue = customer.deliveryDay?.toLowerCase();
+            customerValue = customer.deliveryDay?.join(', ').toLowerCase();
             break;
           case 'LOCATION':
             customerValue = customer.location?.toLowerCase();
@@ -7662,9 +7664,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return defaultValue;
     }
 
-    final value = data[key]?.toString().trim();
+    dynamic rawValue = data[key];
 
-    if (value == null || value.isEmpty) {
+    if (rawValue == null) {
+      return defaultValue;
+    }
+
+    if (rawValue is List) {
+      if (rawValue.isEmpty) return defaultValue;
+      return rawValue.join(', ');
+    }
+
+    final value = rawValue.toString().trim();
+
+    if (value.isEmpty) {
       return defaultValue;
     }
 
@@ -10379,7 +10392,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           formattedTime,
           map["BUILDING_NAME"] ?? "-",
           map["CUSTOMER_CATEGORY"] ?? "-",
-          map["DELIVARY_DAY"] ?? "-",
+          map["DELIVARY_DAY"] is List ? map["DELIVARY_DAY"] : (map["DELIVARY_DAY"] != null ? [map["DELIVARY_DAY"]] : []),
           map["FLOOR"] ?? "-",
           map["ROOM_NUMBER"] ?? "-",
           formattedVacationFromDate,
@@ -10389,7 +10402,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
           List<String>.from(map["DELIVERY_DAYS"] ?? []),
 
-          map["DELIVERY_DAY"] ?? "-",
+          map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
           map["DSR_IN_SHIFT"] ?? "-",
           map["LAND_MARK"] ?? "-",
           shiftedDate,
@@ -10476,7 +10489,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ?? "-",
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
-          map["ADDED_BY_SERVICE_DAY"]?.toString() ?? "-",
+          map["ADDED_BY_SERVICE_DAY"] is List ? map["ADDED_BY_SERVICE_DAY"] : (map["ADDED_BY_SERVICE_DAY"] != null ? [map["ADDED_BY_SERVICE_DAY"]] : []),
           map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
           map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
@@ -14941,7 +14954,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerType: data['CUSTOMER_CATEGORY'] ?? '',
             status: data['CUSTOMER_STATUS'] ?? '',
             addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
-            serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
+            serviceDay: data['DELIVERY_DAY'] is List ? data['DELIVERY_DAY'] : (data['DELIVERY_DAY'] != null ? [data['DELIVERY_DAY']] : []),
             mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
             dsrBottleCount: _toInt(data['DSR_BOTTLES']),
             followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
@@ -15135,7 +15148,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerType: customer.customer_category ?? '',
             status: selectedStatus ?? 'ACTIVE',
             addedAdminType: '',
-            serviceDay: customer.deliveryDay ?? '',
+            serviceDay: customer.deliveryDay ?? [],
             mobilenumber: customer.customerPhone ?? '',
             dsrBottleCount: 0,
             followUpDate: DateTime.now(),
@@ -15280,7 +15293,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerType: customer.customer_category ?? '',
             status: 'ACTIVE',
             addedAdminType: '',
-            serviceDay: customer.deliveryDay ?? '',
+            serviceDay: customer.deliveryDay ?? [],
             mobilenumber: customer.customerPhone ?? '',
             dsrBottleCount: 0,
             followUpDate: DateTime.now(),
@@ -16307,7 +16320,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
           status: status,
           addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
-          serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
+          serviceDay: _toListSafe(data['DELIVERY_DAY']),
           mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
           dsrBottleCount: _toIntSafe(data['DSR_BOTTLES']),
           followUpDate: _toDateSafe(data['FOLLOW_UP_DATE']),
@@ -17019,7 +17032,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         mobile = customer.mobilenumber;
       }
 
-      final rowData = [
+      final List<String> rowData = [
         (i + 1).toString(),
         customer.region,
         customer.routeNumber,
@@ -17027,8 +17040,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customer.customerId,
         formatDate(customer.addedDate),
         mobile,
-        // "Monday",
-        customer.serviceDay,
+        customer.serviceDay.join(', '),
         customer.dsrBottleCount.toString(),
         customer.location,
         customer.buildingName,
@@ -21728,7 +21740,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
       floorController.text = data["FLOOR"] ?? "";
       roomController.text = data["ROOM_NUMBER"] ?? "";
-      _selectedDeliveryDay = data["DELIVERY_DAY"] ?? "";
+      _selectedDeliveryDays = data["DELIVERY_DAY"] is List ? List<String>.from(data["DELIVERY_DAY"]) : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"].toString()] : []);
+      customerDeliveryDayNameController.text = _selectedDeliveryDays.join(', ');
       landMarkController.text = data["LAND_MARK"] ?? "";
       currentSupplierController.text = data["CURRENT_SUPPLIER"] ?? "";
       messageController.text = data["CUSTOMER_MESSAGE"] ?? "";
@@ -22339,7 +22352,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           int.tryParse(previousAmountController.text.trim()) ?? 0;
       map["CUSTOMER_WHATSAP"] = whatsAppNumberController.text;
 
-      map["DELIVERY_DAY"] = _selectedDeliveryDay;
+      map["DELIVERY_DAYS"] = selectedDeliveryDays;
       map["DELIVARY_DATE"] = selectedDeliveryDate != null
           ? DateFormat('dd-MM-yyyy').format(selectedDeliveryDate!)
           : '';
@@ -22802,9 +22815,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       TextEditingController();
 
   // day selection drop down........
-  String? _selectedDeliveryDay;
-
-  String? get selectedDeliveryDay => _selectedDeliveryDay;
 
   // void setDeliveryDayName(String? dayName, int index) {
   //   if (dayName != null &&
@@ -23891,12 +23901,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     if (dayName != null && !validDays.contains(dayName)) {
       debugPrint('Invalid delivery day: $dayName');
-      _selectedDeliveryDay = null;
       _selectedDeliveryDays.clear();
       customerDeliveryDayNameController.text = '';
     } else {
-      _selectedDeliveryDay = dayName; // First selected day
-
       // For multiple selection: add to array if not already present
       if (dayName != null) {
         if (!_selectedDeliveryDays.contains(dayName)) {
@@ -23917,12 +23924,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void removeDeliveryDay(String dayName) {
     _selectedDeliveryDays.remove(dayName);
 
-    // Update first selected day
     if (_selectedDeliveryDays.isNotEmpty) {
-      _selectedDeliveryDay = _selectedDeliveryDays.first;
       customerDeliveryDayNameController.text = _selectedDeliveryDays.join(', ');
     } else {
-      _selectedDeliveryDay = null;
       customerDeliveryDayNameController.text = '';
     }
     notifyListeners();
@@ -23930,7 +23934,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 // ✅ ADD THIS NEW METHOD to clear all:
   void clearAllDeliveryDays() {
-    _selectedDeliveryDay = null;
     _selectedDeliveryDays.clear();
     customerDeliveryDayNameController.text = '';
     notifyListeners();

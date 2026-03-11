@@ -300,7 +300,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                                     fontSize: font12),
                                                 sizedBoxHT5,
                                                 Text_Widget(
-                                                    text: customerData!.deliveryDay??"", fontSize: font14),
+                                                    text: customerData!.deliveryDay.join(',')??"", fontSize: font14),
                                               ],
                                             ),
                                           ),
@@ -1472,7 +1472,7 @@ class CustomerDetailsForExecutive extends StatelessWidget {
                                                       fontSize: font12),
                                                   sizedBoxHT5,
                                                   Text_Widget(
-                                                      text: customerData!.deliveryDay??"", fontSize: font14),
+                                                      text: customerData!.deliveryDay.join(',')??"", fontSize: font14),
                                                 ],
                                               ),
                                             ),

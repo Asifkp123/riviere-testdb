@@ -1167,7 +1167,7 @@ class CustomerProvider extends ChangeNotifier {
         map["CUSTOMER_PRICE"] != null
             ? map["CUSTOMER_PRICE"].toString()
             : "";
-        custServiceDayController.text = map["DELIVERY_DAY"] ?? "";
+        custServiceDayController.text = (map["DELIVERY_DAY"] is List) ? (map["DELIVERY_DAY"] as List).join(', ') : (map["DELIVERY_DAY"]?.toString() ?? "");
 
         if (map["LAST_SERVICE_DATE"] != null) {
           Timestamp lastServiceTimestamp = map["LAST_SERVICE_DATE"];
@@ -2015,7 +2015,7 @@ class CustomerProvider extends ChangeNotifier {
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
@@ -2601,7 +2601,7 @@ class CustomerProvider extends ChangeNotifier {
       'CUSTOMER_ID': userId,
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
       'FLOOR': customerData['FLOOR'] ?? '',
       'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
       'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
@@ -3095,7 +3095,7 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["DND_STATUS"] = dndStatus!;
     enquiryMap["VACATION_STATUS"] = vacationStatus!;
     enquiryMap["REMARKS"] = '';
-    enquiryMap["DELIVERY_DAY"] = '';
+    enquiryMap["DELIVERY_DAY"] = [];
     enquiryMap["LOCATION"] = '';
     // enquiryMap["CUSTOMER_PRICE"]=waterPrice;
     enquiryMap["CUSTOMER_PRICE"] =
@@ -3368,7 +3368,7 @@ class CustomerProvider extends ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '',
         'CUSTOMER_PRICE': _parseToInt(customerData['CUSTOMER_PRICE']),
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
         'FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',

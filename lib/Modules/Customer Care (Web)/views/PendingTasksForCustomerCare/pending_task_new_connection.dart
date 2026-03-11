@@ -570,7 +570,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                                                   // tableCellText(activity.addedByCustomerName, width, height),
                                                                   tableCellText(activity.customerName, width, height),
 
-                                                                  tableCellText(activity.deliveryDay, width, height),
+                                                                  tableCellText(activity.deliveryDay.join(', '), width, height),
                                                                   tableCellText(activity.customerBuildingName, width, height),
                                                                   tableCellText(activity.customerFloorNo, width, height),
                                                                   tableCellText(activity.customerRoomNo, width, height),

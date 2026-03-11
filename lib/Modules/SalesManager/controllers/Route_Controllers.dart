@@ -265,4 +265,41 @@ class RouteProvider with ChangeNotifier {
   bool getSelectedState(int index) {
     return isSelected[index];
   }
+
+  // Pet Bottle FOC Adjustment
+  Map<int, Map<String, int>> petBottleFocCounts = {};
+
+  void initializePetBottleCounts(List<FOCCombinedModel> focList) {
+    petBottleFocCounts.clear();
+    for (int i = 0; i < focList.length; i++) {
+      if (focList[i].petBottleProducts != null) {
+        Map<String, int> products = {};
+        focList[i].petBottleProducts!.forEach((key, value) {
+          final data = value as Map<String, dynamic>;
+          products[key] = (data['FOC_QUANTITY'] as num?)?.toInt() ?? 0;
+        });
+        petBottleFocCounts[i] = products;
+      }
+    }
+    notifyListeners();
+  }
+
+  void incrementPetBottleFoc(int index, String productKey) {
+    if (petBottleFocCounts.containsKey(index) &&
+        petBottleFocCounts[index]!.containsKey(productKey)) {
+      petBottleFocCounts[index]![productKey] =
+          petBottleFocCounts[index]![productKey]! + 1;
+      notifyListeners();
+    }
+  }
+
+  void decrementPetBottleFoc(int index, String productKey) {
+    if (petBottleFocCounts.containsKey(index) &&
+        petBottleFocCounts[index]!.containsKey(productKey) &&
+        petBottleFocCounts[index]![productKey]! > 0) {
+      petBottleFocCounts[index]![productKey] =
+          petBottleFocCounts[index]![productKey]! - 1;
+      notifyListeners();
+    }
+  }
 }

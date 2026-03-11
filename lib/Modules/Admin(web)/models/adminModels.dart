@@ -499,7 +499,7 @@ class CustomerDetails {
   final String customerType;
   final String status;
   final String addedAdminType; // Add this property
-  final String serviceDay; // Add this property
+  final List<dynamic> serviceDay; // Add this property
   final String mobilenumber; // Add this property
   final int dsrBottleCount;
   final DateTime followUpDate;
@@ -720,7 +720,7 @@ class DsrClearanceRequestsModelForAdmin {
   String customerPhone;
   DateTime addedDate;
   String whatsappNumber;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String email;
   String location;
   String street;
@@ -884,7 +884,7 @@ class CustomerReportModel {
   final DateTime? followUpDate;
   final DateTime? addedDate;
   String whatsappNumber;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String email;
   String location;
   String street;
@@ -1049,7 +1049,7 @@ class CustomerReportModel {
         _parseDate(map["FOLLOW_UP_DATE"]),
         _parseDate(map["ADDED_DATE"]),
         _parseString(map["WHATSAPP_NUMBER"]),
-        _parseString(map["DELIVERY_DAY"]),
+        _parseList(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
         _parseString(map["LOCATION"]),
         _parseString(map["STREET_NAME"]),
@@ -1085,7 +1085,7 @@ class CustomerReportModel {
       return CustomerReportModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
           0, 0, 0.0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
-          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',0,0,0,
+          "", [], "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',0,0,0,
           null, null, null,
       );
     }
@@ -1097,6 +1097,16 @@ class CustomerReportModel {
     if (value is String) return value;
     if (value is int || value is double) return value.toString();
     return value.toString(); // Fallback for other types
+  }
+
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [value.toString()];
   }
   static DateTime _parseDate(dynamic value) {
     if (value == null) return DateTime.now();

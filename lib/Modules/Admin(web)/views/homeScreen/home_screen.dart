@@ -88,7 +88,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       SameCustomersScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
       StaffListPage(),
-      // CouponsScreen(),
+      CouponsScreen(),
       ProductScreen(
         addedBy: widget.addedByName,
         addedByid: widget.addedById,

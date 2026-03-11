@@ -18,7 +18,7 @@ class CancelDeliveryModel {
   int dsrBottles;
   double customerPrice;
   String whatsappNumber;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String email;
   String location;
   String streetName;
@@ -82,7 +82,7 @@ class CancelDeliveryModel {
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
         _parseString(map["WHATSAPP_NUMBER"]),
-        _parseString(map["DELIVERY_DAY"]),
+        _parseList(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
         _parseString(map["LOCATION"]),
         _parseString(map["STREET_NAME"]),
@@ -101,7 +101,7 @@ class CancelDeliveryModel {
 
       // Return an empty/default instance
       return CancelDeliveryModel(
-        '',   '', '', '', '', '', '', '', '', '', '', '', '',0, 0.0, '', '', '', '', '', '', '', '', '', '','', '','',
+        '',   '', '', '', '', '', '', '', '', '', '', '', '',0, 0.0, '', [], '', '', '', '', '', '', '', '', '','', '',
       );
     }
   }
@@ -112,6 +112,16 @@ class CancelDeliveryModel {
     if (value is String) return value;
     if (value is int || value is double) return value.toString();
     return value.toString(); // Fallback for other types
+  }
+
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [value.toString()];
   }
 
   static int _parseInt(dynamic value) {

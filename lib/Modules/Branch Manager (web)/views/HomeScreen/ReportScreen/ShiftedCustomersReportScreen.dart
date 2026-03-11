@@ -283,7 +283,7 @@ class ShiftedCustomersReportScreenBM extends StatelessWidget {
         report.customerName,
         report.customerId,
         report.phoneNumber,
-        report.serviceDay,
+        report.serviceDay.join(', '),
         report.dsrBottles.toString(),
         report.buildingName,
         report.floor,

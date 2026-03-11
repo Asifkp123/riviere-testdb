@@ -17,7 +17,7 @@ class VacationCustomerReportModel {
   DateTime vacationFrom;
   DateTime vacationTo;
   String whatsappNumber;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String addedType;
   String region;
 
@@ -57,7 +57,7 @@ class VacationCustomerReportModel {
         _parseDate(map["VACATION_FROM"]),
         _parseDate(map["VACATION_TO"]),
         _parseString(map["WHATSAPP_NUMBER"]),
-        _parseString(map["DELIVERY_DAY"]),
+        _parseList(map["DELIVERY_DAY"]),
         _parseString(map["ADDED_TYPE"]),
         _parseString(map["REGION"]),
         serialNo: _parseInt(map["SERIAL_NO"]),
@@ -78,7 +78,7 @@ class VacationCustomerReportModel {
         DateTime.now(),
         DateTime.now(),
         '',
-        '',
+        [],
         '',
         '',
         serialNo: 0,
@@ -109,6 +109,15 @@ class VacationCustomerReportModel {
   }
 
   // helpers
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      return value.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [];
+  }
+
   static String _parseString(dynamic value) {
     if (value == null) return '';
     if (value is String) return value;

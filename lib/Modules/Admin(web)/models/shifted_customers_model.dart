@@ -12,7 +12,7 @@ class ShiftedCustomerReportModel {
   final String customerName;
   final String customerId;
   final String phoneNumber;
-  final String serviceDay;
+  final List<dynamic> serviceDay;
   final int dsrBottles;
   final String buildingName;
   final String floor;
@@ -66,7 +66,7 @@ class ShiftedCustomerReportModel {
         customerName: _parseString(map["CUSTOMER_NAME"]),
         customerId: _parseString(map["CUSTOMER_ID"]),
         phoneNumber: _parseString(map["CUSTOMER_PHONE"]),
-        serviceDay: _parseString(map["DELIVERY_DAY"]),
+        serviceDay: _parseList(map["DELIVERY_DAY"]),
         dsrBottles: _parseInt(map["DSR_BOTTLES"]),
         buildingName: _parseString(map["BUILDING_NAME"]),
         floor: _parseString(map["FLOOR"]),
@@ -85,7 +85,7 @@ class ShiftedCustomerReportModel {
         dateTime: DateTime.now(),
           region: '', route: "", staff: '', salesExecutive: '', customerType: '',
           customerName: '', customerId: '', phoneNumber:'',
-          serviceDay: '', dsrBottles:0, buildingName: '',
+          serviceDay: [], dsrBottles:0, buildingName: '',
           floor: '', roomNumber: '', shiftedRegion: '',
           shiftedRoute:'', shiftedAddress: '',
           shiftedBuildingName: '',
@@ -126,6 +126,16 @@ class ShiftedCustomerReportModel {
     if (value == null) return '-';
     if (value is String) return value;
     return value.toString();
+  }
+
+  static List<dynamic> _parseList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) return value;
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    }
+    return [value.toString()];
   }
 
   static int _parseInt(dynamic value) {

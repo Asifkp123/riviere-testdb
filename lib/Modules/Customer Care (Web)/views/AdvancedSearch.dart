@@ -1410,15 +1410,14 @@ Widget buildDeliveryDayDropdown(
                 child: Consumer<CustomerCareWebMainProvider>(
                   builder: (context, provider, child) {
                     // Ensure selectedDay is valid; if not, reset to null
-                    if (provider.selectedDeliveryDay != null &&
-                        !defaultDays.contains(provider.selectedDeliveryDay)) {
-                      provider.setDeliveryDayName(
-                          null, -1); // Reset to null to show hint
+                    if (provider.selectedDeliveryDays.isNotEmpty &&
+                        !defaultDays.contains(provider.selectedDeliveryDays.first)) {
+                      provider.selectedDeliveryDays.clear(); // Reset to empty
                     }
 
                     return DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
-                        value: provider.selectedDeliveryDay,
+                        value: provider.selectedDeliveryDays.isNotEmpty ? provider.selectedDeliveryDays.first : null,
                         isExpanded: true,
                         hint: Text(
                           'Select Delivery Day',
@@ -1446,10 +1445,9 @@ Widget buildDeliveryDayDropdown(
                         }).toList(),
                         onChanged: (String? newValue) {
                           if (newValue != null) {
-                            int index = defaultDays.indexOf(newValue);
-                            provider.setDeliveryDayName(newValue, index);
-                            serviceDayController.text =
-                                newValue; // Update the controller
+                            provider.selectedDeliveryDays.clear();
+                            provider.selectedDeliveryDays.add(newValue);
+                            serviceDayController.text = newValue; // Update the controller
                           }
                         },
                       ),
@@ -1485,8 +1483,7 @@ Widget buildDeliveryDayDropdown(
                     final provider = Provider.of<CustomerCareWebMainProvider>(
                         context,
                         listen: false);
-                    provider.setDeliveryDayName(
-                        null, -1); // Reset to null to show hint
+                    provider.selectedDeliveryDays.clear(); // Clear the list
                     serviceDayController.clear(); // Clear the controller text
                   },
                 ),

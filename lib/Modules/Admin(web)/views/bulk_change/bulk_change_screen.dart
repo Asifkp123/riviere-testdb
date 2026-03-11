@@ -259,10 +259,10 @@ class BulkChangeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: buildColumn("From", item.fromRegion, item.fromRoute,
-                  item.fromLocation, item.fromSalesExecutive, item.fromSalesMan, item.fromBuilding, item.fromServiceDay)),
+                  item.fromLocation, item.fromSalesExecutive, item.fromSalesMan, item.fromBuilding, item.fromServiceDay.join(', '))),
               sizedBoxWT20,
               Expanded(child: buildColumn("To", item.toRegion, item.toRoute,
-                  item.toLocation, item.toSalesExecutive, item.toSalesMan, item.toBuilding, item.toServiceDay)),
+                  item.toLocation, item.toSalesExecutive, item.toSalesMan, item.toBuilding, item.toServiceDay.join(', '))),
               Text(
                DateFormat("dd-MM-yyyy").format( item.addedTime!),
                 style: GoogleFonts.poppins(

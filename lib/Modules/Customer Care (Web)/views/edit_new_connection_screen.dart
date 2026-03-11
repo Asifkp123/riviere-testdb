@@ -1748,7 +1748,7 @@ class _EditNewConnectionScreenState extends State<EditNewConnectionScreen> {
                               child: Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, provider, _) {
                                   return Text(
-                                    provider.selectedDeliveryDay ?? "Select Delivery Day",
+                                    provider.selectedDeliveryDays.isNotEmpty ? provider.selectedDeliveryDays.join(', ') : "Select Delivery Day",
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
@@ -4003,15 +4003,15 @@ Widget buildDeliveryDayDropdown() {
           child: Consumer<CustomerCareWebMainProvider>(
             builder: (context, provider, child) {
               // Ensure selectedDay is valid; if not, reset to null
-              if (provider.selectedDeliveryDay != null &&
-                  !defaultDays.contains(provider.selectedDeliveryDay)) {
-                provider.setDeliveryDayName(
-                    defaultDays[0], 0); // Fallback to first day
+              if (provider.selectedDeliveryDays.isNotEmpty &&
+                  !defaultDays.contains(provider.selectedDeliveryDays.first)) {
+                provider.setDeliveryDay(
+                    defaultDays[0]); // Fallback to first day
               }
 
               return DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
-                  value: provider.selectedDeliveryDay,
+                  value: provider.selectedDeliveryDays.isNotEmpty ? provider.selectedDeliveryDays.first : null,
                   isExpanded: true,
                   hint: Text(
                     'Select Delivery Day',
@@ -4039,8 +4039,7 @@ Widget buildDeliveryDayDropdown() {
                   }).toList(),
                   onChanged: (String? newValue) {
                     if (newValue != null) {
-                      int index = defaultDays.indexOf(newValue);
-                      provider.setDeliveryDayName(newValue, index);
+                      provider.setDeliveryDay(newValue);
                     }
                   },
                 ),

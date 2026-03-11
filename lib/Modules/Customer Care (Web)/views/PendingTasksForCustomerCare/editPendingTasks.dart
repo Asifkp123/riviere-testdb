@@ -475,8 +475,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 ];
 
                                 // Validate the selected value
-                                final selectedValue = days.contains(provider.selectedDeliveryDay)
-                                    ? provider.selectedDeliveryDay
+                                final selectedValue = provider.selectedDeliveryDays.isNotEmpty && days.contains(provider.selectedDeliveryDays.first)
+                                    ? provider.selectedDeliveryDays.first
                                     : null;
 
                                 return DropdownButtonHideUnderline(

@@ -171,7 +171,7 @@ class ActivityModel {
   String time;
   String customerBuildingName;
   String customerCategory;
-  String customerDeliveryDay;
+  List<dynamic> customerDeliveryDay;
   String customerFloorNo;
   String customerRoomNo;
   String vacationFromDate;
@@ -180,7 +180,7 @@ class ActivityModel {
   String assignedTo;
   List<String> assignedStaffName;
   List<String> deliveryDays;
-  String deliveryDay;
+  List<dynamic> deliveryDay;
   String dsrShift;
   String landMark;
   String shiftedDate;
@@ -263,7 +263,7 @@ class ActivityModel {
   String addedCustomerMobileNumber;
   String addedCustomerFloorNumber;
   String addedCustomerRoomNumber;
-  String addedCustomerDeliveryDay;
+  List<dynamic> addedCustomerDeliveryDay;
   String weeklyConsumption;
   String addedCustomerBuildingLocation;
   String addedAdminType;
@@ -787,7 +787,7 @@ class ActivityModel {
       formattedTime,
       map["BUILDING_NAME"]?.toString() ?? "-",
       map["CUSTOMER_CATEGORY"]?.toString() ?? "-",
-      map["DELIVERY_DAY"]?.toString() ?? "-",
+      map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
       map["FLOOR"]?.toString() ?? "-",
       map["ROOM_NUMBER"]?.toString() ?? "-",
       formattedVacationFromDate,
@@ -796,7 +796,7 @@ class ActivityModel {
       map["ASSIGNED_TO"]?.toString() ?? "-",
       List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
       List<String>.from(map["DELIVERY_DAYS"] ?? []),
-      map["DELIVERY_DAY"]?.toString() ?? "-",
+      map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
       map["DSR_IN_SHIFT"]?.toString() ?? "-",
       map["LAND_MARK"]?.toString() ?? "-",
       shiftedDate,
@@ -878,9 +878,9 @@ class ActivityModel {
       map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
       map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
       map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
-      map["ADDED_BY_SERVICE_DAY"]?.toString() ??"-",
+      map["ADDED_BY_SERVICE_DAY"] is List ? map["ADDED_BY_SERVICE_DAY"] : (map["ADDED_BY_SERVICE_DAY"] != null ? [map["ADDED_BY_SERVICE_DAY"]] : []),
       map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
-      map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
+      map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
       map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
       map["CREDIT_LIMIT"]?.toString() ??"-",
       map["PAYMENT_TERM"]?.toString() ??"-",

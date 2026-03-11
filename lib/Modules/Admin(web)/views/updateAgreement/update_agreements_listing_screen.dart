@@ -424,13 +424,6 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                if (customer.inHandProducts != null) ...[
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                      child: _buildInHandProductsRow(customer.inHandProducts!)),
-                ],
               ],
             ),
           ),
@@ -439,59 +432,12 @@ class UpdateAgreementsListingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInHandProductsRow(Map<String, dynamic> inHandProducts) {
-    final productsMap = inHandProducts['products'];
-    if (productsMap == null || productsMap is! Map || productsMap.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    final products = Map<String, dynamic>.from(productsMap);
-
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: products.entries.map((entry) {
-        final product = Map<String, dynamic>.from(entry.value as Map);
-        final name = product['name']?.toString() ?? entry.key;
-        final totalCount = (product['totalCount'] ?? 0.0);
-        final saleNet = (product['sale']?['net'] ?? 0.0);
-        final facilityNet = (product['facility']?['net'] ?? 0.0);
-
-        if (totalCount == 0) return const SizedBox.shrink();
-
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: blueF3FF,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: blue3F9D.withOpacity(0.3)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                style: GoogleFonts.poppins(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: blue3F9D,
-                ),
-              ),
-              if (saleNet > 0)
-                Text(
-                  'Sale: ${saleNet.toStringAsFixed(0)}',
-                  style: GoogleFonts.poppins(fontSize: 10, color: Colors.black87),
-                ),
-              if (facilityNet > 0)
-                Text(
-                  'Facility: ${facilityNet.toStringAsFixed(0)}',
-                  style: GoogleFonts.poppins(fontSize: 10, color: Colors.black87),
-                ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
   }
 
   Widget buildCustomerHeader(BuildContext context, AdminProvider adminPro) {

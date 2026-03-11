@@ -21,7 +21,7 @@ class ServiceAgreementModelForSE{
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
   bool isExpanded;
-  String  serviceDay;
+  List<dynamic> serviceDay;
   String  email;
   String  trnNumber;
   ServiceAgreementModelForSE({

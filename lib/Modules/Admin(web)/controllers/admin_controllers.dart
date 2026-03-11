@@ -783,7 +783,8 @@ class AdminProvider with ChangeNotifier {
   //   await fetchCustomerCouponsAd(customerData.customerId);
   //   await fetchAvailableCouponsAd(customerData.regionId);
   // }
-  Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
+
+    Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
     originalFiveGallonDepositAd = customerData.fiveGallonBottle.deposit.toInt();
     originalFiveGallonFacilityAd =
         (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
@@ -793,39 +794,103 @@ class AdminProvider with ChangeNotifier {
     currentFiveGallonFacilityAd = originalFiveGallonFacilityAd;
 
     originalProductsMapAd = {};
-    currentProductsAd = customerData.products.values.map((p) {
-      final prod = p as ProductsModel;
-      originalProductsMapAd[prod.productId] = prod.quantity;
-      originalProductsPlanMapAd[prod.productId] = prod.plans.isEmpty ? 'Sale' : prod.plans;
+    originalProductsPlanMapAd = {};
 
-      // Derive initial salesQty/facilityQty from existing plan + quantity
-      final isFacility = prod.plans == 'Facility';
-      return pm.ProductModel(
-        prod.productId,
-        prod.productImage,
-        prod.productName,
-        prod.price,
-        prod.quantity,
-        true,
-        prod.plans.isEmpty ? 'Sale' : prod.plans,
-        prod.productCategory,
-        0.0,
-        0.0,
-        customerData.region,
-        TextEditingController(),
-        TextEditingController(),
-        prod.price,
-        prod.returnProductId,
-        0.0,
-        salesQty: prod.salesQty,
-        facilityQty: prod.facilityQty,
-      );
-    }).toList();
+    final Map<String, pm.ProductModel> mergedMap = {};
+
+    for (final p in customerData.products.values) {
+      final prod = p as ProductsModel;
+
+      final isSale = prod.plans.isEmpty || prod.plans == 'Sale';
+      final saleQty    = isSale ? prod.quantity : 0;
+      final facilityQty = isSale ? 0 : prod.quantity;
+
+      if (mergedMap.containsKey(prod.productId)) {
+        final existing = mergedMap[prod.productId]!;
+        existing.salesQty    += saleQty;
+        existing.facilityQty += facilityQty;
+
+        // Accumulate original qty
+        originalProductsMapAd[prod.productId] =
+            (originalProductsMapAd[prod.productId] ?? 0) + prod.quantity;
+      } else {
+        originalProductsMapAd[prod.productId] = prod.quantity;
+        originalProductsPlanMapAd[prod.productId] = isSale ? 'Sale' : prod.plans;
+
+        mergedMap[prod.productId] = pm.ProductModel(
+          prod.productId,
+          prod.productImage,
+          prod.productName,
+          prod.price,
+          prod.quantity,
+          true,
+          isSale ? 'Sale' : prod.plans,
+          prod.productCategory,
+          0.0,
+          0.0,
+          customerData.region,
+          TextEditingController(),
+          TextEditingController(),
+          prod.price,
+          prod.returnProductId,
+          0.0,
+          salesQty: saleQty,
+          facilityQty: facilityQty,
+        );
+      }
+    }
+
+    currentProductsAd = mergedMap.values.toList();
 
     notifyListeners();
     await fetchCustomerCouponsAd(customerData.customerId);
     await fetchAvailableCouponsAd(customerData.regionId);
   }
+
+  // Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
+  //   originalFiveGallonDepositAd = customerData.fiveGallonBottle.deposit.toInt();
+  //   originalFiveGallonFacilityAd =
+  //       (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
+  //   customerBottlePriceAd = customerData.customerPrice;
+  //
+  //   currentFiveGallonDepositAd = originalFiveGallonDepositAd;
+  //   currentFiveGallonFacilityAd = originalFiveGallonFacilityAd;
+  //
+  //   originalProductsMapAd = {};
+  //   currentProductsAd = customerData.products.values.map((p) {
+  //     final prod = p as ProductsModel;
+  //     originalProductsMapAd[prod.productId] = prod.quantity;
+  //     originalProductsPlanMapAd[prod.productId] = prod.plans.isEmpty ? 'Sale' : prod.plans;
+  //
+  //     // Derive initial salesQty/facilityQty from existing plan + quantity
+  //     final isFacility = prod.plans == 'Facility';
+  //     return pm.ProductModel(
+  //       prod.productId,
+  //       prod.productImage,
+  //       prod.productName,
+  //       prod.price,
+  //       prod.quantity,
+  //       true,
+  //       prod.plans.isEmpty ? 'Sale' : prod.plans,
+  //       prod.productCategory,
+  //       0.0,
+  //       0.0,
+  //       customerData.region,
+  //       TextEditingController(),
+  //       TextEditingController(),
+  //       prod.price,
+  //       prod.returnProductId,
+  //       0.0,
+  //       salesQty: prod.salesQty,
+  //       facilityQty: prod.facilityQty,
+  //     );
+  //   }).toList();
+  //
+  //   notifyListeners();
+  //   await fetchCustomerCouponsAd(customerData.customerId);
+  //   await fetchAvailableCouponsAd(customerData.regionId);
+  // }
+
   void incrementAdFiveGallonDeposit() {
     currentFiveGallonDepositAd++;
     notifyListeners();
@@ -1494,8 +1559,6 @@ class AdminProvider with ChangeNotifier {
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
         String docId = timestamp;
         Map<String, dynamic> extraMap = {
-          "ADDED_DATE": FieldValue.serverTimestamp(),
-          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           "AGREEMENT_ID": docId,
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
@@ -1523,8 +1586,8 @@ class AdminProvider with ChangeNotifier {
           "CUSTOMER_ID": customerData.customerId,
           "CUSTOMER_NAME": customerData.customerName,
           "AGREEMENT_TYPE": "LOST",
-          "ADDED_BY_ID": userData["userId"] ?? "",
-          "ADDED_BY_NAME": userData["userName"] ?? "",
+          "ADDED_BY_ID": adminId ?? "",
+          "ADDED_BY_NAME": adminName ?? "",
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": cancelDeposit,
@@ -1617,28 +1680,28 @@ class AdminProvider with ChangeNotifier {
           }
         }
 
-        Map<String, dynamic> inHandProductsProducts = {};
-        for (var p in currentProductsAd) {
-          final uniqueKey = p.productName;
-          inHandProductsProducts[uniqueKey] = {
-            'name': p.productName,
-            'image': p.productImage,
-            'price': p.price,
-            'facility': {
-              'issued': p.facilityQty.toDouble(),
-              'return': 0.0,
-              'net': p.facilityQty.toDouble(),
-            },
-            'sale': {
-              'issued': p.salesQty.toDouble(),
-              'return': 0.0,
-              'net': p.salesQty.toDouble(),
-              'total': p.salesQty * p.price,
-            },
-            'total': p.salesQty * p.price,
-            'totalCount': (p.salesQty + p.facilityQty).toDouble(),
-          };
-        }
+        // Map<String, dynamic> inHandProductsProducts = {};
+        // for (var p in currentProductsAd) {
+        //   final uniqueKey = p.productName;
+        //   inHandProductsProducts[uniqueKey] = {
+        //     'name': p.productName,
+        //     'image': p.productImage,
+        //     'price': p.price,
+        //     'facility': {
+        //       'issued': p.facilityQty.toDouble(),
+        //       'return': 0.0,
+        //       'net': p.facilityQty.toDouble(),
+        //     },
+        //     'sale': {
+        //       'issued': p.salesQty.toDouble(),
+        //       'return': 0.0,
+        //       'net': p.salesQty.toDouble(),
+        //       'total': p.salesQty * p.price,
+        //     },
+        //     'total': p.salesQty * p.price,
+        //     'totalCount': (p.salesQty + p.facilityQty).toDouble(),
+        //   };
+        // }
 
         // 6. Update coupons if any changes were made
         // if (customerCouponsAd.isNotEmpty) {
@@ -1775,7 +1838,7 @@ class AdminProvider with ChangeNotifier {
           "PRODUCTS": updatedProductsMap,
           "inHandProducts": {
             ...inHandProductData,
-            "products": inHandProductsProducts,
+            // "products": inHandProductsProducts,
           },          "UPDATED_AT": FieldValue.serverTimestamp(),
         });
 
@@ -6929,7 +6992,7 @@ class AdminProvider with ChangeNotifier {
           map["CUSTOMER_PHONE"] ?? '',
           addedDate,
           map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
+          map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
           map["EMAIL_ID"] ?? "",
           map["LOCATION"] ?? "",
           map["STREET_NAME"] ?? "",
@@ -11510,7 +11573,7 @@ print("waterPrice124");
             customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
             status: data['CUSTOMER_STATUS']?.toString() ?? 'ACTIVE',
             addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
-            serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
+            serviceDay: data['DELIVERY_DAY'] is List ? List<dynamic>.from(data['DELIVERY_DAY']) : (data['DELIVERY_DAY'] != null ? [data['DELIVERY_DAY'].toString()] : []),
             mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
             dsrBottleCount: _toInt(data['DSR_BOTTLES']),
             followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
@@ -11669,7 +11732,7 @@ print("waterPrice124");
     required bool isExistingCustomer,
     required bool doNotDisturb,
     required String buildingLocation,
-    required String deliveryDay,
+    required List<dynamic> deliveryDay,
     required double currentPrize,
     required double currentWeeklyConsumption,
     required String enquiryId,
@@ -11763,7 +11826,7 @@ print("waterPrice124");
     required bool isExistingCustomer,
     required bool doNotDisturb,
     required String buildingLocation,
-    required String deliveryDay,
+    required List<dynamic> deliveryDay,
     required double currentPrize,
     required double currentWeeklyConsumption,
     required String enquiryId,
@@ -12444,7 +12507,7 @@ print("waterPrice124");
         'BUILDING_NAME': customerDataSalesMan.buildingName ?? '',
         'BUILDING_NUMBER': customerDataSalesMan.buildingNumber ?? '',
         'CUSTOMER_CATEGORY': customerDataSalesMan.classification ?? '',
-        'DELIVERY_DAY': customerDataSalesMan.serviceDay ?? '',
+        'DELIVERY_DAY': customerDataSalesMan.serviceDay ?? [],
         'FLOOR': customerDataSalesMan.floor ?? '',
         'CUSTOMER_NAME': customerDataSalesMan.customerName ?? '',
         'CUSTOMER_PHONE': customerDataSalesMan.customerPhone ?? '',
@@ -12495,7 +12558,7 @@ print("waterPrice124");
           'BUILDING_NAME': '',
           'BUILDING_NUMBER': '',
           'CUSTOMER_CATEGORY': '',
-          'DELIVERY_DAY': '',
+          'DELIVERY_DAY': [],
           'FLOOR': '',
           'CUSTOMER_NAME': userName,
           'CUSTOMER_PHONE': '',
@@ -12531,7 +12594,7 @@ print("waterPrice124");
             'BUILDING_NAME': '',
             'BUILDING_NUMBER': '',
             'CUSTOMER_CATEGORY': '',
-            'DELIVERY_DAY': '',
+            'DELIVERY_DAY': [],
             'FLOOR': '',
             'CUSTOMER_NAME': userName,
             'CUSTOMER_PHONE': '',
@@ -12697,7 +12760,7 @@ print("waterPrice124");
       'CUSTOMER_ID': userId,
       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
       'FLOOR': customerData['FLOOR'] ?? '',
       'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
       'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
@@ -15388,7 +15451,7 @@ print("waterPrice124");
             products: products,
             isExpanded: false,
             totalPrice: map["TOTAL_PRICE"] ?? 0,
-            serviceDay: map["DELIVERY_DAY"] ?? '',
+            serviceDay: map["DELIVERY_DAY"] is List ? List<dynamic>.from(map["DELIVERY_DAY"]) : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
             email: map["EMAIL_ID"] ?? '',
           ));
         }
@@ -16742,7 +16805,7 @@ print("searchParams");
         enquiry.customerName ?? '-',
         enquiry.customerId ?? '-',
         enquiry.phoneNumber ?? '-',
-        enquiry.serviceDay ?? '-',
+        enquiry.serviceDay.join(', '),
         enquiry.dsrBottles?.toString() ?? '-',
         enquiry.address ?? '-',
         enquiry.buildingName ?? '-',
@@ -16753,7 +16816,7 @@ print("searchParams");
 
       // Replace commas to avoid breaking CSV
       csvBuffer.writeln(
-          row.map((e) => e.replaceAll(',', ';')).join(',')
+          row.map((e) => e.toString().replaceAll(',', ';')).join(',')
       );
     }
 
@@ -17555,7 +17618,7 @@ String _searchQuery='';
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
-          'DELIVERY_DAY': fromServiceDay ?? '',
+          'DELIVERY_DAY': fromServiceDay != null && fromServiceDay.isNotEmpty ? [fromServiceDay] : [],
           'SALES_EXECUTIVE': fromSalesExecutive ?? '',
           'SALES_MAN': fromSalesExecutive ?? '',
         },
@@ -17566,7 +17629,7 @@ String _searchQuery='';
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
-          'DELIVERY_DAY': toServiceDay ?? '',
+          'DELIVERY_DAY': toServiceDay != null && toServiceDay.isNotEmpty ? [toServiceDay] : [],
           'SALES_EXECUTIVE': toSalesExecutive ?? '',
           'SALES_MAN': toSalesExecutive ?? '',
         },
@@ -17586,7 +17649,7 @@ String _searchQuery='';
         if (toBuilding?.isNotEmpty ?? false)
           updateData['BUILDING_NAME'] = toBuilding;
         if (toServiceDay?.isNotEmpty ?? false)
-          updateData['DELIVERY_DAY'] = toServiceDay;
+          updateData['DELIVERY_DAY'] = [toServiceDay];
         if (toSalesExecutive?.isNotEmpty ?? false)
           updateData['ADDED_BY_NAME'] = toSalesExecutive;
         if (toSalesExecutive?.isNotEmpty ?? false)
@@ -18837,8 +18900,7 @@ String _searchQuery='';
               dsrbottlecontroller.text.trim();
 
       final servicedaysatus = selectedServiceDayForReport == "Service Day" ||
-          (order.serviceDay?.trim().toLowerCase() ?? '') ==
-              selectedServiceDayForReport.trim().toLowerCase();
+          (order.serviceDay.any((d) => d.toString().trim().toLowerCase() == selectedServiceDayForReport.trim().toLowerCase()));
 
       final routeMatch = _selectedRouteNoForReport == null ||
           _selectedRouteNoForReport.trim().isEmpty ||

@@ -59,6 +59,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/utils/extention.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -1389,7 +1390,7 @@ print(" task.selectedChannel");
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
             Expanded(child: _buildDetailItem('WhatsApp Number', _getSafeString(task.customerMainPhoneNumber))),
-            Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
+            Expanded(child: _buildDetailItem('Service Day', _getSafeListAsString(task.deliveryDay))),
             Expanded(child: _buildDetailItem('Required Bottles', task.requiredBottles.toString())),
             Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
           ],
@@ -1860,7 +1861,7 @@ print(" task.selectedChannel");
               children: [
                 Expanded(child: _buildDetailItem('Customer ID', _getSafeString(task.customerId))),
                 Expanded(child: _buildDetailItem('Mobile Number', _getSafeString(task.customerMainPhoneNumber))),
-                Expanded(child: _buildDetailItem('Service Day', _getSafeString(task.deliveryDay))),
+                Expanded(child: _buildDetailItem('Service Day', _getSafeListAsString(task.deliveryDay))),
                 Expanded(child: _buildDetailItem('DSR Bottles', task.customerDsrBottles.toString())),
                 Expanded(child: _buildDetailItem('Building Name', _getSafeString(task.customerBuildingName))),
               ],
@@ -2083,7 +2084,7 @@ print(" task.selectedChannel");
                     children: [
                       _buildDetailItem('Location', _getSafeString(task.location)),
                       const SizedBox(height: 16),
-                      _buildDetailItem('Service Day', _getSafeString(task.deliveryDay)),
+                      _buildDetailItem('Service Day', _getSafeListAsString(task.deliveryDay)),
                     ],
                   ),
                 ),
@@ -3169,7 +3170,7 @@ print(" task.selectedChannel");
     ];
   }
 
-  Widget _buildDetailItem(String label, String value, {bool isClickable = false}) {
+  Widget _buildDetailItem(String label, dynamic value, {bool isClickable = false}) {
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
       child: Column(
@@ -3185,7 +3186,7 @@ print(" task.selectedChannel");
           ),
           const SizedBox(height: 4),
           Text(
-            value??"-",
+           value is List ? _getSafeListAsString(value).toShortDays() : value.toString().isNotEmpty ? value.toString().toShortDays() : '-',
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff008ED0) : black1111,
               fontWeight: FontWeight.w500,
@@ -3453,4 +3454,24 @@ Future<void> handleSearch(
   }
   // Re-request focus after search
 
+}
+
+String _getSafeListAsString(List<dynamic>? values) {
+  if (values == null || values.isEmpty) {
+    return 'N/A';
+  }
+
+  final filtered = values
+      .where((e) =>
+          e != null &&
+          e.toString().trim().isNotEmpty &&
+          e.toString().trim() != '-')
+      .map((e) => e.toString().trim().toLowerCase())
+      .toList();
+
+  if (filtered.isEmpty) {
+    return 'N/A';
+  }
+
+  return filtered.join(', ');
 }

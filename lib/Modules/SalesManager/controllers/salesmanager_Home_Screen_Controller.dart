@@ -1251,7 +1251,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         db
             .collection('CUSTOMERS')
             .where("REGION_ID", isEqualTo: regionId)
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today)
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .count()
             .get(),
@@ -1260,7 +1260,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         db
             .collection('CUSTOMERS')
             .where("REGION_ID", isEqualTo: regionId)
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today)
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
             .aggregate(sum('DSR_BOTTLES'))
             .get(),
@@ -1270,7 +1270,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .collection('CUSTOMERS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today)
             .get(),
 
         // Query 4: Get completed bills for date range
@@ -1700,7 +1700,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final custSnap = await db
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: regionId)
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
 
@@ -1809,7 +1809,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     Query custQuery = db
         .collection('CUSTOMERS')
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
 
     Query billQuery = db
@@ -2023,7 +2023,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       db
           .collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionId)
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .get(),
       db
@@ -2142,7 +2142,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     Query custQuery = db
         .collection('CUSTOMERS')
-        .where("DELIVERY_DAY", isEqualTo: today)
+        .where("DELIVERY_DAY", arrayContains: today)
         .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE");
 
     Query completedBillQuery = db
@@ -2268,7 +2268,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final querySnap = await db
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: regionId)
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
     if (querySnap.docs.isEmpty) return 0;
@@ -2291,7 +2291,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     final String today = DateFormat('EEEE').format(startDate);
     Query custQuery = db
         .collection('CUSTOMERS')
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE');
     if (selectedRegionIdForSalesOverview.isNotEmpty &&
         selectedRegionIdForSalesOverview != "all") {
@@ -2541,6 +2541,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         'ADDED_DATE',
       ).count().get().then((r) => r.count ?? 0);
 
+      final petBottleFocFuture = applyDateRange(
+        db
+            .collection('PETBOTTLE_FOC_REQUESTS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('STATUS', isEqualTo: 'PENDING'),
+        'ADDED_DATE',
+      ).count().get().then((r) => r.count ?? 0);
+
       // 5) ENQUIRIES  ---------------------------------------------------------
       final enquiryFuture = applyDateRange(
         db
@@ -2584,6 +2592,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         shortage,
         foc,
         markFoc,
+        petBottleFoc,
         enquiry,
         dsr,
         sa,
@@ -2593,6 +2602,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         shortageFuture,
         focFuture,
         marketingFocFuture,
+        petBottleFocFuture,
         enquiryFuture,
         dsrFuture,
         saFuture,
@@ -2602,7 +2612,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       taskCount = mergedTaskCount;
       cancelledDRSCount = cancelled;
       missingExcessCount = shortage;
-      focRequestCount = foc + markFoc;
+      focRequestCount = foc + markFoc + petBottleFoc;
       newEnquiryCount = enquiry;
       dSRClearenceRequestCount = dsr;
       serviceAgreementCount = sa;
@@ -3338,7 +3348,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
 
@@ -3431,7 +3441,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       db
           .collection('CUSTOMERS')
           .where("REGION_ID", isEqualTo: regionId)
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .get(),
@@ -3542,7 +3552,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
     if (querySnap.docs.isEmpty) return 0;

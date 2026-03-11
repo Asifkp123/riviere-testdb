@@ -376,7 +376,7 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                               height: 3,
                                             ),
                                              Text_Widget(
-                                              text: request.deliveryDay,
+                                              text: request.deliveryDay.join(','),
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,

@@ -738,7 +738,7 @@ TextEditingController quantityController=TextEditingController();
           customer.customerName ?? '',
           customer.customerId ?? '',
           customer.customerPhone ?? '',
-          customer.deliveryDay ?? '',
+          customer.deliveryDay.join(', '),
           customer.dsrBottles?.toString() ?? '',
         ].map((f) => escapeCsvField(f)).join(',');
         buffer.writeln(row);

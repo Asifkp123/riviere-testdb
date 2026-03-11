@@ -167,6 +167,7 @@ class AgreementService {
   async {
     if (salesmanPro.fiveGallonLostDeposit != 0 ||
         salesmanPro.fiveGallonLostFacility != 0 ||
+        salesmanPro.lostFocQuantity != 0 ||
         salesmanPro.getSelectedLostAgreementItems()
             .any((e) => e.salesCount != 0)) {
       await _verifyOrSendOtp(
@@ -372,6 +373,7 @@ class AgreementServiceReturTask {
   async {
     if (salesmanPro.fiveGallonLostDeposit != 0 ||
         salesmanPro.fiveGallonLostFacility != 0 ||
+        salesmanPro.lostFocQuantity != 0 ||
         salesmanPro.getSelectedLostAgreementItems()
             .any((e) => e.salesCount != 0)) {
       await _verifyOrSendOtp(
@@ -542,6 +544,7 @@ class AgreementServiceForLostAdjustment {
   async {
     if (salesmanPro.fiveGallonLostDeposit != 0 ||
         salesmanPro.fiveGallonLostFacility != 0 ||
+        salesmanPro.lostFocQuantity != 0 ||
         salesmanPro.getSelectedLostAgreementItems()
             .any((e) => e.salesCount != 0)) {
       await _verifyOrSendOtp(

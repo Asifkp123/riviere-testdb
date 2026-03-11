@@ -293,7 +293,7 @@ class ServiceAgreementModel {
           ? fiveGallonBottleData
           : null,
       remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ??'',
-      serviceDay: map['DELIVERY_DAY']?.toString() ?? '',
+      serviceDay: map['DELIVERY_DAY'] is List ? (map['DELIVERY_DAY'] as List).join(', ') : (map['DELIVERY_DAY']?.toString() ?? ''),
       streetName: map['STREET']?.toString() ??map['STREET_NAME']?.toString() ?? '',
       addedByType: map["ADDED_ADMIN_TYPE"]??'',
       focBottles: map['FOC_BOTTLES'] is int
@@ -624,7 +624,7 @@ class DepositReportModel {
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerID: map["CUSTOMER_ID"] ?? '',
       customerPhone: map["CUSTOMER_PHONE"] ?? '',
-      serviceDay: map["DELIVERY_DAY"] ?? "",
+      serviceDay: map["DELIVERY_DAY"] is List ? (map["DELIVERY_DAY"] as List).join(', ') : (map["DELIVERY_DAY"]?.toString() ?? ""),
       dsrBottles: int.tryParse(map["DSR_BOTTLES"]?.toString() ?? '0') ?? 0,
       buildingName: map["BUILDING_NAME"] ?? '',
       buildingNumber: map["BUILDING_NUMBER"] ?? '',

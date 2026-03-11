@@ -491,7 +491,7 @@ int showCustomerIndex = 0;
               products: products,
               isExpanded: false,
               totalPrice: map["TOTAL_PRICE"] ?? 0,
-              serviceDay: map["DELIVERY_DAY"] ?? '',
+              serviceDay: map["DELIVERY_DAY"] is List ? List<dynamic>.from(map["DELIVERY_DAY"]) : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
               email: map["EMAIL_ID"] ?? '',
               addedByName: map['ADDED_BY_NAME']??'',
               addedBy:map['ADDED_ADMIN_TYPE']??'',
@@ -561,7 +561,7 @@ int showCustomerIndex = 0;
     final results = await Future.wait([
       db.collection('CUSTOMERS')
           .where("ROUTE_NUMBER", isEqualTo: route)
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .get(),
       db.collection("BILLS")
@@ -659,7 +659,7 @@ int showCustomerIndex = 0;
     final querySnap = await db
         .collection('CUSTOMERS')
         .where('ROUTE_NUMBER', isEqualTo: route)
-        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('DELIVERY_DAY', arrayContains: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
         .get();
     if (querySnap.docs.isEmpty) return 0;
@@ -697,13 +697,13 @@ int showCustomerIndex = 0;
     final results = await Future.wait([
       db.collection('CUSTOMERS')
           .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .count()
           .get(),
       db.collection('CUSTOMERS')
           .where("ROUTE_NUMBER", isEqualTo: rote)
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .aggregate(sum('DSR_BOTTLES'))
           .get(),
@@ -712,7 +712,7 @@ int showCustomerIndex = 0;
       db.collection('CUSTOMERS')
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("DELIVERY_DAY", arrayContains: today)
           .get(),
 
       // Query 4: Get bills for date range

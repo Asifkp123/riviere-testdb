@@ -739,7 +739,7 @@ List<List<String>> convertCustomerReportToRows(List<VacationCustomerReportModel>
       report.vacationTo != null
           ? DateFormat('dd-MM-yyyy').format(report.vacationTo)
           : '-',
-      report.serviceDay,''
+      report.serviceDay.join(','),''
     ];
   }).toList();
 }
