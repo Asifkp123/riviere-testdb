@@ -46,7 +46,7 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as web_file;
 import 'dart:typed_data';
-import 'dart:html' as html;
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
