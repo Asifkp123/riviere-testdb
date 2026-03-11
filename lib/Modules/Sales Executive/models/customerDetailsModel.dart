@@ -88,6 +88,7 @@ class CustomerDetailsModel {
    String? extraRequestedStatus;
    int? extraRequestedCount;
    int? extraRequestedMFOCCount;
+  final Map<String, dynamic> petBottleProducts;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -174,6 +175,7 @@ class CustomerDetailsModel {
     this.extraRequestedStatus,
     this.extraRequestedCount,
     this.extraRequestedMFOCCount,
+    this.petBottleProducts = const {},
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -209,6 +211,7 @@ class CustomerDetailsModel {
       totalAmount: 0,
       totalVatAmount: 0,
       sameCustomerStatus: "",
+      petBottleProducts: order.petBottleProducts ?? {},
     );
   }
 
@@ -316,7 +319,8 @@ class CustomerDetailsModel {
         lastServiceDate: DateTime.now(),
         inActiveDate: DateTime.now(),
         section: "Section A",
-        totalVatAmount: 0);
+        totalVatAmount: 0,
+        petBottleProducts: const {});
   }
 
   // ✅ FIXED copyWith - now includes extraRequestedStatus and extraRequestedCount
@@ -403,7 +407,8 @@ class CustomerDetailsModel {
     String? sameCustomerStatus,
     String? extraRequestedStatus,   // ✅ ADDED
     int? extraRequestedCount,       // ✅ ADDED
-    int? extraRequestedMFOCCount,       // ✅ ADDED
+    int? extraRequestedMFOCCount,
+    Map<String, dynamic>? petBottleProducts,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -493,6 +498,7 @@ class CustomerDetailsModel {
       extraRequestedStatus: extraRequestedStatus ?? this.extraRequestedStatus, // ✅ FIXED
       extraRequestedCount: extraRequestedCount ?? this.extraRequestedCount,     // ✅ FIXED
       extraRequestedMFOCCount: extraRequestedMFOCCount ?? this.extraRequestedMFOCCount,     // ✅ FIXED
+      petBottleProducts: petBottleProducts ?? this.petBottleProducts,
     );
   }
 
@@ -655,6 +661,7 @@ class CustomerDetailsModel {
       extraRequestedStatus: extraRequestedStatus, // ✅ ADDED
       extraRequestedCount: extraRequestedCount,   // ✅ ADDED
       extraRequestedMFOCCount: extraRequestedMFOCCount,   // ✅ ADDED
+      petBottleProducts: Map.from(petBottleProducts),
     );
   }
 
@@ -743,6 +750,19 @@ class CustomerDetailsModel {
         });
       } catch (e) {
         print('Error parsing PRODUCTS: $e');
+      }
+    }
+
+    Map<String, dynamic> petBottleProducts = {};
+    if (map['PET_BOTTLE_PRODUCTS'] != null) {
+      try {
+        final petMap = map['PET_BOTTLE_PRODUCTS'] as Map<String, dynamic>;
+        petMap.forEach((key, value) {
+          petBottleProducts[key] =
+              ProductsModel.fromMap(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing PET_BOTTLE_PRODUCTS: $e');
       }
     }
 
@@ -880,6 +900,7 @@ class CustomerDetailsModel {
       extraRequestedStatus: map['EXTRA_FOC_REQUEST_STATUS'] ?? 'NO',
       extraRequestedCount: (map['EXTRA_FOC_REQUESTED'] as num?)?.toInt() ?? 0,
       extraRequestedMFOCCount: (map['EXTRA_MFOC_REQUESTED'] as num?)?.toInt() ?? 0,
+      petBottleProducts: petBottleProducts,
     );
   }
 
@@ -979,6 +1000,7 @@ class CustomerDetailsModel {
       'EXTRA_FOC_REQUEST_STATUS': extraRequestedStatus ?? '',
       'EXTRA_FOC_REQUESTED': extraRequestedCount ?? 0,
       'EXTRA_MFOC_REQUESTED': extraRequestedMFOCCount ?? 0,
+      'PET_BOTTLE_PRODUCTS': petBottleProducts,
     };
   }
 }
@@ -1074,7 +1096,7 @@ class ProductsModel {
       productName: map['NAME'] as String? ?? '',
       price: (map['PRICE'] as num? ?? 0).toDouble(),
       quantity: (map['QUANTITY'] as num? ?? 0).toInt(),
-      focCount: (map['FOC'] as num? ?? 0).toInt(),
+      focCount: (map['FOC'] as num? ?? map['FOC_QUANTITY'] as num? ?? 0).toInt(),
       plans: map['PLAN'] as String? ?? '',
       productImage: map['IMAGE_URL'] as String? ?? '',
       productCategory: map['CATEGORY'] as String? ?? '',
