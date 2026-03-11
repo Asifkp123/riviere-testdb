@@ -2547,21 +2547,6 @@ class _SalesDetailsScreen_AddEnquirySEState
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           // Image container
-                                          // Expanded(
-                                          //   flex: 3,
-                                          //   child: Container(
-                                          //     width: double.infinity,
-                                          //     decoration: BoxDecoration(
-                                          //       borderRadius:
-                                          //           BorderRadius.circular(8),
-                                          //       image: DecorationImage(
-                                          //         image: NetworkImage(item.couponImage),
-                                          //         fit: BoxFit.cover,
-                                          //       ),
-                                          //     ),
-                                          //   ),
-                                          // ),
-                                          // const SizedBox(height: 3),
                                           Expanded(
                                             flex: 3,
                                             child: Container(
@@ -2570,14 +2555,29 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                 borderRadius:
                                                     BorderRadius.circular(8),
                                                 image: DecorationImage(
-                                                  image: AssetImage(couponImages[
-                                                          item.couponId] ??
-                                                      'assets/coupen_Img.png'),
-                                                  fit: BoxFit.fill,
+                                                  image: NetworkImage(item.couponImage),
+                                                  fit: BoxFit.cover,
                                                 ),
                                               ),
                                             ),
                                           ),
+                                          // const SizedBox(height: 3),
+                                          // Expanded(
+                                          //   flex: 3,
+                                          //   child: Container(
+                                          //     width: double.infinity,
+                                          //     decoration: BoxDecoration(
+                                          //       borderRadius:
+                                          //           BorderRadius.circular(8),
+                                          //       image: DecorationImage(
+                                          //         image: AssetImage(couponImages[
+                                          //                 item.couponId] ??
+                                          //             'assets/coupen_Img.png'),
+                                          //         fit: BoxFit.fill,
+                                          //       ),
+                                          //     ),
+                                          //   ),
+                                          // ),
 
                                           const SizedBox(height: 3),
                                           Expanded(
