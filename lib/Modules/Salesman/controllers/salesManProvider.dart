@@ -7517,7 +7517,7 @@ class SalesManProvider extends ChangeNotifier {
       await db
           .collection("CUSTOMERS")
           .doc(customerData.customerId)
-          .update({"PRODUCTS": productsMap});
+          .set({"PRODUCTS": productsMap},SetOptions(merge: true));
     }
     salesMap["PRODUCTS"] = productsMap;
     productsMapToBills.addAll(productsMap);
