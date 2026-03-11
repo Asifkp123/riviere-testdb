@@ -9823,7 +9823,11 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
       }
-      if (selectedUnit == "Purchase") {
+
+      if (selectedUnit == "Purchase" ||
+          selectedUnit == "Production Unit DXB" ||
+          selectedUnit == "Production Unit AUH" ||
+          selectedUnit == "Production Unit Al Ain") {
         for (var coupon in regionCoupons) {
           String quantity = couponQuantityControllers[coupon.couponId]?.text ?? "";
           if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {

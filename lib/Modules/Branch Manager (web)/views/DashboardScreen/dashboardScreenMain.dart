@@ -130,9 +130,15 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       sidebarProvider.addListener(_onSidebarIndexChanged);
     });
   }
+  @override
+  void dispose() {
+    final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+    sidebarProvider.removeListener(_onSidebarIndexChanged);
+    super.dispose();
+  }
 
   Future<void> _onSidebarIndexChanged() async {
-    AdminProvider adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    if (!mounted) return;
     DashboardScreenProviderForBM sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);
