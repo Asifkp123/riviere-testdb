@@ -248,9 +248,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                 Consumer<SalesManProvider>(
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
-                                        onTap: salesmanPro.isProcessingF
-                                            ? null
-                                            : () {
+                                        onTap: () {
                                           salesmanPro.incrementFiveGallonFacility(context56);
                                         },
                                         child: const CircleAvatar(

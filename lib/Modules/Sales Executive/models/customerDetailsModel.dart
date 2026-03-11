@@ -1026,6 +1026,7 @@ class FiveGallonBottleModel {
   final double facilityPrice;
   final int lostFiveGallon;
   int? focExtra;
+  int? mFocExtra;
   FiveGallonBottleModel({
     required this.deposit,
     required this.facility,
@@ -1035,6 +1036,7 @@ class FiveGallonBottleModel {
     required this.facilityPrice,
     this.lostFiveGallon = 0,
     this.focExtra,
+    this.mFocExtra,
   });
 
   factory FiveGallonBottleModel.fromMap(Map<String, dynamic> map) {
@@ -1047,6 +1049,7 @@ class FiveGallonBottleModel {
       facilityPrice: (map['FACILITY_PRICE'] ?? 0.0).toDouble(),
       lostFiveGallon: (map['LOST_FIVE_GALLON'] ?? 0).toInt(),
       focExtra: (map['EXTRA_APPROVED_FOC_COUNT'] ?? 0).toInt(),
+      mFocExtra: (map['EXTRA_APPROVED_MFOC_COUNT'] ?? 0).toInt(),
     );
   }
 
@@ -1075,6 +1078,8 @@ class ProductsModel {
   int salesCount;
   String agreementType;
   String returnProductId;
+  final int salesQty;
+  final int facilityQty;
 
   ProductsModel({
     required this.productId,
@@ -1088,6 +1093,8 @@ class ProductsModel {
     this.salesCount = 0,
     this.agreementType = '',
     this.returnProductId = '',
+    this.salesQty = 0,
+    this.facilityQty = 0,
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -1103,6 +1110,8 @@ class ProductsModel {
       salesCount: 0,
       agreementType: map['AGREEMENT_TYPE'] as String? ?? '',
       returnProductId: map['RETURN_PRODUCT_ID'] as String? ?? '',
+      salesQty: (map['SALE_QUANTITY'] ?? 0).toInt(),
+      facilityQty: (map['FACILITY_QUANTITY'] ?? 0).toInt(),
     );
   }
 
@@ -1118,6 +1127,8 @@ class ProductsModel {
       'SALE_COUNT': salesCount,
       'AGREEMENT_TYPE': agreementType,
       'RETURN_PRODUCT_ID': returnProductId,
+      'SALE_QUANTITY': salesQty,
+      'FACILITY_QUANTITY': facilityQty,
     };
   }
 

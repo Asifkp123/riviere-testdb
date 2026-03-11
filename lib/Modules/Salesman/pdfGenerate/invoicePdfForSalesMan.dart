@@ -5374,6 +5374,22 @@ class CombinedPdfExport {
 
     }
 
+
+    if (salesmanPro.soldMFocBottles > 0) {
+      itemsList.add({
+        'name': 'M-FOC Water',
+        'type': 'Facility',
+        'quantity': salesmanPro.soldMFocBottles,
+      });
+    }else if ((customerData.extraRequestedMFOCCount??0) > 0) {
+      itemsList.add({
+        'name': 'M-FOC Water',
+        'type': 'Facility',
+        'quantity': (customerData.extraRequestedMFOCCount??0)
+      });
+
+    }
+
     // Add other products
     for (var item in salesmanPro.getSelectedProductsItems()) {
       itemsList.add({
@@ -5590,6 +5606,18 @@ class CombinedPdfExport {
         },
       );
     }
+
+    if (salesmanPro.soldMFocBottles > 0) {
+      tableItems.add(
+        {
+          'itemName': 'M-FOC Water',
+          'saleType': 'Facility',
+          'price': 0.0,
+          'quantity': salesmanPro.soldMFocBottles,
+        },
+      );
+    }
+
     for (var item in salesmanPro.getSelectedProductsItems()) {
       tableItems.add(
         {
@@ -6001,6 +6029,15 @@ class CombinedPdfExport {
       ]);
     }
 
+    if ((customerData.extraRequestedMFOCCount??0)>0) {
+      tableData.add([
+        'Five Gallon',
+        'Facility',
+        '0',
+        customerData.extraRequestedMFOCCount.toString(),
+        '0',
+      ]);
+    }
     for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
       if (item.plans == "Facility") {
         tableData.add([
@@ -8505,7 +8542,7 @@ class ServiceAgreementsPdfExportInDb {
     // Add table headers
     bool isLostAdjustment = agreementData.lostProductsNotGiven != null &&
         agreementData.lostProductsNotGiven!.isNotEmpty;
-print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra}");
+print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC ${agreementData.fiveGallonBottle.mFocExtra}");
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
@@ -8545,6 +8582,20 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra}");
             ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
             : '0',
         agreementData.fiveGallonBottle.focExtra.toString(),
+        agreementType == "Lost"
+            ? (agreementData.fiveGallonBottle.facility *
+            agreementData.fiveGallonBottle.depositPrice)
+            .toStringAsFixed(2)
+            : '0.00',
+      ]);
+    }if ((agreementData.fiveGallonBottle.mFocExtra ?? 0 )> 0) {
+      tableData.add([
+        'Five Gallon',
+        'Facility',
+        agreementType == "Lost"
+            ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
+            : '0',
+        agreementData.fiveGallonBottle.mFocExtra.toString(),
         agreementType == "Lost"
             ? (agreementData.fiveGallonBottle.facility *
             agreementData.fiveGallonBottle.depositPrice)
@@ -11993,6 +12044,25 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra}");
             _buildTableDataCell(slNo.toString(), font: font),
             _buildTableDataCell('FOC Water', font: font),
             _buildTableDataCell(summaryData.focBottles.toString(), font: font),
+            _buildTableDataCell('0.00', font: font),
+            _buildTableDataCell('0.00', font: font),
+            _buildTableDataCell('5%', font: font),
+            _buildTableDataCell('0.00', font: font),
+            _buildTableDataCell('0.00', font: font),
+          ],
+        ),
+      );
+      slNo++;
+    }
+
+    // Add MFOC Water
+    if (summaryData.mFocBottles > 0) {
+      rows.add(
+        pw.TableRow(
+          children: [
+            _buildTableDataCell(slNo.toString(), font: font),
+            _buildTableDataCell('M-FOC Water', font: font),
+            _buildTableDataCell(summaryData.mFocBottles.toString(), font: font),
             _buildTableDataCell('0.00', font: font),
             _buildTableDataCell('0.00', font: font),
             _buildTableDataCell('5%', font: font),

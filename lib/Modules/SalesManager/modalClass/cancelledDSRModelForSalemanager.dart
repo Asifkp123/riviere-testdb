@@ -26,6 +26,7 @@ class CancelledDsrModelForSalesManager {
    String road;
    String salesman;
    String salesexecutive;
+   String salesexecutiveRemark;
    String customerlat;
    String customerlong;
    String addedById;
@@ -57,6 +58,7 @@ class CancelledDsrModelForSalesManager {
       this.road,
       this.salesman,
       this.salesexecutive,
+      this.salesexecutiveRemark,
       this.customerlat,
       this.customerlong,
       this.addedById,

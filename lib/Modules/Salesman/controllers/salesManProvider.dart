@@ -2303,7 +2303,8 @@ class SalesManProvider extends ChangeNotifier {
     dynamic agreementInput,
     CustomerDetailsModel customerData,
     BuildContext context,
-  ) async {
+  )
+  async {
     if (isIncrementSaleLoading) return;
     isIncrementSaleLoading = true;
 
@@ -2323,7 +2324,9 @@ class SalesManProvider extends ChangeNotifier {
 
       int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
       int lostQty = lostDepositQuantity;
-      int returnQty = fiveGallonReturnQuantity;
+      // int returnQty = fiveGallonReturnQuantity;
+      int returnQty = fiveGallonReturnQuantity - fiveGallonReturnFoc;
+      if (returnQty < 0) returnQty = 0;
       int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
 
       int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
@@ -2358,11 +2361,31 @@ class SalesManProvider extends ChangeNotifier {
         if (dsrSaleCount < maxSale) dsrSaleCount++;
         if (enteredDsrQty < activeDsr - lostQty) dsrReturnCount++;
         incremented = true;
-      } else if (agreements.contains(AgreementType.returnAgreement)) {
-        if (dsrSaleCount < maxSale) dsrSaleCount++;
-        if (enteredDsrQty < activeDsr) dsrReturnCount++;
+      }
+
+      // else if (agreements.contains(AgreementType.returnAgreement)) {
+      //   if (dsrSaleCount < maxSale) dsrSaleCount++;
+      //   if (enteredDsrQty < activeDsr) dsrReturnCount++;
+      //   incremented = true;
+      // }
+      else if (agreements.contains(AgreementType.returnAgreement)) {
+        final int currentTotal = dsrReturnCount + soldFocBottles;
+        final int totalReturnMax = activeDsr + focBottles;
+
+        if (currentTotal < totalReturnMax) {
+          if (dsrReturnCount < activeDsr + fiveGallonReturnFoc) {
+            dsrReturnCount++;
+            // ✅ DSR sale = DSR return (1 bottle returned = 1 sold)
+            if (dsrSaleCount < activeDsr) dsrSaleCount++;
+          } else if (soldFocBottles < focBottles - fiveGallonReturnFoc) {
+            soldFocBottles++;
+            focSelectedCountCT.text = soldFocBottles.toString();
+          }
+        }
+
         incremented = true;
-      } else if (agreements.isEmpty) {
+      }
+      else if (agreements.isEmpty) {
         // Try DSR first
         if (dsrSaleCount < activeDsr && totalSold < stockCount) {
           dsrSaleCount++;
@@ -2434,28 +2457,29 @@ class SalesManProvider extends ChangeNotifier {
 
   /// Updates the returnDsrAndFocCt controller based on actual dsrReturnCount and soldFocBottles values
   /// This ensures the combined Return field shows: dsrReturnCount + soldFocBottles
+
+  // void updateReturnDsrAndFocController(CustomerDetailsModel customerData) {
+  //   final extra = customerData.extraRequestedCount ?? 0;
+  //   final mFocCount = customerData.extraRequestedMFOCCount ?? 0;
+  //
+  //   final result = (dsrReturnCount + soldFocBottles + soldMFocBottles) - extra - mFocCount;
+  //
+  //   // If result < 0, use 0
+  //   returnDsrAndFocCt.text = (result < 0 ? 0 : result).toString();
+  // }
   void updateReturnDsrAndFocController(CustomerDetailsModel? customerData) {
-    log("5.1.7.1: updateReturnDsrAndFocController called");
-    log("5.1.7.2: customerData.extraRequestedCount = ${customerData?.extraRequestedCount}");
-    log("5.1.7.3: customerData.extraRequestedMFOCCount = ${customerData?.extraRequestedMFOCCount}");
-
     final extra = customerData?.extraRequestedCount ?? 0;
-    log("5.1.7.4: extra = $extra");
-
     final mFocCount = customerData?.extraRequestedMFOCCount ?? 0;
-    log("5.1.7.5: mFocCount = $mFocCount");
-
-    log("5.1.7.6: dsrReturnCount = $dsrReturnCount");
-    log("5.1.7.7: soldFocBottles = $soldFocBottles");
-
     final result = (dsrReturnCount + soldFocBottles + soldMFocBottles) - extra - mFocCount;
+    // final result = (dsrReturnCount + soldFocBottles + soldMFocBottles + fiveGallonReturnFoc) - extra - mFocCount;
+    final int newValue = result < 0 ? 0 : result;
 
-    // If result < 0, use 0
-    final finalValue = result < 0 ? 0 : result;
-    log("5.1.7.9: finalValue = $finalValue (result was negative: ${result < 0})");
+    print("🔷 UPDATE_RETURN_DSR_FOC - newValue=$newValue, current=${returnDsrAndFocCt.text}");
 
-    returnDsrAndFocCt.text = finalValue.toString();
-    log("5.1.7.10: returnDsrAndFocCt.text set to: ${returnDsrAndFocCt.text}");
+    // ✅ Only update if value actually changed — prevents onChanged trigger
+    if (returnDsrAndFocCt.text != newValue.toString()) {
+      returnDsrAndFocCt.text = newValue.toString();
+    }
   }
   int _approvedFocCount = 0;
 
@@ -2466,55 +2490,50 @@ class SalesManProvider extends ChangeNotifier {
       BuildContext context, {
         int? activeDsr,
       }) {
-    _approvedFocCount = approvedFocCount; // ✅ save for use in return calc
+    print("🟡 SET_FOC_SELECTED - called: count=$count, approvedFocBottles=$approvedFocBottles, approvedFocCount=$approvedFocCount, fiveGallonReturnFoc=$fiveGallonReturnFoc");
+    _approvedFocCount = approvedFocCount;
 
     final int minAllowed = approvedFocCount > 0 ? approvedFocCount : 0;
     final int maxAllowed = approvedFocCount > 0
         ? approvedFocCount + approvedFocBottles
         : approvedFocBottles;
 
-    // Below minimum
+    print("🟡 SET_FOC_SELECTED - minAllowed=$minAllowed, maxAllowed=$maxAllowed");
+
     if (count < minAllowed) {
       focSelectedCountCT.text = minAllowed.toString();
       soldFocBottles = minAllowed;
-
       if (approvedFocCount > 0) {
-        showWarningSnackBar(
-          context,
-          '⚠️ Minimum allowed FOC is $approvedFocCount.',
-        );
+        showWarningSnackBar(context, '⚠️ Minimum allowed FOC is $approvedFocCount.');
       }
-
+      print("🟡 SET_FOC_SELECTED - below minimum, set to $minAllowed");
       returnCountUpdate();
       notifyListeners();
       return;
     }
 
-    // Within allowed range
     if (count <= maxAllowed) {
       focSelectedCountCT.text = count.toString();
       soldFocBottles = count;
-    }
-    // Above maximum
-    else {
+      print("🟡 SET_FOC_SELECTED - within range, soldFocBottles=$soldFocBottles");
+    } else {
       focSelectedCountCT.text = maxAllowed.toString();
       soldFocBottles = maxAllowed;
+      print("🟡 SET_FOC_SELECTED - above max, soldFocBottles=$soldFocBottles");
+      showWarningSnackBar(context, '⚠️ Maximum allowed FOC is $maxAllowed.');
+    }
 
-      showWarningSnackBar(
-        context,
-        '⚠️ Maximum allowed FOC is $maxAllowed.',
-      );
-    } if (fiveGallonReturnFoc > 0 && count > maxAllowed - fiveGallonReturnFoc) {
+    if (fiveGallonReturnFoc > 0 && count > maxAllowed - fiveGallonReturnFoc) {
       final int effectiveMax = maxAllowed - fiveGallonReturnFoc;
       focSelectedCountCT.text = effectiveMax.toString();
       soldFocBottles = effectiveMax;
-      showWarningSnackBar(
-        context,
-        '⚠️ $fiveGallonReturnFoc FOC already returned. Only $effectiveMax available.',
-      );
+      print("🟡 SET_FOC_SELECTED - FOC return check triggered, effectiveMax=$effectiveMax");
+      showWarningSnackBar(context, '⚠️ $fiveGallonReturnFoc FOC already returned. Only $effectiveMax available.');
     }
 
+    print("🟡 SET_FOC_SELECTED - before returnCountUpdate: soldFocBottles=$soldFocBottles, dsrReturnCount=$dsrReturnCount");
     returnCountUpdate();
+    print("🟡 SET_FOC_SELECTED - after returnCountUpdate: returnDsrAndFocCt=${returnDsrAndFocCt.text}");
     notifyListeners();
   }
 
@@ -2578,12 +2597,10 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   void returnCountUpdate() {
-    // ✅ FOC: return only up to extraRequestedCount portion
     final int focForReturn = soldFocBottles.clamp(0, _approvedFocCount);
-    // ✅ M-FOC: subtract the pre-existing extraRequestedMFOCCount portion
-    // only the newly delivered approvedMarketingFocBottles part goes to return
     final int mFocForReturn = (soldMFocBottles - _approvedMFocCount).clamp(0, soldMFocBottles);
-    returnDsrAndFocCt.text = (dsrReturnCount + focForReturn + mFocForReturn).toString();
+    // ✅ Never update returnDsrAndFocCt from here — it triggers onChanged → incrementSale
+    // returnDsrAndFocCt is updated only by updateReturnDsrAndFocController
     notifyListeners();
   }
 
@@ -2848,6 +2865,7 @@ class SalesManProvider extends ChangeNotifier {
 
   void setAgreements(CustomerDetailsModel customerData, int activeDsr,
       dynamic agreementInput) {
+    print("dsdfdsfsdfsdf");
     numberOfCoupons = 0;
     activeDsr = customerData.fiveGallonBottle.deposit +
         customerData.fiveGallonBottle.facility;
@@ -2929,7 +2947,7 @@ class SalesManProvider extends ChangeNotifier {
     BuildContext context,
   ) async {
     numberOfCoupons = 0;
-
+print('ffffffffffffff');
     final List<AgreementType> agreements = agreementInput is AgreementType
         ? [agreementInput]
         : List<AgreementType>.from(agreementInput);
@@ -6329,7 +6347,8 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["TAXABLE_TOTAL"] = taxableTotal;
       salesMap["FOC_BOTTLES"] = int.tryParse(focSelectedCountCT.text) ?? 0;
       // Always set M_FOC_BOTTLES from approvedMarketingFocBottles (like FOC, no user input)
-      soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
+      soldMfocBottles = int.tryParse(mFocSelectedCountCT.text) ?? 0 ;
+      // soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       salesMap["M_FOC_BOTTLES"] = soldMfocBottles;
       print(
           "✅ Setting M_FOC_BOTTLES in salesMap: $soldMfocBottles (from approvedMarketingFocBottles: ${customerData.approvedMarketingFocBottles})");
@@ -7255,7 +7274,7 @@ class SalesManProvider extends ChangeNotifier {
       String phoneOrderId) async {
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
-    if (selectedSaleAgreements.contains(AgreementType.extra) || (customerData.extraRequestedCount??0)>0) {
+    if (selectedSaleAgreements.contains(AgreementType.extra) || (customerData.extraRequestedCount??0)>0  || (customerData.extraRequestedMFOCCount??0)>0) {
       print("sdffffffffffffffff ");
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
@@ -8547,6 +8566,9 @@ class SalesManProvider extends ChangeNotifier {
       if (extraFields != null) ...extraFields,
     });
 
+    print(updateFiveGallonMap as Map<String, dynamic>);
+    print('sahdbahbfdhfbdfh');
+
     await db
         .collection("CUSTOMERS")
         .doc(customerData.customerId)
@@ -9465,7 +9487,7 @@ class SalesManProvider extends ChangeNotifier {
   bool isProcessingF = false;
   Future<void> incrementFiveGallonFacility(BuildContext context) async {
     print("Incrementing facility qty...");
-    if (isProcessingF) return;
+    // if (isProcessingF) return;
     isProcessingF = true;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
@@ -10805,6 +10827,10 @@ class SalesManProvider extends ChangeNotifier {
       types.add("Foc Extra");
     }
 
+    if(customerData!=null && (customerData.extraRequestedMFOCCount??0)>0){
+      types.add("M-Foc Extra");
+    }
+
     return types.isNotEmpty ? types.join(", ") : "None";
   }
 
@@ -11851,7 +11877,8 @@ class SalesManProvider extends ChangeNotifier {
       final int updatedEmptyStock =
           actualEmptyGallonStock + (returnBottleCount - emptyDamage)
               - totalFocDeduction ;
-      print('Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
+
+      print('$totalMFocDeduction Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
 
       Map<String, String> allBillProducts = {};
       Map<String, int> productSalesMap = {};

@@ -237,17 +237,28 @@ class StockTransferPending_Screen extends StatelessWidget {
                           }).toList(),
                         ),
                         sizedBoxHT5,
-                       item.addedById  == Provider.of<AuthProviderForSE>(context, listen: false).addedByIdUser?
-                           SizedBox():
-                        PrimaryButton_Widget(
-                            text: 'Approve',
-                            backgroundColor: blue8ED0,
-                            width: MediaQuery.of(context).size.width / 1.25,
-                            onPressed: () {
-
-                              print("clicked......................First");
-                              showDeactivationDialog(context,item,regionId);
-                            }
+                        item.addedById == Provider.of<AuthProviderForSE>(context, listen: false).addedByIdUser
+                            ? SizedBox()
+                            : Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            PrimaryButton_Widget(
+                                text: 'Reject',
+                                backgroundColor: red3B30,
+                                width: MediaQuery.of(context).size.width * 0.4,
+                                onPressed: () {
+                                  confirmDeactivation(context, item, regionId);
+                                }
+                            ),
+                            PrimaryButton_Widget(
+                                text: 'Approve',
+                                backgroundColor: blue8ED0,
+                                width: MediaQuery.of(context).size.width * 0.4,
+                                onPressed: () {
+                                  showDeactivationDialog(context, item, regionId);
+                                }
+                            ),
+                          ],
                         )
                       ],
                     ),

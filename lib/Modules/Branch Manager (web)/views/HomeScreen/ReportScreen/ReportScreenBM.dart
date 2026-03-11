@@ -118,7 +118,7 @@ class ReportScreen_BM extends StatelessWidget {
 
     // CouponRedemptionReport(),
     // CouponIssueReport(),
-    // DSRClearanceReportScreen(),
+    DSRClearanceReportScreen(),
     StoreReportScreen(),
     // StoreReportScreen(),
     ComingSoonScreen(),

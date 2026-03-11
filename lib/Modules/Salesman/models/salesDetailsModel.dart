@@ -44,6 +44,7 @@ class SummaryDetailsModel {
   int filledfivegallonbottle;
   int couponCount;
   int focBottles;
+  int mFocBottles;
   double totalLostAmount;
   double totalBillAmount;
   double totalVatAmount;
@@ -66,6 +67,7 @@ class SummaryDetailsModel {
     required this.couponDataList,
     required this.couponCount,
     required this.focBottles,
+    required this.mFocBottles,
     required this.totalLostAmount,
     required this.totalBillAmount,
     required this.totalVatAmount,
@@ -162,6 +164,7 @@ class SummaryDetailsModel {
       couponDataList: couponsList,
       couponCount: safeInt(map['COUPON_COUNT'] ?? map['NUMBER_OF_COUPONS']),
       focBottles: safeInt(map['FOC_BOTTLES']),
+      mFocBottles: safeInt(map['M_FOC_BOTTLES']),
       totalLostAmount: safeDouble(map['LOST_AMOUNT']),
       totalBillAmount: safeDouble(map['TOTAL_BILL_AMOUNT']),
         totalVatAmount:safeDouble(map['VAT_AMOUNT']),

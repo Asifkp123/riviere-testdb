@@ -83,7 +83,10 @@ import '../../../controllers/salesManProvider.dart';
                       .where((item) =>
                   item.products.values.any((e) => e.productCategory == "Pet Bottles") ||
                       item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility") ||
-                      (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0)
+                      (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0
+                          || item.fiveGallonBottle.mFocExtra != 0
+                          || item.fiveGallonBottle.focExtra != 0
+                      )
                   )
                       .toList();
                   return filteredItems.isNotEmpty?
@@ -134,6 +137,39 @@ import '../../../controllers/salesManProvider.dart';
                                 Text_Widget(
                                     text:item.agreementType=="LOST"?'0 AED':
                                     "${item.fiveGallonBottle.deposit*item.fiveGallonBottle.depositPrice} AED",
+                                    fontSize: font12h,
+                                    fontweight: wt400,
+                                    color: Colors.black),
+                              ],
+                            ):
+                            item.fiveGallonBottle.focExtra!=0?
+                            Row(
+
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                    text: "Five Gallon - Facility (FOC) (${item.fiveGallonBottle.focExtra})",
+                                    fontSize: font12h,
+                                    fontweight: wt400,
+                                    color: Colors.black),
+                                Text_Widget(
+                                    text:"0 AED",
+                                    fontSize: font12h,
+                                    fontweight: wt400,
+                                    color: Colors.black),
+                              ],
+                            ):
+                            item.fiveGallonBottle.mFocExtra!=0?
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                    text: "Five Gallon - Facility (M-FOC) (${item.fiveGallonBottle.mFocExtra})",
+                                    fontSize: font12h,
+                                    fontweight: wt400,
+                                    color: Colors.black),
+                                Text_Widget(
+                                    text:"0 AED",
                                     fontSize: font12h,
                                     fontweight: wt400,
                                     color: Colors.black),

@@ -3531,6 +3531,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["MAIN_ROAD"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
           "", // salesexecutive is missing
+          map["SALES_EXECUTIVE_REMARK"] ?? "",
           map["LATITUDE"] ?? "",
           map["LONGITUDE"] ?? "",
           map["ADDED_BY_ID"] ?? "",
@@ -9607,8 +9608,18 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // fetch foc request overview for today
-  Future<void> fetchFOCRequestOverView(String addedRegion) async {
+  // fetch foc request overview
+  // Scenarios:
+  //   1. No fromDate / toDate → default to today only
+  //   2. fromDate only        → fetch all docs >= fromDate (no upper bound)
+  //   3. fromDate + toDate    → fetch docs in [fromDate, toDate]
+  Future<void> fetchFOCRequestOverView(
+    String addedRegion, {
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? routeNumber, // pass when a route is selected
+    String? addedBy, // pass when a staff/executive is selected
+  }) async {
     try {
       developer.log('fetching foc ssssssss');
       focRequestOverViewList.clear();

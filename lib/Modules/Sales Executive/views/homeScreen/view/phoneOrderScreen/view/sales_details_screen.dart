@@ -701,7 +701,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           }
 
                                           final int newCount = int.tryParse(value) ?? 0;
-                                          final int prevCount = salesManPro.dsrReturnCount;
+                                          final int prevCount = salesManPro.dsrReturnCount +
+                                              salesManPro.soldFocBottles;
 
                                           if (newCount == prevCount) return;
 
@@ -709,6 +710,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           // 🔴 ZERO: reset DSR + Sale only, keep FOC minimum
                                           // ─────────────────────────────────────────
                                           if (newCount == 0) {
+                                            if (salesManPro.fiveGallonReturnFoc > 0) return;
+                                            if (salesManPro.fiveGallonReturnQuantity > 0) return;
                                             // 🔹 FOC minimum — cannot go below extraRequestedCount
                                             final int minFoc = widget.customerData.extraRequestedCount ?? 0;
 
@@ -738,14 +741,18 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           }
 
                                           // 🔹 DSR-only max (Return field only tracks DSR returns)
-                                          final int maxDsr = widget.customerData.dsrBottles;
-
+                                          // final int maxDsr = widget.customerData.dsrBottles;
+                                          final int maxDsr = widget.customerData.dsrBottles +
+                                              widget.customerData.approvedFocBottles;
                                           if (newCount > maxDsr) {
                                             showWarningSnackBar(
                                                 context, '⚠️ You can return up to $maxDsr bottles only');
                                             // ✅ Restore field to current dsrReturnCount, don't reset everything
                                             salesManPro.sumOfDsrAndFOC(widget.customerData).text =
                                                 salesManPro.dsrReturnCount.toString();
+                                            salesManPro.fiveGallonReturnFoc = 0;
+                                            salesManPro.returnFocController.text = '0';
+                                            salesManPro.notifyListeners();
                                             return;
                                           }
 
@@ -761,11 +768,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                           final int diff = newCount - prevCount;
 
+                                          print("🟢 TEXT_FIELD - newCount=$newCount, prevCount=$prevCount, diff=$diff, dsrReturnCount=${salesManPro.dsrReturnCount}, soldFocBottles=${salesManPro.soldFocBottles}, fiveGallonReturnFoc=${salesManPro.fiveGallonReturnFoc}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
                                           if (diff > 0) {
                                             // ─────────────────────────────────────────
                                             // ➕ INCREMENT
                                             // ─────────────────────────────────────────
                                             for (int i = 0; i < diff; i++) {
+                                              print("🟢 LOOP i=$i - dsrSaleCount=${salesManPro.dsrSaleCount}, soldFocBottles=${salesManPro.soldFocBottles}, dsrReturnCount=${salesManPro.dsrReturnCount}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
                                               if (salesManPro.dsrSaleCount >= maxDsr) {
                                                 showWarningSnackBar(
                                                     context, '⚠️ You can return up to $maxDsr bottles only');
@@ -807,8 +816,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                           // ✅ Always restore field to dsrReturnCount only
                                           // Never use soldFocBottles here — FOC has its own separate field
-                                          salesManPro.sumOfDsrAndFOC(widget.customerData).text =
-                                              salesManPro.dsrReturnCount.toString();
+
+                                          // salesManPro.sumOfDsrAndFOC(widget.customerData).text =
+                                          //     salesManPro.dsrReturnCount.toString();
+                                          // salesManPro.notifyListeners();
+
+                                          salesManPro.updateReturnDsrAndFocController(widget.customerData);
                                           salesManPro.notifyListeners();
                                         },
                                         decoration: const InputDecoration(

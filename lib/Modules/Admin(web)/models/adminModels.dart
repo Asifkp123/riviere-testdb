@@ -698,7 +698,7 @@ class CustomerComplaintModel {
   });
 }
 class DsrClearanceRequestsModelForAdmin {
-  int serialNumber = 0;
+  int? serialNumber;
 
   String docId;
   String customerCategory;
@@ -728,6 +728,15 @@ class DsrClearanceRequestsModelForAdmin {
   String status;
   String addedBy;
 
+
+  /// NEW FIELDS
+  String foc;
+  String mfoc;
+  Map<String, dynamic> fiveGallonBottle;
+  Map<String, dynamic> products;
+  String executiveName;
+  String managerName;
+
   DsrClearanceRequestsModelForAdmin(
       this.docId,
       this.customerCategory,
@@ -756,6 +765,14 @@ class DsrClearanceRequestsModelForAdmin {
       this.road,
       this.status,
       this.addedBy,
+
+      /// NEW
+      this.foc,
+      this.mfoc,
+      this.fiveGallonBottle,
+      this.products,
+      this.executiveName,
+      this.managerName,
       );
 
   factory DsrClearanceRequestsModelForAdmin.fromMap(
@@ -786,7 +803,9 @@ class DsrClearanceRequestsModelForAdmin {
       map["CUSTOMER_PHONE"] ?? "",
 
       DateTime.fromMillisecondsSinceEpoch(
-          map["REQUEST_APPROVED_TIME"] ?? DateTime.now().millisecondsSinceEpoch),
+        map["REQUEST_APPROVED_TIME"] ??
+            DateTime.now().millisecondsSinceEpoch,
+      ),
 
       map["WHATSAPP_NUMBER"] ?? "",
       map["DELIVERY_DAY"] ?? "",
@@ -796,6 +815,14 @@ class DsrClearanceRequestsModelForAdmin {
       map["MAIN_ROAD"] ?? "",
       map["STATUS"] ?? "",
       map["REQUEST_APPROVED_BY_NAME"] ?? "",
+
+      /// NEW DATA FROM DSR_CLEARANCE_REQUESTS
+      map["APPROVED_FOC_BOTTLES"]?.toString() ?? "",
+      map["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ?? "",
+      Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"] ?? {}),
+      Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
+      map["SALES_EXECUTIVE_NAME"] ?? "",
+      map["SALES_MANAGER_NAME"] ?? "",
     );
   }
 }
@@ -879,6 +906,7 @@ class CustomerReportModel {
   final int hotAndCoolDispenserCount;
   final Map<String, dynamic>? products;
   final Map<String, dynamic>? couponData;
+  final Map<String, dynamic>? inHandProducts;
 
 
   CustomerReportModel(
@@ -929,6 +957,7 @@ class CustomerReportModel {
       this.hotAndCoolDispenserCount,
       this.products,
       this.couponData,
+      this.inHandProducts,
       {this.serialNo});
 
 
@@ -987,6 +1016,7 @@ class CustomerReportModel {
       products,
       couponData ?? this.couponData,
       serialNo: serialNo,
+      inHandProducts,
     );
   }
 
@@ -1045,6 +1075,9 @@ class CustomerReportModel {
         map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map
             ? Map<String, dynamic>.from(map["COUPON_DATA"] as Map)
             : null,
+        map["inHandProducts"] != null && map["inHandProducts"] is Map
+            ? Map<String, dynamic>.from(map["inHandProducts"] as Map)
+            : null,
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1053,7 +1086,7 @@ class CustomerReportModel {
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
           0, 0, 0.0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
           "", [], "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',0,0,0,
-          null, null
+          null, null, null,
       );
     }
   }

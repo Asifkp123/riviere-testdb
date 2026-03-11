@@ -641,6 +641,27 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                   ],
                                 ),
                                 sizedBoxHT10,
+
+                                item.managerRemark.isEmpty?SizedBox(): Padding(
+                                  padding: const EdgeInsets.only(left: 6),
+                                  child: Text_Widget(
+                                    text: 'Manager Remark',
+                                    textAlign: TextAlign.left,
+                                    color: black5454,
+                                    fontSize: font10,
+                                    fontweight: wt500,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 6),
+                                  child: Text_Widget(
+                                    text: item.managerRemark.isEmpty?'':item.managerRemark,
+                                    textAlign: TextAlign.left,
+                                    color: Colors.black,
+                                    fontSize: font12,
+                                    fontweight: wt500,
+                                  ),
+                                ),
                                 // Row(
                                 //   children: [
                                 //     item.managerRemarkStatus=="NO"?
@@ -838,7 +859,7 @@ class AddRemarkDialog extends StatelessWidget {
                         return ElevatedButton(
                           onPressed: () {
                             if(smHomePro.dsrClearanceRemarkForSMCt.text.isNotEmpty){
-                              smHomePro.addDSRClearanceRemarkForSm(docId);
+                              smHomePro.addDSRClearanceRemarkForSm(docId,addedbyname);
                               smHomePro.sendDsrClearanceRequestFromSM(
                                 context,
                                 docId,
