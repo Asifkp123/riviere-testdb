@@ -7313,6 +7313,7 @@ class SalesManProvider extends ChangeNotifier {
       for (var accessory in getSelectedExtraAgreementItems()
           .where((item) => item.isSelected)) {
         String productKey = "${baseTime}_$index";
+        // String productKey = "${accessory.productId}_${accessory.plans == "Facility" ? 0 : 1}";
         extraProductsMap[productKey] = createProductMap(
           "EXTRA",
           accessory,
@@ -8262,7 +8263,8 @@ class SalesManProvider extends ChangeNotifier {
     MapEntry<String, dynamic>? existingEntry;
     try {
       existingEntry = productMap.entries.firstWhere(
-            (e) => e.value['PRODUCT_ID'] == accessory.productId,
+            (e) => e.value['PRODUCT_ID'] == accessory.productId &&
+                e.value['PLAN'] == accessory.plans,
       );
     } catch (e) {
       existingEntry = null;
@@ -8277,7 +8279,8 @@ class SalesManProvider extends ChangeNotifier {
           FieldValue.serverTimestamp();
     } else {
       // Add new
-      String productKey = "${baseTime}_$index";
+      // String productKey = "${baseTime}_$index";
+      String productKey = "${accessory.productId}_${accessory.plans == "Facility" ? 0 : 1}";
       productMap[productKey] = createProductMap(
         "EXTRA",
         accessory,
@@ -8599,10 +8602,14 @@ class SalesManProvider extends ChangeNotifier {
     print(updateFiveGallonMap as Map<String, dynamic>);
     print('sahdbahbfdhfbdfh');
 
+    // await db
+    //     .collection("CUSTOMERS")
+    //     .doc(customerData.customerId)
+    //     .update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
     await db
         .collection("CUSTOMERS")
         .doc(customerData.customerId)
-        .update({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap});
+        .set({...updateFiveGallonMap, "ACTIVE_ACCESSORIES": productsMap},SetOptions(merge: true));
     await db
         .collection("SERVICE_AGREEMENTS")
         .doc("$prefix$key")
@@ -13223,7 +13230,7 @@ class SalesManProvider extends ChangeNotifier {
     if (fromWhere == "SALESMAN") {
       final query1 = db
           .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
+            .where("CALL_TYPE", whereIn: [
         "TICKET",
         "SHIFT_LOCATION",
         "OTHERCALL",
@@ -13278,6 +13285,8 @@ class SalesManProvider extends ChangeNotifier {
 
       snapshots.add(snapshot);
     }
+    print(regionId);
+    print(routeNumber);
 
     final Map<String, TicketModelSm> tempMap = {};
 
