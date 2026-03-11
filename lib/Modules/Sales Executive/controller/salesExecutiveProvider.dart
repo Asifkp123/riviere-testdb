@@ -2973,6 +2973,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           backgroundColor: green00A82A,
         ),
       );
+
       if (fromWhere == "EDIT") {
         finish(context);
       }
