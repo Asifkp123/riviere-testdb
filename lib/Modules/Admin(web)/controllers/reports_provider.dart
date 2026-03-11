@@ -15,7 +15,7 @@ import '../models/lost_adjustment_model.dart';
 import '../models/missing_adjustment_model.dart';
 import 'admin_controllers.dart';
 import 'dart:typed_data';
-import 'dart:html' as html;
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
