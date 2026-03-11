@@ -54,7 +54,6 @@ class MasterClearanceService {
           'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
           'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
           'TOTAL_FILLED_STOCK': 0,
-          'LAST_RESET_LOG': _getCustomTimestamp(),
         }, SetOptions(merge: true));
 
         QuerySnapshot prodSnap =
@@ -84,7 +83,7 @@ class MasterClearanceService {
 
         billQ = isRouteMode
             ? billQ.where('ADDED_BY_DESIGNATION',
-            whereIn: ['DRIVER', 'SALESMAN'])
+            whereIn: ['DRIVER', 'SALESMAN']).where('ROUTE_NUMBER', isEqualTo: routeNumber)
             : billQ.where('ADDED_BY_ID', isEqualTo: targetId);
 
         await _addDeleteToBatch(billQ, batch, "BILLS");
@@ -100,6 +99,7 @@ class MasterClearanceService {
 
         mainTo = isRouteMode
             ? mainTo.where('TRANSFER_TO_ROUTE_ID', isEqualTo: targetId)
+
             : mainTo.where('TRANSFER_TO_EXECUTIVE_ID',
             isEqualTo: targetId);
 
@@ -115,9 +115,10 @@ class MasterClearanceService {
             isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
         mainBy = isRouteMode
-            ? mainBy.where('ADDED_BY_DESIGNATION',
-            whereIn: ['DRIVER', 'SALESMAN'])
-            : mainBy.where('ADDED_BY_ID', isEqualTo: targetId);
+            ? mainBy.where('ADDED_BY_TYPE',
+            isEqualTo: 'Driver', )
+            .where('ROUTE_NUMBER', arrayContains: [routeNumber])
+            : mainBy.where('ADDED_BY', isEqualTo: targetId);
 
         await _addDeleteToBatch(mainBy, batch, "Main ST (By)");
 
@@ -125,15 +126,17 @@ class MasterClearanceService {
         Query subBy = stockRef
             .collection('STOCK_TRANSFER')
             .where('REGION_ID', isEqualTo: regionId)
+
             .where('ADDED_BY_DATE',
             isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
             .where('ADDED_BY_DATE',
             isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
         subBy = isRouteMode
-            ? subBy.where('ADDED_BY_DESIGNATION',
-            whereIn: ['DRIVER', 'SALESMAN'])
-            : subBy.where('ADDED_BY_ID', isEqualTo: targetId);
+            ? mainBy.where('ADDED_BY_TYPE',
+          isEqualTo: 'Driver', )
+            .where('ROUTE_NUMBER', arrayContains: [routeNumber])
+            : mainBy.where('ADDED_BY', isEqualTo: targetId);
 
         await _addDeleteToBatch(subBy, batch, "Sub ST (By)");
 
@@ -157,6 +160,7 @@ class MasterClearanceService {
         Query svcQ = _db
             .collection('SERVICE_AGREEMENTS')
             .where('REGION_ID', isEqualTo: regionId)
+
             .where('ADDED_BY_DATE',
             isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
             .where('ADDED_BY_DATE',

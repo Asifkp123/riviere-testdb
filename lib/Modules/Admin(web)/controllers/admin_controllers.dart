@@ -45,6 +45,14 @@ import '../../Salesman/models/serviceAgreement_model.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:universal_html/html.dart' as web_file;
+import 'dart:typed_data';
+
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import 'package:printing/printing.dart';
+
+import 'package:excel/excel.dart' as excelLib;
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
     fetchRegionsFromFirestore();
@@ -6943,81 +6951,328 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
-///
-  fetchDsrClearanceRequestsAdminOLd(String status) async {
-    print("testtttt");
-    print(status + " status");
+  Future<List<DsrClearanceRequestsModelForAdmin>> fetchAllDsrClearanceForExcel({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
 
-    // Check if the new status is different from the previous one
-    if (dsrClearanceRequestsListAdmin.isNotEmpty &&
-        dsrClearanceRequestsListAdmin[0].status == status) {
-      print("No change in status, skipping request");
-      return; // Skip if there's no change in status
+    List<DsrClearanceRequestsModelForAdmin> allData = [];
+
+    int page = 0;
+    bool hasMore = true;
+
+    while (hasMore) {
+
+      final results = await searchAllDsrClearance(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: page,
+      );
+
+      allData.addAll(results);
+
+      if (results.length < dsrClearancePageSize) {
+        hasMore = false;
+      } else {
+        page++;
+      }
     }
 
-    // Clear previous data
-    dsrClearanceRequestsListAdmin.clear();
-    filterDsrClearanceRequestsListAdmin.clear();
+    print("Total records fetched for Excel: ${allData.length}");
 
-    final querySnapshot = await db
-        .collection("DSR_CLEARANCE_REQUESTS")
-        .where('STATUS', isEqualTo: status)
-        .get();
-
-    // Process and store fetched data
-    if (querySnapshot.docs.isNotEmpty) {
-      for (var element in querySnapshot.docs) {
-        Map<dynamic, dynamic> map = element.data();
-        final addedDate =
-            (map['REQUEST_APPROVED_TIME'] as Timestamp?)?.toDate() ??
-                DateTime.now();
-        dsrClearanceRequestsListAdmin.add(DsrClearanceRequestsModelForAdmin(
-          element.id,
-          map["CUSTOMER_CATEGORY"] ?? "",
-          map["SALES_EXECUTIVE_REMARK"] ?? "",
-          map["MANAGER_REMARK_ADDED_STATUS"] ?? "",
-          map["MANAGER_REMARK"] ?? "",
-          map["BUILDING_NAME"] ?? "",
-          map["BUILDING_ID"] ?? "",
-          map["BUILDING_NUMBER"] ?? "",
-          map["FLOOR"] ?? "",
-          map["ROOM_NUMBER"] ?? "",
-          map["REGION"] ?? "",
-          map["REGION_ID"] ?? "",
-          map["ROUTE_NUMBER"] ?? "",
-          map["DSR_BOTTLES"] ?? 0,
-          map["CUSTOMER_PRICE"] ?? 0,
-          map["CUSTOMER_ID"] ?? '',
-          map["CUSTOMER_NAME"] ?? '',
-          map["CUSTOMER_PHONE"] ?? '',
-          addedDate,
-          map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
-          map["EMAIL_ID"] ?? "",
-          map["LOCATION"] ?? "",
-          map["STREET_NAME"] ?? "",
-          map["MAIN_ROAD"] ?? "",
-          map["STATUS"] ?? "",
-          map['REQUEST_APPROVED_BY_NAME'],
-          map["APPROVED_FOC_BOTTLES"]?.toString() ?? "",
-          map["APPROVED_MARKETING_FOC_BOTTLES"]?.toString() ?? "",
-          Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"] ?? {}),
-          Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
-          map["SALES_EXECUTIVE_NAME"] ?? "",
-          map["SALES_MANAGER_NAME"] ?? "",
-        ));
-      }
-
-      // Check if the data has changed before notifying listeners
-      if (dsrClearanceRequestsListAdmin.isNotEmpty) {
-        print(
-            "Data length changed: ${dsrClearanceRequestsListAdmin.length} length");
-        notifyListeners(); // Only notify if new data has been added
-      }
-    } else {
-      print("No data found for status: $status");
-    }
+    return allData;
   }
+  Future<void> exportAllDsrClearanceExcel({
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+
+    print("Fetching all data for Excel...");
+
+    List<DsrClearanceRequestsModelForAdmin> allData =
+    await fetchAllDsrClearanceForExcel(
+      queryText: queryText,
+      regionQuery: regionQuery,
+      statusQuery: statusQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+
+    await generateDsrClearanceExcel(allData);
+  }
+
+
+  Future<void> generateDsrClearanceExcel(
+      List<DsrClearanceRequestsModelForAdmin> list) async {
+
+    var excel = excelLib.Excel.createExcel();
+    excelLib.Sheet sheet = excel['Sheet1'];
+
+    /// HEADERS
+    List<String> headers = [
+      'SL',
+      'Region',
+      'Route',
+      'Sales Executive',
+      'Executive Remark',
+      'Sales Manager',
+      'Sales Manager Remark',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Product',
+      'Quantity'
+    ];
+
+    /// ADD HEADER
+    sheet.appendRow(headers);
+
+    /// HEADER STYLE
+    for (int i = 0; i < headers.length; i++) {
+
+      var cell = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(
+          columnIndex: i,
+          rowIndex: 0,
+        ),
+      );
+
+      cell.cellStyle = excelLib.CellStyle(
+        bold: true,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+      );
+    }
+
+    /// CONVERT DATA TO ROWS
+    List<List<String>> rows = convertCustomerReportToRows(list);
+
+    /// ADD DATA ROWS
+    for (var row in rows) {
+      sheet.appendRow(row);
+    }
+
+    /// COLUMN WIDTH
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColWidth(i, 22);
+    }
+
+    /// DOWNLOAD EXCEL
+    final bytes = excel.encode();
+
+    if (bytes == null) return;
+
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    html.AnchorElement(href: url)
+      ..setAttribute(
+        "download",
+        "DSR_Clearance_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx",
+      )
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
+  }
+
+
+
+
+
+  Future<void> generateDsrClearancePdf(
+      List<DsrClearanceRequestsModelForAdmin> list) async {
+
+    final pdf = pw.Document();
+
+    /// HEADERS
+    List<String> headers = [
+      'SL',
+      'Region',
+      'Route',
+      'Sales Executive',
+      'Executive Remark',
+      'Sales Manager',
+      'Sales Manager Remark',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Product',
+      'Quantity'
+    ];
+
+    /// DATA ROWS
+    List<List<String>> rows = convertCustomerReportToRows(list);
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a3.landscape,
+        build: (context) {
+          return [
+
+            pw.Text(
+              "DSR Clearance Report",
+              style: pw.TextStyle(
+                fontSize: 18,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+
+            pw.SizedBox(height: 20),
+
+            pw.Table.fromTextArray(
+              headers: headers,
+              data: rows,
+              headerStyle: pw.TextStyle(
+                fontWeight: pw.FontWeight.bold,
+                fontSize: 10,
+              ),
+              cellStyle: pw.TextStyle(fontSize: 9),
+              headerDecoration: pw.BoxDecoration(
+                color: PdfColors.grey300,
+              ),
+              border: pw.TableBorder.all(),
+            ),
+          ];
+        },
+      ),
+    );
+
+    /// SAVE PDF
+    Uint8List bytes = await pdf.save();
+
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    html.AnchorElement(href: url)
+      ..setAttribute(
+        "download",
+        "DSR_Clearance_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
+      )
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
+  }
+  List<List<String>> convertCustomerReportToRows(
+      List<DsrClearanceRequestsModelForAdmin> reports) {
+
+    List<List<String>> rows = [];
+
+    int sl = 1;   // SERIAL NUMBER
+
+    for (var report in reports) {
+
+      List<List<String>> productRows = [];
+
+      /// FIVE GALLON BOTTLE
+      if (report.fiveGallonBottle.isNotEmpty) {
+
+        if ((report.fiveGallonBottle["FACILITY"] ?? 0) > 0) {
+          productRows.add([
+            "Five Gallon Bottle (Facility)",
+            report.fiveGallonBottle["FACILITY"].toString()
+          ]);
+        }
+
+        if ((report.fiveGallonBottle["DEPOSIT"] ?? 0) > 0) {
+          productRows.add([
+            "Five Gallon Bottle (Deposit)",
+            report.fiveGallonBottle["DEPOSIT"].toString()
+          ]);
+        }
+      }
+
+      /// FOC
+      if (report.foc.isNotEmpty) {
+        productRows.add(["FOC", report.foc]);
+      }
+
+      /// MFOC
+      if (report.mfoc.isNotEmpty) {
+        productRows.add(["MFOC", report.mfoc]);
+      }
+
+      /// PRODUCTS
+      report.products.forEach((key, value) {
+        productRows.add([
+          value["NAME"].toString(),
+          value["QUANTITY"].toString()
+        ]);
+      });
+
+      if (productRows.isEmpty) {
+        productRows.add(["", ""]);
+      }
+
+      String serviceDay = report.serviceDay.join(",");
+
+      for (int i = 0; i < productRows.length; i++) {
+
+        if (i == 0) {
+
+          rows.add([
+            sl.toString(),   // SERIAL NUMBER HERE
+            report.region,
+            report.routeNumber,
+            report.executiveName,
+            report.executiveRemark,
+            report.managerName,
+            report.managerRemark,
+            report.customerCategory,
+            report.customerName,
+            report.customerId,
+            report.customerPhone,
+            serviceDay,
+            report.dsrBottle.toString(),
+            report.location,
+            report.buildingName,
+            report.buildingNumber,
+            report.floor,
+            report.roomNumber,
+            productRows[i][0],
+            productRows[i][1],
+          ]);
+
+          sl++;   // increase only once per customer
+
+        } else {
+
+          rows.add([
+            "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+            productRows[i][0],
+            productRows[i][1],
+          ]);
+        }
+      }
+    }
+
+    return rows;
+  }
+///
+
 
   sendDsrClearanceRequestFromAdmin(
       BuildContext context,

@@ -1664,6 +1664,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                   logId,
                                                   isFromTask,
                                                 );
+
                                                 if(value3.discountedPetBottleList.isNotEmpty) {
                                                   value3
                                                       .addPetBottleDiscountRequest(
@@ -1683,6 +1684,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                     isFromTask,
                                                   );
                                                 }
+
                                               }
                                             } else {
                                               showSnackbar(context,
@@ -1751,6 +1753,14 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                   "Please select route");
                                             }
                                           }
+                                          // bool isSameCustomer =
+                                          //
+                                          //         !value3.roomExists &&
+                                          //         !value3.hasAnyPhoneConflict;
+                                          //
+                                          // if (isSameCustomer) {
+                                          //   showSnackbar(context, "Same customer request send");
+                                          // }
                                         } else {
                                           // Show snackbar if any field is invalid
                                           ScaffoldMessenger.of(context)
