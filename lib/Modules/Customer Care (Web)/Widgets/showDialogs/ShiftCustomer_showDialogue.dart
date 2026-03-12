@@ -1594,14 +1594,23 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 sizedBoxHT10,
                                 // const PaymentType_Widget(),
                                 const AssigncheckboxforcustomerShiftLocation(),
-                                Consumer<CustomerCareWebMainProvider>(
-                                    builder: (context1, provider, child) {
-                                  return Align(
-                                      alignment: Alignment.bottomLeft,
-                                      child: Text(provider.selectedAgents
-                                          .map((a) => a.agentName)
-                                          .join(', ')));
-                                }),
+                                 Consumer<CustomerCareWebMainProvider>(
+                                     builder: (context1, provider, child) {
+                                       String displayText = '';
+                                       if (provider.selectedAgents.isNotEmpty) {
+                                         displayText = provider.selectedAgents.map((a) => a.agentName).join(', ');
+                                       } else if (provider.selectedExecutive.isNotEmpty) {
+                                         displayText = provider.selectedExecutive.map((a) => a.agentName).join(', ');
+                                       } else if (provider.selectedPhoneOrderRouteId != null &&
+                                           provider.selectedPhoneOrderRouteId!.isNotEmpty &&
+                                           provider.fetchShiftLocationJobRolesList.any((r) => r.jobRollName == 'Route' && r.isJobRollSelected)) {
+                                         displayText = 'Route: ${provider.selectedPhoneOrderRouteId}';
+                                       }
+
+                                       return Align(
+                                           alignment: Alignment.bottomLeft,
+                                           child: Text(displayText));
+                                     }),
                                 sizedBoxHT25,
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1888,7 +1897,7 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                     await provider.fetchRoutesData(context);
                     // Show route selection alert
                     hideLoader(context);
-                    showRouteSelectionAlert(context, provider);
+                    showRouteSelectionAlertForShiftCustomer(context, provider);
                   } else if (provider
                           .fetchShiftLocationJobRolesList[index].jobRollName ==
                       'Sales Manager') {
@@ -1897,8 +1906,13 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                     print("im seletceddddddd ");
                     hideLoader(context);
                     selectStaffListShiftLocation(context, '');
-                  }
-                  else{
+                  } else if (provider
+                          .fetchShiftLocationJobRolesList[index].jobRollName ==
+                      'Sales Executive') {
+                    await provider.fetchSalesExecutiveData('', context);
+                    hideLoader(context);
+                    selectStaffListShiftLocationSalesExecutive(context, '');
+                  } else {
                     hideLoader(context);
                   }
 

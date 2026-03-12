@@ -410,7 +410,7 @@ void showCustomerDetailsDialog(BuildContext context, CustomerSearch customer) {
                         ),
                         sizedBoxWT3,
                         Text_Widget(
-                          text: customer.deliveryDay,
+                          text: customer.deliveryDay[0],
                           fontSize: font10,
                           fontweight: wt500,
                           color: black1111,
