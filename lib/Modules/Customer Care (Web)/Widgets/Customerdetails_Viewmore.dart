@@ -1746,7 +1746,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
+                      Expanded(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
@@ -1981,7 +1982,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                         ],
                       ),
-                      Column(
+                    ),
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
@@ -2039,17 +2042,43 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                           Row(
                             children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("DELIVERY_DAY", "-").toShortDays(),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
+                              if (value.getCustomerValue("DELIVERY_DAY", "-") == "-")
+                                Text_Widget(
+                                  text: "-",
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                )
+                              else
+                                Expanded(
+                                  child: Wrap(
+                                    spacing: 5,
+                                    runSpacing: 5,
+                                    children: value
+                                        .getCustomerValue("DELIVERY_DAY", "-")
+                                        .split(",")
+                                        .map((day) => Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: blueF3FF,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text_Widget(
+                                        text: day.trim(),
+                                        fontSize: font10,
+                                        color: blue3F9D,
+                                        fontweight: wt600,
+                                      ),
+                                    ))
+                                        .toList(),
+                                  ),
+                                ),
                               sizedBoxWT5,
-                              if(value.getCustomerValue("DELIVERY_DAY", "-") != "-")
+                              if (value.getCustomerValue("DELIVERY_DAY", "-") != "-")
                                 buildCopyIcon(
                                   textToCopy: value.getCustomerValue("DELIVERY_DAY", "-"),
-                                  context: context, // required to show SnackBar
+                                  context: context,
                                 ),
                             ],
                           ),
@@ -2208,7 +2237,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           // ),
                         ],
                       ),
-                      Column(
+                    ),
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           sizedBoxHT10,
@@ -2407,8 +2438,9 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
 
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
+                ),
                   sizedBoxHT10,
                   Row(
                     children: [
@@ -2599,7 +2631,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
+                      Expanded(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
@@ -2780,12 +2813,14 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             ],
                           ),
                           sizedBoxHT20,
-                        ],
+                          ],
+                        ),
                       ),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                           Text_Widget(
                             text: "Weekly Average Consumption",
                             fontSize: font13,
@@ -2903,6 +2938,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT45,
                         ],
                       ),
+                        ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2963,13 +2999,38 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                           Row(
                             children: [
-                              Text_Widget(
-                                text:
-                                value.getCustomerValue("DELIVERY_DAY", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
+                              if (value.getCustomerValue("DELIVERY_DAY", "-") == "-")
+                                Text_Widget(
+                                  text: "-",
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                )
+                              else
+                                Expanded(
+                                  child: Wrap(
+                                    spacing: 5,
+                                    runSpacing: 5,
+                                    children: value
+                                        .getCustomerValue("DELIVERY_DAY", "-")
+                                        .split(",")
+                                        .map((day) => Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: blueF3FF,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text_Widget(
+                                        text: day.trim(),
+                                        fontSize: font10,
+                                        color: blue3F9D,
+                                        fontweight: wt600,
+                                      ),
+                                    ))
+                                        .toList(),
+                                  ),
+                                ),
                               sizedBoxWT5,
                               if (value.getCustomerValue("DELIVERY_DAY", "-") != "-" &&
                                   value.getCustomerValue("DELIVERY_DAY", "-").trim().isNotEmpty)
@@ -3028,8 +3089,10 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT45,
                         ],
                       ),
-                    ],
-                  ),
+
+
+                  ],
+                ),
                 ],
               ),
             ],
