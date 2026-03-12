@@ -3069,10 +3069,19 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
         // [1] Balance from STOCKS
+        // FirebaseFirestore.instance
+        //     .collection('STOCKS')
+        //     .where('REGION_ID', isEqualTo: regionId)
+        //     .where('TYPE', isEqualTo: 'Route')
+        //     .get(),
+
         FirebaseFirestore.instance
-            .collection('STOCKS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('TYPE', isEqualTo: 'Route')
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
 
         // [2] Load & Empty from STOCK_TRANSFER (LOADED)
