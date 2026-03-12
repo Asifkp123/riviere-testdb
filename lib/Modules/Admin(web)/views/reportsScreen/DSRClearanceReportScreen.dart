@@ -313,9 +313,9 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                       runSpacing: 12,
                                       children: [
                                         CustomSearchField(
-                                          controller: adminPro
-                                              .searchControllerforCustomerReport,
-                                          hintText: 'Search Name, ID, Building Name',
+                                          controller: rp
+                                              .dsrClearanceSearchQuery,
+                                          hintText: 'Search Name, ID, Phone',
                                         ),
                                         CustomFilterButton(
                                           text: adminPro.fromCustomerReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!) : "From Date",
@@ -334,34 +334,42 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                           iconColor: const Color(0xff545454),
                                           width:130,
                                         ),
-                                        CustomDropdownButton(
-                                          options: adminPro.regionListForRepost,
-                                          initialValue: adminPro
-                                              .selectedRegionForCustomerReport,
-                                          hintText: "Region",
-                                          width: 120,
-                                          onSelected: (String value) =>
-                                              adminPro.onRegionChanged(value),
+                                        Consumer<AdminProvider>(
+                                          builder: (ctx,ad,child) {
+                                            return CustomDropdownButton(
+                                              options: ad.regionListForRepost,
+                                              initialValue: ad
+                                                  .selectedRegionForCustomerReport,
+                                              hintText: "Region",
+                                              width: 120,
+                                              onSelected: (String value) =>
+                                                  ad.onRegionChanged(value),
+                                            );
+                                          }
                                         ),
-                                        CustomDropdownButton(
-                                          width:110,
-                                          key: ValueKey(adminPro
-                                              .selectedRegionForCustomerReport),
-                                          onChanged: (v) => adminPro
-                                              .setSelectedRouteForCustomerReport(
-                                              v ?? 'Route'),
-                                          hintText: "Route",
-                                          options: adminPro.getRoutesByRegion(
-                                              context,
-                                              adminPro
+                                        Consumer<AdminProvider>(
+                                          builder: (ctx,adPro,child) {
+                                            return CustomDropdownButton(
+                                              width:110,
+                                              key: ValueKey(adPro
                                                   .selectedRegionForCustomerReport),
-                                          onSelected: (String? selection) {
-                                            if (selection != null) {
-                                              adminPro
+                                              onChanged: (v) => adPro
                                                   .setSelectedRouteForCustomerReport(
-                                                  selection);
-                                            }
-                                          },
+                                                  v ?? 'Route'),
+                                              hintText: "Route",
+                                              options: adPro.getRoutesByRegion(
+                                                  context,
+                                                  adPro
+                                                      .selectedRegionForCustomerReport),
+                                              onSelected: (String? selection) {
+                                                if (selection != null) {
+                                                  adPro
+                                                      .setSelectedRouteForCustomerReport(
+                                                      selection);
+                                                }
+                                              },
+                                            );
+                                          }
                                         ),
 
 
@@ -374,6 +382,7 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                       SearchButton(
                                         onTap: (){
                                           rp.fetchInitialDsrClearance(
+                                            queryText: rp.dsrClearanceSearchQuery.text,
                                             toDate: adminPro.toCustomerReportDate,
                                               fromDate: adminPro.fromCustomerReportDate,
                                             route: adminPro.selectedRouteNoForReport,
@@ -385,7 +394,9 @@ class DSRClearanceReportScreen extends StatelessWidget {
 
                                       ),
                                       sizedBoxWT12,
-                                      RefreshButton(onTap: (){}),
+                                      RefreshButton(onTap: (){
+                                        rp.clearDsrClearanceFilters(adminPro);
+                                      }),
                                       sizedBoxWT12,
                                       ExcelDownloadButton(onTap: (){}),
                                     ],
@@ -450,9 +461,11 @@ class PaginationDsrWidget extends StatelessWidget {
             rp.fetchDsrClearanceAtPage(
                 pageIndex,
                 statusQuery: provider.selectedRouteNoForReport,
+
                 regionQuery: provider.selectedRegionForCustomerReport,
-                queryText: provider.searchControllerforCustomerReport.text,
-                fromDate: provider.fromCustomerReportDate,
+              queryText: rp.dsrClearanceSearchQuery.text,
+
+              fromDate: provider.fromCustomerReportDate,
                 toDate: provider.toCustomerReportDate,
 
             );
@@ -462,7 +475,8 @@ class PaginationDsrWidget extends StatelessWidget {
                 rp.dsrClearanceReportCurrentPageIndex - 1,
               statusQuery: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: provider.searchControllerforCustomerReport.text,
+              queryText: rp.dsrClearanceSearchQuery.text,
+
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
 
@@ -473,7 +487,8 @@ class PaginationDsrWidget extends StatelessWidget {
                 rp.dsrClearanceReportCurrentPageIndex + 1,
               statusQuery: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
-              queryText: provider.searchControllerforCustomerReport.text,
+              queryText: rp.dsrClearanceSearchQuery.text,
+
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
 

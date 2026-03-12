@@ -321,6 +321,16 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 18,
               onTap: () {
                 sidebarProvider.setSelectedIndex(18);
+                adminProvider.clearDsrClearanceFilters();
+                adminProvider.fetchInitialDsrClearance(
+                  queryText: adminProvider.dsrClearanceSearchQuery.text,
+                  regionQuery: adminProvider.selectedRegionForDSR == "All"
+                      ? null
+                      : adminProvider.selectedRegionForDSR,
+                  statusQuery: adminProvider.selectedDsrStatus,
+                  fromDate: adminProvider.fromDate,
+                  toDate: adminProvider.toDate,
+                );
               },
             ),
             SidebarItemForAdmin(
@@ -794,7 +804,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 10,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(10);
-                reportsPro.fetchInitialDsrClearance();
+                reportsPro.clearDsrClearanceFilters(adminPro);
               }
             ),
             ReportSidebarItemForAdmin(

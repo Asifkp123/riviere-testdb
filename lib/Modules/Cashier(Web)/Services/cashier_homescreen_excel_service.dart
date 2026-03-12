@@ -398,7 +398,7 @@ class CashierHomeScreenExcelService {
                 .cell(CellIndex.indexByColumnRow(
                     columnIndex: currentCol++, rowIndex: rowIndex))
                 .value =
-            (row['PET_TISSUE_AMNT'] ?? 0) == 0 ? '' : row['PET_TISSUE_AMNT'];
+            (row['PET_TISSUE_QTY'] ?? 0) == 0 ? '' : row['PET_TISSUE_QTY'];
 
         // TOTAL SALES
         sheet
@@ -527,9 +527,9 @@ class CashierHomeScreenExcelService {
               .cell(CellIndex.indexByColumnRow(
                   columnIndex: footerCol++, rowIndex: rowIndex))
               .value =
-          (columnTotals['PET_TISSUE_AMNT'] ?? 0) == 0
+          (columnTotals['PET_TISSUE_QTY'] ?? 0) == 0
               ? ''
-              : columnTotals['PET_TISSUE_AMNT'];
+              : columnTotals['PET_TISSUE_QTY'];
 
       // TOTAL SALES
       sheet

@@ -1278,7 +1278,7 @@ try{
 ///dsr clearance report
   ///dsr clearence
 
-  int dsrClearanceReportPageSize = 10;
+  int dsrClearanceReportPageSize = 30;
   int dsrClearanceReportCurrentPageIndex = 0;
   int dsrClearanceReportTotalPages = 0;
   int dsrClearanceReportDocCount = 0;
@@ -1482,8 +1482,15 @@ try{
       return [];
     }
   }
-  void clearDsrClearanceFilters() {
+  void clearDsrClearanceFilters(AdminProvider provider) {
+    dsrClearanceReportListAdmin.clear();
+    filterDsrClearanceReportListAdmin.clear();
+    dsrClearanceReportCurrentPageIndex=0;
+    dsrClearanceReportPageSize=30;
     dsrClearanceSearchQuery.clear();
+    provider.toCustomerReportDate=null;
+    provider.fromCustomerReportDate=null;
+    provider.selectedRegionForCustomerReport = 'Region';
     // selectedRegionForDSR = "All";
     // _toDate=null;
     // _fromDate=null;
