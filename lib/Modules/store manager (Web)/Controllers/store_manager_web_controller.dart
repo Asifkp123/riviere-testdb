@@ -3068,13 +3068,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         routesQuery.get(),
 
 
-        // [1] Balance from STOCKS
         // FirebaseFirestore.instance
         //     .collection('STOCKS')
         //     .where('REGION_ID', isEqualTo: regionId)
         //     .where('TYPE', isEqualTo: 'Route')
         //     .get(),
 
+        // [1] Balance from STOCKS
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: regionId)
@@ -3223,16 +3223,17 @@ class StoreManagerWebProvider with ChangeNotifier {
       var emptyUnloadedSum = 0;
 
       // Process STOCKS - Balance
+      // Process STOCKS - Balance
       for (final doc in stocksSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        final routeId = data['TYPE_ID']?.toString() ?? '';
-        final balance = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '';
+        final balance = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
         totalBalance += balance;
 
-        final routeNumber = routeIdToNumber[routeId];
-        if (routeNumber != null) {
-          routeDataMap[routeNumber]!['balance'] = balance;
+        if (routeNumber.isNotEmpty && routeDataMap.containsKey(routeNumber)) {
+          routeDataMap[routeNumber]!['balance'] =
+              (routeDataMap[routeNumber]!['balance'] as int) + balance;
         }
       }
 
@@ -3241,8 +3242,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final loadCount = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
@@ -3262,11 +3263,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by type
-        final addedByType = data['ADDED_BY_TYPE']?.toString();
-        if (addedByType == 'Sales Executive') continue;
+        // final addedByType = data['ADDED_BY_TYPE']?.toString();
+        // if (addedByType == 'Sales Executive') continue;
 
         final damage = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        damageSum += damage;
+        final damageEmpty = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final totalDamage = damage + damageEmpty;
+        damageSum += totalDamage;
 
         String? routeNumber;
         final routeNumberField = data['ROUTE_NUMBER'];
@@ -3275,7 +3278,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-          routeDataMap[routeNumber]!['damage'] += damage;
+          routeDataMap[routeNumber]!['damage'] += totalDamage;
         }
       }
 
@@ -3284,8 +3287,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         final int couponCount = (data["COUPON_COUNT"] as num?)?.toInt() ?? 0;
@@ -3373,8 +3376,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by type
-        final addedByType = data['ADDED_BY_TYPE']?.toString();
-        if (addedByType == 'Sales Executive') continue;
+        // final addedByType = data['ADDED_BY_TYPE']?.toString();
+        // if (addedByType == 'Sales Executive') continue;
 
         final missing = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         missingSum += missing;
@@ -3395,8 +3398,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by type
-        final addedByType = data['ADDED_BY_TYPE']?.toString();
-        if (addedByType == 'Sales Executive') continue;
+        // final addedByType = data['ADDED_BY_TYPE']?.toString();
+        // if (addedByType == 'Sales Executive') continue;
 
         final excess = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         excessSum += excess;
@@ -3417,8 +3420,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by admin type
-        final adminType = data['ADDED_ADMIN_TYPE']?.toString();
-        if (adminType == 'SALES EXECUTIVE') continue;
+        // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
+        // if (adminType == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
         final agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
@@ -4327,8 +4330,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
@@ -4349,8 +4352,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
@@ -4371,8 +4374,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
@@ -4424,8 +4427,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
@@ -4453,8 +4456,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
@@ -4482,8 +4485,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
@@ -4630,8 +4633,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
@@ -4652,8 +4655,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
@@ -4674,8 +4677,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
@@ -4735,8 +4738,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
@@ -4764,8 +4767,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
@@ -4793,8 +4796,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
@@ -5535,7 +5538,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         FirebaseFirestore.instance
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
+            // .where("ADDED_BY_TYPE", isNotEqualTo: 'Sales Executive')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
@@ -5631,8 +5634,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by type
-        final addedByType = data['ADDED_BY_TYPE']?.toString();
-        if (addedByType == 'Sales Executive') continue;
+        // final addedByType = data['ADDED_BY_TYPE']?.toString();
+        // if (addedByType == 'Sales Executive') continue;
 
         final damage = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
@@ -5652,8 +5655,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         final foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
@@ -5690,8 +5693,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by type
-        final addedByType = data['ADDED_BY_TYPE']?.toString();
-        if (addedByType == 'Sales Executive') continue;
+        // final addedByType = data['ADDED_BY_TYPE']?.toString();
+        // if (addedByType == 'Sales Executive') continue;
 
         final missing = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
@@ -5711,8 +5714,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by type
-        final addedByType = data['ADDED_BY_TYPE']?.toString();
-        if (addedByType == 'Sales Executive') continue;
+        // final addedByType = data['ADDED_BY_TYPE']?.toString();
+        // if (addedByType == 'Sales Executive') continue;
 
         final excess = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
@@ -5732,8 +5735,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by admin type
-        final adminType = data['ADDED_ADMIN_TYPE']?.toString();
-        if (adminType == 'SALES EXECUTIVE') continue;
+        // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
+        // if (adminType == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString() ?? '';
         final agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
@@ -5778,8 +5781,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by admin type
-        final adminType = data['ADDED_ADMIN_TYPE']?.toString();
-        if (adminType == 'SALES EXECUTIVE') continue;
+        // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
+        // if (adminType == 'SALES EXECUTIVE') continue;
 
         final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
@@ -6110,8 +6113,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
@@ -6139,8 +6142,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
@@ -6168,8 +6171,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final data = doc.data() as Map<String, dynamic>;
 
         // Filter by designation
-        final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        if (designation == 'SALES EXECUTIVE') continue;
+        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+        // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
         if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
