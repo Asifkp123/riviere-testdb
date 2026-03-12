@@ -103,9 +103,11 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           if (sameCustomerStatus == "REQUESTED") {
                             message = "This same customer request is already submitted and awaiting approval.";
                             bgColor = blue8ED0;
+                            Navigator.pop(context);
                           }else if(sameCustomerStatus == "REJECTED"){
                             message = "Same customer request was rejected.";
                             bgColor = Colors.red;
+                            Navigator.pop(context);
                           }
 
                           ScaffoldMessenger.of(context).showSnackBar(

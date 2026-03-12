@@ -223,13 +223,24 @@ class SalesmanEnquiriesList extends StatelessWidget {
       SalesExecutiveProvider salesExPro, MainProvider mainPro) {
     return InkWell(
       onTap: () {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => Center(
+            child: Image.asset('assets/loading.gif', scale: 5),
+          ),
+        );
         salesExPro.clearPickUpControllers();
         mainPro.toggleDismiss();
         salesExPro.setFollowupNotRequired(false);
-
+        if (!context.mounted) {
+          Navigator.pop(context);
+          return;
+        }
         if (item.enquiryStatus != "SALE") {
           salesExPro.getCustomerWiseBottlePrice(item.enquiryId,'ENQUIRY',);
           salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
+
             final String? rawStatus = customerDetailsModel!.sameCustomerStatus;
 
             final String? sameCustomerStatus =
@@ -244,12 +255,17 @@ class SalesmanEnquiriesList extends StatelessWidget {
                 String message = "Same customer request was rejected.";
                 Color bgColor = Colors.red;
 
+
                 if (sameCustomerStatus == "REQUESTED") {
                   message =  "This same customer request is already submitted and awaiting approval.";
                   bgColor = blue8ED0;
+                  Navigator.pop(context);
+
                 }else if(sameCustomerStatus == "REJECTED"){
                   message = "Same customer request was rejected.";
                   bgColor = Colors.red;
+                  Navigator.pop(context);
+
                 }
 
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -264,6 +280,8 @@ class SalesmanEnquiriesList extends StatelessWidget {
                 salesExPro.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
                 salesExPro.fetchPetBottleFocStatus(customerDetailsModel.customerId);
               // }
+              Navigator.pop(context);
+
               callNext(
                 EnquiryCustomerDetailsScreen(
                   customerData: customerDetailsModel,

@@ -284,7 +284,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                       fontSize: font14,
                       fontweight: FontWeight.w400),
                   sizedBoxHT5,
-
                   Consumer<StoreManagerWebProvider>(
                     builder: (context3, value3, child) {
                       if (value3.regionCoupons.isEmpty) {
@@ -426,6 +425,75 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   },
                 );
               }),
+              sizedBoxHT20,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                      text: 'Coupons',
+                      fontSize: font14,
+                      fontweight: FontWeight.w400),
+                ],
+              ),
+              sizedBoxHT5,
+              Consumer<StoreManagerWebProvider>(
+                builder: (context3, value3, child) {
+                  if (value3.regionCoupons.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Text(
+                        'No coupons available for this region',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    );
+                  }
+                  final accessoryCount =
+                      provider.inventoryProducts.length;
+                  return ListView.builder(
+                    itemCount: value3.regionCoupons.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      final coupon = value3.regionCoupons[index];
+                      Set<String> fiveGallonProductIds = value3.fiveGallonList
+                          .map((product) => product.productId)
+                          .toSet();
+
+                      final filteredProducts = value3.inventoryProducts.where((product) =>
+                      !fiveGallonProductIds.contains(product.productId) &&
+                          (product.productCategoryName == "Accessories" ||
+                              product.productCategoryName == "Pet Bottles" ||
+                              (product.productCategoryName == "Others" &&
+                                  product.productName.trim() == "Tissue (5pcs)")) &&
+                          !product.productName.trim().toLowerCase().startsWith("used") &&
+                          product.productName.trim() != "Damaged Hot and Cool Dispenser" &&
+                          product.productName.trim() != "Serviced Hot and Cool Dispenser"
+                      ).toList();
+
+                      int accessoryCount = filteredProducts.length;
+
+                      final focusIndex = accessoryCount + index;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: ProductsWidget(
+                          iconData: Icons.arrow_downward_sharp,
+                          productColor: greenFFBA,
+                          backgroundColor: Colors.white,
+                          quantityBoxColor: whiteF7F7,
+                          bottleText: coupon.name,
+                          packageImagePath: 'assets/icons/package-received.png',
+                          controller: value3.couponQuantityControllers[coupon.couponId],
+
+                          focusNode: value3.getFocusNode(focusIndex),
+                          fieldIndex: focusIndex,
+                          onSubmitted: (_) =>
+                              value3.handleEnterKey(fieldIndex: focusIndex),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ],
 
             sizedBoxHT10,
@@ -510,7 +578,14 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           break;
                         }
                       }
-
+                      if (!hasAtLeastOneValue) {
+                        for (var controller in value6.couponQuantityControllers.values) {
+                          if (controller.text.isNotEmpty) {
+                            hasAtLeastOneValue = true;
+                            break;
+                          }
+                        }
+                      }
                       if (!hasAtLeastOneValue) {
                         errorMessage = 'Please enter at least one field value';
                       }

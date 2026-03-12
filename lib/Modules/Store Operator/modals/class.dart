@@ -226,6 +226,7 @@ class CouponItem {
   final String serialNumber;
   final int leafCount;
   final int stock;
+  final String image;
 
   CouponItem({
     required this.couponId,
@@ -233,6 +234,7 @@ class CouponItem {
     required this.serialNumber,
     required this.leafCount,
     required this.stock,
+    required this.image,
   });
 
   factory CouponItem.fromMap(Map<String, dynamic> map) {
@@ -242,6 +244,7 @@ class CouponItem {
       serialNumber: map['SERIAL_NUMBER'] ?? '',
       leafCount: map['LEAF_COUNT'] ?? 0,
       stock: map['STOCK'] ?? 0,
+      image: map['COUPON_IMAGE'] ?? '',
     );
   }
 }

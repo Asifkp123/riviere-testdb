@@ -16,12 +16,12 @@ import 'Widgets/normalList Widgets.dart';
 
 Widget normalViewList(BuildContext context, BranchProvider branchValue ,String regionId){
   final provider = Provider.of<DashboardScreenProviderForBM>(context);
-  final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+  // final managerProvider = Provider.of<SalesManagerMainProvider>(context);
   BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(
       context, listen: false);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
   return Consumer<BranchManagerSalesProvider>(
     builder: (context33,value,child) {
       return
@@ -42,30 +42,93 @@ Widget normalViewList(BuildContext context, BranchProvider branchValue ,String r
           final route = value.filterBranchRoutesList[index];
 
           return InkWell(
+            // onTap: () async {
+            //   showDialog(
+            //     context: context,
+            //     barrierDismissible: false,
+            //     builder: (context) => const Center(
+            //       child: CircularProgressIndicator(color: Colors.blue),
+            //     ),
+            //   );
+            //
+            //   final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+            //   SharedPreferences prefs = await SharedPreferences.getInstance();
+            //   String regionID = prefs.getString('regionId') ?? '';
+            //   String regionName = prefs.getString('region') ?? '';
+            //   DateTime day = DateTime.now();
+            //   DateTime firstDate = DateTime(day.year, day.month, day.day);
+            //   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+            //   print("routeid.............."+route.id);
+            //   print("regioId.............."+regionId);
+            //   print("routeNumber.............."+route.routeNo);
+            //   bmSalesProvider.fetchProductSalesAmountRoute(regionId: regionId,regionName: regionName,routeNumber:route.routeNo,startDate: firstDate,endDate: endDate);
+            //   provider.showRouteDetailScreenForSales(route.id,regionId,route.routeNo,route.regionName,);
+            //   managerProvider.setRouteCurrentDate(day);
+            //   managerProvider.fetchTodayDeliveriesCount(regionId,route.routeNo, firstDate, endDate);
+            //
+            //   adminProvider.fetchStaffData(
+            //     regionID,
+            //     route.routeNo,
+            //   );
+            //   final today = DateFormat('EEEE').format(day);
+            //   managerProvider.getBuildingsAndFloorsByRoute(route.routeNo,today);
+            //   adminProvider.getBuildingDetailsRoutes(route.routeNo);
+            //   bmSalesProvider.setBranchRoute(route.routeNo);
+            //   bmSalesProvider.getDashBoardCount(route.routeNo);
+            // },
             onTap: () async {
-              SharedPreferences prefs = await SharedPreferences.getInstance();
-              String regionID = prefs.getString('regionId') ?? '';
-              String regionName = prefs.getString('region') ?? '';
-              DateTime day = DateTime.now();
-              DateTime firstDate = DateTime(day.year, day.month, day.day);
-              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-              print("routeid.............."+route.id);
-              print("regioId.............."+regionId);
-              print("routeNumber.............."+route.routeNo);
-              bmSalesProvider.fetchProductSalesAmountRoute(regionId: regionId,regionName: regionName,routeNumber:route.routeNo,startDate: firstDate,endDate: endDate);
-              provider.showRouteDetailScreenForSales(route.id,regionId,route.routeNo,route.regionName,);
-              managerProvider.setRouteCurrentDate(day);
-              managerProvider.fetchTodayDeliveriesCount(regionId,route.routeNo, firstDate, endDate);
-
-              adminProvider.fetchStaffData(
-                regionID,
-                route.routeNo,
+              // ✅ Dialog ഉടനെ show ആകും
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (_) => const Center(
+                  child: CircularProgressIndicator(color: Colors.blue),
+                ),
               );
-              final today = DateFormat('EEEE').format(day);
-              managerProvider.getBuildingsAndFloorsByRoute(route.routeNo,today);
-              adminProvider.getBuildingDetailsRoutes(route.routeNo);
-              bmSalesProvider.setBranchRoute(route.routeNo);
-              bmSalesProvider.getDashBoardCount(route.routeNo);
+
+              // ✅ Dialog render ആകാൻ wait ചെയ്യുക
+              await Future.delayed(const Duration(milliseconds: 100));
+
+              try {
+                final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                String regionID = prefs.getString('regionId') ?? '';
+                String regionName = prefs.getString('region') ?? '';
+                DateTime day = DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(
+                    const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                // ✅ ഓരോന്നും await ചെയ്യുക
+                await bmSalesProvider.fetchProductSalesAmountRoute(
+                  regionId: regionId,
+                  regionName: regionName,
+                  routeNumber: route.routeNo,
+                  startDate: firstDate,
+                  endDate: endDate,
+                );
+                await managerProvider.fetchTodayDeliveriesCount(
+                    regionId, route.routeNo, firstDate, endDate);
+                await adminProvider.fetchStaffData(regionID, route.routeNo);
+                await adminProvider.getBuildingDetailsRoutes(route.routeNo);
+                await bmSalesProvider.getDashBoardCount(route.routeNo);
+                await managerProvider.getBuildingsAndFloorsByRoute(
+                    route.routeNo, DateFormat('EEEE').format(day));
+
+                managerProvider.setRouteCurrentDate(day);
+                bmSalesProvider.setBranchRoute(route.routeNo);
+
+                if (context.mounted) Navigator.pop(context);
+
+                provider.showRouteDetailScreenForSales(
+                    route.id, regionId, route.routeNo, route.regionName);
+
+              } catch (e) {
+                if (context.mounted) Navigator.pop(context);
+                print('Error: $e');
+              }
             },
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),

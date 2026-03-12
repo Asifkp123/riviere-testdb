@@ -808,7 +808,7 @@ class DsrClearanceRequestsModelForAdmin {
       ),
 
       map["WHATSAPP_NUMBER"] ?? "",
-      map["DELIVERY_DAY"] ?? "",
+      List<dynamic>.from(map["DELIVERY_DAY"] ?? []),
       map["EMAIL_ID"] ?? "",
       map["LOCATION"] ?? "",
       map["STREET_NAME"] ?? "",

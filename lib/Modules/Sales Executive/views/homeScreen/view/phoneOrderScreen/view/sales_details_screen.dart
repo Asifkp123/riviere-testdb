@@ -795,6 +795,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             salesManPro
                                                 .returnFocController.text = '0';
                                             salesmanPro.lostFocQuantity = 0;
+                                            salesmanPro.fiveGallonLostFacility = 0;
+                                            salesmanPro.salesDetailsGrandTotal = 0;
                                             salesManPro.notifyListeners();
                                             return;
                                           }

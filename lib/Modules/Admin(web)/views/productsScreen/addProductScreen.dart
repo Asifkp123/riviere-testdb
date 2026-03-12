@@ -186,12 +186,12 @@ class AddProductScreen extends StatelessWidget {
                                   sizedBoxHT10,
                                   buildTextField('Description', 'Riviere 500ml Bottle',
                                       270, 50, 3,addValue.productDescriptionController,
-                                    validator: (value) {
-                                      if (value == null || value.trim().isEmpty) {
-                                        return 'Please enter a product description';
-                                      }
-                                      return null;
-                                    },
+                                    // validator: (value) {
+                                    //   if (value == null || value.trim().isEmpty) {
+                                    //     return 'Please enter a product description';
+                                    //   }
+                                    //   return null;
+                                    // },
                                   ),
                                 ],
                               ),

@@ -2973,6 +2973,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           backgroundColor: green00A82A,
         ),
       );
+
       if (fromWhere == "EDIT") {
         finish(context);
       }
@@ -6326,7 +6327,11 @@ class SalesExecutiveProvider with ChangeNotifier {
             data["ROUTE_NUMBER"] ?? "",
             data["BUILDING_LOCATION"] ?? "",
             data["LOCATION"] ?? "",
-            data["DELIVERY_DAY"] ?? [],
+            data["DELIVERY_DAY"] is List
+                ? List<dynamic>.from(data["DELIVERY_DAY"])
+                : data["DELIVERY_DAY"] is String && (data["DELIVERY_DAY"] as String).isNotEmpty
+                ? [data["DELIVERY_DAY"]]
+                : [],
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
             latitude,
@@ -7190,7 +7195,11 @@ class SalesExecutiveProvider with ChangeNotifier {
               followUpDate,
               followedUpDate,
               map["WHATSAPP_NUMBER"] ?? "",
-              map["DELIVERY_DAY"] ?? [],
+              map["DELIVERY_DAY"] is List
+                  ? List<dynamic>.from(map["DELIVERY_DAY"])
+                  : map["DELIVERY_DAY"] is String && (map["DELIVERY_DAY"] as String).isNotEmpty
+                  ? [map["DELIVERY_DAY"]]
+                  : [],
               map["EMAIL_ID"] ?? "",
               map["LOCATION"] ?? "",
               map["STREET_NAME"] ?? "",

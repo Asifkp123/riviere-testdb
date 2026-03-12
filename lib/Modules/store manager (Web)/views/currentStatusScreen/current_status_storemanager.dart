@@ -1,3 +1,6 @@
+
+// ignore_for_file: deprecated_member_use
+
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,7 +14,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
 class CurrentStatusStoremanager extends StatelessWidget {
-  CurrentStatusStoremanager({super.key});
+  const CurrentStatusStoremanager({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +29,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
         animatedTexts: [
           ScaleAnimatedText(
       "Loading stock inventory....",
-            textStyle: TextStyle(
+            textStyle: const TextStyle(
               fontSize: 24.0,
               color: Colors.black,
             ),
@@ -129,7 +132,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 15,
                             ),
                             Container(
@@ -167,7 +170,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 15,
                             ),
                             Container(
@@ -204,7 +207,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 15,
                             ),
                             Container(
@@ -242,7 +245,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 15,
                             ),
                             Container(
@@ -293,6 +296,7 @@ class CurrentStatusStoremanager extends StatelessWidget {
   }
 }
 
+// ignore: camel_case_types
 class Bottlestatus_Web extends StatelessWidget {
   final String title;
   final String filledCount;
@@ -423,7 +427,7 @@ class Bottlestatus_Web extends StatelessWidget {
                         ],
                       ),
                     )
-                  : SizedBox()
+                  : const SizedBox()
             ],
           )
         ],
@@ -476,6 +480,7 @@ class Bottlestatus_Web extends StatelessWidget {
     );
   }
 Widget _buildCouponContainer(double width, double height, Map<String, dynamic> couponItem) {
+  // log("${couponItem['couponImage']} couponImage");
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     child: Container(
@@ -497,7 +502,10 @@ Widget _buildCouponContainer(double width, double height, Map<String, dynamic> c
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
+              child:couponItem['couponImage']!=null? Image.network(
+                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${couponItem['couponImage']}",
+                fit: BoxFit.cover,
+              ):Image.asset(
                 'assets/coupen_Img.png',
                 fit: BoxFit.cover,
               ),
@@ -519,7 +527,7 @@ Widget _buildCouponContainer(double width, double height, Map<String, dynamic> c
                     color: black1111,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Row(
                   children: [
                     Text(
@@ -529,7 +537,7 @@ Widget _buildCouponContainer(double width, double height, Map<String, dynamic> c
                         color: Colors.grey.shade600,
                       ),
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Text(
                       'Leafs: ${couponItem['leafCount'] ?? 0}',
                       style: TextStyle(
@@ -569,7 +577,7 @@ Widget _buildCouponContainer(double width, double height, Map<String, dynamic> c
     if (imageUrl != null && imageUrl.isNotEmpty) {
       String corsProxyUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl';
 
-      return Container(
+      return SizedBox(
         width: 50,
         height: double.infinity,
         child: ClipRRect(

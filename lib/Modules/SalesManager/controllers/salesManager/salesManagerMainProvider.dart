@@ -10006,7 +10006,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     // Base update map
     Map<String, dynamic> customerUpdateData = {};
-    if (requestFrom == "EXTRA_FOC") {
+    if (requestFrom == "EXTRA_FOC" || requestFrom == "ENQUIRY") {
       customerUpdateData = {
         'EXTRA_APPROVED_FOC_COUNT': finalBottleCount,
         'FOC_STATUS': 'APPROVED',
