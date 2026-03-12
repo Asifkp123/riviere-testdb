@@ -19390,7 +19390,12 @@ class CashierProvider with ChangeNotifier {
           59,
           999);
 
+      final Set<String> validStaffIds =
+          staffToProcess.map((s) => s.staffId).toSet();
+
       for (var sid in salesmanGroups.keys) {
+        if (!validStaffIds.contains(sid)) continue;
+
         if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
           if (sid != staffId) continue;
         } else if (!isRouteReportSelected &&
@@ -19525,11 +19530,16 @@ class CashierProvider with ChangeNotifier {
       DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       String? effectiveStaffId = staffId;
+      String? effectiveStaffName = staffName;
+
       if (staffId != null && !isRouteReportSelected) {
         if (fromWhere == "SALES_EXECUTIVE") {
           effectiveStaffId = staffId;
+          effectiveStaffName = staffName;
         } else {
           effectiveStaffId = searchStaffId.isNotEmpty ? searchStaffId : staffId;
+          effectiveStaffName =
+              searchStaffName.isNotEmpty ? searchStaffName : staffName;
           try {
             final staff = searchedSalesMansList
                 .cast<SearchSalesmanDetailsModel>()
@@ -19540,6 +19550,7 @@ class CashierProvider with ChangeNotifier {
                 );
 
             effectiveStaffId = staff.staffId;
+            effectiveStaffName = staff.staffName;
 
             print("Staff Found:");
             print("staffId: ${staff.staffId}");
@@ -19560,7 +19571,7 @@ class CashierProvider with ChangeNotifier {
       }
 
       await prepareSalesByCashSummaryForScreen(
-        staffName: staffName,
+        staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
         staffId: effectiveStaffId ?? staffId,
       );
@@ -19577,7 +19588,7 @@ class CashierProvider with ChangeNotifier {
         dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
-        staffName: searchStaffName.isNotEmpty ? searchStaffName : staffName,
+        staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
       );
     } catch (e) {
@@ -19603,11 +19614,16 @@ class CashierProvider with ChangeNotifier {
       DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       String? effectiveStaffId = staffId;
+      String? effectiveStaffName = staffName;
+
       if (staffId != null && !isRouteReportSelected) {
         if (fromWhere == "SALES_EXECUTIVE") {
           effectiveStaffId = staffId;
+          effectiveStaffName = staffName;
         } else {
           effectiveStaffId = searchStaffId.isNotEmpty ? searchStaffId : staffId;
+          effectiveStaffName =
+              searchStaffName.isNotEmpty ? searchStaffName : staffName;
           try {
             final staff = searchedSalesMansList
                 .cast<SearchSalesmanDetailsModel>()
@@ -19615,6 +19631,7 @@ class CashierProvider with ChangeNotifier {
                     item.staffId == effectiveStaffId ||
                     item.docId == effectiveStaffId);
             effectiveStaffId = staff.staffId;
+            effectiveStaffName = staff.staffName;
           } catch (_) {}
         }
       }
@@ -19627,7 +19644,7 @@ class CashierProvider with ChangeNotifier {
       }
 
       await prepareSalesByCashSummaryForScreen(
-        staffName: staffName,
+        staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
         staffId: effectiveStaffId ?? staffId,
       );
@@ -19642,7 +19659,7 @@ class CashierProvider with ChangeNotifier {
         dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
-        staffName: searchStaffName.isNotEmpty ? searchStaffName : staffName,
+        staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
       );
     } catch (e) {
