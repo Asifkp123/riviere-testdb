@@ -9,12 +9,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/web_splashscreen.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/splashforAdmin.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -23,6 +25,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/sal
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/SplashScreen/splashScreenForBM.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
@@ -60,12 +63,15 @@ import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOp
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/web_splashscreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/add_customer.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'Constants/connectivity_service.dart';
+import 'Constants/web_splashscreen.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
+import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 import 'Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
@@ -109,6 +115,7 @@ import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
 import 'Modules/store manager (Web)/Controllers/StoreManagerNotificationController.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 
@@ -553,15 +560,15 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            //  home: const SplashScreen(),
+             home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
 
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            //   home:SplashScreenForBranchManager (),
+              home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
 
-            home:SplashScreenForCashier(),
+            // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
 
             // home:SplashScreenForFinanceManager(),
@@ -575,7 +582,7 @@ class _MyAppState extends State<MyApp> {
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
-            //  home: SplashScreenForAdmin(),
+             home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),

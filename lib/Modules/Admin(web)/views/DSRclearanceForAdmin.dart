@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/allContentForDSRClearance.dart';
 
 import '../../../Constants/SizedBox.dart';
@@ -576,41 +577,59 @@ class Dsrclearanceforadmin extends StatelessWidget {
                         ),
 
                         // Download button
-                        Container(
-                          width: width / 9.14,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width / 106.6,
-                            vertical: width / 128,
-                          ),
-                          decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0xFF333333),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
+                        Consumer<AdminProvider>(
+                          builder: (ctx,v,child) {
+                            return ExcelDownloadButton(
+                              onTap: (){
+                                v.exportAllDsrClearanceExcel(
+                                  queryText: v.dsrClearanceSearchQuery.text,
+                                  regionQuery: v.selectedRegionForDSR == "All"
+                                      ? null
+                                      : v.selectedRegionForDSR,
+                                  statusQuery: v.selectedDsrStatus,
+                                  fromDate: v.fromDate,
+                                  toDate: v.toDate,
+                                );
+
+                              },
+
+                            );
+                          }
+                        ),
+                        SizedBox(width: 8,),
+                        Consumer<AdminProvider>(
+                          builder: (ctx,v,child) {
+                            return InkWell(
+                              onTap: () async {
+                               await  v.generateDsrClearancePdf(v.filterDsrClearanceRequestsListAdmin);
+
+
+                              },
+                              child: Container(
+                                height: 50,
+                                width: 50,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: whiteFFFF,
+                                  border: Border.all(color: Color(0xFF2C3F9D),),
+
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF000000).withOpacity(0.2),
+                                      offset: const Offset(0, 4),
+                                      blurRadius: 4,
+                                      spreadRadius: -1,
+                                    ),
+                                  ],
+                                ),
+                                child: Image.asset(
+                                  color: Color(0xFF2C3F9D),
+                                  "assets/icons/pdf.png",
+                                  scale: 4,
+                                ),
                               ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                "assets/images/excel icon.png",
-                                width: width / 53.33,
-                                height: width / 53.33,
-                              ),
-                              SizedBox(width: width / 300),
-                              Text_Widget(
-                                text: "Download",
-                                fontSize: width / 80,
-                                fontweight: wt500,
-                                color: whiteFFFF,
-                              ),
-                            ],
-                          ),
+                            );
+                          }
                         ),
                       ],
                     ),

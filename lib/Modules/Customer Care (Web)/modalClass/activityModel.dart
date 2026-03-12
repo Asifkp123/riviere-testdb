@@ -932,7 +932,8 @@ class CustomerModel2 {
   final String customerBuildingNumber;
   final String customerRegion;
   final String customerRoute;
-  final String customerDeliveryDay;
+  // final String customerDeliveryDay;
+  final List<dynamic>  customerDeliveryDay;
   final String customerFloor;
   final String customerRoomNo;
   final String customerCurrentSupplier;

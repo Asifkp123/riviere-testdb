@@ -16742,6 +16742,7 @@ class CashierProvider with ChangeNotifier {
           String serialNumber = productData['SERIAL_NUMBER'] ?? '';
           int leafCount = productData['LEAF_COUNT'] ?? 0;
           int couponPrice = productData['COUPON_PRICE'] ?? 0;
+          String couponImage = productData['COUPON_IMAGE'] ?? '';
 
           cashierCouponsData[couponId] = {
             'couponId': couponId,
@@ -16750,6 +16751,7 @@ class CashierProvider with ChangeNotifier {
             'serialNumber': serialNumber,
             'leafCount': leafCount,
             'couponPrice': couponPrice,
+            'couponImage': couponImage,
           };
         }
       }

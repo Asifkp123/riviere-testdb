@@ -1,4 +1,8 @@
 
+// ignore_for_file: deprecated_member_use
+
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -32,7 +36,7 @@ class CashierCouponStockPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar: AppBar(
-        title: Text('Coupons'),
+        title: const Text('Coupons'),
         backgroundColor: whiteFFFF,
       ),
       body: Padding(
@@ -68,7 +72,7 @@ class CashierCouponStockPage extends StatelessWidget {
                           showDialog(
                             context: context,
                             barrierDismissible: false,
-                            builder: (context) => Center(
+                            builder: (context) => const Center(
                               child: CircularProgressIndicator(),
                             ),
                           );
@@ -89,10 +93,10 @@ class CashierCouponStockPage extends StatelessWidget {
                         child: Container(
                           height: 45,
                           decoration: BoxDecoration(
-                            color: Color(0xFF3F51B5),
+                            color: const Color(0xFF3F51B5),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Center(
+                          child: const Center(
                             child: Text(
                               'Report',
                               style: TextStyle(
@@ -116,10 +120,10 @@ class CashierCouponStockPage extends StatelessWidget {
                         child: Container(
                           height: 45,
                           decoration: BoxDecoration(
-                            color: Color(0xFF3F51B5),
+                            color: const Color(0xFF3F51B5),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Center(
+                          child: const Center(
                             child: Text(
                               'Coupon Stock',
                               style: TextStyle(
@@ -192,7 +196,7 @@ class CashierCouponStockPage extends StatelessWidget {
     }
 
     if (isLoading) {
-      return SizedBox(
+      return const SizedBox(
         height: 100,
         child: Center(child: CircularProgressIndicator()),
       );
@@ -228,7 +232,7 @@ class CashierCouponListWidget extends StatelessWidget {
 
         // No data check
         if (currentList.isEmpty) {
-          return SizedBox(
+          return const SizedBox(
             height: 100,
             child: Center(
               child: Text(
@@ -246,7 +250,7 @@ class CashierCouponListWidget extends StatelessWidget {
         return ListView.builder(
           itemCount: currentList.length,
           shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
+          physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
             final transfer = currentList[index];
 
@@ -262,7 +266,7 @@ class CashierCouponListWidget extends StatelessWidget {
             }
 
             return Container(
-              margin: EdgeInsets.symmetric(vertical: 14),
+              margin: const EdgeInsets.symmetric(vertical: 14),
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               decoration: BoxDecoration(
                 color: whiteFFFF,
@@ -342,7 +346,7 @@ class CashierCouponListWidget extends StatelessWidget {
                     ],
                     icon: CupertinoIcons.ticket_fill,
                     color: Colors.purple,
-                    backgroundColor: Color.fromRGBO(230, 200, 255, 0.5),
+                    backgroundColor: const Color.fromRGBO(230, 200, 255, 0.5),
                   ),
                   if (selectedTab == "Pending") ...[
                     sizedBoxHT15,
@@ -353,9 +357,6 @@ class CashierCouponListWidget extends StatelessWidget {
                             height: 40,
                             child: ElevatedButton(
                               onPressed: () {
-                                print("llllllllllllllllll");
-                                print(transfer.transferId);
-                                print(staffId);
                                 value.rejectCouponTransfer(
                                   context,
                                   transfer,
@@ -441,7 +442,7 @@ void showCouponStockDialog(BuildContext context, String cashierId) {
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.8,
           ),
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -450,7 +451,7 @@ void showCouponStockDialog(BuildContext context, String cashierId) {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  const Text(
                     'Coupon Stock',
                     style: TextStyle(
                       fontSize: 20,
@@ -459,27 +460,27 @@ void showCouponStockDialog(BuildContext context, String cashierId) {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.close),
+                    icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
 
-              SizedBox(height: 15),
-              Divider(),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
+              const Divider(),
+              const SizedBox(height: 15),
 
               Expanded(
                 child: Consumer<CashierProvider>(
                   builder: (context, provider, _) {
                     if (provider.isLoadingCouponStock) {
-                      return Center(
+                      return const Center(
                         child: CircularProgressIndicator(),
                       );
                     }
 
                     if (provider.cashierCouponsData.isEmpty) {
-                      return Center(
+                      return const Center(
                         child: Text(
                           'No Coupons Available',
                           style: TextStyle(
@@ -497,13 +498,13 @@ void showCouponStockDialog(BuildContext context, String cashierId) {
                           // Coupons Header Container
                           Container(
                             width: double.infinity,
-                            padding: EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: greyEBEB.withOpacity(0.3),
                               border: Border.all(color: greyEBEB),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text(
+                            child: const Text(
                               'Coupons',
                               style: TextStyle(
                                 color: black1111,
@@ -513,14 +514,14 @@ void showCouponStockDialog(BuildContext context, String cashierId) {
                             ),
                           ),
 
-                          SizedBox(height: 10),
+                          const SizedBox(height: 10),
 
                           // Coupons List
                           ListView.separated(
                             itemCount: provider.cashierCouponsData.length,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            separatorBuilder: (context, index) => SizedBox(height: 8),
+                            separatorBuilder: (context, index) => const SizedBox(height: 8),
                             itemBuilder: (BuildContext context, int index) {
                               String couponId = provider.cashierCouponsData.keys.elementAt(index);
                               Map<String, dynamic> couponItem = provider.cashierCouponsData[couponId]!;
@@ -543,8 +544,9 @@ void showCouponStockDialog(BuildContext context, String cashierId) {
 }
 
 Widget _buildCouponContainer(Map<String, dynamic> couponItem) {
+   log("${couponItem['couponImage']} couponImage");
   return Container(
-    padding: EdgeInsets.all(12),
+    padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: Colors.white,
       border: Border.all(
@@ -565,14 +567,17 @@ Widget _buildCouponContainer(Map<String, dynamic> couponItem) {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: Image.asset(
+            child:couponItem['couponImage'] != null ? Image.network(
+              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${couponItem['couponImage']}",
+              fit: BoxFit.cover,
+            ) : Image.asset(
               'assets/coupen_Img.png',
               fit: BoxFit.cover,
             ),
           ),
         ),
 
-        SizedBox(width: 12),
+        const SizedBox(width: 12),
 
         // Coupon Details
         Expanded(
@@ -581,13 +586,13 @@ Widget _buildCouponContainer(Map<String, dynamic> couponItem) {
             children: [
               Text(
                 couponItem['productName'] ?? 'N/A',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: black1111,
                 ),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Row(
                 children: [
                   Text(
@@ -597,7 +602,7 @@ Widget _buildCouponContainer(Map<String, dynamic> couponItem) {
                       color: Colors.grey[600],
                     ),
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Text(
                     'Leafs: ${couponItem['leafCount'] ?? 0}',
                     style: TextStyle(
@@ -613,14 +618,14 @@ Widget _buildCouponContainer(Map<String, dynamic> couponItem) {
 
         // Stock Count
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: greenFFBA.withOpacity(0.2),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
             '${couponItem['quantity'] ?? 0}',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: Colors.green,

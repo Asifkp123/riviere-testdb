@@ -16,7 +16,7 @@ class CustomerSearch {
   final String routeNumber;
   final String floorNumber;
   final String roomNumber;
-  final String deliveryDay;
+  final List<dynamic>  deliveryDay;
 
   CustomerSearch(
       this.custId,

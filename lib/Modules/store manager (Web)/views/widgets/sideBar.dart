@@ -82,11 +82,13 @@ class Sidebar extends StatelessWidget {
                     label: 'Inventory Transfer',
                     selected: sidebarProvider.selectedIndex == 2,
                     onTap: () {
+                      print("jjjjjjjjjjjjjjjjjjjjjjjjjjjjjj");
+                      value.fetchRegionCoupons();
                       sidebarProvider.setSelectedIndex(2);
                       value.getWarehousePending();
                       value.getWarehouseApproved();
                       value.fetchVendors();
-                      value.fetchRegionCoupons();
+
                     }),
                 SidebarItem(
                   unselectedicon:

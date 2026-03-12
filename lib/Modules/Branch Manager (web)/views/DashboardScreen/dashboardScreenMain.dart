@@ -121,18 +121,27 @@ class DashboardScreenForBM extends StatefulWidget {
 }
 
 class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
+  DashboardScreenProviderForBM? _sidebarProvider;
   @override
   void initState() {
     super.initState();
     // Delay listening until provider is available
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
       sidebarProvider.addListener(_onSidebarIndexChanged);
     });
   }
 
+  @override
+  void dispose() {
+    // final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
+    _sidebarProvider?.removeListener(_onSidebarIndexChanged);
+    super.dispose();
+  }
+
   Future<void> _onSidebarIndexChanged() async {
-    AdminProvider adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    if (!mounted) return;
     DashboardScreenProviderForBM sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context, listen: false);
     BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
     BranchManagerSalesProvider bmSalesProvider = Provider.of<BranchManagerSalesProvider>(context,listen: false);

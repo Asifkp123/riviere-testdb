@@ -8947,7 +8947,9 @@ selectedRouteForVacationCustomer(String route){
       salesMan = querySnapshot.docs
           .map((doc) {
         return {
-          'id': doc['STAFF_EMPLOYEE_ID']?.toString() ?? '',
+          'id': (doc.data() as Map<String, dynamic>).containsKey('STAFF_EMPLOYEE_ID')
+              ? doc['STAFF_EMPLOYEE_ID']?.toString() ?? ''
+              : '',
           'name': doc['STAFF_NAME']?.toString() ?? '',
         };
       })
