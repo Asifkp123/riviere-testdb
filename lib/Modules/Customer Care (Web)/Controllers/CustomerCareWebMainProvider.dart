@@ -6745,7 +6745,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           // Convert to String
           customerRegion: data['REGION']?.toString() ?? '-',
           customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
-          customerDeliveryDay: data['DELIVERY_DAY']?.toString() ?? '-',
+          customerDeliveryDay: data['DELIVERY_DAY'] ?? [],
           customerFloor: data['FLOOR']?.toString() ?? '-',
           customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
           customerCurrentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '-',
@@ -6864,7 +6864,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCus(
       String cusID) async {
-    // try {
+    try {
     errorMessage = '';
     notifyListeners();
 
@@ -6892,49 +6892,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final customerId = data['CUSTOMER_ID']?.toString() ?? '';
       couponData = await fetchCouponsForCustomer(customerId);
 
-      // CustomerModel2 customer = CustomerModel2(
-      //   customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
-      //   customerName: data['CUSTOMER_NAME'] ?? '-',
-      //   bachelorStatus: data['BACHELOR'] ?? '-',
-      //   customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
-      //   customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ??
-      //       data['CUSTOMER_WHATSAP']?.toString() ??
-      //       "",
-      //   customerEmail: data['EMAIL'] ?? '-',
-      //   customerLatitude: data['LATITUDE'] ?? 0,
-      //   customerLongitude: data['LONGITUDE'] ?? 0,
-      //   customerStreet: data['STREET_NAME'] ?? '-',
-      //   customerMainRoad: data['MAIN_ROAD'] ?? '-',
-      //   customerLandmark: data['LANDMARK'] ?? '-',
-      //   customerBuildingName: data['BUILDING_NAME'] ?? '-',
-      //   customerBuildingNumber: (data['BUILDING_NUMBER']?.toString() ?? '-'),
-      //   // Convert to String
-      //   customerRegion: data['REGION'] ?? '-',
-      //   customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
-      //   customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
-      //   customerFloor: (data['FLOOR']?.toString() ?? '-'),
-      //   // Convert to String
-      //   customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
-      //   customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
-      //   customerCurrentWeeklyConsumption:
-      //   data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? "0",
-      //   customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
-      //   customerBottlePrice: data['BOTTLE_PRICE'] ?? 0,
-      //   customerTypeOfDispenser: data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
-      //   customerDndStatus: data['DND_STATUS'] ?? '-',
-      //   customerFollowupDate:
-      //   (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-      //   customerId: data['CUSTOMER_ID'],
-      //   customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
-      //   addedById: data['ADDED_BY_ID']?.toString() ?? '-',
-      //   addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
-      //   addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
-      //   addedByDate:
-      //   (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-      //   addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
-      //   addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
-      //   customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
-      // );
+
       CustomerModel2 customer = CustomerModel2(
         customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
         customerName: data['CUSTOMER_NAME'] ?? '-',
@@ -7035,13 +6993,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
       return null;
     }
-    // }
-    // catch (e) {
-    //   errorMessage = "Unable to fetch customer details: ${e.toString()}";
-    //   print("Unable to fetch the customerDetailssssssssssssssssssss: ${e.toString()}");
-    //   notifyListeners();
-    //   return null; // Return null on error
-    // }
+    }
+    catch (e) {
+      errorMessage = "Unable to fetch customer details: ${e.toString()}";
+      print("Unable to fetch the customerDetailssssssssssssssssssss: ${e.toString()}");
+      notifyListeners();
+      return null; // Return null on error
+    }
   }
 
   num toNum(dynamic v) {
@@ -13472,6 +13430,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
+        'ASSIGNED_ROUTE': selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
 
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
@@ -14556,12 +14515,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
 
       // Manually add job role
-      // JobRolls manualJobRole = JobRolls(
-      //   isJobRollSelected: false,
-      //   jobRollID: '123456789',
-      //   jobRollName: "Route",
-      // );
-      // fetchShiftLocationJobRolesList.add(manualJobRole);
+      JobRolls manualJobRole = JobRolls(
+        isJobRollSelected: false,
+        jobRollID: '123456789',
+        jobRollName: "Route",
+      );
+      fetchShiftLocationJobRolesList.add(manualJobRole);
 
       // Fetch data from Firestore
       final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
@@ -14573,7 +14532,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
             if (jobRollTitle == "Customer Care" ||
-                jobRollTitle == "Sales Manager") {
+                jobRollTitle == "Sales Manager" ||
+                jobRollTitle == "Sales Executive") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -17537,8 +17497,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'FORWARDED_BY_NAME': forwardedByName,
       'ROLE': selectedRole,
       'ASSIGNED_TO': selectedRole,
-      'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-      "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
+      'ASSIGNED_STAFF_ID': selectedRole == 'Route' ? [] : selectedAgents.map((a) => a.agentID).toList(),
+      "ASSIGNED_STAFF_NAME": selectedRole == 'Route' ? [] : selectedAgents.map((a) => a.agentName).toList(),
+      'ASSIGNED_ROUTE': selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
 
       // 'ASSIGNED_ROUTE': routeId,
       'CREATED_AT': FieldValue.serverTimestamp(),
@@ -17576,11 +17537,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     ticketData['ORDERED_PRODUCTS'] =
         convertProductsToMap(selectedProductsForCC);
 
-    if (selectedPhoneOrderRouteId != null) {
-      ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
-    } else {
-      ticketData['ASSIGNED_ROUTE'] = routeId;
-    }
 
     // Always save all shift details, even if empty (set to "" or 0)
     ticketData['SHIFTED_STREET_NAME'] =
@@ -17787,13 +17743,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       // SHIFTED_ROUTE (always set, even if empty)
+      // SHIFTED_ROUTE (always set, even if empty)
       updatedData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
-      updatedData['ASSIGNED_ROUTE'] = routeId;
-      if (selectedPhoneOrderRouteId != null) {
-        updatedData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
-      } else {
-        updatedData['ASSIGNED_ROUTE'] = routeId;
-      }
+      updatedData['ASSIGNED_ROUTE'] = selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '';
 
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);
@@ -19495,6 +19447,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (int i = 0; i < fetchRaiseTicketJobRolesList.length; i++) {
       fetchRaiseTicketJobRolesList[i].isJobRollSelected = (i == selectedIndex);
     }
+    selectedAgents.clear();
+    selectedExecutive.clear();
     notifyListeners();
   }
 
@@ -19538,6 +19492,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       fetchShiftLocationJobRolesList[i].isJobRollSelected =
           (i == selectedIndex);
     }
+    selectedAgents.clear();
+    selectedExecutive.clear();
     notifyListeners();
   }
 
@@ -23432,43 +23388,59 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  String getNextDeliveryDate(String serviceDay) {
+  String getNextDeliveryDate(String serviceDayString) {
+    if (serviceDayString == "-" || serviceDayString.trim().isEmpty) return "-";
+
     // Map service day string to weekday number (Mon = 1, Sun = 7)
+    // Use lowercase keys for case-insensitive lookup
     final Map<String, int> weekdayMap = {
-      "Monday": DateTime.monday,
-      "Tuesday": DateTime.tuesday,
-      "Wednesday": DateTime.wednesday,
-      "Thursday": DateTime.thursday,
-      "Friday": DateTime.friday,
-      "Saturday": DateTime.saturday,
-      "Sunday": DateTime.sunday,
+      "monday": DateTime.monday,
+      "tuesday": DateTime.tuesday,
+      "wednesday": DateTime.wednesday,
+      "thursday": DateTime.thursday,
+      "friday": DateTime.friday,
+      "saturday": DateTime.saturday,
+      "sunday": DateTime.sunday,
     };
 
-    if (!weekdayMap.containsKey(serviceDay)) {
-      throw ArgumentError("Invalid service day: $serviceDay");
+    List<String> days = serviceDayString.split(",")
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.isNotEmpty)
+        .toList();
+        
+    if (days.isEmpty) return "-";
+    
+    DateTime now = DateTime.now();
+    // Use reset time to compare only dates
+    DateTime today = DateTime(now.year, now.month, now.day);
+    DateTime? soonestDate;
+
+    for (String day in days) {
+      if (!weekdayMap.containsKey(day)) continue;
+
+      int todayWeekday = today.weekday; // 1 = Monday, ... 7 = Sunday
+      int serviceWeekday = weekdayMap[day]!;
+
+      DateTime nextDate;
+
+      if (todayWeekday == serviceWeekday) {
+        nextDate = today;
+      } else if (todayWeekday < serviceWeekday) {
+        int diff = serviceWeekday - todayWeekday;
+        nextDate = today.add(Duration(days: diff));
+      } else {
+        int diff = (7 - todayWeekday) + serviceWeekday;
+        nextDate = today.add(Duration(days: diff));
+      }
+
+      if (soonestDate == null || nextDate.isBefore(soonestDate)) {
+        soonestDate = nextDate;
+      }
     }
 
-    DateTime today = DateTime.now();
-    int todayWeekday = today.weekday; // 1 = Monday, ... 7 = Sunday
-    int serviceWeekday = weekdayMap[serviceDay]!;
+    if (soonestDate == null) return "-";
 
-    DateTime nextDate;
-
-    if (todayWeekday == serviceWeekday) {
-      // If today is the service day, return today's date
-      nextDate = DateTime(today.year, today.month, today.day);
-    } else if (todayWeekday < serviceWeekday) {
-      // Service day is later this week
-      int diff = serviceWeekday - todayWeekday;
-      nextDate = today.add(Duration(days: diff));
-    } else {
-      // Service day already passed, go to next week's service day
-      int diff = (7 - todayWeekday) + serviceWeekday;
-      nextDate = today.add(Duration(days: diff));
-    }
-
-    // Format the date as dd-MM-yyyy
-    return DateFormat("dd-MM-yyyy").format(nextDate);
+    return DateFormat("dd-MM-yyyy").format(soonestDate);
   }
 
   void selectJobRole(String roleName) {
