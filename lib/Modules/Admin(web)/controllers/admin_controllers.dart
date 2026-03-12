@@ -9250,6 +9250,45 @@ bool productLoading=false;
 
   List<RegionModel> get regionsList => _regionsList;
 
+  // Selected regions for product form (multi-select filter)
+  final Set<String> _selectedRegionIdsForProduct = {};
+
+  bool _isRegionFilterExpandedForProduct = false;
+
+  Set<String> get selectedRegionIdsForProduct => _selectedRegionIdsForProduct;
+
+  bool get isRegionFilterExpandedForProduct => _isRegionFilterExpandedForProduct;
+
+  List<RegionModel> get selectedRegionsForProduct => _selectedRegionIdsForProduct.isEmpty
+      ? _regionsList
+      : _regionsList.where((r) => _selectedRegionIdsForProduct.contains(r.regionId)).toList();
+
+  void toggleRegionForProduct(String regionId) {
+    if (_selectedRegionIdsForProduct.contains(regionId)) {
+      _selectedRegionIdsForProduct.remove(regionId);
+    } else {
+      _selectedRegionIdsForProduct.add(regionId);
+    }
+    notifyListeners();
+  }
+
+  void clearSelectedRegionsForProduct() {
+    _selectedRegionIdsForProduct.clear();
+    notifyListeners();
+  }
+
+  void toggleRegionFilterExpandedForProduct() {
+    _isRegionFilterExpandedForProduct = !_isRegionFilterExpandedForProduct;
+    notifyListeners();
+  }
+
+  void closeRegionFilterExpandedForProduct() {
+    if (_isRegionFilterExpandedForProduct) {
+      _isRegionFilterExpandedForProduct = false;
+      notifyListeners();
+    }
+  }
+
   // Controllers for each region
   final Map<String, Map<String, TextEditingController>> _regionalControllers =
       {};
