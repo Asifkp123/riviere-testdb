@@ -73,6 +73,7 @@ class PetBottleDiscountPriceWidget extends StatelessWidget {
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     smHPro.setPbFromDate(selectedDate);
+                                    smHPro.fetchDiscountPriceOverView();
                                     if(smHPro.petBottleDiscountStatus=="Pending"){
                                       smHPro.fetchPetBottleDiscountApprovals('PENDING',firstDate,endDate);
                                     }
@@ -127,6 +128,7 @@ class PetBottleDiscountPriceWidget extends StatelessWidget {
                                     if (smHPro.pbFromDateTime != null) {
                                       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
                                       smHPro.setPbTODate(selectedDate);
+                                      smHPro.fetchDiscountPriceOverView();
                                       if(smHPro.petBottleDiscountStatus=="Pending"){
                                         smHPro.fetchPetBottleDiscountApprovals('PENDING',smHPro.pbFromDateTime!,endDate);
                                       }
