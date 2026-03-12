@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -303,9 +305,14 @@ class ProductScreen extends StatelessWidget {
                 color: Colors.black,
               ),
               sizedBoxHT10,
-              proValue.fiveGallonList.isNotEmpty
+              Builder(
+                builder: (context) {
+                  final filteredFiveGallonList = proValue.fiveGallonList
+                      .where((p) => p.productId != "1747818651623")
+                      .toList();
+                  return filteredFiveGallonList.isNotEmpty
                   ? GridView.builder(
-                itemCount: proValue.fiveGallonList.length,
+                itemCount: filteredFiveGallonList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -314,10 +321,10 @@ class ProductScreen extends StatelessWidget {
                   mainAxisSpacing: 12,
                 ),
                 itemBuilder: (context, index) {
-                  final product = proValue.fiveGallonList[index];
+                  final product = filteredFiveGallonList[index];
                   final dubaiPrices = product.getPriceForRegion("Dubai");
-                  print("tehhdghgdhdhgdhgdhdh");
-                  print(dubaiPrices);
+
+                  log("Product id : ${product.productId}, Product Name : ${product.productName}, Dubai Price: ${dubaiPrices?.price ?? "0.0"}");
 
                   return
                     InkWell(
@@ -367,7 +374,9 @@ class ProductScreen extends StatelessWidget {
                   );
                 },
               )
-                  : Center(child: Text("No data")),
+                  : Center(child: Text("No data"));
+                },
+              ),
 
               sizedBoxHT20,
               Text_Widget(
