@@ -1906,13 +1906,13 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                     print("im seletceddddddd ");
                     hideLoader(context);
                     selectStaffListShiftLocation(context, '');
-                  } else if (provider
-                          .fetchShiftLocationJobRolesList[index].jobRollName ==
-                      'Sales Executive') {
-                    await provider.fetchSalesExecutiveData('', context);
+                  }
+                  else if (provider.fetchShiftLocationJobRolesList[index].jobRollName == 'Sales Executive') {
+                    // await provider.fetchSalesExecutiveData('', context);
                     hideLoader(context);
                     selectStaffListShiftLocationSalesExecutive(context, '');
-                  } else {
+                  }
+                  else {
                     hideLoader(context);
                   }
 
