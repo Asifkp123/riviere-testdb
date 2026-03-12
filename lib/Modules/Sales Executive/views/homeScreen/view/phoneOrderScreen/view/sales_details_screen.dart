@@ -3115,44 +3115,34 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Consumer<SalesmenHomescreenProvider>(
-                              builder: (context, homeProvider, child) {
-                            return PrimaryButton_Widget(
-                                text: 'Add other product +',
-                                backgroundColor: blueF3FF,
-                                textColor: blue3F9D,
-                                width: width / 2.15,
-                                height: 50,
-                                fontweight: wt400,
-                                fontSize: font13,
-                                onPressed: () {
-                                  showDialog(
-                                      context: context,
-                                      barrierDismissible: false,
-                                      builder: (BuildContext context5) {
-                                        return Dialog(
-                                            insetPadding:
-                                                const EdgeInsets.symmetric(
-                                                    horizontal: 15,
-                                                    vertical: 10),
-                                            backgroundColor: Colors.transparent,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(20.0),
-                                            ),
-                                            child: ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(20.0),
-                                              child: Container(
-                                                color: whiteF7F7,
-                                                height: 420,
-                                                child:
-                                                    SalesDetailsBottleServiceAgreement(),
-                                              ),
-                                            ));
-                                      });
-                                });
-                          }),
+                          child: PrimaryButton_Widget(
+                              text: 'Add other product +',
+                              backgroundColor: blueF3FF,
+                              textColor: blue3F9D,
+                              width: width / 2.15,
+                              height: 50,
+                              fontweight: wt400,
+                              fontSize: font13,
+                              onPressed: () {
+                                showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (BuildContext context5) {
+                                      return Dialog(
+                                          insetPadding:
+                                          const EdgeInsets.symmetric(
+                                              horizontal: 15, vertical: 10),
+                                          // backgroundColor: whiteF7F7,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                            BorderRadius.circular(20.0),
+                                          ),
+                                          child: ShowAddOtherProductDialoge(
+                                            customerData: widget.customerData,
+                                            newFrom: widget.newfrom.toString(),
+                                          ));
+                                    });
+                              }),
                         ),
                         sizedBoxWT5,
                         Expanded(
