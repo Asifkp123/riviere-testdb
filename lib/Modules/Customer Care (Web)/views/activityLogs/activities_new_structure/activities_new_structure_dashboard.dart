@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/utils/extention.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'dart:typed_data';
 import 'package:intl/intl.dart';
@@ -4215,7 +4216,7 @@ shape: BoxShape.circle
           ),
           const SizedBox(height: 4),
           Text(
-           value is List ? _getSafeListAsString(value) : value.isNotEmpty ? value : '-',
+           value is List ? _getSafeListAsString(value).toShortDays() : value.isNotEmpty ? value.toString().toShortDays() : '-',
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff3F9DD1) : black1111,
               fontWeight: FontWeight.w500,
