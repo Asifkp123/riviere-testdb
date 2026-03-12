@@ -6,34 +6,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart';
 
 class SaleByCashSheetPdfService {
-  final List<double> columnWidths = [
-    15,
-    53,
-    25,
-    25,
-    25,
-    20,
-    20,
-    20,
-    22,
-    25,
-    32,
-    32,
-    32,
-    32,
-    32,
-    32,
-    32,
-    32,
-    40,
-    32,
-    22,
-    40,
-    40, // 22: Total Cash Collection
-    40, // 23: Liquid Cash from Salesman
-    40, // 24: Excess and Short
-  ];
-
   Future<void> generateSaleByCashSheetPDF({
     required String dateText,
     required List<Map<String, dynamic>> dataRows,
@@ -42,6 +14,9 @@ class SaleByCashSheetPdfService {
     final pdf = pw.Document();
     final font = pw.Font.helvetica();
     final boldFont = pw.Font.helveticaBold();
+
+    final double categoryWidth = 120;
+    final double itemWidth = 50;
 
     pdf.addPage(
       pw.MultiPage(
@@ -65,15 +40,156 @@ class SaleByCashSheetPdfService {
               ],
             ),
           ),
-          pw.SizedBox(height: 2),
+          pw.SizedBox(height: 5),
         ]),
         build: (context) {
-          int globalSlNo = 1;
           return [
-            _buildTableHeader(font, boldFont),
-            ...dataRows.expand((row) =>
-                _buildDataRows(row, font, boldFont, () => globalSlNo++)),
-            _buildTotalRow(columnTotals, boldFont),
+            pw.Table(
+              border: pw.TableBorder.all(width: 0.5),
+              children: [
+                // SL NO
+                _buildTableRow('SL NO', 'sl', dataRows, columnTotals, font,
+                    boldFont, categoryWidth, itemWidth,
+                    showTotal: false),
+                // Route Number
+                _buildTableRow('Route Number', 'route', dataRows, columnTotals,
+                    font, boldFont, categoryWidth, itemWidth,
+                    showTotal: false),
+                // SALESMAN
+                _buildTableRow('SALESMAN', 'name', dataRows, columnTotals, font,
+                    boldFont, categoryWidth, itemWidth,
+                    showTotal: false, alignment: pw.Alignment.centerLeft),
+
+                // 5 GALLON GROUP
+                pw.TableRow(
+                  children: [
+                    pw.Container(
+                      width: categoryWidth,
+                      height: 120, // 8 rows * 15px
+                      alignment: pw.Alignment.center,
+                      decoration:
+                          const pw.BoxDecoration(color: PdfColors.grey300),
+                      child: pw.Transform.rotate(
+                        angle: 1.5708, // pi/2
+                        child: pw.Text('5 GALLON',
+                            style: pw.TextStyle(font: boldFont, fontSize: 8)),
+                      ),
+                    ),
+                    pw.Container(
+                      child: pw.Table(
+                        border: pw.TableBorder(
+                            verticalInside: pw.BorderSide(width: 0.5)),
+                        children: [
+                          _buildSubRow(
+                              'CASH SALE Qty',
+                              'CASH_SALE_QTY',
+                              dataRows,
+                              columnTotals,
+                              font,
+                              boldFont,
+                              80,
+                              itemWidth),
+                          _buildSubRow(
+                              'CARD SALE Qty',
+                              'CARD_SALE_QTY',
+                              dataRows,
+                              columnTotals,
+                              font,
+                              boldFont,
+                              80,
+                              itemWidth),
+                          _buildSubRow('CR. SALE Qty', 'CR_SALE_QTY', dataRows,
+                              columnTotals, font, boldFont, 80, itemWidth),
+                          _buildSubRow('Free', 'FREE', dataRows, columnTotals,
+                              font, boldFont, 80, itemWidth),
+                          _buildSubRow('M-FOC', 'M_FOC', dataRows, columnTotals,
+                              font, boldFont, 80, itemWidth),
+                          _buildSubRow('Coupon FOC', 'COUPON_FOC', dataRows,
+                              columnTotals, font, boldFont, 80, itemWidth),
+                          _buildSubRow('Coupon Leaf', 'COUPON_LEAF', dataRows,
+                              columnTotals, font, boldFont, 80, itemWidth),
+                          _buildSubRow('TOTAL BOTTLE', 'TOTAL_BOTTLE', dataRows,
+                              columnTotals, font, boldFont, 80, itemWidth),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                // REST OF THE ROWS
+                _buildTableRow('Total 5 Gln Cash', 'TOTAL_5GLN_CASH', dataRows,
+                    columnTotals, font, boldFont, categoryWidth, itemWidth),
+                _buildTableRow('Bottle Deposit', 'BOTTLE_DEPOSIT', dataRows,
+                    columnTotals, font, boldFont, categoryWidth, itemWidth),
+                _buildTableRow('Loss Charge', 'LOSS_CHARGE', dataRows,
+                    columnTotals, font, boldFont, categoryWidth, itemWidth),
+                _buildTableRow('Cooler Sale', 'COOLER_SALE', dataRows,
+                    columnTotals, font, boldFont, categoryWidth, itemWidth),
+                _buildTableRow('Manual Pump', 'PUMP_AMNT', dataRows,
+                    columnTotals, font, boldFont, categoryWidth, itemWidth),
+                _buildTableRow('Dispenser', 'DISPENSER_AMNT', dataRows,
+                    columnTotals, font, boldFont, categoryWidth, itemWidth),
+                _buildTableRow('Coupon Book Sale', 'COUPON_BOOK_SALE', dataRows,
+                    columnTotals, font, boldFont, categoryWidth, itemWidth),
+                _buildTableRow(
+                    'Carton Sale / Tissue',
+                    'PET_TISSUE_AMNT',
+                    dataRows,
+                    columnTotals,
+                    font,
+                    boldFont,
+                    categoryWidth,
+                    itemWidth),
+                _buildTableRow(
+                    'Total Cash Collection Without VAT',
+                    'TOTAL_CASH_NO_VAT',
+                    dataRows,
+                    columnTotals,
+                    font,
+                    boldFont,
+                    categoryWidth,
+                    itemWidth,
+                    size: 5),
+                _buildTableRow(
+                    'VAT Collected from Customer',
+                    'VAT_COLLECTED',
+                    dataRows,
+                    columnTotals,
+                    font,
+                    boldFont,
+                    categoryWidth,
+                    itemWidth,
+                    size: 5),
+                _buildTableRow('Round off', 'ROUND_OFF', dataRows, columnTotals,
+                    font, boldFont, categoryWidth, itemWidth),
+                _buildTableRow(
+                    'Card Sale Qty from Salesman',
+                    'CARD_SALES',
+                    dataRows,
+                    columnTotals,
+                    font,
+                    boldFont,
+                    categoryWidth,
+                    itemWidth,
+                    size: 5),
+                _buildTableRow('Total Cash Collection', 'TOTAL_CASH', dataRows,
+                    columnTotals, font, boldFont, categoryWidth, itemWidth,
+                    isBold: true),
+                _buildTableRow(
+                    'Liquid Cash from Salesman',
+                    'LIQUID_CASH',
+                    dataRows,
+                    columnTotals,
+                    font,
+                    boldFont,
+                    categoryWidth,
+                    itemWidth,
+                    isBold: true,
+                    size: 7),
+                _buildTableRow('Excess and Short', 'EXCESS_SHORT', dataRows,
+                    columnTotals, font, boldFont, categoryWidth, itemWidth),
+              ],
+            ),
           ];
         },
       ),
@@ -99,167 +215,68 @@ class SaleByCashSheetPdfService {
     }
   }
 
-  pw.Widget _buildTableHeader(pw.Font font, pw.Font boldFont) {
-    return pw.Column(
+  pw.TableRow _buildTableRow(
+    String label,
+    String key,
+    List<Map<String, dynamic>> dataRows,
+    Map<String, double> columnTotals,
+    pw.Font font,
+    pw.Font boldFont,
+    double categoryWidth,
+    double itemWidth, {
+    bool showTotal = true,
+    bool isBold = false,
+    double size = 6,
+    pw.Alignment? alignment,
+  }) {
+    return pw.TableRow(
       children: [
-        pw.Row(
-          children: [
-            _cell('SL\nNO', columnWidths[0], boldFont, height: 35, size: 5),
-            _cell('Route Number', columnWidths[1], boldFont,
-                height: 35, size: 5),
-            _groupHeader('5 GALLON',
-                columnWidths.sublist(2, 10).reduce((a, b) => a + b), boldFont),
-            _cell('Total 5\nGln Cash', columnWidths[10], boldFont,
-                height: 35, size: 5),
-            _cell('Bottle\nDeposit', columnWidths[11], boldFont,
-                height: 35, size: 5),
-            _cell('Loss\nCharge', columnWidths[12], boldFont,
-                height: 35, size: 5),
-            _cell('Cooler\nSale', columnWidths[13], boldFont,
-                height: 35, size: 5),
-            _cell('Manual\nPump', columnWidths[14], boldFont,
-                height: 35, size: 5),
-            _cell('Dispenser', columnWidths[15], boldFont, height: 35, size: 5),
-            _cell('Coupon\nBook Sale', columnWidths[16], boldFont,
-                height: 35, size: 5),
-            _cell('Carton\nSale /\nTissue', columnWidths[17], boldFont,
-                height: 35, size: 5),
-            _cell('Total Cash\nCollection\nWithout VAT', columnWidths[18],
-                boldFont,
-                height: 35, size: 4.5),
-            _cell('VAT\nCollected\nfrom\nCustomer', columnWidths[19], boldFont,
-                height: 35, size: 4.5),
-            _cell('Round\noff', columnWidths[20], boldFont,
-                height: 35, size: 5),
-            _cell('Card Sale\nQty from\nSalesman', columnWidths[21], boldFont,
-                height: 35, size: 4.5),
-            _cell('Total Cash\nCollection', columnWidths[22], boldFont,
-                height: 35, size: 5),
-            _cell('Liquid\nCash from\nSalesman', columnWidths[23], boldFont,
-                height: 35, size: 4.5),
-            _cell('Excess and\nShort', columnWidths[24], boldFont,
-                height: 35, size: 5),
-          ],
-        ),
-        pw.Row(
-          children: [
-            pw.SizedBox(width: columnWidths[0] + columnWidths[1]),
-            _cell('CASH\nSALE Qty', columnWidths[2], font, height: 15, size: 4),
-            _cell('CARD\nSALE Qty', columnWidths[3], font, height: 15, size: 4),
-            _cell('CR. SALE\nQty', columnWidths[4], font, height: 15, size: 4),
-            _cell('Free', columnWidths[5], font, height: 15, size: 4),
-            _cell('M-FOC', columnWidths[6], font, height: 15, size: 4),
-            _cell('Coupon\nFOC', columnWidths[7], font, height: 15, size: 4),
-            _cell('Coupon\nLeaf', columnWidths[8], font, height: 15, size: 4),
-            _cell('TOTAL\nBOTTLE', columnWidths[9], font, height: 15, size: 4),
-            pw.SizedBox(
-                width: columnWidths.sublist(10).reduce((a, b) => a + b)),
-          ],
+        _cell(label, categoryWidth, boldFont,
+            alignment: alignment ?? pw.Alignment.centerLeft,
+            size: size,
+            isBold: true),
+        pw.Container(
+          child: pw.Row(
+            children: [
+              ...dataRows.map((row) => _cell(
+                  _format(row[key]), itemWidth, isBold ? boldFont : font,
+                  size: size)),
+              if (showTotal)
+                _cell(_format(columnTotals[key]), itemWidth, boldFont,
+                    size: size, color: PdfColors.grey200),
+              if (!showTotal) _cell('', itemWidth, font),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  List<pw.Widget> _buildDataRows(Map<String, dynamic> row, pw.Font font,
-      pw.Font boldFont, Function() getNextSl) {
-    return [
-      pw.Row(
-        children: [
-          _cell('${getNextSl()}', columnWidths[0], font),
-          _cell("${row['route'] ?? ''}", columnWidths[1], boldFont,
-              alignment: pw.Alignment.center),
-          _cell(_format(row['CASH_SALE_QTY']), columnWidths[2], font),
-          _cell(_format(row['CARD_SALE_QTY']), columnWidths[3], font),
-          _cell(_format(row['CR_SALE_QTY']), columnWidths[4], font),
-          _cell(_format(row['FREE']), columnWidths[5], font),
-          _cell(_format(row['M_FOC']), columnWidths[6], font),
-          _cell(_format(row['COUPON_FOC']), columnWidths[7], font),
-          _cell(_format(row['COUPON_LEAF']), columnWidths[8], font),
-          _cell(_format(row['TOTAL_BOTTLE']), columnWidths[9], font),
-          _cell(_format(row['TOTAL_5GLN_CASH']), columnWidths[10], font),
-          _cell(_format(row['BOTTLE_DEPOSIT']), columnWidths[11], font),
-          _cell(_format(row['LOSS_CHARGE']), columnWidths[12], font),
-          _cell(_format(row['COOLER_SALE']), columnWidths[13], font),
-          _cell(_format(row['PUMP_AMNT']), columnWidths[14], font),
-          _cell(_format(row['DISPENSER_AMNT']), columnWidths[15], font),
-          _cell(_format(row['COUPON_BOOK_SALE']), columnWidths[16], font),
-          _cell(_format(row['PET_TISSUE_AMNT']), columnWidths[17], font),
-          _cell(_format(row['TOTAL_CASH_NO_VAT']), columnWidths[18], font),
-          _cell(_format(row['VAT_COLLECTED']), columnWidths[19], font),
-          _cell(_format(row['ROUND_OFF']), columnWidths[20], font),
-          _cell(_format(row['CARD_SALES']), columnWidths[21], font),
-          _cell(_format(row['TOTAL_CASH']), columnWidths[22], font),
-          _cell(_format(row['LIQUID_CASH']), columnWidths[23], font,
-              isBold: true),
-          _cell(_format(row['EXCESS_SHORT']), columnWidths[24], font),
-        ],
-      ),
-      if (row['name'] != null && row['name'].toString().trim().isNotEmpty)
-        pw.Row(
-          children: [
-            _cell('${getNextSl()}', columnWidths[0], font),
-            _cell("${row['name'] ?? ''}", columnWidths[1], font,
-                alignment: pw.Alignment.center),
-            _cell('', columnWidths[2], font),
-            _cell('', columnWidths[3], font),
-            _cell('', columnWidths[4], font),
-            _cell('', columnWidths[5], font),
-            _cell('', columnWidths[6], font),
-            _cell('', columnWidths[7], font),
-            _cell('', columnWidths[8], font),
-            _cell('', columnWidths[9], font),
-            _cell('', columnWidths[10], font),
-            _cell('', columnWidths[11], font),
-            _cell('', columnWidths[12], font),
-            _cell('', columnWidths[13], font),
-            _cell('', columnWidths[14], font),
-            _cell('', columnWidths[15], font),
-            _cell('', columnWidths[16], font),
-            _cell('', columnWidths[17], font),
-            _cell('', columnWidths[18], font),
-            _cell('', columnWidths[19], font),
-            _cell('', columnWidths[20], font),
-            _cell('', columnWidths[21], font),
-            _cell('', columnWidths[22], font),
-            _cell('', columnWidths[23], font),
-            _cell('', columnWidths[24], font),
-          ],
-        )
-    ];
-  }
-
-  pw.Widget _buildTotalRow(Map<String, double> totals, pw.Font font) {
-    return pw.Container(
-      decoration: const pw.BoxDecoration(color: PdfColors.grey200),
-      child: pw.Row(
-        children: [
-          _cell('', columnWidths[0], font),
-          _cell('TOTAL', columnWidths[1], font),
-          _cell(_format(totals['CASH_SALE_QTY']), columnWidths[2], font),
-          _cell(_format(totals['CARD_SALE_QTY']), columnWidths[3], font),
-          _cell(_format(totals['CR_SALE_QTY']), columnWidths[4], font),
-          _cell(_format(totals['FREE']), columnWidths[5], font),
-          _cell(_format(totals['M_FOC']), columnWidths[6], font),
-          _cell(_format(totals['COUPON_FOC']), columnWidths[7], font),
-          _cell(_format(totals['COUPON_LEAF']), columnWidths[8], font),
-          _cell(_format(totals['TOTAL_BOTTLE']), columnWidths[9], font),
-          _cell(_format(totals['TOTAL_5GLN_CASH']), columnWidths[10], font),
-          _cell(_format(totals['BOTTLE_DEPOSIT']), columnWidths[11], font),
-          _cell(_format(totals['LOSS_CHARGE']), columnWidths[12], font),
-          _cell(_format(totals['COOLER_SALE']), columnWidths[13], font),
-          _cell(_format(totals['PUMP_AMNT']), columnWidths[14], font),
-          _cell(_format(totals['DISPENSER_AMNT']), columnWidths[15], font),
-          _cell(_format(totals['COUPON_BOOK_SALE']), columnWidths[16], font),
-          _cell(_format(totals['PET_TISSUE_AMNT']), columnWidths[17], font),
-          _cell(_format(totals['TOTAL_CASH_NO_VAT']), columnWidths[18], font),
-          _cell(_format(totals['VAT_COLLECTED']), columnWidths[19], font),
-          _cell(_format(totals['ROUND_OFF']), columnWidths[20], font),
-          _cell(_format(totals['CARD_SALES']), columnWidths[21], font),
-          _cell(_format(totals['TOTAL_CASH']), columnWidths[22], font),
-          _cell(_format(totals['LIQUID_CASH']), columnWidths[23], font),
-          _cell(_format(totals['EXCESS_SHORT']), columnWidths[24], font),
-        ],
-      ),
+  pw.TableRow _buildSubRow(
+    String label,
+    String key,
+    List<Map<String, dynamic>> dataRows,
+    Map<String, double> columnTotals,
+    pw.Font font,
+    pw.Font boldFont,
+    double labelWidth,
+    double itemWidth,
+  ) {
+    return pw.TableRow(
+      children: [
+        _cell(label, labelWidth, font,
+            alignment: pw.Alignment.centerLeft, size: 5),
+        pw.Container(
+          child: pw.Row(
+            children: [
+              ...dataRows.map(
+                  (row) => _cell(_format(row[key]), itemWidth, font, size: 6)),
+              _cell(_format(columnTotals[key]), itemWidth, boldFont,
+                  size: 6, color: PdfColors.grey200),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -267,33 +284,25 @@ class SaleByCashSheetPdfService {
       {double? height,
       double size = 6,
       bool isBold = false,
-      pw.Alignment? alignment}) {
+      pw.Alignment? alignment,
+      PdfColor? color}) {
     return pw.Container(
       width: width,
-      height: height ?? 14,
+      height: height ?? 15,
       alignment: alignment ?? pw.Alignment.center,
-      decoration: pw.BoxDecoration(border: pw.Border.all(width: 0.5)),
-      padding: const pw.EdgeInsets.all(1),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(width: 0.2),
+        color: color,
+      ),
+      padding: const pw.EdgeInsets.symmetric(horizontal: 2),
       child: pw.Text(text,
-          style: pw.TextStyle(
-              font: isBold ? pw.Font.helveticaBold() : font, fontSize: size),
+          style: pw.TextStyle(font: font, fontSize: size),
           textAlign: pw.TextAlign.center),
     );
   }
 
-  pw.Widget _groupHeader(String title, double width, pw.Font font) {
-    return pw.Container(
-      width: width,
-      height: 20,
-      alignment: pw.Alignment.center,
-      decoration: pw.BoxDecoration(
-          border: pw.Border.all(width: 0.5), color: PdfColors.grey300),
-      child: pw.Text(title, style: pw.TextStyle(font: font, fontSize: 6)),
-    );
-  }
-
   String _format(dynamic val) {
-    if (val == null || val == 0) return '';
+    if (val == null || val == 0 || val == '0') return '-';
     if (val is int) return val.toString();
     if (val is double) {
       if (val == val.toInt()) return val.toInt().toString();
