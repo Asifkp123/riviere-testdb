@@ -72,6 +72,7 @@ import 'Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_pr
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
 
+import 'Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/splashScreenForCustomer.dart';
@@ -540,7 +541,7 @@ class _MyAppState extends State<MyApp> {
             //servicetechnician
             //Driver
             //Riviere
-            //
+
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
@@ -549,7 +550,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
-            home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             //  home: const SplashScreen(),
