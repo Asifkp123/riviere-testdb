@@ -70,6 +70,7 @@ import 'package:riviere/add_customer.dart';
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'Constants/connectivity_service.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
+import 'FORTESTING/loopScreen.dart';
 import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
@@ -562,8 +563,8 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForSalesMan(),
 
             // home: SplashScreenForServiceTechnician(),
-            // home:SplashScreenForCashier(),
-              home:SplashScreenForBranchManager(),
+            home:SplashScreenForCashier(),
+            //   home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
 
             // home:SplashScreenForCashier(),
@@ -580,7 +581,7 @@ class _MyAppState extends State<MyApp> {
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
-             home: SplashScreenForAdmin(),
+            //  home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),

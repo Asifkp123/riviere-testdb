@@ -4322,7 +4322,8 @@ class SalesManProvider extends ChangeNotifier {
       String orderStatus,
       DateTime firstDate,
       DateTime endDate,
-      ) async {
+      )
+  async {
     notifyPhoneOrderLoader(true);
     saleManPhoneOrdersList.clear();
     filterSaleManPhoneOrdersList.clear();

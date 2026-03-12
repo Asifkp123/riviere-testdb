@@ -16310,9 +16310,22 @@ class CashierProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
           .get();
-
+      QuerySnapshot snapshot2 = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("ADDED_BY", isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
       cashierCouponPendingList.clear();
       for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        cashierCouponPendingList.add(transfer);
+      }
+      for (var doc in snapshot2.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         TransferModel transfer = TransferModel.fromJson(data);
         cashierCouponPendingList.add(transfer);
@@ -16334,7 +16347,7 @@ class CashierProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -16345,9 +16358,22 @@ class CashierProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
           .get();
-
+      QuerySnapshot snapshot2 = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("ADDED_BY", isEqualTo: cashierId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
       cashierCouponApprovedList.clear();
       for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        cashierCouponApprovedList.add(transfer);
+      }
+      for (var doc in snapshot2.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         TransferModel transfer = TransferModel.fromJson(data);
         cashierCouponApprovedList.add(transfer);
@@ -16369,7 +16395,7 @@ class CashierProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -16380,9 +16406,23 @@ class CashierProvider with ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
           .get();
-
+      QuerySnapshot snapshot2 = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+          .where("ADDED_BY", isEqualTo: cashierId)
+          .where("ADDED_BY_TYPE", isEqualTo: "Cashier")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
       cashierCouponRejectedList.clear();
       for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        TransferModel transfer = TransferModel.fromJson(data);
+        cashierCouponRejectedList.add(transfer);
+      }
+      for (var doc in snapshot2.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         TransferModel transfer = TransferModel.fromJson(data);
         cashierCouponRejectedList.add(transfer);
@@ -19662,7 +19702,8 @@ class CashierProvider with ChangeNotifier {
     required int receivedQty,
     required String staffName,
     required String staffId,
-  }) async {
+  })
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cashierName = prefs.getString('userName') ?? "Unknown";
@@ -19742,7 +19783,8 @@ class CashierProvider with ChangeNotifier {
     required String cashierId,
     required DateTime startOfDay,
     required DateTime endOfDay,
-  }) async {
+  })
+  async {
     try {
       print("staffId.........." + staffId);
       print("cashierId.........." + cashierId);
@@ -19781,7 +19823,8 @@ class CashierProvider with ChangeNotifier {
     required String regionId,
     required DateTime startOfDay,
     required DateTime endOfDay,
-  }) async {
+  })
+  async {
     try {
       couponReceivedEditDone.clear();
       couponReceivedQuantity.clear();

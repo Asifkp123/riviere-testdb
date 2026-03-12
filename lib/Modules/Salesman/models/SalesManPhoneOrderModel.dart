@@ -28,7 +28,7 @@ class SalesManPhoneOrderModel {
   String cancelType;
   DateTime dateTime;
   String whatsappNumber;
-  String serviceDay;
+  List<dynamic> serviceDay;
   String email;
   String location;
   String street;
