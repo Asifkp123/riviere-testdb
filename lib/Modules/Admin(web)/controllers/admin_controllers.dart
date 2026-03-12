@@ -16374,24 +16374,76 @@ print("waterPrice124");
   bool isUpdatingCustomer = false;
   /// ---------------- Controllers ----------------
   final TextEditingController nameController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController whatsappController = TextEditingController();
   final TextEditingController priceController = TextEditingController();
   final TextEditingController vatAmountController = TextEditingController();
-  String taxCategory="INCLUDING";
 
+  List<TextEditingController> customerPhoneControllers = [
+    TextEditingController()
+  ];
+  String taxCategory="INCLUDING";
+  void loadCustomerPhones(CustomerReportModel customer) {
+
+    phoneController.text = customer.customerPhone;
+    whatsappController.text = customer.whatsappNumber;
+
+    customerPhoneControllers.clear();
+
+    List<String> phones = List.from(customer.customerPhoneNumbers);
+
+    /// remove primary phone
+    phones.remove(customer.customerPhone);
+
+    for (var phone in phones) {
+      customerPhoneControllers.add(TextEditingController(text: phone));
+    }
+
+    if (customerPhoneControllers.isEmpty) {
+      customerPhoneControllers.add(TextEditingController());
+    }
+
+    notifyListeners();
+  }
   /// ---------------- INIT EDIT DATA ----------------
   void initCustomerEdit(CustomerReportModel customer) {
 
     nameController.text = customer.customerName;
+    whatsappController.text = customer.whatsappNumber;
+    phoneController.text = customer.customerPhone;
     priceController.text = customer.customerPrice.toString();
-    taxCategory = customer.taxCategory; // can be null
-    customerStatus = customer.customerStatus; // can be null
-    print(customer.taxCategory);
-    print(taxCategory);
-    print("fffffffffffffssssssss");
+
+    taxCategory = customer.taxCategory;
+    customerStatus = customer.customerStatus;
+
+    /// clear existing alternate controllers
+    customerPhoneControllers.clear();
+
+    /// copy phone array
+    List<String> phones = List<String>.from(customer.customerPhoneNumbers);
+
+    /// remove primary phone
+    phones.remove(customer.customerPhone);
+
+    /// create controllers for alternate numbers
+    for (var phone in phones) {
+      customerPhoneControllers.add(TextEditingController(text: phone));
+    }
+
+    /// ensure at least one field exists
+    if (customerPhoneControllers.isEmpty) {
+      customerPhoneControllers.add(TextEditingController());
+    }
+
+    print("Primary Phone: ${customer.customerPhone}");
+    print("Alternate Phones: $phones");
+
     notifyListeners();
   }
   void clearCustomerEdit() {
     nameController.clear();
+    phoneController.clear();
+    whatsappController.clear();
     priceController.clear();
     vatAmountController.clear();
     taxCategory = "INCLUDING";
@@ -16441,10 +16493,36 @@ print("waterPrice124");
       customerStatus == null || customerStatus!.isEmpty
           ? "ACTIVE"
           : customerStatus!;
+  List<String> getAllPhones() {
+
+    List<String> phones = [];
+
+    /// primary phone
+    phones.add(phoneController.text);
+
+    /// alternate phones
+    for (var controller in customerPhoneControllers) {
+      if (controller.text.trim().isNotEmpty) {
+        phones.add(controller.text.trim());
+      }
+    }
+
+    /// remove duplicates
+    phones = phones.toSet().toList();
+
+    return phones;
+  }void removePhoneField(int index) {
+    customerPhoneControllers.removeAt(index);
+    notifyListeners();
+  }void addNewPhoneField() {
+    if (customerPhoneControllers.length < 3) {
+      customerPhoneControllers.add(TextEditingController());
+    }
+    notifyListeners();
+  }
   Future<void> updateCustomerDetails({
     required String customerId,
     required String customerName,
-    required String customerPhone,
     required String region,
     required String location,
     required String buildingName,
@@ -16452,18 +16530,29 @@ print("waterPrice124");
     required double? customerPrice,
     required String customerStatus,
   }) async {
+
     try {
+
       isUpdatingCustomer = true;
       notifyListeners();
 
+      List<String> phones = getAllPhones();
+
       await db.collection("CUSTOMERS").doc(customerId).set({
+
         "CUSTOMER_NAME": customerName,
+        "CUSTOMER_PHONE": phoneController.text,
+        "WHATSAPP_NUMBER": whatsappController.text,
+
+        "CUSTOMER_PHONE_NUMBERS": phones,
+
         "CUSTOMER_PRICE": customerPrice,
         "CUSTOMER_TAX_CATEGORY": taxCategory,
         "CUSTOMER_STATUS": customerStatus,
+
         "SEARCHABLE_FIELD": generateTrigrams(
           customerName,
-          customerPhone,
+          phoneController.text,
           location,
           buildingName,
           region,
@@ -16472,32 +16561,23 @@ print("waterPrice124");
           "",
           "",
           "",
-        ),// 🔥 INCLUDING / EXCLUDING / null
+        ),
+
         "UPDATED_AT": FieldValue.serverTimestamp(),
+
       }, SetOptions(merge: true));
 
-      int index = customersReportList
-          .indexWhere((c) => c.customerId == customerId);
-
-      if (index != -1) {
-        customersReportList[index] =
-            customersReportList[index].copyWith(
-              customerName: customerName,
-              customerPrice: customerPrice,
-              taxCategory: taxCategory,
-              customerStatus: customerStatus,
-            );
-      }
-
-      filterCustomersReportList = List.from(customersReportList);
     } catch (e) {
-      debugPrint("❌ Update customer error: $e");
+
+      debugPrint("Update error $e");
+
     } finally {
+
       isUpdatingCustomer = false;
       notifyListeners();
+
     }
   }
-
 
 
   Future<void> fetchInitialCustomersReport({
