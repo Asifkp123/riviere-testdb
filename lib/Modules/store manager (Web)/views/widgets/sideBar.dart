@@ -27,7 +27,7 @@ class Sidebar extends StatelessWidget {
 
     return Consumer2<StoreManagerWebProvider,DbProviderForStoreOperator>(builder: (context1, value,dbpro, child) {
       return Container(
-        padding: EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
@@ -35,7 +35,7 @@ class Sidebar extends StatelessWidget {
               color: Colors.black.withOpacity(0.1),
               spreadRadius: 1,
               blurRadius: 2,
-              offset: Offset(0, 3), // changes position of shadow
+              offset: const Offset(0, 3), // changes position of shadow
             ),
           ],
         ),
@@ -56,8 +56,10 @@ class Sidebar extends StatelessWidget {
                     label: 'Route',
                     selected: sidebarProvider.selectedIndex == 0,
                     onTap: () {
-                       value.getStoreManagerApprovalPendingRoute();
-                       value.getStoreManagerApprovalPendingExecutive();
+                      Future.wait([
+                        value.getStoreManagerApprovalPendingRoute(),
+                        value.getStoreManagerApprovalPendingExecutive(),
+                      ]);
                       sidebarProvider.setSelectedIndex(0);
                       sidebarProvider.routeVisible = true;
                     }),
@@ -82,13 +84,13 @@ class Sidebar extends StatelessWidget {
                     label: 'Inventory Transfer',
                     selected: sidebarProvider.selectedIndex == 2,
                     onTap: () {
-                      print("jjjjjjjjjjjjjjjjjjjjjjjjjjjjjj");
-                      value.fetchRegionCoupons();
                       sidebarProvider.setSelectedIndex(2);
-                      value.getWarehousePending();
-                      value.getWarehouseApproved();
-                      value.fetchVendors();
-
+                      Future.wait([
+                        value.fetchRegionCoupons(),
+                        value.getWarehousePending(),
+                        value.getWarehouseApproved(),
+                        value.fetchVendors(),
+                      ]);
                     }),
                 SidebarItem(
                   unselectedicon:
@@ -97,10 +99,12 @@ class Sidebar extends StatelessWidget {
                   label: 'Transfer Report',
                   selected: sidebarProvider.selectedIndex == 3,
                   onTap: () {
-                    value. calculateTotalPages();
-                    value.calculateTotalPagesInvetry('Inventory In');
-                    value.fetchAllStoreTransferReport();
-                    value. getInventoryInOutReports("Inventory In");
+                    Future.wait([
+                    value. calculateTotalPages(),
+                    value.calculateTotalPagesInvetry('Inventory In'),
+                    value.fetchAllStoreTransferReport(),
+                    value. getInventoryInOutReports("Inventory In"),
+                    ]);
                     sidebarProvider.setSelectedIndex(3);
                   }
                 ),
@@ -156,10 +160,11 @@ class Sidebar extends StatelessWidget {
                     onTap: ()  {
                       StoreManagerNotificationProvider storeManagerNotificationProvider =
                       Provider.of<StoreManagerNotificationProvider>(context, listen: false);
-            
-                       storeManagerNotificationProvider.fetchAdminNotifications();
-                      storeManagerNotificationProvider.fetchLowStockProducts();
-                      storeManagerNotificationProvider.changeNotificationStatus();
+                      Future.wait([
+                       storeManagerNotificationProvider.fetchAdminNotifications(),
+                      storeManagerNotificationProvider.fetchLowStockProducts(),
+                      storeManagerNotificationProvider.changeNotificationStatus(),
+                      ]);
                       // DateTime today = DateTime.now();
                       sidebarProvider.setSelectedIndex(8);
                       // value.getDeliveryOrder(today);
@@ -186,8 +191,10 @@ class Sidebar extends StatelessWidget {
 
                     sidebarProvider.setSelectedIndex(10);
                     sidebarProvider.routeVisible = false;
-                    value.fetchCashiersForRegion();
-                    value.fetchRegionCoupons();
+                    Future.wait([
+                    value.fetchCashiersForRegion(),
+                    value.fetchRegionCoupons(),
+                    ]);
                   },
                 ),
                 SidebarItem(
@@ -210,7 +217,7 @@ class Sidebar extends StatelessWidget {
                   },
                   child: Row(
                     children: [
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 20,
                         backgroundColor: Colors.white,
                         backgroundImage: AssetImage('assets/person.png'),
