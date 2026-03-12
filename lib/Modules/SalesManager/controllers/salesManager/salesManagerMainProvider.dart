@@ -1,6 +1,9 @@
+// ignore_for_file: file_names, avoid_print, unused_local_variable
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:developer' as developer;
+import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -279,7 +282,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   // add Customer .............
   Future<void> addCustomersBySalesManager(
       String addedname, String addedphone, String addedRegion) async {
-    String customerId = "SM" + DateTime.now().millisecondsSinceEpoch.toString();
+    String customerId = "SM${DateTime.now().millisecondsSinceEpoch}";
     await getAddCustomerCategory();
 
     Map<String, dynamic> addCustomerDetails = {
@@ -662,7 +665,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       String addedPhone, String addedRegion) async {
     if (customerBuildingLocationController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text("Please select a building location"),
           backgroundColor: redF0303,
         ),
@@ -693,7 +696,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         customerStreetName.text.isEmpty ||
         customerLandmark.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Please fill all the required details before saving.'),
           backgroundColor: redF0303,
         ),
@@ -706,7 +709,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     back(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Text('Customer added successfully!'),
         backgroundColor: greenE100,
       ),
@@ -1926,7 +1929,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate =
-        firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     QuerySnapshot salesSnapshot = await db
         .collection("ENQUIRIES")
         .where("REGION_ID", isEqualTo: regionId)
@@ -3990,9 +3993,13 @@ class SalesManagerMainProvider with ChangeNotifier {
     required DateTime endDate,
   }) async {
     try {
-      print("Starting fetchProductSalesReportForSm...");
-      print("Region: $regionName (ID: $regionId)");
-      print("Date Range: ${startDate.toString()} - ${endDate.toString()}");
+      log("Starting fetchProductSalesReportForSm...");
+      log("Region: $regionName (ID: $regionId)");
+      log("Date Range: ${startDate.toString()} - ${endDate.toString()}");
+
+      // Store region context for filter re-triggers
+      _productWiseSalesReportRegionId = regionId;
+      _productWiseSalesReportRegionName = regionName;
 
       productReportIsLoadingForSm = true;
       productReportPetBottlesForSm.clear();
@@ -4119,13 +4126,35 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // Step 3: Fetch bills data
       // print("Fetching bills data...");
-      final billSnapshot = await db
-          .collection("BILLS")
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .orderBy("ADDED_BY_DATE", descending: true)
-          .get();
+      Query<Map<String, dynamic>> billQuery = db.collection("BILLS");
+
+      billQuery = billQuery.where("REGION_ID", isEqualTo: regionId);
+      billQuery =
+          billQuery.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate);
+      billQuery =
+          billQuery.where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
+      // // Only include bills created by SALESMAN or DRIVER
+      // billQuery = billQuery
+      //     .where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
+
+      // Apply route or executive filter
+
+      if (selectedNewEnquiryRouteForProductWiseSalesReport.isNotEmpty) {
+        log("Selected Route: $selectedNewEnquiryRouteForProductWiseSalesReport");
+        billQuery = billQuery
+            .where("ROUTE_NUMBER",
+                isEqualTo: selectedNewEnquiryRouteForProductWiseSalesReport)
+            .where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
+      } else if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+          .isNotEmpty) {
+        log("Selected Executive: $selectedNewEnquiryExecutiveIdForProductWiseSalesReport");
+        billQuery = billQuery.where("ADDED_BY_ID",
+            isEqualTo: selectedNewEnquiryExecutiveIdForProductWiseSalesReport);
+      }
+
+      final billSnapshot =
+          await billQuery.orderBy("ADDED_BY_DATE", descending: true).get();
 
       // print("Found ${billSnapshot.docs.length} bills");
 
@@ -5431,7 +5460,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
           ),
           backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
@@ -5447,7 +5476,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
           ),
           backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -5466,7 +5495,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
           ),
           backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -10105,11 +10134,13 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     Map<String, dynamic> updateData = {};
 
-    if (requestFrom == "EXTRA_MFOC") {
+    if (requestFrom == "EXTRA_MFOC" || requestFrom == "ENQUIRY") {
       updateData = {
         'EXTRA_MFOC_REQUEST_STATUS': 'YES',
         'EXTRA_MFOC_REQUESTED': finalBottleCount,
+        'MARKETING_FOC_STATUS' :  'APPROVED',
       };
+
     } else {
       updateData = {
         'APPROVED_MARKETING_FOC_BOTTLES': totalBottleCount,
@@ -10324,8 +10355,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void selectedEnquiries(String type, String regionId) {
-    _selectedEnquiriesType = type;
+  void clearFilter() {
     enquiryFromDate = "";
     enquiryToDate = "";
     enquiryFromDateTime = null;
@@ -10333,11 +10363,24 @@ class SalesManagerMainProvider with ChangeNotifier {
     selectedNewEnquiryRoute = '';
     selectedNewEnquiryExecutiveId = '';
     selectedNewEnquiryFilterName = '';
+    notifyListeners();
+  }
+
+  void selectedEnquiries(String type, String regionId) {
+    _selectedEnquiriesType = type;
+    // enquiryFromDate = "";
+    // enquiryToDate = "";
+    // enquiryFromDateTime = null;
+    // enquiryToDateTime = null;
+    // selectedNewEnquiryRoute = '';
+    // selectedNewEnquiryExecutiveId = '';
+    // selectedNewEnquiryFilterName = '';
     DateTime startDate = DateTime(
         homeSelectedDate.year, homeSelectedDate.month, homeSelectedDate.day);
     DateTime endDate = startDate.add(
         const Duration(hours: 23, minutes: 59, seconds: 59, milliseconds: 999));
-    fetchEnquiries(regionId, startDate, endDate);
+    fetchEnquiries(regionId, enquiryFromDateTime ?? startDate,
+        enquiryToDateTime ?? endDate);
     notifyListeners();
   }
 
@@ -10374,6 +10417,71 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
     _triggerFetchEnquiries();
+  }
+
+  ///product wise sales report
+  String selectedNewEnquiryRouteForProductWiseSalesReport = '';
+  String selectedNewEnquiryExecutiveIdForProductWiseSalesReport = '';
+  String selectedNewEnquiryFilterNameForProductWiseSalesReport = '';
+
+  // Store current fetch params so the trigger can re-fire the fetch
+  String _productWiseSalesReportRegionId = '';
+  String _productWiseSalesReportRegionName = '';
+
+  void clearProductWiseSalesReportFilters() {
+    selectedNewEnquiryRouteForProductWiseSalesReport = '';
+    selectedNewEnquiryExecutiveIdForProductWiseSalesReport = '';
+    selectedNewEnquiryFilterNameForProductWiseSalesReport = '';
+    notifyListeners();
+   
+  }
+
+  void filterEnquiriesByRouteForProductWiseSalesReport(
+      RouteOrExecutiveModel? suggestion) {
+    if (suggestion == null) {
+      // Pressing X — only clear route variables
+      selectedNewEnquiryRouteForProductWiseSalesReport = '';
+    } else {
+      // New selection — set route and clear executive
+      selectedNewEnquiryRouteForProductWiseSalesReport = suggestion.displayName;
+      selectedNewEnquiryExecutiveIdForProductWiseSalesReport = '';
+      selectedNewEnquiryFilterNameForProductWiseSalesReport = '';
+    }
+    notifyListeners();
+    _triggerFetchEnquiriesForProductWiseSalesReport();
+  }
+
+  void filterEnquiriesByExecutiveForProductWiseSalesReport(
+      RouteOrExecutiveModel? suggestion) {
+    if (suggestion == null) {
+      // Pressing X — only clear executive variables
+      selectedNewEnquiryExecutiveIdForProductWiseSalesReport = '';
+      selectedNewEnquiryFilterNameForProductWiseSalesReport = '';
+    } else {
+      // New selection — set executive and clear route
+      selectedNewEnquiryExecutiveIdForProductWiseSalesReport = suggestion.id;
+      selectedNewEnquiryFilterNameForProductWiseSalesReport =
+          suggestion.displayName;
+      selectedNewEnquiryRouteForProductWiseSalesReport = '';
+    }
+    notifyListeners();
+    _triggerFetchEnquiriesForProductWiseSalesReport();
+  }
+
+  void _triggerFetchEnquiriesForProductWiseSalesReport() {
+    if (salesReportFromDateTime == null) return;
+    DateTime startDate = DateTime(salesReportFromDateTime!.year,
+        salesReportFromDateTime!.month, salesReportFromDateTime!.day);
+    DateTime endDate = salesReportToDateTime != null
+        ? DateTime(salesReportToDateTime!.year, salesReportToDateTime!.month,
+            salesReportToDateTime!.day, 23, 59, 59, 999)
+        : startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    fetchProductSalesReportForSm(
+      regionId: _productWiseSalesReportRegionId,
+      regionName: _productWiseSalesReportRegionName,
+      startDate: startDate,
+      endDate: endDate,
+    );
   }
 
   void _triggerFetchEnquiries() {
@@ -11237,7 +11345,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       final customersRef = FirebaseFirestore.instance.collection("ENQUIRIES");
       QuerySnapshot querySnapshot;
       print(status);
@@ -11834,7 +11942,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
+            colorScheme: const ColorScheme.light(
               primary: Colors.blue,
               onPrimary: Colors.white,
               onSurface: Colors.black,

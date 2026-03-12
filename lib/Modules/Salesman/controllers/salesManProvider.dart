@@ -2047,7 +2047,7 @@ class SalesManProvider extends ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
-            
+
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -4800,6 +4800,7 @@ print('ffffffffffffff');
 
   void initializeSelectedProductsFromCustomer(
       Map<String, dynamic> customerProducts) {
+    ///wwwwwwwwwwwwwwwwwww
     // First clear existing selections to be safe
     for (var p in petBottlesWithTissueList) {
       p.isSelected = false;
@@ -5145,7 +5146,7 @@ print('ffffffffffffff');
       return;
     }
     log("6.1.24: RULE 1 PASSED - Coupon units within limit");
-    
+
     // ❗ RULE 2: ENTERED amounts MUST match calculated total
     log("6.1.25: RULE 2 - Checking if totalEntered (${totalEntered.toStringAsFixed(2)}) == grandTotal (${grandTotal.toStringAsFixed(2)})");
     if (totalEntered.toStringAsFixed(2) != grandTotal.toStringAsFixed(2)) {
@@ -5451,8 +5452,7 @@ print('ffffffffffffff');
 
     // LOST AGREEMENT — FACILITY (Taxable)
     log("5.1.30: Calculating LOST AGREEMENT - FACILITY (Taxable)");
-    double lostFacility =
-        fiveGallonLostFacility * customerData.fiveGallonBottle.depositPrice;
+    double lostFacility = (fiveGallonLostFacility + lostFocQuantity) * customerData.fiveGallonBottle.depositPrice;
     log("5.1.31: lostFacility = $lostFacility");
 
     double lostItemsFacility = getSelectedLostAgreementItems()
@@ -5720,6 +5720,8 @@ print('ffffffffffffff');
     }
   }
 
+
+///asif newwww
   Future<void> decrementProduct(
       BuildContext context, ProductModel item, List<String> stockId) async {
     // 🔒 Prevent multiple simultaneous calls
@@ -5826,7 +5828,7 @@ print('ffffffffffffff');
         petBottlesWithTissueList[index].focCount.toString();
     notifyListeners();
   }
-
+///sreeee
   Future<void> decrementProductFoc(
     BuildContext context,
     String productName,
@@ -8394,10 +8396,10 @@ print('ffffffffffffff');
         }
 
         if((customerData.extraRequestedMFOCCount??0)>0){
-          salesMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedCount;
+          salesMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedMFOCCount??0;
           salesMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
 
-          agreementMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedCount;
+          agreementMap['EXTRA_APPROVED_MFOC_COUNT'] = customerData.extraRequestedMFOCCount??0;
           agreementMap["IS_EXTRA_APPROVED_MFOC_BILL"]='YES';
         }
         break;
@@ -8830,6 +8832,7 @@ print('ffffffffffffff');
     fiveGallonLostDeposit = 0;
     lostAgreementGrandTotal = 0;
     lostFiveGallonTotalPrice = 0;
+    lostFocQuantity = 0;
     for (var element in lostAccessoriesList) {
       element.salesCount = 0;
     }
@@ -11862,13 +11865,14 @@ print('ffffffffffffff');
           damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int emptyDamage =
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      final int totalMFocDeduction =
+          totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
 
       print(mfocBottleCount);
       final int updatedFilledStock = actualFilledGallonStock -
-          (filledSoldCount + filledDamage + focBottleCount + mfocBottleCount);
+          (filledSoldCount + filledDamage + focBottleCount + mfocBottleCount + totalMFocDeduction);
       print("mfocBottleCount - FOC $focBottleCount ${customerData?.extraRequestedCount!} KRKNF $updatedFilledStock");
-      final int totalMFocDeduction =
-          totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
+
       // final int updatedEmptyStock =
       //     actualEmptyGallonStock + (returnBottleCount - emptyDamage)  - (customerData?.extraRequestedCount??0);
       final int totalFocDeduction =
@@ -11876,7 +11880,7 @@ print('ffffffffffffff');
 
       final int updatedEmptyStock =
           actualEmptyGallonStock + (returnBottleCount - emptyDamage)
-              - totalFocDeduction ;
+              - totalFocDeduction + totalMFocDeduction;
 
       print('$totalMFocDeduction Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
 
@@ -17551,7 +17555,29 @@ print("Region ID for Algolia Search: $regionId");
     notifyListeners();
   }
 
+/// foc lost section................
 
+  int lostFocQuantity = 0;
+
+  void incrementLostFoc(int approvedFocBottles, CustomerDetailsModel customerData) {
+    double depositPrice = customerData.fiveGallonBottle.depositPrice;
+    if (lostFocQuantity < approvedFocBottles) {
+      lostFocQuantity++;
+      lostFiveGallonTotalPrice = (fiveGallonLostFacility + lostFocQuantity) * depositPrice;
+      lostGrandTotal();
+    }
+    notifyListeners();
+  }
+
+  void decrementLostFoc(CustomerDetailsModel customerData) {
+    double depositPrice = customerData.fiveGallonBottle.depositPrice;
+    if (lostFocQuantity > 0) {
+      lostFocQuantity--;
+      lostFiveGallonTotalPrice = (fiveGallonLostFacility + lostFocQuantity) * depositPrice;
+      lostGrandTotal();
+    }
+    notifyListeners();
+  }
 
 
 
