@@ -4797,6 +4797,23 @@ Widget _buildItemsTable(
                 'net': itemNet,
               };
             }
+            final double productFoc = (item['FOC'] ?? 0).toDouble();
+            if (productFoc > 0 && (item['CATEGORY'] ?? '') == 'Pet Bottles') {
+              final focKey = '$itemName-FOC';
+              if (groupedData.containsKey(focKey)) {
+                groupedData[focKey]!['qty'] += productFoc;
+              } else {
+                groupedData[focKey] = {
+                  'item': itemName,
+                  'mode': 'FOC',
+                  'qty': productFoc,
+                  'price': 0,
+                  'taxable': 0,
+                  'vat': 0,
+                  'net': 0,
+                };
+              }
+            }
           }
         }
       }
