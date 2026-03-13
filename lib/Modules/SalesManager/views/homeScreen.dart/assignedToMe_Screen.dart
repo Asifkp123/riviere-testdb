@@ -75,9 +75,9 @@ class AssignedToMeScreen extends StatelessWidget {
 
 
                         if (routeNo.isNotEmpty) {
-                          salesManagerProvider.fetchCustomerTask(addedById, routeNo.first);
+                          salesManagerProvider.fetchCustomerTask(addedById);
                         } else {
-                          salesManagerProvider.fetchCustomerTask(addedById, "");
+                          salesManagerProvider.fetchCustomerTask(addedById);
                         }
                       } else if (index == 1) {
                         salesManagerProvider.fetchCustomerTaskAssigned(addedById);

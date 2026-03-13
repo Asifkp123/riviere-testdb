@@ -474,6 +474,11 @@ print("generate otp $generatedOTP");
 
       await prefs.setStringList('routeNo', List<String>.from(map["STAFF_ROUTE"] ?? []));
 
+      List<String> routeNo = prefs.getStringList('routeNo') ?? [];
+print(routeNo);
+print("routeNorouteNorouteNorouteNo");
+
+
 
     prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
