@@ -306,7 +306,7 @@ class CashierCouponListWidget extends StatelessWidget {
                               fontweight: wt500,
                             ),
                             Text_Widget(
-                              text: value.formatTime(transfer.addedDate ?? 'No Date'),
+                              text: value.formatDate(transfer.addedDate ?? 'No Date'),
                               fontSize: font14,
                               fontweight: wt500,
                             ),

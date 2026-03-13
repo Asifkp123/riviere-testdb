@@ -16291,6 +16291,13 @@ class CashierProvider with ChangeNotifier {
     }
     return 'No Time';
   }
+  String formatDate(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('dd/MM/yy').format(date);
+    }
+    return 'No Date';
+  }
 
   Future<void> getCashierPendingCoupons(String cashierId) async {
     if (isLoadingCouponPending) return;
