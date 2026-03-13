@@ -2305,7 +2305,7 @@ class DriverProvider with ChangeNotifier {
         print("Sales return bottles: $returnQty");
 
         /// Extra Approved FOC
-        final extraFoc = (salesData['RETURN_BOTTLES'] ?? 0) as int;
+        final extraFoc = (salesData['EXTRA_APPROVED_FOC_COUNT'] ?? 0) as int;
         totalFocDeduction += extraFoc;
 
         /// PRODUCTS - AGREEMENT_TYPE calculation
