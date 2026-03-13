@@ -20657,7 +20657,31 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool isPriceValid() {
     double enteredPrice =
         double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0.0;
-    return enteredPrice >= regionWaterPrice;
+    
+    // Check 5 Gallon Price - restore original behavior (>=)
+    if (enteredPrice < regionWaterPrice) {
+      return false;
+    }
+
+    // Check Pet Bottle Prices and FOC if applicable
+    if (isPetBottleCustomer) {
+      for (var product in petBottleList) {
+        if (product.isSelected) {
+          // Strict Price check - maintain strict equality
+          double fetched = product.fetchedPrice ?? product.price;
+          if ((product.price - fetched).abs() > 0.01) {
+            return false;
+          }
+
+          // FOC check - hide continue button if FOC > 0
+          if (product.focCount > 0) {
+            return false;
+          }
+        }
+      }
+    }
+
+    return true;
   }
 
   String _previousPrice = "";

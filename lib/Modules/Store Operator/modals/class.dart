@@ -279,7 +279,7 @@ class TransferModel {
   String? transferToCashierId;
   String? transferToCashierName;
   List? coupons;
-
+  String? transferToStaffName;
   TransferModel({
     this.id,
     this.transferId,
@@ -306,6 +306,7 @@ class TransferModel {
     this.transferToCashierId,
     this.transferToCashierName,
     this.coupons,
+    this.transferToStaffName,
   });
 
   factory TransferModel.fromJson(Map data) {
@@ -351,6 +352,7 @@ class TransferModel {
         transferToCashierId: safeGet(data['TRANSFER_TO_CASHIER_ID']),
         transferToCashierName: safeGet(data['TRANSFER_TO_CASHIER_NAME']),
         coupons: data['COUPONS'] ?? [],
+        transferToStaffName: safeGet(data['TRANSFER_TO_STAFF_NAME']),
       );
     } catch (e, stackTrace) {
       print("Error in TransferModel.fromJson: $e");
@@ -385,6 +387,8 @@ class TransferModel {
         'TRANSFER_TO_CASHIER_ID': transferToCashierId,
         'TRANSFER_TO_CASHIER_NAME': transferToCashierName,
         'COUPONS': coupons,
+        'TRANSFER_TO_STAFF_NAME': transferToStaffName,
+
       };
     } catch (e) {
       print("Error in TransferModel.toJson: $e");

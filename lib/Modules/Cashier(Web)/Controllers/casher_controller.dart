@@ -16296,29 +16296,38 @@ class CashierProvider with ChangeNotifier {
     if (isLoadingCouponPending) return;
     isLoadingCouponPending = true;
     notifyListeners();
-
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
-          .where("TRANSFER_STATUS", isEqualTo: "Pending")
-          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .orderBy('ADDED_DATE', descending: true)
-          .get();
+      final results = await Future.wait([
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("ADDED_BY", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+      ]);
 
       cashierCouponPendingList.clear();
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        TransferModel transfer = TransferModel.fromJson(data);
-        cashierCouponPendingList.add(transfer);
-      }
+      cashierCouponPendingList.addAll(
+        results.expand((snapshot) => snapshot.docs).map(
+              (doc) => TransferModel.fromJson(doc.data() as Map<String, dynamic>),
+        ),
+      );
     } catch (e) {
       print("Error fetching pending coupons: $e");
     } finally {
@@ -16331,29 +16340,38 @@ class CashierProvider with ChangeNotifier {
     if (isLoadingCouponApproved) return;
     isLoadingCouponApproved = true;
     notifyListeners();
-
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
-          .where("TRANSFER_STATUS", isEqualTo: "Approved")
-          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .orderBy('ADDED_DATE', descending: true)
-          .get();
+      final results = await Future.wait([
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("ADDED_BY", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+      ]);
 
       cashierCouponApprovedList.clear();
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        TransferModel transfer = TransferModel.fromJson(data);
-        cashierCouponApprovedList.add(transfer);
-      }
+      cashierCouponApprovedList.addAll(
+        results.expand((snapshot) => snapshot.docs).map(
+              (doc) => TransferModel.fromJson(doc.data() as Map<String, dynamic>),
+        ),
+      );
     } catch (e) {
       print("Error fetching approved coupons: $e");
     } finally {
@@ -16366,29 +16384,39 @@ class CashierProvider with ChangeNotifier {
     if (isLoadingCouponRejected) return;
     isLoadingCouponRejected = true;
     notifyListeners();
-
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
-          .where("TRANSFER_STATUS", isEqualTo: "Rejected")
-          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .orderBy('ADDED_DATE', descending: true)
-          .get();
+      final results = await Future.wait([
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+            .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+            .where("ADDED_BY", isEqualTo: cashierId)
+            .where("ADDED_BY_TYPE", isEqualTo: "Cashier")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+      ]);
 
       cashierCouponRejectedList.clear();
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        TransferModel transfer = TransferModel.fromJson(data);
-        cashierCouponRejectedList.add(transfer);
-      }
+      cashierCouponRejectedList.addAll(
+        results.expand((snapshot) => snapshot.docs).map(
+              (doc) => TransferModel.fromJson(doc.data() as Map<String, dynamic>),
+        ),
+      );
     } catch (e) {
       print("Error fetching rejected coupons: $e");
     } finally {
@@ -19681,7 +19709,8 @@ class CashierProvider with ChangeNotifier {
     required int receivedQty,
     required String staffName,
     required String staffId,
-  }) async {
+  })
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cashierName = prefs.getString('userName') ?? "Unknown";
@@ -19761,7 +19790,8 @@ class CashierProvider with ChangeNotifier {
     required String cashierId,
     required DateTime startOfDay,
     required DateTime endOfDay,
-  }) async {
+  })
+  async {
     try {
       print("staffId.........." + staffId);
       print("cashierId.........." + cashierId);
@@ -19800,7 +19830,8 @@ class CashierProvider with ChangeNotifier {
     required String regionId,
     required DateTime startOfDay,
     required DateTime endOfDay,
-  }) async {
+  })
+  async {
     try {
       couponReceivedEditDone.clear();
       couponReceivedQuantity.clear();

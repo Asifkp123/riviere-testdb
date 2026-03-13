@@ -10,6 +10,8 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreem
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/DsrClearanceRequestsForSM_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/discountPrice_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 
 import '../../../../Constants/myColors.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
@@ -817,8 +819,15 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             builder: (context2, sPro, child) {
                           return InkWell(
                             onTap: () async {
+                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              List<String> routeNo = prefs.getStringList('routeNo') ?? [];
+
                               value.setRouteForAssignedToMeCategory("Pending");
-                              sPro.fetchCustomerTask(addedById);
+                              if (routeNo.isNotEmpty) {
+                                sPro.fetchCustomerTask(addedById, routeNo.first);
+                              } else {
+                                sPro.fetchCustomerTask(addedById, "");
+                              }
 
                               callNext(
                                   AssignedToMeScreen(

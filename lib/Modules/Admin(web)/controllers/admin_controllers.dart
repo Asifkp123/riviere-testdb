@@ -7129,6 +7129,7 @@ class AdminProvider with ChangeNotifier {
 
     pdf.addPage(
       pw.MultiPage(
+
         pageFormat: PdfPageFormat.a3.landscape,
         build: (context) {
           return [

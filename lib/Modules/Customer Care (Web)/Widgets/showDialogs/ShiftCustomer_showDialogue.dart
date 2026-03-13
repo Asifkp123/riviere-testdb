@@ -1890,28 +1890,24 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                   provider.notifyListeners();
                   provider.selectSingleRoleShiftLocation(index);
                   showLoaderDialog(context);
-                  if (provider
-                          .fetchShiftLocationJobRolesList[index].jobRollName ==
-                      'Route') {
+                  if (provider.fetchShiftLocationJobRolesList[index].jobRollName == 'Route') {
                     // Fetch routes from ROUTES collection
                     await provider.fetchRoutesData(context);
                     // Show route selection alert
                     hideLoader(context);
                     showRouteSelectionAlertForShiftCustomer(context, provider);
-                  } else if (provider
-                          .fetchShiftLocationJobRolesList[index].jobRollName ==
-                      'Sales Manager') {
+                  } else if (provider.fetchShiftLocationJobRolesList[index].jobRollName == 'Sales Manager') {
                     await provider.fetchSalesMangerData(
                         '', context, value.selectedCustomerRouteId);
                     print("im seletceddddddd ");
                     hideLoader(context);
                     selectStaffListShiftLocation(context, '');
                   }
-                  else if (provider.fetchShiftLocationJobRolesList[index].jobRollName == 'Sales Executive') {
-                    // await provider.fetchSalesExecutiveData('', context);
-                    hideLoader(context);
-                    selectStaffListShiftLocationSalesExecutive(context, '');
-                  }
+                  // else if (provider.fetchShiftLocationJobRolesList[index].jobRollName == 'Sales Executive') {
+                  //   // await provider.fetchSalesExecutiveData('', context);
+                  //   hideLoader(context);
+                  //   selectStaffListShiftLocationSalesExecutive(context, '');
+                  // }
                   else {
                     hideLoader(context);
                   }
