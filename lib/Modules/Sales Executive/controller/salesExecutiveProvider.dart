@@ -19935,19 +19935,33 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  updateCancelledResponse(String billId) async {
+  updateCancelledResponse(String billId,String customerId) async {
     final prefs = await SharedPreferences.getInstance();
     String loginUserId = prefs.getString('userId') ?? "";
     String loginUserName = prefs.getString('userName') ?? "";
     String loginPhoneNumber = prefs.getString('phoneNumber') ?? "";
     db.collection("BILLS").doc(billId).set({
       "RESPONSE_STATUS": "COMPLETED",
+      "SALES_EXECUTIVE_REMARK": cancelledResponseCt.text,
       "CUSTOMER_RESPONSE": cancelledResponseCt.text,
       "CUSTOMER_RESPONSE_UPDATE_BY": loginUserName,
       "CUSTOMER_RESPONSE_UPDATE_PHONE": loginPhoneNumber,
       "CUSTOMER_RESPONSE_UPDATE_ID": loginUserId,
       "CUSTOMER_RESPONSE_UPDATE_DATE": FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+
+    //store in customer remarks
+    db.collection("CUSTOMERS").doc(customerId).collection("DSR_REMARKS").doc(
+        DateTime.now().microsecondsSinceEpoch.toString()).set({
+      "REMARKS": cancelledResponseCt.text,
+      "CANCELLED_USER_TYPE": "Sales Executive",
+      "CANCELLED_USER": loginUserName,
+      "CANCELLED_USER_PHONE": loginPhoneNumber,
+      "CANCELLED_USER_DESIGNATION": "Sales Executive",
+      "CANCELLED_DATE": DateTime.now(),
+      "CANCELLED_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
+    }, SetOptions(merge: true));
+    log("Customer remarks added successfully ${customerId}");
     cancelledDeliveriesList.removeWhere((e) => e.billId == billId);
     cancelledDeliveriesCount--;
     notifyListeners();
