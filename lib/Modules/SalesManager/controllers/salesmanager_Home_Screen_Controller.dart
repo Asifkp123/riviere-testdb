@@ -421,8 +421,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-  Future fetchCustomerTask(String staffId,String routeNo) async {
-    print(routeNo);
+  Future fetchCustomerTask(String staffId) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -535,24 +534,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
 
 
-      QuerySnapshot snapshot7 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-        "OTHERCALL",
-        "TICKET",
-        "SERVICE_REQUEST",
-        "NEW_CONNECTION",
-        "SHIFT_LOCATION",
-        "ENQUIRY",
-        "PHONEORDER",
-      ])
-          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
-          .where("ASSIGNED_ROUTE", isEqualTo: routeNo)   // route match
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
-          .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
@@ -563,7 +545,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ...snapshot4.docs,
         ...snapshot5.docs,
         ...snapshot6.docs,
-        ...snapshot7.docs,
       ];
 
       for (var doc in allDocs) {
