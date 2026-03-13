@@ -3990,6 +3990,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           petBottleList[petIndex].isSelected = true;
           petBottleList[petIndex].salesCount = value.quantity;
           petBottleList[petIndex].plans = value.plans;
+          petBottleList[petIndex].price = value.price;
+          petBottleList[petIndex].priceController.text = value.price.toStringAsFixed(2);
           petBottleList[petIndex].productSaleQuantity.text =
               value.quantity.toString();
         }
