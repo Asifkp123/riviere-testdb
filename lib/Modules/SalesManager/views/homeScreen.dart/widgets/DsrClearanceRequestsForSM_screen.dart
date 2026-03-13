@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/dsr_clearance_remarks.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -819,26 +820,36 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                   // ),
 
                                   //remarks
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: black5454),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          "Remarks",
-                                          style: GoogleFonts.openSans(
-                                              color: black5454,
-                                              fontSize: font12,
-                                              fontWeight: wt500),
-                                        ),
-                                        const Icon(Icons.keyboard_arrow_right)
-                                      ],
+                                  GestureDetector(
+                                    onTap: () {
+                                      Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                DsrClearanceRemarks(),
+                                          ));
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: black5454),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            "Remarks",
+                                            style: GoogleFonts.openSans(
+                                                color: black5454,
+                                                fontSize: font12,
+                                                fontWeight: wt500),
+                                          ),
+                                          const Icon(Icons.keyboard_arrow_right)
+                                        ],
+                                      ),
                                     ),
                                   ),
                                   Row(
