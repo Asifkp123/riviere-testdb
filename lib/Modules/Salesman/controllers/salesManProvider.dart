@@ -1183,7 +1183,7 @@ class SalesManProvider extends ChangeNotifier {
       final results = await Future.wait([
         db
             .collection('CUSTOMERS')
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today)
             .where("SECTION", isEqualTo: section)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
