@@ -323,7 +323,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
       children: [
         // MAIN ROW
         InkWell(
-          onTap: hasDetails
+          onTap: hasDetails && !isFOC && !isMFOC
               ? () {
             setState(() {
               if (isExpanded) {
@@ -349,6 +349,8 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                     child: Text(
                       isTotal
                           ? ''
+                          : isFOC || isMFOC
+                          ? '${index + 1}'
                           : hasDetails
                           ? '${index + 1} ${isExpanded ? "▼" : "▶"}'
                           : '${index + 1}',
@@ -356,7 +358,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                         textStyle: TextStyle(
                           fontSize: 14,
                           fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
-                          color:  Colors.black,
+                          color: Colors.black,
                         ),
                       ),
                     ),
