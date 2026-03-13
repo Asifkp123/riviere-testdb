@@ -14532,8 +14532,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
             if (jobRollTitle == "Customer Care" ||
-                jobRollTitle == "Sales Manager" ||
-                jobRollTitle == "Sales Executive") {
+                jobRollTitle == "Sales Manager" ) {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
