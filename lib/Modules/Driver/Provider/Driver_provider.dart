@@ -2281,6 +2281,7 @@ class DriverProvider with ChangeNotifier {
 
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
+      int totalFocDeduction = 0;
       int focBottles = 0;
       final Map<String, int> salesProducts = {};
 
@@ -2302,6 +2303,10 @@ class DriverProvider with ChangeNotifier {
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
         print("Sales return bottles: $returnQty");
+
+        /// Extra Approved FOC
+        final extraFoc = (salesData['RETURN_BOTTLES'] ?? 0) as int;
+        totalFocDeduction += extraFoc;
 
         /// PRODUCTS - AGREEMENT_TYPE calculation
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
@@ -2398,8 +2403,8 @@ class DriverProvider with ChangeNotifier {
 
       // EMPTY bottles: increment
       if (emptyBottleId != null) {
-        finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles;
-        print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns)");
+        finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles - totalFocDeduction;
+        print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns) $totalFocDeduction FOC REDUCTION");
       }
 
       // PRODUCTS: AGREEMENT_TYPE based
