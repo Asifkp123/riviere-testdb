@@ -819,15 +819,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             builder: (context2, sPro, child) {
                           return InkWell(
                             onTap: () async {
-                              SharedPreferences prefs = await SharedPreferences.getInstance();
-                              List<String> routeNo = prefs.getStringList('routeNo') ?? [];
 
                               value.setRouteForAssignedToMeCategory("Pending");
-                              if (routeNo.isNotEmpty) {
-                                sPro.fetchCustomerTask(addedById, routeNo.first);
-                              } else {
-                                sPro.fetchCustomerTask(addedById, "");
-                              }
+                                sPro.fetchCustomerTask(addedById);
+
+
 
                               callNext(
                                   AssignedToMeScreen(
