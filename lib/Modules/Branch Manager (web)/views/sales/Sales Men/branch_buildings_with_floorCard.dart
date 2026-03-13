@@ -299,7 +299,7 @@ class FloorTile extends StatefulWidget {
 class _FloorTileState extends State<FloorTile> {
   @override
   Widget build(BuildContext context) {
-    final isExpanded = widget.provider.isFloorExpanded(widget.building.name, widget.floor.name);
+    final isExpanded = widget.provider.isFloorExpanded(  "${widget.building.buildingId}_${widget.building.buildingNumber}",widget.floor.name);
 
     return Column(
       children: [
@@ -307,7 +307,7 @@ class _FloorTileState extends State<FloorTile> {
         InkWell(
           onTap: (){
             setState(() {
-              widget.provider.toggleFloor(widget.building.name, widget.floor.name);
+              widget.provider.toggleFloor(  "${widget.building.buildingId}_${widget.building.buildingNumber}",widget.floor.name);
             });
           },
           child: Container(

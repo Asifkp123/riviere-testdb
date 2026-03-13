@@ -322,14 +322,19 @@ class FloorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isExpanded = provider.isFloorExpanded(building.name, floor.name);
-    return Padding(
+    final isExpanded = provider.isFloorExpanded(
+      "${building.buildingId}_${building.buildingNumber}",
+      floor.name,
+    );    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
       child: Column(
         children: [
           // Floor header (always visible)
           InkWell(
-            onTap: () => provider.toggleFloor(building.name, floor.name),
+            onTap: () => provider.toggleFloor(
+    "${building.buildingId}_${building.buildingNumber}",
+      floor.name,
+    ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
