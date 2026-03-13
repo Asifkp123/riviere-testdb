@@ -143,8 +143,15 @@ class SalesManPhoneOrderModel {
       dateTime,
       map["WHATSAPP_NUMBER"] ?? "",
       map["DELIVERY_DAY"] is List
-          ? (map["DELIVERY_DAY"] as List).join(', ')
-          : (map["DELIVERY_DAY"] ?? "").toString(),
+          ? map["DELIVERY_DAY"]
+          : (map["DELIVERY_DAY"] is String
+          ? map["DELIVERY_DAY"]
+          .toString()
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList()
+          : []),
       // map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] is String ? map["DELIVERY_DAY"].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       map["EMAIL_ID"] ?? "",
       map["LOCATION"] ?? "",
