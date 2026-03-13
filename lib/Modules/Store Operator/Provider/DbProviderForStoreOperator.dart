@@ -21,15 +21,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   DbProviderForStoreOperator() {
     // fetchSalesExecutives();
-    getAssignedRoutesForReport();
-    getAllProducts();
+    Future.wait([
+    getAssignedRoutesForReport(),
+    getAllProducts(),
     // getAllStaffDetails();
     // getPendingData();
     // getApprovedData();
-    getAllProductsNameForReport();
-    reloadStockTransferDataLists();
-    getTransferReport();
-    loadProductNames();
+    getAllProductsNameForReport(),
+    reloadStockTransferDataLists(),
+    getTransferReport(),
+    loadProductNames(),
+    ]);
     // getNotification();
     // getPendingData();
     // getStockTranfer();

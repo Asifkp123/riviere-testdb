@@ -14532,8 +14532,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
             if (jobRollTitle == "Customer Care" ||
-                jobRollTitle == "Sales Manager" ||
-                jobRollTitle == "Sales Executive") {
+                jobRollTitle == "Sales Manager" ) {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -23388,43 +23387,59 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  String getNextDeliveryDate(String serviceDay) {
+  String getNextDeliveryDate(String serviceDayString) {
+    if (serviceDayString == "-" || serviceDayString.trim().isEmpty) return "-";
+
     // Map service day string to weekday number (Mon = 1, Sun = 7)
+    // Use lowercase keys for case-insensitive lookup
     final Map<String, int> weekdayMap = {
-      "Monday": DateTime.monday,
-      "Tuesday": DateTime.tuesday,
-      "Wednesday": DateTime.wednesday,
-      "Thursday": DateTime.thursday,
-      "Friday": DateTime.friday,
-      "Saturday": DateTime.saturday,
-      "Sunday": DateTime.sunday,
+      "monday": DateTime.monday,
+      "tuesday": DateTime.tuesday,
+      "wednesday": DateTime.wednesday,
+      "thursday": DateTime.thursday,
+      "friday": DateTime.friday,
+      "saturday": DateTime.saturday,
+      "sunday": DateTime.sunday,
     };
 
-    if (!weekdayMap.containsKey(serviceDay)) {
-      throw ArgumentError("Invalid service day: $serviceDay");
+    List<String> days = serviceDayString.split(",")
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.isNotEmpty)
+        .toList();
+        
+    if (days.isEmpty) return "-";
+    
+    DateTime now = DateTime.now();
+    // Use reset time to compare only dates
+    DateTime today = DateTime(now.year, now.month, now.day);
+    DateTime? soonestDate;
+
+    for (String day in days) {
+      if (!weekdayMap.containsKey(day)) continue;
+
+      int todayWeekday = today.weekday; // 1 = Monday, ... 7 = Sunday
+      int serviceWeekday = weekdayMap[day]!;
+
+      DateTime nextDate;
+
+      if (todayWeekday == serviceWeekday) {
+        nextDate = today;
+      } else if (todayWeekday < serviceWeekday) {
+        int diff = serviceWeekday - todayWeekday;
+        nextDate = today.add(Duration(days: diff));
+      } else {
+        int diff = (7 - todayWeekday) + serviceWeekday;
+        nextDate = today.add(Duration(days: diff));
+      }
+
+      if (soonestDate == null || nextDate.isBefore(soonestDate)) {
+        soonestDate = nextDate;
+      }
     }
 
-    DateTime today = DateTime.now();
-    int todayWeekday = today.weekday; // 1 = Monday, ... 7 = Sunday
-    int serviceWeekday = weekdayMap[serviceDay]!;
+    if (soonestDate == null) return "-";
 
-    DateTime nextDate;
-
-    if (todayWeekday == serviceWeekday) {
-      // If today is the service day, return today's date
-      nextDate = DateTime(today.year, today.month, today.day);
-    } else if (todayWeekday < serviceWeekday) {
-      // Service day is later this week
-      int diff = serviceWeekday - todayWeekday;
-      nextDate = today.add(Duration(days: diff));
-    } else {
-      // Service day already passed, go to next week's service day
-      int diff = (7 - todayWeekday) + serviceWeekday;
-      nextDate = today.add(Duration(days: diff));
-    }
-
-    // Format the date as dd-MM-yyyy
-    return DateFormat("dd-MM-yyyy").format(nextDate);
+    return DateFormat("dd-MM-yyyy").format(soonestDate);
   }
 
   void selectJobRole(String roleName) {

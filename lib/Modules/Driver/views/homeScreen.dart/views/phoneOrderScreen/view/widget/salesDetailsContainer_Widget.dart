@@ -26,6 +26,8 @@ import '../../../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../../../Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
+import 'package:flutter/services.dart';
+
 
 class SalesDetailsContainer_Widget extends StatelessWidget {
   String addedById;
@@ -315,11 +317,21 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                         fontSize: font13,
                                         color: grey5A5A,
                                       ),
-                                           Text_Widget(
-                                        // text: 'dummy',
-                                        text: customerData.customerId,
-                                        fontSize: font13,
-                                        color: grey5A5A,
+                                      GestureDetector(
+                                        onLongPress: () {
+                                          Clipboard.setData(
+                                            ClipboardData(text: customerData.customerId),
+                                          );
+
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text("Copied to clipboard")),
+                                          );
+                                        },
+                                        child: Text_Widget(
+                                          text: customerData.customerId,
+                                          fontSize: font13,
+                                          color: grey5A5A,
+                                        ),
                                       )
                                     ],
                                   ),

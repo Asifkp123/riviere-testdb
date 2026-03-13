@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/utils/extention.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
@@ -53,37 +55,60 @@ class CustomerEditDetailScreen extends StatelessWidget {
                   const SizedBox(height: 20),
 
                   /// 🔹 EDITABLE FIELDS
-                  Row(
+                  Wrap(
+                    spacing: 20,
+                    runSpacing: 20,
                     children: [
-                      Expanded(
+
+                      /// CUSTOMER NAME
+                      SizedBox(
+                        width: 250,
                         child: _editableField(
                           label: "Customer Name",
                           controller: provider.nameController,
                         ),
-
                       ),
-                      SizedBox(width: 20,),
 
-                      Expanded(
+                      /// CUSTOMER PHONE
+                      SizedBox(
+                        width: 250,
+                        child: _editableField(
+                          label: "Customer Phone",
+                          controller: provider.phoneController,
+                          keyboardType: TextInputType.phone,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 250,
+                        child: _editableField(
+                          label: "Whatsapp ",
+                          controller: provider.whatsappController,
+                          keyboardType: TextInputType.phone,
+                        ),
+                      ),
+
+                      /// CUSTOMER PRICE
+                      SizedBox(
+                        width: 200,
                         child: _editableField(
                           label: "Customer Price",
                           controller: provider.priceController,
                           keyboardType: TextInputType.number,
                         ),
                       ),
-                      SizedBox(width: 20,),
 
-                      Expanded(
+                      /// TAX CATEGORY
+                      SizedBox(
+                        width: 300,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text_Widget(
                               text: "Tax Category",
                               fontSize: 12,
-                              fontweight:FontWeight.w600,
+                              fontweight: FontWeight.w600,
                               color: grey9B9B,
                             ),
-
                             const SizedBox(height: 8),
 
                             Row(
@@ -102,6 +127,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                     const Text("Including"),
                                   ],
                                 ),
+
                                 Row(
                                   children: [
                                     Radio<String>(
@@ -118,74 +144,127 @@ class CustomerEditDetailScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
-
-
-
-
                           ],
                         ),
                       ),
 
+                      /// CUSTOMER STATUS
+                      SizedBox(
+                        width: 300,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text_Widget(
+                              text: "Customer Status",
+                              fontSize: 12,
+                              fontweight: FontWeight.w600,
+                              color: grey9B9B,
+                            ),
+                            const SizedBox(height: 8),
+
+                            Row(
+                              children: [
+
+                                /// ACTIVE
+                                Row(
+                                  children: [
+                                    Radio<String>(
+                                      value: "ACTIVE",
+                                      groupValue: provider.effectiveCustomerStatus,
+                                      activeColor: Colors.blue,
+                                      onChanged: (value) {
+                                        provider.customerStatus = value;
+                                        provider.notifyListeners();
+                                      },
+                                    ),
+                                    const Text("Active"),
+                                  ],
+                                ),
+
+                                const SizedBox(width: 20),
+
+                                /// INACTIVE
+                                Row(
+                                  children: [
+                                    Radio<String>(
+                                      value: "INACTIVE",
+                                      groupValue: provider.effectiveCustomerStatus,
+                                      activeColor: Colors.blue,
+                                      onChanged: (value) async {
+
+                                        bool? confirm = await _confirmInactive(context);
+
+                                        if (confirm == true) {
+                                          provider.customerStatus = value;
+                                          provider.notifyListeners();
+                                        }
+
+                                      },
+                                    ),
+                                    const Text("Inactive"),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      /// ALT MOBILE FIELDS
+                      Consumer<AdminProvider>(
+                        builder: (context, provider, child) {
+                          return Wrap(
+                            spacing: 12,
+                            runSpacing: 10,
+                            children: List.generate(
+                              provider.customerPhoneControllers.length,
+                                  (index) {
+                                return SizedBox(
+                                  width: 220,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+
+                                      TextFormField_Widget(
+                                        validator: (v) {},
+                                        controller:
+                                        provider.customerPhoneControllers[index],
+                                        title: "Alt Mobile ${index + 1}",
+                                        keyboardType: TextInputType.phone,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                        ],
+                                      ),
+
+                                      Row(
+                                        children: [
+
+                                          /// ADD FIELD
+                                          IconButton(
+                                            icon: const Icon(Icons.add),
+                                            onPressed: provider.addNewPhoneField,
+                                          ),
+
+                                          /// REMOVE FIELD
+                                          IconButton(
+                                            icon: const Icon(Icons.clear),
+                                            onPressed: () =>
+                                                provider.removePhoneField(index),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      ),
 
                     ],
                   ),
 
-                  const SizedBox(height: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text_Widget(
-                        text: "Customer Status",
-                        fontSize: 12,
-                        fontweight: FontWeight.w600,
-                        color: grey9B9B,
-                      ),
-                      const SizedBox(height: 8),
-
-                      Row(
-                        children: [
-                          /// ACTIVE
-                          Row(
-                            children: [
-                              Radio<String>(
-                                value: "ACTIVE",
-                                groupValue: provider.effectiveCustomerStatus,
-                                activeColor: Colors.blue,
-                                onChanged: (value) {
-                                  provider.customerStatus = value;
-                                  provider.notifyListeners();
-                                },
-                              ),
-                              const Text("Active"),
-                            ],
-                          ),
-
-                          const SizedBox(width: 20),
-
-                          /// INACTIVE
-                          Row(
-                            children: [
-                              Radio<String>(
-                                value: "INACTIVE",
-                                groupValue: provider.effectiveCustomerStatus,
-                                activeColor: Colors.blue,
-                                onChanged: (value) async {
-                                  bool? confirm = await _confirmInactive(context);
-
-                                  if (confirm == true) {
-                                    provider.customerStatus = value;
-                                    provider.notifyListeners();
-                                  }
-                                },
-                              ),
-                              const Text("Inactive"),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
                   const SizedBox(height: 30),
 
                   /// 🔹 SAVE BUTTON
@@ -306,9 +385,9 @@ class CustomerEditDetailScreen extends StatelessWidget {
   Future<void> _updateCustomer(
       BuildContext context, AdminProvider provider) async {
     await provider.updateCustomerDetails(
+
       customerStatus: provider.effectiveCustomerStatus,
       buildingName: customer.buildingName,
-      customerPhone: customer.customerPhone,
       location: customer.location,
       region: customer.region,
       customerId: customer.customerId, customerName: provider.nameController.text, customerPrice: double.tryParse( provider.priceController.text), taxCategory: provider.taxCategory??'-'

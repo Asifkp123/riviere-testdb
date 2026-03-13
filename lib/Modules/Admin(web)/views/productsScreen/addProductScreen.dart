@@ -22,11 +22,32 @@ import 'Widget/AlAlinTextfieldGroup.dart';
 import 'Widget/DubaiTextFieldFroup.dart';
 import 'Widget/SharjaTextFieldGroup.dart';
 
-class AddProductScreen extends StatelessWidget {
-  String addedBy;
-  String addedById;
-  String addedbyNum;
-   AddProductScreen({super.key,required this.addedBy,required this.addedById,required this.addedbyNum});
+class AddProductScreen extends StatefulWidget {
+  final String addedBy;
+  final String addedById;
+  final String addedbyNum;
+
+  const AddProductScreen({
+    super.key,
+    required this.addedBy,
+    required this.addedById,
+    required this.addedbyNum,
+  });
+
+  @override
+  State<AddProductScreen> createState() => _AddProductScreenState();
+}
+
+class _AddProductScreenState extends State<AddProductScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<AdminProvider>(context, listen: false);
+      provider.clearSelectedRegionsForProduct();
+      provider.closeRegionFilterExpandedForProduct();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +74,7 @@ class AddProductScreen extends StatelessWidget {
               padding: EdgeInsets.all(16),
               child: SingleChildScrollView(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
@@ -166,36 +188,29 @@ class AddProductScreen extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SizedBox(
-                              height: 280,
-                              child: Column(
-                                children: [
-                                  CategoryDropDown(),
-                                  sizedBoxHT10,
-                                  buildTextField('Product Name', 'Riviere 500ml Bottle',
-                                      270, null, null,addValue.productNameController,
-                                    validator: (value) {
-                                      if (value == null || value.trim().isEmpty) {
-                                        return 'Please enter a product name';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-
-
-                                  sizedBoxHT10,
-                                  buildTextField('Description', 'Riviere 500ml Bottle',
-                                      270, 50, 3,addValue.productDescriptionController,
-                                    // validator: (value) {
-                                    //   if (value == null || value.trim().isEmpty) {
-                                    //     return 'Please enter a product description';
-                                    //   }
-                                    //   return null;
-                                    // },
-                                  ),
-                                ],
-                              ),
+                            CategoryDropDown(),
+                            sizedBoxHT10,
+                            buildTextField('Product Name', 'Riviere 500ml Bottle',
+                                270, null, null,addValue.productNameController,
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Please enter a product name';
+                                }
+                                return null;
+                              },
                             ),
+                            sizedBoxHT10,
+                            buildTextField('Description', 'Riviere 500ml Bottle',
+                                270, 50, 3,addValue.productDescriptionController,
+                              // validator: (value) {
+                              //   if (value == null || value.trim().isEmpty) {
+                              //     return 'Please enter a product description';
+                              //   }
+                              //   return null;
+                              // },
+                            ),
+                            sizedBoxHT10,
+                            RegionFilterDropdown(),
                             sizedBoxHT40,
                             Text_Widget(
                               text: '  • Minimum Size: 800px × 800px ',
@@ -214,12 +229,17 @@ class AddProductScreen extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT15,
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: regions.map((region) {
-                          return Flexible(
-                            child: Container(
-                              // width: 200,
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: addValue.selectedRegionsForProduct.map((region) {
+                          return Container(
+                              width: 160,
+                              constraints: const BoxConstraints(minWidth: 120, maxWidth: 200),
                               margin: EdgeInsets.only(right: 8),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,9 +411,10 @@ class AddProductScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                            ),
                           );
                         }).toList(),
+                          ),
+                        ),
                       ),
 
 
@@ -446,7 +467,7 @@ class AddProductScreen extends StatelessWidget {
 
                                   try {
                                     // Call addProduct and wait
-                                    await addValue.addProduct(context, addedBy, addedById);
+                                    await addValue.addProduct(context, widget.addedBy, widget.addedById);
 
                                     // Handle success in UI after method completes
                                     if (context.mounted) {
@@ -564,6 +585,140 @@ Widget buildTextField(
     ),
   );
 }
+
+class RegionFilterDropdown extends StatelessWidget {
+  const RegionFilterDropdown({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final allRegions = provider.regionsList;
+        final selectedIds = provider.selectedRegionIdsForProduct;
+
+        final displayText = selectedIds.isEmpty
+            ? 'All Regions'
+            : allRegions
+                .where((r) => selectedIds.contains(r.regionId))
+                .map((r) => r.regionName)
+                .join(', ');
+
+        return Container(
+          width: 270,
+          decoration: BoxDecoration(
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: provider.toggleRegionFilterExpandedForProduct,
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Filter Regions',
+                              style: TextStyle(
+                                  fontSize: 11, color: Colors.grey[600]),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              displayText,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        provider.isRegionFilterExpandedForProduct
+                            ? Icons.keyboard_arrow_up_outlined
+                            : Icons.keyboard_arrow_down_outlined,
+                        color: Colors.black,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (provider.isRegionFilterExpandedForProduct)
+                Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(maxHeight: 220),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: Color(0xffE0E0E0)),
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        CheckboxListTile(
+                          dense: true,
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 8),
+                          visualDensity: const VisualDensity(
+                            horizontal: -3,
+                            vertical: -3,
+                          ),
+                          value: provider.selectedRegionIdsForProduct.isEmpty,
+                          title: const Text(
+                            'All Regions',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onChanged: (_) {
+                            provider.clearSelectedRegionsForProduct();
+                          },
+                        ),
+                        const Divider(height: 1),
+                        ...allRegions.map((region) {
+                          final isChecked = provider.selectedRegionIdsForProduct
+                              .contains(region.regionId);
+                          return CheckboxListTile(
+                            dense: true,
+                            contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 8),
+                            visualDensity: const VisualDensity(
+                              horizontal: -3,
+                              vertical: -3,
+                            ),
+                            value: isChecked,
+                            title: Text(
+                              region.regionName,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            onChanged: (_) {
+                              provider.toggleRegionForProduct(region.regionId);
+                            },
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class CategoryDropDown extends StatelessWidget {
   CategoryDropDown({super.key});
 

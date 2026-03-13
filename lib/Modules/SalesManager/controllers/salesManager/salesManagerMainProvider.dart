@@ -3993,7 +3993,6 @@ class SalesManagerMainProvider with ChangeNotifier {
     required DateTime endDate,
   }) async {
     try {
-
       // Store region context for filter re-triggers
       _productWiseSalesReportRegionId = regionId;
       _productWiseSalesReportRegionName = regionName;
@@ -9645,30 +9644,67 @@ class SalesManagerMainProvider with ChangeNotifier {
     String? addedBy, // pass when a staff/executive is selected
   }) async {
     try {
-      developer.log('fetching foc ssssssss');
+      log('fetching foc overview 0 – fromDate=$fromDate, toDate=$toDate');
       focRequestOverViewList.clear();
 
       // Determine collection based on selected FOC type
       final String collection = _selectedFocType == 'MARKETING_FOC'
           ? 'MARKETING_FOC_REQUESTS'
-          : 'FOC_REQUESTS';
+          : _selectedFocType == 'PETBOTTLE_FOC'
+              ? 'PETBOTTLE_FOC_REQUESTS'
+              : 'FOC_REQUESTS';
 
-      // Build today's date range as Timestamps
-      final DateTime now = DateTime.now();
-      final DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      final DateTime endOfDay =
-          DateTime(now.year, now.month, now.day, 23, 59, 59);
-      final Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
-      final Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+      Query query =
+          db.collection(collection).where('REGION', isEqualTo: addedRegion);
+      // route/staff filter
+      if (routeNumber != null &&
+          routeNumber.isNotEmpty &&
+          routeNumber.toLowerCase() != 'all') {
+        log('fetching foc overview 1 – routeNumber $routeNumber');
+        query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+      } else if (addedBy != null && addedBy.isNotEmpty) {
+        log('fetching foc overview  2 – addedBy $addedBy');
+        query = query.where('ADDED_BY', isEqualTo: addedBy);
+      }
 
-      final QuerySnapshot focSnapshot = await db
-          .collection(collection)
-          .where('REGION', isEqualTo: addedRegion)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-          .get();
+      // date
+      if (fromDate == null && toDate == null) {
+        log('fetching foc overview 3 – today only');
+        // Scenario 1: default – today only
+        final DateTime now = DateTime.now();
+        final DateTime startOfDay = DateTime(now.year, now.month, now.day);
+        final DateTime endOfDay =
+            DateTime(now.year, now.month, now.day, 23, 59, 59);
+        final Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+        final Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+      } else if (fromDate != null && toDate == null) {
+        log('fetching foc overview 4 – fromDate only $fromDate');
+        // Scenario 2: only fromDate selected – fetch from that date onwards
+        final DateTime startOfFromDay =
+            DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final Timestamp startTimestamp = Timestamp.fromDate(startOfFromDay);
+        query =
+            query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp);
+      } else if (fromDate != null && toDate != null) {
+        log('fetching foc overview 5 from and to ${fromDate} - ${toDate}');
+        // Scenario 3: both dates selected – use the range
+        final DateTime startOfFromDay =
+            DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final DateTime endOfToDay =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        final Timestamp startTimestamp = Timestamp.fromDate(startOfFromDay);
+        final Timestamp endTimestamp = Timestamp.fromDate(endOfToDay);
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+      }
 
-      developer.log('[$collection] FOC Overview count for $addedRegion: ${focSnapshot.docs.length}');
+      final QuerySnapshot focSnapshot = await query.get();
+
+      log('[$collection] FOC Overview count for $addedRegion: ${focSnapshot.docs.length}');
 
       if (focSnapshot.docs.isNotEmpty) {
         focRequestOverViewList.addAll(
@@ -9682,10 +9718,11 @@ class SalesManagerMainProvider with ChangeNotifier {
         );
         notifyListeners();
       } else {
-        developer.log("No FOC requests found in '$collection' for region: $addedRegion");
+        log("No FOC requests found in '$collection' for region: $addedRegion");
+        notifyListeners();
       }
     } catch (e) {
-      developer.log("Error fetching FOC overview data: $e");
+      log("Error fetching FOC overview data: $e");
     }
   }
 
@@ -9697,19 +9734,15 @@ class SalesManagerMainProvider with ChangeNotifier {
     _isLoadingForFoc = value;
     notifyListeners();
   }
-  Future<void> fetchFOCStatusWiseData(
-      String addedRegion,
-      String status,
-      DateTime startDate,
-      DateTime endDate,
-      BuildContext context
-      )
-  async {
+
+  Future<void> fetchFOCStatusWiseData(String addedRegion, String status,
+      DateTime startDate, DateTime endDate, BuildContext context) async {
     print(addedRegion);
     print(status);
     _isLoadingForFoc = true;
     notifyListeners();
     try {
+      log("fetch    fetchFOCStatusWiseData");
       combinedList.clear();
       originalList.clear();
       String dateField = status == 'PENDING'
@@ -9719,18 +9752,18 @@ class SalesManagerMainProvider with ChangeNotifier {
       Timestamp endTimestamp = Timestamp.fromDate(endDate);
 
       final QuerySnapshot focSnapshot = await db
-    .collection('FOC_REQUESTS')
-        .where('REGION', isEqualTo: addedRegion)
-        .where('STATUS', isEqualTo: status)
-        .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
-        .where(dateField, isLessThanOrEqualTo: endTimestamp)
-        .orderBy(dateField, descending: true)
-        .get();
-      if(focSnapshot.docs.isNotEmpty){
-
+          .collection('FOC_REQUESTS')
+          .where('REGION', isEqualTo: addedRegion)
+          .where('STATUS', isEqualTo: status)
+          .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
+          .where(dateField, isLessThanOrEqualTo: endTimestamp)
+          .orderBy(dateField, descending: true)
+          .get();
+      if (focSnapshot.docs.isNotEmpty) {
         combinedList.addAll(
           focSnapshot.docs.map((focDoc) {
             final focData = focDoc.data() as Map<String, dynamic>;
+            log("Doc Id ${focDoc.id}");
             return FOCCombinedModel.fromData(
               focData: focData,
               id: focDoc.id,
@@ -9741,13 +9774,12 @@ class SalesManagerMainProvider with ChangeNotifier {
         originalList = List.from(combinedList);
         countFOC = getFOCCount().toString();
         if (context.mounted) {
-          final routeProvider = Provider.of<RouteProvider>(context, listen: false);
+          final routeProvider =
+              Provider.of<RouteProvider>(context, listen: false);
           routeProvider.initializeMissingCountFromFOC(combinedList);
           routeProvider.initializePetBottleCounts(combinedList);
         }
       }
-
-
     } catch (e, stack) {
       print("Error fetching Pet Bottle FOC data: $e\n$stack");
     } finally {
@@ -9773,6 +9805,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       Timestamp startTimestamp = Timestamp.fromDate(startDate);
       Timestamp endTimestamp = Timestamp.fromDate(endDate);
 
+      log("Printing all PETBOTTLE_FOC_REQUESTS fetch $addedRegion status $status and datefield $dateField from date $startTimestamp and to date $endTimestamp");
+
       final QuerySnapshot focSnapshot = await db
           .collection('PETBOTTLE_FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
@@ -9781,6 +9815,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .where(dateField, isLessThanOrEqualTo: endTimestamp)
           .orderBy(dateField, descending: true)
           .get();
+      log("Total snapshots ${focSnapshot.docs.length}");
 
       if (focSnapshot.docs.isNotEmpty) {
         combinedList.addAll(
@@ -9881,6 +9916,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       String sortedType,
       BuildContext context) async {
     try {
+      log("fetch   fetchFOCStatusRouteWiseData");
       _isLoadingForFoc = true;
       notifyListeners();
 
@@ -10133,9 +10169,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       updateData = {
         'EXTRA_MFOC_REQUEST_STATUS': 'YES',
         'EXTRA_MFOC_REQUESTED': finalBottleCount,
-        'MARKETING_FOC_STATUS' :  'APPROVED',
+        'MARKETING_FOC_STATUS': 'APPROVED',
       };
-
     } else {
       updateData = {
         'APPROVED_MARKETING_FOC_BOTTLES': totalBottleCount,
@@ -10428,7 +10463,6 @@ class SalesManagerMainProvider with ChangeNotifier {
     selectedNewEnquiryExecutiveIdForProductWiseSalesReport = '';
     selectedNewEnquiryFilterNameForProductWiseSalesReport = '';
     notifyListeners();
-   
   }
 
   void filterEnquiriesByRouteForProductWiseSalesReport(
@@ -10526,7 +10560,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       DateTime now = DateTime.now();
 
       for (var doc in querySnapshot.docs) {
-          developer.log("Document Id ${doc.id}");
+        developer.log("Document Id ${doc.id}");
         var map = doc.data() as Map<String, dynamic>;
 
         /// Early Optimization: Filter before parsing EnquiryModel
@@ -10586,7 +10620,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
               DateTime.now(),
           map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] != null ? List<String>.from(map["DELIVERY_DAY"]) : [],
+          map["DELIVERY_DAY"] != null
+              ? List<String>.from(map["DELIVERY_DAY"])
+              : [],
           map["EMAIL_ID"] ?? "",
           map["LOCATION"] ?? "",
           map["STREET_NAME"] ?? "",
@@ -10607,7 +10643,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       enquirySM.clear();
       enquirySM.addAll(tempEnquiryList);
-      
+
       _applyLocalEnquiryFilter();
     } catch (e) {}
 
@@ -14843,6 +14879,4 @@ class SalesManagerMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
-
 }

@@ -5898,16 +5898,14 @@ class CashierProvider with ChangeNotifier {
 
         double depositQty = (entry['depositQty'] as double?) ?? 0;
         double depositAmnt = (entry['depositAmount'] as double?) ?? 0;
+        double lossQty = (entry['lossChargesQty'] as double?) ?? 0;
         double lossAmnt = (entry['lossChargesAmnt'] as double?) ?? 0;
+        double coolerQty = (entry['coolerQty'] as double?) ?? 0;
         double coolerAmnt = (entry['coolerAmnt'] as double?) ?? 0;
-
         double pumpAmnt = (entry['pumpAmnt'] as double?) ?? 0;
         double dispenserAmnt = (entry['dispenserAmnt'] as double?) ?? 0;
         double petTissueAmnt = (entry['petBottleTissueAmnt'] as double?) ?? 0;
 
-        // Formula specified by User:
-        // 5 GALLON (qty*unit) + COUPON (qty*unit) + DEPOSIT + LOSS + COOLER
-        // + PUMP + DISPENSER + PET_TISSUE
         double finalTotal = total5GallonSalesAmount +
             totalCouponBookAmount +
             depositAmnt +
@@ -5917,30 +5915,38 @@ class CashierProvider with ChangeNotifier {
             dispenserAmnt +
             petTissueAmnt;
 
-        print(
-            "====== TOTAL SALES EXCEL CALCULATION for ${entry['staffName']} ======");
-        print("5 Gallon Cash Sales (qty * unit): \$${total5GallonSalesAmount}");
-        print(
-            "Sales By Coupon Leaves (qty * unit): \$${totalCouponBookAmount}");
-        print("Bottle Deposit Amount: \$${depositAmnt}");
-        print("Loss Charges Amount: \$${lossAmnt}");
-        print("Cooler Sale Amount: \$${coolerAmnt}");
-        print("Pump Amount: \$${pumpAmnt}");
-        print("Dispenser Amount: \$${dispenserAmnt}");
-        print("Pet Bottle & Tissue Amount: \$${petTissueAmnt}");
-        print(
-            "---------------------------------------------------------------");
-        print("FINAL TOTAL ADDED TO CELL: \$${finalTotal}");
-        print(
-            "===============================================================");
+        row['DEPOSIT_QTY'] = depositQty;
+        row['DEPOSIT_AMNT'] = depositAmnt;
+        columnTotals['DEPOSIT_QTY'] =
+            (columnTotals['DEPOSIT_QTY']!) + depositQty;
+        columnTotals['DEPOSIT_AMNT'] =
+            (columnTotals['DEPOSIT_AMNT']!) + depositAmnt;
 
-        row['TOTAL_SALES'] = finalTotal;
-        columnTotals['TOTAL_SALES'] =
-            (columnTotals['TOTAL_SALES']!) + finalTotal;
+        row['LOSS_QTY'] = lossQty;
+        row['LOSS_AMNT'] = lossAmnt;
+        columnTotals['LOSS_QTY'] = (columnTotals['LOSS_QTY']!) + lossQty;
+        columnTotals['LOSS_AMNT'] = (columnTotals['LOSS_AMNT']!) + lossAmnt;
+
+        row['COOLER_QTY'] = coolerQty;
+        row['COOLER_AMNT'] = coolerAmnt;
+        columnTotals['COOLER_QTY'] = (columnTotals['COOLER_QTY']!) + coolerQty;
+        columnTotals['COOLER_AMNT'] =
+            (columnTotals['COOLER_AMNT']!) + coolerAmnt;
+
+        row['PUMP_AMNT'] = pumpAmnt;
+        columnTotals['PUMP_AMNT'] = (columnTotals['PUMP_AMNT']!) + pumpAmnt;
+
+        row['DISPENSER_AMNT'] = dispenserAmnt;
+        columnTotals['DISPENSER_AMNT'] =
+            (columnTotals['DISPENSER_AMNT']!) + dispenserAmnt;
 
         row['PET_TISSUE_QTY'] = petTissueAmnt;
         columnTotals['PET_TISSUE_QTY'] =
             (columnTotals['PET_TISSUE_QTY']!) + petTissueAmnt;
+
+        row['TOTAL_SALES'] = finalTotal;
+        columnTotals['TOTAL_SALES'] =
+            (columnTotals['TOTAL_SALES']!) + finalTotal;
 
         dataRows.add(row);
       }
@@ -16290,29 +16296,38 @@ class CashierProvider with ChangeNotifier {
     if (isLoadingCouponPending) return;
     isLoadingCouponPending = true;
     notifyListeners();
-
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
-          .where("TRANSFER_STATUS", isEqualTo: "Pending")
-          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .orderBy('ADDED_DATE', descending: true)
-          .get();
+      final results = await Future.wait([
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Pending")
+            .where("ADDED_BY", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+      ]);
 
       cashierCouponPendingList.clear();
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        TransferModel transfer = TransferModel.fromJson(data);
-        cashierCouponPendingList.add(transfer);
-      }
+      cashierCouponPendingList.addAll(
+        results.expand((snapshot) => snapshot.docs).map(
+              (doc) => TransferModel.fromJson(doc.data() as Map<String, dynamic>),
+        ),
+      );
     } catch (e) {
       print("Error fetching pending coupons: $e");
     } finally {
@@ -16325,29 +16340,38 @@ class CashierProvider with ChangeNotifier {
     if (isLoadingCouponApproved) return;
     isLoadingCouponApproved = true;
     notifyListeners();
-
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
-          .where("TRANSFER_STATUS", isEqualTo: "Approved")
-          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .orderBy('ADDED_DATE', descending: true)
-          .get();
+      final results = await Future.wait([
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("ADDED_BY", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+      ]);
 
       cashierCouponApprovedList.clear();
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        TransferModel transfer = TransferModel.fromJson(data);
-        cashierCouponApprovedList.add(transfer);
-      }
+      cashierCouponApprovedList.addAll(
+        results.expand((snapshot) => snapshot.docs).map(
+              (doc) => TransferModel.fromJson(doc.data() as Map<String, dynamic>),
+        ),
+      );
     } catch (e) {
       print("Error fetching approved coupons: $e");
     } finally {
@@ -16360,29 +16384,39 @@ class CashierProvider with ChangeNotifier {
     if (isLoadingCouponRejected) return;
     isLoadingCouponRejected = true;
     notifyListeners();
-
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
-          .where("TRANSFER_STATUS", isEqualTo: "Rejected")
-          .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .orderBy('ADDED_DATE', descending: true)
-          .get();
+      final results = await Future.wait([
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+            .where("TRANSFER_TO_CASHIER_ID", isEqualTo: cashierId)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+            .where("TRANSFER_STATUS", isEqualTo: "Rejected")
+            .where("ADDED_BY", isEqualTo: cashierId)
+            .where("ADDED_BY_TYPE", isEqualTo: "Cashier")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get(),
+      ]);
 
       cashierCouponRejectedList.clear();
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        TransferModel transfer = TransferModel.fromJson(data);
-        cashierCouponRejectedList.add(transfer);
-      }
+      cashierCouponRejectedList.addAll(
+        results.expand((snapshot) => snapshot.docs).map(
+              (doc) => TransferModel.fromJson(doc.data() as Map<String, dynamic>),
+        ),
+      );
     } catch (e) {
       print("Error fetching rejected coupons: $e");
     } finally {
@@ -19384,7 +19418,12 @@ class CashierProvider with ChangeNotifier {
           59,
           999);
 
+      final Set<String> validStaffIds =
+          staffToProcess.map((s) => s.staffId).toSet();
+
       for (var sid in salesmanGroups.keys) {
+        if (!validStaffIds.contains(sid)) continue;
+
         if (fromWhere == "SALES_EXECUTIVE" && staffId != null) {
           if (sid != staffId) continue;
         } else if (!isRouteReportSelected &&
@@ -19519,11 +19558,16 @@ class CashierProvider with ChangeNotifier {
       DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       String? effectiveStaffId = staffId;
+      String? effectiveStaffName = staffName;
+
       if (staffId != null && !isRouteReportSelected) {
         if (fromWhere == "SALES_EXECUTIVE") {
           effectiveStaffId = staffId;
+          effectiveStaffName = staffName;
         } else {
           effectiveStaffId = searchStaffId.isNotEmpty ? searchStaffId : staffId;
+          effectiveStaffName =
+              searchStaffName.isNotEmpty ? searchStaffName : staffName;
           try {
             final staff = searchedSalesMansList
                 .cast<SearchSalesmanDetailsModel>()
@@ -19534,6 +19578,7 @@ class CashierProvider with ChangeNotifier {
                 );
 
             effectiveStaffId = staff.staffId;
+            effectiveStaffName = staff.staffName;
 
             print("Staff Found:");
             print("staffId: ${staff.staffId}");
@@ -19554,7 +19599,7 @@ class CashierProvider with ChangeNotifier {
       }
 
       await prepareSalesByCashSummaryForScreen(
-        staffName: staffName,
+        staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
         staffId: effectiveStaffId ?? staffId,
       );
@@ -19571,7 +19616,7 @@ class CashierProvider with ChangeNotifier {
         dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
-        staffName: searchStaffName.isNotEmpty ? searchStaffName : staffName,
+        staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
       );
     } catch (e) {
@@ -19597,11 +19642,16 @@ class CashierProvider with ChangeNotifier {
       DateTime end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       String? effectiveStaffId = staffId;
+      String? effectiveStaffName = staffName;
+
       if (staffId != null && !isRouteReportSelected) {
         if (fromWhere == "SALES_EXECUTIVE") {
           effectiveStaffId = staffId;
+          effectiveStaffName = staffName;
         } else {
           effectiveStaffId = searchStaffId.isNotEmpty ? searchStaffId : staffId;
+          effectiveStaffName =
+              searchStaffName.isNotEmpty ? searchStaffName : staffName;
           try {
             final staff = searchedSalesMansList
                 .cast<SearchSalesmanDetailsModel>()
@@ -19609,6 +19659,7 @@ class CashierProvider with ChangeNotifier {
                     item.staffId == effectiveStaffId ||
                     item.docId == effectiveStaffId);
             effectiveStaffId = staff.staffId;
+            effectiveStaffName = staff.staffName;
           } catch (_) {}
         }
       }
@@ -19621,7 +19672,7 @@ class CashierProvider with ChangeNotifier {
       }
 
       await prepareSalesByCashSummaryForScreen(
-        staffName: staffName,
+        staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
         staffId: effectiveStaffId ?? staffId,
       );
@@ -19636,7 +19687,7 @@ class CashierProvider with ChangeNotifier {
         dateText: DateFormat('dd-MM-yyyy').format(selectedCashierDateTime),
         dataRows: salesByCashSummaryRows,
         columnTotals: salesByCashSummaryTotals,
-        staffName: searchStaffName.isNotEmpty ? searchStaffName : staffName,
+        staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
       );
     } catch (e) {
@@ -19658,7 +19709,8 @@ class CashierProvider with ChangeNotifier {
     required int receivedQty,
     required String staffName,
     required String staffId,
-  }) async {
+  })
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cashierName = prefs.getString('userName') ?? "Unknown";
@@ -19738,7 +19790,8 @@ class CashierProvider with ChangeNotifier {
     required String cashierId,
     required DateTime startOfDay,
     required DateTime endOfDay,
-  }) async {
+  })
+  async {
     try {
       print("staffId.........." + staffId);
       print("cashierId.........." + cashierId);
@@ -19777,7 +19830,8 @@ class CashierProvider with ChangeNotifier {
     required String regionId,
     required DateTime startOfDay,
     required DateTime endOfDay,
-  }) async {
+  })
+  async {
     try {
       couponReceivedEditDone.clear();
       couponReceivedQuantity.clear();
