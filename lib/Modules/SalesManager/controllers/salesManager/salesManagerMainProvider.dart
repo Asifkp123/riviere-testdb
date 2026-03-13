@@ -3527,7 +3527,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["CUSTOMER_PHONE"] ?? '',
           addedDate,
           map["WHATSAPP_NUMBER"] ?? "",
-          map["DELIVERY_DAY"] ?? "",
+          map["DELIVERY_DAY"] ?? [],
           map["EMAIL_ID"] ?? "",
           map["LOCATION"] ?? "",
           map["STREET_NAME"] ?? "",

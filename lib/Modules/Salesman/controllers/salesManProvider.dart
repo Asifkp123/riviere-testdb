@@ -11703,17 +11703,17 @@ class SalesManProvider extends ChangeNotifier {
             .aggregate(sum('EXTRA_APPROVED_FOC_COUNT'))
             .get(),
 
-        db
-            .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-            .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
-            .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
-            .aggregate(sum('EXTRA_APPROVED_MFOC_COUNT'))
-            .get(),
+        // db
+        //     .collection('STOCK_TRANSFER')
+        //     .where('REGION_ID', isEqualTo: regionId)
+        //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        //     .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
+        //     .where('ADDED_BY_DATE',
+        //     isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+        //     .where('ADDED_BY_DATE',
+        //     isLessThan: Timestamp.fromDate(startOfTomorrow))
+        //     .aggregate(sum('EXTRA_APPROVED_MFOC_COUNT'))
+        //     .get(),
 
         // Add after totalFocDeductionQuery
 
@@ -11734,7 +11734,7 @@ class SalesManProvider extends ChangeNotifier {
       final couponBillDocs = futures[12] as QuerySnapshot;
       final serviceReturnQuery = futures[13] as QuerySnapshot;
       final AggregateQuerySnapshot totalFocDeductionQuery = futures[14] as AggregateQuerySnapshot;
-      final AggregateQuerySnapshot totalMFocDeductionQuery = futures[15] as AggregateQuerySnapshot;
+      // final AggregateQuerySnapshot totalMFocDeductionQuery = futures[15] as AggregateQuerySnapshot;
 
       print("==================DEBUG COUPON QUERIES==================");
 
@@ -11933,11 +11933,11 @@ class SalesManProvider extends ChangeNotifier {
       //     actualEmptyGallonStock + (returnBottleCount - emptyDamage)  - (customerData?.extraRequestedCount??0);
       final int totalFocDeduction =
           totalFocDeductionQuery.getSum('EXTRA_APPROVED_FOC_COUNT')?.toInt() ?? 0;
+      //
+      // final int totalMFocDeduction =
+      //     totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
 
-      final int totalMFocDeduction =
-          totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
-
-      print('MFOC $totalMFocDeduction FOC $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
+      print('MFOC  FOC $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
       final int updatedEmptyStock =
           actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
 
