@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "360")
+        .where("ROUTE_NUMBER", isEqualTo: "2021")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -389,7 +389,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "360")
+        .where("ROUTE_NUMBER", isEqualTo: "2021")
         .get();
 
     print("Total SERVICE docs found: ${snap.docs.length}");
@@ -424,7 +424,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "789")
+        .where("ROUTE_NUMBER", isEqualTo: "2030")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -458,7 +458,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "789")
+        .where("ROUTE_NUMBER", isEqualTo: "2030")
         .get();
 
     print("Total SERVICE docs found: ${snap.docs.length}");
@@ -1677,12 +1677,12 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       // deleteCustomersWhereKottappadi();
-                       // deleteCustomersWhereKottappadiService();
+                       deleteCustomersWhereKottappadi();
+                       deleteCustomersWhereKottappadiService();
                        //
                        //
-                       // deleteCustomersWhereKwottappadiNew();
-                       // deleteCustomersWhereKottappadiServiceNew();
+                       deleteCustomersWhereKwottappadiNew();
+                       deleteCustomersWhereKottappadiServiceNew();
                        // deleteCustomersWhereKottappadiSerive();
                        // //
                        // deleteCustomersWhereKottappadiSerive101();

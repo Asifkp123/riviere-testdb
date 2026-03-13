@@ -1912,9 +1912,7 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                     hideLoader(context);
                   }
 
-                  print("vmbjdd " +
-                      provider.fetchShiftLocationJobRolesList[index].jobRollID
-                          .toString()); // Call method to select only this role
+                  print("vmbjdd ${provider.fetchShiftLocationJobRolesList[index].jobRollID}"); // Call method to select only this role
                 }
               },
             );

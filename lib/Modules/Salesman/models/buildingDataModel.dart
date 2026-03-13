@@ -44,7 +44,7 @@ class BuildingsData {
     Map<String, Map<String, List<EnquiryModel>>> organizedData = {};
 
     for (var enquiry in enquiries) {
-      String building = enquiry.buildingName.isNotEmpty ? enquiry.buildingName : 'Unknown';
+      String building =  "${enquiry.buildingId}_${enquiry.buildingNumber}";
       String floor = enquiry.floor.isNotEmpty ? enquiry.floor : 'Unknown';
 
       organizedData.putIfAbsent(building, () => {});
@@ -54,7 +54,7 @@ class BuildingsData {
 
     Map<String, Building> buildings = {};
 
-    organizedData.forEach((buildingName, floorsMap) {
+    organizedData.forEach((buildingKey, floorsMap) {
       Map<String, Floor> floors = {};
 
       floorsMap.forEach((floorName, floorEnquiries) {
@@ -66,6 +66,7 @@ class BuildingsData {
       });
 
       String buildingId = floorsMap.values.first.first.buildingId;
+      String name = floorsMap.values.first.first.buildingName;
       String buildingNumber = floorsMap.values.first.first.buildingNumber;
       String section = floorsMap.values.first.first.section;
       String routeNumber = floorsMap.values.first.first.route;
@@ -75,14 +76,9 @@ class BuildingsData {
       List<String> selectedIds = selectedIdsByBuilding[buildingId] ?? [];
       String shareType = shareTypeByBuilding[buildingId] ?? "FULL";
 
-      print('🏢 Building: $buildingName (ID: $buildingId)');
-      print('   Share Type: $shareType');
-      print('   Has Driver Sales: $hasYes');
-      print('   Selected IDs: $selectedIds');
-      print('   Total customers: ${floorsMap.values.fold(0, (sum, floor) => sum + floor.length)}');
-
-      buildings[buildingName] = Building(
-        name: buildingName,
+      buildings[buildingKey] = Building(
+        key:buildingKey ,
+        name: name, // 👈 UI shows this
         buildingId: buildingId,
         sortNumber: sortNumbers,
         section: section,
@@ -162,6 +158,7 @@ Building: ${building.name}
 }
 
 class Building {
+  final String key;
   final String name;
   final String buildingId;
   final int sortNumber;
@@ -177,6 +174,7 @@ class Building {
   final String shareType; // FULL / PARTIAL
 
   Building({
+    required this.key,
     required this.name,
     required this.buildingId,
     required this.sortNumber,
@@ -209,6 +207,7 @@ class Building {
   }
 
   Building copyWith({
+    String? key,
     String? name,
     String? buildingId,
     int? sortNumber,
@@ -222,6 +221,7 @@ class Building {
     String? shareType,
   }) {
     return Building(
+      key: key??this.key,
       name: name ?? this.name,
       buildingId: buildingId ?? this.buildingId,
       sortNumber: sortNumber ?? this.sortNumber,

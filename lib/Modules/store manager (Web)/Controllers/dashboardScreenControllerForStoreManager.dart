@@ -409,132 +409,127 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   }
 
 // Fetch all data without filtering
-  Future<void> fetchTransferData() async {
-    try {
-      _isLoading = true;
-      notifyListeners();
+ Future<void> fetchTransferData() async {
+  try {
+    _isLoading = true;
+    notifyListeners();
 
-      final FirebaseFirestore firestore = FirebaseFirestore.instance;
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
-      // Clear old data
-      tableRows.clear();
+    // ⚡ Use buffer list instead of modifying original list repeatedly
+    List<List<String>> rowsBuffer = [];
 
-      // Query Firestore collection - no date or other filters
-      QuerySnapshot querySnapshot =
-          await firestore.collection('STOCK_TRANSFER').get();
+    QuerySnapshot querySnapshot =
+        await firestore.collection('STOCK_TRANSFER').get();
 
-      // Process data
-      if (querySnapshot.docs.isNotEmpty) {
-        int slNo = 1;
+    if (querySnapshot.docs.isNotEmpty) {
+      int slNo = 1;
 
-        for (var doc in querySnapshot.docs) {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      // ⚡ Create DateFormat once (very expensive operation otherwise)
+      final dateFormatter = DateFormat('dd/MM/yyyy');
+      final timeFormatter = DateFormat('h:mm a');
 
-          // Format date and time
-          String date = '';
-          String time = '';
-          if (data['ADDED_DATE'] != null) {
-            DateTime dateTime = (data['ADDED_DATE'] as Timestamp).toDate();
-            date = DateFormat('dd/MM/yyyy').format(dateTime);
-            time = DateFormat('h:mm a').format(dateTime);
-          }
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
 
-          // Get route or name info
-          String routeInfo = '';
-          String transferTo = data['TRANSFER_TO'] ?? '';
+        String date = '';
+        String time = '';
 
-          if (transferTo == 'Route') {
-            if (data['ROUTE_NUMBER'] is String) {
-              routeInfo = data['ROUTE_NUMBER'];
-            } else if (data['ROUTE_NUMBER'] is List) {
-              routeInfo = (data['ROUTE_NUMBER'] as List).join(', ');
-            }
-          } else if (transferTo == 'Sales Executive') {
-            routeInfo = data['SALES_EXECUTIVE_NAME'] ?? '';
-          } else {
-            routeInfo = '-'; // Empty placeholder for warehouse
-          }
-
-          String transferType = data['TRANSFER_TYPE'] ?? '';
-
-          // Main row for 5 gallon bottles
-          String loaded5Gal = '0';
-          String unloaded5Gal = '0';
-
-          if (transferType == 'LOADED') {
-            loaded5Gal = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toString();
-          } else if (transferType == 'UNLOADED') {
-            unloaded5Gal = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toString();
-          }
-
-          // Add main row for 5 gallon bottles
-          List<String> mainRow = [
-            slNo.toString(),
-            date,
-            time,
-            routeInfo,
-            loaded5Gal,
-            unloaded5Gal
-          ];
-
-          tableRows.add(mainRow);
-          slNo++;
-
-          // Process OTHER_PRODUCTS array
-          if (data['OTHER_PRODUCTS'] != null &&
-              data['OTHER_PRODUCTS'] is List) {
-            List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
-
-            for (var product in otherProducts) {
-              if (product is Map<String, dynamic>) {
-                String productName = product['productName'] ?? '';
-                String productCategory = product['productCategory'] ?? '';
-                String quantity = (product['quantity'] ?? 0).toString();
-                String productTransferType = product['transferType'] ?? '';
-
-                // Create product-specific row
-                String loadedValue = '0';
-                String unloadedValue = '0';
-
-                if (productTransferType == 'LOADED') {
-                  loadedValue = quantity;
-                } else if (productTransferType == 'UNLOADED') {
-                  unloadedValue = quantity;
-                }
-
-                // Product rows with the same date/time/route but specific product details
-                List<String> productRow = [
-                  slNo.toString(),
-                  date,
-                  time,
-                  routeInfo,
-                  loadedValue,
-                  unloadedValue
-                ];
-
-                tableRows.add(productRow);
-                slNo++;
-              }
-            }
-          }
-
-          // Add empty row for separation
-          List<String> emptyRow = ['', '', '', '', '', ''];
-          tableRows.add(emptyRow);
-          slNo++;
+        if (data['ADDED_DATE'] != null) {
+          final dateTime = (data['ADDED_DATE'] as Timestamp).toDate();
+          date = dateFormatter.format(dateTime);
+          time = timeFormatter.format(dateTime);
         }
+
+        String routeInfo = '';
+        String transferTo = data['TRANSFER_TO'] ?? '';
+
+        if (transferTo == 'Route') {
+          final routeNumber = data['ROUTE_NUMBER'];
+          if (routeNumber is String) {
+            routeInfo = routeNumber;
+          } else if (routeNumber is List) {
+            routeInfo = routeNumber.join(', ');
+          }
+        } else if (transferTo == 'Sales Executive') {
+          routeInfo = data['SALES_EXECUTIVE_NAME'] ?? '';
+        } else {
+          routeInfo = '-';
+        }
+
+        String transferType = data['TRANSFER_TYPE'] ?? '';
+
+        String loaded5Gal = '0';
+        String unloaded5Gal = '0';
+
+        if (transferType == 'LOADED') {
+          loaded5Gal =
+              (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toString();
+        } else if (transferType == 'UNLOADED') {
+          unloaded5Gal =
+              (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toString();
+        }
+
+        rowsBuffer.add([
+          slNo.toString(),
+          date,
+          time,
+          routeInfo,
+          loaded5Gal,
+          unloaded5Gal
+        ]);
+        slNo++;
+
+        if (data['OTHER_PRODUCTS'] is List) {
+          final List otherProducts = data['OTHER_PRODUCTS'];
+
+          for (final product in otherProducts) {
+            if (product is Map<String, dynamic>) {
+              String quantity = (product['quantity'] ?? 0).toString();
+              String productTransferType =
+                  product['transferType'] ?? '';
+
+              String loadedValue = '0';
+              String unloadedValue = '0';
+
+              if (productTransferType == 'LOADED') {
+                loadedValue = quantity;
+              } else if (productTransferType == 'UNLOADED') {
+                unloadedValue = quantity;
+              }
+
+              rowsBuffer.add([
+                slNo.toString(),
+                date,
+                time,
+                routeInfo,
+                loadedValue,
+                unloadedValue
+              ]);
+
+              slNo++;
+            }
+          }
+        }
+
+        rowsBuffer.add(['', '', '', '', '', '']);
+        slNo++;
       }
-
-      // No test data added - we'll show actual data only
-
-      _isLoading = false;
-      notifyListeners();
-    } catch (e) {
-      print('ERROR FETCHING DATA: $e');
-      _isLoading = false;
-      notifyListeners();
     }
+
+    // ⚡ Assign once instead of many add() calls
+    tableRows
+      ..clear()
+      ..addAll(rowsBuffer);
+
+    _isLoading = false;
+    notifyListeners();
+  } catch (e) {
+    print('ERROR FETCHING DATA: $e');
+    _isLoading = false;
+    notifyListeners();
   }
+}
 
   int totalLoadedCount = 0;
   int totalEmptyCount = 0;

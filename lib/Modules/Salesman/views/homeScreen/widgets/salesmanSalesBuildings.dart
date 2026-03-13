@@ -127,8 +127,7 @@ class BuildingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isExpanded = provider.isBuildingExpanded(building.name);
-
+    final isExpanded = provider.isBuildingExpanded(building.key);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 7),
       width: double.infinity,
@@ -145,8 +144,7 @@ class BuildingTile extends StatelessWidget {
         children: [
           // Building header (always visible)
           InkWell(
-            onTap: () => provider.toggleBuilding(building.name),
-            child: Padding(
+            onTap: () => provider.toggleBuilding(building.key),            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [

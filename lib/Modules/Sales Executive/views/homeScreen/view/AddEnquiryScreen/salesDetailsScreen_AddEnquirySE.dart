@@ -1486,20 +1486,18 @@ class _SalesDetailsScreen_AddEnquirySEState
                                       ),
                                       sizedBoxHT15,
                                       Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
                                         children: [
-                                          SizedBox(
-                                            width: width / 3.7,
+                                          Expanded(
                                             child: Row(
                                               mainAxisAlignment:
-                                                  MainAxisAlignment.spaceAround,
+                                                  MainAxisAlignment.start,
                                               children: [
                                                 const Icon(
                                                   CupertinoIcons.tag,
                                                   size: 24,
                                                   color: black0000,
                                                 ),
+                                                const SizedBox(width: 15),
                                                 Text_Widget(
                                                   text: "Sales",
                                                   fontSize: font16,
@@ -1508,165 +1506,164 @@ class _SalesDetailsScreen_AddEnquirySEState
                                               ],
                                             ),
                                           ),
-                                          SizedBox(
-                                            width: width / 2.80,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Consumer<
-                                                        SalesExecutiveProvider>(
-                                                    builder: (context56, value,
-                                                        child) {
-                                                  return InkWell(
-                                                    onTap: () async {
-                                                      await value
-                                                          .decrementPetBottleSale(
-                                                              context,
-                                                              item.productName,
-                                                              item.productId);
-                                                      value.calculateOrderTotal(
-                                                          context);
-                                                      value
-                                                          .clearPaymentSelections();
-                                                    },
-                                                    child: const CircleAvatar(
-                                                      radius: 15,
-                                                      backgroundColor: blueF3FF,
-                                                      child: Icon(
-                                                        CupertinoIcons.minus,
-                                                        color: blue3F9D,
-                                                        size: 18,
-                                                      ),
-                                                    ),
-                                                  );
-                                                }),
-                                                Consumer<
-                                                        SalesExecutiveProvider>(
-                                                    builder: (context58,
-                                                        salesExePro, child) {
-                                                  return Container(
-                                                    key: ValueKey(
-                                                        'pet_${item.productId}'),
-                                                    width: 70,
-                                                    height: 30,
-                                                    alignment: Alignment.center,
-                                                    decoration: BoxDecoration(
-                                                      border: Border.all(
-                                                          color: Colors
-                                                              .grey.shade300),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              4),
-                                                    ),
-                                                    child: TextFormField(
-                                                      key: ValueKey(
-                                                        // 'field_${item.productId}_${item.salesCount}'),
-                                                        'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}',
-                                                      ),
-                                                      initialValue: item
-                                                          .salesCount
-                                                          .toString(),
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      onChanged: (value) async {
-                                                        if (value.isEmpty) {
-                                                          return;
-                                                        }
-
-                                                        final newCount =
-                                                            int.tryParse(value);
-
-                                                        if (newCount == null ||
-                                                            newCount < 0) {
-                                                          return;
-                                                        }
-
-                                                        final selectedId =
-                                                            await PrefsHelper
-                                                                .getSelectedId();
-                                                        if (selectedId ==
-                                                                null ||
-                                                            selectedId
-                                                                .isEmpty) {
-                                                          showWarningSnackBar(
-                                                              context,
-                                                              '⚠️ Route ID not found');
-                                                          return;
-                                                        }
-
-                                                        final int stockCount =
-                                                            await salesExePro
-                                                                .getStockCount(
-                                                          selectedId,
-                                                          item.productId,
-                                                        );
-
-                                                        if (newCount <=
-                                                            stockCount) {
-                                                          item.salesCount =
-                                                              newCount;
-                                                          salesExePro
-                                                              .calculateOrderTotal(
-                                                                  context);
-                                                          salesExePro
-                                                              .clearPaymentSelections();
-                                                        } else {
-                                                          salesExePro
-                                                              .updateValidatedCount(
-                                                                  item,
-                                                                  stockCount);
-                                                          showWarningSnackBar(
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment
+                                                    .spaceBetween,
+                                            children: [
+                                              Consumer<
+                                                      SalesExecutiveProvider>(
+                                                  builder: (context56, value,
+                                                      child) {
+                                                return InkWell(
+                                                  onTap: () async {
+                                                    await value
+                                                        .decrementPetBottleSale(
                                                             context,
-                                                            '⚠️ Only $stockCount items available in stock',
-                                                          );
-                                                        }
-                                                      },
-                                                      decoration:
-                                                          const InputDecoration(
-                                                        isDense: true,
-                                                        contentPadding:
-                                                            EdgeInsets.zero,
-                                                        border:
-                                                            InputBorder.none,
-                                                      ),
+                                                            item.productName,
+                                                            item.productId);
+                                                    value.calculateOrderTotal(
+                                                        context);
+                                                    value
+                                                        .clearPaymentSelections();
+                                                  },
+                                                  child: const CircleAvatar(
+                                                    radius: 15,
+                                                    backgroundColor: blueF3FF,
+                                                    child: Icon(
+                                                      CupertinoIcons.minus,
+                                                      color: blue3F9D,
+                                                      size: 18,
                                                     ),
-                                                  );
-                                                }),
-
-                                                // INCREMENT BUTTON
-                                                Consumer<
-                                                        SalesExecutiveProvider>(
-                                                    builder: (context12, value,
-                                                        child) {
-                                                  return InkWell(
-                                                    onTap: () async {
-                                                      await value
-                                                          .incrementPetBottleSale(
-                                                              context,
-                                                              item.productName,
-                                                              item.productId);
-                                                      value.calculateOrderTotal(
-                                                          context);
-                                                      value
-                                                          .clearPaymentSelections();
+                                                  ),
+                                                );
+                                              }),
+                                              const SizedBox(width: 8),
+                                              Consumer<
+                                                      SalesExecutiveProvider>(
+                                                  builder: (context58,
+                                                      salesExePro, child) {
+                                                return Container(
+                                                  key: ValueKey(
+                                                      'pet_${item.productId}'),
+                                                  width: 70,
+                                                  height: 30,
+                                                  alignment: Alignment.center,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors
+                                                            .grey.shade300),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            4),
+                                                  ),
+                                                  child: TextFormField(
+                                                    key: ValueKey(
+                                                      // 'field_${item.productId}_${item.salesCount}'),
+                                                      'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}',
+                                                    ),
+                                                    initialValue: item
+                                                        .salesCount
+                                                        .toString(),
+                                                    textAlign:
+                                                        TextAlign.center,
+                                                    keyboardType:
+                                                        TextInputType.number,
+                                                    onChanged: (value) async {
+                                                      if (value.isEmpty) {
+                                                        return;
+                                                      }
+                                          
+                                                      final newCount =
+                                                          int.tryParse(value);
+                                          
+                                                      if (newCount == null ||
+                                                          newCount < 0) {
+                                                        return;
+                                                      }
+                                          
+                                                      final selectedId =
+                                                          await PrefsHelper
+                                                              .getSelectedId();
+                                                      if (selectedId ==
+                                                              null ||
+                                                          selectedId
+                                                              .isEmpty) {
+                                                        showWarningSnackBar(
+                                                            context,
+                                                            '⚠️ Route ID not found');
+                                                        return;
+                                                      }
+                                          
+                                                      final int stockCount =
+                                                          await salesExePro
+                                                              .getStockCount(
+                                                        selectedId,
+                                                        item.productId,
+                                                      );
+                                          
+                                                      if (newCount <=
+                                                          stockCount) {
+                                                        item.salesCount =
+                                                            newCount;
+                                                        salesExePro
+                                                            .calculateOrderTotal(
+                                                                context);
+                                                        salesExePro
+                                                            .clearPaymentSelections();
+                                                      } else {
+                                                        salesExePro
+                                                            .updateValidatedCount(
+                                                                item,
+                                                                stockCount);
+                                                        showWarningSnackBar(
+                                                          context,
+                                                          '⚠️ Only $stockCount items available in stock',
+                                                        );
+                                                      }
                                                     },
-                                                    child: const CircleAvatar(
-                                                      radius: 15,
-                                                      backgroundColor: blueF3FF,
-                                                      child: Icon(
-                                                        CupertinoIcons.plus,
-                                                        color: blue3F9D,
-                                                        size: 18,
-                                                      ),
+                                                    decoration:
+                                                        const InputDecoration(
+                                                      isDense: true,
+                                                      contentPadding:
+                                                          EdgeInsets.zero,
+                                                      border:
+                                                          InputBorder.none,
                                                     ),
-                                                  );
-                                                }),
-                                              ],
-                                            ),
+                                                  ),
+                                                );
+                                              }),
+                                              const SizedBox(width: 8),
+                                          
+                                              // INCREMENT BUTTON
+                                              Consumer<
+                                                      SalesExecutiveProvider>(
+                                                  builder: (context12, value,
+                                                      child) {
+                                                return InkWell(
+                                                  onTap: () async {
+                                                    await value
+                                                        .incrementPetBottleSale(
+                                                            context,
+                                                            item.productName,
+                                                            item.productId);
+                                                    value.calculateOrderTotal(
+                                                        context);
+                                                    value
+                                                        .clearPaymentSelections();
+                                                  },
+                                                  child: const CircleAvatar(
+                                                    radius: 15,
+                                                    backgroundColor: blueF3FF,
+                                                    child: Icon(
+                                                      CupertinoIcons.plus,
+                                                      color: blue3F9D,
+                                                      size: 18,
+                                                    ),
+                                                  ),
+                                                );
+                                              }),
+                                            ],
                                           ),
                                         ],
                                       ),
