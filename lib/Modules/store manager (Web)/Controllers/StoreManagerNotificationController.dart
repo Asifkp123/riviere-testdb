@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Cashier(Web)/models/staff.dart';
@@ -48,16 +49,11 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
     }
   }
 
-
-
-
-
-
   Future<void> fetchLowStockProducts() async {
-   SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? savedRegionId = prefs.getString('staffRegionId');
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? savedRegionId = prefs.getString('staffRegionId');
 
-    List<Map<String, dynamic>> lowStockProducts = [];
+    if (savedRegionId == null) return;
 
     final stocksSnapshot = await FirebaseFirestore.instance
         .collection('STOCKS')
@@ -66,33 +62,64 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
         .get();
 
     for (var stockDoc in stocksSnapshot.docs) {
-      final productsSnapshot = await stockDoc.reference.collection('PRODUCTS').get();
+      final productsSnapshot =
+          await stockDoc.reference.collection('PRODUCTS').get();
+
+      final List<Map<String, dynamic>> products = [];
 
       for (var productDoc in productsSnapshot.docs) {
-        final data = productDoc.data();
-        final stock = data['STOCK'];
-        final minimumStock = data['MINIMUM_STOCK'];
-        final previousStock = data['PREVIOUS_STOCK']??0;
-
-        if (stock != null && minimumStock != null && stock < minimumStock) {
-          if(previousStock!=stock){
-            print("dkjfsncdmksl");
-            await FirebaseFirestore.instance
-                .collection('STOCKS').doc(stockDoc.id)
-                .collection('PRODUCTS').doc(productDoc.id)
-                .update({'PREVIOUS_STOCK': stock});
-          addNotificationsToFireStore(data, savedRegionId);
-          lowStockProducts.add(data);
-          }else{
-            print("stock is not less than minimum stock");
-          }
-        }
+        products.add({
+          "id": productDoc.id,
+          "data": productDoc.data(),
+        });
       }
 
-      print(lowStockProducts.length);
-      print("sekredhjskwla");
+      final results = await compute(_checkLowStockProducts, products);
+
+      final List<Future<void>> updates = [];
+
+      for (var result in results) {
+        final docRef =
+            stockDoc.reference.collection('PRODUCTS').doc(result['id']);
+
+        updates.add(docRef.update({'PREVIOUS_STOCK': result['stock']}));
+
+        addNotificationsToFireStore(result['data'], savedRegionId);
+      }
+
+      if (updates.isNotEmpty) {
+        await Future.wait(updates);
+      }
+    }
+  }
+
+  List<Map<String, dynamic>> _checkLowStockProducts(
+      List<Map<String, dynamic>> products) {
+
+    final List<Map<String, dynamic>> results = [];
+
+    for (var product in products) {
+      final data = product['data'];
+
+      final stock = data['STOCK'];
+      final minimumStock = data['MINIMUM_STOCK'];
+      final previousStock = data['PREVIOUS_STOCK'] ?? 0;
+
+      if (stock != null && minimumStock != null && stock < minimumStock) {
+        if (previousStock != stock) {
+          results.add({
+            "id": product['id'],
+            "stock": stock,
+            "data": data,
+          });
+        }
+      }
     }
 
+    return results;
+
+
+    
   }
 
 
@@ -115,7 +142,7 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
     };
     FirebaseFirestore.instance
         .collection('NOTIFICATIONS').doc(id).set(notificationData);
-  fetchNotifications();
+    fetchNotifications();
 
   }
 

@@ -239,7 +239,6 @@ class AuthProviderForStoreManager with ChangeNotifier {
       return;
     }
 
-    // 🔹 Get OTP entered by the user
     String enteredOTP = otpController.text;
 
     if (enteredOTP.length < 6) {
@@ -252,87 +251,26 @@ class AuthProviderForStoreManager with ChangeNotifier {
       return;
     }
 
-    if(fixedOtpList.contains(_mobileNumber)) {
-      try {
+    try {
+      if (fixedOtpList.contains(_mobileNumber)) {
 
-        DataSnapshot snapshot = await mRoot.child("FIXED_OTP").once().then((event) => event.snapshot);
+        // ⚡ Fetch only the specific OTP instead of the entire node
+        final DataSnapshot snapshot =
+            (await mRoot.child("FIXED_OTP").child(_mobileNumber).once()).snapshot;
+
+        String? correctOtp;
 
         if (snapshot.exists) {
-          Map<dynamic, dynamic> map = snapshot.value as Map;
-          String? correctOtp;
-
-          map.forEach((key, value) {
-            if (key.toString() == _mobileNumber) {
-              correctOtp = value.toString();
-            }
-          });
-
-          if (correctOtp != null && correctOtp == enteredOTP) {
-            // 🔹 Save OTP and login timestamp to Firestore
-            await db.collection("LOGINS").doc(adminId).set(
-                {
-                  'MOBILE': _mobileNumber,
-                  'OTP': correctOtp,
-                  'DESIGNATION': 'Store Manager',
-                  'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-                },
-                SetOptions(merge: true));
-
-            // Show success message with duration and behavior
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text("Login successful!"),
-                backgroundColor: Colors.green,
-                duration: Duration(seconds: 2),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-
-            // Add delay before navigation
-            await Future.delayed(const Duration(milliseconds: 500));
-
-            // Navigate with mounted check
-            if (context.mounted) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => HomeScreenForStoreManagerWeb()),
-              );
-            }
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                backgroundColor: Colors.red,
-                content: Text("Invalid OTP. Please check your entered code"),
-              ),
-            );
-            _isLoading = false;
-            otpController.clear();
-            notifyListeners();
-          }
+          correctOtp = snapshot.value.toString();
         }
-      } catch (e) {
-        print("Error validating fixed OTP: $e");
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Error validating OTP: $e"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } else {
 
-      if (enteredOTP == _otp) {
-        try {
-
-          await db.collection("LOGINS").doc(adminId).set(
-              {
-                'MOBILE': _mobileNumber,
-                'OTP': _otp,
-                'DESIGNATION': 'Store Manager',
-                'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-              },
-              SetOptions(merge: true));
+        if (correctOtp != null && correctOtp == enteredOTP) {
+          await db.collection("LOGINS").doc(adminId).set({
+            'MOBILE': _mobileNumber,
+            'OTP': correctOtp,
+            'DESIGNATION': 'Store Manager',
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -352,17 +290,62 @@ class AuthProviderForStoreManager with ChangeNotifier {
                   builder: (context) => HomeScreenForStoreManagerWeb()),
             );
           }
-        } catch (e) {
-          print("Error updating login data: $e");
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text("Invalid OTP. Please check your entered code"),
+            ),
+          );
+
+          _isLoading = false;
+          otpController.clear();
+          notifyListeners();
         }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Invalid OTP. Please try again."),
-            backgroundColor: Colors.red,
-          ),
-        );
+        if (enteredOTP == _otp) {
+          await db.collection("LOGINS").doc(adminId).set({
+            'MOBILE': _mobileNumber,
+            'OTP': _otp,
+            'DESIGNATION': 'Store Manager',
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+              duration: Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+
+          await Future.delayed(const Duration(milliseconds: 500));
+
+          if (context.mounted) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => HomeScreenForStoreManagerWeb()),
+            );
+          }
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Invalid OTP. Please try again."),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
+    } catch (e) {
+      print("Login error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error validating OTP: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 

@@ -38,17 +38,17 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
   List<Widget> get sections {
     return [
       RouteStoreweb(regionId: regionId),
-      StockTransferTabStoreweb(),
-      InventoryTransferHomeForSMWeb(),
+      const StockTransferTabStoreweb(),
+      const InventoryTransferHomeForSMWeb(),
       InventoryReportForSMWeb(),
-      CurrentStatusStoremanager(),
-      VendorsListScreen(),
-      StoreOperatorsScreen(),
+      const CurrentStatusStoremanager(),
+      const VendorsListScreen(),
+      const StoreOperatorsScreen(),
       DeliveryOrderReportScreen(),
-      StoreManagerNotificationScreen(),
+      const StoreManagerNotificationScreen(),
       dashBoardScreenManager(regionId: regionId??'',),
-      CouponTransferScreen(),
-      DamageReportScreen(),
+      const CouponTransferScreen(),
+      const DamageReportScreen(),
     ];
   }
 
@@ -121,7 +121,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         if (sidebarProvider.showTransferPreview == true) {
           return TransferPreviewStoreweb();
         } else if (sidebarProvider.showTransferStatus == true) {
-          return StockTransferPageStoreManagerWeb();
+          return const StockTransferPageStoreManagerWeb();
         } else if (sidebarProvider.showPendingTransferStatus == true ||
             sidebarProvider.showApprovedTransferStatus == true) {
           return TransferStatusStoreweb();
@@ -141,7 +141,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
 
       case 4:
         if (sidebarProvider.showEditMOQ == true) {
-          return EditMoqScreen_storeManager();
+          return const EditMoqScreen_storeManager();
         } else if (sidebarProvider.showMinimumOrder == true) {
           return MinimunOrderStoreweb();
         }
@@ -149,9 +149,9 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
 
       case 6:
         if (sidebarProvider.showStockTransfer == true) {
-          return StockTransfer_StoreManager();
+          return const StockTransfer_StoreManager();
         } else if (sidebarProvider.showStoreOperator == true) {
-          return StoreOperatorsInfoScreen();
+          return const StoreOperatorsInfoScreen();
         }
         break;
     }
@@ -184,19 +184,19 @@ class CouponCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        image: DecorationImage(
+        image: const DecorationImage(
             image: AssetImage(
               'assets/icons/FrameBg1.png',
             ),
             fit: BoxFit.cover),
-        color: Color(0xFFFDf8FE),
+        color: const Color(0xFFFDf8FE),
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),
             spreadRadius: 1,
             blurRadius: 7,
-            offset: Offset(0, 1), // changes position of shadow
+            offset: const Offset(0, 1), // changes position of shadow
           ),
         ],
       ),
@@ -206,7 +206,7 @@ class CouponCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("Coupon $couponCode AED",
-              style: TextStyle(
+              style: const TextStyle(
                   fontSize: 14, color: black0000, fontWeight: FontWeight.w600)),
           sizedBoxHT10,
           Row(
@@ -217,12 +217,12 @@ class CouponCard extends StatelessWidget {
                   child: Image.asset(
                     'assets/icons/coupan.png',
                     scale: 4,
-                    color: Color(0xFF9913A2),
+                    color: const Color(0xFF9913A2),
                   ),
                 ),
               ),
               Text(count,
-                  style: TextStyle(
+                  style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF9913A2))),
@@ -241,9 +241,9 @@ class CouponCardSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return GridView(
       shrinkWrap: true,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 4, mainAxisExtent: 100, crossAxisSpacing: 16),
-      children: [
+      children: const [
         CouponCard(couponCode: '375', count: '180'),
         CouponCard(couponCode: '380', count: '180'),
         CouponCard(couponCode: '385', count: '180'),

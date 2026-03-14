@@ -104,10 +104,9 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Column(
+                            const Column(
                               children: [
-                                sizedBoxHT10,
-                                const CircleAvatar(
+                                CircleAvatar(
                                   radius: 22,
                                   backgroundColor: whiteFFFF,
                                   backgroundImage:
@@ -115,151 +114,166 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                                 ),
                               ],
                             ),
-                            sizedBoxWT5,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: widget.customerData.customerName,
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                ),
-                                Text_Widget(
-                                  text: widget.customerData.customerPhone,
-                                  fontSize: font14,
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Row(
+                            sizedBoxWT10,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      const Icon(
-                                        Icons.person_2_outlined,
-                                        color: blue3F9D,
-                                        size: 12,
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 2),
-                                        child: Text_Widget(
-                                          text: widget.customerData.classification,
-                                          fontSize: font10,
-                                          color: blue3F9D,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                          text: widget.customerData.customerName,
+                                          fontSize: font14,
+                                          fontweight: wt500,
                                         ),
-                                      ),
-                                      widget.customerData.customerTaxCategory!.isNotEmpty?
-                                      Container(
-                                        margin: const EdgeInsets.only(left: 10),
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 5, horizontal: 8),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(12),
-                                          color: const Color.fromARGB(125, 244, 244, 245),
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                          children: [
-                                            Image.asset(
-                                              "assets/icons/tax.png",
-                                              scale:33,
-                                              color: blue3F9D,
-                                            ),
-
-                                            const SizedBox(
-                                              width: 2,
-                                            ),
-                                            Text_Widget(
-                                              text: widget.customerData.customerTaxCategory == "EXCLUDING"
-                                                  ? "EXCL VAT"
-                                                  : widget.customerData.customerTaxCategory == "INCLUDING"
-                                                  ? "INC VAT"
-                                                  : "",
-                                              fontSize: font10,
-                                              color: blue3F9D,
-
-                                            ),
-
-                                          ],
-                                        ),
-                                      ):const SizedBox.shrink(),
-                                    ],
+                                    Text_Widget(
+                                      text: widget.customerData.customerPhone,
+                                      fontSize: font14,
+                                    ),
+                                      ],
+                                    ),
                                   ),
+                              
+                                   Visibility(
+                                visible: widget.fromWhere!='BRANCH_MANAGER',
+                                child: Consumer<SalesExecutiveProvider>(
+                                    builder: (context2,provider,child) {
+                                    return provider.editIsProcessing?
+                                    const Padding(
+                                      padding: EdgeInsets.all(10),
+                                      child: SizedBox(
+                                          height: 16,
+                                          width: 16,
+                                          child: CircularProgressIndicator(color:blue0DED,)),
+                                    ):
+                                      IconTextButton_Widget(
+                                      image: 'assets/icons/edit_Icon.png',
+                                      label: 'Edit',
+                                      onPressed: () async{
+                                          if (provider.editIsProcessing) {
+                                            showCustomSnackBar(context);
+                                            return; // Exit if already processing
+                                          }
+                                          provider.setProcessing(true); // Set the flag to true
+                                          try {
+                                            provider.clearAddEnquiryControllers();
+                                            provider.setCustomerWaterPrice(widget.customerData.customerPrice);
+                                            await provider.fetchLocation(provider.selectedRoute,widget.region);
+                                            print("fffffff");
+                                            await provider.fetchBuildings(widget.region,provider.selectedRoute,'',fromLoc: true);
+                                            await provider.fetchSuppliers();
+                                            final prefs = await SharedPreferences.getInstance();
+                                            String jobRole= prefs.getString('job_role') ?? '';
+                                            final customerDetailsModel = await provider.getCustomerDetailsFromEnquiriesDepositPrice(widget.customerData.enquiryId);
+                                              if (customerDetailsModel != null) {
+                                                provider.initializeControllers(customerDetailsModel);
+                                                callNext(
+                                                  EnquiryButtonTabScreen(
+                                                    callType: widget.callType ,
+                                                    userId: widget.userId,
+                                                    userName: widget.userName,
+                                                    userPhone: widget.userPhone,
+                                                    region: widget.region,
+                                                    regionId: widget.regionId,
+                                                    fromWhere: 'EDIT',
+                                                    enquiryId: widget.customerData.enquiryId, userJobRole:jobRole, taskId: widget.taskId, isFromTask: false, customerId: '', logId: '',
+                                                  ),
+                                                  context,
+                                                );
+                                              } else {
+                                                print('Customer details not found');
+                                              }
+                              
+                                          } catch (e) {
+                                            print('Error occurred: $e');
+                                          } finally {
+                                            provider.setProcessing(false); // Reset the flag after processing is done
+                                          }
+                                          // callNext(EditCustomerProfileScreen(), context);
+                                      
+                                        },
+                                      
+                                      backgroundColor: blue8ED0,
+                                      iconColor: whiteFFFF,
+                                      width: 70,
+                                      height: 30,
+                                      borderRadius: 4,
+                                    );
+                                  }
                                 ),
-
-                              ],
-                            ),
-                            const Spacer(),
-                            Visibility(
-                              visible: widget.fromWhere!='BRANCH_MANAGER',
-                              child: Consumer<SalesExecutiveProvider>(
-                                  builder: (context2,provider,child) {
-                                  return provider.editIsProcessing?
-                                  const Padding(
-                                    padding: EdgeInsets.all(10),
-                                    child: SizedBox(
-                                        height: 16,
-                                        width: 16,
-                                        child: CircularProgressIndicator(color:blue0DED,)),
-                                  ):
-                                    IconTextButton_Widget(
-                                    image: 'assets/icons/edit_Icon.png',
-                                    label: 'Edit',
-                                    onPressed: () async{
-                                        if (provider.editIsProcessing) {
-                                          showCustomSnackBar(context);
-                                          return; // Exit if already processing
-                                        }
-                                        provider.setProcessing(true); // Set the flag to true
-                                        try {
-                                          provider.clearAddEnquiryControllers();
-                                          provider.setCustomerWaterPrice(widget.customerData.customerPrice);
-                                          await provider.fetchLocation(provider.selectedRoute,widget.region);
-                                          print("fffffff");
-                                          await provider.fetchBuildings(widget.region,provider.selectedRoute,'',fromLoc: true);
-                                          await provider.fetchSuppliers();
-                                          final prefs = await SharedPreferences.getInstance();
-                                          String jobRole= prefs.getString('job_role') ?? '';
-                                          final customerDetailsModel = await provider.getCustomerDetailsFromEnquiriesDepositPrice(widget.customerData.enquiryId);
-                                            if (customerDetailsModel != null) {
-                                              provider.initializeControllers(customerDetailsModel);
-                                              callNext(
-                                                EnquiryButtonTabScreen(
-                                                  callType: widget.callType ,
-                                                  userId: widget.userId,
-                                                  userName: widget.userName,
-                                                  userPhone: widget.userPhone,
-                                                  region: widget.region,
-                                                  regionId: widget.regionId,
-                                                  fromWhere: 'EDIT',
-                                                  enquiryId: widget.customerData.enquiryId, userJobRole:jobRole, taskId: widget.taskId, isFromTask: false, customerId: '', logId: '',
-                                                ),
-                                                context,
-                                              );
-                                            } else {
-                                              print('Customer details not found');
-                                            }
-
-                                        } catch (e) {
-                                          print('Error occurred: $e');
-                                        } finally {
-                                          provider.setProcessing(false); // Reset the flag after processing is done
-                                        }
-                                        // callNext(EditCustomerProfileScreen(), context);
-        
-                                      },
-        
-                                    backgroundColor: blue8ED0,
-                                    iconColor: whiteFFFF,
-                                    width: 70,
-                                    height: 30,
-                                    borderRadius: 4,
-                                  );
-                                }
+                              ),
+                              
+                                  ],), 
+                                  
+                              Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: blueF3FF,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.person_2_outlined,
+                                          color: blue3F9D,
+                                          size: 12,
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 2),
+                                          child: Text_Widget(
+                                            text: widget.customerData.classification,
+                                            fontSize: font10,
+                                            color: blue3F9D,
+                                          ),
+                                        ),
+                                        widget.customerData.customerTaxCategory!.isNotEmpty?
+                                        Container(
+                                          margin: const EdgeInsets.only(left: 10),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 5, horizontal: 8),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(12),
+                                            color: const Color.fromARGB(125, 244, 244, 245),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                            children: [
+                                              Image.asset(
+                                                "assets/icons/tax.png",
+                                                scale:33,
+                                                color: blue3F9D,
+                                              ),
+                              
+                                              const SizedBox(
+                                                width: 2,
+                                              ),
+                                              Text_Widget(
+                                                text: widget.customerData.customerTaxCategory == "EXCLUDING"
+                                                    ? "EXCL VAT"
+                                                    : widget.customerData.customerTaxCategory == "INCLUDING"
+                                                    ? "INC VAT"
+                                                    : "",
+                                                fontSize: font10,
+                                                color: blue3F9D,
+                              
+                                              ),
+                              
+                                            ],
+                                          ),
+                                        ):const SizedBox.shrink(),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                            // const Spacer(),
                           ],
                         ),
         
@@ -514,14 +528,14 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                               Text_Widget(
                                   text: widget.customerData.buildingLocation, fontSize: font14),
                               sizedBoxHT10,
-                              widget.customerData.trnNumber.isEmpty?SizedBox():  Text_Widget(
+                              widget.customerData.trnNumber.isEmpty?const SizedBox():  Text_Widget(
                                   text: "TR Number",
                                   color: grey9B9B,
                                   fontSize: font12),
-                              widget.customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT5,
-                              widget.customerData.trnNumber.isEmpty?SizedBox():   Text_Widget(
+                              widget.customerData.trnNumber.isEmpty?const SizedBox():  sizedBoxHT5,
+                              widget.customerData.trnNumber.isEmpty?const SizedBox():   Text_Widget(
                                   text: widget.customerData.trnNumber, fontSize: font14),
-                              widget.customerData.trnNumber.isEmpty?SizedBox():  sizedBoxHT10,
+                              widget.customerData.trnNumber.isEmpty?const SizedBox():  sizedBoxHT10,
                               Text_Widget(
                                   text: "Street Name",
                                   color: grey9B9B,
@@ -676,7 +690,7 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                                     ),
                                   ),
                                 ],
-                              ):SizedBox.shrink(),
+                              ):const SizedBox.shrink(),
                              sizedBoxHT10,
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1187,7 +1201,7 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                           bool showMarketingFoc = (widget.customerData.marketingFocBottlesCount ?? 0) > 0 || (widget.customerData.approvedMarketingFocBottles ?? 0) > 0;
 
                           if (!showFocSection && !showCreditSection && !showMarketingFoc) {
-                            return SizedBox.shrink();
+                            return const SizedBox.shrink();
                           }
 
                           return Container(
@@ -1767,7 +1781,7 @@ Widget _buildDiscountStatusCard(
                             discount,
                             Provider.of<SalesExecutiveProvider>(context, listen: false));
                         },
-                        child: Icon(Icons.cancel_outlined,color: grey,size: 25,))
+                        child: const Icon(Icons.cancel_outlined,color: grey,size: 25,))
                   ],
                 )
               ],

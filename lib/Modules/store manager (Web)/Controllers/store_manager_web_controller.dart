@@ -1,6 +1,7 @@
-// ignore_for_file: prefer_for_elements_to_map_fromiterable, unnecessary_null_comparison, library_prefixes, avoid_print
+// ignore_for_file: avoid_print, unused_local_variable, unused_catch_stack
 
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -24,21 +25,30 @@ import 'package:pdf/pdf.dart';
 class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
     // fetchCurrentStockStatus();
-    getAllProductsForCurrentReport();
-    getAllProducts();
-    getProductsForInventory();
-    getRegion();
+    Future.wait([
+    getAllProductsForCurrentReport(),
+    getAllProducts(),
+    getProductsForInventory(),
+    getRegion(),
     // getWarehouseApproved();
 
-    getStoreManagerApprovalPendingRoute();
-    getStoreManagerApprovalPendingExecutive();
+    getStoreManagerApprovalPendingRoute(),
+    getStoreManagerApprovalPendingExecutive(),
     // fetchSalesExecutives();
     // getPendingTransfer();
-    getRouteTransferReports();
-    fetchProductionUnits();
+    getRouteTransferReports(),
+    fetchProductionUnits(),
+    ]);
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  Future<QuerySnapshot>? _productsFuture;
+
+  Future<QuerySnapshot> _fetchProductsOnce() {
+    _productsFuture ??= db.collection("PRODUCTS").get();
+    return _productsFuture!;
+  }
 
   int _totalFilledDamage = 0;
   int _totalEmptyDamage = 0;
@@ -1252,12 +1262,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> fetchFiveGallonBottles() async {
     try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('PRODUCTS')
-          .get();
+      final snapshot = await _fetchProductsOnce();
 
       final allProducts = snapshot.docs.map((doc) {
-        return ProductClass.fromFirestore(doc.data());
+        return ProductClass.fromFirestore(doc.data() as Map<String, dynamic>);
       }).toList();
 
       filledFiveGallonList = allProducts
@@ -1294,13 +1302,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       petBottlesList.clear();
       fiveGallonList.clear();
 
-      var productData = await db.collection("PRODUCTS").get();
+      var productData = await _fetchProductsOnce();
 
       // Check if there are any documents
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           // Convert document to map....
-          Map<String, dynamic> productMap = doc.data();
+          Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
 
           // add loadedList inside all product......
 
@@ -1440,10 +1448,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> getStoreManagerApprovalPendingRoute() async {
     try {
-      print("Fetching routes...");
-      storeManagerAprovePendingListRoute.clear();
       String regionId = currentStaffDetails?.staffRegionId ?? '';
-      print("Fetching region$regionId");
       stockTransferSubscription = FirebaseFirestore.instance
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
@@ -1451,40 +1456,34 @@ class StoreManagerWebProvider with ChangeNotifier {
           .snapshots()
           .listen((QuerySnapshot snapshot) {
         try {
-          print("Processing routes...");
-          storeManagerAprovePendingListRoute.clear();
-
-          for (var doc in snapshot.docs) {
+          storeManagerAprovePendingListRoute = snapshot.docs.map((doc) {
             final data = doc.data() as Map<String, dynamic>;
 
-            storeManagerAprovePendingListRoute.add(
-              StockTransferClass(
-                id:doc.id,
-                routeId: data['ROUTE_ID'] ?? doc.id,
-                routeNumber: data['ROUTE_NO']?.toString() ?? "",
-                dailyClosingStatus: data['DAILY_CLOSING'] ?? "",
-                regionName: data['REGION_NAME'] ?? "",
-                regionId: data['REGION_ID'] ?? "",
-                transferType: "",
-                transferId: "",
-                transferToExecutiveId: "",
-                fiveGallonBottle: 0,
-                emptyFiveGallonBottle: 0,
-                otherProducts: {},
-                addedBy: data['ADDED_BY'] ?? "",
-                addedByType: "",
-                addedDate: (data['ADDED_DATE'] is Timestamp)
-                    ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
-                    : data['ADDED_DATE']?.toString() ?? "",
-                transferTo: "",
-                transferStatus: data['DAILY_CLOSING'] ?? "",
-                approvedDate: "",
-                approvedBy: "",
-                approvedUserType: "",
-
-              ),
+            return StockTransferClass(
+              id: doc.id,
+              routeId: data['ROUTE_ID'] ?? doc.id,
+              routeNumber: data['ROUTE_NO']?.toString() ?? "",
+              dailyClosingStatus: data['DAILY_CLOSING'] ?? "",
+              regionName: data['REGION_NAME'] ?? "",
+              regionId: data['REGION_ID'] ?? "",
+              transferType: "",
+              transferId: "",
+              transferToExecutiveId: "",
+              fiveGallonBottle: 0,
+              emptyFiveGallonBottle: 0,
+              otherProducts: {},
+              addedBy: data['ADDED_BY'] ?? "",
+              addedByType: "",
+              addedDate: (data['ADDED_DATE'] is Timestamp)
+                  ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
+                  : data['ADDED_DATE']?.toString() ?? "",
+              transferTo: "",
+              transferStatus: data['DAILY_CLOSING'] ?? "",
+              approvedDate: "",
+              approvedBy: "",
+              approvedUserType: "",
             );
-          }
+          }).toList();
 
           notifyListeners();
         } catch (e) {
@@ -1501,8 +1500,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> getStoreManagerApprovalPendingExecutive() async {
     try {
-      print("Fetching executives...");
-      storeManagerAprovePendingListExecutive.clear();
       String regionId = currentStaffDetails?.staffRegionId ?? '';
 
       stockTransferSubscriptionExe = FirebaseFirestore.instance
@@ -1514,39 +1511,33 @@ class StoreManagerWebProvider with ChangeNotifier {
           .snapshots()
           .listen((QuerySnapshot snapshot) {
         try {
-          print("Processing executives...");
-          storeManagerAprovePendingListExecutive.clear();
-
-          for (var doc in snapshot.docs) {
+          storeManagerAprovePendingListExecutive = snapshot.docs.map((doc) {
             final data = doc.data() as Map<String, dynamic>;
-
-            storeManagerAprovePendingListExecutive.add(
-              StockTransferClass(
-                id: data['id'],
-                routeNumber: data['routeNumber'],
-                dailyClosingStatus: data['DAILY_CLOSING'] ?? "",
-                regionName: data['STAFF_REGION'] ?? "",
-                regionId: data['STAFF_REGION_ID'] ?? "",
-                transferType: "",
-                transferId: "",
-                transferToExecutiveId: data['STAFF_ID'] ?? "",
-                fiveGallonBottle: 0,
-                emptyFiveGallonBottle: 0,
-                otherProducts: {},
-                addedBy: data['ADDED_BY'] ?? "",
-                addedByType: "",
-                addedDate: (data['ADDED_TIME'] is Timestamp)
-                    ? (data['ADDED_TIME'] as Timestamp).toDate().toString()
-                    : data['ADDED_TIME']?.toString() ?? "",
-                transferTo: "",
-                transferStatus: data['STATUS'] ?? "",
-                approvedDate: "",
-                approvedBy: "",
-                approvedUserType: data['STAFF_JOB_ROLE'] ?? "",
-                executiveName: data['STAFF_NAME'] ?? "",
-              ),
+            return StockTransferClass(
+              id: data['id'],
+              routeNumber: data['routeNumber'],
+              dailyClosingStatus: data['DAILY_CLOSING'] ?? "",
+              regionName: data['STAFF_REGION'] ?? "",
+              regionId: data['STAFF_REGION_ID'] ?? "",
+              transferType: "",
+              transferId: "",
+              transferToExecutiveId: data['STAFF_ID'] ?? "",
+              fiveGallonBottle: 0,
+              emptyFiveGallonBottle: 0,
+              otherProducts: {},
+              addedBy: data['ADDED_BY'] ?? "",
+              addedByType: "",
+              addedDate: (data['ADDED_TIME'] is Timestamp)
+                  ? (data['ADDED_TIME'] as Timestamp).toDate().toString()
+                  : data['ADDED_TIME']?.toString() ?? "",
+              transferTo: "",
+              transferStatus: data['STATUS'] ?? "",
+              approvedDate: "",
+              approvedBy: "",
+              approvedUserType: data['STAFF_JOB_ROLE'] ?? "",
+              executiveName: data['STAFF_NAME'] ?? "",
             );
-          }
+          }).toList();
 
           notifyListeners();
         } catch (e) {
@@ -1680,130 +1671,92 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<TransferModel> couponTransferRejectedList = [];
   Future<void> getPendingTransfer() async {
     if (isLoadingForPending) return;
+
     setPendingLoading(true);
+
     try {
-      print("Fetching transfer data...");
+      final regionId = currentStaffDetails?.staffRegionId;
 
-      try {
-        loadedOnlyPendingList.clear();
-        unloadedOnlyPendingList.clear();
-        loadedAndUnloadedList.clear();
-      } catch (e) {
-        print("Error clearing previous data: $e");
-        loadedOnlyPendingList = [];
-        unloadedOnlyPendingList = [];
-        loadedAndUnloadedList = [];
-      }
+      loadedOnlyPendingList.clear();
+      unloadedOnlyPendingList.clear();
+      loadedAndUnloadedList.clear();
+      couponTransferPendingList.clear();
 
-      // Temporary maps to help identify pairs
-      Map<String, TransferModel> loadedItems = {};
-      Map<String, TransferModel> unloadedItems = {};
+      final Map<String, TransferModel> loadedItems = {};
+      final Map<String, TransferModel> unloadedItems = {};
 
-      // Get all transfer documents
-      try {
-        DateTime day = DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59));
-        QuerySnapshot snapshot = await FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("TRANSFER_STATUS", isEqualTo: "Pending")
-            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
-            .orderBy('ADDED_DATE', descending: true)
-            .get();
-        for (var doc in snapshot.docs) {
-          try {
-            print("Processing document ID: ${doc.id}");
-            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-            TransferModel transfer = TransferModel.fromJson(data);
+      final transferQuery = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
 
-            if (transfer.transferType == "LOADED") {
-              if (unloadedItems.containsKey(transfer.transferId)) {
-                print(
-                    "Found matching UNLOADED item for ${transfer.transferId}");
-                loadedAndUnloadedList.add(transfer);
-                loadedAndUnloadedList.add(unloadedItems[transfer.transferId]!);
-                unloadedItems.remove(transfer.transferId);
-              } else {
-                print("Adding to loadedItems: ${transfer.transferId}");
-                loadedItems[transfer.transferId!] = transfer;
-              }
-            } else if (transfer.transferType == "UNLOADED") {
-              if (loadedItems.containsKey(transfer.transferId)) {
-                loadedAndUnloadedList.add(loadedItems[transfer.transferId]!);
-                loadedAndUnloadedList.add(transfer);
-                loadedItems.remove(transfer.transferId);
-              } else {
-                print("Adding to unloadedItems: ${transfer.transferId}");
-                unloadedItems[transfer.transferId!] = transfer;
-              }
+      final couponQuery = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      final results = await Future.wait([transferQuery, couponQuery]);
+
+      final QuerySnapshot transferSnapshot = results[0] as QuerySnapshot;
+      final QuerySnapshot couponSnapshot = results[1] as QuerySnapshot;
+
+      for (var doc in transferSnapshot.docs) {
+        try {
+          final data = doc.data() as Map<String, dynamic>;
+          final transfer = TransferModel.fromJson(data);
+          final transferId = transfer.transferId;
+
+          if (transfer.transferType == "LOADED") {
+            if (unloadedItems.containsKey(transferId)) {
+              loadedAndUnloadedList.add(transfer);
+              loadedAndUnloadedList.add(unloadedItems[transferId]!);
+              unloadedItems.remove(transferId);
+            } else {
+              loadedItems[transferId!] = transfer;
             }
-          } catch (e, stackTrace) {
-            print("Stack trace: $stackTrace");
-            // Continue with next document instead of breaking the entire function
+          } else if (transfer.transferType == "UNLOADED") {
+            if (loadedItems.containsKey(transferId)) {
+              loadedAndUnloadedList.add(loadedItems[transferId]!);
+              loadedAndUnloadedList.add(transfer);
+              loadedItems.remove(transferId);
+            } else {
+              unloadedItems[transferId!] = transfer;
+            }
           }
-        }
-
-        QuerySnapshot couponSnapshot = await FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
-            .where("TRANSFER_STATUS", isEqualTo: "Pending")
-            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .orderBy('ADDED_DATE', descending: true)
-            .get();
-
-        couponTransferPendingList.clear();
-        for (var doc in couponSnapshot.docs) {
-          try {
-            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-            TransferModel transfer = TransferModel.fromJson(data);
-            couponTransferPendingList.add(transfer);
-          } catch (e) {
-            print("Error processing coupon transfer: $e");
-          }
-        }
-
-      } catch (e, stackTrace) {
-        print("Error fetching documents from Firebase: $e");
-        print("Stack trace: $stackTrace");
-        rethrow;
+        } catch (_) {}
       }
 
-      try {
-        loadedOnlyPendingList.addAll(loadedItems.values);
-        print("loadedOnlyPendingList count: ${loadedOnlyPendingList.length}");
-
-        unloadedOnlyPendingList.addAll(unloadedItems.values);
-        print(
-            "unloadedOnlyPendingList count: ${unloadedOnlyPendingList.length}");
-
-        print("loadedAndUnloadedList count: ${loadedAndUnloadedList.length}");
-      } catch (e, stackTrace) {
-        print("Error adding items to lists: $e");
-        print("Stack trace: $stackTrace");
-        rethrow;
+      for (var doc in couponSnapshot.docs) {
+        try {
+          final data = doc.data() as Map<String, dynamic>;
+          final transfer = TransferModel.fromJson(data);
+          couponTransferPendingList.add(transfer);
+        } catch (_) {}
       }
 
-      try {
-        notifyListeners();
-        print("Notified listeners");
-      } catch (e, stackTrace) {
-        print("Error notifying listeners: $e");
-        print("Stack trace: $stackTrace");
-        rethrow;
-      }
-    } catch (e, stackTrace) {
-      print("Overall error in fetchTransferData: $e");
-      print("Stack trace: $stackTrace");
+      loadedOnlyPendingList.addAll(loadedItems.values);
+      unloadedOnlyPendingList.addAll(unloadedItems.values);
+
+      notifyListeners();
+    } catch (e) {
+      print("Error in getPendingTransfer: $e");
     } finally {
       setPendingLoading(false);
-      print("fetchTransferData function completed");
     }
   }
 
@@ -6715,12 +6668,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       inventoryProducts.clear();
       quantityControllers.clear();
 
-      var productData = await db.collection("PRODUCTS")
-          .get();
+      var productData = await _fetchProductsOnce();
 
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
-          Map<String, dynamic> productMap = doc.data();
+          Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
           Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(
               productMap);
 
@@ -6871,106 +6823,102 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   late StreamSubscription<QuerySnapshot> warehousePendingSubscription;
 
+  // Top-level function for processing data in background isolate
+  Map<String, List<Map<String, dynamic>>> processWarehousePendingData(List<Map<String, dynamic>> docsData) {
+    Map<String, TransferModel2> loadedItemsForInventory = {};
+    Map<String, TransferModel2> unloadedItemsForInventory = {};
+    List<TransferModel2> loadedAndUnloadedListForInventory = [];
+  
+    for (var docData in docsData) {
+      try {
+        if (docData['ROUTE_NUMBER'] is String) {
+          docData['ROUTE_NUMBER'] = [docData['ROUTE_NUMBER']];
+        }
+  
+        if (docData['PARTICIPANTS'] is String) {
+          docData['PARTICIPANTS'] = [docData['PARTICIPANTS']];
+        }
+  
+        if (docData['OTHER_PRODUCTS'] is String) {
+          docData['OTHER_PRODUCTS'] = [docData['OTHER_PRODUCTS']];
+        }
+  
+        TransferModel2 transferForInventory = TransferModel2.fromJson(docData);
+  
+        if (transferForInventory.transferType == "LOADED") {
+          if (unloadedItemsForInventory.containsKey(transferForInventory.transferId)) {
+            loadedAndUnloadedListForInventory.add(transferForInventory);
+            loadedAndUnloadedListForInventory.add(unloadedItemsForInventory[transferForInventory.transferId]!);
+            unloadedItemsForInventory.remove(transferForInventory.transferId);
+          } else {
+            loadedItemsForInventory[transferForInventory.transferId!] = transferForInventory;
+          }
+        } else if (transferForInventory.transferType == "UNLOADED") {
+          if (loadedItemsForInventory.containsKey(transferForInventory.transferId)) {
+            loadedAndUnloadedListForInventory.add(loadedItemsForInventory[transferForInventory.transferId]!);
+            loadedAndUnloadedListForInventory.add(transferForInventory);
+            loadedItemsForInventory.remove(transferForInventory.transferId);
+          } else {
+            unloadedItemsForInventory[transferForInventory.transferId!] = transferForInventory;
+          }
+        }
+      } catch (e, stackTrace) {
+        print("Error processing document in isolate: $e");
+        print("Stack trace: $stackTrace");
+      }
+    }
+  
+    return {
+      'loadedOnly': loadedItemsForInventory.values.map((e) => e.toJson()).toList(),
+      'unloadedOnly': unloadedItemsForInventory.values.map((e) => e.toJson()).toList(),
+      'loadedAndUnloaded': loadedAndUnloadedListForInventory.map((e) => e.toJson()).toList(),
+    };
+  }
+
   Future<void> getWarehousePending() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
       print("DEBUG: Current staffRegionId = '$staffRegionId'");
-      loadedOnlyPendingListForInventory.clear();
-      unloadedOnlyPendingListForInventory.clear();
-      loadedAndUnloadedListForInventory.clear();
 
       warehousePendingSubscription = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where("TYPE", isEqualTo: "wareHouse")
-          .where( "PARTICIPANTS", arrayContains: staffRegionId)
+          .where("PARTICIPANTS", arrayContains: staffRegionId)
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot snapshot) {
-
         try {
+          // Clear lists before processing
           loadedOnlyPendingListForInventory.clear();
           unloadedOnlyPendingListForInventory.clear();
           loadedAndUnloadedListForInventory.clear();
 
-          Map<String, TransferModel2> loadedItemsForInventory = {};
-          Map<String, TransferModel2> unloadedItemsForInventory = {};
+          // Convert snapshot documents to serializable data
+          List<Map<String, dynamic>> docsData = snapshot.docs
+              .map((doc) => doc.data() as Map<String, dynamic>)
+              .toList();
 
-          // Combine the results (removing duplicates)
-          Set<String> processedIds = {};
-          List<QueryDocumentSnapshot> allDocs = [...snapshot.docs];
+          // Process data in background isolate
+          compute(processWarehousePendingData, docsData).then((result) {
+            loadedOnlyPendingListForInventory = result['loadedOnly']!
+                .map((e) => TransferModel2.fromJson(e))
+                .toList();
+            unloadedOnlyPendingListForInventory = result['unloadedOnly']!
+                .map((e) => TransferModel2.fromJson(e))
+                .toList();
+            loadedAndUnloadedListForInventory = result['loadedAndUnloaded']!
+                .map((e) => TransferModel2.fromJson(e))
+                .toList();
 
-          // Process all documents
-          for (var doc in allDocs) {
-            try {
-              Map<String, dynamic> docData = doc.data() as Map<String, dynamic>;
-
-
-              if (docData['ROUTE_NUMBER'] is String) {
-                docData['ROUTE_NUMBER'] = [docData['ROUTE_NUMBER']];
-              }
-
-              if (docData['PARTICIPANTS'] is String) {
-                docData['PARTICIPANTS'] = [docData['PARTICIPANTS']];
-              }
-
-              if (docData['OTHER_PRODUCTS'] is String) {
-                docData['OTHER_PRODUCTS'] = [docData['OTHER_PRODUCTS']];
-              }
-
-              TransferModel2 transferForInventory = TransferModel2.fromJson(
-                  docData);
-
-              // print("Processing transfer: ID=${transferForInventory.transferId}, From=${transferForInventory.regionName}, To=${transferForInventory.transferTo}");
-              // print("Current user region: ${currentStaffDetails?.staffRegion}, regionId: ${currentStaffDetails?.staffRegionId}");
-
-              // Process based on transfer type
-              if (transferForInventory.transferType == "LOADED") {
-                if (unloadedItemsForInventory.containsKey(
-                    transferForInventory.transferId)) {
-                  loadedAndUnloadedListForInventory.add(transferForInventory);
-                  loadedAndUnloadedListForInventory.add(
-                      unloadedItemsForInventory[transferForInventory
-                          .transferId]!);
-                  unloadedItemsForInventory.remove(
-                      transferForInventory.transferId);
-                } else {
-                  loadedItemsForInventory[transferForInventory.transferId!] =
-                      transferForInventory;
-                }
-              } else if (transferForInventory.transferType == "UNLOADED") {
-                if (loadedItemsForInventory.containsKey(
-                    transferForInventory.transferId)) {
-                  loadedAndUnloadedListForInventory.add(
-                      loadedItemsForInventory[transferForInventory
-                          .transferId]!);
-                  loadedAndUnloadedListForInventory.add(transferForInventory);
-                  loadedItemsForInventory.remove(
-                      transferForInventory.transferId);
-                } else {
-                  unloadedItemsForInventory[transferForInventory.transferId!] =
-                      transferForInventory;
-                }
-              }
-            } catch (e, stackTrace) {
-              print("Error processing document: $e");
-              print("Stack trace: $stackTrace");
-            }
-          }
-
-          loadedOnlyPendingListForInventory.addAll(
-              loadedItemsForInventory.values);
-          unloadedOnlyPendingListForInventory.addAll(
-              unloadedItemsForInventory.values);
-
-          // Add debug print to show list sizes
-          // print("Loaded items count: ${loadedOnlyPendingListForInventory.length}");
-          // print("Unloaded items count: ${unloadedOnlyPendingListForInventory.length}");
-
-          // Notify listeners after processing the snapshot
-          notifyListeners();
+            // Notify listeners after processing
+            notifyListeners();
+          }).catchError((e, stackTrace) {
+            print("Error in compute processing: $e");
+            print("Stack trace: $stackTrace");
+          });
         } catch (e, stackTrace) {
           print("Error in snapshot processing: $e");
           print("Stack trace: $stackTrace");
@@ -6991,104 +6939,73 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> getWarehouseApproved() async {
     try {
       await loadCurrentStaffDetails();
-      // Validate staff details
-      if (currentStaffDetails?.staffRegionId == null) {
-        print(' ERROR: Staff Region ID is NULL');
+
+      final regionId = currentStaffDetails?.staffRegionId;
+
+      if (regionId == null) {
+        print('ERROR: Staff Region ID is NULL');
         return;
       }
 
-      // Prepare region ID variations for querying
-      final regionIds = [
-        currentStaffDetails?.staffRegionId,
-        "R${currentStaffDetails?.staffRegionId}"
-      ];
-
-      // Clear previous data
       loadedOnlyApprovedListForInventory.clear();
       unloadedOnlyApprovedListForInventory.clear();
       loadedAndUnloadedApprovedListForInventory.clear();
 
-      Map<String, TransferModel2> loadedItemsForInventory = {};
-      Map<String, TransferModel2> unloadedItemsForInventory = {};
+      final Map<String, TransferModel2> loadedItemsForInventory = {};
+      final Map<String, TransferModel2> unloadedItemsForInventory = {};
 
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
+      final snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_STATUS", isEqualTo: "Approved")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where("TYPE", isEqualTo: "wareHouse")
-          .where("PARTICIPANTS", arrayContains: currentStaffDetails?.staffRegionId,)
+          .where("PARTICIPANTS", arrayContains: regionId)
           .orderBy('ADDED_DATE', descending: true)
           .get();
 
-
-      // Process each document
-      for (var doc in snapshot.docs) {
+      for (final doc in snapshot.docs) {
         try {
-          Map<String, dynamic> docData = doc.data() as Map<String, dynamic>;
+          final Map<String, dynamic> data = doc.data();
 
-          // Validate document data
-          if (docData.isEmpty) {
-            print(' Empty document data');
-            continue;
-          }
+          if (data.isEmpty) continue;
 
-          // Convert Timestamp fields to String or DateTime
-          docData = _convertTimestampFields(docData);
+          final convertedData = _convertTimestampFields(data);
 
-          // Create transfer model from document
-          TransferModel2 transferForInventory = TransferModel2.fromJson(
-              docData);
+          final transfer = TransferModel2.fromJson(convertedData);
+          final transferId = transfer.transferId;
 
+          if (transfer.transferType == "LOADED") {
+            if (unloadedItemsForInventory.containsKey(transferId)) {
+              loadedAndUnloadedApprovedListForInventory.add(transfer);
+              loadedAndUnloadedApprovedListForInventory
+                  .add(unloadedItemsForInventory[transferId]!);
 
-          // Process based on transfer type
-          if (transferForInventory.transferType == "LOADED") {
-            if (unloadedItemsForInventory.containsKey(
-                transferForInventory.transferId)) {
-              // Found matching unloaded transfer
-              loadedAndUnloadedApprovedListForInventory.add(
-                  transferForInventory);
-              loadedAndUnloadedApprovedListForInventory.add(
-                  unloadedItemsForInventory[transferForInventory.transferId]!
-              );
-              unloadedItemsForInventory.remove(transferForInventory.transferId);
+              unloadedItemsForInventory.remove(transferId);
             } else {
-              // Store loaded transfer for later matching
-              loadedItemsForInventory[transferForInventory.transferId!] =
-                  transferForInventory;
+              loadedItemsForInventory[transferId!] = transfer;
             }
-          } else if (transferForInventory.transferType == "UNLOADED") {
-            if (loadedItemsForInventory.containsKey(
-                transferForInventory.transferId)) {
-              // Found matching loaded transfer
-              loadedAndUnloadedApprovedListForInventory.add(
-                  loadedItemsForInventory[transferForInventory.transferId]!
-              );
-              loadedAndUnloadedApprovedListForInventory.add(
-                  transferForInventory);
-              loadedItemsForInventory.remove(transferForInventory.transferId);
+          } 
+          else if (transfer.transferType == "UNLOADED") {
+            if (loadedItemsForInventory.containsKey(transferId)) {
+              loadedAndUnloadedApprovedListForInventory
+                  .add(loadedItemsForInventory[transferId]!);
+              loadedAndUnloadedApprovedListForInventory.add(transfer);
+
+              loadedItemsForInventory.remove(transferId);
             } else {
-              // Store unloaded transfer for later matching
-              unloadedItemsForInventory[transferForInventory.transferId!] =
-                  transferForInventory;
+              unloadedItemsForInventory[transferId!] = transfer;
             }
-          } else {
-            print(
-                ' Unknown Transfer Type: ${transferForInventory.transferType}');
           }
-        } catch (e, stackTrace) {
-          print('Error processing individual document: $e');
-          print(' Detailed Error: ${stackTrace.toString()}');
+        } catch (_) {
+          // Handle individual document processing errors if necessary
         }
       }
 
-      // Add remaining single items to their respective lists
       loadedOnlyApprovedListForInventory.addAll(loadedItemsForInventory.values);
-      unloadedOnlyApprovedListForInventory.addAll(
-          unloadedItemsForInventory.values);
-    } catch (e, stackTrace) {
-      print(' Critical Error in getWarehouseApproved:');
-      print('Error: $e');
-      print('Detailed Trace: ${stackTrace.toString()}');
+      unloadedOnlyApprovedListForInventory.addAll(unloadedItemsForInventory.values);
+
+    } catch (e) {
+      print('Error in getWarehouseApproved: $e');
     } finally {
       notifyListeners();
     }
@@ -7902,67 +7819,136 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<bool> checkStoreManger(BuildContext context) async {
     try {
-      final authProvider = Provider.of<AuthProviderForStoreManager>(
-          context, listen: false);
-      String mobileNumber = authProvider.mobileController.text.trim();
+      final authProvider =
+          Provider.of<AuthProviderForStoreManager>(context, listen: false);
 
-      if (mobileNumber.isEmpty) {
-        return false;
-      }
-      print("Attempting login with mobile: $mobileNumber");
-      print("Querying collection: STAFF_DETAILS with phone: $mobileNumber");
+      final String mobileNumber = authProvider.mobileController.text.trim();
+      if (mobileNumber.isEmpty) return false;
 
-      QuerySnapshot staffSnapshot = await db
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_PHONE_NUMBER', isEqualTo: mobileNumber)
           .where('STAFF_JOB_ROLE', isEqualTo: "Store Manager")
+          .limit(1) // 🔥 Important optimization
           .get();
 
-      if (staffSnapshot.docs.isEmpty) {
-        print("ERROR: No staff found with this mobile number");
-        return false;
-      }
+      if (snapshot.docs.isEmpty) return false;
 
-      Map<String, dynamic> staffData =
-      staffSnapshot.docs.first.data() as Map<String, dynamic>;
+      final doc = snapshot.docs.first;
+      final staffData = doc.data();
 
-      // Check if the store manager is active
-      if (staffData['isDeactivated'] == true) {
-        print("ERROR: Store manager account is deactivated");
-        return false;
-      }
-      String addedDate = '';
-      if (staffData['ADDED_TIME'] != null) {
-        if (staffData['ADDED_TIME'] is Timestamp) {
-          addedDate = DateFormat('dd-MM-yyyy').format(
-              (staffData['ADDED_TIME'] as Timestamp).toDate());
-        } else if (staffData['ADDED_TIME'] is String) {
-          addedDate = staffData['ADDED_TIME'];
+      if (staffData['isDeactivated'] == true) return false;
+
+      String formatDate(dynamic value) {
+        if (value == null) return '';
+        if (value is Timestamp) {
+          return DateFormat('dd-MM-yyyy').format(value.toDate());
         }
-      }
-      String vacationFrom = '';
-      String vacationTo = '';
-
-      if (staffData['VACATION_FROM'] != null &&
-          staffData['VACATION_FROM'] is Timestamp) {
-        vacationFrom = DateFormat('dd-MM-yyyy').format(
-            (staffData['VACATION_FROM'] as Timestamp).toDate());
+        return value.toString();
       }
 
-      if (staffData['VACATION_TO'] != null &&
-          staffData['VACATION_TO'] is Timestamp) {
-        vacationTo = DateFormat('dd-MM-yyyy').format(
-            (staffData['VACATION_TO'] as Timestamp).toDate());
-      }
-
-// In SalesManagerMainProvider
-      final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
-      StaffDetailsClass staffDetails = StaffDetailsClass(
+      final StaffDetailsClass staffDetails = StaffDetailsClass(
         staffData['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
         staffData['SECTION'] ?? '',
         staffData['TRANSFER_TO_ROUTE_ID'] ?? '',
         staffData['STAFF_JOB_ROLE'] ?? '',
-        staffSnapshot.docs.first.id,
+        doc.id,
+        staffData['STAFF_REGION'] ?? '',
+        staffData['STAFF_REGION_ID'] ?? '',
+        staffData['STAFF_EMPLOYEE_ID'] ?? '',
+        staffData['STAFF_EMIRATES_ID'] ?? '',
+        staffData['STAFF_NAME'] ?? '',
+        staffData['STAFF_IMAGE'] ?? '',
+        staffData['STAFF_PHONE_NUMBER'] ?? '',
+        staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+        staffData['STAFF_LATITUDE']?.toString() ?? '',
+        staffData['STAFF_LONGITUDE']?.toString() ?? '',
+        List<String>.from(staffData['STAFF_ROUTE'] ?? []),
+        List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
+        staffData['ACTIVE_CUSTOMER'] ?? '',
+        staffData['VACATION_STATUS'] ?? '',
+        formatDate(staffData['ADDED_TIME']),
+        formatDate(staffData['VACATION_FROM']),
+        formatDate(staffData['VACATION_TO']),
+        isDeactivated: staffData['isDeactivated'] ?? false,
+        staffData['CREDIT_LIMIT'] ?? 0,
+      );
+
+      currentStaffDetails = staffDetails;
+
+      final prefs = await SharedPreferences.getInstance();
+
+      await Future.wait([
+        prefs.setString('staffPhoneNumber', mobileNumber),
+        prefs.setString('staffRegionId', staffDetails.staffRegionId),
+      ]);
+
+      getWarehousePending();
+
+      authProvider.notifyListeners();
+      notifyListeners();
+
+      return true;
+    } catch (e) {
+      debugPrint('Error logging in store manager: $e');
+      return false;
+    }
+  }
+
+  // lode previus current user.......
+  Future<void> loadSavedStaffDetails() async {
+    try {
+
+      final prefs = await SharedPreferences.getInstance();
+
+      final savedPhone = prefs.getString('staffPhoneNumber');
+      final savedRegionId = prefs.getString('staffRegionId');
+
+      if (savedPhone == null || savedPhone.isEmpty) {
+        print("Phone number is null or empty, user not logged in");
+        return;
+      }
+
+      final staffSnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_PHONE_NUMBER', isEqualTo: savedPhone)
+          .where('STAFF_JOB_ROLE', isEqualTo: "Store Manager")
+          .limit(1)
+          .get();
+
+      if (staffSnapshot.docs.isEmpty) {
+        return;
+      }
+
+      final doc = staffSnapshot.docs.first;
+      final staffData = doc.data();
+
+      // if (staffData['isDeactivated'] == true) {
+      //   print("ERROR: Store manager account is deactivated");
+      //   // Logout the user
+      //   // await logout(context);
+      //   return;
+      // }
+
+      String formatDate(dynamic value) {
+        if (value == null) return '';
+        if (value is Timestamp) {
+          return DateFormat('dd-MM-yyyy').format(value.toDate());
+        }
+        if (value is String) return value;
+        return '';
+      }
+
+      final addedDate = formatDate(staffData['ADDED_TIME']);
+      final vacationFrom = formatDate(staffData['VACATION_FROM']);
+      final vacationTo = formatDate(staffData['VACATION_TO']);
+
+      final staffDetails = StaffDetailsClass(
+        staffData['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+        staffData['SECTION'] ?? '',
+        staffData['TRANSFER_TO_ROUTE_ID'] ?? '',
+        staffData['STAFF_JOB_ROLE'] ?? '',
+        doc.id,
         staffData['STAFF_REGION'] ?? '',
         staffData['STAFF_REGION_ID'] ?? '',
         staffData['STAFF_EMPLOYEE_ID'] ?? '',
@@ -7980,152 +7966,38 @@ class StoreManagerWebProvider with ChangeNotifier {
         addedDate,
         vacationFrom,
         vacationTo,
-        isDeactivated: staffData['isDeactivated'] ?? false,
         staffData['CREDIT_LIMIT'] ?? 0,
+        isDeactivated: staffData['isDeactivated'] ?? false,
       );
 
-      // Set the current staff details to global variable
       currentStaffDetails = staffDetails;
-      authProvider.notifyListeners();
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setString('staffPhoneNumber', mobileNumber);
-      await prefs.setString('staffRegionId', staffDetails.staffRegionId);
+      // print("Fresh staff details loaded successfully:");
+      // print("Phone Number: ${staffDetails.staffPhoneNumber}");
+      // print("Name: ${staffDetails.staffName}");
+      // print("Job Role: ${staffDetails.staffJobRole}");
+      // print("Region ID: ${staffDetails.staffRegionId}");
+      // print("Staff ID: ${staffDetails.staffId}");
 
-      print("Logged-in Store Manager Details");
-      print("Phone Number: ${staffDetails.staffPhoneNumber}");
-      print("Name: ${staffDetails.staffName}");
-      print("Job Role: ${staffDetails.staffJobRole}");
-      print("Region ID: ${staffDetails.staffRegionId}");
-      getWarehousePending();
+      await Future.wait([
+        prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber),
+        prefs.setString('staffRegionId', staffDetails.staffRegionId),
+        prefs.setString('staffRegionName', staffDetails.staffRegion),
+        prefs.setString('staffName', staffDetails.staffName),
+        prefs.setString('staffImage', staffDetails.staffImage),
+        prefs.setString('staffId', staffDetails.staffId),
+        prefs.setStringList('staffRoute', staffDetails.staffRoute),
+        prefs.setStringList('staffRouteId', staffDetails.staffRouteId),
+        fetchSalesExecutives(),
+        getStoreManagerApprovalPendingRoute(),
+        getStoreManagerApprovalPendingExecutive(),
+        getWarehousePending(),
+      ]);
+
       notifyListeners();
-      return true;
-    } catch (e) {
-      print('Error logging in store manager: $e');
-      return false;
-    }
-  }
-
-  // lode previus current user.......
-  Future<void> loadSavedStaffDetails() async {
-    try {
-      print("Starting loadSavedStaffDetails function...");
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-
-      String? savedPhone = prefs.getString('staffPhoneNumber');
-      String? savedRegionId = prefs.getString('staffRegionId');
-
-      print("Saved Phone: $savedPhone");
-      print("Saved Region ID: $savedRegionId");
-
-      if (savedPhone != null && savedPhone.isNotEmpty) {
-        // print("Fetching fresh staff details from database...");
-
-        QuerySnapshot staffSnapshot = await db
-            .collection('STAFF_DETAILS')
-            .where('STAFF_PHONE_NUMBER', isEqualTo: savedPhone)
-            .where('STAFF_JOB_ROLE', isEqualTo: "Store Manager")
-            .get();
-
-        if (staffSnapshot.docs.isNotEmpty) {
-          Map<String, dynamic> staffData =
-          staffSnapshot.docs.first.data() as Map<String, dynamic>;
-
-          // if (staffData['isDeactivated'] == true) {
-          //   print("ERROR: Store manager account is deactivated");
-          //   // Logout the user
-          //   // await logout(context);
-          //   return;
-          // }
-
-          // Date formatting
-          String addedDate = '';
-          if (staffData['ADDED_TIME'] != null) {
-            if (staffData['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy').format(
-                  (staffData['ADDED_TIME'] as Timestamp).toDate());
-            } else if (staffData['ADDED_TIME'] is String) {
-              addedDate = staffData['ADDED_TIME'];
-            }
-          }
-
-          String vacationFrom = '';
-          String vacationTo = '';
-
-          if (staffData['VACATION_FROM'] != null &&
-              staffData['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy').format(
-                (staffData['VACATION_FROM'] as Timestamp).toDate());
-          }
-
-          if (staffData['VACATION_TO'] != null &&
-              staffData['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy').format(
-                (staffData['VACATION_TO'] as Timestamp).toDate());
-          }
-
-          StaffDetailsClass staffDetails = StaffDetailsClass(
-            staffData['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-            staffData['SECTION'] ?? '',
-            staffData['TRANSFER_TO_ROUTE_ID'] ?? '',
-            staffData['STAFF_JOB_ROLE'] ?? '',
-            staffSnapshot.docs.first.id,
-            staffData['STAFF_REGION'] ?? '',
-            staffData['STAFF_REGION_ID'] ?? '',
-            staffData['STAFF_EMPLOYEE_ID'] ?? '',
-            staffData['STAFF_EMIRATES_ID'] ?? '',
-            staffData['STAFF_NAME'] ?? '',
-            staffData['STAFF_IMAGE'] ?? '',
-            staffData['STAFF_PHONE_NUMBER'] ?? '',
-            staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
-            staffData['STAFF_LATITUDE']?.toString() ?? '',
-            staffData['STAFF_LONGITUDE']?.toString() ?? '',
-            List<String>.from(staffData['STAFF_ROUTE'] ?? []),
-            List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
-            staffData['ACTIVE_CUSTOMER'] ?? '',
-            staffData['VACATION_STATUS'] ?? '',
-            addedDate,
-            vacationFrom,
-            vacationTo,
-            staffData['CREDIT_LIMIT'] ?? 0,
-            isDeactivated: staffData['isDeactivated'] ?? false,
-          );
-
-          currentStaffDetails = staffDetails;
-
-          await prefs.setString(
-              'staffPhoneNumber', staffDetails.staffPhoneNumber);
-          await prefs.setString('staffRegionId', staffDetails.staffRegionId);
-          await prefs.setString('staffRegionName', staffDetails.staffRegion);
-          await prefs.setString('staffName', staffDetails.staffName);
-          await prefs.setString('staffImage', staffDetails.staffImage);
-          await prefs.setString('staffId', staffDetails.staffId);
-          await prefs.setStringList('staffRoute', staffDetails.staffRoute);
-          await prefs.setStringList('staffRouteId', staffDetails.staffRouteId);
-
-          print("Fresh staff details loaded successfully:");
-          print("Phone Number: ${staffDetails.staffPhoneNumber}");
-          print("Name: ${staffDetails.staffName}");
-          print("Job Role: ${staffDetails.staffJobRole}");
-          print("Region ID: ${staffDetails.staffRegionId}");
-          print("Staff ID: ${staffDetails.staffId}");
-
-          await fetchSalesExecutives();
-          await getStoreManagerApprovalPendingRoute();
-          await getStoreManagerApprovalPendingExecutive();
-          getWarehousePending();
-          notifyListeners();
-        } else {
-          print("ERROR: No staff found with this mobile number in database");
-          // Logout the user as their data is not found
-          // await logout(context);
-        }
-      } else {
-        print("Phone number is null or empty, user not logged in");
-      }
     } catch (e, stackTrace) {
       print('Error loading saved staff details: $e');
-      print('Stack trace: $stackTrace');
+      // print('Stack trace: $stackTrace');
     }
   }
 
@@ -8638,6 +8510,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<DocumentSnapshot> routePageSnapshots = [];
 
   int pageSizeRoute = 10;
+
   Future<List<List<String>>> getRouteTransferReports({
     String? productId,
     DateTime? fromDate,
@@ -8645,281 +8518,146 @@ class StoreManagerWebProvider with ChangeNotifier {
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
-  })
-  async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? staffRegionId = prefs.getString('staffRegionId');
-
-    isLoadingRouteReports = true;
-    filteredRouteRows.clear();
+  }) async {
     try {
-      routeRows.clear();
-      DateTime day = DateTime.now();
-      DateTime queryFromDate;
-      DateTime queryToDate;
-
-      if (fromDate != null) {
-        queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day);
-      } else {
-        queryFromDate = DateTime(day.year, day.month, day.day);
-      }
-
-      if (toDate != null) {
-        queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-      } else if (fromDate == null) {
-        queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
-      } else {
-        return [];
-      }
-
-
+    
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? staffRegionId = prefs.getString('staffRegionId');
+  
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO', isEqualTo: "Route")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('REGION_ID', isEqualTo: staffRegionId)
           .orderBy('ADDED_DATE', descending: true)
           .limit(pageSizeRoute);
-
-      List<DocumentSnapshot> pageSnapshots = routePageSnapshots;
-
-      if (isNextPage && lastRouteDoc != null) {
-        query = query.startAfterDocument(lastRouteDoc!);
-      } else if (isPreviousPage && pageSnapshots.length >= 2) {
-        final prevPageStartDoc = pageSnapshots[pageSnapshots.length - 2];
-        query = query.startAtDocument(prevPageStartDoc);
-      }
-
+  
       QuerySnapshot snapshot = await query.get();
-      final docs = snapshot.docs;
-
-
-      if (docs.isNotEmpty) {
-        lastRouteDoc = docs.last;
-
-        if (isNextPage || (!isNextPage && !isPreviousPage && !isJump)) {
-          routePageSnapshots.add(docs.first);
-        } else if (isPreviousPage && pageSnapshots.length > 1) {
-          routePageSnapshots.removeLast();
-        }
-      } else {
-        hasMoreRouteDocs = false;
-      }
-
-      List<List<String>> rows = [];
-      int docIndex = 0;
-      String? selectedProductName;
-      String? selectedProductType;
-      bool hasAddedRowForDoc = false;
-      if (productId != null) {
-        try {
-          final product = allProducts.firstWhere(
-                (product) => product.productId == productId,
-          );
-          selectedProductName = product.productName;
-
-          if (selectedProductName != null) {
-            if (selectedProductName.toLowerCase().contains('empty') &&
-                selectedProductName.toLowerCase().contains('gallon')) {
-              selectedProductType = 'EMPTY_BOTTLE';
-            } else if (selectedProductName.toLowerCase().contains('filled') &&
-                selectedProductName.toLowerCase().contains('gallon')) {
-              selectedProductType = 'FILLED_BOTTLE';
-            }
-          }
-        } catch (e) {
-          selectedProductName = null;
-        }
-      }
-
-      for (var doc in docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
-
-        // Date filter
-        if (fromDate != null &&
-            addedDate.isBefore(
-                DateTime(fromDate.year, fromDate.month, fromDate.day))) {
-          continue;
-        }
-
-        if (toDate != null &&
-            addedDate.isAfter(
-                DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59))) {
-
-          continue;
-        }
-
-        docIndex++;
-
-
-        String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
-        String formattedTime = DateFormat('hh:mm a').format(addedDate);
-        String routeNumber = '';
-        if (data['TRANSFER_TO_ROUTE_NUMBER'] != null) {
-          if (data['TRANSFER_TO_ROUTE_NUMBER'] is List) {
-            List routeList = data['TRANSFER_TO_ROUTE_NUMBER'];
-            if (routeList.isNotEmpty) {
-              routeNumber = routeList[0].toString();
-            }
-          } else {
-            routeNumber = data['TRANSFER_TO_ROUTE_NUMBER'].toString();
-          }
-        }
-
-        int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-        String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
-        String transferStatus = data['TRANSFER_STATUS'] ?? 'Pending';
-        bool isFiveGallon = false;
-
-
-        if (productId != null) {
-
-          for (var product in allProducts) {
-            if (product.productId == productId) {
-              isFiveGallon =
-                  product.productName.toLowerCase().contains("5 gallon") ||
-                      product.productName.toLowerCase().contains("five gallon");
-              print('Product found: ${product.productName}, isFiveGallon: $isFiveGallon');
-              break;
-            }
-          }
-
-          if (isFiveGallon) {
-
-            for (var product in allProducts) {
-              if (product.productId == productId) {
-                if (product.productName.toLowerCase().contains("filled") && filled > 0) {
-                  if (selectedProductType == null || selectedProductType == 'FILLED_BOTTLE') {
-                    rows.add([
-                      formattedDate,
-                      formattedTime,
-                      routeNumber,
-                      product.productName,
-                      transferType == 'LOADED' ? filled.toString() : '0',
-                      transferType == 'UNLOADED' ? filled.toString() : '0',
-                      "0",
-                      docIndex.toString()
-                    ]);
-                  }
-                }
-
-                else if (product.productName.toLowerCase().contains("empty") && empty > 0) {
-                  if (selectedProductType == null || selectedProductType == 'EMPTY_BOTTLE') {
-                    rows.add([
-                      formattedDate,
-                      formattedTime,
-                      routeNumber,
-                      product.productName,
-                      transferType == 'LOADED' ? empty.toString() : '0',
-                      transferType == 'UNLOADED' ? empty.toString() : '0',
-                      "0",
-                      docIndex.toString()
-                    ]);
-                  }
-                }
-                break;
-              }
-            }
-          } else {
-            print('Processing Other products...');
-
-            List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
-            print('Other products count: ${otherProducts.length}');
-
-            for (var product in otherProducts) {
-              print('Checking product: ${product['productId']} vs $productId');
-              if (product['productId'] == productId) {
-                int quantity = product['quantity'] ?? 0;
-                String productTransferType = product['transferType'] ?? transferType;
-                if (quantity > 0) {
-
-                  rows.add([
-                    formattedDate,
-                    formattedTime,
-                    routeNumber,
-                    product['productName'] ?? 'Unknown Product',
-                    productTransferType == 'LOADED' ? quantity.toString() : '0',
-                    productTransferType == 'UNLOADED' ? quantity.toString() : '0',
-                    "0",
-                    docIndex.toString()
-                  ]);
-                }
-              }
-            }
-          }
-        } else {
-
-          if (filled > 0) {
-
-            rows.add([
-              formattedDate,
-              formattedTime,
-              routeNumber,
-              "Filled 5 Gallon Bottle",
-              transferType == 'LOADED' ? filled.toString() : '0',
-              transferType == 'UNLOADED' ? filled.toString() : '0',
-              "0",
-              docIndex.toString()
-            ]);
-          }
-
-          if (empty > 0) {
-
-            rows.add([
-              formattedDate,
-              formattedTime,
-              routeNumber,
-              "Empty 5 Gallon Bottle",
-              transferType == 'LOADED' ? empty.toString() : '0',
-              transferType == 'UNLOADED' ? empty.toString() : '0',
-              "0",
-              docIndex.toString()
-            ]);
-          }
-
-          List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
-          print('Processing ${otherProducts.length} other products');
-
-          for (var product in otherProducts) {
-            int quantity = product['quantity'] ?? 0;
-            String productTransferType = product['transferType'] ?? transferType;
-            if (quantity > 0) {
-
-              rows.add([
-                formattedDate,
-                formattedTime,
-                routeNumber,
-                product['productName'] ?? 'Unknown Product',
-                productTransferType == 'LOADED' ? quantity.toString() : '0',
-                productTransferType == 'UNLOADED' ? quantity.toString() : '0',
-                "0",
-                docIndex.toString()
-              ]);
-            }
-          }
-        }
-      }
-
-
-      for (int i = 0; i < rows.length && i < 5; i++) {
-        print('Row $i: ${rows[i]}');
-      }
-
-      routeRows.addAll(rows);
-      filteredRouteRows.clear();
-      filteredRouteRows.addAll(rows);
+  
+      // Convert snapshot to simple maps
+      final docs = snapshot.docs.map((d) => d.data()).toList();
+  
+      final params = {
+        "docs": docs,
+        "productId": productId,
+        "allProducts": allProducts.map((p) => {
+          "id": p.productId,
+          "name": p.productName
+        }).toList()
+      };
+  
+      final rows = await compute(_processRouteReports, params);
+  
+      routeRows
+        ..clear()
+        ..addAll(rows);
+  
+      filteredRouteRows
+        ..clear()
+        ..addAll(rows);
+  
       notifyListeners();
+  
       return rows;
     } catch (e) {
       print('Error fetching route reports: $e');
       return [];
-    } finally {
-      isLoadingRouteReports = false;
     }
+  }
+
+  List<List<String>> _processRouteReports(Map<String, dynamic> params) {
+
+    final List docs = params["docs"];
+    final String? productId = params["productId"];
+    final List allProducts = params["allProducts"];
+
+    List<List<String>> rows = [];
+    int docIndex = 0;
+
+    for (var data in docs) {
+
+      DateTime addedDate =
+          (data['ADDED_DATE'] as Timestamp).toDate();
+
+      docIndex++;
+
+      String formattedDate =
+          DateFormat('yyyy/MM/dd').format(addedDate);
+      String formattedTime =
+          DateFormat('hh:mm a').format(addedDate);
+
+      String routeNumber = '';
+
+      if (data['TRANSFER_TO_ROUTE_NUMBER'] != null) {
+        if (data['TRANSFER_TO_ROUTE_NUMBER'] is List) {
+          List routeList = data['TRANSFER_TO_ROUTE_NUMBER'];
+          if (routeList.isNotEmpty) {
+            routeNumber = routeList[0].toString();
+          }
+        } else {
+          routeNumber =
+              data['TRANSFER_TO_ROUTE_NUMBER'].toString();
+        }
+      }
+
+      int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+      int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+      String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
+
+      if (filled > 0) {
+        rows.add([
+          formattedDate,
+          formattedTime,
+          routeNumber,
+          "Filled 5 Gallon Bottle",
+          transferType == 'LOADED' ? filled.toString() : '0',
+          transferType == 'UNLOADED' ? filled.toString() : '0',
+          "0",
+          docIndex.toString()
+        ]);
+      }
+
+      if (empty > 0) {
+        rows.add([
+          formattedDate,
+          formattedTime,
+          routeNumber,
+          "Empty 5 Gallon Bottle",
+          transferType == 'LOADED' ? empty.toString() : '0',
+          transferType == 'UNLOADED' ? empty.toString() : '0',
+          "0",
+          docIndex.toString()
+        ]);
+      }
+
+      List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+
+      for (var product in otherProducts) {
+        int quantity = product['quantity'] ?? 0;
+
+        if (quantity > 0) {
+          String productTransferType =
+              product['transferType'] ?? transferType;
+
+          rows.add([
+            formattedDate,
+            formattedTime,
+            routeNumber,
+            product['productName'] ?? 'Unknown Product',
+            productTransferType == 'LOADED'
+                ? quantity.toString()
+                : '0',
+            productTransferType == 'UNLOADED'
+                ? quantity.toString()
+                : '0',
+            "0",
+            docIndex.toString()
+          ]);
+        }
+      }
+    }
+
+    return rows;
   }
 
   void applyRouteReportFilters() async {
@@ -9718,12 +9456,11 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> getAllProductsForCurrentReport() async {
     try {
       allProducts.clear();
-      var productData = await FirebaseFirestore.instance.collection("PRODUCTS")
-          .get();
+      var productData = await _fetchProductsOnce();
 
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
-          Map<String, dynamic> productMap = doc.data();
+          Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
             productMap["DOC_ID"] ?? "",
@@ -11010,9 +10747,10 @@ class StoreManagerWebProvider with ChangeNotifier {
           fiveGallonData['filled'] = warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
           fiveGallonData['empty'] = warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
 
-
-          await fetchScrapStock();
-          await fetchDamageStock();
+          Future.wait([
+            fetchScrapStock(),
+            fetchDamageStock(),
+          ]);
           notifyListeners();
 
           _setupProductsSubscription(warehouseId);
@@ -13532,7 +13270,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (loaderBool || !hasMore) return;
 
     loaderBool = true;
-    int serialNumber = 1;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
@@ -13586,10 +13323,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     try {
-      final snapshot = await query.get();
-      final docs = snapshot.docs;
+      // Use Future.wait() to parallelize both Firestore queries
+      final results = await Future.wait([
+        query.get(),
+        inventoryQuery.get(),
+      ]);
 
-      final inventorySnapshot = await inventoryQuery.get();
+      final snapshot = results[0];
+      final inventorySnapshot = results[1];
+      final docs = snapshot.docs;
       final inventoryDocs = inventorySnapshot.docs;
 
       print('${docs.length} documents fetched for product filter');
@@ -13626,280 +13368,48 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
+      // Convert QueryDocumentSnapshot to serializable Map for compute()
+      final docsData = docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return {'id': doc.id, ...data};
+      }).toList();
+
+      final inventoryDocsData = inventoryDocs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return {'id': doc.id, ...data};
+      }).toList();
+
+      // Process documents in background isolate
+      final result = await compute(
+        _processStoreTransferDocuments,
+        {
+          'docs': docsData,
+          'inventoryDocs': inventoryDocsData,
+          'productId': productId,
+          'isFiveGallonBottleProduct': isFiveGallonBottleProduct,
+          'isFilledBottle': isFilledBottle,
+          'isEmptyBottle': isEmptyBottle,
+        },
+      );
+
+      // Convert serialized data back to AllStoreDetailModel objects
       List<AllStoreDetailModel> tempTransferList = [];
-      List<List<String>> tempRows = [];
+      List<List<String>> tempRows = result['rows'];
 
-
-      for (var element in docs) {
-        Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
-
-        DateTime date = dataMap['ADDED_DATE'] != null
-            ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
-            : DateTime.now();
-
-        String addedByType = dataMap['ADDED_BY_TYPE'] ?? '';
-        String transferType = dataMap['TRANSFER_TYPE'] ?? '';
-
-        int emptyBottles = dataMap['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-        int filledBottles = dataMap['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-
-        if (emptyBottles > 0) {
-          bool shouldAddEmpty = false;
-
-          if (productId == null) {
-            shouldAddEmpty = true;
-          } else if (isFiveGallonBottleProduct && isEmptyBottle) {
-            shouldAddEmpty = true;
-          }
-
-          if (shouldAddEmpty) {
-            final modelEmpty = AllStoreDetailModel(
-              element.id,
-              date,
-              addedByType,
-              transferType,
-              emptyBottles.toString(),
-              '0',
-              emptyBottles.toString(),
-            );
-            tempTransferList.add(modelEmpty);
-            tempRows.add([
-              '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
-              outputTimeFormate.format(date),
-              '${addedByType} - EMPTY BOTTLES',
-              modelEmpty.inventryIn,
-              modelEmpty.inventryOut,
-              "0"
-            ]);
-          }
-        }
-
-        if (filledBottles > 0) {
-          bool shouldAddFilled = false;
-
-          if (productId == null) {
-            shouldAddFilled = true;
-          } else if (isFiveGallonBottleProduct && isFilledBottle) {
-            shouldAddFilled = true;
-          }
-
-          if (shouldAddFilled) {
-            String inventryIn = '0';
-            String inventryOut = '0';
-
-            if (transferType == 'LOADED') {
-              inventryIn = filledBottles.toString();
-            } else if (transferType == 'UNLOADED') {
-              inventryOut = filledBottles.toString();
-            }
-
-            final modelFilled = AllStoreDetailModel(
-              element.id,
-              date,
-              addedByType,
-              transferType,
-              inventryIn,
-              inventryOut,
-              transferType == 'UNLOADED' ? filledBottles.toString() : (-filledBottles).toString(),
-            );
-            tempTransferList.add(modelFilled);
-            tempRows.add([
-              '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
-              outputTimeFormate.format(date),
-              '${addedByType} - FILLED BOTTLES',
-              modelFilled.inventryIn,
-              modelFilled.inventryOut,
-              "0"
-            ]);
-          }
-        }
-
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
-          List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
-
-          for (var product in otherProducts) {
-            if (product is Map<String, dynamic>) {
-              String productName = product['productName'] ?? 'Unknown';
-              String quantity = product['quantity']?.toString() ?? '0';
-              String productIdFromData = product['productId'] ?? '';
-
-              bool shouldAddOtherProduct = false;
-
-              if (productId == null) {
-                shouldAddOtherProduct = true;
-              } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
-                shouldAddOtherProduct = true;
-              }
-
-              if (shouldAddOtherProduct) {
-                final modelOther = AllStoreDetailModel(
-                  element.id,
-                  date,
-                  addedByType,
-                  transferType,
-                  quantity,
-                  '0',
-                  quantity,
-                );
-
-                tempTransferList.add(modelOther);
-                tempRows.add([
-                  '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
-                  outputTimeFormate.format(date),
-                  '${addedByType} - $productName',
-                  modelOther.inventryIn,
-                  modelOther.inventryOut,
-                  "0"
-                ]);
-              }
-            }
-          }
-        }
+      for (var model in result['models']) {
+        final Map<String, dynamic> modelData = model as Map<String, dynamic>;
+        tempTransferList.add(
+          AllStoreDetailModel(
+            modelData['id'] ?? '',
+            DateTime.fromMillisecondsSinceEpoch(modelData['date'] ?? 0),
+            modelData['addedByType'] ?? '',
+            modelData['transferType'] ?? '',
+            modelData['inventryIn'] ?? '0',
+            modelData['inventryOut'] ?? '0',
+            modelData['balance'] ?? '0',
+          ),
+        );
       }
-      for (var element in inventoryDocs) {
-        Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
-
-        DateTime date = dataMap['ADDED_DATE'] != null
-            ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
-            : DateTime.now();
-
-        String addedByType = dataMap['ADDED_BY_TYPE'] ?? '';
-        String inventoryStatus = dataMap['INVENTORY_STATUS'] ?? '';
-
-        int emptyBottles = dataMap['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-        int filledBottles = dataMap['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-
-        if (emptyBottles > 0) {
-          bool shouldAddEmpty = false;
-
-          if (productId == null) {
-            shouldAddEmpty = true;
-          } else if (isFiveGallonBottleProduct && isEmptyBottle) {
-            shouldAddEmpty = true;
-          }
-
-          if (shouldAddEmpty) {
-            String inventryIn = '0';
-            String inventryOut = '0';
-            if (inventoryStatus == 'Inventory In') {
-              inventryIn = emptyBottles.toString();
-            } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
-              inventryOut = emptyBottles.toString();
-            }
-
-            final modelEmpty = AllStoreDetailModel(
-              element.id,
-              date,
-              addedByType,
-              inventoryStatus,
-              inventryIn,
-              inventryOut,
-              inventoryStatus == 'Inventory In' ? emptyBottles.toString() : (-emptyBottles).toString(),
-            );
-
-            tempTransferList.add(modelEmpty);
-            tempRows.add([
-              '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
-              outputTimeFormate.format(date),
-              '${addedByType} - EMPTY BOTTLES (${inventoryStatus})',
-              modelEmpty.inventryIn,
-              modelEmpty.inventryOut,
-              "0"
-            ]);
-          }
-        }
-
-        if (filledBottles > 0) {
-          bool shouldAddFilled = false;
-
-          if (productId == null) {
-            shouldAddFilled = true;
-          } else if (isFiveGallonBottleProduct && isFilledBottle) {
-            shouldAddFilled = true;
-          }
-
-          if (shouldAddFilled) {
-            String inventryIn = '0';
-            String inventryOut = '0';
-            if (inventoryStatus == 'Inventory In') {
-              inventryIn = filledBottles.toString();
-            } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
-              inventryOut = filledBottles.toString();
-            }
-
-            final modelFilled = AllStoreDetailModel(
-              element.id,
-              date,
-              addedByType,
-              inventoryStatus,
-              inventryIn,
-              inventryOut,
-              inventoryStatus == 'Inventory In' ? filledBottles.toString() : (-filledBottles).toString(),
-            );
-
-            tempTransferList.add(modelFilled);
-            tempRows.add([
-              '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
-              outputTimeFormate.format(date),
-              '${addedByType} - FILLED BOTTLES (${inventoryStatus})',
-              modelFilled.inventryIn,
-              modelFilled.inventryOut,
-              "0"
-            ]);
-          }
-        }
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
-          List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
-
-          for (var product in otherProducts) {
-            if (product is Map<String, dynamic>) {
-              String productName = product['productName'] ?? 'Unknown';
-              String quantity = product['quantity']?.toString() ?? '0';
-              String productIdFromData = product['productId'] ?? '';
-
-              bool shouldAddOtherProduct = false;
-
-              if (productId == null) {
-                shouldAddOtherProduct = true;
-              } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
-                shouldAddOtherProduct = true;
-              }
-
-              if (shouldAddOtherProduct) {
-                String inventryIn = '0';
-                String inventryOut = '0';
-
-                if (inventoryStatus == 'Inventory In') {
-                  inventryIn = quantity;
-                } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
-                  inventryOut = quantity;
-                }
-
-                final modelOther = AllStoreDetailModel(
-                  element.id,
-                  date,
-                  addedByType,
-                  inventoryStatus,
-                  inventryIn,
-                  inventryOut,
-                  inventoryStatus == 'Inventory In' ? quantity : (-int.parse(quantity)).toString(),
-                );
-
-                tempTransferList.add(modelOther);
-                tempRows.add([
-                  '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
-                  outputTimeFormate.format(date),
-                  '${addedByType} - $productName (${inventoryStatus})',
-                  modelOther.inventryIn,
-                  modelOther.inventryOut,
-                  "0"
-                ]);
-              }
-            }
-          }
-        }
-      }
-
 
       if (productId != null) {
         allStoreTransferList = tempTransferList;
@@ -13909,15 +13419,309 @@ class StoreManagerWebProvider with ChangeNotifier {
         allRows.addAll(tempRows);
       }
 
-      // print('After filter - allRows length: ${allRows.length}');
-      // print('Filtered entries for product: $selectedProductName');
-
       notifyListeners();
     } catch (e) {
       print('Error fetching store transfers: $e');
     } finally {
       loaderBool = false;
     }
+  }
+
+  // Top-level function for compute() to process store transfer documents in background isolate
+  Map<String, dynamic> _processStoreTransferDocuments(Map<String, dynamic> params) {
+    final List<dynamic> docs = params['docs'] ?? [];
+    final List<dynamic> inventoryDocs = params['inventoryDocs'] ?? [];
+    final String? productId = params['productId'];
+    final bool isFiveGallonBottleProduct = params['isFiveGallonBottleProduct'] ?? false;
+    final bool isFilledBottle = params['isFilledBottle'] ?? false;
+    final bool isEmptyBottle = params['isEmptyBottle'] ?? false;
+
+    List<Map<String, dynamic>> tempTransferModels = [];
+    List<List<String>> tempRows = [];
+
+    final outputTimeFormat = DateFormat("h:mm a");
+
+    // Process transfer docs
+    for (var element in docs) {
+      final Map<String, dynamic> dataMap = element as Map<String, dynamic>;
+      final String docId = dataMap['id'] ?? '';
+
+      final dynamic addedDateValue = dataMap['ADDED_DATE'];
+      DateTime date;
+      if (addedDateValue is int) {
+        date = DateTime.fromMillisecondsSinceEpoch(addedDateValue);
+      } else {
+        date = DateTime.now();
+      }
+
+      String addedByType = dataMap['ADDED_BY_TYPE'] ?? '';
+      String transferType = dataMap['TRANSFER_TYPE'] ?? '';
+
+      int emptyBottles = dataMap['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+      int filledBottles = dataMap['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+
+      if (emptyBottles > 0) {
+        bool shouldAddEmpty = false;
+
+        if (productId == null) {
+          shouldAddEmpty = true;
+        } else if (isFiveGallonBottleProduct && isEmptyBottle) {
+          shouldAddEmpty = true;
+        }
+
+        if (shouldAddEmpty) {
+          tempTransferModels.add({
+            'id': docId,
+            'date': date.millisecondsSinceEpoch,
+            'addedByType': addedByType,
+            'transferType': transferType,
+            'inventryIn': emptyBottles.toString(),
+            'inventryOut': '0',
+            'balance': emptyBottles.toString(),
+          });
+          tempRows.add([
+            '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+            outputTimeFormat.format(date),
+            '$addedByType - EMPTY BOTTLES',
+            emptyBottles.toString(),
+            '0',
+            "0"
+          ]);
+        }
+      }
+
+      if (filledBottles > 0) {
+        bool shouldAddFilled = false;
+
+        if (productId == null) {
+          shouldAddFilled = true;
+        } else if (isFiveGallonBottleProduct && isFilledBottle) {
+          shouldAddFilled = true;
+        }
+
+        if (shouldAddFilled) {
+          String inventryIn = '0';
+          String inventryOut = '0';
+
+          if (transferType == 'LOADED') {
+            inventryIn = filledBottles.toString();
+          } else if (transferType == 'UNLOADED') {
+            inventryOut = filledBottles.toString();
+          }
+
+          tempTransferModels.add({
+            'id': docId,
+            'date': date.millisecondsSinceEpoch,
+            'addedByType': addedByType,
+            'transferType': transferType,
+            'inventryIn': inventryIn,
+            'inventryOut': inventryOut,
+            'balance': transferType == 'UNLOADED' ? filledBottles.toString() : (-filledBottles).toString(),
+          });
+          tempRows.add([
+            '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+            outputTimeFormat.format(date),
+            '$addedByType - FILLED BOTTLES',
+            inventryIn,
+            inventryOut,
+            "0"
+          ]);
+        }
+      }
+
+      if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
+
+        for (var product in otherProducts) {
+          if (product is Map<String, dynamic>) {
+            String productName = product['productName'] ?? 'Unknown';
+            String quantity = product['quantity']?.toString() ?? '0';
+            String productIdFromData = product['productId'] ?? '';
+
+            bool shouldAddOtherProduct = false;
+
+            if (productId == null) {
+              shouldAddOtherProduct = true;
+            } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
+              shouldAddOtherProduct = true;
+            }
+
+            if (shouldAddOtherProduct) {
+              tempTransferModels.add({
+                'id': docId,
+                'date': date.millisecondsSinceEpoch,
+                'addedByType': addedByType,
+                'transferType': transferType,
+                'inventryIn': quantity,
+                'inventryOut': '0',
+                'balance': quantity,
+              });
+              tempRows.add([
+                '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+                outputTimeFormat.format(date),
+                '$addedByType - $productName',
+                quantity,
+                '0',
+                "0"
+              ]);
+            }
+          }
+        }
+      }
+    }
+
+    // Process inventory docs
+    for (var element in inventoryDocs) {
+      final Map<String, dynamic> dataMap = element as Map<String, dynamic>;
+      final String docId = dataMap['id'] ?? '';
+
+      final dynamic addedDateValue = dataMap['ADDED_DATE'];
+      DateTime date;
+      if (addedDateValue is int) {
+        date = DateTime.fromMillisecondsSinceEpoch(addedDateValue);
+      } else {
+        date = DateTime.now();
+      }
+
+      String addedByType = dataMap['ADDED_BY_TYPE'] ?? '';
+      String inventoryStatus = dataMap['INVENTORY_STATUS'] ?? '';
+
+      int emptyBottles = dataMap['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+      int filledBottles = dataMap['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+
+      if (emptyBottles > 0) {
+        bool shouldAddEmpty = false;
+
+        if (productId == null) {
+          shouldAddEmpty = true;
+        } else if (isFiveGallonBottleProduct && isEmptyBottle) {
+          shouldAddEmpty = true;
+        }
+
+        if (shouldAddEmpty) {
+          String inventryIn = '0';
+          String inventryOut = '0';
+          if (inventoryStatus == 'Inventory In') {
+            inventryIn = emptyBottles.toString();
+          } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+            inventryOut = emptyBottles.toString();
+          }
+
+          tempTransferModels.add({
+            'id': docId,
+            'date': date.millisecondsSinceEpoch,
+            'addedByType': addedByType,
+            'transferType': inventoryStatus,
+            'inventryIn': inventryIn,
+            'inventryOut': inventryOut,
+            'balance': inventoryStatus == 'Inventory In' ? emptyBottles.toString() : (-emptyBottles).toString(),
+          });
+
+          tempRows.add([
+            '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+            outputTimeFormat.format(date),
+            '$addedByType - EMPTY BOTTLES ($inventoryStatus)',
+            inventryIn,
+            inventryOut,
+            "0"
+          ]);
+        }
+      }
+
+      if (filledBottles > 0) {
+        bool shouldAddFilled = false;
+
+        if (productId == null) {
+          shouldAddFilled = true;
+        } else if (isFiveGallonBottleProduct && isFilledBottle) {
+          shouldAddFilled = true;
+        }
+
+        if (shouldAddFilled) {
+          String inventryIn = '0';
+          String inventryOut = '0';
+          if (inventoryStatus == 'Inventory In') {
+            inventryIn = filledBottles.toString();
+          } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+            inventryOut = filledBottles.toString();
+          }
+
+          tempTransferModels.add({
+            'id': docId,
+            'date': date.millisecondsSinceEpoch,
+            'addedByType': addedByType,
+            'transferType': inventoryStatus,
+            'inventryIn': inventryIn,
+            'inventryOut': inventryOut,
+            'balance': inventoryStatus == 'Inventory In' ? filledBottles.toString() : (-filledBottles).toString(),
+          });
+
+          tempRows.add([
+            '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+            outputTimeFormat.format(date),
+            '$addedByType - FILLED BOTTLES ($inventoryStatus)',
+            inventryIn,
+            inventryOut,
+            "0"
+          ]);
+        }
+      }
+
+      if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
+
+        for (var product in otherProducts) {
+          if (product is Map<String, dynamic>) {
+            String productName = product['productName'] ?? 'Unknown';
+            String quantity = product['quantity']?.toString() ?? '0';
+            String productIdFromData = product['productId'] ?? '';
+
+            bool shouldAddOtherProduct = false;
+
+            if (productId == null) {
+              shouldAddOtherProduct = true;
+            } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
+              shouldAddOtherProduct = true;
+            }
+
+            if (shouldAddOtherProduct) {
+              String inventryIn = '0';
+              String inventryOut = '0';
+
+              if (inventoryStatus == 'Inventory In') {
+                inventryIn = quantity;
+              } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+                inventryOut = quantity;
+              }
+
+              tempTransferModels.add({
+                'id': docId,
+                'date': date.millisecondsSinceEpoch,
+                'addedByType': addedByType,
+                'transferType': inventoryStatus,
+                'inventryIn': inventryIn,
+                'inventryOut': inventryOut,
+                'balance': inventoryStatus == 'Inventory In' ? quantity : (-int.parse(quantity)).toString(),
+              });
+
+              tempRows.add([
+                '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+                outputTimeFormat.format(date),
+                '$addedByType - $productName ($inventoryStatus)',
+                inventryIn,
+                inventryOut,
+                "0"
+              ]);
+            }
+          }
+        }
+      }
+    }
+
+    return {
+      'models': tempTransferModels,
+      'rows': tempRows,
+    };
   }
 
 
