@@ -550,7 +550,7 @@ class _MyAppState extends State<MyApp> {
             //Riviere
 
             // home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
+            home: SplashScreenForStoreManager(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
@@ -565,10 +565,10 @@ class _MyAppState extends State<MyApp> {
 
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            //   home:SplashScreenForBranchManager(),
+              // home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
 
-            // home:SplashScreenForCashier(),
+            home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
 
             // home:SplashScreenForFinanceManager(),
@@ -578,7 +578,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
             // home: const LoopScreen(),
-            home: SplashScreenForAdmin(),
+            // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),

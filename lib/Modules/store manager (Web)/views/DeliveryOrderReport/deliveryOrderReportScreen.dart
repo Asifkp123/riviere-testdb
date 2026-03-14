@@ -52,9 +52,6 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
           return routeName == provider.selectedRouteForCurrentReport;
         }).toList();
 
-        print("Filtering for route: ${provider.selectedRouteForCurrentReport}");
-        print("Original data count: ${routeData.length}");
-        print("Filtered data count: ${filteredRouteData.length}");
       }
 
       List<List<String>> rows = filteredRouteData.map((route) {
@@ -469,12 +466,8 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        print("Provider: $provider");
-        print("Current Staff Details: ${provider.currentStaffDetails}");
         String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
-        print("User Region (staffRegionId): $userRegion");
         if (userRegion.isNotEmpty) {
-          print("Loading routes for region: $userRegion");
           provider.loadRoutesForRegion(userRegion);
           _routesLoaded = true;
         } else {
@@ -665,12 +658,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        print("Provider: $provider");
-        print("Current Staff Details: ${provider.currentStaffDetails}");
         String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
-        print("User Region (staffRegionId): $userRegion");
         if (userRegion.isNotEmpty) {
-          print("Loading routes for region: $userRegion");
           provider.loadRoutesForRegion(userRegion);
           _routesLoaded = true;
         } else {
@@ -1120,9 +1109,6 @@ class ProductsReportScreen extends StatelessWidget {
         return routeName == provider.selectedRouteForCurrentReport;
       }).toList();
 
-      print("Products filtering for route: ${provider.selectedRouteForCurrentReport}");
-      print("Original product data count: ${productDataList.length}");
-      print("Filtered product data count: ${filteredProductData.length}");
     }
 
     List<String> columns = [

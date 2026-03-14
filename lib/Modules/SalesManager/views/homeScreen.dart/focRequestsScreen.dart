@@ -261,6 +261,8 @@ class FocRequestsScreen extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               salesManagerPro.setSelectedFocType('PETBOTTLE_FOC');
+                              salesManagerPro
+                                  .fetchFOCRequestOverView(addedRegion);
                               _fetchDataForCategory(context, selectedCategory, salesManagerPro);
                             },
                             child: Container(
