@@ -16708,27 +16708,45 @@ print("waterPrice124");
     notifyListeners();
 
     try {
-      final results = await searchAllCustomers(
-        page: pageIndex,
-        queryText: queryText,
-        fromWhere: fromWhere,
-        routeNumber: routeNumber,
-        regionQuery: regionQuery,
-        salesExecutiveQuery: salesExecutiveQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDayQuery: serviceDayQuery,
-        statusQuery: statusQuery,
-        dsrBottlesQuery: dsrBottlesQuery!,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-      assignSerialNumbers(
-        results,
-        start: pageIndex * customersPageSize + 1,
-      );
-      customersCurrentPageIndex = pageIndex;
+      if (isPetBottleFilterClicked) {
+        // Local pagination for pet bottle customers
+        int start = pageIndex * customersPageSize;
+        int end = (pageIndex + 1) * customersPageSize;
+        if (end > fullPetBottleCustomersReportList.length) {
+          end = fullPetBottleCustomersReportList.length;
+        }
 
-      _processFetchedDataForCustomers(results);
+        final results = fullPetBottleCustomersReportList.sublist(start, end);
+        assignSerialNumbers(
+          results,
+          start: pageIndex * customersPageSize + 1,
+        );
+        customersCurrentPageIndex = pageIndex;
+        _processFetchedDataForCustomers(results);
+      } else {
+        // Normal Algolia pagination
+        final results = await searchAllCustomers(
+          page: pageIndex,
+          queryText: queryText,
+          fromWhere: fromWhere,
+          routeNumber: routeNumber,
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          statusQuery: statusQuery,
+          dsrBottlesQuery: dsrBottlesQuery!,
+          fromDate: fromDate,
+          toDate: toDate,
+        );
+        assignSerialNumbers(
+          results,
+          start: pageIndex * customersPageSize + 1,
+        );
+        customersCurrentPageIndex = pageIndex;
+
+        _processFetchedDataForCustomers(results);
+      }
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
     } finally {
@@ -17006,23 +17024,41 @@ print("searchParams");
     notifyListeners();
 
     try {
-      final results = await searchNewEnquiry(
-        page: pageIndex,
-        queryText: queryText,
-        routeNumber: routeNumber,
-        regionQuery: regionQuery,
-        salesExecutiveQuery: salesExecutiveQuery,
-        customerTypeQuery: customerTypeQuery,
-       staffType: staffType,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-      assignNewEnquirySerialNumbers(
-        results,
-        start: pageIndex * newEnquiryPageSize + 1,
-      );
-      newEnquiryCurrentPageIndex = pageIndex;
-      _processFetchedDataForNewEnquiry(results);
+      if (isPetBottleFilterClicked) {
+        // Local pagination for pet bottle customers
+        int start = pageIndex * newEnquiryPageSize;
+        int end = (pageIndex + 1) * newEnquiryPageSize;
+        if (end > fullPetBottleNewEnquiryReportList.length) {
+          end = fullPetBottleNewEnquiryReportList.length;
+        }
+
+        final results = fullPetBottleNewEnquiryReportList.sublist(start, end);
+        assignNewEnquirySerialNumbers(
+          results,
+          start: pageIndex * newEnquiryPageSize + 1,
+        );
+        newEnquiryCurrentPageIndex = pageIndex;
+        _processFetchedDataForNewEnquiry(results);
+      } else {
+        // Normal Algolia pagination
+        final results = await searchNewEnquiry(
+          page: pageIndex,
+          queryText: queryText,
+          routeNumber: routeNumber,
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerTypeQuery: customerTypeQuery,
+          staffType: staffType,
+          fromDate: fromDate,
+          toDate: toDate,
+        );
+        assignNewEnquirySerialNumbers(
+          results,
+          start: pageIndex * newEnquiryPageSize + 1,
+        );
+        newEnquiryCurrentPageIndex = pageIndex;
+        _processFetchedDataForNewEnquiry(results);
+      }
     } catch (e) {
       print("Error fetching Enquiry Algolia page $pageIndex: $e");
     } finally {
@@ -18308,17 +18344,35 @@ String _searchQuery='';
     notifyListeners();
 
     try {
-      final results = await searchAllCustomers(
-        page: pageIndex,
-        regionQuery: regionQuery,
-        routeNumber: routeNumber,
-        customerTypeQuery: customerTypeQuery,
-        queryText: queryText,
-      );
-      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
-      customersCurrentPageIndex = pageIndex;
+      if (isPetBottleFilterClicked) {
+        // Local pagination for pet bottle customers
+        int start = pageIndex * customersPageSize;
+        int end = (pageIndex + 1) * customersPageSize;
+        if (end > fullPetBottleCustomersReportList.length) {
+          end = fullPetBottleCustomersReportList.length;
+        }
 
-      _processFetchedDataForCustomers(results);
+        final results = fullPetBottleCustomersReportList.sublist(start, end);
+        assignSerialNumbers(
+          results,
+          start: pageIndex * customersPageSize + 1,
+        );
+        customersCurrentPageIndex = pageIndex;
+        _processFetchedDataForCustomers(results);
+      } else {
+        // Normal Algolia pagination
+        final results = await searchAllCustomers(
+          page: pageIndex,
+          regionQuery: regionQuery,
+          routeNumber: routeNumber,
+          customerTypeQuery: customerTypeQuery,
+          queryText: queryText,
+        );
+        assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
+        customersCurrentPageIndex = pageIndex;
+
+        _processFetchedDataForCustomers(results);
+      }
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
     } finally {
@@ -23662,29 +23716,48 @@ String _searchQuery='';
     notifyListeners();
 
     try {
-      final results = await searchAllCustomerConsumptionReport(
-        page: pageIndex,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        serviceDay: serviceDay,
-        mFoc: mFoc,
-        foc: foc,
-        productCategory: productCategory,
+      if (isPetBottleFilterClicked) {
+        // Local pagination for pet bottle customers
+        int start = pageIndex * customerConsumptionReportPageSize;
+        int end = (pageIndex + 1) * customerConsumptionReportPageSize;
+        if (end > fullPetBottleCustomerConsumptionReportList.length) {
+          end = fullPetBottleCustomerConsumptionReportList.length;
+        }
 
-        customerTypeQuery: customerTypeQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        consumptionStatus: consumptionStatus,
-      );
+        final results = fullPetBottleCustomerConsumptionReportList.sublist(start, end);
+        assignSerialNumbersCustomerConsumptionReport(
+          results,
+          start: pageIndex * customerConsumptionReportPageSize + 1,
+        );
 
-      assignSerialNumbersCustomerConsumptionReport(
-        results,
-        start: pageIndex * customerConsumptionReportPageSize + 1,
-      );
+        customerConsumptionReportCurrentPageIndex = pageIndex;
+        _processFetchedDataForCustomerConsumptionReport(results);
+      } else {
+        // Normal Algolia pagination
+        final results = await searchAllCustomerConsumptionReport(
+          page: pageIndex,
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          serviceDay: serviceDay,
+          mFoc: mFoc,
+          foc: foc,
+          productCategory: productCategory,
 
-      customerConsumptionReportCurrentPageIndex = pageIndex;
-      _processFetchedDataForCustomerConsumptionReport(results);
+          customerTypeQuery: customerTypeQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          consumptionStatus: consumptionStatus,
+        );
+
+        assignSerialNumbersCustomerConsumptionReport(
+          results,
+          start: pageIndex * customerConsumptionReportPageSize + 1,
+        );
+
+        customerConsumptionReportCurrentPageIndex = pageIndex;
+        _processFetchedDataForCustomerConsumptionReport(results);
+      }
     } catch (e) {
       print("Error fetching CustomerConsumption report page $pageIndex: $e");
     } finally {
@@ -25230,6 +25303,9 @@ fetchInitialSameCustomers();
 
   bool isPetBottleFilterClicked = false;
   List<CustomerDetailsModel> petBottleCustomerList = [];
+  List<CustomerConsumptionReportModel> fullPetBottleCustomerConsumptionReportList = [];
+  List<CustomerReportModel> fullPetBottleCustomersReportList = [];
+  List<NewEnquiryReportModel> fullPetBottleNewEnquiryReportList = [];
 
   Future<void> fetchPetBottleCustomers() async {
     isPetBottleFilterClicked = !isPetBottleFilterClicked;
@@ -25252,7 +25328,7 @@ fetchInitialSameCustomers();
         }).toList();
 
         // Convert CustomerDetailsModel to CustomerConsumptionReportModel for display
-        filterCustomerConsumptionReportList = petBottleCustomerList.map((customer) {
+        fullPetBottleCustomerConsumptionReportList = petBottleCustomerList.map((customer) {
           return CustomerConsumptionReportModel(
             region: customer.region,
             route: customer.route,
@@ -25280,7 +25356,7 @@ fetchInitialSameCustomers();
         }).toList();
 
         // Convert CustomerDetailsModel to CustomerReportModel for AllCustomersScreen
-        filterCustomersReportList = petBottleCustomerList.map((customer) {
+        fullPetBottleCustomersReportList = petBottleCustomerList.map((customer) {
           return CustomerReportModel(
             customer.enquiryId,
             customer.classification,
@@ -25334,7 +25410,7 @@ fetchInitialSameCustomers();
         }).toList();
 
         // Convert CustomerDetailsModel to NewEnquiryReportModel for NewEnquiriesReportScreen
-        filterNewEnquiryReportList = petBottleCustomerList.map((customer) {
+        fullPetBottleNewEnquiryReportList = petBottleCustomerList.map((customer) {
           return NewEnquiryReportModel(
             region: customer.region,
             route: customer.route,
@@ -25355,25 +25431,30 @@ fetchInitialSameCustomers();
           );
         }).toList();
 
+        // Update display lists with first page
+        filterCustomersReportList = fullPetBottleCustomersReportList.take(customersPageSize).toList();
+        filterCustomerConsumptionReportList = fullPetBottleCustomerConsumptionReportList.take(customerConsumptionReportPageSize).toList();
+        filterNewEnquiryReportList = fullPetBottleNewEnquiryReportList.take(newEnquiryPageSize).toList();
+
         assignSerialNumbersCustomerConsumptionReport(filterCustomerConsumptionReportList, start: 1);
         assignSerialNumbers(filterCustomersReportList, start: 1);
         assignNewEnquirySerialNumbers(filterNewEnquiryReportList, start: 1);
         
         // Update pagination meta for AllCustomersScreen
-        customersDocCount = filterCustomersReportList.length;
-        customersTotalPages = 1;
+        customersDocCount = fullPetBottleCustomersReportList.length;
+        customersTotalPages = (customersDocCount / customersPageSize).ceil();
         customersCurrentPageIndex = 0;
         isUsingAlgolia = true;
         
         // Update pagination meta for CustomerConsumptionReportScreen
-        customerConsumptionReportDocCount = filterCustomerConsumptionReportList.length;
-        customerConsumptionReportTotalPages = 1;
+        customerConsumptionReportDocCount = fullPetBottleCustomerConsumptionReportList.length;
+        customerConsumptionReportTotalPages = (customerConsumptionReportDocCount / customerConsumptionReportPageSize).ceil();
         customerConsumptionReportCurrentPageIndex = 0;
         isUsingAlgoliaForCustomerConsumptionReport = true;
 
         // Update pagination meta for NewEnquiriesReportScreen
-        newEnquiryDocCount = filterNewEnquiryReportList.length;
-        newEnquiryTotalPages = 1;
+        newEnquiryDocCount = fullPetBottleNewEnquiryReportList.length;
+        newEnquiryTotalPages = (newEnquiryDocCount / newEnquiryPageSize).ceil();
         newEnquiryCurrentPageIndex = 0;
         isUsingNewEnquiryAlgolia = true;
 
