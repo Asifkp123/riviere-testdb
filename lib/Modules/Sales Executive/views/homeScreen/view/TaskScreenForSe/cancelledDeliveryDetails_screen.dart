@@ -511,7 +511,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                       sizedBoxHT15,
                       InkWell(
                         onTap: (){
-                          showUpdateCustomerResponseDialog(context,customerData.billId);
+                          showUpdateCustomerResponseDialog(context,customerData.billId,customerData.customerId);
                         },
                         child: Visibility(
                           visible: customerData.responseStatus=="PENDING",
@@ -564,7 +564,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
     );
   }
 
-  void showUpdateCustomerResponseDialog(BuildContext context,String billId) {
+  void showUpdateCustomerResponseDialog(BuildContext context,String billId,String customerId) {
     showDialog(
       context: context,
       builder: (context) {
@@ -642,7 +642,7 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                               String response = salesExPro.cancelledResponseCt.text.trim();
                               if (response.isNotEmpty) {
                                 Navigator.pop(context);
-                                salesExPro.updateCancelledResponse(billId);
+                                salesExPro.updateCancelledResponse(billId,customerId);
                                 Navigator.pop(context);
 
                               }else{

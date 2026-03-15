@@ -421,8 +421,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-  Future fetchCustomerTask(String staffId,String routeNo) async {
-    print(routeNo);
+  Future fetchCustomerTask(String staffId) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -535,24 +534,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
 
 
-      QuerySnapshot snapshot7 = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', whereIn: [
-        "OTHERCALL",
-        "TICKET",
-        "SERVICE_REQUEST",
-        "NEW_CONNECTION",
-        "SHIFT_LOCATION",
-        "ENQUIRY",
-        "PHONEORDER",
-      ])
-          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
-          .where("ASSIGNED_ROUTE", isEqualTo: routeNo)   // route match
-          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
-          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
-          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
-          .orderBy("CREATED_AT", descending: true)
-          .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
@@ -563,7 +545,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ...snapshot4.docs,
         ...snapshot5.docs,
         ...snapshot6.docs,
-        ...snapshot7.docs,
       ];
 
       for (var doc in allDocs) {
@@ -4464,51 +4445,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       String? loginUserId = prefs.getString('userId');
       String? loginUserName = prefs.getString('userName');
-
-      // Map<String, dynamic> updatedProductsMap = {
-      //   for (var product in customerData.products)
-      //     product.productId: {
-      //       "PRODUCT_ID": product.productId,
-      //       "PRODUCT_NAME": product.productName,
-      //       "ACTUAL_PRICE": product.actualPrice,
-      //       "PRODUCT_PRICE":
-      //       double.tryParse(product.priceController.text) ??
-      //           product.productPrice,
-      //       "DISCOUNT_AMOUNT":
-      //       product.actualPrice -
-      //           (double.tryParse(product.priceController.text) ??
-      //               product.productPrice),
-      //       "DISCOUNT_PERCENTAGE": product.actualPrice > 0
-      //           ? (((product.actualPrice -
-      //           (double.tryParse(product.priceController.text) ??
-      //               product.productPrice)) /
-      //           product.actualPrice) *
-      //           100)
-      //           .toStringAsFixed(2)
-      //           : "0",
-      //       "COUNT": product.count,
-      //       "TOTAL_EDITED_AMOUNT":
-      //       (double.tryParse(product.priceController.text) ??
-      //           product.productPrice) *
-      //           product.count,
-      //       "TOTAL_ACTUAL_AMOUNT":
-      //       product.actualPrice * product.count,
-      //       "APPROVAL_STATUS": status,
-      //     }
-      // };
-      //
-      // await db
-      //     .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
-      //     .doc(customerData.docId)
-      //     .update({
-      //   "PRODUCTS": updatedProductsMap,
-      //   "APPROVED_REJECTED_BY_ID": loginUserId ?? '',
-      //   "APPROVED_REJECTED_BY_NAME": loginUserName ?? '',
-      //   "APPROVED_REJECTED_REMARKS": remarks,
-      //   "APPROVED_REJECTED_DATE": FieldValue.serverTimestamp(),
-      //   "APPROVED_REJECTED_DATE_MILLIS":
-      //   DateTime.now().millisecondsSinceEpoch,
-      // });
 
       Map<String, Map<String, dynamic>> enquiryProductsMap = {
         for (var petBottle in customerData.products)

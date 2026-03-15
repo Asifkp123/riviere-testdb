@@ -314,6 +314,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
     final isTotal = row["name"] == "Total";
     final isFOC = row["name"] == "FOC Bottles";
     final isMFOC = row["name"] == "M-FOC Bottles";
+    final bool isPetBottleFOC = row['isFocItem'] == true;
     final bool hasDetails = (row['details'] ?? []).isNotEmpty;
     final bool isExpanded = expandedItems.contains(index);
     print("ROW = ${row['name']} → details count = ${(row['details'] ?? []).length}");
@@ -323,7 +324,8 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
       children: [
         // MAIN ROW
         InkWell(
-          onTap: hasDetails
+          // onTap: hasDetails && !isFOC && !isMFOC
+          onTap: hasDetails && !isFOC && !isMFOC && !isPetBottleFOC
               ? () {
             setState(() {
               if (isExpanded) {
@@ -349,6 +351,15 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                     child: Text(
                       isTotal
                           ? ''
+                          // : isFOC || isMFOC
+                          // ? '${index + 1}'
+                          // : hasDetails
+                          // ? '${index + 1} ${isExpanded ? "▼" : "▶"}'
+                          // : '${index + 1}',
+                     : isFOC || isMFOC
+                          ? '${index + 1}'
+                          : isPetBottleFOC
+                          ? '${index + 1} '
                           : hasDetails
                           ? '${index + 1} ${isExpanded ? "▼" : "▶"}'
                           : '${index + 1}',
@@ -356,7 +367,7 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                         textStyle: TextStyle(
                           fontSize: 14,
                           fontWeight: (isTotal) ? FontWeight.w600 : FontWeight.w500,
-                          color:  Colors.black,
+                          color: Colors.black,
                         ),
                       ),
                     ),
@@ -411,9 +422,17 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
+                      // isFOC
+                      //     ? 'FOC'
+                      //     : isMFOC ? 'M-FOC'
+                      //     : '${row['totalAmount'].toStringAsFixed(2)} AED',
                       isFOC
                           ? 'FOC'
-                          : isMFOC ? 'M-FOC'
+                          : isMFOC
+                          ? 'M-FOC'
+                          : isPetBottleFOC
+                          ? 'FOC'
+
                           : '${row['totalAmount'].toStringAsFixed(2)} AED',
                       style: GoogleFonts.poppins(
                         textStyle: TextStyle(

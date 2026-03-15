@@ -3990,6 +3990,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           petBottleList[petIndex].isSelected = true;
           petBottleList[petIndex].salesCount = value.quantity;
           petBottleList[petIndex].plans = value.plans;
+          petBottleList[petIndex].price = value.price;
+          petBottleList[petIndex].priceController.text = value.price.toStringAsFixed(2);
           petBottleList[petIndex].productSaleQuantity.text =
               value.quantity.toString();
         }
@@ -7504,12 +7506,30 @@ class SalesExecutiveProvider with ChangeNotifier {
     return null;
   }
 
+  bool updatePetBottleLoader = false;
+
   Future<void> updatePendingProductPrices({
     required String custId,
     required String docId,
     required List<DiscountedProductModel> products,
   }) async {
     try {
+      updatePetBottleLoader = true;
+      notifyListeners();
+
+      Map<String, Map<String, dynamic>> enquiryProductsMap = {
+        for (var petBottle in products)
+          petBottle.productName: {
+            'PRODUCT_ID': petBottle.productId,
+            'NAME': petBottle.productName,
+            'PRICE': double.tryParse(petBottle.priceController.text) ??
+                petBottle.productPrice,
+            'PLAN': petBottle.plan,
+            'QUANTITY': petBottle.count,
+            'CATEGORY': 'Pet Bottles',
+          }
+      };
+
       Map<String, Map<String, dynamic>> productsMap = {
         for (var product in products)
           product.productId: {
@@ -7543,6 +7563,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         "PRODUCTS": productsMap,
       }, SetOptions(merge: true));
 
+      await db.collection("ENQUIRIES").doc(docId).set({
+        "PRODUCTS": enquiryProductsMap,
+      }, SetOptions(merge: true));
+
       debugPrint("Updated prices for doc: $docId");
 
       await fetchPetBottleDiscountByCustomerId(
@@ -7550,28 +7574,48 @@ class SalesExecutiveProvider with ChangeNotifier {
       );
     } catch (e) {
       debugPrint("Error updating product prices: $e");
+      updatePetBottleLoader = false;
+      notifyListeners();
     } finally {
+      updatePetBottleLoader = false;
       notifyListeners();
     }
   }
+
+
+  bool deletePetBottleLoader = false;
 
   Future<void> deletePendingProduct({
     required String docId,
     required String customerId,
     required String productId,
+    required String productName,
   }) async {
     try {
+      deletePetBottleLoader = true;
+      notifyListeners();
       await db
           .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
           .doc(docId)
           .update({
         "PRODUCTS.$productId": FieldValue.delete(),
       });
+
+      await db
+          .collection("ENQUIRIES")
+          .doc(docId)
+          .update({
+        "PRODUCTS.$productName": FieldValue.delete(),
+      },);
+
       fetchPetBottleDiscountByCustomerId(customerId);
       // pendingPetBottleDiscount?.products.removeWhere((e)=>e.productId == productId);
     } catch (e) {
+      deletePetBottleLoader = false;
+      notifyListeners();
       debugPrint("Error deleting product: $e");
     } finally {
+      deletePetBottleLoader = false;
       notifyListeners();
     }
   }
@@ -7583,6 +7627,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String productName,
   }) async {
     try {
+      deletePetBottleLoader = true;
+      notifyListeners();
       await db
           .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
           .doc(docId)
@@ -7595,10 +7641,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       fetchPetBottleDiscountByCustomerId(customerId);
       // approvedPetBottleDiscount?.products.removeWhere((e)=>e.productId == productId);
     } catch (e) {
+      deletePetBottleLoader = false;
+      notifyListeners();
       debugPrint("Error deleting product: $e");
     } finally {
-      notifyListeners();
-    }
+      deletePetBottleLoader = false;
+      notifyListeners();    }
   }
 
   Future<CustomerDetailsModel?> getCustomerDetailsFromEnquiries(
@@ -19935,19 +19983,33 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  updateCancelledResponse(String billId) async {
+  updateCancelledResponse(String billId,String customerId) async {
     final prefs = await SharedPreferences.getInstance();
     String loginUserId = prefs.getString('userId') ?? "";
     String loginUserName = prefs.getString('userName') ?? "";
     String loginPhoneNumber = prefs.getString('phoneNumber') ?? "";
     db.collection("BILLS").doc(billId).set({
       "RESPONSE_STATUS": "COMPLETED",
+      "SALES_EXECUTIVE_REMARK": cancelledResponseCt.text,
       "CUSTOMER_RESPONSE": cancelledResponseCt.text,
       "CUSTOMER_RESPONSE_UPDATE_BY": loginUserName,
       "CUSTOMER_RESPONSE_UPDATE_PHONE": loginPhoneNumber,
       "CUSTOMER_RESPONSE_UPDATE_ID": loginUserId,
       "CUSTOMER_RESPONSE_UPDATE_DATE": FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+
+    //store in customer remarks
+    db.collection("CUSTOMERS").doc(customerId).collection("DSR_REMARKS").doc(
+        DateTime.now().microsecondsSinceEpoch.toString()).set({
+      "REMARKS": cancelledResponseCt.text,
+      "CANCELLED_USER_TYPE": "Sales Executive",
+      "CANCELLED_USER": loginUserName,
+      "CANCELLED_USER_PHONE": loginPhoneNumber,
+      "CANCELLED_USER_DESIGNATION": "Sales Executive",
+      "CANCELLED_DATE": DateTime.now(),
+      "CANCELLED_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
+    }, SetOptions(merge: true));
+    log("Customer remarks added successfully ${customerId}");
     cancelledDeliveriesList.removeWhere((e) => e.billId == billId);
     cancelledDeliveriesCount--;
     notifyListeners();

@@ -821,7 +821,38 @@ class CashierProvider with ChangeNotifier {
           });
         }
       }
+      // PET BOTTLES FOC (NEW LOGIC)
+      // ----------------------------------------------------------
+      if (data['PRODUCTS'] is Map<String, dynamic>) {
+        final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
+        for (var entry in productsMap.entries) {
+          final productData = Map<String, dynamic>.from(entry.value);
+
+          final name = (productData["NAME"] ?? "").toString();
+          final category = (productData["CATEGORY"] ?? "").toString();
+          final foc = (productData["FOC"] ?? 0);
+          final focCount = foc is int ? foc.toDouble() : (foc as num).toDouble();
+
+          if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
+
+          final focKey = "$name FOC";
+
+          productMap.putIfAbsent(
+            focKey,
+                () => {
+              'name': name,
+              'count': 0.0,
+              'totalAmount': 0.0,
+              'category': 'Pet Bottles FOC',
+              'details': [],
+              'isFocItem': true,
+            },
+          );
+
+          productMap[focKey]!['count'] += focCount;
+        }
+      }
       // ----------------------------------------------------------
       // FIVE GALLON BOTTLE (Deposit)
       // ----------------------------------------------------------
@@ -8821,7 +8852,40 @@ class CashierProvider with ChangeNotifier {
           });
         }
       }
-    } // ← END OF FOR LOOP
+      // PET BOTTLES FOC (NEW LOGIC)
+      // ----------------------------------------------------------
+      if (data['PRODUCTS'] is Map<String, dynamic>) {
+        final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
+
+        for (var entry in productsMap.entries) {
+          final productData = Map<String, dynamic>.from(entry.value);
+
+          final name = (productData["NAME"] ?? "").toString();
+          final category = (productData["CATEGORY"] ?? "").toString();
+          final foc = (productData["FOC"] ?? 0);
+          final focCount = foc is int ? foc.toDouble() : (foc as num).toDouble();
+
+          if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
+
+          final focKey = "$name FOC";
+
+          productMap.putIfAbsent(
+            focKey,
+                () => {
+              'name': name,
+              'count': 0.0,
+              'totalAmount': 0.0,
+              'category': 'Pet Bottles FOC',
+              'details': [],
+              'isFocItem': true,
+            },
+          );
+
+          productMap[focKey]!['count'] += focCount;
+        }
+      }
+
+    }
 
     // ----------------------------------------------------------
     // AGGREGATE + RECALCULATE TOTALS (IMPORTANT)
@@ -9114,7 +9178,38 @@ class CashierProvider with ChangeNotifier {
           });
         }
       }
+      // PET BOTTLES FOC (NEW LOGIC)
+      // ----------------------------------------------------------
+      if (data['PRODUCTS'] is Map<String, dynamic>) {
+        final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
+        for (var entry in productsMap.entries) {
+          final productData = Map<String, dynamic>.from(entry.value);
+
+          final name = (productData["NAME"] ?? "").toString();
+          final category = (productData["CATEGORY"] ?? "").toString();
+          final foc = (productData["FOC"] ?? 0);
+          final focCount = foc is int ? foc.toDouble() : (foc as num).toDouble();
+
+          if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
+
+          final focKey = "$name FOC";
+
+          productMap.putIfAbsent(
+            focKey,
+                () => {
+              'name': name,
+              'count': 0.0,
+              'totalAmount': 0.0,
+              'category': 'Pet Bottles FOC',
+              'details': [],
+              'isFocItem': true,
+            },
+          );
+
+          productMap[focKey]!['count'] += focCount;
+        }
+      }
       // ----------------------------------------------------------
       // FIVE GALLON BOTTLE (Deposit)
       // ----------------------------------------------------------
@@ -16290,6 +16385,13 @@ class CashierProvider with ChangeNotifier {
       return DateFormat('hh:mm a').format(date);
     }
     return 'No Time';
+  }
+  String formatDate(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('dd/MM/yy').format(date);
+    }
+    return 'No Date';
   }
 
   Future<void> getCashierPendingCoupons(String cashierId) async {
