@@ -115,6 +115,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                               horizontal: 16, vertical: 16),
                           child: LayoutBuilder(
                             builder: (context, constraints) {
+                              final width = constraints.maxWidth;
                               return Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -190,6 +191,7 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                             }},
 
                                         ),
+
                                         // CustomDropdownButton(
                                         //   options:adminPro.staffTypes,
                                         //
@@ -258,6 +260,44 @@ class NewEnquiriesReportScreen extends StatelessWidget {
 
                                             );
                                           }
+                                        ),
+                                        Consumer<AdminProvider>(
+                                            builder: (context, adminPro, _) {
+                                              return GestureDetector(
+                                                onTap: () {
+                                                  adminPro.fetchPetBottleCustomers();
+                                                },
+                                                child: Container(
+                                                  width: width / 8.7,
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10, vertical: 10),
+                                                  decoration: BoxDecoration(
+                                                    color: adminPro.isPetBottleFilterClicked
+                                                        ? blue3F9D
+                                                        : whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(26),
+                                                    border: Border.all(color: grey9B9B),
+                                                    boxShadow: [
+                                                      BoxShadow(
+                                                        color: Colors.grey.withOpacity(0.5),
+                                                        spreadRadius: 1,
+                                                        blurRadius: 2,
+                                                        offset: const Offset(0, 1),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  child: Center(
+                                                    child: Text_Widget(
+                                                      text: 'Pet bottle customers',
+                                                      fontSize: 12,
+                                                      color: adminPro.isPetBottleFilterClicked
+                                                          ? whiteFFFF
+                                                          : grey5454,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
                                         ),
                                         // SizedBox(
                                         //   width: 180,

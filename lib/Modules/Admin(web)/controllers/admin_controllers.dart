@@ -16938,10 +16938,11 @@ print("searchParams");
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    isLoadingEnquiry = true;
-    notifyListeners();
-
     try {
+      isPetBottleFilterClicked = false;
+      isLoadingEnquiry = true;
+      notifyListeners();
+
       final hasFilters = hasNewEnquiryActiveFilters(
         queryText: queryText,
         regionQuery: regionQuery,
@@ -17110,7 +17111,8 @@ print("searchParams");
   }
 
   void refreshNewEnquiryReport() {
-    selectedStaffTypeReport="";
+    isPetBottleFilterClicked = false;
+    selectedStaffTypeReport = "";
     selectedRegionForCustomerReport = '';
     _selectedRouteNoForReport = '';
     selectedValueforreport = '';
@@ -19308,6 +19310,7 @@ String _searchQuery='';
   }
 
   void refreshCustomerReport() {
+    isPetBottleFilterClicked = false;
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
     _selectedCity = '';
@@ -23582,6 +23585,7 @@ String _searchQuery='';
     DateTime? toDate,
     bool? consumptionStatus,
   }) async {
+    isPetBottleFilterClicked = false;
     isLoadingCustomerConsumptionReport = true;
     notifyListeners();
 
@@ -25329,20 +25333,49 @@ fetchInitialSameCustomers();
           );
         }).toList();
 
+        // Convert CustomerDetailsModel to NewEnquiryReportModel for NewEnquiriesReportScreen
+        filterNewEnquiryReportList = petBottleCustomerList.map((customer) {
+          return NewEnquiryReportModel(
+            region: customer.region,
+            route: customer.route,
+            dateTime: customer.createdAt ?? DateTime.now(),
+            staff: customer.addedByType ?? "",
+            salesExecutive: customer.addedByName,
+            customerType: customer.classification,
+            customerName: customer.customerName,
+            customerId: customer.customerId,
+            phoneNumber: customer.customerPhone,
+            serviceDay: customer.serviceDay,
+            dsrBottles: customer.dsrBottles,
+            address: customer.buildingLocation ?? "",
+            buildingName: customer.buildingName,
+            buildingNumber: customer.buildingNumber,
+            floor: customer.floor,
+            roomNumber: customer.roomNumber,
+          );
+        }).toList();
+
         assignSerialNumbersCustomerConsumptionReport(filterCustomerConsumptionReportList, start: 1);
         assignSerialNumbers(filterCustomersReportList, start: 1);
+        assignNewEnquirySerialNumbers(filterNewEnquiryReportList, start: 1);
         
         // Update pagination meta for AllCustomersScreen
         customersDocCount = filterCustomersReportList.length;
         customersTotalPages = 1;
         customersCurrentPageIndex = 0;
-        isUsingAlgolia = true; // Still set to true so pagination UI shows up, but we've manually populated it.
+        isUsingAlgolia = true;
         
         // Update pagination meta for CustomerConsumptionReportScreen
         customerConsumptionReportDocCount = filterCustomerConsumptionReportList.length;
         customerConsumptionReportTotalPages = 1;
         customerConsumptionReportCurrentPageIndex = 0;
         isUsingAlgoliaForCustomerConsumptionReport = true;
+
+        // Update pagination meta for NewEnquiriesReportScreen
+        newEnquiryDocCount = filterNewEnquiryReportList.length;
+        newEnquiryTotalPages = 1;
+        newEnquiryCurrentPageIndex = 0;
+        isUsingNewEnquiryAlgolia = true;
 
         print("Fetched ${petBottleCustomerList.length} pet bottle customers.");
       } catch (e) {
@@ -25351,12 +25384,14 @@ fetchInitialSameCustomers();
       } finally {
         isLoadingCustomerConsumptionReport = false;
         isLoadingCustomers = false;
+        isLoadingEnquiry = false;
         notifyListeners();
       }
     } else {
       petBottleCustomerList = [];
       fetchInitialCustomerConsumptionReport();
       fetchInitialCustomersReport();
+      fetchInitialNewEnquiryReport();
       notifyListeners();
     }
   }
