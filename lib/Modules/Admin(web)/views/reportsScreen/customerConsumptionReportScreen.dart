@@ -721,48 +721,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                       left: 16.0, bottom: 16.0, right: 16.0),
                   child: Row(
                     children: [
-                      ///commented in 22/11/2025 don't remove
-                      // Consumer<AdminProvider>(
-                      //     builder: (context,adPro,_) {
-                      //     return SizedBox(
-                      //         width: width/8.7,
-                      //         child: InkWell(
-                      //           onTap: () {
-                      //             adPro.setLowConsumptionButtonClicked();
-                      //           },
-                      //           child: Container(
-                      //               height: 50,
-                      //               decoration: BoxDecoration(
-                      //                 border: Border.all(
-                      //                     color: adPro.showConsumptionStatus ==
-                      //                             true
-                      //                         ? blue8ED0
-                      //                         : transparent),
-                      //                 color: whiteF7F7,
-                      //                 borderRadius: BorderRadius.circular(30),
-                      //                 boxShadow: [
-                      //                   BoxShadow(
-                      //                     color: Colors.grey.withOpacity(0.5),
-                      //                     spreadRadius: 1,
-                      //                     blurRadius: 2,
-                      //                     offset: const Offset(0, 1),
-                      //                   ),
-                      //                 ],
-                      //               ),
-                      //               child: Center(
-                      //                 child: Text_Widget(
-                      //                   text: 'Low Consumption',
-                      //                   fontSize: 12,
-                      //                   color:
-                      //                   adPro.showConsumptionStatus == true
-                      //                           ? blue8ED0
-                      //                           : grey5454,
-                      //                 ),
-                      //               )),
-                      //         ));
-                      //   }
-                      // ),
-                      // sizedBoxWT10,
+
                       SizedBox(
                           width: width / 8.7,
                           child: Consumer<AdminProvider>(
@@ -884,7 +843,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                             ),
                           );
                         },
-                      ),  sizedBoxWT10,
+                      ),
+                      sizedBoxWT10,
                       Consumer<AdminProvider>(
                         builder: (context, adminPro, _) {
                           return Container(
@@ -909,6 +869,46 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                           );
                         },
                       ),
+                      sizedBoxWT10,
+                      Consumer<AdminProvider>(
+                          builder: (context, adminPro, _) {
+                            return GestureDetector(
+                              onTap: () {
+                                adminPro.fetchPetBottleCustomers();
+                              },
+                              child: Container(
+                                width: width / 8.7,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: adminPro.isPetBottleFilterClicked
+                                      ? blue3F9D
+                                      : whiteFFFF,
+                                  borderRadius: BorderRadius.circular(26),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.5),
+                                      spreadRadius: 1,
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: 'Pet bottle customers',
+                                    fontSize: 12,
+                                    color: adminPro.isPetBottleFilterClicked
+                                        ? whiteFFFF
+                                        : grey5454,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                      ),
+
                     ],
                   ),
                 ),

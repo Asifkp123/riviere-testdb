@@ -19091,7 +19091,7 @@ String _searchQuery='';
       notifyListeners();
       print('Filtered Sales Executives: $salesExecutiveNames');
     } catch (e) {
-      print('Error fetching filtered sales executives: $e');
+      print('Error fetching filtered sales executivesljnghorwh: $e');
       salesExecutiveNames = [];
     }
   }
@@ -23510,6 +23510,7 @@ String _searchQuery='';
   List<CustomerConsumptionReportModel> customerConsumptionReportList = [];
   List<CustomerConsumptionReportModel> filterCustomerConsumptionReportList = [];
 
+
   bool showConsumptionStatus = false;
   void setLowConsumptionButtonClicked() {
     showConsumptionStatus = !showConsumptionStatus;
@@ -23557,23 +23558,14 @@ String _searchQuery='';
   }) {
 
     return (queryText != null && queryText.trim().isNotEmpty) ||
-
         (regionQuery != null && regionQuery != "Region") ||
-
         (routeQuery != null && routeQuery != "Route") ||
-
         (customerTypeQuery != null && customerTypeQuery != "Customer Type") ||
-
         (serviceDay != null && serviceDay != "Service Day") ||
-
         (foc != null && foc != "FOC") ||
-
         (mFoc != null && mFoc != "MFOC") ||
-
         (productCategory != null && productCategory != "Product") ||
-
         (fromDate != null && toDate != null) ||
-
         (consumptionStatus == true);
   }
 
@@ -25228,6 +25220,147 @@ fetchInitialSameCustomers();
       rethrow;
     }
   }
+
+/// fetch the pet bottles customer
+
+
+  bool isPetBottleFilterClicked = false;
+  List<CustomerDetailsModel> petBottleCustomerList = [];
+
+  Future<void> fetchPetBottleCustomers() async {
+    isPetBottleFilterClicked = !isPetBottleFilterClicked;
+    notifyListeners();
+
+    if (isPetBottleFilterClicked) {
+      isLoadingCustomerConsumptionReport = true;
+      isLoadingCustomers = true;
+      notifyListeners();
+
+      try {
+        final querySnapshot = await db
+            .collection("CUSTOMERS")
+            .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+            .get();
+
+        petBottleCustomerList = querySnapshot.docs.map((doc) {
+          return CustomerDetailsModel.fromMap(
+              doc.data() as Map<String, dynamic>, doc.id);
+        }).toList();
+
+        // Convert CustomerDetailsModel to CustomerConsumptionReportModel for display
+        filterCustomerConsumptionReportList = petBottleCustomerList.map((customer) {
+          return CustomerConsumptionReportModel(
+            region: customer.region,
+            route: customer.route,
+            totalConsumption: 0, // Not available in CUSTOMERS collection directly
+            customerType: customer.classification,
+            customerName: customer.customerName,
+            customerID: customer.customerId,
+            customerPhone: customer.customerPhone,
+            serviceDay: customer.serviceDay.join(', '),
+            dsrBottles: customer.dsrBottles,
+            buildingName: customer.buildingName,
+            buildingNumber: customer.buildingNumber,
+            floor: customer.floor,
+            roomNumber: customer.roomNumber,
+            agreementType: customer.agreementID != null ? "EXISTING" : "",
+            activeDate: customer.createdAt,
+            focBottles: customer.approvedFocBottles,
+            mFocBottles: customer.approvedMarketingFocBottles ?? 0,
+            productCategories: [], 
+            productCount: 0,
+            fiveGallonBottle: null, 
+            products: [], 
+            coupons: [], 
+          );
+        }).toList();
+
+        // Convert CustomerDetailsModel to CustomerReportModel for AllCustomersScreen
+        filterCustomersReportList = petBottleCustomerList.map((customer) {
+          return CustomerReportModel(
+            customer.enquiryId,
+            customer.classification,
+            customer.buildingName,
+            customer.buildingId,
+            customer.customerName,
+            customer.customerPhone,
+            customer.customerId,
+            customer.route,
+            customer.buildingNumber,
+            customer.dndStatus,
+            "", // recentlyAdded
+            (customer.vacationFrom != null) ? "YES" : "NO",
+            "", // enquiryStatus
+            "", // followUpStatus
+            customer.roomNumber,
+            customer.floor,
+            customer.requiredBottles,
+            customer.dsrBottles,
+            customer.customerPrice,
+            customer.totalVatAmount,
+            customer.createdAt ?? DateTime.now(),
+            customer.followUpDate,
+            customer.createdAt,
+            customer.whatsappNumber,
+            customer.serviceDay,
+            customer.email,
+            customer.location,
+            customer.streetName,
+            customer.mainRoad,
+            customer.addedByName,
+            customer.addedByName,
+            customer.latitude,
+            customer.longitude,
+            customer.addedByType ?? "",
+            customer.region,
+            customer.landMark,
+            customer.addedByName,
+            customer.remarks,
+            customer.section ?? "",
+            customer.customerStatus,
+            customer.customerTaxCategory ?? "",
+            customer.fiveGallonBottle.deposit.toInt(),
+            customer.fiveGallonBottle.facility.toInt(),
+            0,
+            customer.products,
+            {}, // couponData
+            {}, // inHandProducts
+            customer.customerPhoneNumbers.map((e) => e.toString()).toList(),
+          );
+        }).toList();
+
+        assignSerialNumbersCustomerConsumptionReport(filterCustomerConsumptionReportList, start: 1);
+        assignSerialNumbers(filterCustomersReportList, start: 1);
+        
+        // Update pagination meta for AllCustomersScreen
+        customersDocCount = filterCustomersReportList.length;
+        customersTotalPages = 1;
+        customersCurrentPageIndex = 0;
+        isUsingAlgolia = true; // Still set to true so pagination UI shows up, but we've manually populated it.
+        
+        // Update pagination meta for CustomerConsumptionReportScreen
+        customerConsumptionReportDocCount = filterCustomerConsumptionReportList.length;
+        customerConsumptionReportTotalPages = 1;
+        customerConsumptionReportCurrentPageIndex = 0;
+        isUsingAlgoliaForCustomerConsumptionReport = true;
+
+        print("Fetched ${petBottleCustomerList.length} pet bottle customers.");
+      } catch (e) {
+        print("Error fetching pet bottle customers: $e");
+        petBottleCustomerList = [];
+      } finally {
+        isLoadingCustomerConsumptionReport = false;
+        isLoadingCustomers = false;
+        notifyListeners();
+      }
+    } else {
+      petBottleCustomerList = [];
+      fetchInitialCustomerConsumptionReport();
+      fetchInitialCustomersReport();
+      notifyListeners();
+    }
+  }
+
 
 
 
