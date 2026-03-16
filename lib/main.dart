@@ -526,8 +526,7 @@ class _MyAppState extends State<MyApp> {
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
-            navigatorKey: navigatorKey, // ✅ ADD THIS
-
+            navigatorKey: navigatorKey,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
@@ -595,7 +594,7 @@ class _MyAppState extends State<MyApp> {
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            home:SplashScreenForCustomerApp(),
+            // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceT/echnician(),
           );
