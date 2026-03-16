@@ -20,6 +20,8 @@ import '../controllers/admin_controllers.dart';
 import '../controllers/admin_web_controller.dart';
 import '../views/LoginScreen/loginScreen.dart';
 
+const int _adminCouponTabIndex = 20;
+
 class SidebarForAdmin extends StatelessWidget {
   String adminName;
   SidebarForAdmin({
@@ -143,15 +145,15 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.fetchStaffDetails();
               },
             ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/coupon.png",
-            //   label: 'Coupons',
-            //   selected: sidebarProvider.selectedIndex == 4,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(4);
-            //     sidebarProvider.backToPreviousScreen();
-            //   },
-            // ),
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/coupon.png",
+              label: 'Coupons',
+              selected: sidebarProvider.selectedIndex == _adminCouponTabIndex,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(_adminCouponTabIndex);
+                sidebarProvider.backToPreviousScreen();
+              },
+            ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/products.png",
               label: 'Products',
@@ -456,11 +458,12 @@ class IconSidebarForAdmin extends StatelessWidget {
                 adminProvider.setSelectedStaffRole("All");
               },
             ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/coupon.png",
-            //   selected: sidebarProvider.selectedIndex == 4,
-            //   onTap: () => sidebarProvider.setSelectedIndex(4),
-            // ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/coupon.png",
+              selected: sidebarProvider.selectedIndex == _adminCouponTabIndex,
+              onTap: () =>
+                  sidebarProvider.setSelectedIndex(_adminCouponTabIndex),
+            ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/products.png",
               selected: sidebarProvider.selectedIndex == 5,
