@@ -44,3 +44,12 @@ android/.kotlin
 .fvmrc
 .vscode/launch.json
 .vscode/settings.json
+
+
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/

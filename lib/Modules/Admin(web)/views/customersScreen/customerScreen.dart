@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -11,6 +12,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../Customer Care Manager(web)/views/widgets/customDropDouwnButton.dart';
 import '../../models/adminModels.dart';
 import '../reportsScreen/serviceAgreementReportScreen.dart';
 import 'customer_edit_detail_screen.dart';
@@ -76,6 +78,29 @@ class CustomerScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildDetailChip( String label, String value,{IconData? icon,}) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        icon!=null?Icon(icon, size: 16, color: grey5454):SizedBox(),
+        const SizedBox(width: 4),
+        Text(
+          '$label: ',
+          style: GoogleFonts.poppins(fontSize: 14, color: grey5454),
+        ),
+        Text(
+          value.isNotEmpty ? value : '—',
+          style: GoogleFonts.poppins(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: black1111,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget buildCustomersList(BuildContext context, AdminProvider dbProvider) {
     if (dbProvider.isLoadingCustomers) {
       return const Center(
@@ -196,46 +221,76 @@ class CustomerScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 20,
+                        runSpacing: 8,
+                        children: [
+                          _buildDetailChip(icon:
+                          Icons.layers_outlined, 'Floor', customer.floor),
+                          _buildDetailChip(icon: Icons.meeting_room_outlined, 'Room',
+                              customer.roomNumber),
+                          _buildDetailChip(icon: Icons.location_on_outlined, 'Region',
+                              customer.region),
+                          _buildDetailChip(icon:
+                          Icons.route_outlined, 'Route', customer.route),
+                          _buildDetailChip(icon: Icons.person_add_alt_outlined,
+                              'Enquired By', customer.addedBy),
+                          customer.foc.isEmpty?SizedBox(): _buildDetailChip(
+                              'Foc', customer.foc),
+                          customer.mFoc.isEmpty?SizedBox():_buildDetailChip(
+                              'Marketing Foc', customer.mFoc),
+                          _buildDetailChip(icon:
+                              Icons.calendar_today_outlined,
+                              'Request Date',
+                              '${customer.enquiryDate.day.toString().padLeft(2, '0')}/'
+                                  '${customer.enquiryDate.month.toString().padLeft(2, '0')}/'
+                                  '${customer.enquiryDate.year}'),
+                        ],
+                      ),
                     ],
                   ),
                 ),
                 Column(
                   children: [
-                    Consumer<AdminProvider>(
-                        builder: (context, value10, child) {
-                          return InkWell(
-                              onTap: () async {
-                                value10.fetchInitialCustomersDetailsReport();
-                                value10.initCustomerEdit(customer);
-                                callNext(CustomerEditDetailScreen(customer: customer,), context);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: blue8ED0,
-                                  borderRadius: BorderRadius.circular(6),
+                    Consumer<AdminProvider>(builder: (context, value10, child) {
+                      return InkWell(
+                          onTap: () async {
+                            value10.fetchInitialCustomersDetailsReport();
+                            value10.initCustomerEdit(customer);
+                            callNext(
+                                CustomerEditDetailScreen(
+                                  customer: customer,
                                 ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Image.asset('assets/icons/editbutton.png',
-                                        width: 16, height: 16, color: clFFFFFF),
-                                    // Icon(Icons.edit, size: 14, color: textColor),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'Edit',
-                                      style: GoogleFonts.poppins(
-                                        color: clFFFFFF,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
+                                context);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: blue8ED0,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Image.asset('assets/icons/editbutton.png',
+                                    width: 16, height: 16, color: clFFFFFF),
+                                // Icon(Icons.edit, size: 14, color: textColor),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Edit',
+                                  style: GoogleFonts.poppins(
+                                    color: clFFFFFF,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                              ));
-                        }),
+                              ],
+                            ),
+                          ));
+                    }),
                     const SizedBox(height: 10),
                     Container(
                       decoration: BoxDecoration(
@@ -262,24 +317,24 @@ class CustomerScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 25),
-                    Row(
-                      children: [
-                        Image.asset(
-                          'assets/mapButton.png',
-                          scale: 2.5,
-                        ),
-                        const SizedBox(width: 8),
-                        Image.asset(
-                          'assets/whatsAppButton.png',
-                          scale: 2.5,
-                        ),
-                        const SizedBox(width: 8),
-                        Image.asset(
-                          'assets/callButton.png',
-                          scale: 2.5,
-                        ),
-                      ],
-                    ),
+                    // Row(
+                    //   children: [
+                    //     Image.asset(
+                    //       'assets/mapButton.png',
+                    //       scale: 2.5,
+                    //     ),
+                    //     const SizedBox(width: 8),
+                    //     Image.asset(
+                    //       'assets/whatsAppButton.png',
+                    //       scale: 2.5,
+                    //     ),
+                    //     const SizedBox(width: 8),
+                    //     Image.asset(
+                    //       'assets/callButton.png',
+                    //       scale: 2.5,
+                    //     ),
+                    //   ],
+                    // ),
                   ],
                 ),
               ],
@@ -289,6 +344,7 @@ class CustomerScreen extends StatelessWidget {
       },
     );
   }
+
   Widget buildCustomerHeader(BuildContext context, AdminProvider adminPro) {
     return Container(
       padding: const EdgeInsets.all(8),
@@ -317,16 +373,18 @@ class CustomerScreen extends StatelessWidget {
           const SizedBox(width: 15),
           SearchButton(onTap: () {
             adminPro.fetchInitialCustomersDetailsReport(
+              foc: adminPro.selectedFocForReport,
+              mFoc: adminPro.selectedMFocForReport,
               queryText: adminPro.searchCustomerController.text,
               regionQuery:
-              adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
+                  adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
               routeNumber: adminPro.selectedRouteNoForReport != "Route"
                   ? adminPro.selectedRouteNoForReport
                   : null,
               customerTypeQuery:
-              adminPro.selectedCustomerTypeForReport != "Customer Type"
-                  ? adminPro.selectedCustomerTypeForReport
-                  : null,
+                  adminPro.selectedCustomerTypeForReport != "Customer Type"
+                      ? adminPro.selectedCustomerTypeForReport
+                      : null,
             );
           }),
 
@@ -358,7 +416,6 @@ class CustomerScreen extends StatelessWidget {
       ),
     );
   }
-
 }
 
 Widget buildCustomerFiltersRow(BuildContext context) {
@@ -367,8 +424,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
       // Prepend "All" as a RegionModel instance
       List<RegionModel> regions = [
         // RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
-        ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId,
-            r.regionName, dbProvider.selectedCity == r.regionName)),
+        ...dbProvider.regionModelList.map((r) => RegionModel(
+            r.regionId, r.regionName, dbProvider.selectedCity == r.regionName)),
       ];
 
       return Container(
@@ -405,8 +462,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                         color: isSelected
                             ? clFFFFFF
                             : (region.regionName == "All"
-                            ? black1111
-                            : grey5454),
+                                ? black1111
+                                : grey5454),
                       ),
                     ),
                     if (isSelected) const SizedBox(width: 5),
@@ -432,18 +489,19 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 onSelected: (_) async {
                   dbProvider.setSelectedCity(region.regionName);
                   await dbProvider.fetchInitialCustomersDetailsReport(
+                    foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
+                    mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
                     regionQuery:
-                    region.regionName == "All" ? null : region.regionName,
-                    routeNumber:
-                    dbProvider.selectedRouteNoForReport != "Route"
+                        region.regionName == "All" ? null : region.regionName,
+                    routeNumber: dbProvider.selectedRouteNoForReport != "Route"
                         ? dbProvider.selectedRouteNoForReport
                         : null,
                     queryText: dbProvider.searchCustomerController.text,
                     customerTypeQuery:
-                    dbProvider.selectedCustomerTypeForReport !=
-                        "Customer Type"
-                        ? dbProvider.selectedCustomerTypeForReport
-                        : null,
+                        dbProvider.selectedCustomerTypeForReport !=
+                                "Customer Type"
+                            ? dbProvider.selectedCustomerTypeForReport
+                            : null,
                   );
                 },
                 selectedColor: const Color(0xff2C3F9D),
@@ -474,16 +532,18 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 if (selection != null) {
                   dbProvider.setSelectedRouteForCustomerReport(selection);
                   await dbProvider.fetchInitialCustomersDetailsReport(
+                    foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
+                    mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
                     queryText: dbProvider.searchCustomerController.text,
                     regionQuery: dbProvider.selectedCity != "All"
                         ? dbProvider.selectedCity
                         : null,
                     routeNumber: selection != "Route" ? selection : null,
                     customerTypeQuery:
-                    dbProvider.selectedCustomerTypeForReport !=
-                        "Customer Type"
-                        ? dbProvider.selectedCustomerTypeForReport
-                        : null,
+                        dbProvider.selectedCustomerTypeForReport !=
+                                "Customer Type"
+                            ? dbProvider.selectedCustomerTypeForReport
+                            : null,
                   );
                 }
               },
@@ -504,60 +564,166 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   dbProvider
                       .setSelecteedCustomerTypeForCustomerReport(selection);
                   await dbProvider.fetchInitialCustomersDetailsReport(
+                    foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
+                    mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
                     queryText: dbProvider.searchCustomerController.text,
                     regionQuery: dbProvider.selectedCity != "All"
                         ? dbProvider.selectedCity
                         : null,
-                    routeNumber:
-                    dbProvider.selectedRouteNoForReport != "Route"
+                    routeNumber: dbProvider.selectedRouteNoForReport != "Route"
                         ? dbProvider.selectedRouteNoForReport
                         : null,
                     customerTypeQuery:
-                    selection != "Customer Type" ? selection : null,
+                        selection != "Customer Type" ? selection : null,
                   );
                 }
               },
             ),
             const SizedBox(width: 15),
-            Consumer<AdminProvider>(
-                builder: (context, adminPro, _) {
-                  return GestureDetector(
-                    onTap: () {
+            Container(
+              width: 100,
+              height: 45,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25.79),
+                color: clFFFFFF,
+                border: Border.all(
+                  width: 0.86,
+                  color: const Color(0xff9b9b9b),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: DropdownButtonExample(
+                  options: dbProvider.focListForReport,
+                  initialValue: dbProvider.selectedFocForReport,
+                  onChanged: (String? selection) async {
+                    if (selection != null) {
+                      dbProvider.onFocChanged(selection);
 
-                      adminPro.fetchPetBottleCustomers();
-                    },
-                    child: Container(
-                      width:180,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: adminPro.isPetBottleFilterClicked
-                            ? blue3F9D
-                            : whiteFFFF,
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: grey9B9B),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.5),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: 'Pet bottle customers',
-                          fontSize: 12,
-                          color: adminPro.isPetBottleFilterClicked
-                              ? whiteFFFF
-                              : grey5454,
-                        ),
-                      ),
-                    ),
-                  );
-                }
+
+                      await dbProvider.fetchInitialCustomersDetailsReport(
+                        foc: selection != "FOC"?selection:null,
+                        mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
+                        queryText: dbProvider.searchCustomerController.text,
+                        regionQuery: dbProvider.selectedCity != "All"
+                            ? dbProvider.selectedCity
+                            : null,
+                        routeNumber:
+                            dbProvider.selectedRouteNoForReport != "Route"
+                                ? dbProvider.selectedRouteNoForReport
+                                : null,
+                        customerTypeQuery:
+                        dbProvider.selectedCustomerTypeForReport !=
+                            "Customer Type"
+                            ? dbProvider.selectedCustomerTypeForReport
+                            : null,
+
+                      );
+                    }
+                  }),
             ),
+            sizedBoxWT10,
+            Container(
+              width: 100,
+              height: 45,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25.79),
+                color: clFFFFFF,
+                border: Border.all(
+                  width: 0.86,
+                  color: const Color(0xff9b9b9b),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
+                    spreadRadius: -1,
+                    blurRadius: 4,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: DropdownButtonExample(
+                  options: dbProvider.mFocListForReport,
+                  initialValue: dbProvider.selectedMFocForReport,
+                  onChanged: (String? selection) async {
+                    if (selection != null) {
+                      dbProvider.onMFocChanged(selection);
+
+                      await dbProvider.fetchInitialCustomersDetailsReport(
+                        mFoc: selection != "MFOC"?selection:null,
+                        foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
+                        queryText: dbProvider.searchCustomerController.text,
+                        regionQuery: dbProvider.selectedCity != "All"
+                            ? dbProvider.selectedCity
+                            : null,
+                        routeNumber:
+                            dbProvider.selectedRouteNoForReport != "Route"
+                                ? dbProvider.selectedRouteNoForReport
+                                : null,
+                        customerTypeQuery:
+                        dbProvider.selectedCustomerTypeForReport !=
+                            "Customer Type"
+                            ? dbProvider.selectedCustomerTypeForReport
+                            : null,
+                      );
+                    }
+                  }),
+            ),
+            sizedBoxWT10,
+            Consumer<AdminProvider>(builder: (context, adminPro, _) {
+              return GestureDetector(
+                onTap: () {
+                  adminPro.fetchPetBottleCustomers();
+                },
+                child: Container(
+                  width: 180,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: adminPro.isPetBottleFilterClicked
+                        ? blue3F9D
+                        : whiteFFFF,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: grey9B9B),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.5),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      text: 'Pet bottle customers',
+                      fontSize: 12,
+                      color: adminPro.isPetBottleFilterClicked
+                          ? whiteFFFF
+                          : grey5454,
+                    ),
+                  ),
+                ),
+              );
+            }),
             const SizedBox(width: 15),
             RefreshButton(onTap: dbProvider.refreshCustomerReport),
           ],
@@ -595,29 +761,28 @@ Widget buildTableHeader() {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: headers
             .map((header) => Padding(
-          padding: const EdgeInsets.only(right: 10),
-          child: Row(
-            children: [
-              Image.asset(header['icon']!, width: 24),
-              const SizedBox(width: 5),
-              Text(
-                header['text']!,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                  color: cl000000,
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-          ),
-        ))
+                  padding: const EdgeInsets.only(right: 10),
+                  child: Row(
+                    children: [
+                      Image.asset(header['icon']!, width: 24),
+                      const SizedBox(width: 5),
+                      Text(
+                        header['text']!,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: cl000000,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ),
+                ))
             .toList(),
       ),
     ),
   );
 }
-
 
 class PaginationCustomerDetailsWidget extends StatelessWidget {
   const PaginationCustomerDetailsWidget({super.key});
@@ -635,6 +800,8 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchCustomersDetailsAtPage(
               pageIndex,
+              foc: provider.selectedFocForReport,
+              mFoc: provider.selectedMFocForReport,
               routeNumber: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedCity,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
@@ -643,6 +810,8 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchCustomersDetailsAtPage(
               provider.customersCurrentPageIndex - 1,
+              foc: provider.selectedFocForReport,
+              mFoc: provider.selectedMFocForReport,
               routeNumber: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedCity,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
@@ -653,6 +822,8 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchCustomersDetailsAtPage(
               provider.customersCurrentPageIndex + 1,
+              foc: provider.selectedFocForReport,
+              mFoc: provider.selectedMFocForReport,
               routeNumber: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedCity,
               customerTypeQuery: provider.selectedCustomerTypeForReport,

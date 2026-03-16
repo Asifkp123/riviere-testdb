@@ -902,17 +902,35 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                           .toList()[index];
                                       return Padding(
                                         padding: const EdgeInsets.only(top: 3),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        child: Column(
                                           children: [
-                                            Text_Widget(
-                                              text: '${items.productName}(${items.quantity})',
-                                              fontSize: font11,
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: '${items.productName}(${items.quantity.toInt()})',
+                                                  fontSize: font11,
+                                                ),
+                                                Text_Widget(
+                                                  text: '${items.price * items.quantity} AED',
+                                                  fontSize: font13,
+                                                )
+                                              ],
                                             ),
-                                            Text_Widget(
-                                              text: '${items.price * items.quantity} AED',
-                                              fontSize: font13,
-                                            )
+                                            if (items.focCount > 0)
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: '${items.productName}(foc ${items.focCount.toInt()})',
+                                                    fontSize: font11,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: '0.0 AED',
+                                                    fontSize: font13,
+                                                  )
+                                                ],
+                                              ),
                                           ],
                                         ),
                                       );

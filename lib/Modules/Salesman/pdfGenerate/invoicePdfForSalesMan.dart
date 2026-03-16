@@ -10410,13 +10410,16 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
     // }
     for (var item in agreementData.products.values) {
       if (item.productCategory == "Pet Bottles") {
-        tableData.add([
-          item.productName,
-          item.plans ?? "One Time",
-          item.price.toStringAsFixed(2),
-          item.quantity.toString(),
-          (item.price * item.quantity).toStringAsFixed(2),
-        ]);
+        // tableData.add([
+        //   item.productName,
+        //   item.plans ?? "One Time",
+        //   item.price.toStringAsFixed(2),
+        //   item.quantity.toString(),
+        //   (item.price * item.quantity).toStringAsFixed(2),
+        // ]);
+
+          continue; // Skip Pet Bottles
+
       }
     }
     for (var item in agreementData.products.values) {
