@@ -296,6 +296,44 @@ class AllCustomersScreen extends StatelessWidget {
                                             keyboardType: TextInputType.phone,
                                           ),
                                         ),
+                                        Consumer<AdminProvider>(
+                                            builder: (context, adminPro, _) {
+                                              return GestureDetector(
+                                                onTap: () {
+                                                  adminPro.fetchPetBottleCustomers();
+                                                },
+                                                child: Container(
+                                                  width:180,
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10, vertical: 10),
+                                                  decoration: BoxDecoration(
+                                                    color: adminPro.isPetBottleFilterClicked
+                                                        ? blue3F9D
+                                                        : whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(26),
+                                                    border: Border.all(color: grey9B9B),
+                                                    boxShadow: [
+                                                      BoxShadow(
+                                                        color: Colors.grey.withOpacity(0.5),
+                                                        spreadRadius: 1,
+                                                        blurRadius: 2,
+                                                        offset: const Offset(0, 1),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  child: Center(
+                                                    child: Text_Widget(
+                                                      text: 'Pet bottle customers',
+                                                      fontSize: 12,
+                                                      color: adminPro.isPetBottleFilterClicked
+                                                          ? whiteFFFF
+                                                          : grey5454,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                        ),
                                       ],
                                     ),
                                   ),

@@ -1,4 +1,6 @@
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class CancelledDsrModelForSalesManager {
    String billId;
    String customerCategory;
@@ -30,6 +32,12 @@ class CancelledDsrModelForSalesManager {
    String customerlat;
    String customerlong;
    String addedById;
+   String customerResponse;
+   String customerResponseUpdateBy;
+   String customerResponseUpdatePhone;
+   String customerResponseUpdateId;
+   Timestamp customerResponseUpdateDate;
+
 
   CancelledDsrModelForSalesManager(
        this.billId,
@@ -62,6 +70,11 @@ class CancelledDsrModelForSalesManager {
       this.customerlat,
       this.customerlong,
       this.addedById,
+      this.customerResponse,
+      this.customerResponseUpdateBy,
+      this.customerResponseUpdatePhone,
+      this.customerResponseUpdateId,
+      this.customerResponseUpdateDate,
       );
 }
 

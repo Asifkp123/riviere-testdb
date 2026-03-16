@@ -3502,7 +3502,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           Timestamp timestamp = map['ADDED_BY_DATE'];
           addedDate = timestamp.toDate();
         }
-
+ 
         cancelledDsrList.add(CancelledDsrModelForSalesManager(
           element.id,
           map["CUSTOMER_CATEGORY"] ?? "",
@@ -3538,6 +3538,12 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["LATITUDE"] ?? "",
           map["LONGITUDE"] ?? "",
           map["ADDED_BY_ID"] ?? "",
+          
+          map["CUSTOMER_RESPONSE"] ?? "",
+          map["CUSTOMER_RESPONSE_UPDATE_BY"] ?? "",
+          map["CUSTOMER_RESPONSE_UPDATE_PHONE"] ?? "",
+          map["CUSTOMER_RESPONSE_UPDATE_ID"] ?? "",
+          map["CUSTOMER_RESPONSE_UPDATE_DATE"] ?? Timestamp.now(),
         ));
       }
     }
