@@ -258,7 +258,7 @@ class AllCustomersScreen extends StatelessWidget {
                                                 adminPro.onFocChanged(v!),
                                           ),
                                         ),
-                                        sizedBoxWT10,
+                                        // sizedBoxWT10,
                                         Container(
                                           width: width / 8.7,
                                           decoration: BoxDecoration(
@@ -347,7 +347,7 @@ class AllCustomersScreen extends StatelessWidget {
                                                 child: Container(
                                                   width:180,
                                                   padding: const EdgeInsets.symmetric(
-                                                      horizontal: 10, vertical: 10),
+                                                      horizontal: 10, vertical: 15),
                                                   decoration: BoxDecoration(
                                                     color: adminPro.isPetBottleFilterClicked
                                                         ? blue3F9D

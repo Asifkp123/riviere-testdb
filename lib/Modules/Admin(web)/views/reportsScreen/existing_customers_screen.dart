@@ -350,7 +350,7 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                 child: Container(
                                                    width: width / 7.7,
                                                   padding: const EdgeInsets.symmetric(
-                                                      horizontal: 10, vertical: 10),
+                                                      horizontal: 10, vertical: 15),
                                                   decoration: BoxDecoration(
                                                     color: adminPro.isPetBottleFilterClicked
                                                         ? blue3F9D
