@@ -7971,7 +7971,7 @@ class SalesManProvider extends ChangeNotifier {
           final product = cancelledAccessoriesList.firstWhere(
             (item) => item.productId == productId,
             orElse: () =>
-                ProductsModel(productId: productId, productName: "", price: 0),
+                ProductsModel(productId: productId, productName: "", price: 0, originalPrice: 0),
           );
           int facilityQty = product.salesCount ?? 0;
 
@@ -15145,7 +15145,7 @@ class SalesManProvider extends ChangeNotifier {
         .firstWhere(
           (item) => item.productId == productId,
           orElse: () =>
-              ProductsModel(productId: productId, productName: "", price: 0),
+              ProductsModel(productId: productId, productName: "", price: 0, originalPrice: 0),
         )
         .salesCount;
 
@@ -15346,6 +15346,7 @@ class SalesManProvider extends ChangeNotifier {
               productId: productId,
               productName: "",
               price: 0,
+              originalPrice: 0,
             ),
           );
 
@@ -16169,7 +16170,7 @@ class SalesManProvider extends ChangeNotifier {
               orElse: () => ProductsModel(
                 productId: productId,
                 productName: "",
-                price: 0,
+                price: 0, originalPrice: 0,
               ),
             );
 
@@ -16299,7 +16300,7 @@ class SalesManProvider extends ChangeNotifier {
               orElse: () => ProductsModel(
                 productId: productId,
                 productName: "",
-                price: 0,
+                price: 0, originalPrice: 0,
               ),
             );
             int facilityQty = product.salesCount ?? 0;
@@ -16495,6 +16496,7 @@ class SalesManProvider extends ChangeNotifier {
                   quantity: value['QUANTITY'] as int,
                   salesCount: value['QUANTITY'] as int,
                   productCategory: "Accessories",
+                  originalPrice: (value['ORIGINAL_PRICE'] ?? 0).toDouble(),
                 ),
               );
             }

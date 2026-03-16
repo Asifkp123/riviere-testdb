@@ -52,6 +52,7 @@ class PetBottleSelectionDialog extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context59, int index) {
                             var item = provider.petBottleList[index];
+                            bool newProduct = item.approvalStatus != "APPROVED";
                             return InkWell(
                               onTap: () async {
                                 // if (!provider.validateEditedPrice(item.productId)) {
@@ -76,14 +77,17 @@ class PetBottleSelectionDialog extends StatelessWidget {
                                 //   return;
                                 // }
 
-                                if (item.isSelected) {
-                                  provider.unselectPetBottles(item.productName);
-                                } else {
-                                  provider.selectPetBottles(item.productName);
-                                  Navigator.pop(context);
+                                if(newProduct) {
+                                  if (item.isSelected) {
+                                    provider.unselectPetBottles(
+                                        item.productName);
+                                  } else {
+                                    provider.selectPetBottles(item.productName);
+                                    Navigator.pop(context);
+                                  }
+                                  provider.calculateOrderTotal(context);
+                                  provider.clearPaymentSelections();
                                 }
-                                provider.calculateOrderTotal(context);
-                                provider.clearPaymentSelections();
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
