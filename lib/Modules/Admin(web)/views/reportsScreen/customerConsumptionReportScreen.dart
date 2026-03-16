@@ -48,7 +48,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
       BuildContext context,
       ) {
     final paginationProvider = Provider.of<PaginationProvider>(context);
-    final adminPro = Provider.of<AdminProvider>(context);
+    final adminPro = Provider.of<AdminProvider>(context,listen: false);
 
     final DateFormat fmt = DateFormat('dd/MM/yyyy');
 

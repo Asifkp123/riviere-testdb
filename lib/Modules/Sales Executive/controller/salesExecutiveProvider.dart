@@ -76,10 +76,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       // Run all async operations in parallel for better performance
       await Future.wait<void>([
-        checkTodayClosingData(),
-        getAllProducts(),
-        fetchSuppliers(),
-        fetchAllProductForFilter(),
+
       ]);
 
       print('SalesExecutiveProvider initialized successfully111');
@@ -780,6 +777,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     petBottleList[index].isSelected = true;
     petBottleList[index].salesCount = 1;
     petBottleList[index].plans = "One Time";
+    petBottleList[index].approvalStatus = "PENDING";
     notifyListeners();
   }
 
@@ -1701,6 +1699,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             TextEditingController(),
             price,
             map["RETURN_PRODUCT_ID"] ?? "",
+            map["APPROVAL_STATUS"] ?? "",
             map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
 
             // or preload a value if needed
@@ -2361,7 +2360,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("Fallback customerId: $customerId");
     }
 
-    print("Final customerId: $customerId");
+    log("Final customerId: $customerId");
     String enquiryStatus = "";
     print(enquiryCustomerFOCBottleCt.text);
     print("enquiryCustomerFOCBottleCt.text ");
@@ -2626,10 +2625,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     log("Enquiry Id $enquiryId");
-    log("Added Type: $addedType");
-    log("isPetBottleCustomere: $isPetBottleCustomer");
-    log("petBottleList Length: ${petBottleList.length}");
-    log("Seleceted petBottleList Length: ${petBottleList.where((product) => product.isSelected).toSet().toList().length}");
 
     Map<String, dynamic> productsMap = {};
     if (isPetBottleCustomer) {
@@ -2643,6 +2638,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           'PRICE': petBottle.price,
           'QUANTITY': petBottle.salesCount,
           'FOC_QUANTITY': petBottle.focCount,
+          'APPROVAL_STATUS': petBottle.approvalStatus == ''?'PENDING': petBottle.approvalStatus,
+          'ORIGINAL_PRICE': petBottle.fetchedPrice,
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
         };
@@ -2668,7 +2665,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("🟢 [5] CUSTOMER_STATUS set");
 
       customerMap["CUSTOMER_ID"] = customerId;
-      print("🟢 [6] CUSTOMER_ID set => '$customerId'");
+      log("🟢 [6] CUSTOMER_ID set => '$customerId'");
 
       customerMap["ADDED_DATE"] = DateTime.now();
       print("🟢 [7] ADDED_DATE set");
@@ -3971,6 +3968,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             petBottleList[petIndex].salesCount = value.quantity;
             petBottleList[petIndex].plans = value.plans;
             petBottleList[petIndex].price = value.price;
+            petBottleList[petIndex].approvalStatus = value.approvalStatus;
             petBottleList[petIndex].priceController.text =
                 value.price.toString();
             petBottleList[petIndex].productSaleQuantity.text =
@@ -4007,7 +4005,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           petBottleList[petIndex].isSelected = true;
           petBottleList[petIndex].salesCount = value.quantity;
           petBottleList[petIndex].plans = value.plans;
-          petBottleList[petIndex].price = value.price;
+          petBottleList[petIndex].price = value.approvalStatus == 'PENDING'? value.originalPrice:value.price;
           petBottleList[petIndex].priceController.text = value.price.toStringAsFixed(2);
           petBottleList[petIndex].productSaleQuantity.text =
               value.quantity.toString();
@@ -4303,7 +4301,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       "PRODUCT_ID":
           fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
     };
-    print("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee $loginRegionId");
 
     for (var petBottle in petBottleList
         .where((product) => product.isSelected)
@@ -4319,7 +4316,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         'CATEGORY': petBottle.productCategory,
       };
     }
-    print("rhfffffffffff $loginRegionId");
 
     for (var accessories in accessoriesList
         .where((product) => product.isSelected)
@@ -4335,7 +4331,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         'RETURN_PRODUCT_ID': accessories.returnProductId,
       };
     }
-    print("likuyjthgrfsdfghjkjhgf $loginRegionId");
     //coupon map
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
       couponMap[coupon.couponId] = {
@@ -4380,18 +4375,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
 
-    print("trewdfrgthyjujhtgfedfghjj $customerId");
     await db
         .collection("ENQUIRIES")
         .doc(key)
         .set(enquiryMap, SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
-    print("sdfghj");
-    print(newCode);
 
     final queryCc = await db.collection("CUSTOMERS").doc(newCode).get();
     final oldData = queryCc.data();
-    print("qwertgh");
     final oldAdminType = oldData?["ADDED_ADMIN_TYPE"];
     print(oldAdminType);
     print("oldAdminType");
@@ -4682,7 +4673,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
     salesMap["COUPON_DATA"] = couponMap;
-    salesMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+    salesMap["PET_BOTTLE_CUSTOMER"] = customerData.isPetBottleCustomer;
 
     // Total coupon units from multi-selection
     int totalCouponUnitsNew = selectedCoupons.fold(
@@ -4883,6 +4874,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "CUSTOMER_STATUS": customerData.customerStatus,
       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
+      "PET_BOTTLE_CUSTOMER": customerData.isPetBottleCustomer,
       "ROUTE_NUMBER": customerData.route,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
@@ -19182,6 +19174,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> checkTodayClosingData() async {
+    print("executive provider called");
     try {
       DateTime today = DateTime.now();
       String todayDateString =

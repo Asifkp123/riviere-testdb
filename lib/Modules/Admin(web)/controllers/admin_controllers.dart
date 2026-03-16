@@ -16,6 +16,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
@@ -55,6 +56,7 @@ import 'package:printing/printing.dart';
 import 'package:excel/excel.dart' as excelLib;
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
+    log("AdminProvider initialized");
     fetchRegionsFromFirestore();
     fetchStaffTypes();
     // getAllProducts();
@@ -841,6 +843,7 @@ class AdminProvider with ChangeNotifier {
           TextEditingController(),
           prod.price,
           prod.returnProductId,
+          prod.approvalStatus ??'',
           0.0,
           salesQty: saleQty,
           facilityQty: facilityQty,
@@ -1014,6 +1017,7 @@ class AdminProvider with ChangeNotifier {
         TextEditingController(),
         TextEditingController(),
         regionalPrice?.price ?? 0.0,
+        "",
         "",
         0.0,
         salesQty: 1,
@@ -10704,7 +10708,6 @@ print("waterPrice124");
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
       "VIEWED_BY": [],
     };
-    log("Prepared notification data: $addNotifications"); 
 
     // Create NotificationClass instance
     String formattedTime =
@@ -17737,7 +17740,21 @@ print("searchParams");
     isUsingShiftedCustomerAlgolia = false;
     notifyListeners();
   }
-
+  void refreshCouponRedemptionReport(ReportsProvider adminPro) {
+    selectedRegionForCustomerReport = '';
+    _selectedRouteNoForReport = '';
+    selectedCustomerTypeForReport = '';
+    fromEnquiryReportDate = null;
+    toEnquiryReportDate = null;
+    adminPro.couponRedemptionReportSearchQuery.clear();
+    adminPro.couponRedemptionReportList.clear();
+    adminPro.filterCouponRedemptionReportList.clear();
+    adminPro.couponRedemptionReportCurrentPageIndex = 0;
+    adminPro.couponRedemptionReportTotalPages = 0;
+    adminPro.couponRedemptionReportDocCount = 0;
+    adminPro.isUsingAlgoliaForCouponRedemptionReport = false;
+    notifyListeners();
+  }
   ///daily sales report
 
   Future<RegionDeliverySummary> fetchRegionDeliveriesCount(
@@ -20742,6 +20759,59 @@ String _searchQuery='';
 
   /// add coupons.............
 
+  bool isCouponEditMode = false;
+  String editingCouponDocId = '';
+  String editingCouponId = '';
+  String editingCouponRegionId = '';
+  String editingCouponRegionName = '';
+  String editingCouponImageUrl = '';
+
+  void startCouponEdit(Map<String, dynamic> coupon) {
+    isCouponEditMode = true;
+    editingCouponDocId = (coupon['DOC_ID'] ?? '').toString();
+    editingCouponId = (coupon['COUPON_ID'] ?? '').toString();
+    editingCouponRegionId = (coupon['REGION_ID'] ?? '').toString();
+    editingCouponRegionName = (coupon['REGION'] ?? '').toString();
+    editingCouponImageUrl = (coupon['COUPON_IMAGE'] ?? '').toString();
+
+    productNameController.text = (coupon['NAME'] ?? '').toString();
+    productDescriptionController.text = (coupon['DESCRIPTION'] ?? '').toString();
+    couponSeriesController.text = (coupon['SERIAL_NUMBER'] ?? '').toString();
+
+    clearSelectedRegionsForProduct();
+    closeRegionFilterExpandedForProduct();
+    if (editingCouponRegionId.isNotEmpty) {
+      _selectedRegionIdsForProduct.add(editingCouponRegionId);
+    }
+
+    for (var region in _regionsList) {
+      getWaterPriceController(region.regionId).clear();
+      getPriceController(region.regionId).clear();
+      getDiscountController(region.regionId).clear();
+      getOfferPriceController(region.regionId).clear();
+    }
+
+    if (editingCouponRegionId.isNotEmpty) {
+      getWaterPriceController(editingCouponRegionId).text =
+          (coupon['LEAF_COUNT'] ?? 0).toString();
+      getPriceController(editingCouponRegionId).text =
+          (coupon['COUPON_PRICE'] ?? 0).toString();
+    }
+
+    selectedProductImage = null;
+    notifyListeners();
+  }
+
+  void stopCouponEditMode() {
+    isCouponEditMode = false;
+    editingCouponDocId = '';
+    editingCouponId = '';
+    editingCouponRegionId = '';
+    editingCouponRegionName = '';
+    editingCouponImageUrl = '';
+    notifyListeners();
+  }
+
   Future<void> addCoupon(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? 'Unknown';
@@ -20752,83 +20822,138 @@ String _searchQuery='';
       isAddProductLoading = true;
       notifyListeners();
 
-      final productImageUrl = await uploadProductImageToFirebase();
+      String productImageUrl = editingCouponImageUrl;
+      if (selectedProductImage != null) {
+        productImageUrl = await uploadProductImageToFirebase();
+      }
 
-      final couponId = DateTime.now().millisecondsSinceEpoch.toString();
+      if (isCouponEditMode) {
+        final regionId = editingCouponRegionId;
+        final regionName = editingCouponRegionName;
+        final couponPrice =
+            double.tryParse(getPriceController(regionId).text) ?? 0.0;
+        final leafCount =
+            int.tryParse(getWaterPriceController(regionId).text) ?? 0;
 
-      final Map<String, dynamic> productPrices = {};
-      for (var region in _regionsList) {
-        final regionId = region.regionId;
-        final regionName = region.regionName;
-
-        final offPrice =
-            double.tryParse(getDiscountController(regionId).text) ?? 0.0;
-        final price = double.tryParse(getPriceController(regionId).text) ?? 0.0;
-        final offerPrice =
-            double.tryParse(getOfferPriceController(regionId).text) ?? 0.0;
-
-        productPrices[regionName] = {
-          "COUPON_OFFER_PRICE": offPrice,
-          "COUPON_PRICE": price,
-          "SELLING_PRICE": offerPrice,
+        final couponData = {
+          "BOTTLE_COUNT": 0,
+          "COUPON_ID": editingCouponId,
+          "COUPON_IMAGE": productImageUrl,
+          "COUPON_LEAF_CALCULATION_PRICE": couponPrice,
+          "COUPON_PRICE": couponPrice,
+          "DESCRIPTION": productDescriptionController.text.trim(),
+          "LEAF_COUNT": leafCount,
+          "NAME": productNameController.text.trim(),
+          "REGION": regionName,
           "REGION_ID": regionId,
-          "REGION_NAME": regionName,
+          "SERIAL_NUMBER": couponSeriesController.text.trim(),
+          "SYMBOL": "AED",
+          "UPDATED_TIME": DateTime.now(),
         };
-      }
 
-      final couponData = {
-        "COUPON_ID": couponId,
-        "NAME": productNameController.text.trim(),
-        "COUPON_IMAGE": productImageUrl,
-        "DESCRIPTION": productDescriptionController.text.trim(),
-        "COUPON_SERIES": couponSeriesController.text.trim(),
-        "ADDED_BY": userId,
-        "ADDED_BY_NAME": userName,
-        "ADDED_TIME": DateTime.now(),
-        "COUPON_PRICE": productPrices,
-      };
+        await db
+            .collection("COUPONS")
+            .doc(editingCouponDocId)
+            .set(couponData, SetOptions(merge: true));
+      } else {
+        final couponId = DateTime.now().millisecondsSinceEpoch.toString();
+        final selectedRegions = selectedRegionsForProduct;
 
-      await db
-          .collection("COUPONS")
-          .doc(couponId)
-          .set(couponData, SetOptions(merge: true));
+        for (var region in selectedRegions) {
+          final regionId = region.regionId;
+          final regionName = region.regionName;
+          final couponPrice =
+              double.tryParse(getPriceController(regionId).text) ?? 0.0;
+          final leafCount =
+              int.tryParse(getWaterPriceController(regionId).text) ?? 0;
 
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Coupon added successfully!'),
-            backgroundColor: Colors.green,
-            behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
+          final regionDocId =
+              "${couponId}_$regionId";
 
-      clearCoupon();
+          final couponData = {
+            "BOTTLE_COUNT": 0,
+            "COUPON_ID": couponId,
+            "COUPON_IMAGE": productImageUrl,
+            "COUPON_LEAF_CALCULATION_PRICE": couponPrice,
+            "COUPON_PRICE": couponPrice,
+            "DESCRIPTION": productDescriptionController.text.trim(),
+            "LEAF_COUNT": leafCount,
+            "NAME": productNameController.text.trim(),
+            "REGION": regionName,
+            "REGION_ID": regionId,
+            "SERIAL_NUMBER": couponSeriesController.text.trim(),
+            "SYMBOL": "AED",
+            "ADDED_BY": userId,
+            "ADDED_BY_NAME": userName,
+            "ADDED_ADMIN_TYPE": jobRole,
+            "ADDED_TIME": DateTime.now(),
+          };
 
-      if (context.mounted) {
-        await Future.delayed(const Duration(seconds: 1));
-        if (context.mounted) {
-          finish(context);
+          await db
+              .collection("COUPONS")
+              .doc(regionDocId)
+              .set(couponData, SetOptions(merge: true));
         }
       }
+
+        await fetchAdminCoupons();
+
+      clearCoupon();
     } catch (e) {
       print("Error adding coupon: $e");
-
-      if (context.mounted) {
-        finish(context);
-        clearCoupon();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to add coupon: $e'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 3),
-          ),
-        );
-      }
+      rethrow;
     } finally {
       isAddProductLoading = false;
+      notifyListeners();
+    }
+  }
+
+  bool isLoadingAdminCoupons = false;
+  List<Map<String, dynamic>> adminCouponsList = [];
+  String _selectedCouponRegionFilter = 'All';
+
+  String get selectedCouponRegionFilter => _selectedCouponRegionFilter;
+
+  void updateCouponRegionFilter(String regionName) {
+    _selectedCouponRegionFilter = regionName;
+    notifyListeners();
+  }
+
+  Future<void> fetchAdminCoupons() async {
+    try {
+      isLoadingAdminCoupons = true;
+      notifyListeners();
+
+      final snapshot = await db
+          .collection("COUPONS")
+          // .orderBy("ADDED_TIME", descending: true)
+          .get();
+
+      adminCouponsList = snapshot.docs.map((doc) {
+        final map = doc.data();
+        return {
+          "DOC_ID": doc.id,
+          "BOTTLE_COUNT": map["BOTTLE_COUNT"] ?? 0,
+          "COUPON_ID": map["COUPON_ID"] ?? "",
+          "COUPON_LEAF_CALCULATION_PRICE":
+              map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
+          "LEAF_COUNT": map["LEAF_COUNT"] ?? 0,
+          "NAME": map["NAME"] ?? "",
+          "DESCRIPTION": map["DESCRIPTION"] ?? "",
+          "COUPON_IMAGE": map["COUPON_IMAGE"] ?? "",
+          "SERIAL_NUMBER": map["SERIAL_NUMBER"] ?? map["COUPON_SERIES"] ?? "",
+          "COUPON_PRICE": map["COUPON_PRICE"] ?? 0,
+          "REGION": map["REGION"] ?? "",
+          "REGION_ID": map["REGION_ID"] ?? "",
+          "SYMBOL": map["SYMBOL"] ?? "AED",
+          "ADDED_TIME": map["ADDED_TIME"],
+        };
+      }).toList();
+    } catch (e) {
+      print("Error fetching admin coupons: $e");
+      adminCouponsList = [];
+    } finally {
+      isLoadingAdminCoupons = false;
       notifyListeners();
     }
   }
@@ -20840,12 +20965,43 @@ String _searchQuery='';
     selectedProductImage = null;
 
     for (var region in _regionsList) {
+      getWaterPriceController(region.regionId).clear();
       getPriceController(region.regionId).clear();
       getDiscountController(region.regionId).clear();
       getOfferPriceController(region.regionId).clear();
     }
 
+    stopCouponEditMode();
+
     notifyListeners();
+  }
+
+  Future<void> deleteCouponByDocId(String docId) async {
+    await db.collection("COUPONS").doc(docId).delete();
+    await fetchAdminCoupons();
+  }
+
+  Future<void> updateCouponByDocId({
+    required String docId,
+    required String name,
+    required String description,
+    required String serialNumber,
+    required int leafCount,
+    required double couponPrice,
+  }) async {
+    await db.collection("COUPONS").doc(docId).set({
+      "NAME": name,
+      "DESCRIPTION": description,
+      "SERIAL_NUMBER": serialNumber,
+      "LEAF_COUNT": leafCount,
+      "COUPON_PRICE": couponPrice,
+      "COUPON_LEAF_CALCULATION_PRICE": couponPrice,
+      "SYMBOL": "AED",
+      "BOTTLE_COUNT": 0,
+      "UPDATED_TIME": DateTime.now(),
+    }, SetOptions(merge: true));
+
+    await fetchAdminCoupons();
   }
 
   ValueNotifier<String?> selectedPendingTaskRegion =

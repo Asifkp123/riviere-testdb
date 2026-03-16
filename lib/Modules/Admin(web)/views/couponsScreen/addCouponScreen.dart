@@ -13,22 +13,41 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/services.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
-class AddCouponScreen extends StatelessWidget {
+
+class AddCouponScreen extends StatefulWidget {
   const AddCouponScreen({super.key});
+
+  @override
+  State<AddCouponScreen> createState() => _AddCouponScreenState();
+}
+
+class _AddCouponScreenState extends State<AddCouponScreen> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<AdminProvider>(context, listen: false);
+      if (!provider.isCouponEditMode) {
+        provider.clearSelectedRegionsForProduct();
+        provider.closeRegionFilterExpandedForProduct();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final functionProvider = Provider.of<AdminProvider>(context);
-    final _formKey = GlobalKey<FormState>();
-    final regions = functionProvider.regionsList;
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Consumer<AdminProvider>(
         builder: (context1,addValue,child) {
         return Scaffold(
           backgroundColor: whiteFFFF,
           appBar: Appbar_Widget(
-            title: 'Add Coupon',
+            title: functionProvider.isCouponEditMode ? 'Edit Coupon' : 'Add Coupon',
             onBackPressed: () {
+              functionProvider.clearCoupon();
               provider.backToPreviousScreen();
             },
             fontSize: 16,
@@ -165,7 +184,7 @@ class AddCouponScreen extends StatelessWidget {
                               ),
                               sizedBoxHT10,
                               buildTextField(
-                                'Coupon Series ',
+                                'Serial Number',
                                 'A',
                                 270,
                                 null,
@@ -173,7 +192,7 @@ class AddCouponScreen extends StatelessWidget {
                                 addValue.couponSeriesController,
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please enter Coupon name';
+                                    return 'Please enter serial number';
                                   }
                                   return null;
                                 },
@@ -193,7 +212,9 @@ class AddCouponScreen extends StatelessWidget {
                                   return null;
                                 },
                               ),
-                             sizedBoxHT5,
+                              sizedBoxHT10,
+                              const CouponRegionFilterDropdown(),
+                              sizedBoxHT5,
                               Text_Widget(
                                 text: '  • Minimum Size: 800px × 800px ',
                                 fontSize: 12,
@@ -213,12 +234,17 @@ class AddCouponScreen extends StatelessWidget {
                     ),
 
                     sizedBoxHT15,
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: regions.map((region) {
-                        return Flexible(
-                          child: Container(
-                            // width: 200,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: addValue.selectedRegionsForProduct.map((region) {
+                        return Container(
+                            width: 160,
+                            constraints: const BoxConstraints(minWidth: 120, maxWidth: 200),
                             margin: EdgeInsets.only(right: 8),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,7 +262,6 @@ class AddCouponScreen extends StatelessWidget {
                                 ),
 
 
-                                // Off % field
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(14),
@@ -246,19 +271,19 @@ class AddCouponScreen extends StatelessWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Off', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                      Text('Leaf Count', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                       TextFormField(
-                                        controller: functionProvider.getDiscountController(region.regionId),
+                                        controller: functionProvider.getWaterPriceController(region.regionId),
                                         keyboardType: TextInputType.number,
                                         decoration: InputDecoration(
                                           contentPadding: EdgeInsets.only(left: 0),
-                                          hintText: "5 ",hintStyle: TextStyle(color: Colors.grey),
+                                          hintText: "58",hintStyle: TextStyle(color: Colors.grey),
                                           border: OutlineInputBorder(borderSide: BorderSide.none),
                                         ),
                                         style: TextStyle(fontSize: 16),
                                         validator: (value) {
                                           if (value == null || value.trim().isEmpty) {
-                                            return 'Please enter a offPrice';
+                                            return 'Please enter leaf count';
                                           }
                                           return null;
                                         },
@@ -267,7 +292,6 @@ class AddCouponScreen extends StatelessWidget {
                                   ),
                                 ),
                                 sizedBoxHT15,
-                                // Price field
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(14),
@@ -278,51 +302,19 @@ class AddCouponScreen extends StatelessWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Mrp', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                      Text('Coupon Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                       TextFormField(
                                         controller: functionProvider.getPriceController(region.regionId),
                                         keyboardType: TextInputType.number,
                                         decoration: InputDecoration(
                                           contentPadding: EdgeInsets.only(left: 0),
-                                          hintText: "10 AED",hintStyle: TextStyle(color: Colors.grey),
+                                          hintText: "315",hintStyle: TextStyle(color: Colors.grey),
                                           border: OutlineInputBorder(borderSide: BorderSide.none),
                                         ),
                                         style: TextStyle(fontSize: 16),
                                         validator: (value) {
                                           if (value == null || value.trim().isEmpty) {
-                                            return 'Please enter a price';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                sizedBoxHT15,
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: Color(0xffF4F4F4),
-                                  ),
-
-                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text('Selling Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                      TextFormField(
-                                        controller: functionProvider.getOfferPriceController(region.regionId),
-                                        keyboardType: TextInputType.number,
-                                        decoration: InputDecoration(
-                                          contentPadding: EdgeInsets.only(left: 0),
-                                          hintText: "9 AED",
-                                          border: OutlineInputBorder(borderSide: BorderSide.none),
-                                        ),
-                                        style: TextStyle(fontSize: 16,color: Colors.black),
-                                        enabled: true,
-                                        validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
-                                            return 'Please enter a offerPrice';
+                                            return 'Please enter coupon price';
                                           }
                                           return null;
                                         },
@@ -333,9 +325,10 @@ class AddCouponScreen extends StatelessWidget {
 
                               ],
                             ),
-                          ),
-                        );
+                          );
                       }).toList(),
+                        ),
+                      ),
                     ),
 
 
@@ -346,13 +339,14 @@ class AddCouponScreen extends StatelessWidget {
                         Expanded(
                             child:  SecondaryButton_Widget(
                                 text: 'Cancel', onPressed: () {
-                              back(context);
+                              functionProvider.clearCoupon();
+                              provider.backToPreviousScreen();
                             })),
                         sizedBoxWT15,
 
                         Expanded(
                           child: PrimaryButton_Widget(
-                              text: 'Add',
+                              text: functionProvider.isCouponEditMode ? 'Update' : 'Add',
                               child: functionProvider.isAddProductLoading
                                   ? const SizedBox(
                                 width: 24,
@@ -364,7 +358,10 @@ class AddCouponScreen extends StatelessWidget {
                                   ? null
                                   : () async {
                                 if (_formKey.currentState!.validate()) {
-                                  if (functionProvider.selectedProductImage == null) {
+                                  final isEditMode = functionProvider.isCouponEditMode;
+
+                                  if (!functionProvider.isCouponEditMode &&
+                                      functionProvider.selectedProductImage == null) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text('Please upload image first'),
@@ -381,20 +378,22 @@ class AddCouponScreen extends StatelessWidget {
                                     await addValue.addCoupon(context);
 
                                     if (context.mounted) {
-                                      _formKey.currentState!.reset();
+                                      _formKey.currentState?.reset();
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Product added successfully!'),
+                                        SnackBar(
+                                          content: Text(isEditMode
+                                              ? 'Coupon updated successfully!'
+                                              : 'Coupon added successfully!'),
                                           backgroundColor: Colors.green,
                                           behavior: SnackBarBehavior.floating,
-                                          duration: Duration(seconds: 2),
+                                          duration: const Duration(seconds: 2),
                                         ),
                                       );
 
                                       // Navigate after showing success message
                                       Future.delayed(const Duration(seconds: 1), () {
-                                        if (context.mounted) {
-                                          back(context);
+                                        if (mounted) {
+                                          provider.backToPreviousScreen();
                                         }
                                       });
                                     }
@@ -405,7 +404,7 @@ class AddCouponScreen extends StatelessWidget {
                                     if (context.mounted) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
-                                          content: Text('Failed to add product: ${e.toString()}'),
+                                          content: Text('Failed to add coupon: ${e.toString()}'),
                                           backgroundColor: Colors.red,
                                           behavior: SnackBarBehavior.floating,
                                           duration: const Duration(seconds: 3),
@@ -432,6 +431,142 @@ class AddCouponScreen extends StatelessWidget {
     );
   }
 }
+
+class CouponRegionFilterDropdown extends StatelessWidget {
+  const CouponRegionFilterDropdown({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        final allRegions = provider.regionsList;
+        final selectedIds = provider.selectedRegionIdsForProduct;
+
+        final displayText = selectedIds.isEmpty
+            ? 'All Regions'
+            : allRegions
+                .where((r) => selectedIds.contains(r.regionId))
+                .map((r) => r.regionName)
+                .join(', ');
+
+        return Container(
+          width: 270,
+          decoration: BoxDecoration(
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: provider.toggleRegionFilterExpandedForProduct,
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Filter Regions',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              displayText,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        provider.isRegionFilterExpandedForProduct
+                            ? Icons.keyboard_arrow_up_outlined
+                            : Icons.keyboard_arrow_down_outlined,
+                        color: Colors.black,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (provider.isRegionFilterExpandedForProduct)
+                Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(maxHeight: 220),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: Color(0xffE0E0E0)),
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        CheckboxListTile(
+                          dense: true,
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 8),
+                          visualDensity: const VisualDensity(
+                            horizontal: -3,
+                            vertical: -3,
+                          ),
+                          value: provider.selectedRegionIdsForProduct.isEmpty,
+                          title: const Text(
+                            'All Regions',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onChanged: (_) {
+                            provider.clearSelectedRegionsForProduct();
+                          },
+                        ),
+                        const Divider(height: 1),
+                        ...allRegions.map((region) {
+                          final isChecked = provider.selectedRegionIdsForProduct
+                              .contains(region.regionId);
+                          return CheckboxListTile(
+                            dense: true,
+                            contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 8),
+                            visualDensity: const VisualDensity(
+                              horizontal: -3,
+                              vertical: -3,
+                            ),
+                            value: isChecked,
+                            title: Text(
+                              region.regionName,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            onChanged: (_) {
+                              provider.toggleRegionForProduct(region.regionId);
+                            },
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 Widget buildTextField(
     String label,
     String hint,

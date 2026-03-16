@@ -401,7 +401,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Consumer<SalesManProvider>(
                 builder: (context34, salesmanPro, child) {
-              // print(widget.fromShiftLocation);
+              print(widget.fromShiftLocation);
+              print("widget.fromShiftLocation");
               // print(widget.userDesignation);
               // print(widget.addedByPhone);
               // print("widget.fromWhere");
