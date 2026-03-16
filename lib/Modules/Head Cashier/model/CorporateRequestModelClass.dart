@@ -136,7 +136,9 @@ class CustomerEnquiry {
       customerPhone: map['CUSTOMER_PHONE'] ?? '',
       customerPhoneNumbers: List<String>.from(map['CUSTOMER_PHONE_NUMBERS'] ?? []),
       customerPrice: map['CUSTOMER_PRICE'] ?? 0,
-      deliveryDay: map['DELIVERY_DAY'] ?? '',
+      deliveryDay: map['DELIVERY_DAY'] is List
+          ? (map['DELIVERY_DAY'] as List).join(', ')
+          : map['DELIVERY_DAY'] ?? '',
       designation: map['DESIGNATION'] ?? '',
       dndStatus: map['DND_STATUS'] ?? '',
       emailId: map['EMAIL_ID'] ?? '',

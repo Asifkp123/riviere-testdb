@@ -568,13 +568,13 @@ class _MyAppState extends State<MyApp> {
 
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-              home:SplashScreenForBranchManager(),
+            //   home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
 
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
-
-            // home:SplashScreenForFinanceManager(),
+            //
+            home:SplashScreenForFinanceManager(),
             // home:SplashScreenForGM(),
             // home: LoginScreen(),
             // home: LoopScreen(),
