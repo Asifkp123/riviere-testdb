@@ -344,7 +344,32 @@ class AllCustomersScreen extends StatelessWidget {
                                             builder: (context, adminPro, _) {
                                               return GestureDetector(
                                                 onTap: () {
-                                                  adminPro.fetchPetBottleCustomers();
+
+                                                  adminPro.setPetBottle();
+                                                  adminPro.fetchInitialCustomersReport(
+                                                    fromPetBottle: "Yes",
+                                                    foc: adminPro.selectedFocForReport,
+                                                    mFoc: adminPro.selectedMFocForReport,
+                                                    statusQuery: adminPro.selectedCustomerStatus,
+                                                    salesExecutiveQuery:
+                                                    adminPro.selectedValueforreport,
+                                                    routeNumber:
+                                                    adminPro.selectedRouteNoForReport,
+                                                    customerTypeQuery: adminPro
+                                                        .selectedCustomerTypeForReport,
+                                                    serviceDayQuery: adminPro
+                                                        .selectedServiceDayForReport,
+                                                    regionQuery: adminPro
+                                                        .selectedRegionForCustomerReport,
+                                                    queryText: adminPro
+                                                        .searchControllerforCustomerReport
+                                                        .text,
+                                                    fromDate:
+                                                    adminPro.fromCustomerReportDate,
+                                                    toDate: adminPro.toCustomerReportDate,
+                                                    dsrBottlesQuery:
+                                                    adminPro.dsrbottlecontroller.text,
+                                                  );
                                                 },
                                                 child: Container(
                                                   width:180,
@@ -387,6 +412,7 @@ class AllCustomersScreen extends StatelessWidget {
                                       SearchButton(
                                         onTap: () =>
                                             adminPro.fetchInitialCustomersReport(
+                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
                                               foc: adminPro.selectedFocForReport,
                                               mFoc: adminPro.selectedMFocForReport,
                                               statusQuery: adminPro.selectedCustomerStatus,
@@ -605,7 +631,9 @@ class PaginationCustomerWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchCustomersReportAtPage(
               pageIndex,
-              routeNumber: provider.selectedRouteNoForReport,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
+                routeNumber: provider.selectedRouteNoForReport,
                 foc: provider.selectedFocForReport,
                 mFoc: provider.selectedMFocForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
