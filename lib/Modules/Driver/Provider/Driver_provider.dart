@@ -2610,9 +2610,10 @@ class DriverProvider with ChangeNotifier {
       String? filledBottleId;
       String? emptyBottleId;
 
-      // Parallel Firestore Queries using Future.wait
+      // ── SPLIT INTO TWO PARALLEL GROUPS TO AVOID TYPE CONFLICT ──────────
+      // Group 1: Regular QuerySnapshot queries
       final List<Future<QuerySnapshot>> futures = [
-        // LOADED stock query
+        // [0] LOADED stock query
         FirebaseFirestore.instance
             .collection('STOCKS')
             .doc(stockDocId)
@@ -2623,7 +2624,7 @@ class DriverProvider with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
-        // UNLOADED stock query
+        // [1] UNLOADED stock query
         FirebaseFirestore.instance
             .collection('STOCKS')
             .doc(stockDocId)
@@ -2634,7 +2635,7 @@ class DriverProvider with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
-        // SENT stock query
+        // [2] SENT stock query
         FirebaseFirestore.instance
             .collection('STOCKS')
             .doc(stockDocId)
@@ -2645,7 +2646,7 @@ class DriverProvider with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
-        // DAMAGE stock query
+        // [3] DAMAGE stock query
         FirebaseFirestore.instance
             .collection('MARK_DAMAGE')
             .where('ROUTE_ID', arrayContains: senderDriverId)
@@ -2653,7 +2654,7 @@ class DriverProvider with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
-        // SALES data query
+        // [4] SALES data query
         FirebaseFirestore.instance
             .collection('STOCKS')
             .doc(stockDocId)
@@ -2666,15 +2667,35 @@ class DriverProvider with ChangeNotifier {
             .get(),
       ];
 
-      // Execute all queries in parallel
-      final results = await Future.wait(futures);
-      final loadedSnapshot = results[0];
-      final unloadedSnapshot = results[1];
-      final sentSnapshot = results[2];
-      final damageSnapshot = results[3];
-      final salesSnapshot = results[4];
+      // Group 2: Aggregate query — separate future to avoid type conflict
+      final Future<AggregateQuerySnapshot> focDeductionFuture =
+      FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockDocId)
+          .collection('STOCK_TRANSFER')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('IS_EXTRA_APPROVED_FOC_BILL', isEqualTo: 'YES')
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .aggregate(sum('EXTRA_APPROVED_FOC_COUNT'))
+          .get();
 
-      // LOADED stock processing
+      // Execute both groups in parallel
+      final results = await Future.wait(futures);
+      final totalFocDeductionSnapshot = await focDeductionFuture;
+
+      final loadedSnapshot  = results[0];
+      final unloadedSnapshot = results[1];
+      final sentSnapshot    = results[2];
+      final damageSnapshot  = results[3];
+      final salesSnapshot   = results[4];
+
+      final int totalFocDeduction =
+          totalFocDeductionSnapshot.getSum('EXTRA_APPROVED_FOC_COUNT')?.toInt() ?? 0;
+      print("totalFocDeduction (EXTRA_APPROVED_FOC_COUNT): $totalFocDeduction");
+
+      // ── LOADED STOCK PROCESSING ─────────────────────────────────────────
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -2702,7 +2723,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // UNLOADED stock processing
+      // ── UNLOADED STOCK PROCESSING ───────────────────────────────────────
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -2730,7 +2751,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // SENT stock processing
+      // ── SENT STOCK PROCESSING ───────────────────────────────────────────
       for (final doc in sentSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -2758,7 +2779,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // DAMAGE stock processing
+      // ── DAMAGE STOCK PROCESSING ─────────────────────────────────────────
       int totalDamagedFilled = 0;
       int totalDamagedEmpty = 0;
       for (final damageDoc in damageSnapshot.docs) {
@@ -2769,18 +2790,18 @@ class DriverProvider with ChangeNotifier {
         final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedEmpty += damagedEmptyQty;
         print("Damage - Filled: $damagedFilledQty, Empty: $damagedEmptyQty");
-        final filledBottleId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        final emptyBottleId = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (filledBottleId.isNotEmpty && damagedFilledQty > 0) {
-          damageStock[filledBottleId] = (damageStock[filledBottleId] ?? 0) + damagedFilledQty;
+        final damageFilledId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+        final damageEmptyId = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+        if (damageFilledId.isNotEmpty && damagedFilledQty > 0) {
+          damageStock[damageFilledId] = (damageStock[damageFilledId] ?? 0) + damagedFilledQty;
         }
-        if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
-          damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
+        if (damageEmptyId.isNotEmpty && damagedEmptyQty > 0) {
+          damageStock[damageEmptyId] = (damageStock[damageEmptyId] ?? 0) + damagedEmptyQty;
         }
       }
       print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
 
-      // BASIC FINAL STOCK CALCULATION
+      // ── BASIC FINAL STOCK CALCULATION ───────────────────────────────────
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {
         ...loadedStock.keys,
@@ -2789,15 +2810,15 @@ class DriverProvider with ChangeNotifier {
         ...damageStock.keys,
       };
       for (final productId in allIds) {
-        final loaded = loadedStock[productId] ?? 0;
+        final loaded  = loadedStock[productId] ?? 0;
         final unloaded = unloadedStock[productId] ?? 0;
-        final sent = sentStock[productId] ?? 0;
+        final sent    = sentStock[productId] ?? 0;
         final damaged = damageStock[productId] ?? 0;
         finalStock[productId] = loaded - (unloaded + sent + damaged);
       }
       print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
 
-      // SALES DATA INTEGRATION
+      // ── SALES DATA INTEGRATION ──────────────────────────────────────────
       print("Fetching sales data for stock calculation...");
       print("route number sale .........$routeNumber");
       print("doc id of stock.........$stockDocId");
@@ -2811,57 +2832,22 @@ class DriverProvider with ChangeNotifier {
       for (final salesDoc in salesSnapshot.docs) {
         final salesData = salesDoc.data() as Map<String, dynamic>;
         print("Processing sales document: ${salesDoc.id}");
-        // FILLED bottles - decrement
+
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
+
         final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
         final marketingFocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
         focBottles += (focQty + marketingFocQty);
-        // RETURN bottles - increment
+
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
         print("Sales return bottles: $returnQty");
-        // PRODUCTS - AGREEMENT_TYPE calculation
+
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
         if (products != null) {
           print("Found ${products.length} product types in sales");
-          // for (final productEntry in products.entries) {
-          //   final productName = productEntry.key;
-          //   final productData = productEntry.value as Map<String, dynamic>;
-          //   final productId = (productData['PRODUCT_ID'] ?? '') as String;
-          //   final quantity = (productData['QUANTITY'] ?? 0) as int;
-          //   final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
-          //   if (productId.isNotEmpty) {
-          //     print("Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
-          //     switch (agreementType.toUpperCase()) {
-          //       case 'NEW':
-          //       // decrement
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-          //         print("NEW - Decremented $quantity for $productId");
-          //         break;
-          //       case 'CANCEL':
-          //       // Cancel increment
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-          //         print("CANCEL - Incremented $quantity for $productId");
-          //         break;
-          //       case 'EXTRA':
-          //       // Extra increment
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-          //         print("EXTRA - Incremented $quantity for $productId");
-          //         break;
-          //       case 'RETURN':
-          //       // Return - increment
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-          //         print("RETURN - Incremented $quantity for $productId");
-          //         break;
-          //       case 'NIL':
-          //         salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-          //         print("NIL/OTHER - Incremented $quantity for $productId");
-          //         break;
-          //     }
-          //   }
-          // }
           for (final productEntry in products.entries) {
             final productName = productEntry.key;
             final productData = productEntry.value as Map<String, dynamic>;
@@ -2882,47 +2868,19 @@ class DriverProvider with ChangeNotifier {
                 case 'NEW':
                 case 'NIL':
                 case 'EXTRA':
-                // decrement
                   salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - quantity;
                   print("$agreementType - Decremented $quantity for $targetProductId");
                   break;
-
                 case 'CANCEL':
                 case 'RETURN':
-                // increment (return/cancel adds back to stock)
                   salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) + quantity;
                   print("$agreementType - Incremented $quantity for $targetProductId");
                   break;
-
-              // switch (agreementType.toUpperCase()) {
-              //   case 'NEW':
-              //   // decrement
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("NEW - Decremented $quantity for $productId");
-              //     break;
-              //   case 'CANCEL':
-              //   // Cancel increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-              //     print("CANCEL - Incremented $quantity for $productId");
-              //     break;
-              //   case 'EXTRA':
-              //   // Extra increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("EXTRA - Incremented $quantity for $productId");
-              //     break;
-              //   case 'RETURN':
-              //   // Return- increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-              //     print("RETURN - Incremented $quantity for $productId");
-              //     break;
-              //   case 'NIL':
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("NIL/OTHER - Incremented $quantity for $productId");
-              //     break;
               }
             }
           }
         }
+
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponData != null) {
           for (final couponEntry in couponData.entries) {
@@ -2940,17 +2898,20 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
-      // FILLED bottles: decrement
+      // ── FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS ─────────────
+      // FILLED bottles: decrement sales + foc
       if (filledBottleId != null) {
         finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
-        print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
+        print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales + $focBottles foc)");
       }
-      // EMPTY bottles: increment
+
+      // EMPTY bottles: increment returns, then deduct FOC approved count
       if (emptyBottleId != null) {
-        finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles;
-        print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns)");
+        finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles - totalFocDeduction;
+        print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} "
+            "(returns: $salesReturnBottles, foc deduction: $totalFocDeduction)");
       }
+
       // PRODUCTS: AGREEMENT_TYPE based
       for (final entry in salesProducts.entries) {
         final productId = entry.key;
@@ -2960,7 +2921,7 @@ class DriverProvider with ChangeNotifier {
       }
       print("Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
 
-      // BATCH WRITE OPERATIONS
+      // ── BATCH WRITE OPERATIONS ──────────────────────────────────────────
       final batch = FirebaseFirestore.instance.batch();
       final mainDocUpdate = <String, dynamic>{};
       if (filledBottleId != null && finalStock.containsKey(filledBottleId)) {
@@ -3008,6 +2969,7 @@ class DriverProvider with ChangeNotifier {
       print("Error in decrementSenderStock: $e");
     }
   }
+
   Future<void> decrementSenderStockExecutive(String executiveId) async {
     try {
       print("decrementSenderStock called with, executiveId: $executiveId");
@@ -3034,9 +2996,9 @@ class DriverProvider with ChangeNotifier {
       String? filledBottleId;
       String? emptyBottleId;
 
-      // Parallel Firestore Queries using Future.wait
+      // ── GROUP 1: Regular QuerySnapshot queries ──────────────────────────
       final List<Future<QuerySnapshot>> futures = [
-        // LOADED stock query
+        // [0] LOADED stock query
         FirebaseFirestore.instance
             .collection('STOCKS')
             .doc(stockDocId)
@@ -3047,7 +3009,7 @@ class DriverProvider with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
-        // UNLOADED stock query
+        // [1] UNLOADED stock query
         FirebaseFirestore.instance
             .collection('STOCKS')
             .doc(stockDocId)
@@ -3058,7 +3020,7 @@ class DriverProvider with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
-        // SENT stock query
+        // [2] SENT stock query
         FirebaseFirestore.instance
             .collection('STOCKS')
             .doc(stockDocId)
@@ -3069,14 +3031,14 @@ class DriverProvider with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
-        // DAMAGE stock query
+        // [3] DAMAGE stock query
         FirebaseFirestore.instance
             .collection('MARK_DAMAGE')
             .where('ADDED_BY', isEqualTo: executiveId)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
-        // SALES data query
+        // [4] SALES data query
         FirebaseFirestore.instance
             .collection('STOCKS')
             .doc(stockDocId)
@@ -3087,15 +3049,34 @@ class DriverProvider with ChangeNotifier {
             .get(),
       ];
 
-      // Execute all queries in parallel
-      final results = await Future.wait(futures);
-      final loadedSnapshot = results[0];
-      final unloadedSnapshot = results[1];
-      final sentSnapshot = results[2];
-      final damageSnapshot = results[3];
-      final salesSnapshot = results[4];
+      // ── GROUP 2: Aggregate query — separate to avoid type conflict ───────
+      final Future<AggregateQuerySnapshot> focDeductionFuture =
+      FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockDocId)
+          .collection('STOCK_TRANSFER')
+          .where('ADDED_BY_ID', isEqualTo: executiveId)
+          .where('IS_EXTRA_APPROVED_FOC_BILL', isEqualTo: 'YES')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .aggregate(sum('EXTRA_APPROVED_FOC_COUNT'))
+          .get();
 
-      // LOADED stock processing
+      // ── Execute both groups in parallel ──────────────────────────────────
+      final results = await Future.wait(futures);
+      final totalFocDeductionSnapshot = await focDeductionFuture;
+
+      final loadedSnapshot   = results[0];
+      final unloadedSnapshot = results[1];
+      final sentSnapshot     = results[2];
+      final damageSnapshot   = results[3];
+      final salesSnapshot    = results[4];
+
+      final int totalFocDeduction =
+          totalFocDeductionSnapshot.getSum('EXTRA_APPROVED_FOC_COUNT')?.toInt() ?? 0;
+      print("totalFocDeduction (EXTRA_APPROVED_FOC_COUNT): $totalFocDeduction");
+
+      // ── LOADED STOCK PROCESSING ─────────────────────────────────────────
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -3123,7 +3104,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // UNLOADED stock processing
+      // ── UNLOADED STOCK PROCESSING ───────────────────────────────────────
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -3151,7 +3132,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // SENT stock processing
+      // ── SENT STOCK PROCESSING ───────────────────────────────────────────
       for (final doc in sentSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -3179,7 +3160,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // DAMAGE stock processing
+      // ── DAMAGE STOCK PROCESSING ─────────────────────────────────────────
       int totalDamagedFilled = 0;
       int totalDamagedEmpty = 0;
       for (final damageDoc in damageSnapshot.docs) {
@@ -3190,18 +3171,19 @@ class DriverProvider with ChangeNotifier {
         final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedEmpty += damagedEmptyQty;
         print("Damage - Filled: $damagedFilledQty, Empty: $damagedEmptyQty");
-        final filledBottleId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        final emptyBottleId = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
-        if (filledBottleId.isNotEmpty && damagedFilledQty > 0) {
-          damageStock[filledBottleId] = (damageStock[filledBottleId] ?? 0) + damagedFilledQty;
+        // ✅ Renamed to avoid shadowing outer filledBottleId / emptyBottleId
+        final damageFilledId = (damageData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? '') as String;
+        final damageEmptyId  = (damageData['EMPTY_FIVE_GALLON_BOTTLE_ID']  ?? '') as String;
+        if (damageFilledId.isNotEmpty && damagedFilledQty > 0) {
+          damageStock[damageFilledId] = (damageStock[damageFilledId] ?? 0) + damagedFilledQty;
         }
-        if (emptyBottleId.isNotEmpty && damagedEmptyQty > 0) {
-          damageStock[emptyBottleId] = (damageStock[emptyBottleId] ?? 0) + damagedEmptyQty;
+        if (damageEmptyId.isNotEmpty && damagedEmptyQty > 0) {
+          damageStock[damageEmptyId] = (damageStock[damageEmptyId] ?? 0) + damagedEmptyQty;
         }
       }
       print("Damage calculation complete - Total damaged filled: $totalDamagedFilled, Total damaged empty: $totalDamagedEmpty");
 
-      // BASIC FINAL STOCK CALCULATION
+      // ── BASIC FINAL STOCK CALCULATION ───────────────────────────────────
       final Map<String, int> finalStock = {};
       final Set<String> allIds = {
         ...loadedStock.keys,
@@ -3210,15 +3192,15 @@ class DriverProvider with ChangeNotifier {
         ...damageStock.keys,
       };
       for (final productId in allIds) {
-        final loaded = loadedStock[productId] ?? 0;
+        final loaded  = loadedStock[productId]  ?? 0;
         final unloaded = unloadedStock[productId] ?? 0;
-        final sent = sentStock[productId] ?? 0;
-        final damaged = damageStock[productId] ?? 0;
+        final sent    = sentStock[productId]    ?? 0;
+        final damaged = damageStock[productId]  ?? 0;
         finalStock[productId] = loaded - (unloaded + sent + damaged);
       }
       print("Basic stock calculation complete - LOADED: ${loadedStock.length} items, UNLOADED: ${unloadedStock.length} items, SENT: ${sentStock.length} items");
 
-      // SALES DATA INTEGRATION
+      // ── SALES DATA INTEGRATION ──────────────────────────────────────────
       print("Fetching sales data for stock calculation...");
       int salesFilledBottles = 0;
       int salesReturnBottles = 0;
@@ -3229,28 +3211,28 @@ class DriverProvider with ChangeNotifier {
       for (final salesDoc in salesSnapshot.docs) {
         final salesData = salesDoc.data() as Map<String, dynamic>;
         print("Processing sales document: ${salesDoc.id}");
-        // FILLED bottles - decrement
+
         final filledQty = (salesData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         salesFilledBottles += filledQty;
         print("Sales filled bottles: $filledQty");
-        final focQty = (salesData['FOC_BOTTLES'] ?? 0) as int;
-        final mfocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
 
-        focBottles += focQty;
-        focBottles += mfocQty;
-        // RETURN bottles - increment
+        final focQty  = (salesData['FOC_BOTTLES']   ?? 0) as int;
+        final mfocQty = (salesData['M_FOC_BOTTLES'] ?? 0) as int;
+        focBottles  += focQty;
+        mfocBottles += mfocQty;
+
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
         print("Sales return bottles: $returnQty");
-        // PRODUCTS - AGREEMENT_TYPE calculation
+
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
         if (products != null) {
           print("Found ${products.length} product types in sales");
           for (final productEntry in products.entries) {
-            final productName = productEntry.key;
-            final productData = productEntry.value as Map<String, dynamic>;
-            final productId = (productData['PRODUCT_ID'] ?? '') as String;
-            final quantity = (productData['QUANTITY'] ?? 0) as int;
+            final productName  = productEntry.key;
+            final productData  = productEntry.value as Map<String, dynamic>;
+            final productId    = (productData['PRODUCT_ID']      ?? '') as String;
+            final quantity     = (productData['QUANTITY']         ?? 0) as int;
             final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
             final returnProductId = (productData['RETURN_PRODUCT_ID'] ?? '') as String;
 
@@ -3266,54 +3248,26 @@ class DriverProvider with ChangeNotifier {
                 case 'NEW':
                 case 'NIL':
                 case 'EXTRA':
-                // decrement
                   salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - quantity;
                   print("$agreementType - Decremented $quantity for $targetProductId");
                   break;
-
                 case 'CANCEL':
                 case 'RETURN':
-                // increment (return/cancel adds back to stock)
                   salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) + quantity;
                   print("$agreementType - Incremented $quantity for $targetProductId");
                   break;
-
-              // switch (agreementType.toUpperCase()) {
-              //   case 'NEW':
-              //   // decrement
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("NEW - Decremented $quantity for $productId");
-              //     break;
-              //   case 'CANCEL':
-              //   // Cancel increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-              //     print("CANCEL - Incremented $quantity for $productId");
-              //     break;
-              //   case 'EXTRA':
-              //   // Extra increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("EXTRA - Incremented $quantity for $productId");
-              //     break;
-              //   case 'RETURN':
-              //   // Return- increment
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-              //     print("RETURN - Incremented $quantity for $productId");
-              //     break;
-              //   case 'NIL':
-              //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-              //     print("NIL/OTHER - Incremented $quantity for $productId");
-              //     break;
               }
             }
           }
         }
+
         final couponData = salesData['COUPON_DATA'] as Map<String, dynamic>?;
         if (couponData != null) {
           for (final couponEntry in couponData.entries) {
-            final couponName = couponEntry.key;
-            final couponInfo = couponEntry.value as Map<String, dynamic>;
+            final couponName  = couponEntry.key;
+            final couponInfo  = couponEntry.value as Map<String, dynamic>;
             final couponQuantity = (couponInfo['QUANTITY'] ?? 0) as int;
-            if (couponName.contains('28 Bottles + Cooler') ) {
+            if (couponName.contains('28 Bottles + Cooler')) {
               const targetProductId = "1747819277742";
               salesProducts[targetProductId] = (salesProducts[targetProductId] ?? 0) - couponQuantity;
               print("COUPON SALE - $couponName matched");
@@ -3323,17 +3277,21 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      // FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS
-      // FILLED bottles: decrement
+      // ── FINAL STOCK CALCULATION: STOCK + SALES ADJUSTMENTS ─────────────
+      // FILLED bottles: decrement sales + foc + mfoc
       if (filledBottleId != null) {
-        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles);
-        print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} (after deducting $salesFilledBottles sales)");
+        finalStock[filledBottleId] = (finalStock[filledBottleId] ?? 0) - (salesFilledBottles + focBottles + mfocBottles);
+        print("Final filled bottle stock for $filledBottleId: ${finalStock[filledBottleId]} "
+            "(sales: $salesFilledBottles, foc: $focBottles, mfoc: $mfocBottles)");
       }
-      // EMPTY bottles: increment
+
+      // EMPTY bottles: increment returns, then deduct FOC approved count
       if (emptyBottleId != null) {
-        finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles;
-        print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns)");
+        finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) + salesReturnBottles - totalFocDeduction;
+        print("Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} "
+            "(returns: $salesReturnBottles, foc deduction: $totalFocDeduction)");
       }
+
       // PRODUCTS: AGREEMENT_TYPE based
       for (final entry in salesProducts.entries) {
         final productId = entry.key;
@@ -3343,7 +3301,7 @@ class DriverProvider with ChangeNotifier {
       }
       print("Sales calculation complete - Filled bottles sold: $salesFilledBottles, Return bottles: $salesReturnBottles, Products processed: ${salesProducts.length}");
 
-      // BATCH WRITE OPERATIONS
+      // ── BATCH WRITE OPERATIONS ──────────────────────────────────────────
       final batch = FirebaseFirestore.instance.batch();
       final mainDocUpdate = <String, dynamic>{};
       if (filledBottleId != null && finalStock.containsKey(filledBottleId)) {
@@ -3374,8 +3332,8 @@ class DriverProvider with ChangeNotifier {
         final productResults = await Future.wait(productQueries);
         for (int i = 0; i < productResults.length; i++) {
           final productQuery = productResults[i];
-          final productId = productIds[i];
-          final stockValue = finalStock[productId]!;
+          final productId    = productIds[i];
+          final stockValue   = finalStock[productId]!;
           if (productQuery.docs.isNotEmpty) {
             batch.update(productQuery.docs.first.reference, {
               'STOCK': stockValue,
@@ -3391,6 +3349,7 @@ class DriverProvider with ChangeNotifier {
       print("Error in decrementSenderStock: $e");
     }
   }
+
   Future<void> decrementSenderStockRegion(String regionId) async {
     try {
       print("calculateRegionStock called with regionId: $regionId");

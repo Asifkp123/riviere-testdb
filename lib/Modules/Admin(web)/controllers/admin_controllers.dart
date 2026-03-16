@@ -16626,6 +16626,7 @@ print("waterPrice124");
 
   Future<void> fetchInitialCustomersReport({
     String? fromWhere,
+    String? fromPetBottle,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -16672,6 +16673,7 @@ print("waterPrice124");
 
         final results = await searchAllCustomers(
           fromWhere: fromWhere,
+          fromPetBottle: fromPetBottle,
           queryText: queryText,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
@@ -16701,6 +16703,7 @@ print("waterPrice124");
   Future<void> fetchCustomersReportAtPage(
     int pageIndex, {
     String? fromWhere,
+    String? fromPetBottle,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -16742,6 +16745,7 @@ print("waterPrice124");
           page: pageIndex,
           queryText: queryText,
           fromWhere: fromWhere,
+          fromPetBottle: fromPetBottle,
           routeNumber: routeNumber,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
@@ -16788,6 +16792,7 @@ print("waterPrice124");
 
   Future<List<CustomerReportModel>> searchAllCustomers({
     String? fromWhere,
+    String? fromPetBottle,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -16847,6 +16852,9 @@ print("waterPrice124");
       // Step 2: Extra filter for "Existing"
       if (fromWhere == "Existing") {
         filtersList.add('EXISTING_CUSTOMER:"YES"');
+      }
+      if (fromPetBottle == "Yes") {
+        filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
 
       // Step 3: Generate filters
@@ -16983,6 +16991,8 @@ print("searchParams");
 
   Future<void> fetchInitialNewEnquiryReport({
     String? queryText,
+    String? fromPetBottle,
+
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
@@ -16994,7 +17004,6 @@ print("searchParams");
     String? mFoc,
   }) async {
     try {
-      isPetBottleFilterClicked = false;
       isLoadingEnquiry = true;
       notifyListeners();
 
@@ -17023,6 +17032,7 @@ print("searchParams");
         newEnquiryCurrentPageIndex = 0;
 
         final results = await searchNewEnquiry(
+          fromPetBottle: fromPetBottle,
           queryText: queryText,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
@@ -17051,7 +17061,8 @@ print("searchParams");
     int pageIndex, {
     String? queryText,
     String? regionQuery,
-    String? salesExecutiveQuery,
+            String? fromPetBottle,
+        String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
     String? staffType,
@@ -17085,6 +17096,7 @@ print("searchParams");
       } else {
         // Normal Algolia pagination
         final results = await searchNewEnquiry(
+          fromPetBottle: fromPetBottle,
           page: pageIndex,
           queryText: queryText,
           routeNumber: routeNumber,
@@ -17114,6 +17126,7 @@ print("searchParams");
 
 //enquiry search and filter function
   Future<List<NewEnquiryReportModel>> searchNewEnquiry({
+      String? fromPetBottle,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -17145,6 +17158,10 @@ print("searchParams");
           filtersList.add('$key:"$value"');
         }
       });
+      if (fromPetBottle == "Yes") {
+        filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
+      }
+
       /// ✅ FOC FILTER
       if (foc != null && foc != "FOC") {
         if (foc == "All") {
@@ -18351,6 +18368,8 @@ String _searchQuery='';
     String? routeNumber,
     String? customerTypeQuery,
     String? queryText,
+    String? foc,
+    String? mFoc,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -18361,6 +18380,8 @@ String _searchQuery='';
         queryText: queryText,
         routeNumber: routeNumber,
         customerTypeQuery: customerTypeQuery,
+        mFoc: mFoc,
+        foc: foc,
       );
 
       if (!hasFilters) {
@@ -18379,6 +18400,8 @@ String _searchQuery='';
           routeNumber: routeNumber,
           customerTypeQuery: customerTypeQuery,
           queryText: queryText,
+          mFoc: mFoc,
+          foc: foc,
           page: 0,
         );
         print(results);
@@ -18401,6 +18424,8 @@ String _searchQuery='';
     String? routeNumber,
     String? customerTypeQuery,
     String? queryText,
+        String? foc,
+        String? mFoc,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -18432,6 +18457,8 @@ String _searchQuery='';
           routeNumber: routeNumber,
           customerTypeQuery: customerTypeQuery,
           queryText: queryText,
+          mFoc: mFoc,
+          foc: foc,
         );
         assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
         customersCurrentPageIndex = pageIndex;
@@ -18451,12 +18478,14 @@ String _searchQuery='';
     String? queryText,
     String? routeNumber,
     String? customerTypeQuery,
+    String? foc,
+    String? mFoc,
   }) {
     return [
       regionQuery,
       queryText,
       routeNumber,
-      customerTypeQuery,
+      customerTypeQuery,foc,mFoc
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -23696,6 +23725,7 @@ String _searchQuery='';
   Future<void> fetchInitialCustomerConsumptionReport({
     String? queryText,
     String? regionQuery,
+    String? fromPetBottle,
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
@@ -23706,7 +23736,6 @@ String _searchQuery='';
     DateTime? toDate,
     bool? consumptionStatus,
   }) async {
-    isPetBottleFilterClicked = false;
     isLoadingCustomerConsumptionReport = true;
     notifyListeners();
 
@@ -23738,6 +23767,7 @@ String _searchQuery='';
 
         final results = await searchAllCustomerConsumptionReport(
           queryText: queryText,
+          fromPetBottle: fromPetBottle,
           regionQuery: regionQuery,
           routeQuery: routeQuery,
           customerTypeQuery: customerTypeQuery,
@@ -23766,7 +23796,9 @@ String _searchQuery='';
   Future<void> fetchCustomerConsumptionReportAtPage(
     int pageIndex, {
     String? queryText,
-    String? regionQuery,
+        String? fromPetBottle,
+
+        String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
         String?    productCategory,
@@ -23804,6 +23836,8 @@ String _searchQuery='';
         final results = await searchAllCustomerConsumptionReport(
           page: pageIndex,
           queryText: queryText,
+          fromPetBottle: fromPetBottle,
+
           regionQuery: regionQuery,
           routeQuery: routeQuery,
           serviceDay: serviceDay,
@@ -23842,6 +23876,8 @@ String _searchQuery='';
   searchAllCustomerConsumptionReport({
     String? queryText,
     String? regionQuery,
+    String? fromPetBottle,
+
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
@@ -23877,6 +23913,10 @@ String _searchQuery='';
           filtersList.add('$key:"$value"');
         }
       });
+      if (fromPetBottle == "Yes") {
+        filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
+      }
+
 
       /// ✅ FOC FILTER
       if (foc != null && foc != "FOC") {
@@ -25373,6 +25413,10 @@ fetchInitialSameCustomers();
   List<CustomerConsumptionReportModel> fullPetBottleCustomerConsumptionReportList = [];
   List<CustomerReportModel> fullPetBottleCustomersReportList = [];
   List<NewEnquiryReportModel> fullPetBottleNewEnquiryReportList = [];
+void setPetBottle(){
+  isPetBottleFilterClicked = !isPetBottleFilterClicked;
+  notifyListeners();
+}
 
   Future<void> fetchPetBottleCustomers() async {
     isPetBottleFilterClicked = !isPetBottleFilterClicked;
@@ -25473,6 +25517,8 @@ fetchInitialSameCustomers();
             {}, // couponData
             {}, // inHandProducts
             customer.customerPhoneNumbers.map((e) => e.toString()).toList(),
+            customer.focBottlesCount.toString(),
+            customer.marketingFocBottlesCount.toString()
           );
         }).toList();
 
@@ -25495,6 +25541,8 @@ fetchInitialSameCustomers();
             buildingNumber: customer.buildingNumber,
             floor: customer.floor,
             roomNumber: customer.roomNumber,
+            foc: customer.focBottlesCount??0,
+            mFoc: customer.marketingFocBottlesCount??0
           );
         }).toList();
 
