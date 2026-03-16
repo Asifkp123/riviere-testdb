@@ -76,10 +76,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       // Run all async operations in parallel for better performance
       await Future.wait<void>([
-        checkTodayClosingData(),
-        getAllProducts(),
-        fetchSuppliers(),
-        fetchAllProductForFilter(),
+
       ]);
 
       print('SalesExecutiveProvider initialized successfully111');
@@ -19179,6 +19176,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> checkTodayClosingData() async {
+    print("executive provider called");
     try {
       DateTime today = DateTime.now();
       String todayDateString =

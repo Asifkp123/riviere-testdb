@@ -6278,6 +6278,7 @@ class SalesManProvider extends ChangeNotifier {
     String? callType,
     TicketModelSm? ticketData,
   }) async {
+
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -10726,7 +10727,7 @@ class SalesManProvider extends ChangeNotifier {
       routeBuildingList.clear();
 
       final querySnapshot = await db
-          .collection("BUILDINGS")
+            .collection("BUILDINGS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
