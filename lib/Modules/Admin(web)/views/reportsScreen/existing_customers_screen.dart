@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/report_section_widgets.dart';
+import '../../../Branch Manager (web)/views/CRM/views/agentScreen/widgets/DropDouwnButtonExapmle.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../models/adminModels.dart';
 
@@ -28,6 +29,8 @@ class ExistingCustomersScreen extends StatelessWidget {
     'Phone Number',
     'Service Day',
     'DSR Bottles',
+    'Foc',
+    'M-Foc',
     'Address',
     'Building Name',
     'Building Number',
@@ -240,6 +243,47 @@ class ExistingCustomersScreen extends StatelessWidget {
                                           ),
                                         ),
                                         Container(
+                                          width: width / 8.7,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(30),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: DropdownButtonExample(
+                                            options: adminPro.focListForReport,
+                                            initialValue: adminPro.selectedFocForReport,
+                                            onChanged: (value) =>
+                                                adminPro.onFocChanged(value!),
+                                          ),
+                                        ),
+                                        sizedBoxWT10,
+                                        Container(
+                                          width: width / 8.7,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(30),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: DropdownButtonExample(
+                                            options: adminPro.mFocListForReport,
+                                            initialValue: adminPro.selectedMFocForReport,
+                                            onChanged: (value) =>
+                                                adminPro.onMFocChanged(value!),
+                                          ),
+                                        ),
+                                        Container(
                                           width: 130,
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(25.79),
@@ -306,7 +350,7 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                   adminPro.fetchPetBottleCustomers();
                                                 },
                                                 child: Container(
-                                                  width: width / 8.7,
+                                                   width: width / 7.7,
                                                   padding: const EdgeInsets.symmetric(
                                                       horizontal: 10, vertical: 10),
                                                   decoration: BoxDecoration(
@@ -347,6 +391,8 @@ class ExistingCustomersScreen extends StatelessWidget {
                                         onTap: () =>
                                             adminPro.fetchInitialCustomersReport(
                                               fromWhere: "Existing",
+                                              foc: adminPro.selectedFocForReport,
+                                              mFoc: adminPro.selectedMFocForReport,
                                               statusQuery: adminPro.selectedCustomerStatus,
                                               salesExecutiveQuery:
                                               adminPro.selectedValueforreport,
@@ -496,6 +542,8 @@ List<List<String>> convertCustomerReportToRows(
       report.customerPhone,
       report.serviceDay.join(', '),
       report.dsrBottles.toString(),
+      report.foc.toString(),
+      report.mFoc.toString(),
       report.location,
       report.buildingName,
       report.buildingNumber,
@@ -532,6 +580,8 @@ class PaginationCustomerWidget extends StatelessWidget {
             provider.fetchCustomersReportAtPage(
                 pageIndex,
                 fromWhere: "Existing",
+                foc: provider.selectedFocForReport,
+                mFoc: provider.selectedMFocForReport,
                 routeNumber: provider.selectedRouteNoForReport,
                 serviceDayQuery: provider.selectedServiceDayForReport,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -549,6 +599,8 @@ class PaginationCustomerWidget extends StatelessWidget {
             provider.fetchCustomersReportAtPage(
                 provider.customersCurrentPageIndex - 1,
                 fromWhere: "Existing",
+                foc: provider.selectedFocForReport,
+                mFoc: provider.selectedMFocForReport,
                 routeNumber: provider.selectedRouteNoForReport,
                 serviceDayQuery: provider.selectedServiceDayForReport,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -566,6 +618,8 @@ class PaginationCustomerWidget extends StatelessWidget {
             provider.fetchCustomersReportAtPage(
                 provider.customersCurrentPageIndex + 1,
                 fromWhere: "Existing",
+                foc: provider.selectedFocForReport,
+                mFoc: provider.selectedMFocForReport,
                 routeNumber: provider.selectedRouteNoForReport,
                 serviceDayQuery: provider.selectedServiceDayForReport,
                 regionQuery: provider.selectedRegionForCustomerReport,

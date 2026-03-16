@@ -32,6 +32,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
     'Phone Number',
     'Service Day',
     'DSR Bottles',
+
     'Building Name',
     'Building Number',
     'Floor',
@@ -140,8 +141,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                       DataCell(Text(model.customerID, style: tableTextStyle)),
                       DataCell(Text(model.customerPhone, style: tableTextStyle)),
                       DataCell(Text(model.serviceDay, style: tableTextStyle)),
-                      DataCell(Text(model.dsrBottles.toString(),
-                          style: tableTextStyle)),
+                      DataCell(Text(model.dsrBottles.toString(), style: tableTextStyle)),
+
                       DataCell(Text(model.buildingName, style: tableTextStyle)),
                       DataCell(Text(model.buildingNumber,
                           style: tableTextStyle)),
@@ -922,4 +923,4 @@ class PaginationConsumptionWidget extends StatelessWidget {
       },
     );
   }
-}
+}
