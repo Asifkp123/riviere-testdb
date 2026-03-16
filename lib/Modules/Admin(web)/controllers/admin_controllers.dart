@@ -18351,6 +18351,8 @@ String _searchQuery='';
     String? routeNumber,
     String? customerTypeQuery,
     String? queryText,
+    String? foc,
+    String? mFoc,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -18361,6 +18363,8 @@ String _searchQuery='';
         queryText: queryText,
         routeNumber: routeNumber,
         customerTypeQuery: customerTypeQuery,
+        mFoc: mFoc,
+        foc: foc,
       );
 
       if (!hasFilters) {
@@ -18379,6 +18383,8 @@ String _searchQuery='';
           routeNumber: routeNumber,
           customerTypeQuery: customerTypeQuery,
           queryText: queryText,
+          mFoc: mFoc,
+          foc: foc,
           page: 0,
         );
         print(results);
@@ -18401,6 +18407,8 @@ String _searchQuery='';
     String? routeNumber,
     String? customerTypeQuery,
     String? queryText,
+        String? foc,
+        String? mFoc,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -18432,6 +18440,8 @@ String _searchQuery='';
           routeNumber: routeNumber,
           customerTypeQuery: customerTypeQuery,
           queryText: queryText,
+          mFoc: mFoc,
+          foc: foc,
         );
         assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
         customersCurrentPageIndex = pageIndex;
@@ -18451,12 +18461,14 @@ String _searchQuery='';
     String? queryText,
     String? routeNumber,
     String? customerTypeQuery,
+    String? foc,
+    String? mFoc,
   }) {
     return [
       regionQuery,
       queryText,
       routeNumber,
-      customerTypeQuery,
+      customerTypeQuery,foc,mFoc
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -25473,6 +25485,8 @@ fetchInitialSameCustomers();
             {}, // couponData
             {}, // inHandProducts
             customer.customerPhoneNumbers.map((e) => e.toString()).toList(),
+            customer.focBottlesCount.toString(),
+            customer.marketingFocBottlesCount.toString()
           );
         }).toList();
 
