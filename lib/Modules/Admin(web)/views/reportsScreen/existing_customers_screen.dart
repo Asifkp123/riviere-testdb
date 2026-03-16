@@ -348,7 +348,7 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                   adminPro.fetchPetBottleCustomers();
                                                 },
                                                 child: Container(
-                                                  width: width / 8.7,
+                                                   width: width / 7.7,
                                                   padding: const EdgeInsets.symmetric(
                                                       horizontal: 10, vertical: 10),
                                                   decoration: BoxDecoration(
