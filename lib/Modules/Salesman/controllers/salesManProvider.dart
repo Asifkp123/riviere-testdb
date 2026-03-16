@@ -819,7 +819,7 @@ class SalesManProvider extends ChangeNotifier {
     String? section = prefs.getString('section');
     String? result = section?.replaceFirst('Section ', '');
     _cachedSection = result; // Cache the result
-    notifyListeners(); // Notify listeners to update UI if needed
+    notifyListeners(); 
     return result;
   }
 
@@ -827,7 +827,7 @@ class SalesManProvider extends ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString('section', value);
     _cachedSection = value.replaceFirst('Section ', ''); // Update cache
-    notifyListeners(); // Notify listeners to update UI
+    notifyListeners(); 
   }
 
   // Optional: Method to initialize or refresh the section
