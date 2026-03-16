@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:riviere/Models/dsrRemarksModel.dart';
 import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -1582,7 +1583,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalPetBottles = 0;
 
       final url = Uri.parse(
-        "$functionsUrl/api/today-delivery-overview"
+        "$backendUrl/api/today-delivery-overview"
         "?regionId=$regionId"
         "&startDate=${startDate.toIso8601String()}"
         "&endDate=${endDate.toIso8601String()}",
@@ -3263,6 +3264,21 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> createDummyDuplicateDsrClearance(String docId) async {
+    try {
+      DocumentSnapshot doc = await db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).get();
+      if (doc.exists) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        data['CUSTOMER_NAME'] = 'SinS';
+        data['CUSTOMER_ID'] = 'CT1773635229777';
+        await db.collection("DSR_CLEARANCE_REQUESTS").add(data);
+        print("Dummy doc created successfully");
+      }
+    } catch (e) {
+      print("Error creating dummy doc: $e");
+    }
+  }
+
   fetchDsrClearanceRequests(DateTime startDate, DateTime endDate, String status,
       String regionId, String routeNumber) async {
     print("testtttt");
@@ -4446,51 +4462,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       String? loginUserId = prefs.getString('userId');
       String? loginUserName = prefs.getString('userName');
 
-      // Map<String, dynamic> updatedProductsMap = {
-      //   for (var product in customerData.products)
-      //     product.productId: {
-      //       "PRODUCT_ID": product.productId,
-      //       "PRODUCT_NAME": product.productName,
-      //       "ACTUAL_PRICE": product.actualPrice,
-      //       "PRODUCT_PRICE":
-      //       double.tryParse(product.priceController.text) ??
-      //           product.productPrice,
-      //       "DISCOUNT_AMOUNT":
-      //       product.actualPrice -
-      //           (double.tryParse(product.priceController.text) ??
-      //               product.productPrice),
-      //       "DISCOUNT_PERCENTAGE": product.actualPrice > 0
-      //           ? (((product.actualPrice -
-      //           (double.tryParse(product.priceController.text) ??
-      //               product.productPrice)) /
-      //           product.actualPrice) *
-      //           100)
-      //           .toStringAsFixed(2)
-      //           : "0",
-      //       "COUNT": product.count,
-      //       "TOTAL_EDITED_AMOUNT":
-      //       (double.tryParse(product.priceController.text) ??
-      //           product.productPrice) *
-      //           product.count,
-      //       "TOTAL_ACTUAL_AMOUNT":
-      //       product.actualPrice * product.count,
-      //       "APPROVAL_STATUS": status,
-      //     }
-      // };
-      //
-      // await db
-      //     .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
-      //     .doc(customerData.docId)
-      //     .update({
-      //   "PRODUCTS": updatedProductsMap,
-      //   "APPROVED_REJECTED_BY_ID": loginUserId ?? '',
-      //   "APPROVED_REJECTED_BY_NAME": loginUserName ?? '',
-      //   "APPROVED_REJECTED_REMARKS": remarks,
-      //   "APPROVED_REJECTED_DATE": FieldValue.serverTimestamp(),
-      //   "APPROVED_REJECTED_DATE_MILLIS":
-      //   DateTime.now().millisecondsSinceEpoch,
-      // });
-
       Map<String, Map<String, dynamic>> enquiryProductsMap = {
         for (var petBottle in customerData.products)
           petBottle.productName: {
@@ -4564,6 +4535,39 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint("Error updating status: $e");
+    }
+  }
+
+
+
+  // dsr remark section
+  List<DsrRemarksModel> dsrRemarksList = [];
+  bool isDsrRemarksLoading = false;
+
+  void setLoading(bool value) {
+    isDsrRemarksLoading = value;
+    notifyListeners();
+  }
+
+  Future<void> fetchDsrRemarks(String customerId) async {
+    try {
+      setLoading(true);
+      dsrRemarksList.clear();
+      final snapshot = await db
+          .collection("CUSTOMERS")
+          .doc(customerId)
+          .collection("DSR_REMARKS")
+          .where("CANCELLED_USER_TYPE",isEqualTo: "Sales Executive")
+          .get();
+      for (var doc in snapshot.docs) {
+        dsrRemarksList.add(DsrRemarksModel.fromMap(doc.id, doc.data()));
+      }
+      notifyListeners();
+      log("dsrRemarksList: ${dsrRemarksList.length}");
+    } catch (e) {
+      debugPrint("Error fetching dsr remarks: $e");
+    }finally{
+      setLoading(false);
     }
   }
 }

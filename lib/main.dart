@@ -118,8 +118,8 @@ import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dar
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
+import 'Constants/navigator_key.dart';
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
@@ -526,8 +526,7 @@ class _MyAppState extends State<MyApp> {
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
-            navigatorKey: navigatorKey, // ✅ ADD THIS
-
+            navigatorKey: navigatorKey,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
@@ -558,7 +557,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
-            home: SplashScreenForRiviere(),
+            home: const SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             //  home: const SplashScreen(),
@@ -591,7 +590,7 @@ class _MyAppState extends State<MyApp> {
             //  home:  const PendingTasksDashboard(),
             //  home: const HomePageForCustomerCareManager(),
             //  home: AdvancedSearch(),
-            //  home:/ HomeScreen_CustomerCare(),
+            //  home: HomeScreen_CustomerCare(),
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),

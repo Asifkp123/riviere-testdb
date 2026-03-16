@@ -1941,6 +1941,7 @@ void _showPendingEditDialog(
     barrierDismissible: false,
     builder: (ctx) {
       return AlertDialog(
+        backgroundColor: clFFFFFF,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
@@ -2075,7 +2076,7 @@ void _showPendingEditDialog(
                 products: discount.products,
               );
             },
-            child: Text_Widget(text: "Save", fontSize: font13, color: whiteFFFF),
+            child: provider.updatePetBottleLoader?const Center(child: CircularProgressIndicator(color: clFFFFFF,)): Text_Widget(text: "Save", fontSize: font13, color: whiteFFFF),
           ),
         ],
       );
@@ -2157,6 +2158,7 @@ void deleteProductDialogue(
                 docId: discount.docId,
                 customerId: discount.customerId,
                 productId: product.productId,
+                productName: product.productName,
               ):
               await provider.deleteApprovedProduct(
                 docId: discount.docId,
@@ -2165,7 +2167,7 @@ void deleteProductDialogue(
                 productName: product.productName,
               );
             },
-            child: Text_Widget(text: "Delete", fontSize: font13, color: whiteFFFF),
+            child: provider.deletePetBottleLoader?const Center(child: CircularProgressIndicator(color: clFFFFFF,)):Text_Widget(text: "Delete", fontSize: font13, color: whiteFFFF),
           ),
         ],
       );
