@@ -29,6 +29,8 @@ class ExistingCustomersScreen extends StatelessWidget {
     'Phone Number',
     'Service Day',
     'DSR Bottles',
+    'Foc',
+    'M-Foc',
     'Address',
     'Building Name',
     'Building Number',
@@ -345,12 +347,37 @@ class ExistingCustomersScreen extends StatelessWidget {
                                             builder: (context, adminPro, _) {
                                               return GestureDetector(
                                                 onTap: () {
-                                                  adminPro.fetchPetBottleCustomers();
+                                                  adminPro.setPetBottle();
+                                                  adminPro.fetchInitialCustomersReport(
+                                                    fromPetBottle: "Yes",
+                                                    fromWhere: "Existing",
+                                                    foc: adminPro.selectedFocForReport,
+                                                    mFoc: adminPro.selectedMFocForReport,
+                                                    statusQuery: adminPro.selectedCustomerStatus,
+                                                    salesExecutiveQuery:
+                                                    adminPro.selectedValueforreport,
+                                                    routeNumber:
+                                                    adminPro.selectedRouteNoForReport,
+                                                    customerTypeQuery: adminPro
+                                                        .selectedCustomerTypeForReport,
+                                                    serviceDayQuery: adminPro
+                                                        .selectedServiceDayForReport,
+                                                    regionQuery: adminPro
+                                                        .selectedRegionForCustomerReport,
+                                                    queryText: adminPro
+                                                        .searchControllerforCustomerReport
+                                                        .text,
+                                                    fromDate:
+                                                    adminPro.fromCustomerReportDate,
+                                                    toDate: adminPro.toCustomerReportDate,
+                                                    dsrBottlesQuery:
+                                                    adminPro.dsrbottlecontroller.text,
+                                                  );
                                                 },
                                                 child: Container(
-                                                  width: width / 8.7,
+                                                   width: width / 5.8,
                                                   padding: const EdgeInsets.symmetric(
-                                                      horizontal: 10, vertical: 10),
+                                                      horizontal: 10, vertical: 15),
                                                   decoration: BoxDecoration(
                                                     color: adminPro.isPetBottleFilterClicked
                                                         ? blue3F9D
@@ -388,6 +415,7 @@ class ExistingCustomersScreen extends StatelessWidget {
                                       SearchButton(
                                         onTap: () =>
                                             adminPro.fetchInitialCustomersReport(
+                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
                                               fromWhere: "Existing",
                                               foc: adminPro.selectedFocForReport,
                                               mFoc: adminPro.selectedMFocForReport,
@@ -540,6 +568,8 @@ List<List<String>> convertCustomerReportToRows(
       report.customerPhone,
       report.serviceDay.join(', '),
       report.dsrBottles.toString(),
+      report.foc.toString(),
+      report.mFoc.toString(),
       report.location,
       report.buildingName,
       report.buildingNumber,
@@ -576,6 +606,7 @@ class PaginationCustomerWidget extends StatelessWidget {
             provider.fetchCustomersReportAtPage(
                 pageIndex,
                 fromWhere: "Existing",
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
                 foc: provider.selectedFocForReport,
                 mFoc: provider.selectedMFocForReport,
                 routeNumber: provider.selectedRouteNoForReport,

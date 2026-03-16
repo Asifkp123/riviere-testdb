@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Constants/navigator_key.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -75,10 +76,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       // Run all async operations in parallel for better performance
       await Future.wait<void>([
-        checkTodayClosingData(),
-        getAllProducts(),
-        fetchSuppliers(),
-        fetchAllProductForFilter(),
+
       ]);
 
       print('SalesExecutiveProvider initialized successfully111');
@@ -2316,8 +2314,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
   ) async {
-    log("Document Id : $docId");
-    log("Document Id : $docId");
+    isEnquiryLoaderOn();
+    try {
+      log("Document Id : $docId");
+      log("Document Id : $docId");
     print("Adding enquiry from $fromWhere with docId $docId");
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
@@ -2360,27 +2360,27 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("Fallback customerId: $customerId");
     }
 
-    print("Final customerId: $customerId");
+    log("Final customerId: $customerId");
     String enquiryStatus = "";
     print(enquiryCustomerFOCBottleCt.text);
     print("enquiryCustomerFOCBottleCt.text ");
     int focBottles = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
     if (focBottles > 0) {
-      await requestSendForFocWatchMan(context, userId, userName, userPhone,
+      await requestSendForFocWatchMan(navigatorKey.currentContext!, userId, userName, userPhone,
           region, regionId, route, customerId, enquiryId);
     }
 
     bool anyPetBottleFoc =
         petBottleList.any((p) => p.isSelected && p.focCount > 0);
     if (anyPetBottleFoc) {
-      await requestSendForPetBottleFOC(context, userId, userName, userPhone,
+      await requestSendForPetBottleFOC(navigatorKey.currentContext!, userId, userName, userPhone,
           region, regionId, route, customerId, enquiryId);
     }
 
     int marketingFocBottles =
         int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
     if (marketingFocBottles > 0) {
-      await requestSendForMarketingFOC(context, userId, userName, userPhone,
+      await requestSendForMarketingFOC(navigatorKey.currentContext!, userId, userName, userPhone,
           region, regionId, route, customerId, enquiryId);
     }
     enquiryMap["NUMBER_OF_MARKETING_FOC_BOTTLES"] = marketingFocBottles;
@@ -2433,7 +2433,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] =
         isExistingCustomer ? "YES" : "NO";
+    enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
     if (isCreditCustomer) {
       enquiryMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
@@ -2623,10 +2625,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     log("Enquiry Id $enquiryId");
-    log("Added Type: $addedType");
-    log("isPetBottleCustomere: $isPetBottleCustomer");
-    log("petBottleList Length: ${petBottleList.length}");
-    log("Seleceted petBottleList Length: ${petBottleList.where((product) => product.isSelected).toSet().toList().length}");
 
     Map<String, dynamic> productsMap = {};
     if (isPetBottleCustomer) {
@@ -2667,7 +2665,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("🟢 [5] CUSTOMER_STATUS set");
 
       customerMap["CUSTOMER_ID"] = customerId;
-      print("🟢 [6] CUSTOMER_ID set => '$customerId'");
+      log("🟢 [6] CUSTOMER_ID set => '$customerId'");
 
       customerMap["ADDED_DATE"] = DateTime.now();
       print("🟢 [7] ADDED_DATE set");
@@ -2971,7 +2969,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     if (addedType == "Save") {
       String content = (fromWhere == "NEW") ? "added" : "edited";
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
         SnackBar(
           content: Text('Enquiry $content successfully'),
           backgroundColor: green00A82A,
@@ -2979,18 +2977,26 @@ class SalesExecutiveProvider with ChangeNotifier {
       );
 
       if (fromWhere == "EDIT") {
-        finish(context);
+        navigatorKey.currentState?.pop();
       }
       if (isFromTask == true &&
           (logId.isNotEmpty ||
               logId != 'ENQUIRY' && fromWhere == "NEW_CONNECTION")) {
-        finish(context);
+        navigatorKey.currentState?.pop();
       }
-      finish(context);
+      navigatorKey.currentState?.pop();
     }
-
-    isEnquiryLoaderOff();
-    notifyListeners();
+    } catch (e) {
+      log("Error in addEnquiry: $e");
+      ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
+        SnackBar(
+          content: Text("Something went wrong: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      isEnquiryLoaderOff();
+    }
   }
 
   addPetBottleDiscountRequest(
@@ -3086,7 +3092,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       discountRequestMap["CUSTOMER_EXISTING_CUSTOMER"] =
           isExistingCustomer ? "YES" : "NO";
+      discountRequestMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       discountRequestMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+
       discountRequestMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       if (isCreditCustomer) {
         discountRequestMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
@@ -3486,7 +3494,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] =
         isExistingCustomer ? "YES" : "NO";
+    enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
     if (isCreditCustomer) {
       enquiryMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
@@ -4270,6 +4280,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CUSTOMER_STATUS"] = "ACTIVE";
     enquiryMap["NEW_REGISTERED"] = "FALSE";
     enquiryMap["RECENTLY_ADDED"] = "YES";
+    enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+
     enquiryMap["TOTAL_AMOUNT"] = saleGrandTotalAmount;
     enquiryMap["VAT_AMOUNT"] = vatValue;
     enquiryMap["CUSTOMER_TAX_CATEGORY"] = customerVatType;
@@ -4467,6 +4479,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["SALE_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
     enquiryMap["ENQUIRY_STATUS"] = "SALE";
     enquiryMap["TOTAL_AMOUNT"] = 0;
+    enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+
     // enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
     int deposit = int.tryParse(existingDepositCt.text) ?? 0;
     int facility = int.tryParse(existingFacilityCt.text) ?? 0;
@@ -4659,6 +4673,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
     salesMap["COUPON_DATA"] = couponMap;
+    salesMap["PET_BOTTLE_CUSTOMER"] = customerData.isPetBottleCustomer;
+
     // Total coupon units from multi-selection
     int totalCouponUnitsNew = selectedCoupons.fold(
       0,
@@ -4858,6 +4874,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "CUSTOMER_STATUS": customerData.customerStatus,
       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
+      "PET_BOTTLE_CUSTOMER": customerData.isPetBottleCustomer,
       "ROUTE_NUMBER": customerData.route,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
@@ -5373,7 +5390,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$functionsUrl/api/update-five-gallon-stock");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
 
       final requestBody = {
         "loginUserId": loginUserId,
@@ -5391,15 +5408,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           .post(
             url,
             headers: {"Content-Type": "application/json"},
-            body: jsonEncode({
-              "loginUserId": loginUserId,
-              "billId": billId,
-              "routeIdList": staffRouteId ?? [],
-              "route": route ?? "",
-              "loginJobRole": loginJobRole,
-              "regionId": regionId,
-              "freshCoolerProductId": freshCoolerProductId,
-            }),
+            body: jsonEncode(requestBody),
           )
           .timeout(const Duration(seconds: 30));
 
@@ -19165,6 +19174,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> checkTodayClosingData() async {
+    print("executive provider called");
     try {
       DateTime today = DateTime.now();
       String todayDateString =

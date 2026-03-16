@@ -1437,6 +1437,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //     _customerTypes.map((type) => type.custName).toList();
 
   Future<void> getCustomerTypes() async {
+    print("customer care called");
     try {
       final QuerySnapshot snapshot =
           await db.collection("CUSTOMER_TYPES").get();
