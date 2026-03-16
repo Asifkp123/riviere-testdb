@@ -4395,9 +4395,9 @@ Widget _buildSettlementRow(String label, String value, Color valueColor) {
 }
 
 Widget _buildItemsTable(
-  Map<String, dynamic> todayBillsMap,
-  Map<String, dynamic> todayLostMap,
-) {
+    Map<String, dynamic> todayBillsMap,
+    Map<String, dynamic> todayLostMap,
+    ) {
   final Map<String, Map<String, dynamic>> groupedData = {};
 
   print('📊 Processing ${todayBillsMap.length} bills...');
@@ -4405,6 +4405,53 @@ Widget _buildItemsTable(
   todayBillsMap.forEach((billId, billData) {
     print('\n🔍 Processing Bill: $billId');
 
+    // ✅ Process FOC_BOTTLES FIRST — before payment type gate
+    // FOC bills can have empty PAYMENT_TYPE since no cash is involved
+    final double focBottles = (billData['FOC_BOTTLES'] ?? 0).toDouble();
+    if (focBottles > 0) {
+      const focItemName = 'FIVE_GALLON_BOTTLE';
+      const focMode = 'FOC';
+      final focKey = '$focItemName-$focMode-0';
+      if (groupedData.containsKey(focKey)) {
+        groupedData[focKey]!['qty'] += focBottles;
+      } else {
+        groupedData[focKey] = {
+          'item': focItemName,
+          'mode': focMode,
+          'qty': focBottles,
+          'price': 0,
+          'taxable': 0,
+          'vat': 0,
+          'net': 0,
+        };
+      }
+      print('   ✅ FOC: $focBottles bottles added');
+    }
+
+    // ✅ Process M_FOC_BOTTLES FIRST — before payment type gate
+    // M_FOC bills can have empty PAYMENT_TYPE since no cash is involved
+    final double mFocBottles = (billData['M_FOC_BOTTLES'] ?? 0).toDouble();
+    if (mFocBottles > 0) {
+      const mFocItemName = 'FIVE_GALLON_BOTTLE';
+      const mFocMode = 'M_FOC';
+      final mFocKey = '$mFocItemName-$mFocMode-0';
+      if (groupedData.containsKey(mFocKey)) {
+        groupedData[mFocKey]!['qty'] += mFocBottles;
+      } else {
+        groupedData[mFocKey] = {
+          'item': mFocItemName,
+          'mode': mFocMode,
+          'qty': mFocBottles,
+          'price': 0,
+          'taxable': 0,
+          'vat': 0,
+          'net': 0,
+        };
+      }
+      print('   ✅ M_FOC: $mFocBottles bottles added');
+    }
+
+    // Payment type check comes AFTER FOC/M_FOC
     List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
     print('   Payment List: $paymentList');
 
@@ -4415,13 +4462,13 @@ Widget _buildItemsTable(
         print('   ℹ️ RETURN bill with empty PAYMENT_TYPE — defaulting to CASH');
         paymentList = ['CASH'];
       } else {
-        print('   ⚠️ Skipping - No payment type');
+        print('   ⚠️ Skipping - No payment type (FOC/M_FOC already captured above)');
         return;
       }
     }
 
     final String billTaxCategory =
-        (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
+    (billData['TAX_CATEGORY'] ?? 'EXCLUDING').toString();
 
     // Read COUPON_DETAILS array for multi-coupon
     final List<dynamic> couponDetailsList =
@@ -4430,8 +4477,8 @@ Widget _buildItemsTable(
     // Total redeemed coupon count across all coupons
     final double couponCount = couponDetailsList.fold(
       0.0,
-      (sum, entry) =>
-          sum +
+          (sum, entry) =>
+      sum +
           ((entry is Map ? (entry['redeemed_count'] ?? 0) : 0) as num)
               .toDouble(),
     );
@@ -4461,7 +4508,7 @@ Widget _buildItemsTable(
       if (billData['FIVE_GALLON_BOTTLE'] != null &&
           billData['FIVE_GALLON_BOTTLE'] is Map) {
         final fiveGallonMap =
-            billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+        billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
         depositQtyToSubtract = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
 
         List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
@@ -4474,10 +4521,8 @@ Widget _buildItemsTable(
           '   Total Qty: $totalQty, Deposit to subtract: $depositQtyToSubtract');
 
       // BLOCK 1: Coupon redemptions from COUPON_DETAILS
-      // Creates "FIVE_GALLON_BOTTLE (couponName)" rows with COUPON mode
-      // Uses redeemed_count = how many bottles were delivered via coupon today
       bool hasCoupon =
-          paymentList.any((p) => p.toString().toUpperCase() == 'COUPON');
+      paymentList.any((p) => p.toString().toUpperCase() == 'COUPON');
 
       if (hasCoupon && couponDetailsList.isNotEmpty) {
         for (var couponEntry in couponDetailsList) {
@@ -4486,9 +4531,9 @@ Widget _buildItemsTable(
           final int redeemedCount = (couponEntry['redeemed_count'] ?? 0) as int;
           final double leafPrice = (couponEntry['leaf_price'] ?? 0).toDouble();
           final double totalAmount =
-              (couponEntry['total_amount'] ?? 0).toDouble();
+          (couponEntry['total_amount'] ?? 0).toDouble();
           final String couponName =
-              (couponEntry['coupon_name'] ?? '').toString().trim();
+          (couponEntry['coupon_name'] ?? '').toString().trim();
 
           if (redeemedCount <= 0) continue;
 
@@ -4510,7 +4555,7 @@ Widget _buildItemsTable(
           } else {
             groupedData[couponKey] = {
               'item':
-                  couponName.isNotEmpty ? '$itemName ($couponName)' : itemName,
+              couponName.isNotEmpty ? '$itemName ($couponName)' : itemName,
               'mode': couponMode,
               'qty': couponQty,
               'price': leafPrice,
@@ -4523,7 +4568,7 @@ Widget _buildItemsTable(
       }
 
       bool hasCredit =
-          paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
+      paymentList.any((p) => p.toString().toUpperCase() == 'CREDIT');
 
       if (hasCredit) {
         final double creditQty = totalQty - couponCount;
@@ -4621,11 +4666,11 @@ Widget _buildItemsTable(
     if (billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
       final fiveGallonMap =
-          billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+      billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       final double depositPrice =
-          (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
+      (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
       final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
 
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
@@ -4699,28 +4744,6 @@ Widget _buildItemsTable(
             };
           }
         }
-      }
-    }
-
-    /// Process FOC_BOTTLES
-    final double focBottles = (billData['FOC_BOTTLES'] ?? 0).toDouble();
-    if (focBottles > 0) {
-      const focItemName = 'FIVE_GALLON_BOTTLE';
-      const focMode = 'FOC';
-      final focKey = '$focItemName-$focMode-0';
-
-      if (groupedData.containsKey(focKey)) {
-        groupedData[focKey]!['qty'] += focBottles;
-      } else {
-        groupedData[focKey] = {
-          'item': focItemName,
-          'mode': focMode,
-          'qty': focBottles,
-          'price': 0,
-          'taxable': 0,
-          'vat': 0,
-          'net': 0,
-        };
       }
     }
 
@@ -4820,9 +4843,6 @@ Widget _buildItemsTable(
     }
 
     // BLOCK 2: Coupon booklet SALES from COUPON_DATA map
-    // Each entry key = coupon name (e.g. "A Coupon 10+1")
-    // QUANTITY = how many booklets sold, PRICE = price per booklet
-    // Mode is taken from non-COUPON payment type (CASH/CREDIT)
     if (billData['COUPON_DATA'] != null && billData['COUPON_DATA'] is Map) {
       final couponDataMap = billData['COUPON_DATA'] as Map<String, dynamic>;
       print(
@@ -4843,7 +4863,7 @@ Widget _buildItemsTable(
           if (couponEntry is! Map) return;
 
           final String couponName =
-              (couponEntry['NAME'] ?? couponKey).toString().trim();
+          (couponEntry['NAME'] ?? couponKey).toString().trim();
           final double qty = (couponEntry['QUANTITY'] ?? 0).toDouble();
           final double price = (couponEntry['PRICE'] ?? 0).toDouble();
 
@@ -4900,10 +4920,10 @@ Widget _buildItemsTable(
         billData['FIVE_GALLON_BOTTLE'] != null &&
         billData['FIVE_GALLON_BOTTLE'] is Map) {
       final fiveGallonMap =
-          billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+      billData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
 
       final double lostFacilityQty =
-          (fiveGallonMap['FACILITY'] ?? 0).toDouble();
+      (fiveGallonMap['FACILITY'] ?? 0).toDouble();
       if (lostFacilityQty > 0) {
         const lostFacilityItemName = 'FIVE_GALLON_BOTTLE (FACILITY) - LOST';
         const facilityMode = 'CASH';
@@ -4997,7 +5017,7 @@ Widget _buildItemsTable(
       if (lostData['LOST_PRODUCTS_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_GIVEN'] is Map) {
         final lostProductsGiven =
-            lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
+        lostData['LOST_PRODUCTS_GIVEN'] as Map<String, dynamic>;
 
         lostProductsGiven.forEach((productKey, productData) {
           if (productData is Map) {
@@ -5044,13 +5064,13 @@ Widget _buildItemsTable(
       if (lostData['LOST_PRODUCTS_NOT_GIVEN'] != null &&
           lostData['LOST_PRODUCTS_NOT_GIVEN'] is Map) {
         final lostProductsNotGiven =
-            lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
+        lostData['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>;
 
         lostProductsNotGiven.forEach((productKey, productData) {
           if (productData is Map) {
             final String productName = productData['PRODUCT_NAME'] ?? '';
             final double notGivenQty =
-                (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
+            (productData['NOT_GIVEN_QUANTITY'] ?? 0).toDouble();
             final double price = (productData['PRICE'] ?? 0).toDouble();
 
             if (notGivenQty > 0) {
@@ -5114,20 +5134,14 @@ Widget _buildItemsTable(
 
   int _getModeOrder(String mode) {
     switch (mode.toUpperCase()) {
-      case 'CASH':
-        return 1;
-      case 'CARD':
-        return 2;
-      case 'COUPON':
-        return 3;
-      case 'CREDIT':
-        return 4;
-      case 'FOC':
-        return 5;
-      case 'FACILITY':
-        return 6;
-      default:
-        return 7;
+      case 'CASH':     return 1;
+      case 'CARD':     return 2;
+      case 'COUPON':   return 3;
+      case 'CREDIT':   return 4;
+      case 'FOC':      return 5;
+      case 'M_FOC':    return 6;
+      case 'FACILITY': return 7;
+      default:         return 8;
     }
   }
 
@@ -5155,7 +5169,7 @@ Widget _buildItemsTable(
           label: Text('S.No', style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
           label:
-              Text('Item Name', style: TextStyle(fontWeight: FontWeight.bold))),
+          Text('Item Name', style: TextStyle(fontWeight: FontWeight.bold))),
       DataColumn(
           label: Text('Mode of Sale',
               style: TextStyle(fontWeight: FontWeight.bold))),

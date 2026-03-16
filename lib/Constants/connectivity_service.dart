@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
 
-import '../main.dart';
+import 'navigator_key.dart';
 
 class ConnectivityService {
   ConnectivityService._internal();
