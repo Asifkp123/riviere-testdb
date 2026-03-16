@@ -25509,6 +25509,8 @@ fetchInitialSameCustomers();
             buildingNumber: customer.buildingNumber,
             floor: customer.floor,
             roomNumber: customer.roomNumber,
+            foc: customer.focBottlesCount??0,
+            mFoc: customer.marketingFocBottlesCount??0
           );
         }).toList();
 
