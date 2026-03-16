@@ -14,6 +14,8 @@ class NewEnquiryReportModel {
   final String phoneNumber;
   final List<dynamic> serviceDay;
   final int dsrBottles;
+  final int foc;
+  final int mFoc;
   final String address;
   final String buildingName;
   final String buildingNumber;
@@ -32,6 +34,8 @@ class NewEnquiryReportModel {
     required this.phoneNumber,
     required this.serviceDay,
     required this.dsrBottles,
+    required this.foc,
+    required this.mFoc,
     required this.address,
     required this.buildingName,
     required this.buildingNumber,
@@ -55,6 +59,8 @@ class NewEnquiryReportModel {
         phoneNumber: _parseString(map["CUSTOMER_PHONE"]),
         serviceDay: _parseList(map["DELIVERY_DAY"]),
         dsrBottles: _parseInt(map["DSR_BOTTLES"]),
+        foc: _parseInt(map["EXTRA_APPROVED_FOC_COUNT"]),
+        mFoc: _parseInt(map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
         address: _parseString(map["BUILDING_LOCATION"]),
         buildingName: _parseString(map["BUILDING_NAME"]),
         buildingNumber: _parseString(map["BUILDING_NUMBER"]),
@@ -75,6 +81,8 @@ class NewEnquiryReportModel {
         phoneNumber: "",
         serviceDay: [],
         dsrBottles: 0,
+        foc: 0,
+        mFoc: 0,
         address: "",
         buildingName: "",
         buildingNumber: "",
@@ -98,6 +106,8 @@ class NewEnquiryReportModel {
       "CUSTOMER_PHONE": phoneNumber,
       "DELIVERY_DAY": serviceDay,
       "DSR_BOTTLES": dsrBottles,
+      "EXTRA_APPROVED_FOC_COUNT": foc,
+      "NUMBER_OF_MARKETING_FOC_BOTTLES": mFoc,
       "BUILDING_LOCATION": address,
       "BUILDING_NAME": buildingName,
       "BUILDING_NUMBER": buildingNumber,

@@ -819,7 +819,7 @@ class SalesManProvider extends ChangeNotifier {
     String? section = prefs.getString('section');
     String? result = section?.replaceFirst('Section ', '');
     _cachedSection = result; // Cache the result
-    notifyListeners(); // Notify listeners to update UI if needed
+    notifyListeners(); 
     return result;
   }
 
@@ -827,7 +827,7 @@ class SalesManProvider extends ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString('section', value);
     _cachedSection = value.replaceFirst('Section ', ''); // Update cache
-    notifyListeners(); // Notify listeners to update UI
+    notifyListeners(); 
   }
 
   // Optional: Method to initialize or refresh the section
@@ -12016,9 +12016,12 @@ class SalesManProvider extends ChangeNotifier {
             final String returnProductId =
                 productData['RETURN_PRODUCT_ID'] ?? '';
             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
-            final int quantity = (productData['QUANTITY'] is int)
+            final int quantity = ((productData['QUANTITY'] is int)
                 ? productData['QUANTITY']
-                : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
+                : (productData['QUANTITY'] as num?)?.toInt() ?? 0) +
+            ((productData['FOC'] is int)
+                ? productData['FOC']
+                : (productData['FOC'] as num?)?.toInt() ?? 0);
 
             // if (productId.isNotEmpty && agreementType.isNotEmpty) {
             //   allBillProducts[productId] = agreementType;

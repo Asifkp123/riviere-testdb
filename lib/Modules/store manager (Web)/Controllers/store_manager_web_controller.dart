@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_print, unused_local_variable, unused_catch_stack
 
 import 'dart:async';
+import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -1449,14 +1450,16 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> getStoreManagerApprovalPendingRoute() async {
     try {
       String regionId = currentStaffDetails?.staffRegionId ?? '';
-      stockTransferSubscription = FirebaseFirestore.instance
+      stockTransferSubscription = db
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot snapshot) {
+          log("Routes Listen Function Started.............................");
         try {
           storeManagerAprovePendingListRoute = snapshot.docs.map((doc) {
+            log("Document Ids: ${doc.id}");
             final data = doc.data() as Map<String, dynamic>;
 
             return StockTransferClass(
@@ -1485,6 +1488,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
           }).toList();
 
+          log("Listen Function Completed Successfully");
           notifyListeners();
         } catch (e) {
           print("Error processing routes: $e");
@@ -7992,6 +7996,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // print("Staff ID: ${staffDetails.staffId}");
 
       await Future.wait([
+        fetchSalesExecutives(),
+        getStoreManagerApprovalPendingRoute(),
+        getStoreManagerApprovalPendingExecutive(),
+        getWarehousePending(),
         prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber),
         prefs.setString('staffRegionId', staffDetails.staffRegionId),
         prefs.setString('staffRegionName', staffDetails.staffRegion),
@@ -8000,10 +8008,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         prefs.setString('staffId', staffDetails.staffId),
         prefs.setStringList('staffRoute', staffDetails.staffRoute),
         prefs.setStringList('staffRouteId', staffDetails.staffRouteId),
-        fetchSalesExecutives(),
-        getStoreManagerApprovalPendingRoute(),
-        getStoreManagerApprovalPendingExecutive(),
-        getWarehousePending(),
       ]);
 
       notifyListeners();
