@@ -16,6 +16,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
@@ -17718,7 +17719,21 @@ print("searchParams");
     isUsingShiftedCustomerAlgolia = false;
     notifyListeners();
   }
-
+  void refreshCouponRedemptionReport(ReportsProvider adminPro) {
+    selectedRegionForCustomerReport = '';
+    _selectedRouteNoForReport = '';
+    selectedCustomerTypeForReport = '';
+    fromEnquiryReportDate = null;
+    toEnquiryReportDate = null;
+    adminPro.couponRedemptionReportSearchQuery.clear();
+    adminPro.couponRedemptionReportList.clear();
+    adminPro.filterCouponRedemptionReportList.clear();
+    adminPro.couponRedemptionReportCurrentPageIndex = 0;
+    adminPro.couponRedemptionReportTotalPages = 0;
+    adminPro.couponRedemptionReportDocCount = 0;
+    adminPro.isUsingAlgoliaForCouponRedemptionReport = false;
+    notifyListeners();
+  }
   ///daily sales report
 
   Future<RegionDeliverySummary> fetchRegionDeliveriesCount(

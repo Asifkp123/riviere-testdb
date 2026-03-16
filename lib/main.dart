@@ -60,6 +60,7 @@ import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
+import 'package:riviere/Modules/stock_clear/stock_clearence_provider.dart';
 import 'package:riviere/Modules/stock_clear/stocke%20clearence%20portal.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
@@ -503,6 +504,7 @@ void main() async {
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
     ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
     ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
+    ChangeNotifierProvider(create: (context) => StockClearProvider()),
   ], child: const MyApp()));
 }
 
@@ -578,11 +580,11 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
             // home: const LoopScreen(),
-            home: SplashScreenForAdmin(),
+            // home: StockClearPortal(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
-            //  home: SplashScreenForAdmin(),
+             home: SplashScreenForAdmin(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),

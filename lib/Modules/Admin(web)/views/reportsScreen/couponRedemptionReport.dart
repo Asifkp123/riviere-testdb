@@ -9,10 +9,17 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+
+import '../../../../Constants/report_section_widgets.dart';
+import '../../../../Widgets/firestore_pagination_widget.dart';
+import '../../../Cashier(Web)/models/CouponReportModel.dart';
+import '../../controllers/admin_controllers.dart';
+import '../../models/coupon_redemption_model.dart';
 
 class CouponRedemptionReport extends StatelessWidget {
   CouponRedemptionReport({super.key});
@@ -31,113 +38,41 @@ class CouponRedemptionReport extends StatelessWidget {
     'Customer Type',
     'Customer Name',
     'Customer ID',
+    'Customer Phone',
     'Coupon Book Code',
     'Redeemed Coupons',
-    'Redeemed Coupon code',
+    // 'Redeemed Coupon code',
     
-  ];
-  List<List<String>> rowDataForCustomerConsumption = [
-    [
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'A58746954',
-      '1',
-      'A2548792',
-     
-    ],
-    [
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'A58746954',
-      '1',
-      'A2548792',
-     
-    ],[
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'A58746954',
-      '1',
-      'A2548792',
-     
-    ],[
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'A58746954',
-      '1',
-      'A2548792',
-     
-    ],[
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'A58746954',
-      '1',
-      'A2548792',
-     
-    ],[
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'A58746954',
-      '1',
-      'A2548792',
-     
-    ],[
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'A58746954',
-      '1',
-      'A2548792',
-     
-    ],[
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'A58746954',
-      '1',
-      'A2548792',
-     
-    ],[
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'A58746954',
-      '1',
-      'A2548792',
-     
-    ],
   ];
 
   Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
-    final paginationProvider = Provider.of<PaginationProvider>(context);
-    final paginatedRows = paginationProvider.getPaginatedData(rows);
+      List<String> columns,
+      List<CouponRedemptionReportModel> rows,
+      BuildContext context,
+      ) {
 
-    final startIndex =
-        (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+    final adminPro = Provider.of<ReportsProvider>(context);
+
+    const tableTextStyle = TextStyle(
+      color: Color(0xFF545454),
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+    );
+    if (adminPro.isLoadingCouponRedemptionReport) {
+      return const Padding(
+        padding: EdgeInsets.all(32),
+        child: Center(
+          child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+        ),
+      );
+    }
+
+    if (adminPro.filterCouponRedemptionReportList.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Center(child: Text('No data available')),
+      );
+    }
 
     return SizedBox(
       width: double.infinity,
@@ -145,7 +80,7 @@ class CouponRedemptionReport extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: ConstrainedBox(
           constraints:
-              BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
+          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
           child: Theme(
             data: Theme.of(context).copyWith(
               dataTableTheme: DataTableThemeData(
@@ -158,6 +93,8 @@ class CouponRedemptionReport extends StatelessWidget {
                 horizontalMargin: 12,
                 columnSpacing: 20,
                 dividerThickness: 0.5,
+                dataRowMinHeight: 48,
+                dataRowMaxHeight: double.infinity,
                 headingRowColor: MaterialStateProperty.all(blueF3FF),
               ),
             ),
@@ -166,156 +103,177 @@ class CouponRedemptionReport extends StatelessWidget {
                 color: Colors.white,
                 width: 1.5,
               ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                const DataColumn(
+              columns: columns
+                  .map(
+                    (column) => DataColumn(
                   label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
+                    column,
+                    style: const TextStyle(
+                      color: black1111,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                ...columns.map((column) => DataColumn(
-                      label: Text(
-                        column,
-                        style: const TextStyle(
-                            color: black1111,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    )),
-              ],
-              rows: List.generate(
-                paginatedRows.length,
-                (index) => DataRow(
+              )
+                  .toList(),
+              rows: List.generate(rows.length, (index) {
+
+                final model = rows[index];
+
+                return DataRow(
                   color: MaterialStateProperty.all(
                     index.isEven ? Colors.white : whiteF5F5,
                   ),
                   cells: [
-                    DataCell(Text(
-                      '${startIndex + index + 1}',
-                      style: const TextStyle(
-                          color: Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
-                    )),
-                    ...paginatedRows[index].map((cell) => DataCell(Text(
-                          cell,
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ))),
+
+                    /// Region
+                    DataCell(Text(model.region, style: tableTextStyle)),
+
+                    /// Route
+                    DataCell(Text(model.route, style: tableTextStyle)),
+
+                    /// Customer Name
+                    DataCell(Text(model.customerCategory, style: tableTextStyle)),
+
+                    /// Customer Phone
+                    DataCell(Text(model.customerName, style: tableTextStyle)),
+                    DataCell(Text(model.customerId, style: tableTextStyle)),
+                    DataCell(Text(model.customerPhone, style: tableTextStyle)),
+
+                    /// Coupon Name
+                    DataCell(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: model.coupons.map((c) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Text(
+                              c.couponName,
+                              style: tableTextStyle,
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+
+                    /// Redeemed Count
+                    DataCell(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: model.coupons.map((c) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Text(
+                              c.redeemedCount.toString(),
+                              style: tableTextStyle,
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+
+
+
+
                   ],
-                ),
-              ),
+                );
+              }),
             ),
           ),
         ),
       ),
     );
   }
+  // Widget _buildDataTable(
+  //     List<String> columns, List<List<String>> rows, BuildContext context) {
+  //   final paginationProvider = Provider.of<PaginationProvider>(context);
+  //   final paginatedRows = paginationProvider.getPaginatedData(rows);
+  //
+  //   final startIndex =
+  //       (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
+  //
+  //   return SizedBox(
+  //     width: double.infinity,
+  //     child: SingleChildScrollView(
+  //       scrollDirection: Axis.horizontal,
+  //       child: ConstrainedBox(
+  //         constraints:
+  //             BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
+  //         child: Theme(
+  //           data: Theme.of(context).copyWith(
+  //             dataTableTheme: DataTableThemeData(
+  //               headingTextStyle: const TextStyle(
+  //                 fontSize: 14,
+  //                 fontWeight: FontWeight.w500,
+  //                 color: Colors.white,
+  //               ),
+  //               dataTextStyle: const TextStyle(fontSize: 14),
+  //               horizontalMargin: 12,
+  //               columnSpacing: 20,
+  //               dividerThickness: 0.5,
+  //               headingRowColor: MaterialStateProperty.all(blueF3FF),
+  //             ),
+  //           ),
+  //           child: DataTable(
+  //             border: TableBorder.all(
+  //               color: Colors.white,
+  //               width: 1.5,
+  //             ),
+  //             decoration: const BoxDecoration(
+  //               color: Colors.white,
+  //             ),
+  //             columns: [
+  //               const DataColumn(
+  //                 label: Text(
+  //                   'SL',
+  //                   style: TextStyle(
+  //                       color: black1111,
+  //                       fontSize: 14,
+  //                       fontWeight: FontWeight.w600),
+  //                 ),
+  //               ),
+  //               ...columns.map((column) => DataColumn(
+  //                     label: Text(
+  //                       column,
+  //                       style: const TextStyle(
+  //                           color: black1111,
+  //                           fontSize: 14,
+  //                           fontWeight: FontWeight.w600),
+  //                     ),
+  //                   )),
+  //             ],
+  //             rows: List.generate(
+  //               paginatedRows.length,
+  //               (index) => DataRow(
+  //                 color: MaterialStateProperty.all(
+  //                   index.isEven ? Colors.white : whiteF5F5,
+  //                 ),
+  //                 cells: [
+  //                   DataCell(Text(
+  //                     '${startIndex + index + 1}',
+  //                     style: const TextStyle(
+  //                         color: Color(0xFF545454),
+  //                         fontSize: 14,
+  //                         fontWeight: FontWeight.w600),
+  //                   )),
+  //                   ...paginatedRows[index].map((cell) => DataCell(Text(
+  //                         cell,
+  //                         style: const TextStyle(
+  //                             color: Color(0xFF545454),
+  //                             fontSize: 14,
+  //                             fontWeight: FontWeight.w600),
+  //                       ))),
+  //                 ],
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
-  Widget _buildPagination(List<List<String>> currentRows) {
-    return Consumer<PaginationProvider>(
-      builder: (context, paginationProvider, child) {
-        int totalItems = currentRows.length;
-        int itemsPerPage = paginationProvider.itemsPerPage;
-        int totalPages = (totalItems / itemsPerPage).ceil();
-        int currentPage = paginationProvider.currentPage;
-
-        // Don't show pagination if there's only one page
-        if (totalPages <= 1) return const SizedBox();
-
-        if (totalPages <= 1) return const SizedBox();
-
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: const BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x1F000000),
-                offset: Offset(0, -1),
-                blurRadius: 16.6,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Previous page button
-              IconButton(
-                icon: const Icon(Icons.chevron_left),
-                onPressed: currentPage > 1
-                    ? () => paginationProvider.previousPage()
-                    : null,
-                color: currentPage > 1 ? const Color(0xFF3F9DE0) : Colors.grey,
-              ),
-
-              // First page
-              if (totalPages > 0)
-                _buildPageButton(1, currentPage, paginationProvider),
-
-              // Ellipsis if needed
-              if (currentPage > 3)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('...', style: TextStyle(color: Colors.grey)),
-                ),
-
-              // Current page and surrounding pages
-              for (int i = math.max(2, currentPage - 1);
-                  i <= math.min(totalPages - 1, currentPage + 1);
-                  i++)
-                _buildPageButton(i, currentPage, paginationProvider),
-
-              // Ellipsis if needed
-              if (currentPage < totalPages - 2)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('...', style: TextStyle(color: Colors.grey)),
-                ),
-
-              // Last page
-              if (totalPages > 1)
-                _buildPageButton(totalPages, currentPage, paginationProvider),
-
-              // Next page button
-              IconButton(
-                icon: const Icon(Icons.chevron_right),
-                onPressed: currentPage < totalPages
-                    ? () => paginationProvider.nextPage(totalPages)
-                    : null,
-                color: currentPage < totalPages
-                    ? const Color(0xFF3F9DE0)
-                    : Colors.grey,
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildPageButton(
-      int pageNum, int currentPage, PaginationProvider provider) {
-    return TextButton(
-      onPressed: () => provider.setPage(pageNum),
-      child: Text(
-        '$pageNum',
-        style: TextStyle(
-          color: currentPage == pageNum ? const Color(0xFF3F9DE0) : Colors.grey,
-          fontWeight:
-              currentPage == pageNum ? FontWeight.bold : FontWeight.normal,
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -323,496 +281,310 @@ class CouponRedemptionReport extends StatelessWidget {
         Provider.of<DashboardScreenProviderForAdmin>(context);
     final homeProvider = Provider.of<AdminProviderTwo>(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F4),
-      body: SingleChildScrollView(
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(12),
-              topRight: Radius.circular(12),
-            ),
-          ),
-          child: Consumer<AdminWebProvider>(
-            builder: (context, filterProvider, child) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset:
-                              const Offset(0, 4), // changes position of shadow
-                        ),
-                      ],
+      backgroundColor: clFFFFFF,
+      body: Consumer<AdminWebProvider>(
+        builder: (context, filterProvider, child) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      spreadRadius: 1,
+                      blurRadius: 2,
+                      offset:
+                          const Offset(0, 4), // changes position of shadow
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        sidebarProvider.isReportSidebarVisible == false
-                            ? Container(
-                                height: 40,
-                                width: 40,
-                                decoration: BoxDecoration(
-                                  color: whiteF4F5,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Center(
-                                  child: InkWell(
-                                      onTap: () {
-                                        sidebarProvider
-                                            .toggleReportSidebarVisibility();
-                                      },
-                                      child: Image.asset(
-                                        'assets/arrow-right-double.png',
-                                        scale: 4,
-                                      )),
-                                ),
-                              )
-                            : SizedBox(),
-                        SizedBox(width: 16),
-                        Text_Widget(
-                          text: "Coupon Redemption Report",
-                          fontSize: 22,
-                          fontweight: wt500,
-                        ),
-                      ],
-                    ),
-                  ),
-                  sizedBoxHT10,
-                  // Filter Chips
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 250,
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                            // color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(
-                                    0, 1), // changes position of shadow
-                              ),
-                            ],
-                          ),
-                          child: const TextField(
-                            decoration: InputDecoration(
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              hintText: 'Search Name,ID,Building Name',
-                              prefixIcon: Padding(
-                                padding: EdgeInsets.only(left: 10.0),
-                                child: Icon(Icons.search),
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              disabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Expanded(
-                          flex: 14,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  onTap: () {
-                                    homeProvider.selectFromDate(context);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: [
-                                        Text(
-                                          homeProvider
-                                              .formattedSelectedFromDate,
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 16.0),
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  onTap: () {
-                                    homeProvider.selectToDate(context);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: [
-                                        Text(
-                                          homeProvider.formattedSelectedToDate,
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 16.0),
-                              Expanded(
-                                  flex: 1,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExample(
-                                      options: [
-                                        'Selected Region',
-                                        'All',
-                                        'Dubai',
-                                        'Sharjah',
-                                        'Al Ain',
-                                        'Ajman',
-                                        'Abu Dhabi'
-                                      ],
-                                      initialValue: 'Selected Region',
-                                    ),
-                                  )),
-                              SizedBox(width: 16.0),
-                              Expanded(
-                                  flex: 1,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: CustomAutocomplete(
-                                      showTitle: false,
-                                      title: "",
-                                      hintText: "Select Route",
-                                      options: const [
-                                        '101',
-                                        '102',
-                                        '103',
-                                        '104',
-                                        '105',
-                                        '106'
-                                      ],
-                                      onSelected: (String selection) {},
-                                      borderRadius: 30,
-                                      borderColor: grey,
-                                    ),
-                                  )),
-                            ],
-                          ),
-                        ),
-
-                        SizedBox(width: 10.0),
-                        // Expanded(flex: 2, child: SizedBox()),
-                        Row(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 15),
-                              decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search,
-                                    color: whiteFFFF,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: 'Search',
-                                    fontSize: 15,
-                                    fontweight: FontWeight.w500,
-                                    color: whiteF4F4,
-                                  )
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 10.0),
-                            Container(
-                                height: 50,
-                                width: 50,
-                                padding: EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: grey),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    Icons.replay,
-                                    size: 30,
-                                    color: black0000,
-                                  ),
-                                )),
-                          ],
-                        ),
-                        sizedBoxWT10,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: blue3F9D)),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/icons/excel.png',
-                                scale: 4,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  sizedBoxHT10,
-
-                  
-
-                  // Data Table
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _buildDataTable(headingsForCustomerConsumption,
-                        rowDataForCustomerConsumption, context),
-                  ),
-
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _buildPagination(rowDataForCustomerConsumption),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
-    return GestureDetector(
-      onTap: () async {
-        DateTime? selectedDate = await showDatePicker(
-          context: context,
-          initialDate: DateTime.now(),
-          firstDate: DateTime(2000),
-          lastDate: DateTime(2100),
-        );
-
-        if (selectedDate != null) {
-          final dateProvider =
-              Provider.of<AdminWebProvider>(context, listen: false);
-          if (isFromDate) {
-            dateProvider.setFromDate(selectedDate);
-          } else {
-            dateProvider.setToDate(selectedDate);
-          }
-        }
-      },
-      child: Consumer<AdminWebProvider>(
-        builder: (context, dateProvider, child) {
-          String displayText = label;
-          final dateFormatter = DateFormat('MM/dd/yyyy');
-          if (isFromDate && dateProvider.fromDate != null) {
-            displayText = dateFormatter.format(dateProvider.fromDate!);
-          } else if (!isFromDate && dateProvider.toDate != null) {
-            displayText = dateFormatter.format(dateProvider.toDate!);
-          }
-
-          return Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 12, 12, 12),
-                  child: Text(
-                    displayText,
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: 14,
-                    ),
-                  ),
+                  ],
                 ),
-                const Positioned(
-                  left: 12,
-                  top: 12,
-                  child: Icon(Icons.calendar_month_outlined,
-                      size: 20, color: Colors.black),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sidebarProvider.isReportSidebarVisible == false
+                        ? Container(
+                            height: 40,
+                            width: 40,
+                            decoration: BoxDecoration(
+                              color: whiteF4F5,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Center(
+                              child: InkWell(
+                                  onTap: () {
+                                    sidebarProvider
+                                        .toggleReportSidebarVisibility();
+                                  },
+                                  child: Image.asset(
+                                    'assets/arrow-right-double.png',
+                                    scale: 4,
+                                  )),
+                            ),
+                          )
+                        : SizedBox(),
+                    SizedBox(width: 16),
+                    Text_Widget(
+                      text: "Coupon Redemption Report",
+                      fontSize: 22,
+                      fontweight: wt500,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              sizedBoxHT10,
+              // Filter Chips
+
+              Expanded(
+                 child: SingleChildScrollView(
+                  child: Container(  decoration: const BoxDecoration(
+                    color: clFFFFFF,
+
+                  ),
+                    child: Column(
+                      children: [
+                        Consumer2<ReportsProvider,AdminProvider>(
+                          builder: (ctx,repPro,adminPro,child) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 16),
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final width = constraints.maxWidth;
+                                  return Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Wrap(
+                                          spacing: 12,
+                                          runSpacing: 12,
+                                          children: [
+                                            CustomSearchField(
+                                              controller: repPro.couponRedemptionReportSearchQuery,
+                                              hintText: 'Search ',
+                                            ),
+                                            CustomFilterButton(
+                                              text: adminPro.fromEnquiryReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!) : "From Date",
+                                              onTap: () => adminPro
+                                                  .selectFromDateEnquiryReport(context),
+                                              trailingIcon: Icons.calendar_month,
+                                              iconColor: const Color(0xff545454),
+                                              width:140,
+                                            ),
+                                            CustomFilterButton(
+                                              text:
+                                              adminPro.toEnquiryReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.toEnquiryReportDate!) : "To Date",
+                                              onTap: () => adminPro
+                                                  .selectToDateEnquiryReport(context),
+                                              trailingIcon: Icons.calendar_month,
+                                              iconColor: const Color(0xff545454),
+                                              width:130,
+                                            ),
+                                            Consumer<AdminProvider>(
+                                                builder: (ctx,p,child) {
+                                                  return CustomDropdownButton(
+                                                      options: p.regionListForRepost,
+                                                      initialValue: p
+                                                          .selectedRegionForCustomerReport,
+                                                      hintText: " Region",
+                                                      width: 180,
+                                                      onSelected: (String value) {
+                                                        p.onRegionChanged(value);
+                                                      }
+
+                                                  );
+                                                }
+                                            ),
+                                            Consumer<AdminProvider>(
+                                                builder: (ctx,p,child) {
+                                                  return CustomDropdownButton(
+                                                    width:160,
+                                                    key: ValueKey(p
+                                                        .selectedRegionForCustomerReport),
+                                                    onChanged: (v) => p
+                                                        .setSelectedRouteForCustomerReport(
+                                                        v ?? 'Route'),
+                                                    hintText: " Route",
+                                                    options: p.getRoutesByRegion(
+                                                        context,
+                                                        p
+                                                            .selectedRegionForCustomerReport),
+                                                    onSelected: (String? selection) {
+                                                      if (selection != null) {
+                                                        p
+                                                            .setSelectedRouteForCustomerReport(
+                                                            selection);
+                                                      }
+                                                    },
+                                                  );
+                                                }
+                                            ),
+                                            Consumer<AdminProvider>(
+                                                builder: (ctx,p,child) {
+                                                  return CustomDropdownButton(
+                                                    options:const [
+                                                      'Customer Type',
+                                                      'Residence Customer',
+                                                      'Residence',
+                                                      'Corporate customer',
+                                                      'Watch Man',
+                                                      'Shop',
+                                                    ],
+                                                    initialValue: p.selectedCustomerTypeForReport==""?'':p.selectedCustomerTypeForReport,
+                                                    hintText: " Customer Type",
+                                                    width: 230,
+                                                    onSelected: (String? selection) {
+                                                      if (selection != null) {
+                                                        adminPro.setSelecteedCustomerTypeForCustomerReport(
+                                                            selection);
+                                                        print('Selected type: $selection');
+                                                      }},
+
+                                                  );
+                                                }
+                                            ),
+
+
+                                          ],
+                                        ),
+                                      ),
+                                      sizedBoxWT12,
+                                      Row(
+                                        children: [
+                                          SearchButton(
+                                            onTap: () => repPro.fetchInitialCouponRedemptionReport(
+                                              routeQuery: adminPro.selectedRouteNoForReport,
+                                              customerCategory: adminPro.selectedCustomerTypeForReport,
+                                                    regionQuery: adminPro.selectedRegionForCustomerReport,
+                                                    queryText: repPro.couponRedemptionReportSearchQuery.text,
+                                                    fromDate: adminPro.fromEnquiryReportDate,
+                                                    toDate: adminPro.toEnquiryReportDate,),
+                                          ),
+                                          sizedBoxWT12,
+                                          Consumer<AdminProvider>(
+                                              builder: (ctx,ap,child) {
+                                                return RefreshButton(onTap: (){
+                                                  ap.refreshCouponRedemptionReport(repPro);
+                                                }
+                                                );
+                                              }
+                                          ),
+                                          sizedBoxWT12,
+                                          ExcelDownloadButton(onTap:(){
+                                            adminPro.downloadFilteredShiftedCustomerAsExcel(adminPro.filterShiftedCustomerReportList,adminPro.fromEnquiryReportDate,adminPro.toEnquiryReportDate);
+
+                                          }),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            );
+                          }
+                        ),
+                        sizedBoxHT10,
+
+
+
+                        // Data Table
+                        Consumer<ReportsProvider>(
+                            builder: (ctx,v,child) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                child: _buildDataTable(headingsForCustomerConsumption,
+                                    v.filterCouponRedemptionReportList, context),
+                              );
+                            }
+                        ),
+                      ],
+                    ),
+                  ),
+                                   ),
+               ),
+              Consumer<ReportsProvider>(
+                  builder: (context,va,child) {
+                    return Padding(
+                        padding: const EdgeInsets.all(16),
+                        child:  va.isLoadingCouponRedemptionReport?const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(color: blue0DED,
+                            // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                          ),
+                        ) :PaginationCrWidget()
+                    );
+                  }
+              ),
+
+
+            ],
           );
         },
       ),
     );
   }
 
-  Widget _buildDropdown(String hint) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          hint: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              hint,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          items: [],
-          onChanged: (value) {},
-          isExpanded: true,
-          icon: const Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-          ),
-        ),
-      ),
-    );
-  }
 
-  Widget _buildBalanceCard(String title, String value) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: blueEDFF,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: wt600,
-                  color: black1111,
-                ),
-              )),
-          sizedBoxHT3,
-          Text(value,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: 16,
-                  fontWeight: wt600,
-                  color: black2129,
-                ),
-              )),
-        ],
-      ),
+
+
+}
+class PaginationCrWidget extends StatelessWidget {
+  const PaginationCrWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer2<AdminProvider,ReportsProvider>(
+      builder: (context, provider,rp, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: rp.couponRedemptionReportDocCount ,
+          pageSize: rp.couponRedemptionReportPageSize,
+          currentPageIndex: rp.couponRedemptionReportCurrentPageIndex,
+          isLoading: rp.isLoadingCouponRedemptionReport,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            rp.fetchCouponRedemptionReportAtPage(
+              pageIndex,
+              routeQuery: provider.selectedRouteNoForReport,
+              customerCategory: provider.selectedCustomerTypeForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: rp.couponRedemptionReportSearchQuery.text,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
+            );
+          },
+          onPreviousPage: () {
+            rp.fetchCouponRedemptionReportAtPage(
+              rp.couponRedemptionReportCurrentPageIndex  -1,
+
+              routeQuery: provider.selectedRouteNoForReport,
+              customerCategory: provider.selectedCustomerTypeForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: rp.couponRedemptionReportSearchQuery.text,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
+            );
+          },
+          onNextPage: (callType) {
+            rp.fetchCouponRedemptionReportAtPage(
+              rp.couponRedemptionReportCurrentPageIndex + 1,
+              routeQuery: provider.selectedRouteNoForReport,
+              customerCategory: provider.selectedCustomerTypeForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: rp.couponRedemptionReportSearchQuery.text,
+              fromDate: provider.fromEnquiryReportDate,
+              toDate: provider.toEnquiryReportDate,
+            );
+          },
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
     );
   }
 }
