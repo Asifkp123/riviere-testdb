@@ -822,11 +822,13 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                   //remarks
                                   GestureDetector(
                                     onTap: () {
+                                      // //dummy db function
+                                      // smHomePro.createDummyDuplicateDsrClearance('1772999822055');
                                       Navigator.push(
                                           context,
                                           MaterialPageRoute(
                                             builder: (context) =>
-                                                DsrClearanceRemarks(),
+                                                DsrClearanceRemarks(customerId: item.customerId,),
                                           ));
                                     },
                                     child: Container(

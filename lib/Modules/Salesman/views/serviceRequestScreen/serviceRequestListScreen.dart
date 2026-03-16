@@ -33,6 +33,8 @@ import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.da
 import '../../controllers/serviceAgreementController.dart';
 import '../../models/serviceRequestSalesman.dart';
 import '../../models/ticketPendingModel.dart';
+import '../../../SalesManager/modalClass/modalClass.dart';
+import '../../../SalesManager/views/homeScreen.dart/editShiftLocationScreen.dart';
 import '../customerDetailsForReplacement/cutomerdetiailsForReplcement.dart';
 import '../lostAdjustment/lostAdjustment.dart';
 import '../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart'; // Assuming this exists
@@ -831,6 +833,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 TicketCard(
                                   ticket: myTicketModelSm,
                                   width: MediaQuery.of(context).size.width,
+                                  isPending: true,
                                 ),
                               );
                             }),
@@ -1679,12 +1682,14 @@ class TicketCard extends StatelessWidget {
   final TicketModelSm ticket;
   final double width;
   final bool showContactButtons;
+  final bool isPending;
 
   const TicketCard({
     super.key,
     required this.ticket,
     required this.width,
     this.showContactButtons = false,
+    this.isPending = false,
   });
 
   @override
@@ -1735,6 +1740,39 @@ class TicketCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if(ticket.callType == "SHIFT_LOCATION" && isPending)
+                InkWell(
+                  onTap: () {
+                    var taskData = CustomerCareTaskClass.fromJson(ticket.toMap());
+                    callNext(EditShiftLocationScreen(taskData: taskData), context);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: blue008E,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.edit,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          "Edit",
+                          style: GoogleFonts.inter(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
           Row(

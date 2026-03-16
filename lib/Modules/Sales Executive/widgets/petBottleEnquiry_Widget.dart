@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -34,6 +35,8 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                     shrinkWrap: true,
                     itemBuilder: (BuildContext context, int index) {
                       var item = selectedProducts[index];
+                      bool newProduct = item.approvalStatus != "APPROVED" &&
+                          item.approvalStatus != "REJECTED";
 
                       return Padding(
                         key: ValueKey('pet_item_${item.productId}'),
@@ -61,15 +64,16 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                   ),
                                   IconButton(
                                       onPressed: () {
-                                        provider.unselectPetBottles(
-                                            item.productName);
-                                        provider.calculateOrderTotal(
-                                            context);
-                                        provider
-                                            .clearPaymentSelections();
+                                        if (newProduct) {
+                                          provider.unselectPetBottles(
+                                              item.productName);
+                                          provider.calculateOrderTotal(context);
+                                          provider.clearPaymentSelections();
+                                        }
                                       },
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.close,
+                                        color: newProduct ? cl000000 : grey9F9F,
                                       ))
                                 ],
                               ),
@@ -99,6 +103,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                                 BorderRadius.circular(15),
                                           ),
                                           child: TextFormField(
+                                            readOnly: !newProduct,
                                             key: ValueKey(
                                                 'field_petbottle_${item.productId}'),
                                             initialValue:
@@ -109,24 +114,27 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               FilteringTextInputFormatter
                                                   .digitsOnly
                                             ],
+                                            style: GoogleFonts.poppins(
+                                              color: newProduct ? cl000000 : grey9F9F
+                                            ),
                                             decoration: const InputDecoration(
                                               isDense: true,
                                               contentPadding: EdgeInsets.zero,
                                               border: InputBorder.none,
                                             ),
                                             onChanged: (value) {
-                                              int? c = int.tryParse(value);
-                                              if (c != null) {
-                                                item.salesCount = c;
-                                                provider.validateAndSetPetBottleSalesCount(context, item, c);
-                                                // provider.calculateOrderTotalDebounced(
-                                                //     context);
-                                              }
+                                                int? c = int.tryParse(value);
+                                                if (c != null) {
+                                                  item.salesCount = c;
+                                                  provider
+                                                      .validateAndSetPetBottleSalesCount(
+                                                          context, item, c);
+                                                  // provider.calculateOrderTotalDebounced(
+                                                  //     context);
+                                                }
                                             },
                                           ),
                                         ),
-
-
                                       ],
                                     ),
                                   ),
@@ -152,10 +160,14 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                                 BorderRadius.circular(15),
                                           ),
                                           child: TextFormField(
+                                            readOnly: !newProduct,
                                             key: ValueKey(
                                                 'field_petbottle_price_${item.productId}'),
                                             controller: item.priceController,
                                             textAlign: TextAlign.center,
+                                            style: GoogleFonts.poppins(
+                                                color: newProduct ? cl000000 : grey9F9F
+                                            ),
                                             keyboardType: const TextInputType
                                                 .numberWithOptions(
                                                 decimal: true),
@@ -164,9 +176,8 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               contentPadding: EdgeInsets.zero,
                                               border: InputBorder.none,
                                             ),
-
                                             onChanged: (value) {
-                                              provider.validateAndSetPetBottlePrice(context, item, value);
+                                                provider.validateAndSetPetBottlePrice(context, item, value);
 
                                               // double? p =
                                               //     double.tryParse(value);
@@ -185,10 +196,8 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 10),
-
                               Column(
-                                crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text_Widget(
                                       text: "Foc",
@@ -202,8 +211,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       border: Border.all(
                                           color: Colors.grey.shade300),
-                                      borderRadius:
-                                      BorderRadius.circular(15),
+                                      borderRadius: BorderRadius.circular(15),
                                     ),
                                     child: TextFormField(
                                       key: ValueKey(
@@ -220,13 +228,13 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                         border: InputBorder.none,
                                       ),
                                       onChanged: (value) {
-                                        provider.validateAndSetPetBottleFoc(item, value);
+                                        provider.validateAndSetPetBottleFoc(
+                                            item, value);
                                       },
                                     ),
                                   ),
                                 ],
                               ),
-
                               sizedBoxHT5,
                             ],
                           ),
@@ -237,27 +245,26 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: Consumer<SalesExecutiveProvider>(
-                builder: (context,saleExPro,_) {
-                  return PrimaryButton_Widget(
-                    text: 'Add Product',
-                    onPressed: () {
-                      showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (BuildContext context) {
-                            return const Dialog(
-                                insetPadding: EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 40),
-                                backgroundColor: Colors.transparent,
-                                child: PetBottleSelectionDialog());
-                          });
-                    },
-                    width: double.infinity,
-                    backgroundColor: blueF3FF,
-                    textColor: blue3F9D,
-                  );
-                }
-              ),
+                  builder: (context, saleExPro, _) {
+                return PrimaryButton_Widget(
+                  text: 'Add Product',
+                  onPressed: () {
+                    showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (BuildContext context) {
+                          return const Dialog(
+                              insetPadding: EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 40),
+                              backgroundColor: Colors.transparent,
+                              child: PetBottleSelectionDialog());
+                        });
+                  },
+                  width: double.infinity,
+                  backgroundColor: blueF3FF,
+                  textColor: blue3F9D,
+                );
+              }),
             ),
           ],
         );

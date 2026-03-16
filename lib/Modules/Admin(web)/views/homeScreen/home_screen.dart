@@ -61,6 +61,8 @@ import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 import '../same_customers/same_customers_screen.dart';
 
+const int _adminCouponTabIndex = 20;
+
 
 class HomeScreenForAdmin extends StatefulWidget {
   final String addedById, addedByName, addedByPhone;
@@ -89,7 +91,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       SameCustomersScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
       StaffListPage(),
-      // CouponsScreen(),
+      CouponsScreen(),
       ProductScreen(
         addedBy: widget.addedByName,
         addedByid: widget.addedById,
@@ -198,11 +200,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         return sections[3];
 
       case 4:
-        if (sidebarProvider.showAddCoupon == true) {
-          ///dont remove commented for future
-          // return AddCouponScreen();
-          return ComingSoonScreen();
-        }
         return sections[4];
 
       case 5:
@@ -212,6 +209,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             addedByid: widget.addedById,
             addedBynum: widget.addedByPhone,
           );
+        }
+        return sections[6];
+
+      case _adminCouponTabIndex:
+        if (sidebarProvider.showAddCoupon == true) {
+          return AddCouponScreen();
         }
         return sections[5];
 
@@ -232,7 +235,13 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
 
       default:
-        return sections[sidebarProvider.selectedIndex];
+        final mappedIndex = sidebarProvider.selectedIndex >= 5
+            ? sidebarProvider.selectedIndex + 1
+            : sidebarProvider.selectedIndex;
+        if (mappedIndex < 0 || mappedIndex >= sections.length) {
+          return sections[0];
+        }
+        return sections[mappedIndex];
     }
   }
 

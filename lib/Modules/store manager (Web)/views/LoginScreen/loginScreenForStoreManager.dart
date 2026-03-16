@@ -256,8 +256,6 @@ class _LoginForm extends StatelessWidget {
 
               if (loginSuccess) {
                 authProvider.setRouteListLoader(true);
-                print("Login successful. User data loaded.");
-                print("Region ID: ${value.currentStaffDetails?.staffRegionId}");
 
                 await value.loadSavedStaffDetails();
                 // await value.fetchSalesExecutives();
@@ -265,7 +263,6 @@ class _LoginForm extends StatelessWidget {
                 authProvider.setRouteListLoader(false);
                 // await value.getRoutesNames();
               } else {
-                print("Login failed or user data not loaded properly");
                 authProvider.setRouteListLoader(false);
               }
             } else {
