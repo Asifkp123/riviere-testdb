@@ -576,6 +576,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex - 1,
+              fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
               staffType: provider.selectedStaffTypeReport,
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,
@@ -592,6 +594,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex + 1,
+              fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
               staffType: provider.selectedStaffTypeReport,
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,

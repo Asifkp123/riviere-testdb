@@ -373,6 +373,8 @@ class CustomerScreen extends StatelessWidget {
           const SizedBox(width: 15),
           SearchButton(onTap: () {
             adminPro.fetchInitialCustomersDetailsReport(
+              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+
               foc: adminPro.selectedFocForReport,
               mFoc: adminPro.selectedMFocForReport,
               queryText: adminPro.searchCustomerController.text,
@@ -489,6 +491,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 onSelected: (_) async {
                   dbProvider.setSelectedCity(region.regionName);
                   await dbProvider.fetchInitialCustomersDetailsReport(
+                    fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+
                     foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
                     mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
                     regionQuery:
@@ -532,6 +536,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 if (selection != null) {
                   dbProvider.setSelectedRouteForCustomerReport(selection);
                   await dbProvider.fetchInitialCustomersDetailsReport(
+                    fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+
                     foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
                     mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
                     queryText: dbProvider.searchCustomerController.text,
@@ -564,6 +570,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   dbProvider
                       .setSelecteedCustomerTypeForCustomerReport(selection);
                   await dbProvider.fetchInitialCustomersDetailsReport(
+                    fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+
                     foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
                     mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
                     queryText: dbProvider.searchCustomerController.text,
@@ -614,6 +622,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
 
 
                       await dbProvider.fetchInitialCustomersDetailsReport(
+                        fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+
                         foc: selection != "FOC"?selection:null,
                         mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
                         queryText: dbProvider.searchCustomerController.text,
@@ -668,6 +678,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                       dbProvider.onMFocChanged(selection);
 
                       await dbProvider.fetchInitialCustomersDetailsReport(
+                        fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+
                         mFoc: selection != "MFOC"?selection:null,
                         foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
                         queryText: dbProvider.searchCustomerController.text,
@@ -688,10 +700,27 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   }),
             ),
             sizedBoxWT10,
-            Consumer<AdminProvider>(builder: (context, adminPro, _) {
+            Consumer<AdminProvider>(builder: (ctx, adminPro, _) {
               return GestureDetector(
-                onTap: () {
-                  adminPro.fetchPetBottleCustomers();
+                onTap: () async {
+                  adminPro.setPetBottle();
+                  adminPro.fetchInitialCustomersDetailsReport(
+                    fromPetBottle: "Yes",
+
+                    foc: adminPro.selectedFocForReport,
+                    mFoc: adminPro.selectedMFocForReport,
+                    queryText: adminPro.searchCustomerController.text,
+                    regionQuery:
+                    adminPro.selectedCity != "All" ? adminPro.selectedCity : null,
+                    routeNumber: adminPro.selectedRouteNoForReport != "Route"
+                        ? adminPro.selectedRouteNoForReport
+                        : null,
+                    customerTypeQuery:
+                    adminPro.selectedCustomerTypeForReport != "Customer Type"
+                        ? adminPro.selectedCustomerTypeForReport
+                        : null,
+                  );
+
                 },
                 child: Container(
                   width: 180,
@@ -800,6 +829,8 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchCustomersDetailsAtPage(
               pageIndex,
+              fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
+
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,
               routeNumber: provider.selectedRouteNoForReport,
@@ -810,6 +841,8 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchCustomersDetailsAtPage(
               provider.customersCurrentPageIndex - 1,
+              fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
+
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,
               routeNumber: provider.selectedRouteNoForReport,
@@ -822,6 +855,8 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchCustomersDetailsAtPage(
               provider.customersCurrentPageIndex + 1,
+              fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
+
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,
               routeNumber: provider.selectedRouteNoForReport,

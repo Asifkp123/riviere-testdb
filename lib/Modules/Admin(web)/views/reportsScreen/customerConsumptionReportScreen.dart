@@ -783,9 +783,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                   SizedBox(width: 5,),
                                   GestureDetector(
                                     onTap: () {
-                                      print("wfwkejkjrt");
                                       adminPro.setPetBottle();
-
                                       adminPro.fetchInitialCustomerConsumptionReport(
                                           productCategory: adminPro.selectedProductFilter,
                                           fromPetBottle: "Yes",
@@ -913,6 +911,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex - 1,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -928,6 +928,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex + 1,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,

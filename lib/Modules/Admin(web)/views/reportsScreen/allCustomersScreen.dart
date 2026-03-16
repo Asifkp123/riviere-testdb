@@ -651,6 +651,8 @@ class PaginationCustomerWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchCustomersReportAtPage(
               provider.customersCurrentPageIndex - 1,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
                 foc: provider.selectedFocForReport,
                 mFoc: provider.selectedMFocForReport,
               routeNumber: provider.selectedRouteNoForReport,
@@ -669,6 +671,8 @@ class PaginationCustomerWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchCustomersReportAtPage(
               provider.customersCurrentPageIndex + 1,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
                 foc: provider.selectedFocForReport,
                 mFoc: provider.selectedMFocForReport,
               routeNumber: provider.selectedRouteNoForReport,
