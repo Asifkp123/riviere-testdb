@@ -4,7 +4,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 
 import '../../../Admin(web)/controllers/admin_controllers.dart';
-import '../../../Admin(web)/views/reportsScreen/customerConsumptionReportScreen.dart';
 
 class DropdownButtonExample extends StatelessWidget {
   final List<String> options;
@@ -175,6 +174,14 @@ class DropdownButtonReportExample extends StatelessWidget {
         );
       },
     );
+  }
+}
+String getDisplayProductName(String value) {
+  switch (value) {
+    case "FILLED_FIVE_GALLON_BOTTLE":
+      return "Five Gallon";
+    default:
+      return value;
   }
 }
 String getValidDropdownValue(List<String> list, String value, String fallback) {

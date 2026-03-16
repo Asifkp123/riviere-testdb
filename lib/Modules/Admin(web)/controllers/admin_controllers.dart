@@ -10704,6 +10704,7 @@ print("waterPrice124");
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
       "VIEWED_BY": [],
     };
+    log("Prepared notification data: $addNotifications"); 
 
     // Create NotificationClass instance
     String formattedTime =
@@ -16384,6 +16385,8 @@ print("waterPrice124");
     String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
   }) {
     return [
       queryText,
@@ -16396,6 +16399,7 @@ print("waterPrice124");
       dsrBottlesQuery,
       fromDate,
       toDate,
+      foc,mFoc
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -16632,6 +16636,8 @@ print("waterPrice124");
     String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -16648,6 +16654,9 @@ print("waterPrice124");
         dsrBottlesQuery: dsrBottlesQuery,
         fromDate: fromDate,
         toDate: toDate,
+        mFoc: mFoc,
+        foc: foc,
+
       );
 
       if (!hasFilters) {
@@ -16673,6 +16682,8 @@ print("waterPrice124");
           dsrBottlesQuery: dsrBottlesQuery,
           fromDate: fromDate,
           toDate: toDate,
+          mFoc: mFoc,
+          foc: foc,
           page: 0,
         );
         assignSerialNumbers(results,
@@ -16700,6 +16711,8 @@ print("waterPrice124");
     String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
+        String? foc,
+        String? mFoc,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -16708,27 +16721,47 @@ print("waterPrice124");
     notifyListeners();
 
     try {
-      final results = await searchAllCustomers(
-        page: pageIndex,
-        queryText: queryText,
-        fromWhere: fromWhere,
-        routeNumber: routeNumber,
-        regionQuery: regionQuery,
-        salesExecutiveQuery: salesExecutiveQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDayQuery: serviceDayQuery,
-        statusQuery: statusQuery,
-        dsrBottlesQuery: dsrBottlesQuery!,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-      assignSerialNumbers(
-        results,
-        start: pageIndex * customersPageSize + 1,
-      );
-      customersCurrentPageIndex = pageIndex;
+      if (isPetBottleFilterClicked) {
+        // Local pagination for pet bottle customers
+        int start = pageIndex * customersPageSize;
+        int end = (pageIndex + 1) * customersPageSize;
+        if (end > fullPetBottleCustomersReportList.length) {
+          end = fullPetBottleCustomersReportList.length;
+        }
 
-      _processFetchedDataForCustomers(results);
+        final results = fullPetBottleCustomersReportList.sublist(start, end);
+        assignSerialNumbers(
+          results,
+          start: pageIndex * customersPageSize + 1,
+        );
+        customersCurrentPageIndex = pageIndex;
+        _processFetchedDataForCustomers(results);
+      } else {
+        // Normal Algolia pagination
+        final results = await searchAllCustomers(
+          page: pageIndex,
+          queryText: queryText,
+          fromWhere: fromWhere,
+          routeNumber: routeNumber,
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          statusQuery: statusQuery,
+          dsrBottlesQuery: dsrBottlesQuery!,
+          fromDate: fromDate,
+          toDate: toDate,
+          mFoc: mFoc,
+          foc: foc,
+        );
+        assignSerialNumbers(
+          results,
+          start: pageIndex * customersPageSize + 1,
+        );
+        customersCurrentPageIndex = pageIndex;
+
+        _processFetchedDataForCustomers(results);
+      }
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
     } finally {
@@ -16768,6 +16801,8 @@ print("waterPrice124");
     String? salesManQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
     int page = 0,
   }) async {
     try {
@@ -16824,7 +16859,23 @@ print("waterPrice124");
           }
         }
       });
+      /// ✅ FOC FILTER
+      if (foc != null && foc != "FOC") {
+        if (foc == "All") {
+          filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
+        } else {
+          filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
+        }
+      }
 
+      // /// ✅ MFOC FILTER
+      if (mFoc != null && mFoc != "MFOC") {
+        if (mFoc == "All") {
+          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+        } else {
+          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+        }
+      }
       // Step 4: Add date filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
@@ -16902,6 +16953,8 @@ print("searchParams");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
   }) {
     return [
       queryText,
@@ -16911,7 +16964,7 @@ print("searchParams");
       routeNumber,
       staffType,
       fromDate,
-      toDate,
+      toDate,foc,mFoc
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -16937,11 +16990,14 @@ print("searchParams");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
   }) async {
-    isLoadingEnquiry = true;
-    notifyListeners();
-
     try {
+      isPetBottleFilterClicked = false;
+      isLoadingEnquiry = true;
+      notifyListeners();
+
       final hasFilters = hasNewEnquiryActiveFilters(
         queryText: queryText,
         regionQuery: regionQuery,
@@ -16951,6 +17007,8 @@ print("searchParams");
         routeNumber: routeNumber,
         fromDate: fromDate,
         toDate: toDate,
+        mFoc: mFoc,
+        foc: foc,
       );
 
       if (!hasFilters) {
@@ -16973,6 +17031,8 @@ print("searchParams");
           staffType:staffType ,
           fromDate: fromDate,
           toDate: toDate,
+          mFoc: mFoc,
+          foc: foc,
           page: 0,
         );
         assignNewEnquirySerialNumbers(results,
@@ -16997,6 +17057,8 @@ print("searchParams");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
+        String? foc,
+        String? mFoc,
   }) async {
     if (!isUsingNewEnquiryAlgolia) return;
     if (pageIndex < 0 || pageIndex >= newEnquiryTotalPages) return;
@@ -17005,23 +17067,43 @@ print("searchParams");
     notifyListeners();
 
     try {
-      final results = await searchNewEnquiry(
-        page: pageIndex,
-        queryText: queryText,
-        routeNumber: routeNumber,
-        regionQuery: regionQuery,
-        salesExecutiveQuery: salesExecutiveQuery,
-        customerTypeQuery: customerTypeQuery,
-       staffType: staffType,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-      assignNewEnquirySerialNumbers(
-        results,
-        start: pageIndex * newEnquiryPageSize + 1,
-      );
-      newEnquiryCurrentPageIndex = pageIndex;
-      _processFetchedDataForNewEnquiry(results);
+      if (isPetBottleFilterClicked) {
+        // Local pagination for pet bottle customers
+        int start = pageIndex * newEnquiryPageSize;
+        int end = (pageIndex + 1) * newEnquiryPageSize;
+        if (end > fullPetBottleNewEnquiryReportList.length) {
+          end = fullPetBottleNewEnquiryReportList.length;
+        }
+
+        final results = fullPetBottleNewEnquiryReportList.sublist(start, end);
+        assignNewEnquirySerialNumbers(
+          results,
+          start: pageIndex * newEnquiryPageSize + 1,
+        );
+        newEnquiryCurrentPageIndex = pageIndex;
+        _processFetchedDataForNewEnquiry(results);
+      } else {
+        // Normal Algolia pagination
+        final results = await searchNewEnquiry(
+          page: pageIndex,
+          queryText: queryText,
+          routeNumber: routeNumber,
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerTypeQuery: customerTypeQuery,
+          staffType: staffType,
+          fromDate: fromDate,
+          toDate: toDate,
+          mFoc: mFoc,
+          foc: foc,
+        );
+        assignNewEnquirySerialNumbers(
+          results,
+          start: pageIndex * newEnquiryPageSize + 1,
+        );
+        newEnquiryCurrentPageIndex = pageIndex;
+        _processFetchedDataForNewEnquiry(results);
+      }
     } catch (e) {
       print("Error fetching Enquiry Algolia page $pageIndex: $e");
     } finally {
@@ -17040,6 +17122,8 @@ print("searchParams");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
     int page = 0,
   }) async {
     try {
@@ -17061,7 +17145,23 @@ print("searchParams");
           filtersList.add('$key:"$value"');
         }
       });
+      /// ✅ FOC FILTER
+      if (foc != null && foc != "FOC") {
+        if (foc == "All") {
+          filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
+        } else {
+          filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
+        }
+      }
 
+      /// ✅ MFOC FILTER
+      if (mFoc != null && mFoc != "MFOC") {
+        if (mFoc == "All") {
+          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+        } else {
+          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+        }
+      }
       if (fromDate != null && toDate != null) {
         final from = fromDate.millisecondsSinceEpoch;
         final to = toDate.millisecondsSinceEpoch;
@@ -17110,8 +17210,11 @@ print("searchParams");
   }
 
   void refreshNewEnquiryReport() {
-    selectedStaffTypeReport="";
+    isPetBottleFilterClicked = false;
+    selectedStaffTypeReport = "";
     selectedRegionForCustomerReport = '';
+    selectedMFocForReport = 'MFOC';
+    selectedFocForReport = 'FOC';
     _selectedRouteNoForReport = '';
     selectedValueforreport = '';
     selectedExecutive = '';
@@ -18306,17 +18409,35 @@ String _searchQuery='';
     notifyListeners();
 
     try {
-      final results = await searchAllCustomers(
-        page: pageIndex,
-        regionQuery: regionQuery,
-        routeNumber: routeNumber,
-        customerTypeQuery: customerTypeQuery,
-        queryText: queryText,
-      );
-      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
-      customersCurrentPageIndex = pageIndex;
+      if (isPetBottleFilterClicked) {
+        // Local pagination for pet bottle customers
+        int start = pageIndex * customersPageSize;
+        int end = (pageIndex + 1) * customersPageSize;
+        if (end > fullPetBottleCustomersReportList.length) {
+          end = fullPetBottleCustomersReportList.length;
+        }
 
-      _processFetchedDataForCustomers(results);
+        final results = fullPetBottleCustomersReportList.sublist(start, end);
+        assignSerialNumbers(
+          results,
+          start: pageIndex * customersPageSize + 1,
+        );
+        customersCurrentPageIndex = pageIndex;
+        _processFetchedDataForCustomers(results);
+      } else {
+        // Normal Algolia pagination
+        final results = await searchAllCustomers(
+          page: pageIndex,
+          regionQuery: regionQuery,
+          routeNumber: routeNumber,
+          customerTypeQuery: customerTypeQuery,
+          queryText: queryText,
+        );
+        assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
+        customersCurrentPageIndex = pageIndex;
+
+        _processFetchedDataForCustomers(results);
+      }
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
     } finally {
@@ -19091,7 +19212,7 @@ String _searchQuery='';
       notifyListeners();
       print('Filtered Sales Executives: $salesExecutiveNames');
     } catch (e) {
-      print('Error fetching filtered sales executives: $e');
+      print('Error fetching filtered sales executivesljnghorwh: $e');
       salesExecutiveNames = [];
     }
   }
@@ -19302,14 +19423,17 @@ String _searchQuery='';
 
       return match;
     }).toList();
-
+    selectedMFocForReport = 'MFOC';
     print('🧮 Filtered orders count: ${filterCustomersReportList.length}');
     notifyListeners();
   }
 
   void refreshCustomerReport() {
+    isPetBottleFilterClicked = false;
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
+    selectedFocForReport = 'FOC';
+    selectedMFocForReport = 'MFOC';
     _selectedCity = '';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
@@ -23510,6 +23634,7 @@ String _searchQuery='';
   List<CustomerConsumptionReportModel> customerConsumptionReportList = [];
   List<CustomerConsumptionReportModel> filterCustomerConsumptionReportList = [];
 
+
   bool showConsumptionStatus = false;
   void setLowConsumptionButtonClicked() {
     showConsumptionStatus = !showConsumptionStatus;
@@ -23557,23 +23682,14 @@ String _searchQuery='';
   }) {
 
     return (queryText != null && queryText.trim().isNotEmpty) ||
-
         (regionQuery != null && regionQuery != "Region") ||
-
         (routeQuery != null && routeQuery != "Route") ||
-
         (customerTypeQuery != null && customerTypeQuery != "Customer Type") ||
-
         (serviceDay != null && serviceDay != "Service Day") ||
-
         (foc != null && foc != "FOC") ||
-
         (mFoc != null && mFoc != "MFOC") ||
-
         (productCategory != null && productCategory != "Product") ||
-
         (fromDate != null && toDate != null) ||
-
         (consumptionStatus == true);
   }
 
@@ -23590,6 +23706,7 @@ String _searchQuery='';
     DateTime? toDate,
     bool? consumptionStatus,
   }) async {
+    isPetBottleFilterClicked = false;
     isLoadingCustomerConsumptionReport = true;
     notifyListeners();
 
@@ -23666,29 +23783,48 @@ String _searchQuery='';
     notifyListeners();
 
     try {
-      final results = await searchAllCustomerConsumptionReport(
-        page: pageIndex,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        serviceDay: serviceDay,
-        mFoc: mFoc,
-        foc: foc,
-        productCategory: productCategory,
+      if (isPetBottleFilterClicked) {
+        // Local pagination for pet bottle customers
+        int start = pageIndex * customerConsumptionReportPageSize;
+        int end = (pageIndex + 1) * customerConsumptionReportPageSize;
+        if (end > fullPetBottleCustomerConsumptionReportList.length) {
+          end = fullPetBottleCustomerConsumptionReportList.length;
+        }
 
-        customerTypeQuery: customerTypeQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        consumptionStatus: consumptionStatus,
-      );
+        final results = fullPetBottleCustomerConsumptionReportList.sublist(start, end);
+        assignSerialNumbersCustomerConsumptionReport(
+          results,
+          start: pageIndex * customerConsumptionReportPageSize + 1,
+        );
 
-      assignSerialNumbersCustomerConsumptionReport(
-        results,
-        start: pageIndex * customerConsumptionReportPageSize + 1,
-      );
+        customerConsumptionReportCurrentPageIndex = pageIndex;
+        _processFetchedDataForCustomerConsumptionReport(results);
+      } else {
+        // Normal Algolia pagination
+        final results = await searchAllCustomerConsumptionReport(
+          page: pageIndex,
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          serviceDay: serviceDay,
+          mFoc: mFoc,
+          foc: foc,
+          productCategory: productCategory,
 
-      customerConsumptionReportCurrentPageIndex = pageIndex;
-      _processFetchedDataForCustomerConsumptionReport(results);
+          customerTypeQuery: customerTypeQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          consumptionStatus: consumptionStatus,
+        );
+
+        assignSerialNumbersCustomerConsumptionReport(
+          results,
+          start: pageIndex * customerConsumptionReportPageSize + 1,
+        );
+
+        customerConsumptionReportCurrentPageIndex = pageIndex;
+        _processFetchedDataForCustomerConsumptionReport(results);
+      }
     } catch (e) {
       print("Error fetching CustomerConsumption report page $pageIndex: $e");
     } finally {
@@ -25228,6 +25364,186 @@ fetchInitialSameCustomers();
       rethrow;
     }
   }
+
+/// fetch the pet bottles customer
+
+
+  bool isPetBottleFilterClicked = false;
+  List<CustomerDetailsModel> petBottleCustomerList = [];
+  List<CustomerConsumptionReportModel> fullPetBottleCustomerConsumptionReportList = [];
+  List<CustomerReportModel> fullPetBottleCustomersReportList = [];
+  List<NewEnquiryReportModel> fullPetBottleNewEnquiryReportList = [];
+
+  Future<void> fetchPetBottleCustomers() async {
+    isPetBottleFilterClicked = !isPetBottleFilterClicked;
+    notifyListeners();
+
+    if (isPetBottleFilterClicked) {
+      isLoadingCustomerConsumptionReport = true;
+      isLoadingCustomers = true;
+      notifyListeners();
+
+      try {
+        final querySnapshot = await db
+            .collection("CUSTOMERS")
+            .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+            .get();
+
+        petBottleCustomerList = querySnapshot.docs.map((doc) {
+          return CustomerDetailsModel.fromMap(
+              doc.data() as Map<String, dynamic>, doc.id);
+        }).toList();
+
+        // Convert CustomerDetailsModel to CustomerConsumptionReportModel for display
+        fullPetBottleCustomerConsumptionReportList = petBottleCustomerList.map((customer) {
+          return CustomerConsumptionReportModel(
+            region: customer.region,
+            route: customer.route,
+            totalConsumption: 0, // Not available in CUSTOMERS collection directly
+            customerType: customer.classification,
+            customerName: customer.customerName,
+            customerID: customer.customerId,
+            customerPhone: customer.customerPhone,
+            serviceDay: customer.serviceDay.join(', '),
+            dsrBottles: customer.dsrBottles,
+            buildingName: customer.buildingName,
+            buildingNumber: customer.buildingNumber,
+            floor: customer.floor,
+            roomNumber: customer.roomNumber,
+            agreementType: customer.agreementID != null ? "EXISTING" : "",
+            activeDate: customer.createdAt,
+            focBottles: customer.approvedFocBottles,
+            mFocBottles: customer.approvedMarketingFocBottles ?? 0,
+            productCategories: [], 
+            productCount: 0,
+            fiveGallonBottle: null, 
+            products: [], 
+            coupons: [], 
+          );
+        }).toList();
+
+        // Convert CustomerDetailsModel to CustomerReportModel for AllCustomersScreen
+        fullPetBottleCustomersReportList = petBottleCustomerList.map((customer) {
+          return CustomerReportModel(
+            customer.enquiryId,
+            customer.classification,
+            customer.buildingName,
+            customer.buildingId,
+            customer.customerName,
+            customer.customerPhone,
+            customer.customerId,
+            customer.route,
+            customer.buildingNumber,
+            customer.dndStatus,
+            "", // recentlyAdded
+            (customer.vacationFrom != null) ? "YES" : "NO",
+            "", // enquiryStatus
+            "", // followUpStatus
+            customer.roomNumber,
+            customer.floor,
+            customer.requiredBottles,
+            customer.dsrBottles,
+            customer.customerPrice,
+            customer.totalVatAmount,
+            customer.createdAt ?? DateTime.now(),
+            customer.followUpDate,
+            customer.createdAt,
+            customer.whatsappNumber,
+            customer.serviceDay,
+            customer.email,
+            customer.location,
+            customer.streetName,
+            customer.mainRoad,
+            customer.addedByName,
+            customer.addedByName,
+            customer.latitude,
+            customer.longitude,
+            customer.addedByType ?? "",
+            customer.region,
+            customer.landMark,
+            customer.addedByName,
+            customer.remarks,
+            customer.section ?? "",
+            customer.customerStatus,
+            customer.customerTaxCategory ?? "",
+            customer.fiveGallonBottle.deposit.toInt(),
+            customer.fiveGallonBottle.facility.toInt(),
+            0,
+            customer.products,
+            {}, // couponData
+            {}, // inHandProducts
+            customer.customerPhoneNumbers.map((e) => e.toString()).toList(),
+          );
+        }).toList();
+
+        // Convert CustomerDetailsModel to NewEnquiryReportModel for NewEnquiriesReportScreen
+        fullPetBottleNewEnquiryReportList = petBottleCustomerList.map((customer) {
+          return NewEnquiryReportModel(
+            region: customer.region,
+            route: customer.route,
+            dateTime: customer.createdAt ?? DateTime.now(),
+            staff: customer.addedByType ?? "",
+            salesExecutive: customer.addedByName,
+            customerType: customer.classification,
+            customerName: customer.customerName,
+            customerId: customer.customerId,
+            phoneNumber: customer.customerPhone,
+            serviceDay: customer.serviceDay,
+            dsrBottles: customer.dsrBottles,
+            address: customer.buildingLocation ?? "",
+            buildingName: customer.buildingName,
+            buildingNumber: customer.buildingNumber,
+            floor: customer.floor,
+            roomNumber: customer.roomNumber,
+          );
+        }).toList();
+
+        // Update display lists with first page
+        filterCustomersReportList = fullPetBottleCustomersReportList.take(customersPageSize).toList();
+        filterCustomerConsumptionReportList = fullPetBottleCustomerConsumptionReportList.take(customerConsumptionReportPageSize).toList();
+        filterNewEnquiryReportList = fullPetBottleNewEnquiryReportList.take(newEnquiryPageSize).toList();
+
+        assignSerialNumbersCustomerConsumptionReport(filterCustomerConsumptionReportList, start: 1);
+        assignSerialNumbers(filterCustomersReportList, start: 1);
+        assignNewEnquirySerialNumbers(filterNewEnquiryReportList, start: 1);
+        
+        // Update pagination meta for AllCustomersScreen
+        customersDocCount = fullPetBottleCustomersReportList.length;
+        customersTotalPages = (customersDocCount / customersPageSize).ceil();
+        customersCurrentPageIndex = 0;
+        isUsingAlgolia = true;
+        
+        // Update pagination meta for CustomerConsumptionReportScreen
+        customerConsumptionReportDocCount = fullPetBottleCustomerConsumptionReportList.length;
+        customerConsumptionReportTotalPages = (customerConsumptionReportDocCount / customerConsumptionReportPageSize).ceil();
+        customerConsumptionReportCurrentPageIndex = 0;
+        isUsingAlgoliaForCustomerConsumptionReport = true;
+
+        // Update pagination meta for NewEnquiriesReportScreen
+        newEnquiryDocCount = fullPetBottleNewEnquiryReportList.length;
+        newEnquiryTotalPages = (newEnquiryDocCount / newEnquiryPageSize).ceil();
+        newEnquiryCurrentPageIndex = 0;
+        isUsingNewEnquiryAlgolia = true;
+
+        print("Fetched ${petBottleCustomerList.length} pet bottle customers.");
+      } catch (e) {
+        print("Error fetching pet bottle customers: $e");
+        petBottleCustomerList = [];
+      } finally {
+        isLoadingCustomerConsumptionReport = false;
+        isLoadingCustomers = false;
+        isLoadingEnquiry = false;
+        notifyListeners();
+      }
+    } else {
+      petBottleCustomerList = [];
+      fetchInitialCustomerConsumptionReport();
+      fetchInitialCustomersReport();
+      fetchInitialNewEnquiryReport();
+      notifyListeners();
+    }
+  }
+
 
 
 

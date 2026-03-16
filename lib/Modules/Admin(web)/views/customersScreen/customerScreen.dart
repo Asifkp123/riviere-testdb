@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -76,6 +77,28 @@ class CustomerScreen extends StatelessWidget {
       ),
     );
   }
+  Widget _buildDetailChip(IconData icon, String label, String value) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: grey5454),
+        const SizedBox(width: 4),
+        Text(
+          '$label: ',
+          style: GoogleFonts.poppins(fontSize: 14, color: grey5454),
+        ),
+        Text(
+          value.isNotEmpty ? value : '—',
+          style: GoogleFonts.poppins(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: black1111,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget buildCustomersList(BuildContext context, AdminProvider dbProvider) {
     if (dbProvider.isLoadingCustomers) {
       return const Center(
@@ -196,6 +219,22 @@ class CustomerScreen extends StatelessWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 20,
+                        runSpacing: 8,
+                        children: [
+                          _buildDetailChip(Icons.layers_outlined, 'Floor', customer.floor),
+                          _buildDetailChip(Icons.meeting_room_outlined, 'Room', customer.roomNumber),
+                          _buildDetailChip(Icons.location_on_outlined, 'Region', customer.region),
+                          _buildDetailChip(Icons.route_outlined, 'Route', customer.route),
+                          _buildDetailChip(Icons.person_add_alt_outlined, 'Enquired By', customer.addedBy),
+                          _buildDetailChip(Icons.calendar_today_outlined, 'Request Date',
+                              '${customer.enquiryDate.day.toString().padLeft(2, '0')}/'
+                              '${customer.enquiryDate.month.toString().padLeft(2, '0')}/'
+                              '${customer.enquiryDate.year}'),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -262,24 +301,24 @@ class CustomerScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 25),
-                    Row(
-                      children: [
-                        Image.asset(
-                          'assets/mapButton.png',
-                          scale: 2.5,
-                        ),
-                        const SizedBox(width: 8),
-                        Image.asset(
-                          'assets/whatsAppButton.png',
-                          scale: 2.5,
-                        ),
-                        const SizedBox(width: 8),
-                        Image.asset(
-                          'assets/callButton.png',
-                          scale: 2.5,
-                        ),
-                      ],
-                    ),
+                    // Row(
+                    //   children: [
+                    //     Image.asset(
+                    //       'assets/mapButton.png',
+                    //       scale: 2.5,
+                    //     ),
+                    //     const SizedBox(width: 8),
+                    //     Image.asset(
+                    //       'assets/whatsAppButton.png',
+                    //       scale: 2.5,
+                    //     ),
+                    //     const SizedBox(width: 8),
+                    //     Image.asset(
+                    //       'assets/callButton.png',
+                    //       scale: 2.5,
+                    //     ),
+                    //   ],
+                    // ),
                   ],
                 ),
               ],
@@ -329,7 +368,7 @@ class CustomerScreen extends StatelessWidget {
                   : null,
             );
           }),
-          const SizedBox(width: 15),
+
           // Consumer2<CustomerCareWebMainProvider,AdminProvider>(
           //   builder: (context46,adminPro,v,child) {
           //     return PrimaryButton_Widget(
@@ -518,6 +557,47 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 }
               },
             ),
+            const SizedBox(width: 15),
+            Consumer<AdminProvider>(
+                builder: (context, adminPro, _) {
+                  return GestureDetector(
+                    onTap: () {
+
+                      adminPro.fetchPetBottleCustomers();
+                    },
+                    child: Container(
+                      width:180,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: adminPro.isPetBottleFilterClicked
+                            ? blue3F9D
+                            : whiteFFFF,
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(color: grey9B9B),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.5),
+                            spreadRadius: 1,
+                            blurRadius: 2,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          text: 'Pet bottle customers',
+                          fontSize: 12,
+                          color: adminPro.isPetBottleFilterClicked
+                              ? whiteFFFF
+                              : grey5454,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+            ),
+            const SizedBox(width: 15),
             RefreshButton(onTap: dbProvider.refreshCustomerReport),
           ],
         ),

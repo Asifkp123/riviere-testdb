@@ -4446,51 +4446,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       String? loginUserId = prefs.getString('userId');
       String? loginUserName = prefs.getString('userName');
 
-      // Map<String, dynamic> updatedProductsMap = {
-      //   for (var product in customerData.products)
-      //     product.productId: {
-      //       "PRODUCT_ID": product.productId,
-      //       "PRODUCT_NAME": product.productName,
-      //       "ACTUAL_PRICE": product.actualPrice,
-      //       "PRODUCT_PRICE":
-      //       double.tryParse(product.priceController.text) ??
-      //           product.productPrice,
-      //       "DISCOUNT_AMOUNT":
-      //       product.actualPrice -
-      //           (double.tryParse(product.priceController.text) ??
-      //               product.productPrice),
-      //       "DISCOUNT_PERCENTAGE": product.actualPrice > 0
-      //           ? (((product.actualPrice -
-      //           (double.tryParse(product.priceController.text) ??
-      //               product.productPrice)) /
-      //           product.actualPrice) *
-      //           100)
-      //           .toStringAsFixed(2)
-      //           : "0",
-      //       "COUNT": product.count,
-      //       "TOTAL_EDITED_AMOUNT":
-      //       (double.tryParse(product.priceController.text) ??
-      //           product.productPrice) *
-      //           product.count,
-      //       "TOTAL_ACTUAL_AMOUNT":
-      //       product.actualPrice * product.count,
-      //       "APPROVAL_STATUS": status,
-      //     }
-      // };
-      //
-      // await db
-      //     .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
-      //     .doc(customerData.docId)
-      //     .update({
-      //   "PRODUCTS": updatedProductsMap,
-      //   "APPROVED_REJECTED_BY_ID": loginUserId ?? '',
-      //   "APPROVED_REJECTED_BY_NAME": loginUserName ?? '',
-      //   "APPROVED_REJECTED_REMARKS": remarks,
-      //   "APPROVED_REJECTED_DATE": FieldValue.serverTimestamp(),
-      //   "APPROVED_REJECTED_DATE_MILLIS":
-      //   DateTime.now().millisecondsSinceEpoch,
-      // });
-
       Map<String, Map<String, dynamic>> enquiryProductsMap = {
         for (var petBottle in customerData.products)
           petBottle.productName: {
