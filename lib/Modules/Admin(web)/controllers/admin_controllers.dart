@@ -10704,6 +10704,7 @@ print("waterPrice124");
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
       "VIEWED_BY": [],
     };
+    log("Prepared notification data: $addNotifications"); 
 
     // Create NotificationClass instance
     String formattedTime =
@@ -16384,6 +16385,8 @@ print("waterPrice124");
     String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
   }) {
     return [
       queryText,
@@ -16396,6 +16399,7 @@ print("waterPrice124");
       dsrBottlesQuery,
       fromDate,
       toDate,
+      foc,mFoc
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -16632,6 +16636,8 @@ print("waterPrice124");
     String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -16648,6 +16654,9 @@ print("waterPrice124");
         dsrBottlesQuery: dsrBottlesQuery,
         fromDate: fromDate,
         toDate: toDate,
+        mFoc: mFoc,
+        foc: foc,
+
       );
 
       if (!hasFilters) {
@@ -16673,6 +16682,8 @@ print("waterPrice124");
           dsrBottlesQuery: dsrBottlesQuery,
           fromDate: fromDate,
           toDate: toDate,
+          mFoc: mFoc,
+          foc: foc,
           page: 0,
         );
         assignSerialNumbers(results,
@@ -16700,6 +16711,8 @@ print("waterPrice124");
     String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
+        String? foc,
+        String? mFoc,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -16738,6 +16751,8 @@ print("waterPrice124");
           dsrBottlesQuery: dsrBottlesQuery!,
           fromDate: fromDate,
           toDate: toDate,
+          mFoc: mFoc,
+          foc: foc,
         );
         assignSerialNumbers(
           results,
@@ -16786,6 +16801,8 @@ print("waterPrice124");
     String? salesManQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
     int page = 0,
   }) async {
     try {
@@ -16842,7 +16859,23 @@ print("waterPrice124");
           }
         }
       });
+      /// ✅ FOC FILTER
+      if (foc != null && foc != "FOC") {
+        if (foc == "All") {
+          filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
+        } else {
+          filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
+        }
+      }
 
+      // /// ✅ MFOC FILTER
+      if (mFoc != null && mFoc != "MFOC") {
+        if (mFoc == "All") {
+          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+        } else {
+          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+        }
+      }
       // Step 4: Add date filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
@@ -16920,6 +16953,8 @@ print("searchParams");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
   }) {
     return [
       queryText,
@@ -16929,7 +16964,7 @@ print("searchParams");
       routeNumber,
       staffType,
       fromDate,
-      toDate,
+      toDate,foc,mFoc
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -16955,6 +16990,8 @@ print("searchParams");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
   }) async {
     try {
       isPetBottleFilterClicked = false;
@@ -16970,6 +17007,8 @@ print("searchParams");
         routeNumber: routeNumber,
         fromDate: fromDate,
         toDate: toDate,
+        mFoc: mFoc,
+        foc: foc,
       );
 
       if (!hasFilters) {
@@ -16992,6 +17031,8 @@ print("searchParams");
           staffType:staffType ,
           fromDate: fromDate,
           toDate: toDate,
+          mFoc: mFoc,
+          foc: foc,
           page: 0,
         );
         assignNewEnquirySerialNumbers(results,
@@ -17016,6 +17057,8 @@ print("searchParams");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
+        String? foc,
+        String? mFoc,
   }) async {
     if (!isUsingNewEnquiryAlgolia) return;
     if (pageIndex < 0 || pageIndex >= newEnquiryTotalPages) return;
@@ -17051,6 +17094,8 @@ print("searchParams");
           staffType: staffType,
           fromDate: fromDate,
           toDate: toDate,
+          mFoc: mFoc,
+          foc: foc,
         );
         assignNewEnquirySerialNumbers(
           results,
@@ -17077,6 +17122,8 @@ print("searchParams");
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
+    String? foc,
+    String? mFoc,
     int page = 0,
   }) async {
     try {
@@ -17098,7 +17145,23 @@ print("searchParams");
           filtersList.add('$key:"$value"');
         }
       });
+      /// ✅ FOC FILTER
+      if (foc != null && foc != "FOC") {
+        if (foc == "All") {
+          filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
+        } else {
+          filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
+        }
+      }
 
+      /// ✅ MFOC FILTER
+      if (mFoc != null && mFoc != "MFOC") {
+        if (mFoc == "All") {
+          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+        } else {
+          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+        }
+      }
       if (fromDate != null && toDate != null) {
         final from = fromDate.millisecondsSinceEpoch;
         final to = toDate.millisecondsSinceEpoch;
@@ -17150,6 +17213,8 @@ print("searchParams");
     isPetBottleFilterClicked = false;
     selectedStaffTypeReport = "";
     selectedRegionForCustomerReport = '';
+    selectedMFocForReport = 'MFOC';
+    selectedFocForReport = 'FOC';
     _selectedRouteNoForReport = '';
     selectedValueforreport = '';
     selectedExecutive = '';
@@ -19358,7 +19423,7 @@ String _searchQuery='';
 
       return match;
     }).toList();
-
+    selectedMFocForReport = 'MFOC';
     print('🧮 Filtered orders count: ${filterCustomersReportList.length}');
     notifyListeners();
   }
@@ -19367,6 +19432,8 @@ String _searchQuery='';
     isPetBottleFilterClicked = false;
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
+    selectedFocForReport = 'FOC';
+    selectedMFocForReport = 'MFOC';
     _selectedCity = '';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';

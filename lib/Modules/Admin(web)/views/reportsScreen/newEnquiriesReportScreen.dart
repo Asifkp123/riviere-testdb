@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementR
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/report_section_widgets.dart';
+import '../../../Customer Care Manager(web)/views/widgets/customDropDouwnButton.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
 import '../../models/new_enquiry_report_model.dart';
@@ -261,6 +262,47 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                             );
                                           }
                                         ),
+                                        Container(
+                                          width: width / 8.7,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(30),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: DropdownButtonExample(
+                                            options: adminPro.focListForReport,
+                                            initialValue: adminPro.selectedFocForReport,
+                                            onChanged: (value) =>
+                                                adminPro.onFocChanged(value),
+                                          ),
+                                        ),
+                                        sizedBoxWT10,
+                                        Container(
+                                          width: width / 8.7,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(30),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: DropdownButtonExample(
+                                            options: adminPro.mFocListForReport,
+                                            initialValue: adminPro.selectedMFocForReport,
+                                            onChanged: (value) =>
+                                                adminPro.onMFocChanged(value),
+                                          ),
+                                        ),
                                         Consumer<AdminProvider>(
                                             builder: (context, adminPro, _) {
                                               return GestureDetector(
@@ -314,6 +356,8 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                       SearchButton(
                                         onTap: () =>
                                             adminPro.fetchInitialNewEnquiryReport(
+                                              foc: adminPro.selectedFocForReport,
+                                              mFoc: adminPro.selectedMFocForReport,
                                               staffType: adminPro.selectedStaffTypeReport,
                                               salesExecutiveQuery: adminPro.selectedExecutive,
                                               fromDate: adminPro.fromEnquiryReportDate,
@@ -495,7 +539,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
             provider.fetchNewEnquiryReportAtPage(
               pageIndex,
               staffType: provider.selectedStaffTypeReport,
-
+              foc: provider.selectedFocForReport,
+              mFoc: provider.selectedMFocForReport,
               salesExecutiveQuery: provider.selectedExecutive,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
@@ -511,7 +556,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex - 1,
               staffType: provider.selectedStaffTypeReport,
-
+              foc: provider.selectedFocForReport,
+              mFoc: provider.selectedMFocForReport,
               salesExecutiveQuery: provider.selectedExecutive,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
@@ -526,7 +572,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex + 1,
               staffType: provider.selectedStaffTypeReport,
-
+              foc: provider.selectedFocForReport,
+              mFoc: provider.selectedMFocForReport,
               salesExecutiveQuery: provider.selectedExecutive,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,

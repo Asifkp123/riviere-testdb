@@ -477,6 +477,8 @@ class SalesReportForSalesMan extends StatelessWidget {
                                                 .toList()[index];
                                             var productName = productMap['productName'] ?? "";
                                             var qty = (productMap['qty'] ?? 0).toDouble();
+                                            var foc = (productMap['foc'] ?? 0).toInt();
+
                                             var productVatTotal = productMap['productVatTotal'];
                                             var amount = 0.0;
                                             if (productVatTotal != null && productVatTotal != "" && productVatTotal != 0) {
@@ -489,17 +491,35 @@ class SalesReportForSalesMan extends StatelessWidget {
                                             }
                                             return Padding(
                                               padding: const EdgeInsets.only(top: 3),
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              child: Column(
                                                 children: [
-                                                  Text_Widget(
-                                                    text: '$productName(${qty.toInt()})',
-                                                    fontSize: font11,
+                                                  Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: '$productName(${qty.toInt()})',
+                                                        fontSize: font11,
+                                                      ),
+                                                      Text_Widget(
+                                                        text: '${amount.toStringAsFixed(2)} AED',
+                                                        fontSize: font13,
+                                                      )
+                                                    ],
                                                   ),
-                                                  Text_Widget(
-                                                    text: '${amount.toStringAsFixed(2)} AED',
-                                                    fontSize: font13,
-                                                  )
+                                                  if (foc > 0)
+                                                    Row(
+                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                      children: [
+                                                        Text_Widget(
+                                                          text: '$productName(foc ${foc.toInt()})',
+                                                          fontSize: font11,
+                                                        ),
+                                                        Text_Widget(
+                                                          text: '0.0 AED',
+                                                          fontSize: font13,
+                                                        )
+                                                      ],
+                                                    ),
                                                 ],
                                               ),
                                             );
