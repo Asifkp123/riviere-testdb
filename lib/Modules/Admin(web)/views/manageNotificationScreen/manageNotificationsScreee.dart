@@ -181,6 +181,20 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
                     },
                   );
                 }).toList(),
+                _jobRoleButton(
+                  context,
+                  title: 'Customer',
+                  selected: sidebarProvider.selectedEmployee == 'Customer',
+                  count: admin.getCountForJobroleNotificationFilter(
+                      admin.selectedNotificationRegion.isEmpty
+                          ? 'All'
+                          : admin.selectedNotificationRegion,
+                      'Customer'),
+                  onTap: () {
+                    admin.clearRegionSelectionNotification();
+                    sidebarProvider.setSelectedEmployee('Customer');
+                  },
+                ),
               ],
             ),
           );

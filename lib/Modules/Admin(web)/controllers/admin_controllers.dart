@@ -10704,6 +10704,7 @@ print("waterPrice124");
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
       "VIEWED_BY": [],
     };
+    log("Prepared notification data: $addNotifications"); 
 
     // Create NotificationClass instance
     String formattedTime =
