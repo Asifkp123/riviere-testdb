@@ -4939,14 +4939,22 @@ class SalesExecutiveProvider with ChangeNotifier {
     ///
 
     List<String> productCategories = [];
+    int petBottleFocCount = 0;
+
     if (salesMap["PRODUCTS"] != null && salesMap["PRODUCTS"] is Map) {
       final products = Map<String, dynamic>.from(salesMap["PRODUCTS"]);
 
       for (var entry in products.entries) {
         final productName = entry.key;
+        final productData = Map<String, dynamic>.from(entry.value);
 
         if (productName.trim().isNotEmpty) {
           productCategories.add(productName.trim());
+        }
+        /// ✅ PET BOTTLE FOC COUNT LOGIC
+        if ((productData["CATEGORY"] == "Pet Bottles") &&
+            ((productData["FOC"] ?? 0) > 0)) {
+          petBottleFocCount += (productData["FOC"] ?? 0) as int;
         }
       }
     }
@@ -4967,6 +4975,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     productCategories = productCategories.toSet().toList();
     salesMap["PRODUCT_CATEGORIES"] = productCategories;
     salesMap["PRODUCT_COUNT"] = productCategories.length;
+    salesMap["PET_BOTTLE_FOC_COUNT"] = petBottleFocCount;
+
 
     print("FINAL PRODUCT_CATEGORIES: $productCategories");
 
