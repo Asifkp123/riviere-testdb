@@ -71,6 +71,7 @@ import 'package:riviere/add_customer.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'Constants/connectivity_service.dart';
+import 'Constants/navigator_key.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
 import 'Modules/Admin(web)/views/splashforAdmin.dart';
@@ -120,7 +121,7 @@ import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
