@@ -9790,7 +9790,24 @@ print("starting the sectoin....................");
           });
         }
       }
-
+      if (data['M_FOC_BOTTLES'] != null) {
+        int mfocCount = (data['M_FOC_BOTTLES'] is int)
+            ? data['M_FOC_BOTTLES']
+            : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
+        if (mfocCount > 0) {
+          productsList.add({
+            'productName': 'M-FOC Bottle',
+            'category': 'MFOC',
+            'price': 0.0,
+            'qty': mfocCount.toDouble(),
+            'agreementType': '',
+            'plan': '',
+            'productId': '',
+            'returnProductId': '',
+            'imageUrl': '',
+          });
+        }
+      }
       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
 
@@ -10468,7 +10485,24 @@ print("starting the sectoin....................");
           });
         }
       }
-
+      if (data['M_FOC_BOTTLES'] != null) {
+        int mfocCount = (data['M_FOC_BOTTLES'] is int)
+            ? data['M_FOC_BOTTLES']
+            : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
+        if (mfocCount > 0) {
+          productsList.add({
+            'productName': 'M-FOC Bottle',
+            'category': 'MFOC',
+            'price': 0.0,
+            'qty': mfocCount.toDouble(),
+            'agreementType': '',
+            'plan': '',
+            'productId': '',
+            'returnProductId': '',
+            'imageUrl': '',
+          });
+        }
+      }
       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
 
@@ -12150,6 +12184,23 @@ notifyListeners();
         }
       }
 
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mfoc > 0) {
+          productsList.add({
+            'productName': "M-FOC Bottle",
+            'category': "MFOC",
+            'price': 0.0,
+            'qty': mfoc,
+            'agreementType': '',
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
         final Map<String, dynamic> productsMap =
         (data["PRODUCTS"] is Map<String, dynamic>)
@@ -12355,6 +12406,22 @@ print("regionId................."+regionId);
             'category': "FOC Bottle",
             'price': 0.0,
             'qty': foc,
+            'agreementType': '',
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mfoc > 0) {
+          productsList.add({
+            'productName': "M-FOC Bottle",
+            'category': "MFOC",
+            'price': 0.0,
+            'qty': mfoc,
             'agreementType': '',
             'plan': "",
             'productId': "",

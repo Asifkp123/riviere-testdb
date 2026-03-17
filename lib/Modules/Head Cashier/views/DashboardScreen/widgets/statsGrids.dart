@@ -249,14 +249,18 @@ class StatsGridForHeadCashier extends StatelessWidget {
                 staffId: cashierProvider.selectedSalesExecutiveId);
             provider.showSaleByCoupenScreen(adminRegionId);
           },
-          child: StatCardForHeadCashier(
-            color: Color(0xFFF5F0FF),
-            title: 'Sales By Coupon',
-            count:
-                cash.couponLeafWiseReportMap.values.toList().length.toString(),
-            amount: '',
-            icon: "assets/finantialManager/couponbooksale.png",
-            themeColor: violet13A2,
+          child:  Consumer<HeadCashierMainProvider>(
+              builder: (context,cash,ccc) {
+              return StatCardForHeadCashier(
+                color: Color(0xFFF5F0FF),
+                title: 'Sales By Coupon',
+                count:
+                    cash.couponLeafWiseReportMap.values.toList().length.toString(),
+                amount: '',
+                icon: "assets/finantialManager/couponbooksale.png",
+                themeColor: violet13A2,
+              );
+            }
           ),
         ),
         Consumer<HeadCashierMainProvider>(

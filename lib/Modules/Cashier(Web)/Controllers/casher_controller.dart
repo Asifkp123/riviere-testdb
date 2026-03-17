@@ -12707,6 +12707,45 @@ class CashierProvider with ChangeNotifier {
             });
           }
         }
+        // ✅ After the FILLED_FIVE_GALLON_BOTTLE block, add:
+
+        if (data['FOC_BOTTLES'] != null) {
+          int focCount = (data['FOC_BOTTLES'] is int)
+              ? data['FOC_BOTTLES']
+              : int.tryParse(data['FOC_BOTTLES'].toString()) ?? 0;
+          if (focCount > 0) {
+            productsList.add({
+              'productName': 'FOC Bottle',
+              'category': 'FOC',
+              'price': 0.0,
+              'qty': focCount.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
+
+        if (data['M_FOC_BOTTLES'] != null) {
+          int mfocCount = (data['M_FOC_BOTTLES'] is int)
+              ? data['M_FOC_BOTTLES']
+              : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
+          if (mfocCount > 0) {
+            productsList.add({
+              'productName': 'M-FOC Bottle',
+              'category': 'MFOC',
+              'price': 0.0,
+              'qty': mfocCount.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
         if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
           final Map<String, dynamic> productsMap =
               (data["PRODUCTS"] is Map<String, dynamic>)
@@ -13023,6 +13062,43 @@ class CashierProvider with ChangeNotifier {
               'category': 'Water',
               'price': data['CUSTOMER_PRICE'] ?? 6.5,
               'qty': fiveGallon.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
+        if (data['FOC_BOTTLES'] != null) {
+          int focCount = (data['FOC_BOTTLES'] is int)
+              ? data['FOC_BOTTLES']
+              : int.tryParse(data['FOC_BOTTLES'].toString()) ?? 0;
+          if (focCount > 0) {
+            productsList.add({
+              'productName': 'FOC Bottle',
+              'category': 'FOC',
+              'price': 0.0,
+              'qty': focCount.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
+
+        if (data['M_FOC_BOTTLES'] != null) {
+          int mfocCount = (data['M_FOC_BOTTLES'] is int)
+              ? data['M_FOC_BOTTLES']
+              : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
+          if (mfocCount > 0) {
+            productsList.add({
+              'productName': 'M-FOC Bottle',
+              'category': 'MFOC',
+              'price': 0.0,
+              'qty': mfocCount.toDouble(),
               'agreementType': '',
               'plan': '',
               'productId': '',
@@ -15426,7 +15502,6 @@ class CashierProvider with ChangeNotifier {
           .get();
 
       for (var doc in snap.docs) {
-        print(doc.id + ' KRRJKFRFR ' + staffID);
         final data = doc.data() as Map<String, dynamic>;
 
         // ✅ Extract COUPON_DETAILS array (new multi-coupon structure)
@@ -15479,7 +15554,6 @@ class CashierProvider with ChangeNotifier {
           final String key =
               "${couponName.toUpperCase()}_${unitPrice.toStringAsFixed(2)}";
 
-          print('$key JJFKRJFKRFJR');
 
           if (couponLeafWiseReportMap.containsKey(key)) {
             final existing = couponLeafWiseReportMap[key]!;

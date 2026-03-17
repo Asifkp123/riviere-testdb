@@ -295,6 +295,7 @@ class CustomerDetailsModel {
             price: 15.5,
             quantity: 8,
             plans: 'Weekly',
+            originalPrice: 10.0,
           ),
         },
         coupons: {
@@ -532,6 +533,7 @@ class CustomerDetailsModel {
           productImage: value.productImage,
           quantity: value.quantity,
           plans: value.plans,
+          originalPrice:value.originalPrice
         );
       }
     });
@@ -1070,6 +1072,7 @@ class ProductsModel {
   final String productId;
   final String productName;
   final double price;
+  final double originalPrice;
   int quantity;
   int focCount;
   String plans;
@@ -1078,6 +1081,7 @@ class ProductsModel {
   int salesCount;
   String agreementType;
   String returnProductId;
+  String approvalStatus;
   final int salesQty;
   final int facilityQty;
 
@@ -1085,6 +1089,7 @@ class ProductsModel {
     required this.productId,
     required this.productName,
     required this.price,
+    required this.originalPrice,
     this.quantity = 0,
     this.focCount = 0,
     this.plans = '',
@@ -1093,6 +1098,7 @@ class ProductsModel {
     this.salesCount = 0,
     this.agreementType = '',
     this.returnProductId = '',
+    this.approvalStatus = '',
     this.salesQty = 0,
     this.facilityQty = 0,
   });
@@ -1110,8 +1116,10 @@ class ProductsModel {
       salesCount: 0,
       agreementType: map['AGREEMENT_TYPE'] as String? ?? '',
       returnProductId: map['RETURN_PRODUCT_ID'] as String? ?? '',
+      approvalStatus: map['APPROVAL_STATUS'] as String? ?? '',
       salesQty: (map['SALE_QUANTITY'] ?? 0).toInt(),
       facilityQty: (map['FACILITY_QUANTITY'] ?? 0).toInt(),
+      originalPrice: (map['ORIGINAL_PRICE'] as num? ?? 0).toDouble(),
     );
   }
 
@@ -1127,6 +1135,7 @@ class ProductsModel {
       'SALE_COUNT': salesCount,
       'AGREEMENT_TYPE': agreementType,
       'RETURN_PRODUCT_ID': returnProductId,
+      'APPROVAL_STATUS': approvalStatus,
       'SALE_QUANTITY': salesQty,
       'FACILITY_QUANTITY': facilityQty,
     };
@@ -1137,6 +1146,7 @@ class ProductsModel {
     String? productId,
     String? productName,
     double? price,
+    double? originalPrice,
     int? quantity,
     int? focCount,
     String? plans,
@@ -1150,6 +1160,7 @@ class ProductsModel {
       productId: productId ?? this.productId,
       productName: productName ?? this.productName,
       price: price ?? this.price,
+      originalPrice: originalPrice ?? this.originalPrice,
       quantity: quantity ?? this.quantity,
       focCount: focCount ?? this.focCount,
       plans: plans ?? this.plans,
@@ -1158,6 +1169,7 @@ class ProductsModel {
       salesCount: saleCount ?? this.salesCount,
       agreementType: agreementType ?? this.agreementType,
       returnProductId: returnProductId ?? this.returnProductId,
+      approvalStatus: approvalStatus ?? this.approvalStatus,
 
     );
   }
@@ -1168,6 +1180,7 @@ class ProductsModel {
       productId: productId,
       productName: productName,
       price: price,
+      originalPrice: originalPrice,
       quantity: quantity,
       focCount: focCount,
       plans: plans,

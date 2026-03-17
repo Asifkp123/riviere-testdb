@@ -7932,7 +7932,7 @@ print("callType in tableeeeeeeeeeeeeeeeee: $callType");
           if (qty > 0) {
             final product = salesmanPro.cancelledAccessoriesList.firstWhere(
                   (item) => item.productId == productId,
-              orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
+              orElse: () => ProductsModel(productId: productId, productName: "", price: 0, originalPrice: 0),
             );
 
             tableData.add([

@@ -447,22 +447,22 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     // Run location update in background
     () async {
-      try {
-        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        LocationPermission permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-        }
-        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-          final position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-          await db.collection("STAFF_DETAILS").doc(staffId).update({
-            "STAFF_LATITUDE": position.latitude,
-            "STAFF_LONGITUDE": position.longitude,
-          });
-        }
-      } catch (e) {
-        debugPrint("Error getting location: $e");
-      }
+      // try {
+      //   bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      //   LocationPermission permission = await Geolocator.checkPermission();
+      //   if (permission == LocationPermission.denied) {
+      //     permission = await Geolocator.requestPermission();
+      //   }
+      //   if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+      //     final position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      //     await db.collection("STAFF_DETAILS").doc(staffId).update({
+      //       "STAFF_LATITUDE": position.latitude,
+      //       "STAFF_LONGITUDE": position.longitude,
+      //     });
+      //   }
+      // } catch (e) {
+      //   debugPrint("Error getting location: $e");
+      // }
     }();
 
     final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
@@ -485,13 +485,16 @@ class AuthProviderForSalesMan with ChangeNotifier {
     salesManProvider.fetchLocationRouteWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
+    salesExecutiveProvider.fetchDeliveryDays(),
+
 
     // salesManRequestProvider.fetchPendingServiceRequests(staffRoute,staffRegionId),
     ]);
+///16-03 commented
+    // salesExecutiveProvider.fetchDeliveryDays();
 
-    salesExecutiveProvider.fetchDeliveryDays();
     salesExecutiveProvider.fetchWaterPriceByRegion();
-    salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId, staffRoute);
+    // salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId, staffRoute);
     salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
     await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
     await salesManProvider.fetchPetBottlesAndTissue();
@@ -499,8 +502,11 @@ class AuthProviderForSalesMan with ChangeNotifier {
 // Call void-returning methods separately
     salesExecutiveProvider.couponPlusCoolerInDb();
     salesExecutiveProvider.freshCoolerIdInDb();
-    salesManProvider.getAllProducts();
-    salesManProvider.getAllCoupons();
+    ///16-03 commented
+
+    // salesManProvider.getAllProducts();
+    // salesManProvider.getAllCoupons();
+    ///16-03 commented
 
 
     pushAndRemoveUntil(

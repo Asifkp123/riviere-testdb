@@ -9,8 +9,10 @@ import 'package:intl/intl.dart';
 import 'package:universal_html/html.dart' as html;
 
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
+import '../../Cashier(Web)/models/CouponReportModel.dart';
 import '../models/adminModels.dart';
 import '../models/coupon_customers_model.dart';
+import '../models/coupon_redemption_model.dart';
 import '../models/lost_adjustment_model.dart';
 import '../models/missing_adjustment_model.dart';
 import 'admin_controllers.dart';
@@ -1507,5 +1509,274 @@ try{
 
     notifyListeners();
   }
+///coupon redemption report
+  int couponRedemptionReportPageSize = 30;
 
+  int couponRedemptionReportCurrentPageIndex = 0;
+  int couponRedemptionReportTotalPages = 0;
+  int couponRedemptionReportDocCount = 0;
+
+  bool isLoadingCouponRedemptionReport = false;
+  bool isUsingAlgoliaForCouponRedemptionReport = false;
+
+  TextEditingController couponRedemptionReportSearchQuery =
+  TextEditingController();
+
+  List<CouponRedemptionReportModel> couponRedemptionReportList = [];
+  List<CouponRedemptionReportModel> filterCouponRedemptionReportList = [];
+  void assignSerialNumbersCouponRedemptionReport(
+      List<CouponRedemptionReportModel> list,
+      {int start = 1}
+      ) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+  void _processFetchedDataForCouponRedemptionReport(
+      List<CouponRedemptionReportModel> results) {
+
+    couponRedemptionReportList = results;
+
+    filterCouponRedemptionReportList =
+    List<CouponRedemptionReportModel>.from(results);
+
+    notifyListeners();
+  }
+  bool hasActiveCouponRedemptionFilters({
+    String? queryText,
+    String? regionQuery,
+    String? customerCategory,
+    String? routeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+
+    return (queryText != null && queryText.trim().isNotEmpty) ||
+        (regionQuery != null && regionQuery != "Region") ||
+        (routeQuery != null && routeQuery != "Route") ||
+        (customerCategory != null && customerCategory != "Customer Type") ||
+        (fromDate != null && toDate != null);
+  }
+
+  Future<void> fetchInitialCouponRedemptionReport({
+    String? queryText,
+    String? customerCategory,
+    String? regionQuery,
+    String? routeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+
+    isLoadingCouponRedemptionReport = true;
+    notifyListeners();
+
+    try {
+
+      final hasFilters = hasActiveCouponRedemptionFilters(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        customerCategory: customerCategory,
+        routeQuery: routeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      if (!hasFilters) {
+
+        isUsingAlgoliaForCouponRedemptionReport = false;
+
+        couponRedemptionReportList.clear();
+        filterCouponRedemptionReportList.clear();
+
+        couponRedemptionReportCurrentPageIndex = 0;
+        couponRedemptionReportTotalPages = 0;
+        couponRedemptionReportDocCount = 0;
+
+      } else {
+
+        isUsingAlgoliaForCouponRedemptionReport = true;
+        couponRedemptionReportCurrentPageIndex = 0;
+
+        final results = await searchCouponRedemptionReport(
+          queryText: queryText,
+          customerCategory: customerCategory,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: 0,
+        );
+
+        assignSerialNumbersCouponRedemptionReport(results, start: 1);
+
+        _processFetchedDataForCouponRedemptionReport(results);
+      }
+
+    } catch (e, st) {
+      print("Error in fetchInitialCouponRedemptionReport: $e\n$st");
+    } finally {
+
+      isLoadingCouponRedemptionReport = false;
+      notifyListeners();
+
+    }
+  }
+
+  Future<void> fetchCouponRedemptionReportAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? customerCategory,
+        String? regionQuery,
+        String? routeQuery,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+
+    if (!isUsingAlgoliaForCouponRedemptionReport) return;
+
+    if (pageIndex < 0 || pageIndex >= couponRedemptionReportTotalPages) return;
+
+    isLoadingCouponRedemptionReport = true;
+    notifyListeners();
+
+    try {
+
+      final results = await searchCouponRedemptionReport(
+        page: pageIndex,
+        queryText: queryText,
+        customerCategory: customerCategory,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersCouponRedemptionReport(
+        results,
+        start: pageIndex * couponRedemptionReportPageSize + 1,
+      );
+
+      couponRedemptionReportCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForCouponRedemptionReport(results);
+
+    } catch (e) {
+
+      print("Error fetching Coupon Redemption report page $pageIndex: $e");
+
+    } finally {
+
+      isLoadingCouponRedemptionReport = false;
+      notifyListeners();
+
+    }
+  }
+
+  static final SearchClient _customerConsumptionReport = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
+  );
+  Future<List<CouponRedemptionReportModel>> searchCouponRedemptionReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerCategory,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+
+    try {
+
+      final filterableFields = {
+        'ROUTE_NUMBER':
+        (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+
+        'REGION':
+        (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'CUSTOMER_CATEGORY':
+        (customerCategory == null || customerCategory == "Customer Type") ? null : customerCategory,
+      };
+
+      List<String> filtersList = [];
+
+      /// Basic Filters
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      /// Only bills with coupons
+      filtersList.add('COUPON_COUNT > 0');
+
+      /// Date filter
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
+              'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
+      }
+
+      /// Only completed bills
+      if (filtersList.isNotEmpty ||
+          (queryText != null && queryText.trim().isNotEmpty)) {
+        filtersList.insert(0, 'STATUS:"COMPLETED"');
+      }
+
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
+
+      if (filters == null &&
+          (queryText == null || queryText.trim().isEmpty)) {
+
+        print("No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
+
+      print("Algolia Filters Sent: $filters");
+
+      final searchParams = SearchForHits(
+        indexName: 'bills filter',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: couponRedemptionReportPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response =
+      await _customerConsumptionReport.search(
+        searchMethodParams: SearchMethodParams(
+          requests: [searchParams],
+        ),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      couponRedemptionReportDocCount = result['nbHits'] ?? hits.length;
+      couponRedemptionReportTotalPages = result['nbPages'] ?? 1;
+      couponRedemptionReportCurrentPageIndex = result['page'] ?? 0;
+
+      List<CouponRedemptionReportModel> results = [];
+      for (var hit in hits) {
+
+        final data = Map<String, dynamic>.from(hit as Map);
+
+        final model = CouponRedemptionReportModel.fromMap(data);
+
+        /// Skip if no redeemed coupons
+        if (model.totalCouponCount == 0) continue;
+
+        results.add(model);
+      }
+      return results;
+
+    } catch (e, st) {
+
+      debugPrint(
+          "Algolia search error for CouponRedemptionReport: $e\n$st");
+
+      return [];
+    }
+  }
 }

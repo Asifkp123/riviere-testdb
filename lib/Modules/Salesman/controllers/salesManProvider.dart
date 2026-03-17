@@ -6278,6 +6278,7 @@ class SalesManProvider extends ChangeNotifier {
     String? callType,
     TicketModelSm? ticketData,
   }) async {
+
     try {
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -6729,14 +6730,21 @@ class SalesManProvider extends ChangeNotifier {
       ///
 
       List<String> productCategories = [];
+      int petBottleFocCount = 0;
       if (salesMap["PRODUCTS"] != null && salesMap["PRODUCTS"] is Map) {
         final products = Map<String, dynamic>.from(salesMap["PRODUCTS"]);
 
         for (var entry in products.entries) {
           final productName = entry.key;
+          final productData = Map<String, dynamic>.from(entry.value);
 
           if (productName.trim().isNotEmpty) {
             productCategories.add(productName.trim());
+          }
+          /// ✅ PET BOTTLE FOC COUNT LOGIC
+          if ((productData["CATEGORY"] == "Pet Bottles") &&
+              ((productData["FOC"] ?? 0) > 0)) {
+            petBottleFocCount += (productData["FOC"] ?? 0) as int;
           }
         }
       }
@@ -6757,6 +6765,7 @@ class SalesManProvider extends ChangeNotifier {
       productCategories = productCategories.toSet().toList();
       salesMap["PRODUCT_CATEGORIES"] = productCategories;
       salesMap["PRODUCT_COUNT"] = productCategories.length;
+      salesMap["PET_BOTTLE_FOC_COUNT"] = petBottleFocCount;
 
       print("FINAL PRODUCT_CATEGORIES: $productCategories");
 
@@ -7971,7 +7980,7 @@ class SalesManProvider extends ChangeNotifier {
           final product = cancelledAccessoriesList.firstWhere(
             (item) => item.productId == productId,
             orElse: () =>
-                ProductsModel(productId: productId, productName: "", price: 0),
+                ProductsModel(productId: productId, productName: "", price: 0, originalPrice: 0),
           );
           int facilityQty = product.salesCount ?? 0;
 
@@ -10726,7 +10735,7 @@ class SalesManProvider extends ChangeNotifier {
       routeBuildingList.clear();
 
       final querySnapshot = await db
-          .collection("BUILDINGS")
+            .collection("BUILDINGS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
@@ -15148,7 +15157,7 @@ class SalesManProvider extends ChangeNotifier {
         .firstWhere(
           (item) => item.productId == productId,
           orElse: () =>
-              ProductsModel(productId: productId, productName: "", price: 0),
+              ProductsModel(productId: productId, productName: "", price: 0, originalPrice: 0),
         )
         .salesCount;
 
@@ -15349,6 +15358,7 @@ class SalesManProvider extends ChangeNotifier {
               productId: productId,
               productName: "",
               price: 0,
+              originalPrice: 0,
             ),
           );
 
@@ -16172,7 +16182,7 @@ class SalesManProvider extends ChangeNotifier {
               orElse: () => ProductsModel(
                 productId: productId,
                 productName: "",
-                price: 0,
+                price: 0, originalPrice: 0,
               ),
             );
 
@@ -16302,7 +16312,7 @@ class SalesManProvider extends ChangeNotifier {
               orElse: () => ProductsModel(
                 productId: productId,
                 productName: "",
-                price: 0,
+                price: 0, originalPrice: 0,
               ),
             );
             int facilityQty = product.salesCount ?? 0;
@@ -16498,6 +16508,7 @@ class SalesManProvider extends ChangeNotifier {
                   quantity: value['QUANTITY'] as int,
                   salesCount: value['QUANTITY'] as int,
                   productCategory: "Accessories",
+                  originalPrice: (value['ORIGINAL_PRICE'] ?? 0).toDouble(),
                 ),
               );
             }

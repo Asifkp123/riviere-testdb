@@ -26,7 +26,7 @@ class CustomerEnquiry {
   String customerPhone;
   List<String> customerPhoneNumbers;
   num customerPrice;
-  String deliveryDay;
+  List<String> deliveryDay;
   String designation;
   String dndStatus;
   String emailId;
@@ -137,8 +137,10 @@ class CustomerEnquiry {
       customerPhoneNumbers: List<String>.from(map['CUSTOMER_PHONE_NUMBERS'] ?? []),
       customerPrice: map['CUSTOMER_PRICE'] ?? 0,
       deliveryDay: map['DELIVERY_DAY'] is List
-          ? (map['DELIVERY_DAY'] as List).join(', ')
-          : map['DELIVERY_DAY'] ?? '',
+          ? List<String>.from(map['DELIVERY_DAY'])
+          : map['DELIVERY_DAY'] != null && map['DELIVERY_DAY'].toString().isNotEmpty
+          ? [map['DELIVERY_DAY'].toString()]
+          : [],
       designation: map['DESIGNATION'] ?? '',
       dndStatus: map['DND_STATUS'] ?? '',
       emailId: map['EMAIL_ID'] ?? '',
