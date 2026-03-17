@@ -677,8 +677,8 @@ class _CustomerSalesDetailsScreenState
                                       final staffRouteId =
                                           prefs.getStringList('routeId');
                                       final stockId = staffRouteId!.first;
-                                      final productId = provider
-                                          .fiveGallonList.first.productId;
+                                      final productId =
+                                          salesManPro.fiveGallonProductId;
 
                                       if (newVal != null) {
                                         final selectedId =
@@ -689,7 +689,7 @@ class _CustomerSalesDetailsScreenState
                                             context,
                                             newVal,
                                             selectedId,
-                                            productId);
+                                            productId!);
                                         // provider.calculateOrderTotal(context23);
                                       }
                                       // final int? newVal = int.tryParse(value);
@@ -718,6 +718,8 @@ class _CustomerSalesDetailsScreenState
                                   onTap: () async {
                                     final prefs =
                                         await SharedPreferences.getInstance();
+                                    final productId =
+                                        salesManPro.fiveGallonProductId;
                                     // final staffRouteId = prefs.getStringList('routeId');
                                     final selectedId =
                                         await PrefsHelper.getSelectedId();
@@ -725,8 +727,7 @@ class _CustomerSalesDetailsScreenState
                                     await provider.increaseFacilityQuantity(
                                         context,
                                         selectedId,
-                                        provider
-                                            .fiveGallonList.first.productId);
+                                        productId!);
                                     provider.calculateOrderTotal(context);
                                   },
                                   child: const CircleAvatar(
