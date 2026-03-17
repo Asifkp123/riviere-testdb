@@ -23890,6 +23890,7 @@ String _searchQuery='';
     String? queryText,
     String? regionQuery,
     String? fromPetBottle,
+    String? fromPetBottleFoc,
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
@@ -23932,6 +23933,7 @@ String _searchQuery='';
         final results = await searchAllCustomerConsumptionReport(
           queryText: queryText,
           fromPetBottle: fromPetBottle,
+          fromPetBottleFoc: fromPetBottleFoc,
           regionQuery: regionQuery,
           routeQuery: routeQuery,
           customerTypeQuery: customerTypeQuery,
@@ -23956,12 +23958,24 @@ String _searchQuery='';
       notifyListeners();
     }
   }
+  /// pet bottle customer
+  bool isPetBottleFilterClicked=false;
+  void setPetBottle(){
+    isPetBottleFilterClicked = !isPetBottleFilterClicked;
+    notifyListeners();
+  }
 
+  /// pet bottle foc
+
+  bool isPetBottleFocFilterClicked=false;
+  void setPetBottleFoc(){
+    isPetBottleFocFilterClicked = !isPetBottleFocFilterClicked;
+    notifyListeners();
+  }
   Future<void> fetchCustomerConsumptionReportAtPage(
     int pageIndex, {
     String? queryText,
         String? fromPetBottle,
-
         String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
@@ -24041,7 +24055,7 @@ String _searchQuery='';
     String? queryText,
     String? regionQuery,
     String? fromPetBottle,
-
+    String? fromPetBottleFoc,
     String? routeQuery,
     String? customerTypeQuery,
     String? serviceDay,
@@ -24088,6 +24102,10 @@ String _searchQuery='';
           filtersList.add('FOC_BOTTLES > 0');
         } else {
           filtersList.add('FOC_BOTTLES:"$foc"');
+        }
+      }  if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+        if (fromPetBottleFoc == "All") {
+          filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
       }
 
@@ -24261,9 +24279,10 @@ String _searchQuery='';
     }
   }
   void clearCustomerConsumptionReportModelReports() {
+    isPetBottleFilterClicked = false;
     selectedCustomerTypeForReport = "Customer Type";
     selectedFocForReport="FOC";
-   selectedMFocForReport="MFOC";
+    selectedMFocForReport="MFOC";
     selectedProductFilter="Product";
     customerConsumptionReportSearchQuery.clear();
     selectedRegionForCustomerReport = "Region";
@@ -25569,192 +25588,7 @@ fetchInitialSameCustomers();
     }
   }
 
-/// fetch the pet bottles customer
 
-
-  bool isPetBottleFilterClicked = false;
-  List<CustomerDetailsModel> petBottleCustomerList = [];
-  List<CustomerConsumptionReportModel> fullPetBottleCustomerConsumptionReportList = [];
-  List<CustomerReportModel> fullPetBottleCustomersReportList = [];
-  List<NewEnquiryReportModel> fullPetBottleNewEnquiryReportList = [];
-void setPetBottle(){
-  isPetBottleFilterClicked = !isPetBottleFilterClicked;
-  notifyListeners();
-}
-
-  Future<void> fetchPetBottleCustomers() async {
-    isPetBottleFilterClicked = !isPetBottleFilterClicked;
-    notifyListeners();
-
-    if (isPetBottleFilterClicked) {
-      isLoadingCustomerConsumptionReport = true;
-      isLoadingCustomers = true;
-      notifyListeners();
-
-      try {
-        final querySnapshot = await db
-            .collection("CUSTOMERS")
-            .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
-            .get();
-
-        petBottleCustomerList = querySnapshot.docs.map((doc) {
-          return CustomerDetailsModel.fromMap(
-              doc.data() as Map<String, dynamic>, doc.id);
-        }).toList();
-
-        // Convert CustomerDetailsModel to CustomerConsumptionReportModel for display
-        fullPetBottleCustomerConsumptionReportList = petBottleCustomerList.map((customer) {
-          return CustomerConsumptionReportModel(
-            region: customer.region,
-            route: customer.route,
-            totalConsumption: 0, // Not available in CUSTOMERS collection directly
-            customerType: customer.classification,
-            customerName: customer.customerName,
-            customerID: customer.customerId,
-            customerPhone: customer.customerPhone,
-            serviceDay: customer.serviceDay.join(', '),
-            dsrBottles: customer.dsrBottles,
-            buildingName: customer.buildingName,
-            buildingNumber: customer.buildingNumber,
-            floor: customer.floor,
-            roomNumber: customer.roomNumber,
-            agreementType: customer.agreementID != null ? "EXISTING" : "",
-            activeDate: customer.createdAt,
-            focBottles: customer.approvedFocBottles,
-            mFocBottles: customer.approvedMarketingFocBottles ?? 0,
-            productCategories: [], 
-            productCount: 0,
-            fiveGallonBottle: null, 
-            products: [], 
-            coupons: [], 
-          );
-        }).toList();
-
-        // Convert CustomerDetailsModel to CustomerReportModel for AllCustomersScreen
-        fullPetBottleCustomersReportList = petBottleCustomerList.map((customer) {
-          return CustomerReportModel(
-            customer.enquiryId,
-            customer.classification,
-            customer.buildingName,
-            customer.buildingId,
-            customer.customerName,
-            customer.customerPhone,
-            customer.customerId,
-            customer.route,
-            customer.buildingNumber,
-            customer.dndStatus,
-            "", // recentlyAdded
-            (customer.vacationFrom != null) ? "YES" : "NO",
-            "", // enquiryStatus
-            "", // followUpStatus
-            customer.roomNumber,
-            customer.floor,
-            customer.requiredBottles,
-            customer.dsrBottles,
-            customer.customerPrice,
-            customer.totalVatAmount,
-            customer.createdAt ?? DateTime.now(),
-            customer.followUpDate,
-            customer.createdAt,
-            customer.whatsappNumber,
-            customer.serviceDay,
-            customer.email,
-            customer.location,
-            customer.streetName,
-            customer.mainRoad,
-            customer.addedByName,
-            customer.addedByName,
-            customer.latitude,
-            customer.longitude,
-            customer.addedByType ?? "",
-            customer.region,
-            customer.landMark,
-            customer.addedByName,
-            customer.remarks,
-            customer.section ?? "",
-            customer.customerStatus,
-            customer.customerTaxCategory ?? "",
-            customer.fiveGallonBottle.deposit.toInt(),
-            customer.fiveGallonBottle.facility.toInt(),
-            0,
-            customer.products,
-            {}, // couponData
-            {}, // inHandProducts
-            customer.customerPhoneNumbers.map((e) => e.toString()).toList(),
-            customer.focBottlesCount.toString(),
-            customer.marketingFocBottlesCount.toString()
-          );
-        }).toList();
-
-        // Convert CustomerDetailsModel to NewEnquiryReportModel for NewEnquiriesReportScreen
-        fullPetBottleNewEnquiryReportList = petBottleCustomerList.map((customer) {
-          return NewEnquiryReportModel(
-            region: customer.region,
-            route: customer.route,
-            dateTime: customer.createdAt ?? DateTime.now(),
-            staff: customer.addedByType ?? "",
-            salesExecutive: customer.addedByName,
-            customerType: customer.classification,
-            customerName: customer.customerName,
-            customerId: customer.customerId,
-            phoneNumber: customer.customerPhone,
-            serviceDay: customer.serviceDay,
-            dsrBottles: customer.dsrBottles,
-            address: customer.buildingLocation ?? "",
-            buildingName: customer.buildingName,
-            buildingNumber: customer.buildingNumber,
-            floor: customer.floor,
-            roomNumber: customer.roomNumber,
-            foc: customer.focBottlesCount??0,
-            mFoc: customer.marketingFocBottlesCount??0
-          );
-        }).toList();
-
-        // Update display lists with first page
-        filterCustomersReportList = fullPetBottleCustomersReportList.take(customersPageSize).toList();
-        filterCustomerConsumptionReportList = fullPetBottleCustomerConsumptionReportList.take(customerConsumptionReportPageSize).toList();
-        filterNewEnquiryReportList = fullPetBottleNewEnquiryReportList.take(newEnquiryPageSize).toList();
-
-        assignSerialNumbersCustomerConsumptionReport(filterCustomerConsumptionReportList, start: 1);
-        assignSerialNumbers(filterCustomersReportList, start: 1);
-        assignNewEnquirySerialNumbers(filterNewEnquiryReportList, start: 1);
-        
-        // Update pagination meta for AllCustomersScreen
-        customersDocCount = fullPetBottleCustomersReportList.length;
-        customersTotalPages = (customersDocCount / customersPageSize).ceil();
-        customersCurrentPageIndex = 0;
-        isUsingAlgolia = true;
-        
-        // Update pagination meta for CustomerConsumptionReportScreen
-        customerConsumptionReportDocCount = fullPetBottleCustomerConsumptionReportList.length;
-        customerConsumptionReportTotalPages = (customerConsumptionReportDocCount / customerConsumptionReportPageSize).ceil();
-        customerConsumptionReportCurrentPageIndex = 0;
-        isUsingAlgoliaForCustomerConsumptionReport = true;
-
-        // Update pagination meta for NewEnquiriesReportScreen
-        newEnquiryDocCount = fullPetBottleNewEnquiryReportList.length;
-        newEnquiryTotalPages = (newEnquiryDocCount / newEnquiryPageSize).ceil();
-        newEnquiryCurrentPageIndex = 0;
-        isUsingNewEnquiryAlgolia = true;
-
-        print("Fetched ${petBottleCustomerList.length} pet bottle customers.");
-      } catch (e) {
-        print("Error fetching pet bottle customers: $e");
-        petBottleCustomerList = [];
-      } finally {
-        isLoadingCustomerConsumptionReport = false;
-        isLoadingCustomers = false;
-        isLoadingEnquiry = false;
-        notifyListeners();
-      }
-    } else {
-      petBottleCustomerList = [];
-      fetchInitialCustomerConsumptionReport();
-      fetchInitialCustomersReport();
-      fetchInitialNewEnquiryReport();
-      notifyListeners();
-    }
-  }
 
 ///coupon issue report
   int couponIssueReportPageSize = 30;
