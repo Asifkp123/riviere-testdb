@@ -467,14 +467,16 @@ class _CustomerSalesDetailsScreenState
                               ),
                             ],
                           ),
-                          Consumer<SalesExecutiveProvider>(
-                            builder: (context23, provider, child) {
+                          Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                            builder: (context23, provider,salesManPro, child) {
                               return Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   InkWell(
                                     onTap: () async {
+                                      final productId =
+                                          salesManPro.fiveGallonProductId;
                                       final prefs =
                                           await SharedPreferences.getInstance();
                                       // final staffRouteId = prefs.getStringList('routeId');
@@ -483,8 +485,8 @@ class _CustomerSalesDetailsScreenState
                                       await provider.decreaseDepositQuantity(
                                           context,
                                           selectedId,
-                                          provider
-                                              .fiveGallonList.first.productId);
+                                          productId!
+                                      );
                                       provider.calculateOrderTotal(context);
                                     },
                                     child: const CircleAvatar(
@@ -563,6 +565,9 @@ class _CustomerSalesDetailsScreenState
                                   ),
                                   InkWell(
                                     onTap: () async {
+                                      final productId =
+                                          salesManPro.fiveGallonProductId;
+
                                       final prefs =
                                           await SharedPreferences.getInstance();
                                       // final staffRouteId = prefs.getStringList('routeId');
@@ -575,8 +580,8 @@ class _CustomerSalesDetailsScreenState
                                       await provider.increaseDepositQuantity(
                                           context,
                                           selectedId,
-                                          provider
-                                              .fiveGallonList.first.productId);
+                                          productId!
+                                      );
                                       provider.calculateOrderTotal(context);
                                     },
                                     child: const CircleAvatar(
@@ -616,13 +621,15 @@ class _CustomerSalesDetailsScreenState
                               ),
                             ],
                           ),
-                          Consumer<SalesExecutiveProvider>(
-                              builder: (context12, provider, child) {
+                          Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                              builder: (context12, provider,salesManPro, child) {
                             return Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 InkWell(
                                   onTap: () async {
+                                    final productId =
+                                        salesManPro.fiveGallonProductId;
                                     final prefs =
                                         await SharedPreferences.getInstance();
                                     // final staffRouteId = prefs.getStringList('routeId');
@@ -632,8 +639,7 @@ class _CustomerSalesDetailsScreenState
                                     await provider.decreaseFacilityQuantity(
                                         context,
                                         selectedId,
-                                        provider
-                                            .fiveGallonList.first.productId);
+                                        productId!);
                                     provider.calculateOrderTotal(context);
                                   },
                                   child: const CircleAvatar(
