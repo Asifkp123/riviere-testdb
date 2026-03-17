@@ -23860,6 +23860,8 @@ String _searchQuery='';
   }
 
   bool hasActiveCustomerConsumptionReportFilters({
+    String? fromPetFoc,
+    String? fromPetBottle,
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -23874,6 +23876,8 @@ String _searchQuery='';
   }) {
 
     return (queryText != null && queryText.trim().isNotEmpty) ||
+        (fromPetFoc != null && fromPetFoc != "") ||
+        (fromPetBottle != null && fromPetBottle != "") ||
         (regionQuery != null && regionQuery != "Region") ||
         (routeQuery != null && routeQuery != "Route") ||
         (customerTypeQuery != null && customerTypeQuery != "Customer Type") ||
@@ -23916,6 +23920,9 @@ String _searchQuery='';
         fromDate: fromDate,
         toDate: toDate,
         consumptionStatus: consumptionStatus,
+        fromPetFoc: fromPetBottleFoc,
+        fromPetBottle: fromPetBottle,
+
       );
 
       if (!hasFilters) {
@@ -23975,6 +23982,7 @@ String _searchQuery='';
     int pageIndex, {
     String? queryText,
         String? fromPetBottle,
+        String? fromPetBottleFoc,
         String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
@@ -24014,7 +24022,7 @@ String _searchQuery='';
           page: pageIndex,
           queryText: queryText,
           fromPetBottle: fromPetBottle,
-
+          fromPetBottleFoc: fromPetBottleFoc,
           regionQuery: regionQuery,
           routeQuery: routeQuery,
           serviceDay: serviceDay,
@@ -24279,6 +24287,7 @@ String _searchQuery='';
   }
   void clearCustomerConsumptionReportModelReports() {
     isPetBottleFilterClicked = false;
+    isPetBottleFocFilterClicked = false;
     selectedCustomerTypeForReport = "Customer Type";
     selectedFocForReport="FOC";
     selectedMFocForReport="MFOC";
