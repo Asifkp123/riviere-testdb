@@ -1154,6 +1154,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     productTotalRow = null;
     selectedProductFilters = [];
     selectedSalesExecutiveIds = [];
+    salesExecutiveIds = [];
     notifyListeners();
 
     // 🔥 Fetch fresh data (today)
@@ -7803,6 +7804,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   void clearSalesExecutiveFilter() {
     selectedSalesExecutiveIds = [];
     notifyListeners();
+    getProductsReport(fromDateProducts!, toDateProducts!);
   }
 
 
@@ -7816,10 +7818,10 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> fetchSalesExecutives() async {
     try {
       _isLoading = true;
-      notifyListeners();
-
       salesExecutiveNames.clear();
       salesExecutiveIds.clear();
+      notifyListeners();
+
 
       print("Current staff region ID: ${currentStaffDetails?.staffRegionId}");
 
