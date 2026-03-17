@@ -12336,6 +12336,22 @@ print("regionId................."+regionId);
           });
         }
       }
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mfoc > 0) {
+          productsList.add({
+            'productName': "M-FOC Bottle",
+            'category': "MFOC",
+            'price': 0.0,
+            'qty': mfoc,
+            'agreementType': '',
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
 
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
         final Map<String, dynamic> productsMap =
