@@ -106,6 +106,9 @@ class _CustomerSalesDetailsScreenState
       if (salesmanPro.allCouponsList.isEmpty) {
         await salesmanPro.getAllCoupons();
       }
+        await salesmanPro.getFiveGallonProductId();
+
+
 
       salesExePro.fetchMarketingFocRequestStatus(widget.customerId);
       salesExePro.fetchFocRequestStatus(widget.customerId);
