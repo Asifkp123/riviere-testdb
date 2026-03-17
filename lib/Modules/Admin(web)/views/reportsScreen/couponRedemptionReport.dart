@@ -24,14 +24,10 @@ import '../../models/coupon_redemption_model.dart';
 class CouponRedemptionReport extends StatelessWidget {
   CouponRedemptionReport({super.key});
 
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
-    );
-  }
+
 
   List<String> headingsForCustomerConsumption = [
+    'Sl',
     'Region',
     'Route',
    
@@ -128,18 +124,19 @@ class CouponRedemptionReport extends StatelessWidget {
                   cells: [
 
                     /// Region
-                    DataCell(Text(model.region, style: tableTextStyle)),
+                    DataCell(SelectableText(model.serialNumber.toString(), style: tableTextStyle)),
+                    DataCell(SelectableText(model.region, style: tableTextStyle)),
 
                     /// Route
-                    DataCell(Text(model.route, style: tableTextStyle)),
+                    DataCell(SelectableText(model.route, style: tableTextStyle)),
 
                     /// Customer Name
-                    DataCell(Text(model.customerCategory, style: tableTextStyle)),
+                    DataCell(SelectableText(model.customerCategory, style: tableTextStyle)),
 
                     /// Customer Phone
-                    DataCell(Text(model.customerName, style: tableTextStyle)),
-                    DataCell(Text(model.customerId, style: tableTextStyle)),
-                    DataCell(Text(model.customerPhone, style: tableTextStyle)),
+                    DataCell(SelectableText(model.customerName, style: tableTextStyle)),
+                    DataCell(SelectableText(model.customerId, style: tableTextStyle)),
+                    DataCell(SelectableText(model.customerPhone, style: tableTextStyle)),
 
                     /// Coupon Name
                     DataCell(
@@ -148,8 +145,8 @@ class CouponRedemptionReport extends StatelessWidget {
                         children: model.coupons.map((c) {
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Text(
-                              c.couponName,
+                            child: SelectableText(
+                              getCouponShortName(c.couponName),
                               style: tableTextStyle,
                             ),
                           );
@@ -164,7 +161,7 @@ class CouponRedemptionReport extends StatelessWidget {
                         children: model.coupons.map((c) {
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Text(
+                            child: SelectableText(
                               c.redeemedCount.toString(),
                               style: tableTextStyle,
                             ),
@@ -185,94 +182,19 @@ class CouponRedemptionReport extends StatelessWidget {
       ),
     );
   }
-  // Widget _buildDataTable(
-  //     List<String> columns, List<List<String>> rows, BuildContext context) {
-  //   final paginationProvider = Provider.of<PaginationProvider>(context);
-  //   final paginatedRows = paginationProvider.getPaginatedData(rows);
-  //
-  //   final startIndex =
-  //       (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
-  //
-  //   return SizedBox(
-  //     width: double.infinity,
-  //     child: SingleChildScrollView(
-  //       scrollDirection: Axis.horizontal,
-  //       child: ConstrainedBox(
-  //         constraints:
-  //             BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-  //         child: Theme(
-  //           data: Theme.of(context).copyWith(
-  //             dataTableTheme: DataTableThemeData(
-  //               headingTextStyle: const TextStyle(
-  //                 fontSize: 14,
-  //                 fontWeight: FontWeight.w500,
-  //                 color: Colors.white,
-  //               ),
-  //               dataTextStyle: const TextStyle(fontSize: 14),
-  //               horizontalMargin: 12,
-  //               columnSpacing: 20,
-  //               dividerThickness: 0.5,
-  //               headingRowColor: MaterialStateProperty.all(blueF3FF),
-  //             ),
-  //           ),
-  //           child: DataTable(
-  //             border: TableBorder.all(
-  //               color: Colors.white,
-  //               width: 1.5,
-  //             ),
-  //             decoration: const BoxDecoration(
-  //               color: Colors.white,
-  //             ),
-  //             columns: [
-  //               const DataColumn(
-  //                 label: Text(
-  //                   'SL',
-  //                   style: TextStyle(
-  //                       color: black1111,
-  //                       fontSize: 14,
-  //                       fontWeight: FontWeight.w600),
-  //                 ),
-  //               ),
-  //               ...columns.map((column) => DataColumn(
-  //                     label: Text(
-  //                       column,
-  //                       style: const TextStyle(
-  //                           color: black1111,
-  //                           fontSize: 14,
-  //                           fontWeight: FontWeight.w600),
-  //                     ),
-  //                   )),
-  //             ],
-  //             rows: List.generate(
-  //               paginatedRows.length,
-  //               (index) => DataRow(
-  //                 color: MaterialStateProperty.all(
-  //                   index.isEven ? Colors.white : whiteF5F5,
-  //                 ),
-  //                 cells: [
-  //                   DataCell(Text(
-  //                     '${startIndex + index + 1}',
-  //                     style: const TextStyle(
-  //                         color: Color(0xFF545454),
-  //                         fontSize: 14,
-  //                         fontWeight: FontWeight.w600),
-  //                   )),
-  //                   ...paginatedRows[index].map((cell) => DataCell(Text(
-  //                         cell,
-  //                         style: const TextStyle(
-  //                             color: Color(0xFF545454),
-  //                             fontSize: 14,
-  //                             fontWeight: FontWeight.w600),
-  //                       ))),
-  //                 ],
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
+  String getCouponShortName(String name) {
+    if (name.isEmpty) return "";
+
+    String trimmed = name.trim();
+
+    if (RegExp(r'^[0-9]').hasMatch(trimmed)) {
+      // starts with number → take last letter
+      return trimmed[trimmed.length - 1].toUpperCase();
+    } else {
+      // starts with alphabet → take first letter
+      return trimmed[0].toUpperCase();
+    }
+  }
 
 
   @override
@@ -285,7 +207,7 @@ class CouponRedemptionReport extends StatelessWidget {
       body: Consumer<AdminWebProvider>(
         builder: (context, filterProvider, child) {
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
                 padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),

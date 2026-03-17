@@ -59,7 +59,7 @@ class ReportsDashboardScreen extends StatelessWidget {
 
 
     CouponRedemptionReport(),
-    // CouponIssueReport(),
+    CouponIssueReport(),
     DSRClearanceReportScreen(),
     StoreReportScreen(),
     LostAdjustmentReportScreen(),
