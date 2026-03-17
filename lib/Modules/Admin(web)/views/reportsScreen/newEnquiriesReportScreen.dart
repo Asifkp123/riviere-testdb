@@ -284,7 +284,6 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                                 adminPro.onFocChanged(value),
                                           ),
                                         ),
-                                        sizedBoxWT10,
                                         Container(
                                           width: width / 8.7,
                                           decoration: BoxDecoration(
@@ -309,12 +308,26 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                             builder: (context, adminPro, _) {
                                               return GestureDetector(
                                                 onTap: () {
-                                                  adminPro.fetchPetBottleCustomers();
-                                                },
+                                                  adminPro.setPetBottle();
+                                                  adminPro.fetchInitialNewEnquiryReport(
+                                                    fromPetBottle: "Yes",
+                                                    foc: adminPro.selectedFocForReport,
+                                                    mFoc: adminPro.selectedMFocForReport,
+                                                    staffType: adminPro.selectedStaffTypeReport,
+                                                    salesExecutiveQuery: adminPro.selectedExecutive,
+                                                    fromDate: adminPro.fromEnquiryReportDate,
+                                                    toDate: adminPro.toEnquiryReportDate,
+                                                    queryText: adminPro.enquirySearchController.text,
+                                                    regionQuery:adminPro.selectedRegionForCustomerReport,
+                                                    routeNumber: adminPro.selectedRouteNoForReport,
+                                                    customerTypeQuery:adminPro.selectedCustomerTypeForReport,
+
+                                                  );
+                                                  },
                                                 child: Container(
-                                                  width: width / 8.7,
+                                                  width:180,
                                                   padding: const EdgeInsets.symmetric(
-                                                      horizontal: 10, vertical: 10),
+                                                      horizontal: 10, vertical: 15),
                                                   decoration: BoxDecoration(
                                                     color: adminPro.isPetBottleFilterClicked
                                                         ? blue3F9D
@@ -358,6 +371,8 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                                       SearchButton(
                                         onTap: () =>
                                             adminPro.fetchInitialNewEnquiryReport(
+                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+
                                               foc: adminPro.selectedFocForReport,
                                               mFoc: adminPro.selectedMFocForReport,
                                               staffType: adminPro.selectedStaffTypeReport,
@@ -541,6 +556,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           callType: '',
           onPageSelected: (pageIndex, callType) {
             provider.fetchNewEnquiryReportAtPage(
+              fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
               pageIndex,
               staffType: provider.selectedStaffTypeReport,
               foc: provider.selectedFocForReport,
@@ -559,6 +576,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex - 1,
+              fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
               staffType: provider.selectedStaffTypeReport,
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,
@@ -575,6 +594,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex + 1,
+              fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
               staffType: provider.selectedStaffTypeReport,
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,

@@ -1583,7 +1583,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalPetBottles = 0;
 
       final url = Uri.parse(
-        "$functionsUrl/api/today-delivery-overview"
+        "$backendUrl/api/today-delivery-overview"
         "?regionId=$regionId"
         "&startDate=${startDate.toIso8601String()}"
         "&endDate=${endDate.toIso8601String()}",
@@ -4467,10 +4467,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           petBottle.productName: {
             'PRODUCT_ID': petBottle.productId,
             'NAME': petBottle.productName,
-            'PRICE': petBottle.productPrice,
+            'PRICE': status == 'REJECTED'? petBottle.actualPrice:petBottle.productPrice,
+            'ORIGINAL_PRICE': petBottle.actualPrice,
             'PLAN': petBottle.plan,
             'QUANTITY': petBottle.count,
             'CATEGORY': 'Pet Bottles',
+            'APPROVAL_STATUS': status,
           }
       };
       Map<String, Map<String, dynamic>> productsMap = {

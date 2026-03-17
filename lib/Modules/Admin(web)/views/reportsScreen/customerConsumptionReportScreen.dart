@@ -48,7 +48,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
       BuildContext context,
       ) {
     final paginationProvider = Provider.of<PaginationProvider>(context);
-    final adminPro = Provider.of<AdminProvider>(context);
+    final adminPro = Provider.of<AdminProvider>(context,listen: false);
 
     final DateFormat fmt = DateFormat('dd/MM/yyyy');
 
@@ -539,9 +539,12 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                   Consumer<AdminProvider>(builder: (context, adPro, _) {
                                     return InkWell(
                                       onTap: () {
+
                                         adPro.fetchInitialCustomerConsumptionReport(
                                           productCategory: adPro.selectedProductFilter,
-                                          foc: adPro.selectedFocForReport,
+                                            fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+
+                                            foc: adPro.selectedFocForReport,
                                             mFoc: adPro.selectedMFocForReport,
                                             queryText: adPro
                                                 .customerConsumptionReportSearchQuery
@@ -777,15 +780,34 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                           adminPro.onPdtChanged(value),
                                     ),
                                   ),
-                                  sizedBoxWT10,
+                                  SizedBox(width: 5,),
                                   GestureDetector(
                                     onTap: () {
-                                      adminPro.fetchPetBottleCustomers();
+                                      adminPro.setPetBottle();
+                                      adminPro.fetchInitialCustomerConsumptionReport(
+                                          productCategory: adminPro.selectedProductFilter,
+                                          fromPetBottle: "Yes",
+                                          foc: adminPro.selectedFocForReport,
+                                          mFoc: adminPro.selectedMFocForReport,
+                                          queryText: adminPro
+                                              .customerConsumptionReportSearchQuery
+                                              .text,
+                                          customerTypeQuery:
+                                          adminPro.selectedCustomerTypeForReport,
+                                          regionQuery:
+                                          adminPro.selectedRegionForCustomerReport,
+                                          routeQuery: adminPro.selectedRouteNoForReport,
+                                          serviceDay:
+                                          adminPro.selectedServiceDayForReport,
+                                          fromDate: adminPro.fromCustomerReportDate,
+                                          toDate: adminPro.toCustomerReportDate,
+                                          consumptionStatus:
+                                          adminPro.showConsumptionStatus);
                                     },
                                     child: Container(
-                                      width: width / 8.7,
+                                    width:180,
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 10),
+                                          horizontal: 10, vertical: 15),
                                       decoration: BoxDecoration(
                                         color: adminPro.isPetBottleFilterClicked
                                             ? blue3F9D
@@ -869,9 +891,11 @@ class PaginationConsumptionWidget extends StatelessWidget {
           pageSize: provider.customerConsumptionReportPageSize,
           currentPageIndex: provider.customerConsumptionReportCurrentPageIndex,
           isLoading: provider.isLoadingCustomerConsumptionReport,
+
           callType: '',
           onPageSelected: (pageIndex, callType) {
             provider.fetchCustomerConsumptionReportAtPage(pageIndex,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -887,6 +911,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex - 1,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -902,6 +928,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex + 1,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
