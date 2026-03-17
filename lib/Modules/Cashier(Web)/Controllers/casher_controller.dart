@@ -3796,7 +3796,8 @@ class CashierProvider with ChangeNotifier {
   double couponReceivedCash = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     print(
         "fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -3836,7 +3837,8 @@ class CashierProvider with ChangeNotifier {
     lostBillsTotal = 0;
     couponReceivedCash = 0;
     cashierSalesReportAmountList.clear();
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? cashierId = prefs.getString("userId");
     print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
     final results = await Future.wait([
       // Total Sales Amount
@@ -4069,6 +4071,26 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .aggregate(sum('CASH'))
           .get(),
+
+      db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+          .where("FROM_TYPE", isEqualTo: "CASH")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('TRANSFER_AMOUNT'))
+          .get(),
+
+      db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+          .where("FROM_TYPE", isEqualTo: "CARD")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .aggregate(sum('TRANSFER_AMOUNT'))
+          .get(),
     ]);
 
     QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
@@ -4179,6 +4201,8 @@ class CashierProvider with ChangeNotifier {
     returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
     lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
     couponReceivedCash = (results[23].getSum('CASH') ?? 0).toDouble();
+    final double cashToCardTransfer = (results[24].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+    final double cardToCashTransfer = (results[25].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
     print(
         '${totalSalesCouponAmount} NFKRFNKRFNKRFN $lostBillsTotal $startDate $endDate $userId');
     print(
@@ -4186,6 +4210,9 @@ class CashierProvider with ChangeNotifier {
     totalCreditCustomerAmount =
         totalCreditCustomerAmount - totalLostAmount + (returnTotal);
     totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+
+    totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
+    totalSalesByCardAmount = totalSalesByCardAmount + cashToCardTransfer - cardToCashTransfer;
 
     QuerySnapshot<Map<String, dynamic>> depositReturnSnapshot = await db
         .collection("SERVICE_AGREEMENTS")
@@ -4320,9 +4347,7 @@ class CashierProvider with ChangeNotifier {
     if (isSalesmenRequired) {
       print("$lostBillsTotal Lost Bill $totalSalesAmount nvmmmmmmmmmmmmmmmf  ");
       cashierSalesReportAmountList = [
-        totalSalesAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + couponReceivedCash) -
-            depositReturnedAmount.abs(),
+        totalSalesAmount, (totalSalesByCashAmount + totalSalesByCardAmount + couponReceivedCash) - depositReturnedAmount.abs(),
         totalSalesByCashAmount + couponReceivedCash, // index 2
         totalSalesByCardAmount, // index 3
         totalSalesByCorporateCustomers,
@@ -9961,7 +9986,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchCustomersByRoute(
-      String routeId, String fromWhere, String regionId) async {
+      String routeId, String fromWhere, String regionId)
+  async {
     customersByPaymentTypeList.clear();
     print("sddddddddddddddddd");
     print(routeId);
@@ -20511,8 +20537,6 @@ class CashierProvider with ChangeNotifier {
 
   /// fetch sales executive
   List<StaffModel> RegionsalesExecutiveList = [];
-
-  // ✅ Default = All
   String selectedSalesExecutiveId = "";
 
   void setSelectedSalesExecutiveId(String id) {
@@ -20553,4 +20577,170 @@ class CashierProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+
+  /// The Card Cash trasnfer ....................
+
+  final TextEditingController cashExcessAmountCt = TextEditingController();
+  final TextEditingController cardExcessAmountCt = TextEditingController();
+  double cashExcessTransferAmount = 0.0;
+  double cardExcessTransferAmount = 0.0;
+
+  void validateAndSetCashExcess(String value, BuildContext context) {
+    final entered = double.tryParse(value.trim());
+    final double maxCash =  totalSalesByCashAmount + couponReceivedCash;
+
+    if (entered != null && entered > maxCash) {
+      cashExcessAmountCt.clear();
+      cashExcessTransferAmount = 0.0;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Amount cannot exceed receivable cash: ${maxCash.toStringAsFixed(2)} AED",),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      cashExcessTransferAmount = entered ?? 0.0;
+    }
+    notifyListeners();
+  }
+
+
+  void validateAndSetCardExcess(String value, BuildContext context) {
+    final entered = double.tryParse(value.trim());
+    final double maxCard = totalSalesByCardAmount;
+
+    if (entered != null && entered > maxCard) {
+      cardExcessAmountCt.clear();
+      cardExcessTransferAmount = 0.0;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Amount cannot exceed receivable card: ${maxCard.toStringAsFixed(2)} AED"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      cardExcessTransferAmount = entered ?? 0.0;
+    }
+    notifyListeners();
+  }
+
+
+  Future<bool> submitCashExcessToCard(DateTime selectedDate,SearchRouteAndSEModel? item,) async {
+    if (cashExcessTransferAmount <= 0) return false;
+    final prefs = await SharedPreferences.getInstance();
+    final cashierName = prefs.getString('userName') ?? "Unknown";
+    final cashierId = prefs.getString('userId') ?? "Unknown";
+    final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
+    final DateTime startDate =
+    DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+    final DateTime endDate = DateTime(
+        selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+
+    try {
+      final String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      await db.collection('BILLS').doc(docId).set({
+        'DOC_ID': docId,
+        'ADDED_BY_ID': searchStaffId,
+        'ADDED_BY_DATE': DateTime.now(),
+        'TYPE': 'EXCESS_TRANSFER',
+        'FROM_TYPE': 'CASH',
+        'TO_TYPE': 'CARD',
+        'TRANSFER_AMOUNT': cashExcessTransferAmount,
+        'DATE': Timestamp.fromDate(selectedDate),
+        'STATUS': 'COMPLETED',
+
+
+        'ROUTE_NUMBER': (item?.routeNumber != null && item!.routeNumber.isNotEmpty)
+            ? int.tryParse(item!.routeNumber.first.toString()) ?? 0
+            : 0,
+        'REGION': item?.region,
+        'REGION_ID': item?.regionId,
+        'SEARCH_TYPE': item?.searchType,
+        'CASHIER': cashierName,
+        'CASHIER_ID': cashierId,
+        'CASHIER_PHONE': cashierPhone,
+        'STAFF_NAME': searchStaffName,
+        'STAFF_ID': searchStaffId,
+        'STAFF_PHONE': searchStaffPhone,
+        'STAFF_JOB_ROLE': searchStaffType,
+
+
+
+      });
+
+      totalSalesByCashAmount -= cashExcessTransferAmount;
+      totalSalesByCardAmount += cashExcessTransferAmount;
+
+      if (cashierSalesReportAmountList.length > 3) {
+        cashierSalesReportAmountList[2] = totalSalesByCashAmount + couponReceivedCash;
+        cashierSalesReportAmountList[3] = totalSalesByCardAmount;
+      }
+
+      cashExcessTransferAmount = 0.0;
+      cashExcessAmountCt.clear();
+
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint("submitCashExcessToCard error: $e");
+      return false;
+    }
+  }
+
+  Future<bool> submitCardExcessToCash(DateTime selectedDate,SearchRouteAndSEModel? item,) async {
+    if (cardExcessTransferAmount <= 0) return false;
+    final prefs = await SharedPreferences.getInstance();
+    final cashierName = prefs.getString('userName') ?? "Unknown";
+    final cashierId = prefs.getString('userId') ?? "Unknown";
+    final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
+    try {
+      final String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      await db.collection('BILLS').doc(docId).set({
+        'DOC_ID': docId,
+        'ADDED_BY_ID': searchStaffId,
+        'ADDED_BY_DATE': DateTime.now(),
+        'TYPE': 'EXCESS_TRANSFER',
+        'FROM_TYPE': 'CARD',
+        'TO_TYPE': 'CASH',
+        'TRANSFER_AMOUNT': cardExcessTransferAmount,
+        'DATE': Timestamp.fromDate(selectedDate),
+        'STATUS': 'COMPLETED',
+
+
+
+        'ROUTE_NUMBER': (item?.routeNumber != null && item!.routeNumber.isNotEmpty)
+            ? int.tryParse(item!.routeNumber.first.toString()) ?? 0
+            : 0,
+        'REGION': item?.region,
+        'REGION_ID': item?.regionId,
+        'SEARCH_TYPE': item?.searchType,
+        'CASHIER': cashierName,
+        'CASHIER_ID': cashierId,
+        'CASHIER_PHONE': cashierPhone,
+        'STAFF_NAME': searchStaffName,
+        'STAFF_ID': searchStaffId,
+        'STAFF_PHONE': searchStaffPhone,
+        'STAFF_JOB_ROLE': searchStaffType,
+      });
+
+      totalSalesByCardAmount -= cardExcessTransferAmount;
+      totalSalesByCashAmount += cardExcessTransferAmount;
+
+      if (cashierSalesReportAmountList.length > 3) {
+        cashierSalesReportAmountList[2] = totalSalesByCashAmount + couponReceivedCash;
+        cashierSalesReportAmountList[3] = totalSalesByCardAmount;
+      }
+
+      cardExcessTransferAmount = 0.0;
+      cardExcessAmountCt.clear();
+
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint("submitCardExcessToCash error: $e");
+      return false;
+    }
+  }
+
 }

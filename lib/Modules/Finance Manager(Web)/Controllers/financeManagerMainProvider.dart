@@ -3823,7 +3823,8 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   bool isCorporateLoadingMore = false;
   String? _currentRegionFilter;
 
-  Future<void> fetchCorporateCustomer({String? regionId, bool loadMore = false}) async {
+  Future<void> fetchCorporateCustomer({String? regionId, bool loadMore = false})
+  async {
     try {
       if (loadMore) {
         if (!_hasMoreCorporateData || isCorporateLoadingMore) return;

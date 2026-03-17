@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -13,10 +14,12 @@ import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
+import '../models/searchRoute_Model.dart';
 
 class SalesByCashForCashier extends StatelessWidget {
   String fromWhere;
-   SalesByCashForCashier({super.key,required this.fromWhere});
+  final SearchRouteAndSEModel? item;
+   SalesByCashForCashier({super.key,required this.fromWhere,this.item, });
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +176,130 @@ class SalesByCashForCashier extends StatelessWidget {
                 );
 
               }
+          ),
+
+          Consumer<CashierProvider>(
+            builder: (ctx, cashierPro, child) {
+              // Hide if ROUTE selected or not CASHIER screen
+              if (cashierPro.isRouteReportSelected) return const SizedBox.shrink();
+              if (fromWhere != "CASHIER") return const SizedBox.shrink();
+
+              return Column(
+                children: [
+                  sizedBoxHT10,
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(13),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          offset: const Offset(0, 4),
+                          blurRadius: 10,
+                          spreadRadius: -2,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Excess Cash → Card",
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: grey5454,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextFormField(
+                                controller: cashierPro.cashExcessAmountCt,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(7),
+                                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                                ],
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: black1111,
+                                ),
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 8),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    borderSide: BorderSide(color: Colors.grey.shade300),
+                                  ),
+                                  hintText: "Enter amount",
+                                  hintStyle: GoogleFonts.poppins(
+                                      fontSize: 12, color: grey5454),
+                                  suffixText: "AED",
+                                  suffixStyle: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: grey5454,
+                                  ),
+                                ),
+                                onChanged: (val) =>
+                                    cashierPro.validateAndSetCashExcess(val, ctx),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            InkWell(
+                              onTap: () async {
+                                if (cashierPro.cashExcessAmountCt.text.trim().isEmpty) return;
+                                final bool success = await cashierPro.submitCashExcessToCard(
+                                  cashierPro.selectedCashierDateTime,item
+                                );
+                                if (success && ctx.mounted) {
+                                  ScaffoldMessenger.of(ctx).showSnackBar(
+                                    SnackBar(
+                                      content: Center(
+                                        child: Text(
+                                          "Transfer successful",
+                                          style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500),
+                                        ),
+                                      ),
+                                      backgroundColor: Colors.green,
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: blue2C3F,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  "Submit",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
