@@ -485,6 +485,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
     salesManProvider.fetchLocationRouteWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
     salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
+    salesExecutiveProvider.fetchDeliveryDays(),
+
 
     // salesManRequestProvider.fetchPendingServiceRequests(staffRoute,staffRegionId),
     ]);
