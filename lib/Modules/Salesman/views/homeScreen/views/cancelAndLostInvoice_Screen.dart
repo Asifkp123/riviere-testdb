@@ -620,7 +620,7 @@ print("dnkjvnidfvind : ${salesManPro.cancelledDepositFiveGallon}");
                           if (qty > 0) {
                             final product = salesManPro.cancelledAccessoriesList.firstWhere(
                                   (item) => item.productId == productId,
-                              orElse: () => ProductsModel(productId: productId, productName: "", price: 0),
+                              orElse: () => ProductsModel(productId: productId, productName: "", price: 0, originalPrice: 0),
                             );
 
                             tableItems.add(

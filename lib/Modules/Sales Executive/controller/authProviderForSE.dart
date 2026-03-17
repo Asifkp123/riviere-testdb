@@ -592,28 +592,28 @@ userAuthorizedForSE(phoneNumber, context);
       String staffRoute=salesExecutiveRouteList.first;
       notifyListeners();
       Position? position;
-      try {
-        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        LocationPermission permission = await Geolocator.checkPermission();
-
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-        }
-
-        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-
-          // 🔁 Update Firestore with lat/lng
-          await db.collection("STAFF_DETAILS").doc(staffId).update({
-            "STAFF_LATITUDE": position.latitude,
-            "STAFF_LONGITUDE": position.longitude,
-          });
-        } else {
-          debugPrint("Location permission not granted");
-        }
-      } catch (e) {
-        debugPrint("Error getting location: $e");
-      }
+      // try {
+        // bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        // LocationPermission permission = await Geolocator.checkPermission();
+        //
+        // if (permission == LocationPermission.denied) {
+        //   permission = await Geolocator.requestPermission();
+        // }
+        //
+        // if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+        //   position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+        //
+        //   // 🔁 Update Firestore with lat/lng
+        //   await db.collection("STAFF_DETAILS").doc(staffId).update({
+        //     "STAFF_LATITUDE": position.latitude,
+        //     "STAFF_LONGITUDE": position.longitude,
+        //   });
+        // } else {
+        //   debugPrint("Location permission not granted");
+        // }
+      // } catch (e) {
+      //   debugPrint("Error getting location: $e");
+      // }
 
                   // switch(packageName){
                   //  case "com.spine.salesexecutive":

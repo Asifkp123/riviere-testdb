@@ -48,7 +48,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
       BuildContext context,
       ) {
     final paginationProvider = Provider.of<PaginationProvider>(context);
-    final adminPro = Provider.of<AdminProvider>(context);
+    final adminPro = Provider.of<AdminProvider>(context,listen: false);
 
     final DateFormat fmt = DateFormat('dd/MM/yyyy');
 
@@ -184,7 +184,10 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                               const SizedBox(height: 10),
                             ],
 
-                            ...model.products.expand((p) => [
+                            // ✅ Normal Products
+                            ...model.products
+                                .where((p) => (p.foc ?? 0) == 0)
+                                .expand((p) => [
                               Text(
                                 p.name.trim(),
                                 style: tableTextStyle.copyWith(height: 1),
@@ -192,6 +195,16 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                               const SizedBox(height: 10),
                             ]),
 
+// ✅ FOC Products
+                            ...model.products
+                                .where((p) => p.foc > 0)
+                                .expand((p) => [
+                              Text(
+                                p.name.trim(),
+                                style: tableTextStyle.copyWith(height: 1),
+                              ),
+                              const SizedBox(height: 10),
+                            ]),
                             ...model.coupons.expand((c) => [
                               Text(
                                 c.name.trim(),
@@ -261,7 +274,15 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 10),
                             ]),
-
+                            ...model.products
+                                .where((p) => p.foc > 0)
+                                .expand((p) => [
+                              Text(
+                                p.foc.toString(),
+                                style: tableTextStyle.copyWith(height: 1),
+                              ),
+                              const SizedBox(height: 10),
+                            ]),
                             ...model.coupons.expand((c) => [
                               Text(
                                 c.quantity.toString(),
@@ -783,9 +804,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                   SizedBox(width: 5,),
                                   GestureDetector(
                                     onTap: () {
-                                      print("wfwkejkjrt");
                                       adminPro.setPetBottle();
-
                                       adminPro.fetchInitialCustomerConsumptionReport(
                                           productCategory: adminPro.selectedProductFilter,
                                           fromPetBottle: "Yes",
@@ -831,12 +850,79 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                           fontSize: 12,
                                           color: adminPro.isPetBottleFilterClicked
                                               ? whiteFFFF
-                                              : grey5454,
+                                              : Colors.black,
                                         ),
                                       ),
                                     ),
                                   ),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Consumer<AdminProvider>(
+                                      builder: (context, adminPro, child) {
 
+                                      return GestureDetector(
+                                        onTap: () {
+                                          adminPro.setPetBottleFoc();
+                                          adminPro.fetchInitialCustomerConsumptionReport(
+                                              productCategory: adminPro.selectedProductFilter,
+                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+                                              fromPetBottleFoc: 'All',
+                                              foc: adminPro.selectedFocForReport,
+                                              mFoc: adminPro.selectedMFocForReport,
+                                              queryText: adminPro
+                                                  .customerConsumptionReportSearchQuery
+                                                  .text,
+                                              customerTypeQuery:
+                                              adminPro.selectedCustomerTypeForReport,
+                                              regionQuery:
+                                              adminPro.selectedRegionForCustomerReport,
+                                              routeQuery: adminPro.selectedRouteNoForReport,
+                                              serviceDay:
+                                              adminPro.selectedServiceDayForReport,
+                                              fromDate: adminPro.fromCustomerReportDate,
+                                              toDate: adminPro.toCustomerReportDate,
+                                              consumptionStatus:
+                                              adminPro.showConsumptionStatus);
+                                        },
+                                        child: Container(
+                                          width:180,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 15),
+                                          decoration: BoxDecoration(
+                                            color: adminPro.isPetBottleFocFilterClicked
+                                                ? blue3F9D
+                                                : whiteFFFF,
+                                            borderRadius: BorderRadius.circular(26),
+                                            border: Border.all(color: grey9B9B),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Center(
+                                            child: Text_Widget(
+                                              text: 'Pet bottle foc',
+                                              fontSize: 12,
+                                              color: adminPro.isPetBottleFocFilterClicked
+                                                  ? whiteFFFF
+                                                  : Colors.black,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  ),
+                                  SizedBox(width: 10,)
                                 ],
                               ),
                             ),
@@ -913,6 +999,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex - 1,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -928,6 +1016,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex + 1,
+                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,

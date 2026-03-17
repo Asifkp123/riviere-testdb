@@ -1,0 +1,217 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class CouponRedemptionReportModel {
+
+  int? serialNumber;
+
+  String billId;
+  String region;
+  String route;
+
+  String customerName;
+  String customerPhone;
+  String customerId;
+  String customerCategory;
+
+  DateTime? saleDate;
+
+  int totalCouponCount;
+  double totalCouponAmount;
+
+  List<CouponRedemptionDetailModel> coupons;
+
+  CouponRedemptionReportModel({
+    this.serialNumber,
+    required this.billId,
+    required this.region,
+    required this.route,
+    required this.customerName,
+    required this.customerPhone,
+    required this.customerId,
+    required this.customerCategory,
+    required this.saleDate,
+    required this.totalCouponCount,
+    required this.totalCouponAmount,
+    required this.coupons,
+  });
+
+  factory CouponRedemptionReportModel.fromMap(Map<String, dynamic> map) {
+
+    DateTime? getDate(dynamic ts) {
+      if (ts == null) return null;
+      if (ts is Timestamp) return ts.toDate();
+      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is DateTime) return ts;
+      return null;
+    }
+
+    /// Extract COUPON_DETAILS
+    List<CouponRedemptionDetailModel> couponList = [];
+
+    if (map["COUPON_DETAILS"] != null) {
+
+      List list = map["COUPON_DETAILS"];
+
+      for (var item in list) {
+
+        couponList.add(
+          CouponRedemptionDetailModel.fromMap(
+            Map<String, dynamic>.from(item),
+          ),
+        );
+      }
+    }
+
+    int totalQty = 0;
+    double totalAmount = 0;
+
+    for (var c in couponList) {
+      totalQty += c.redeemedCount;
+      totalAmount += c.totalAmount;
+    }
+
+    return CouponRedemptionReportModel(
+
+      billId: map["BILL_ID"] ?? "",
+
+      region: map["REGION"] ?? "",
+
+      route: map["ROUTE_NUMBER"] is List
+          ? (map["ROUTE_NUMBER"] as List).join(", ")
+          : map["ROUTE_NUMBER"] ?? "",
+
+      customerName: map["CUSTOMER_NAME"] ?? "",
+      customerId: map["CUSTOMER_ID"] ?? "",
+      customerCategory: map["CUSTOMER_CATEGORY"] ?? "",
+
+      customerPhone: map["CUSTOMER_PHONE"] ?? "",
+
+      saleDate: getDate(map["ADDED_BY_DATE"]),
+
+      totalCouponCount: totalQty,
+
+      totalCouponAmount: totalAmount,
+
+      coupons: couponList,
+    );
+  }
+}
+class CouponRedemptionDetailModel {
+
+  String couponId;
+  String couponName;
+
+  int redeemedCount;
+  double unitPrice;
+  double totalAmount;
+
+  CouponRedemptionDetailModel({
+    required this.couponId,
+    required this.couponName,
+    required this.redeemedCount,
+    required this.unitPrice,
+    required this.totalAmount,
+  });
+
+  factory CouponRedemptionDetailModel.fromMap(Map<String, dynamic> map) {
+
+    return CouponRedemptionDetailModel(
+
+      couponId: map["coupon_id"] ?? "",
+
+      couponName: map["coupon_name"] ?? "",
+
+      redeemedCount: (map["redeemed_count"] ?? 0).toInt(),
+
+      unitPrice: (map["leaf_price"] ?? 0).toDouble(),
+
+      totalAmount: (map["total_amount"] ?? 0).toDouble(),
+    );
+  }
+}
+
+///coupon issue model
+class CouponIssueDetailModel {
+  String couponName;
+  int quantity;
+
+  CouponIssueDetailModel({
+    required this.couponName,
+    required this.quantity,
+  });
+
+  factory CouponIssueDetailModel.fromMap(Map<String, dynamic> map) {
+    return CouponIssueDetailModel(
+      couponName: map["couponName"] ?? "",
+      quantity: (map["quantity"] ?? 0).toInt(),
+    );
+  }
+}
+class CouponIssueReportModel {
+  int? serialNumber;
+
+  String transferId;
+  String regionName;
+  String route;
+  String staff;
+  String staffType;
+  DateTime? transferDate;
+
+  List<CouponIssueDetailModel> coupons;
+
+  int totalQuantity;
+
+  CouponIssueReportModel({
+    this.serialNumber,
+    required this.transferId,
+    required this.regionName,
+    required this.route,
+    required this.staff,
+    required this.staffType,
+    required this.transferDate,
+    required this.coupons,
+    required this.totalQuantity,
+  });
+
+  factory CouponIssueReportModel.fromMap(Map<String, dynamic> map) {
+    DateTime? getDate(dynamic ts) {
+      if (ts == null) return null;
+      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is DateTime) return ts;
+      return null;
+    }
+
+    List<CouponIssueDetailModel> couponList = [];
+
+    /// 🔥 COUPONS MAP HANDLING
+    if (map["COUPONS"] != null && map["COUPONS"] is List) {
+      for (var item in map["COUPONS"]) {
+        if (item is Map) {
+          couponList.add(
+            CouponIssueDetailModel.fromMap(
+              Map<String, dynamic>.from(item),
+            ),
+          );
+        }
+      }
+    }
+
+    int totalQty = 0;
+    for (var c in couponList) {
+      totalQty += c.quantity;
+    }
+
+    return CouponIssueReportModel(
+      transferId: map["ID"] ?? "",
+      route: map["TRANSFER_TO_STAFF_ROUTE"] is List
+          ? (map["TRANSFER_TO_STAFF_ROUTE"] as List).join(", ")
+          : map["TRANSFER_TO_STAFF_ROUTE"] ?? "",
+      regionName: map["REGION_NAME"] ?? "",
+      staffType: map["TRANSFER_TO_STAFF_TYPE"] ?? "",
+      staff: map["TRANSFER_TO_STAFF_NAME"] ?? "",
+      transferDate: getDate(map["ADDED_DATE"]),
+      coupons: couponList,
+      totalQuantity: totalQty,
+    );
+  }
+}

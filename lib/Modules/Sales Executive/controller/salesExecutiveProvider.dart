@@ -777,6 +777,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     petBottleList[index].isSelected = true;
     petBottleList[index].salesCount = 1;
     petBottleList[index].plans = "One Time";
+    petBottleList[index].approvalStatus = "PENDING";
     notifyListeners();
   }
 
@@ -1698,6 +1699,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             TextEditingController(),
             price,
             map["RETURN_PRODUCT_ID"] ?? "",
+            map["APPROVAL_STATUS"] ?? "",
             map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
 
             // or preload a value if needed
@@ -2636,6 +2638,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           'PRICE': petBottle.price,
           'QUANTITY': petBottle.salesCount,
           'FOC_QUANTITY': petBottle.focCount,
+          'APPROVAL_STATUS': petBottle.approvalStatus == ''?'PENDING': petBottle.approvalStatus,
+          'ORIGINAL_PRICE': petBottle.fetchedPrice,
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
         };
@@ -3964,6 +3968,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             petBottleList[petIndex].salesCount = value.quantity;
             petBottleList[petIndex].plans = value.plans;
             petBottleList[petIndex].price = value.price;
+            petBottleList[petIndex].approvalStatus = value.approvalStatus;
             petBottleList[petIndex].priceController.text =
                 value.price.toString();
             petBottleList[petIndex].productSaleQuantity.text =
@@ -4000,7 +4005,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           petBottleList[petIndex].isSelected = true;
           petBottleList[petIndex].salesCount = value.quantity;
           petBottleList[petIndex].plans = value.plans;
-          petBottleList[petIndex].price = value.price;
+          petBottleList[petIndex].price = value.approvalStatus == 'PENDING'? value.originalPrice:value.price;
           petBottleList[petIndex].priceController.text = value.price.toStringAsFixed(2);
           petBottleList[petIndex].productSaleQuantity.text =
               value.quantity.toString();
@@ -4296,7 +4301,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       "PRODUCT_ID":
           fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
     };
-    print("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee $loginRegionId");
 
     for (var petBottle in petBottleList
         .where((product) => product.isSelected)
@@ -4312,7 +4316,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         'CATEGORY': petBottle.productCategory,
       };
     }
-    print("rhfffffffffff $loginRegionId");
 
     for (var accessories in accessoriesList
         .where((product) => product.isSelected)
@@ -4328,7 +4331,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         'RETURN_PRODUCT_ID': accessories.returnProductId,
       };
     }
-    print("likuyjthgrfsdfghjkjhgf $loginRegionId");
     //coupon map
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
       couponMap[coupon.couponId] = {
@@ -4373,18 +4375,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
 
-    print("trewdfrgthyjujhtgfedfghjj $customerId");
     await db
         .collection("ENQUIRIES")
         .doc(key)
         .set(enquiryMap, SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
-    print("sdfghj");
-    print(newCode);
 
     final queryCc = await db.collection("CUSTOMERS").doc(newCode).get();
     final oldData = queryCc.data();
-    print("qwertgh");
     final oldAdminType = oldData?["ADDED_ADMIN_TYPE"];
     print(oldAdminType);
     print("oldAdminType");
@@ -4941,14 +4939,22 @@ class SalesExecutiveProvider with ChangeNotifier {
     ///
 
     List<String> productCategories = [];
+    int petBottleFocCount = 0;
+
     if (salesMap["PRODUCTS"] != null && salesMap["PRODUCTS"] is Map) {
       final products = Map<String, dynamic>.from(salesMap["PRODUCTS"]);
 
       for (var entry in products.entries) {
         final productName = entry.key;
+        final productData = Map<String, dynamic>.from(entry.value);
 
         if (productName.trim().isNotEmpty) {
           productCategories.add(productName.trim());
+        }
+        /// ✅ PET BOTTLE FOC COUNT LOGIC
+        if ((productData["CATEGORY"] == "Pet Bottles") &&
+            ((productData["FOC"] ?? 0) > 0)) {
+          petBottleFocCount += (productData["FOC"] ?? 0) as int;
         }
       }
     }
@@ -4969,6 +4975,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     productCategories = productCategories.toSet().toList();
     salesMap["PRODUCT_CATEGORIES"] = productCategories;
     salesMap["PRODUCT_COUNT"] = productCategories.length;
+    salesMap["PET_BOTTLE_FOC_COUNT"] = petBottleFocCount;
+
 
     print("FINAL PRODUCT_CATEGORIES: $productCategories");
 

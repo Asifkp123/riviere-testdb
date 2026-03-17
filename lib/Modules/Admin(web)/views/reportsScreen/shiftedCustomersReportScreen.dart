@@ -25,12 +25,12 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
 
   List<String> headingsForShiftCustomer = [
     'SL',
-    'Region',
-    'Route',
+    'Previous Region',
+    'Previous Route',
     'Date&Time',
     'Staff Type',
     'Staff Name',
-    'Customer Type',
+    'Previous Customer Type',
     'Customer Name',
     'Customer ID',
     'Phone Number',
@@ -152,54 +152,68 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                           iconColor: const Color(0xff545454),
                                           width:130,
                                         ),
-                                        CustomDropdownButton(
-                                          options: adminPro.regionListForRepost,
-                                          initialValue: adminPro
-                                              .selectedRegionForCustomerReport,
-                                          hintText: "Region",
-                                          width: 120,
-                                          onSelected: (String value) =>
-                                              adminPro.onRegionChanged(value),
-                                        ),
-                                        CustomDropdownButton(
-                                          width:110,
-                                          key: ValueKey(adminPro
-                                              .selectedRegionForCustomerReport),
-                                          onChanged: (v) => adminPro
-                                              .setSelectedRouteForCustomerReport(
-                                              v ?? 'Route'),
-                                          hintText: "Route",
-                                          options: adminPro.getRoutesByRegion(
-                                              context,
-                                              adminPro
-                                                  .selectedRegionForCustomerReport),
-                                          onSelected: (String? selection) {
-                                            if (selection != null) {
-                                              adminPro
-                                                  .setSelectedRouteForCustomerReport(
-                                                  selection);
-                                            }
-                                          },
-                                        ),
-                                        CustomDropdownButton(
-                                          options:const [
-                                            'Customer Type',
-                                            'Residence Customer',
-                                            'Residence',
-                                            'Corporate customer',
-                                            'Watch Man',
-                                            'Shop',
-                                          ],
-                                          initialValue: adminPro.selectedCustomerTypeForReport,
-                                          hintText: "Customer Type",
-                                          width: 160,
-                                          onSelected: (String? selection) {
-                                            if (selection != null) {
-                                              adminPro.setSelecteedCustomerTypeForCustomerReport(
-                                                  selection);
-                                              print('Selected type: $selection');
-                                            }},
+                                        Consumer<AdminProvider>(
+                                            builder: (ctx,p,child) {
+                                            return CustomDropdownButton(
+                                              options: p.regionListForRepost,
+                                              initialValue: p
+                                                  .selectedRegionForCustomerReport,
+                                              hintText: "Previous Region",
+                                              width: 180,
+                                              onSelected: (String value) {
+                                                p.onRegionChanged(value);
+                                              }
 
+                                            );
+                                          }
+                                        ),
+                                        Consumer<AdminProvider>(
+                                            builder: (ctx,p,child) {
+                                            return CustomDropdownButton(
+                                              width:160,
+                                              key: ValueKey(p
+                                                  .selectedRegionForCustomerReport),
+                                              onChanged: (v) => p
+                                                  .setSelectedRouteForCustomerReport(
+                                                  v ?? 'Route'),
+                                              hintText: "Previous Route",
+                                              options: p.getRoutesByRegion(
+                                                  context,
+                                                  p
+                                                      .selectedRegionForCustomerReport),
+                                              onSelected: (String? selection) {
+                                                if (selection != null) {
+                                                  p
+                                                      .setSelectedRouteForCustomerReport(
+                                                      selection);
+                                                }
+                                              },
+                                            );
+                                          }
+                                        ),
+                                        Consumer<AdminProvider>(
+                                          builder: (ctx,p,child) {
+                                            return CustomDropdownButton(
+                                              options:const [
+                                                'Customer Type',
+                                                'Residence Customer',
+                                                'Residence',
+                                                'Corporate customer',
+                                                'Watch Man',
+                                                'Shop',
+                                              ],
+                                              initialValue: p.selectedCustomerTypeForReport==""?'':p.selectedCustomerTypeForReport,
+                                              hintText: "Previous Customer Type",
+                                              width: 230,
+                                              onSelected: (String? selection) {
+                                                if (selection != null) {
+                                                  adminPro.setSelecteedCustomerTypeForCustomerReport(
+                                                      selection);
+                                                  print('Selected type: $selection');
+                                                }},
+
+                                            );
+                                          }
                                         ),
 
 
@@ -221,7 +235,13 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                                             ),
                                       ),
                                       sizedBoxWT12,
-                                      RefreshButton(onTap: adminPro.refreshShiftedCustomerReport
+                                      Consumer<AdminProvider>(
+                                        builder: (ctx,ap,child) {
+                                          return RefreshButton(onTap: (){
+                                            ap.refreshShiftedCustomerReport();
+                                          }
+                                          );
+                                        }
                                       ),
                                       sizedBoxWT12,
                                       ExcelDownloadButton(onTap:(){
