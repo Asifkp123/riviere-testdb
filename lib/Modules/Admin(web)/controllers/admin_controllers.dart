@@ -32,6 +32,7 @@ import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/bennersModelClass.dart';
 import '../models/bulk_customers_model.dart';
+import '../models/coupon_redemption_model.dart';
 import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
@@ -25755,7 +25756,240 @@ void setPetBottle(){
     }
   }
 
+///coupon issue report
+  int couponIssueReportPageSize = 30;
 
+  int couponIssueReportCurrentPageIndex = 0;
+  int couponIssueReportTotalPages = 0;
+  int couponIssueReportDocCount = 0;
 
+  bool isLoadingCouponIssueReport = false;
 
+  TextEditingController couponIssueReportSearchQuery =
+  TextEditingController();
+
+  List<CouponIssueReportModel> couponIssueReportList = [];
+  List<CouponIssueReportModel> filterCouponIssueReportList = [];
+
+  void assignSerialNumbersCouponIssueReport(
+      List<CouponIssueReportModel> list, {
+        int start = 1,
+      }) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+
+  void _processFetchedDataForCouponIssueReport(
+      List<CouponIssueReportModel> results) {
+    couponIssueReportList = results;
+
+    filterCouponIssueReportList =
+    List<CouponIssueReportModel>.from(results);
+
+    notifyListeners();
+  }
+
+  static final SearchClient _couponIssueClient = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: '3852d20cc44049dec712715245540108',
+  );
+
+  Future<List<CouponIssueReportModel>> searchCouponIssueReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      List<String> filtersList = [];
+
+      /// ✅ 🔥 Mandatory Filters (Always Apply)
+      filtersList.add('TRANSFER_STATUS:"Approved"');
+      filtersList.add('TRANSFER_TYPE:"COUPON_TRANSFER"');
+
+      /// 🔹 Optional Filters
+      final filterableFields = {
+        'REGION_NAME':
+        (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+
+        'TRANSFER_TO_STAFF_ROUTE':
+        (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+
+        'TRANSFER_TO_STAFF_NAME':
+        (staffQuery == null || staffQuery == "Staff") ? null : staffQuery,
+
+        'TRANSFER_TO_STAFF_TYPE':
+        (staffType == null || staffType == "Staff Type") ? null : staffType,
+      };
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
+        }
+      });
+
+      /// 🔹 Date Filter
+      if (fromDate != null && toDate != null) {
+        filtersList.add(
+          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
+              'ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+        );
+      }
+
+      /// 🔹 Final Filters String
+      final filters = filtersList.join(' AND ');
+
+      print("Filters Sent: $filters");
+
+      /// 🔍 Algolia Search
+      final searchParams = SearchForHits(
+        indexName: 'stock transfer',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: couponIssueReportPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      SearchResponses response =
+      await _couponIssueClient.search(
+        searchMethodParams: SearchMethodParams(
+          requests: [searchParams],
+        ),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      /// 📊 Pagination Data
+      couponIssueReportDocCount = result['nbHits'] ?? hits.length;
+      couponIssueReportTotalPages = result['nbPages'] ?? 1;
+      couponIssueReportCurrentPageIndex = result['page'] ?? 0;
+
+      List<CouponIssueReportModel> results = [];
+
+      /// 🔄 Mapping Data
+      for (var hit in hits) {
+        final data = Map<String, dynamic>.from(hit as Map);
+
+        final model = CouponIssueReportModel.fromMap(data);
+
+        /// ❌ Skip empty coupon transfers
+        if (model.totalQuantity == 0) continue;
+
+        results.add(model);
+      }
+
+      return results;
+    } catch (e, st) {
+      print("Error in Coupon Issue Search: $e\n$st");
+      return [];
+    }
+  }
+
+  Future<void> fetchInitialCouponIssueReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingCouponIssueReport = true;
+    notifyListeners();
+
+    try {
+      couponIssueReportCurrentPageIndex = 0;
+
+      final results = await searchCouponIssueReport(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        staffQuery: staffQuery,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: 0,
+      );
+
+      assignSerialNumbersCouponIssueReport(results, start: 1);
+
+      _processFetchedDataForCouponIssueReport(results);
+    } catch (e) {
+      print("Error: $e");
+    } finally {
+      isLoadingCouponIssueReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCouponIssueReportAtPage(
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? routeQuery,
+        String? staffQuery,
+        String? staffType,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
+    if (pageIndex < 0 || pageIndex >= couponIssueReportTotalPages) return;
+
+    isLoadingCouponIssueReport = true;
+    notifyListeners();
+
+    try {
+      final results = await searchCouponIssueReport(
+        page: pageIndex,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        staffQuery: staffQuery,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
+
+      assignSerialNumbersCouponIssueReport(
+        results,
+        start: pageIndex * couponIssueReportPageSize + 1,
+      );
+
+      couponIssueReportCurrentPageIndex = pageIndex;
+
+      _processFetchedDataForCouponIssueReport(results);
+    } catch (e) {
+      print("Pagination error: $e");
+    } finally {
+      isLoadingCouponIssueReport = false;
+      notifyListeners();
+    }
+  }
+  void refreshCouponIssueReport() {
+
+    _selectedRouteNoForReport = '';
+    selectedRegionForCustomerReport = '';
+
+    _selectedCity = '';
+
+    selectedCustomerTypeForReport = '';
+    selectedStaffTypeReport = 'Staff Type';
+    selectedValueforreport = '';
+    selectedExecutive = '';
+    fromCustomerReportDate = null;
+    toCustomerReportDate = null;
+    couponIssueReportSearchQuery.clear();
+    couponIssueReportList.clear();
+    filterCouponIssueReportList.clear();
+    couponIssueReportCurrentPageIndex = 0;
+    couponIssueReportTotalPages = 0;
+    couponIssueReportDocCount = 0;
+    isLoadingCouponIssueReport = false;
+    notifyListeners();
+  }
 }
