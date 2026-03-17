@@ -3794,6 +3794,8 @@ class CashierProvider with ChangeNotifier {
   double saleByCouponAmount = 0.0;
   double lostBillsTotal = 0.0;
   double couponReceivedCash = 0.0;
+  double cashToCardTransfer = 0.0;
+  double cardToCashTransfer = 0.0;
   Future<void> fetchSeOrRouteSalesReport(
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false})
@@ -3804,7 +3806,7 @@ class CashierProvider with ChangeNotifier {
       return;
     }
     print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
-    // try {
+    try {
     cashierSalesReportAmountList.clear();
     cashierSalesReportCountList.clear();
     isFetchingSalesReport = true;
@@ -3836,6 +3838,8 @@ class CashierProvider with ChangeNotifier {
     saleByCouponAmount = 0;
     lostBillsTotal = 0;
     couponReceivedCash = 0;
+    cashToCardTransfer = 0.0;
+    cardToCashTransfer = 0.0;
     cashierSalesReportAmountList.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
@@ -4201,8 +4205,8 @@ class CashierProvider with ChangeNotifier {
     returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
     lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
     couponReceivedCash = (results[23].getSum('CASH') ?? 0).toDouble();
-    final double cashToCardTransfer = (results[24].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
-    final double cardToCashTransfer = (results[25].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+     cashToCardTransfer = (results[24].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+     cardToCashTransfer = (results[25].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
     print(
         '${totalSalesCouponAmount} NFKRFNKRFNKRFN $lostBillsTotal $startDate $endDate $userId');
     print(
@@ -4412,6 +4416,9 @@ class CashierProvider with ChangeNotifier {
     }
     isFetchingSalesReport = false;
     notifyListeners();
+    }catch (e) {
+    debugPrint("Error: $e");
+    }
     // } catch (e) {
     //   debugPrint("Error: $e");
     // }
@@ -20632,22 +20639,17 @@ class CashierProvider with ChangeNotifier {
     final cashierName = prefs.getString('userName') ?? "Unknown";
     final cashierId = prefs.getString('userId') ?? "Unknown";
     final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
-    final DateTime startDate =
-    DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-    final DateTime endDate = DateTime(
-        selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
 
     try {
       final String docId = DateTime.now().millisecondsSinceEpoch.toString();
       await db.collection('BILLS').doc(docId).set({
         'DOC_ID': docId,
         'ADDED_BY_ID': searchStaffId,
-        'ADDED_BY_DATE': DateTime.now(),
+        'ADDED_BY_DATE': Timestamp.fromDate(selectedDate),
         'TYPE': 'EXCESS_TRANSFER',
         'FROM_TYPE': 'CASH',
         'TO_TYPE': 'CARD',
         'TRANSFER_AMOUNT': cashExcessTransferAmount,
-        'DATE': Timestamp.fromDate(selectedDate),
         'STATUS': 'COMPLETED',
 
 
@@ -20699,12 +20701,11 @@ class CashierProvider with ChangeNotifier {
       await db.collection('BILLS').doc(docId).set({
         'DOC_ID': docId,
         'ADDED_BY_ID': searchStaffId,
-        'ADDED_BY_DATE': DateTime.now(),
+        'ADDED_BY_DATE': Timestamp.fromDate(selectedDate),
         'TYPE': 'EXCESS_TRANSFER',
         'FROM_TYPE': 'CARD',
         'TO_TYPE': 'CASH',
         'TRANSFER_AMOUNT': cardExcessTransferAmount,
-        'DATE': Timestamp.fromDate(selectedDate),
         'STATUS': 'COMPLETED',
 
 

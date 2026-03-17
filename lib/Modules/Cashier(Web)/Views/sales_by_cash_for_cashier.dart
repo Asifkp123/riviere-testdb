@@ -180,7 +180,6 @@ class SalesByCashForCashier extends StatelessWidget {
 
           Consumer<CashierProvider>(
             builder: (ctx, cashierPro, child) {
-              // Hide if ROUTE selected or not CASHIER screen
               if (cashierPro.isRouteReportSelected) return const SizedBox.shrink();
               if (fromWhere != "CASHIER") return const SizedBox.shrink();
 
@@ -255,9 +254,17 @@ class SalesByCashForCashier extends StatelessWidget {
                             InkWell(
                               onTap: () async {
                                 if (cashierPro.cashExcessAmountCt.text.trim().isEmpty) return;
+                                showDialog(
+                                  context: ctx,
+                                  barrierDismissible: false,
+                                  builder: (context) => const Center(
+                                    child: CircularProgressIndicator(color: blue2C3F),
+                                  ),
+                                );
                                 final bool success = await cashierPro.submitCashExcessToCard(
                                   cashierPro.selectedCashierDateTime,item
                                 );
+                                if (ctx.mounted) Navigator.pop(ctx);
                                 if (success && ctx.mounted) {
                                   ScaffoldMessenger.of(ctx).showSnackBar(
                                     SnackBar(

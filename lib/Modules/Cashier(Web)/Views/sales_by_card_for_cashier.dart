@@ -248,9 +248,17 @@ class SalesByCardForCashier extends StatelessWidget {
                             InkWell(
                               onTap: () async {
                                 if (cashierPro.cardExcessAmountCt.text.trim().isEmpty) return;
+                                showDialog(
+                                  context: ctx,
+                                  barrierDismissible: false,
+                                  builder: (context) => const Center(
+                                    child: CircularProgressIndicator(color: blue2C3F),
+                                  ),
+                                );
                                 final bool success = await cashierPro.submitCardExcessToCash(
                                   cashierPro.selectedCashierDateTime,item
                                 );
+                                if (ctx.mounted) Navigator.pop(ctx);
                                 if (success && ctx.mounted) {
                                   ScaffoldMessenger.of(ctx).showSnackBar(
                                     SnackBar(

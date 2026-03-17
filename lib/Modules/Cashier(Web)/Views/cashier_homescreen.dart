@@ -2549,7 +2549,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             Navigator.pop(context);
                                             callNext(
                                                 SalesByCashForCashier(
-                                                    fromWhere: 'CASHIER'),
+                                                    fromWhere: 'CASHIER',item: widget.searchedModel,),
                                                 context);
                                           } else if (index == 3) {
                                             print("khnvknvkjnvkj333");
@@ -2564,7 +2564,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             Navigator.pop(context);
                                             callNext(
                                                 SalesByCardForCashier(
-                                                    fromWhere: 'CASHIER'),
+                                                    fromWhere: 'CASHIER',item: widget.searchedModel,),
                                                 context);
                                           } else if (index == 4) {
                                             print("jnfkjrnenferf");
