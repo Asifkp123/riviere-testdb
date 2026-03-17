@@ -729,29 +729,29 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 adminPro.fetchInitialDepositReport();
               },
             ),
-            // ReportSidebarItemForAdmin(
-            //   label: 'Shifted Customers Report',
-            //   selected: sidebarProvider.selectedReportIndex == 5,
-            //   onTap: () {
-            //     adminPro.refreshShiftedCustomerReport();
-            //     sidebarProvider.setSelectedReportIndex(5);
-            //   },
-            // ),
+            ReportSidebarItemForAdmin(
+              label: 'Shifted Customers Report',
+              selected: sidebarProvider.selectedReportIndex == 6,
+              onTap: () {
+                adminPro.refreshShiftedCustomerReport();
+                sidebarProvider.setSelectedReportIndex(6);
+              },
+            ),
             ReportSidebarItemForAdmin(
                 label: 'Daily Sales Report',
-                selected: sidebarProvider.selectedReportIndex == 6,
+                selected: sidebarProvider.selectedReportIndex == 7,
                 onTap: () {
-                  sidebarProvider.setSelectedReportIndex(6);
+                  sidebarProvider.setSelectedReportIndex(7);
                   adminPro.selectDailySalesReportDate = DateTime.now();
                   adminPro.fetchAllRegionsDeliveriesCount(
                       adminPro.selectDailySalesReportDate!);
                 }),
             ReportSidebarItemForAdmin(
                 label: 'New Enquiries Report',
-                selected: sidebarProvider.selectedReportIndex == 7,
+                selected: sidebarProvider.selectedReportIndex == 8,
                 onTap: () {
                   adminPro.refreshNewEnquiryReport();
-                  sidebarProvider.setSelectedReportIndex(7);
+                  sidebarProvider.setSelectedReportIndex(8);
                 }),
             // ReportSidebarItemForAdmin(
             //   label: 'New Refferals Report',
@@ -769,9 +769,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
             // ),
             ReportSidebarItemForAdmin(
               label: 'Complaints Report',
-              selected: sidebarProvider.selectedReportIndex == 8,
+              selected: sidebarProvider.selectedReportIndex == 9,
               onTap: () {
-                sidebarProvider.setSelectedReportIndex(8);
+                sidebarProvider.setSelectedReportIndex(9);
                 adminPro.clearComplaintsReports();
                 context
                     .read<CustomerCareWebMainProvider>()
@@ -788,16 +788,20 @@ class ReportSidebarForAdmin extends StatelessWidget {
             // ),
             ReportSidebarItemForAdmin(
                 label: 'Coupon Customers Report',
-                selected: sidebarProvider.selectedReportIndex == 9,
+                selected: sidebarProvider.selectedReportIndex == 10,
                 onTap: () {
-                  sidebarProvider.setSelectedReportIndex(9);
+                  sidebarProvider.setSelectedReportIndex(10);
                   reportsPro.refreshCouponCustomerReport(adminPro);
                 }),
-            // ReportSidebarItemForAdmin(
-            //   label: 'Coupon Redemption Report',
-            //   selected: sidebarProvider.selectedReportIndex == 13,
-            //   onTap: () => sidebarProvider.setSelectedReportIndex(13),
-            // ),
+            ReportSidebarItemForAdmin(
+              label: 'Coupon Redemption Report',
+              selected: sidebarProvider.selectedReportIndex == 11,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(11);
+                adminPro.refreshCouponRedemptionReport(reportsPro);
+
+              }
+            ),
             // ReportSidebarItemForAdmin(
             //   label: 'Coupon Issue Report',
             //   selected: sidebarProvider.selectedReportIndex == 14,
@@ -805,16 +809,16 @@ class ReportSidebarForAdmin extends StatelessWidget {
             // ),
             ReportSidebarItemForAdmin(
                 label: 'DSR Clearance Report',
-                selected: sidebarProvider.selectedReportIndex == 10,
+                selected: sidebarProvider.selectedReportIndex == 12,
                 onTap: () {
-                  sidebarProvider.setSelectedReportIndex(10);
+                  sidebarProvider.setSelectedReportIndex(12);
                   reportsPro.clearDsrClearanceFilters(adminPro);
                 }),
             ReportSidebarItemForAdmin(
               label: 'Store Report',
-              selected: sidebarProvider.selectedReportIndex == 11,
+              selected: sidebarProvider.selectedReportIndex == 13,
               onTap: () {
-                sidebarProvider.setSelectedReportIndex(11);
+                sidebarProvider.setSelectedReportIndex(13);
                 adminPro2.calculateTotalPages();
 
                 adminPro2.calculateTotalPagesInvetry('Inventory In');
@@ -830,9 +834,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ),
             ReportSidebarItemForAdmin(
               label: 'Lost Adjustment Report',
-              selected: sidebarProvider.selectedReportIndex == 12,
+              selected: sidebarProvider.selectedReportIndex == 14,
               onTap: () {
-                sidebarProvider.setSelectedReportIndex(12);
+                sidebarProvider.setSelectedReportIndex(14);
                 reportsPro.refreshLostAdjustmentReport(adminPro);
 
                 // sidebarProvider.setSelectedIndex(3);

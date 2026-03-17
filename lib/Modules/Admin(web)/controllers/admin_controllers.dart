@@ -16,6 +16,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
@@ -16726,22 +16727,23 @@ print("waterPrice124");
     notifyListeners();
 
     try {
-      if (isPetBottleFilterClicked) {
-        // Local pagination for pet bottle customers
-        int start = pageIndex * customersPageSize;
-        int end = (pageIndex + 1) * customersPageSize;
-        if (end > fullPetBottleCustomersReportList.length) {
-          end = fullPetBottleCustomersReportList.length;
-        }
-
-        final results = fullPetBottleCustomersReportList.sublist(start, end);
-        assignSerialNumbers(
-          results,
-          start: pageIndex * customersPageSize + 1,
-        );
-        customersCurrentPageIndex = pageIndex;
-        _processFetchedDataForCustomers(results);
-      } else {
+      // if (isPetBottleFilterClicked) {
+      //   // Local pagination for pet bottle customers
+      //   int start = pageIndex * customersPageSize;
+      //   int end = (pageIndex + 1) * customersPageSize;
+      //   if (end > fullPetBottleCustomersReportList.length) {
+      //     end = fullPetBottleCustomersReportList.length;
+      //   }
+      //
+      //   final results = fullPetBottleCustomersReportList.sublist(start, end);
+      //   assignSerialNumbers(
+      //     results,
+      //     start: pageIndex * customersPageSize + 1,
+      //   );
+      //   customersCurrentPageIndex = pageIndex;
+      //   _processFetchedDataForCustomers(results);
+      // }
+      // else {
         // Normal Algolia pagination
         final results = await searchAllCustomers(
           page: pageIndex,
@@ -16767,7 +16769,7 @@ print("waterPrice124");
         customersCurrentPageIndex = pageIndex;
 
         _processFetchedDataForCustomers(results);
-      }
+      // }
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
     } finally {
@@ -16793,6 +16795,7 @@ print("waterPrice124");
   );
 
   Future<List<CustomerReportModel>> searchAllCustomers({
+
     String? fromWhere,
     String? fromPetBottle,
     String? queryText,
@@ -17080,22 +17083,22 @@ print("searchParams");
     notifyListeners();
 
     try {
-      if (isPetBottleFilterClicked) {
-        // Local pagination for pet bottle customers
-        int start = pageIndex * newEnquiryPageSize;
-        int end = (pageIndex + 1) * newEnquiryPageSize;
-        if (end > fullPetBottleNewEnquiryReportList.length) {
-          end = fullPetBottleNewEnquiryReportList.length;
-        }
-
-        final results = fullPetBottleNewEnquiryReportList.sublist(start, end);
-        assignNewEnquirySerialNumbers(
-          results,
-          start: pageIndex * newEnquiryPageSize + 1,
-        );
-        newEnquiryCurrentPageIndex = pageIndex;
-        _processFetchedDataForNewEnquiry(results);
-      } else {
+      // if (isPetBottleFilterClicked) {
+      //   // Local pagination for pet bottle customers
+      //   int start = pageIndex * newEnquiryPageSize;
+      //   int end = (pageIndex + 1) * newEnquiryPageSize;
+      //   if (end > fullPetBottleNewEnquiryReportList.length) {
+      //     end = fullPetBottleNewEnquiryReportList.length;
+      //   }
+      //
+      //   final results = fullPetBottleNewEnquiryReportList.sublist(start, end);
+      //   assignNewEnquirySerialNumbers(
+      //     results,
+      //     start: pageIndex * newEnquiryPageSize + 1,
+      //   );
+      //   newEnquiryCurrentPageIndex = pageIndex;
+      //   _processFetchedDataForNewEnquiry(results);
+      // } else {
         // Normal Algolia pagination
         final results = await searchNewEnquiry(
           fromPetBottle: fromPetBottle,
@@ -17117,7 +17120,7 @@ print("searchParams");
         );
         newEnquiryCurrentPageIndex = pageIndex;
         _processFetchedDataForNewEnquiry(results);
-      }
+      // }
     } catch (e) {
       print("Error fetching Enquiry Algolia page $pageIndex: $e");
     } finally {
@@ -17737,7 +17740,21 @@ print("searchParams");
     isUsingShiftedCustomerAlgolia = false;
     notifyListeners();
   }
-
+  void refreshCouponRedemptionReport(ReportsProvider adminPro) {
+    selectedRegionForCustomerReport = '';
+    _selectedRouteNoForReport = '';
+    selectedCustomerTypeForReport = '';
+    fromEnquiryReportDate = null;
+    toEnquiryReportDate = null;
+    adminPro.couponRedemptionReportSearchQuery.clear();
+    adminPro.couponRedemptionReportList.clear();
+    adminPro.filterCouponRedemptionReportList.clear();
+    adminPro.couponRedemptionReportCurrentPageIndex = 0;
+    adminPro.couponRedemptionReportTotalPages = 0;
+    adminPro.couponRedemptionReportDocCount = 0;
+    adminPro.isUsingAlgoliaForCouponRedemptionReport = false;
+    notifyListeners();
+  }
   ///daily sales report
 
   Future<RegionDeliverySummary> fetchRegionDeliveriesCount(
@@ -18366,6 +18383,7 @@ String _searchQuery='';
 
   ///fetch customer details report
   Future<void> fetchInitialCustomersDetailsReport({
+    String? fromPetBottle,
     String? regionQuery,
     String? routeNumber,
     String? customerTypeQuery,
@@ -18398,6 +18416,7 @@ String _searchQuery='';
         customersCurrentPageIndex = 0;
 
         final results = await searchAllCustomers(
+          fromPetBottle: fromPetBottle,
           regionQuery: regionQuery,
           routeNumber: routeNumber,
           customerTypeQuery: customerTypeQuery,
@@ -18422,7 +18441,9 @@ String _searchQuery='';
 
   Future<void> fetchCustomersDetailsAtPage(
     int pageIndex, {
-    String? regionQuery,
+        String? fromPetBottle,
+
+        String? regionQuery,
     String? routeNumber,
     String? customerTypeQuery,
     String? queryText,
@@ -18436,24 +18457,25 @@ String _searchQuery='';
     notifyListeners();
 
     try {
-      if (isPetBottleFilterClicked) {
-        // Local pagination for pet bottle customers
-        int start = pageIndex * customersPageSize;
-        int end = (pageIndex + 1) * customersPageSize;
-        if (end > fullPetBottleCustomersReportList.length) {
-          end = fullPetBottleCustomersReportList.length;
-        }
-
-        final results = fullPetBottleCustomersReportList.sublist(start, end);
-        assignSerialNumbers(
-          results,
-          start: pageIndex * customersPageSize + 1,
-        );
-        customersCurrentPageIndex = pageIndex;
-        _processFetchedDataForCustomers(results);
-      } else {
+      // if (isPetBottleFilterClicked) {
+      //   // Local pagination for pet bottle customers
+      //   int start = pageIndex * customersPageSize;
+      //   int end = (pageIndex + 1) * customersPageSize;
+      //   if (end > fullPetBottleCustomersReportList.length) {
+      //     end = fullPetBottleCustomersReportList.length;
+      //   }
+      //
+      //   final results = fullPetBottleCustomersReportList.sublist(start, end);
+      //   assignSerialNumbers(
+      //     results,
+      //     start: pageIndex * customersPageSize + 1,
+      //   );
+      //   customersCurrentPageIndex = pageIndex;
+      //   _processFetchedDataForCustomers(results);
+      // } else {
         // Normal Algolia pagination
         final results = await searchAllCustomers(
+          fromPetBottle: fromPetBottle,
           page: pageIndex,
           regionQuery: regionQuery,
           routeNumber: routeNumber,
@@ -18466,7 +18488,7 @@ String _searchQuery='';
         customersCurrentPageIndex = pageIndex;
 
         _processFetchedDataForCustomers(results);
-      }
+      // }
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
     } finally {
@@ -23956,23 +23978,23 @@ String _searchQuery='';
     notifyListeners();
 
     try {
-      if (isPetBottleFilterClicked) {
-        // Local pagination for pet bottle customers
-        int start = pageIndex * customerConsumptionReportPageSize;
-        int end = (pageIndex + 1) * customerConsumptionReportPageSize;
-        if (end > fullPetBottleCustomerConsumptionReportList.length) {
-          end = fullPetBottleCustomerConsumptionReportList.length;
-        }
-
-        final results = fullPetBottleCustomerConsumptionReportList.sublist(start, end);
-        assignSerialNumbersCustomerConsumptionReport(
-          results,
-          start: pageIndex * customerConsumptionReportPageSize + 1,
-        );
-
-        customerConsumptionReportCurrentPageIndex = pageIndex;
-        _processFetchedDataForCustomerConsumptionReport(results);
-      } else {
+      // if (isPetBottleFilterClicked) {
+      //   // Local pagination for pet bottle customers
+      //   int start = pageIndex * customerConsumptionReportPageSize;
+      //   int end = (pageIndex + 1) * customerConsumptionReportPageSize;
+      //   if (end > fullPetBottleCustomerConsumptionReportList.length) {
+      //     end = fullPetBottleCustomerConsumptionReportList.length;
+      //   }
+      //
+      //   final results = fullPetBottleCustomerConsumptionReportList.sublist(start, end);
+      //   assignSerialNumbersCustomerConsumptionReport(
+      //     results,
+      //     start: pageIndex * customerConsumptionReportPageSize + 1,
+      //   );
+      //
+      //   customerConsumptionReportCurrentPageIndex = pageIndex;
+      //   _processFetchedDataForCustomerConsumptionReport(results);
+      // } else {
         // Normal Algolia pagination
         final results = await searchAllCustomerConsumptionReport(
           page: pageIndex,
@@ -23999,7 +24021,7 @@ String _searchQuery='';
 
         customerConsumptionReportCurrentPageIndex = pageIndex;
         _processFetchedDataForCustomerConsumptionReport(results);
-      }
+      // }
     } catch (e) {
       print("Error fetching CustomerConsumption report page $pageIndex: $e");
     } finally {
