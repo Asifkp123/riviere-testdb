@@ -641,6 +641,7 @@ class DepositReportModel {
 /// ================= PRODUCT MODEL =================
 class ProductModel {
   String name;
+  int foc;
   String category;
   String imageUrl;
   int price;
@@ -650,6 +651,7 @@ class ProductModel {
 
   ProductModel({
     required this.name,
+    required this.foc,
     required this.category,
     required this.imageUrl,
     required this.price,
@@ -661,6 +663,7 @@ class ProductModel {
   factory ProductModel.fromMap(Map<String, dynamic> map) {
     return ProductModel(
       name: map["NAME"] ?? '',
+      foc: map["FOC"] ?? 0,
       category: map["CATEGORY"] ?? '',
       imageUrl: map["IMAGE_URL"] ?? '',
       price: (map["PRICE"] ?? 0).toInt(),
@@ -771,6 +774,7 @@ class CustomerConsumptionReportModel {
   // ✅ New fields
   List<String> productCategories;
   int productCount;
+  int petBottleFocCount;
 
   FiveGallonBottleModelNew? fiveGallonBottle;
   List<ProductModel> products;
@@ -797,6 +801,7 @@ class CustomerConsumptionReportModel {
     required this.mFocBottles,
     required this.productCategories, // ✅
     required this.productCount,       // ✅
+    required this.petBottleFocCount,       // ✅
     required this.fiveGallonBottle,
     required this.products,
     required this.coupons,
@@ -884,6 +889,7 @@ class CustomerConsumptionReportModel {
 
 
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
+      petBottleFocCount: (map["PET_BOTTLE_FOC_COUNT"] ?? 0).toInt(),
 
       fiveGallonBottle: fiveGallon,
       products: productList,
