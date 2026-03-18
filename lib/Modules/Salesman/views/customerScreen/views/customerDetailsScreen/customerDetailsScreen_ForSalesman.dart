@@ -944,9 +944,20 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       return InkWell(
                         onTap: () {
                           print("testttt");
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(
+                            day.subtract(const Duration(days: 180)).year,
+                            day.subtract(const Duration(days: 180)).month,
+                            day.subtract(const Duration(days: 180)).day,
+                          );
+                          // DateTime firstDate =
+                          //     DateTime(day.year, day.month, day.day);
+                          DateTime endDate = DateTime(
+                              day.year, day.month, day.day, 23, 59, 59, 999);
+                          customerPro.defaultSalesDate(firstDate,endDate);
                           customerPro
-                              .fetchCustomerActivities(customerData.customerId);
-                          callNext(const CustomerDetailsActivity(), context);
+                              .fetchCustomerActivities(customerData.customerId,startDate: firstDate,endDate: endDate);
+                          callNext( CustomerDetailsActivity(from: "SalesMan",customerId: customerData.customerId,), context);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -978,12 +989,17 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       return InkWell(
                         onTap: () {
                           DateTime day = DateTime.now();
-                          DateTime firstDate =
-                              DateTime(day.year, day.month, day.day);
+                          DateTime firstDate = DateTime(
+                            day.subtract(const Duration(days: 180)).year,
+                            day.subtract(const Duration(days: 180)).month,
+                            day.subtract(const Duration(days: 180)).day,
+                          );
+                          // DateTime firstDate =
+                          //     DateTime(day.year, day.month, day.day);
                           DateTime endDate = DateTime(
                               day.year, day.month, day.day, 23, 59, 59, 999);
                           // CT1745991290047
-                          customerPro.defaultSalesDate(day);
+                          customerPro.defaultSalesDate(firstDate,endDate);
                           customerPro.fetchSalesForCustomer(
                               customerData.customerId, firstDate, endDate);
                           callNext(
@@ -5417,9 +5433,20 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                       return InkWell(
                         onTap: () {
                           print("testttt");
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(
+                            day.subtract(const Duration(days: 180)).year,
+                            day.subtract(const Duration(days: 180)).month,
+                            day.subtract(const Duration(days: 180)).day,
+                          );
+                          // DateTime firstDate =
+                          //     DateTime(day.year, day.month, day.day);
+                          DateTime endDate = DateTime(
+                              day.year, day.month, day.day, 23, 59, 59, 999);
+                          customerPro.defaultSalesDate(firstDate,endDate);
                           customerPro
-                              .fetchCustomerActivities(customerData.customerId);
-                          callNext(const CustomerDetailsActivity(), context);
+                              .fetchCustomerActivities(customerData.customerId,startDate: firstDate,endDate: endDate);
+                          callNext( CustomerDetailsActivity(customerId:customerData.customerId ,from: "SalesManager",), context);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -5451,12 +5478,20 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                       return InkWell(
                         onTap: () {
                           DateTime day = DateTime.now();
-                          DateTime firstDate =
-                              DateTime(day.year, day.month, day.day);
+                          DateTime firstDate = DateTime(
+                            day.subtract(const Duration(days: 180)).year,
+                            day.subtract(const Duration(days: 180)).month,
+                            day.subtract(const Duration(days: 180)).day,
+                          );
+
+// end of today
+
+                          // DateTime firstDate =
+                          //     DateTime(day.year, day.month, day.day);
                           DateTime endDate = DateTime(
                               day.year, day.month, day.day, 23, 59, 59, 999);
                           // CT1745991290047
-                          customerPro.defaultSalesDate(day);
+                          customerPro.defaultSalesDate(firstDate,endDate);
                           customerPro.fetchSalesForCustomer(
                               customerData.customerId, firstDate, endDate);
                           callNext(

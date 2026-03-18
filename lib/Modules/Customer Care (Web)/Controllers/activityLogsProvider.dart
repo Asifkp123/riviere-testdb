@@ -246,8 +246,8 @@ class ActivityLogsProvider with ChangeNotifier {
       );
 
     }else{
-      fromDate = null;
-      toDate = null;
+      fromDate = DateTime.now().subtract(const Duration(days: 180));
+      toDate = DateTime.now();
     }
     print(fromDate);
     print(toDate);
@@ -294,8 +294,8 @@ class ActivityLogsProvider with ChangeNotifier {
   void selectMonth(String month) {
     selectedMonth = month;
     if (selectedMonth == "Select Month") {
-      fromDate = null;
-      toDate = null;
+      fromDate = DateTime.now().subtract(const Duration(days: 180));
+      toDate = DateTime.now();
     } else {
       int monthIndex = _getMonthIndex(month);
       fromDate = DateTime(DateTime.now().year, monthIndex, 1);
@@ -1226,8 +1226,8 @@ notifyListeners();
     print("======= RESETTING FILTERS =======");
 
     // Reset date filters
-    fromDate = null;
-    toDate = null;
+    fromDate = DateTime.now().subtract(const Duration(days: 180));
+    toDate = DateTime.now();
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
 
@@ -2268,8 +2268,12 @@ notifyListeners();
 
   void resetFilterActivityLogsFilters() {
     isActivityLogsFilterActive = false;
-    toDate = null;
-    fromDate = null;
+    DateTime day = DateTime.now();
+    DateTime firstDate = day.subtract(const Duration(days:180));
+    // DateTime firstDate =
+    //     DateTime(day.year, day.month, day.day);
+    toDate = firstDate;
+    fromDate = day;
 notifyListeners();
   }
 
