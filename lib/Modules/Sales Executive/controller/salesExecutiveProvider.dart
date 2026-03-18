@@ -2434,7 +2434,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] =
         isExistingCustomer ? "YES" : "NO";
+    enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
     if (isCreditCustomer) {
       enquiryMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
@@ -3093,7 +3095,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       discountRequestMap["CUSTOMER_EXISTING_CUSTOMER"] =
           isExistingCustomer ? "YES" : "NO";
+      discountRequestMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       discountRequestMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+
       discountRequestMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       if (isCreditCustomer) {
         discountRequestMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
@@ -3493,7 +3497,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] =
         isExistingCustomer ? "YES" : "NO";
+    enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
     if (isCreditCustomer) {
       enquiryMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
@@ -4276,6 +4282,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CUSTOMER_STATUS"] = "ACTIVE";
     enquiryMap["NEW_REGISTERED"] = "FALSE";
     enquiryMap["RECENTLY_ADDED"] = "YES";
+    enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+
     enquiryMap["TOTAL_AMOUNT"] = saleGrandTotalAmount;
     enquiryMap["VAT_AMOUNT"] = vatValue;
     enquiryMap["CUSTOMER_TAX_CATEGORY"] = customerVatType;
@@ -4480,6 +4488,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["SALE_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
     enquiryMap["ENQUIRY_STATUS"] = "SALE";
     enquiryMap["TOTAL_AMOUNT"] = 0;
+    enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+
     // enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
     int deposit = int.tryParse(existingDepositCt.text) ?? 0;
     int facility = int.tryParse(existingFacilityCt.text) ?? 0;
@@ -4672,6 +4682,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
     salesMap["COUPON_DATA"] = couponMap;
+    salesMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+
     // Total coupon units from multi-selection
     int totalCouponUnitsNew = selectedCoupons.fold(
       0,
