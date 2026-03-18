@@ -23,10 +23,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Models/productModel.dart';
 import '../../../../../../Services/PrefsHelper.dart';
+import '../../../../models/customerDetailsModel.dart';
 
 ///new screen
 class AddProductScreen_AddEnquirySE extends StatelessWidget {
-  const AddProductScreen_AddEnquirySE({super.key});
+  final CustomerDetailsModel? customerData;
+  const AddProductScreen_AddEnquirySE({super.key,this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -44,9 +46,9 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
           title: 'Add Product',
           backgroundColor: whiteFFFF,
           onBackPressed: () {
-            homeProvider.resetInvalidPrices();
+            homeProvider.resetInvalidPrices(customerData!);
             Navigator.pop(context);
-            homeProvider.clearProductsSelection();
+            homeProvider.clearProductsSelection(customerData!);
             homeProvider.calculateOrderTotal(context);
           },
           //height: 50,
@@ -78,7 +80,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                     width: double.maxFinite,
                     text: "Continue",
                     onPressed: () {
-                      homeProvider.resetInvalidPrices();
+                      homeProvider.resetInvalidPrices(customerData!);
                       Navigator.pop(context);
                       provider.salesPaymentType.clear();
                       provider.calculateOrderTotal(context);
