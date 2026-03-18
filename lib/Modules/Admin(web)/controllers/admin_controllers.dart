@@ -16390,6 +16390,8 @@ print("waterPrice124");
     DateTime? toDate,
     String? foc,
     String? mFoc,
+    String? fromPetFoc,
+    String? fromPetBottle,
   }) {
     return [
       queryText,
@@ -16402,7 +16404,7 @@ print("waterPrice124");
       dsrBottlesQuery,
       fromDate,
       toDate,
-      foc,mFoc
+      foc,mFoc,fromPetFoc,fromPetBottle,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -16630,6 +16632,7 @@ print("waterPrice124");
   Future<void> fetchInitialCustomersReport({
     String? fromWhere,
     String? fromPetBottle,
+    String? fromPetBottleFoc,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -16660,6 +16663,8 @@ print("waterPrice124");
         toDate: toDate,
         mFoc: mFoc,
         foc: foc,
+        fromPetFoc: fromPetBottleFoc,
+        fromPetBottle: fromPetBottle,
 
       );
 
@@ -16677,6 +16682,7 @@ print("waterPrice124");
         final results = await searchAllCustomers(
           fromWhere: fromWhere,
           fromPetBottle: fromPetBottle,
+          fromPetBottleFoc: fromPetBottleFoc,
           queryText: queryText,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
@@ -16707,6 +16713,7 @@ print("waterPrice124");
     int pageIndex, {
     String? fromWhere,
     String? fromPetBottle,
+    String? fromPetBottleFoc,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -16750,6 +16757,7 @@ print("waterPrice124");
           queryText: queryText,
           fromWhere: fromWhere,
           fromPetBottle: fromPetBottle,
+          fromPetBottleFoc: fromPetBottleFoc,
           routeNumber: routeNumber,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
@@ -16798,6 +16806,7 @@ print("waterPrice124");
 
     String? fromWhere,
     String? fromPetBottle,
+    String? fromPetBottleFoc,
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -16862,6 +16871,11 @@ print("waterPrice124");
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
 
+      if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+        if (fromPetBottleFoc == "All") {
+          filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
+        }
+      }
       // Step 3: Generate filters
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
@@ -16968,6 +16982,8 @@ print("searchParams");
     DateTime? toDate,
     String? foc,
     String? mFoc,
+    String? fromPetFoc,
+    String? fromPetBottle,
   }) {
     return [
       queryText,
@@ -16977,7 +16993,7 @@ print("searchParams");
       routeNumber,
       staffType,
       fromDate,
-      toDate,foc,mFoc
+      toDate,foc,mFoc,fromPetFoc,fromPetBottle
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -16997,7 +17013,7 @@ print("searchParams");
   Future<void> fetchInitialNewEnquiryReport({
     String? queryText,
     String? fromPetBottle,
-
+    String? fromPetBottleFoc,
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
@@ -17023,6 +17039,8 @@ print("searchParams");
         toDate: toDate,
         mFoc: mFoc,
         foc: foc,
+        fromPetFoc: fromPetBottleFoc,
+        fromPetBottle: fromPetBottle,
       );
 
       if (!hasFilters) {
@@ -17038,6 +17056,7 @@ print("searchParams");
 
         final results = await searchNewEnquiry(
           fromPetBottle: fromPetBottle,
+          fromPetBottleFoc: fromPetBottleFoc,
           queryText: queryText,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
@@ -17066,7 +17085,8 @@ print("searchParams");
     int pageIndex, {
     String? queryText,
     String? regionQuery,
-            String? fromPetBottle,
+     String? fromPetBottle,
+     String? fromPetBottleFoc,
         String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
@@ -17106,6 +17126,7 @@ print("searchParams");
           queryText: queryText,
           routeNumber: routeNumber,
           regionQuery: regionQuery,
+          fromPetBottleFoc: fromPetBottleFoc,
           salesExecutiveQuery: salesExecutiveQuery,
           customerTypeQuery: customerTypeQuery,
           staffType: staffType,
@@ -17132,6 +17153,8 @@ print("searchParams");
 //enquiry search and filter function
   Future<List<NewEnquiryReportModel>> searchNewEnquiry({
       String? fromPetBottle,
+    String? fromPetBottleFoc,
+
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -17166,7 +17189,11 @@ print("searchParams");
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
-
+      if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+        if (fromPetBottleFoc == "All") {
+          filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
+        }
+      }
       /// ✅ FOC FILTER
       if (foc != null && foc != "FOC") {
         if (foc == "All") {
@@ -23922,7 +23949,6 @@ String _searchQuery='';
         consumptionStatus: consumptionStatus,
         fromPetFoc: fromPetBottleFoc,
         fromPetBottle: fromPetBottle,
-
       );
 
       if (!hasFilters) {
@@ -24110,7 +24136,8 @@ String _searchQuery='';
         } else {
           filtersList.add('FOC_BOTTLES:"$foc"');
         }
-      }  if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
         if (fromPetBottleFoc == "All") {
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
