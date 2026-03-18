@@ -2549,7 +2549,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             Navigator.pop(context);
                                             callNext(
                                                 SalesByCashForCashier(
-                                                    fromWhere: 'CASHIER'),
+                                                    fromWhere: 'CASHIER',item: widget.searchedModel,),
                                                 context);
                                           } else if (index == 3) {
                                             print("khnvknvkjnvkj333");
@@ -2564,7 +2564,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             Navigator.pop(context);
                                             callNext(
                                                 SalesByCardForCashier(
-                                                    fromWhere: 'CASHIER'),
+                                                    fromWhere: 'CASHIER',item: widget.searchedModel,),
                                                 context);
                                           } else if (index == 4) {
                                             print("jnfkjrnenferf");
@@ -3548,8 +3548,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                         builder: (context25,
                                                             cashierPro, child) {
                                                       return Text_Widget(
-                                                        text:
-                                                            "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
+                                                        // text: "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs()).toStringAsFixed(2)} AED",
+                                                        text: "${((cashierPro.totalSalesByCashAmount + cashierPro.couponReceivedCash + cashierPro.shortageAmount) - cashierPro.depositReturnedAmount.abs() - cashierPro.cashExcessTransferAmount + cashierPro.cardExcessTransferAmount).toStringAsFixed(2)} AED",
                                                         fontSize: 20,
                                                         fontweight: wt600,
                                                         color: whiteFFFF,

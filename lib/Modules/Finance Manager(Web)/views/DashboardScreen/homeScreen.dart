@@ -7,35 +7,12 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManage
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/payment_history.dart';
-// import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/Views/couponBookDetailScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/corporateCustomerDetailScreen.dart';
-// import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/couponBookDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/dashboardSection.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/maintananceChargeDetailScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/penaltyDetailScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByCardDetailScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByCashDetailScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByCreditScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByOfflineCuponDetailScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByOnlineDetailScreen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/totalReceivedAmountScreenForFM.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/totalSalesAmountDetailScreenForFM.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/sideBar.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/head_cashiers_home.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/head_cashiers_info.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_recieved_amount_all.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/companyAdjustmentDetailScreenHC.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/corporateCustomerDetailScreenHC.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/maintananceChargeDetailScreenHC.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/penaltyDetailScreenHC.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/salesByCardDetailScreenHC.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/salesByCashDetailScreenHC.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/salesByOnlineDetailScreenHC.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -59,7 +36,6 @@ import '../credit_settlement.dart';
 import '../finance_routes.dart';
 import '../finance_settlement_report.dart';
 import '../head_cashiers/widgets/couponBookDetailScreenHC.dart';
-import '../head_cashiers/widgets/salesByCreditScreenHC.dart';
 import '../loginScreen/loginScreenForFM.dart';
 
 class DashboardScreenForFinanceManager extends StatelessWidget {

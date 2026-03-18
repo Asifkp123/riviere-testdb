@@ -79,27 +79,30 @@ class ServiceTechProvider with ChangeNotifier {
   final TextEditingController selectedDateController = TextEditingController();
   final TextEditingController selectedTimeController = TextEditingController();
 
-  clearEstimateDateTime(){
+  clearEstimateDateTime() {
     selectedDateController.clear();
     selectedTimeController.clear();
     notifyListeners();
   }
 
   DateTime get selectedDate => _selectedDate;
-  TimeOfDay get selectedTime =>_selectedTime;
+  TimeOfDay get selectedTime => _selectedTime;
 
-  Future<void> selectDate(BuildContext context,String fromWhere) async {
-
+  Future<void> selectDate(BuildContext context, String fromWhere) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       // initialDate: selectedDate,
-      initialDate: fromWhere=="Postponed"?DateTime.now().add(const Duration(days: 1)):DateTime.now(),
+      initialDate: fromWhere == "Postponed"
+          ? DateTime.now().add(const Duration(days: 1))
+          : DateTime.now(),
       lastDate: DateTime(2200),
-      firstDate:fromWhere=="Postponed"?DateTime.now().add(const Duration(days: 1)):DateTime.now(),
+      firstDate: fromWhere == "Postponed"
+          ? DateTime.now().add(const Duration(days: 1))
+          : DateTime.now(),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme:const ColorScheme.light(primary: blue3F9D),
+            colorScheme: const ColorScheme.light(primary: blue3F9D),
           ),
           child: child!,
         );
@@ -124,8 +127,6 @@ class ServiceTechProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-
-
 
   Future<void> selectTime(BuildContext context) async {
     final TimeOfDay nowTime = TimeOfDay.now();
@@ -169,21 +170,21 @@ class ServiceTechProvider with ChangeNotifier {
     }
   }
 
-
   fetchEstimateDateTime(ServiceRequestSalesMan request) {
     final DateTime inProgressDate = (request.serviceDate).toDate();
-    selectedDateController.text = DateFormat('dd-MM-yyyy').format(inProgressDate);
+    selectedDateController.text =
+        DateFormat('dd-MM-yyyy').format(inProgressDate);
     selectedTimeController.text = DateFormat('hh:mm a').format(inProgressDate);
     notifyListeners();
   }
 
   Future<void> updateServicePendingDate(
-      String fromWhere,
-      String serialNumber,
-      String requestId,
-      DateTime updatedDateTime,
-      Servicerequestcontrollers servReqPro, // pass provider
-      ) async {
+    String fromWhere,
+    String serialNumber,
+    String requestId,
+    DateTime updatedDateTime,
+    Servicerequestcontrollers servReqPro, // pass provider
+  ) async {
     try {
       // --- Step 1: Update local list first ---
       int index = servReqPro.allServiceRequests
@@ -198,7 +199,7 @@ class ServiceTechProvider with ChangeNotifier {
               Timestamp.fromDate(updatedDateTime);
         }
 
-       notifyListeners();
+        notifyListeners();
       }
 
       await FirebaseFirestore.instance
@@ -278,7 +279,7 @@ class ServiceTechProvider with ChangeNotifier {
   void setCategoryForServiceTechCategory(String category) {
     _selectedCategoryForServiceTech = category;
     _selectedCategoryForServiceTechPageIndex =
-    category == 'Facility' ? 0 : 1;          // keep index in sync
+        category == 'Facility' ? 0 : 1; // keep index in sync
     notifyListeners();
   }
 
@@ -380,5 +381,39 @@ class ServiceTechProvider with ChangeNotifier {
     } catch (e) {
       print('Error: $e');
     }
+  }
+
+////////////Mark Damage/////////////////////
+  ///
+  bool _isDamageMarked = false;
+  bool get isDamageMarked => _isDamageMarked;
+
+  final TextEditingController damageReasonController = TextEditingController();
+
+  void toggleMarkDamage() {
+    _isDamageMarked = !_isDamageMarked;
+    if (!_isDamageMarked) {
+      damageReasonController.clear();
+    }
+    notifyListeners();
+  }
+
+  void setDamageMarked(bool value) {
+    _isDamageMarked = value;
+    notifyListeners();
+  }
+
+  bool _isDamageSubmitting = false;
+  bool get isDamageSubmitting => _isDamageSubmitting;
+
+  void setDamageSubmitting(bool value) {
+    _isDamageSubmitting = value;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    damageReasonController.dispose();
+    super.dispose();
   }
 }

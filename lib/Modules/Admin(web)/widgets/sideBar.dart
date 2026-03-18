@@ -802,23 +802,26 @@ class ReportSidebarForAdmin extends StatelessWidget {
 
               }
             ),
-            // ReportSidebarItemForAdmin(
-            //   label: 'Coupon Issue Report',
-            //   selected: sidebarProvider.selectedReportIndex == 14,
-            //   onTap: () => sidebarProvider.setSelectedReportIndex(14),
-            // ),
+            ReportSidebarItemForAdmin(
+              label: 'Coupon Issue Report',
+              selected: sidebarProvider.selectedReportIndex == 12,
+              onTap: (){
+                sidebarProvider.setSelectedReportIndex(12);
+                adminPro.refreshCouponIssueReport();
+              }
+            ),
             ReportSidebarItemForAdmin(
                 label: 'DSR Clearance Report',
-                selected: sidebarProvider.selectedReportIndex == 12,
+                selected: sidebarProvider.selectedReportIndex == 13,
                 onTap: () {
-                  sidebarProvider.setSelectedReportIndex(12);
+                  sidebarProvider.setSelectedReportIndex(13);
                   reportsPro.clearDsrClearanceFilters(adminPro);
                 }),
             ReportSidebarItemForAdmin(
               label: 'Store Report',
-              selected: sidebarProvider.selectedReportIndex == 13,
+              selected: sidebarProvider.selectedReportIndex == 14,
               onTap: () {
-                sidebarProvider.setSelectedReportIndex(13);
+                sidebarProvider.setSelectedReportIndex(14);
                 adminPro2.calculateTotalPages();
 
                 adminPro2.calculateTotalPagesInvetry('Inventory In');
@@ -834,9 +837,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ),
             ReportSidebarItemForAdmin(
               label: 'Lost Adjustment Report',
-              selected: sidebarProvider.selectedReportIndex == 14,
+              selected: sidebarProvider.selectedReportIndex == 15,
               onTap: () {
-                sidebarProvider.setSelectedReportIndex(14);
+                sidebarProvider.setSelectedReportIndex(15);
                 reportsPro.refreshLostAdjustmentReport(adminPro);
 
                 // sidebarProvider.setSelectedIndex(3);
