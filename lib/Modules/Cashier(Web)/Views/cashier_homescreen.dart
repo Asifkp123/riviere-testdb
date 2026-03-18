@@ -2538,8 +2538,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                   .fetchCustomersByPaymentType(
                                                       cashierPro.searchStaffId,
                                                       'CASH'),
-                                              cashierPro
-                                                  .fetchCouponReceivedByStaff(
+                                              cashierPro.fetchCouponReceivedByStaff(
                                                       cashierPro.searchStaffId,
                                                       startDate,
                                                       endDate),

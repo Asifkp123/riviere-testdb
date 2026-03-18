@@ -1940,7 +1940,8 @@ class DriverProvider with ChangeNotifier {
       String? regionId,
       String? routeNumber,
       String? transferToRouteNumber,
-      String? from}) async {
+      String? from})
+  async {
     print("╔══════════════════════════════════════════════════════════════╗");
     print("║         incrementReceiverStockDriver STARTED                 ║");
     print("╚══════════════════════════════════════════════════════════════╝");
@@ -2356,15 +2357,15 @@ class DriverProvider with ChangeNotifier {
             final productData = productEntry.value as Map<String, dynamic>;
             final productId = (productData['PRODUCT_ID'] ?? '') as String;
             final quantity = (productData['QUANTITY'] ?? 0) as int;
-            final agreementType =
-                (productData['AGREEMENT_TYPE'] ?? '') as String;
-            final returnProductId =
-                (productData['RETURN_PRODUCT_ID'] ?? '') as String;
+            final focCount = (productData['FOC'] ?? 0) as int;
+            final totalQty = quantity + focCount;
+            final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+            final returnProductId = (productData['RETURN_PRODUCT_ID'] ?? '') as String;
 
             if (productId.isNotEmpty) {
               String targetProductId = productId;
               print(
-                  "Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+                  "Product: $productName, ID: $productId, Qty: $totalQty, Agreement: $agreementType");
 
               if ((agreementType.toUpperCase() == 'RETURN' ||
                       agreementType.toUpperCase() == 'CANCEL') &&
@@ -2377,45 +2378,20 @@ class DriverProvider with ChangeNotifier {
                 case 'EXTRA':
                   // decrement
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) - quantity;
+                      (salesProducts[targetProductId] ?? 0) - totalQty;
                   print(
-                      "$agreementType - Decremented $quantity for $targetProductId");
+                      "$agreementType - Decremented $totalQty for $targetProductId");
                   break;
 
                 case 'CANCEL':
                 case 'RETURN':
                   // increment (return/cancel adds back to stock)
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) + quantity;
+                      (salesProducts[targetProductId] ?? 0) + totalQty;
                   print(
-                      "$agreementType - Incremented $quantity for $targetProductId");
+                      "$agreementType - Incremented $totalQty for $targetProductId");
                   break;
 
-                // switch (agreementType.toUpperCase()) {
-                //   case 'NEW':
-                //   // decrement
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                //     print("NEW - Decremented $quantity for $productId");
-                //     break;
-                //   case 'CANCEL':
-                //   // Cancel increment
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                //     print("CANCEL - Incremented $quantity for $productId");
-                //     break;
-                //   case 'EXTRA':
-                //   // Extra increment
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                //     print("EXTRA - Incremented $quantity for $productId");
-                //     break;
-                //   case 'RETURN':
-                //   // Return- increment
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                //     print("RETURN - Incremented $quantity for $productId");
-                //     break;
-                //   case 'NIL':
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                //     print("NIL/OTHER - Incremented $quantity for $productId");
-                //     break;
               }
             }
           }
@@ -2938,6 +2914,8 @@ class DriverProvider with ChangeNotifier {
             final productData = productEntry.value as Map<String, dynamic>;
             final productId = (productData['PRODUCT_ID'] ?? '') as String;
             final quantity = (productData['QUANTITY'] ?? 0) as int;
+            final focCount = (productData['FOC'] ?? 0) as int;
+            final totalQty = quantity + focCount;
             final agreementType =
                 (productData['AGREEMENT_TYPE'] ?? '') as String;
             final returnProductId =
@@ -2958,14 +2936,14 @@ class DriverProvider with ChangeNotifier {
                 case 'NIL':
                 case 'EXTRA':
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) - quantity;
+                      (salesProducts[targetProductId] ?? 0) - totalQty;
                   print(
                       "$agreementType - Decremented $quantity for $targetProductId");
                   break;
                 case 'CANCEL':
                 case 'RETURN':
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) + quantity;
+                      (salesProducts[targetProductId] ?? 0) + totalQty;
                   print(
                       "$agreementType - Incremented $quantity for $targetProductId");
                   break;
@@ -3364,6 +3342,8 @@ class DriverProvider with ChangeNotifier {
             final productData = productEntry.value as Map<String, dynamic>;
             final productId = (productData['PRODUCT_ID'] ?? '') as String;
             final quantity = (productData['QUANTITY'] ?? 0) as int;
+            final focCount = (productData['FOC'] ?? 0) as int;
+            final totalQty = quantity + focCount;
             final agreementType =
                 (productData['AGREEMENT_TYPE'] ?? '') as String;
             final returnProductId =
@@ -3384,16 +3364,16 @@ class DriverProvider with ChangeNotifier {
                 case 'NIL':
                 case 'EXTRA':
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) - quantity;
+                      (salesProducts[targetProductId] ?? 0) - totalQty;
                   print(
-                      "$agreementType - Decremented $quantity for $targetProductId");
+                      "$agreementType - Decremented $totalQty for $targetProductId");
                   break;
                 case 'CANCEL':
                 case 'RETURN':
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) + quantity;
+                      (salesProducts[targetProductId] ?? 0) + totalQty;
                   print(
-                      "$agreementType - Incremented $quantity for $targetProductId");
+                      "$agreementType - Incremented $totalQty for $targetProductId");
                   break;
               }
             }
@@ -3582,6 +3562,12 @@ class DriverProvider with ChangeNotifier {
       final unloadedSnapshot = futures[5];
       final damageSnapshot = futures[6];
 
+      print("Damage Query Count: ${damageSnapshot.docs.length}");
+      print("Damage Query regionId used: $regionId");
+      for (final doc in damageSnapshot.docs) {
+        print("Damage Doc ID: ${doc.id} | Data: ${doc.data()}");
+      }
+
       // ------------------- COMMON PROCESSOR -------------------
       void processStock(QuerySnapshot snapshot, Map<String, int> stockMap) {
         for (final doc in snapshot.docs) {
@@ -3621,12 +3607,34 @@ class DriverProvider with ChangeNotifier {
 
       // Process all
       processStock(inventoryInSnapshot, inventoryInStock);
+      print("--- Inventory In Stock Map: $inventoryInStock");
+
       processStock(inventoryOutSnapshot, inventoryOutStock);
+      print("--- Inventory Out Stock Map: $inventoryOutStock");
+
       processStock(sentSnapshot, sentStock);
+      print("--- Sent Stock Map: $sentStock");
+
       processStock(receivedSnapshot, receivedStock);
+      print("--- Received Stock Map: $receivedStock");
+
       processStock(loadedSnapshot, loadedStock);
+      print("--- Loaded Stock Map: $loadedStock");
+
       processStock(unloadedSnapshot, unloadedStock);
+      print("--- Unloaded Stock Map: $unloadedStock");
+
       processStock(damageSnapshot, damageStock);
+      print("--- Damage Stock Map: $damageStock");
+
+      if (damageStock.isEmpty) {
+        print("⚠️ Damage Stock Map is EMPTY — no damage quantities processed");
+      } else {
+        print("✅ Damage Stock Map has ${damageStock.length} product(s)");
+        damageStock.forEach((productId, qty) {
+          print("   Damage Product ID: $productId | Quantity: $qty");
+        });
+      }
 
       // ------------------- MAIN REGION STOCK DOC -------------------
       final mainRegionStockDoc = await FirebaseFirestore.instance
@@ -3696,6 +3704,36 @@ class DriverProvider with ChangeNotifier {
         ...damageStock.keys,
       };
 
+      // for (final productId in productIds) {
+      //   final productQuery = await FirebaseFirestore.instance
+      //       .collection('STOCKS')
+      //       .doc(mainRegionStockDocId)
+      //       .collection('PRODUCTS')
+      //       .where('PRODUCT_ID', isEqualTo: productId)
+      //       .get();
+
+      //   final invIn = inventoryInStock[productId] ?? 0;
+      //   if (productQuery.docs.isNotEmpty) {
+      //     final invOut = inventoryOutStock[productId] ?? 0;
+      //     final received = receivedStock[productId] ?? 0;
+      //     final sent = sentStock[productId] ?? 0;
+      //     final loaded = loadedStock[productId] ?? 0;
+      //     final unloaded = unloadedStock[productId] ?? 0;
+
+      //     final damage = damageStock[productId] ?? 0;
+
+      //     final newStock =
+      //         invIn + received + unloaded - (invOut + sent + loaded + damage);
+
+      //     batch.update(productQuery.docs.first.reference, {
+      //       'STOCK': newStock,
+      //       'LAST_UPDATE': Timestamp.now(),
+      //     });
+
+      //     print("Product $productId Final Stock: $newStock");
+      //   }
+      // }
+
       for (final productId in productIds) {
         final productQuery = await FirebaseFirestore.instance
             .collection('STOCKS')
@@ -3704,25 +3742,37 @@ class DriverProvider with ChangeNotifier {
             .where('PRODUCT_ID', isEqualTo: productId)
             .get();
 
-        final invIn = inventoryInStock[productId] ?? 0;
         if (productQuery.docs.isNotEmpty) {
-          final invOut = inventoryOutStock[productId] ?? 0;
-          final received = receivedStock[productId] ?? 0;
-          final sent = sentStock[productId] ?? 0;
-          final loaded = loadedStock[productId] ?? 0;
-          final unloaded = unloadedStock[productId] ?? 0;
-
           final damage = damageStock[productId] ?? 0;
 
-          final newStock =
-              invIn + received + unloaded - (invOut + sent + loaded + damage);
+          int newStock;
+
+          if (damage > 0) {
+            final currentData =
+                productQuery.docs.first.data() as Map<String, dynamic>;
+            final currentStock = (currentData['STOCK'] ?? 0) as int;
+            newStock = currentStock;
+            print("Product $productId — damage product");
+            print("   currentStock (from STOCKS): $currentStock");
+            print("   damage qty: $damage");
+            print("   keeping newStock: $newStock");
+            print(
+                "Product $productId — damage product | keeping currentStock: $currentStock");
+          } else {
+            final invIn = inventoryInStock[productId] ?? 0;
+            final invOut = inventoryOutStock[productId] ?? 0;
+            final received = receivedStock[productId] ?? 0;
+            final sent = sentStock[productId] ?? 0;
+            final loaded = loadedStock[productId] ?? 0;
+            final unloaded = unloadedStock[productId] ?? 0;
+            newStock = invIn + received + unloaded - (invOut + sent + loaded);
+            print("Product $productId — normal calc | newStock: $newStock");
+          }
 
           batch.update(productQuery.docs.first.reference, {
             'STOCK': newStock,
             'LAST_UPDATE': Timestamp.now(),
           });
-
-          print("Product $productId Final Stock: $newStock");
         }
       }
 
@@ -7810,11 +7860,11 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<BuildingsData> fetchSharedPendingBuildings(
-    DateTime startDate,
-    DateTime endDate,
-    String routeNumber,
-    String regionId,
-  ) async {
+      DateTime startDate,
+      DateTime endDate,
+      String routeNumber,
+      String regionId,
+      ) async {
     isBuildingLoad = true;
     notifyListeners();
 
@@ -7849,18 +7899,12 @@ class DriverProvider with ChangeNotifier {
         return BuildingsData(buildings: {});
       }
 
-      // Extract building & section
       Set<String> buildingIdsSet = {};
       Set<String> sectionsSet = {};
       Set<String> billedCustomerIds = {};
 
-      // 🔥 New: Map of DS docId → SHARE_TYPE
       Map<String, String> dsShareTypeMap = {};
-
-      // 🔥 New: Map DS_ID → BUILDING_ID (to track which DS belongs to which building)
       Map<String, String> dsBuildingMap = {};
-
-      // 🔥 New: Map DS_ID → list of selected customer IDs
       Map<String, List<String>> dsSelectedMap = {};
 
       // ---------- PROCESS DRIVER_SALES ----------
@@ -7872,7 +7916,6 @@ class DriverProvider with ChangeNotifier {
         if (buildingId?.isNotEmpty == true) buildingIdsSet.add(buildingId!);
         if (section?.isNotEmpty == true) sectionsSet.add(section!);
 
-        // NEW: READ SHARE_TYPE and store building mapping
         final shareType = data["SHARE_TYPE"]?.toString().trim() ?? "FULL";
         dsShareTypeMap[doc.id] = shareType;
         if (buildingId?.isNotEmpty == true) {
@@ -7896,10 +7939,9 @@ class DriverProvider with ChangeNotifier {
         return BuildingsData(buildings: {});
       }
 
-      print(
-          "📍 Processed ${buildingIds.length} buildings, ${sections.length} sections ${dsShareTypeMap}");
+      print("📍 Processed ${buildingIds.length} buildings, ${sections.length} sections ${dsShareTypeMap}");
 
-      // ---------- NEW STEP: Load Partial Assignment Customer IDs ----------
+      // ---------- LOAD PARTIAL ASSIGNMENT CUSTOMER IDs ----------
       for (var dsDoc in driverSalesSnapshot.docs) {
         final dsId = dsDoc.id;
         final shareType = dsShareTypeMap[dsId];
@@ -7921,7 +7963,7 @@ class DriverProvider with ChangeNotifier {
       if (buildingIds.length <= 10 && sections.length <= 10) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today) // ✅ FIXED
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("SECTION", whereIn: sections)
@@ -7934,10 +7976,11 @@ class DriverProvider with ChangeNotifier {
           data['id'] = doc.id;
           return data;
         }).toList();
+
       } else if (buildingIds.length <= 10) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
-            .where("DELIVERY_DAY", isEqualTo: today)
+            .where("DELIVERY_DAY", arrayContains: today) // ✅ FIXED
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
@@ -7952,15 +7995,15 @@ class DriverProvider with ChangeNotifier {
           final section = data["SECTION"]?.toString().trim() ?? "";
           return sections.isEmpty || sectionsSet.contains(section);
         }).toList();
+
       } else {
         List<Future<QuerySnapshot>> customerFutures = [];
         for (int i = 0; i < buildingIds.length; i += 10) {
-          final chunk =
-              buildingIds.sublist(i, math.min(i + 10, buildingIds.length));
+          final chunk = buildingIds.sublist(i, math.min(i + 10, buildingIds.length));
 
           customerFutures.add(db
               .collection('CUSTOMERS')
-              .where("DELIVERY_DAY", isEqualTo: today)
+              .where("DELIVERY_DAY", arrayContains: today) // ✅ FIXED
               .where("REGION_ID", isEqualTo: regionId)
               .where("ROUTE_NUMBER", isEqualTo: routeNumber)
               .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
@@ -7992,7 +8035,6 @@ class DriverProvider with ChangeNotifier {
       }
 
       // ---------- BUILD MAPS FOR BuildingsData ----------
-      // 🔥 FIX: Create proper maps grouped by buildingId with correct merge logic
       Map<String, List<String>> selectedIdsByBuilding = {};
       Map<String, String> shareTypeByBuilding = {};
 
@@ -8004,63 +8046,50 @@ class DriverProvider with ChangeNotifier {
           final shareType = dsShareTypeMap[dsDoc.id] ?? "FULL";
           final selectedIds = dsSelectedMap[dsDoc.id] ?? [];
 
-          // If building already exists, we need to merge the data
           if (shareTypeByBuilding.containsKey(buildingId!)) {
             final existingShareType = shareTypeByBuilding[buildingId]!;
 
-            // 🔥 KEY LOGIC: If ANY assignment is FULL, treat building as FULL
             if (shareType == "FULL" || existingShareType == "FULL") {
               shareTypeByBuilding[buildingId] = "FULL";
-              selectedIdsByBuilding[buildingId] =
-                  []; // Clear selections for FULL
+              selectedIdsByBuilding[buildingId] = [];
             } else {
-              // Both are PARTIAL - merge selected IDs (deduplicate using Set)
               final existingIds = selectedIdsByBuilding[buildingId] ?? [];
               selectedIdsByBuilding[buildingId] =
                   [...existingIds, ...selectedIds].toSet().toList();
             }
           } else {
-            // First time seeing this building
             shareTypeByBuilding[buildingId] = shareType;
             selectedIdsByBuilding[buildingId] =
-                shareType == "PARTIAL" ? selectedIds : [];
+            shareType == "PARTIAL" ? selectedIds : [];
           }
 
-          print(
-              "🏢 Building $buildingId: ShareType=${shareTypeByBuilding[buildingId]}, SelectedIds=${selectedIdsByBuilding[buildingId]}");
+          print("🏢 Building $buildingId: ShareType=${shareTypeByBuilding[buildingId]}, SelectedIds=${selectedIdsByBuilding[buildingId]}");
         }
       }
 
       print("📊 Final maps: ShareTypes=$shareTypeByBuilding");
       print("📊 Final maps: SelectedIds=$selectedIdsByBuilding");
 
-      // ---------- FINAL FILTERING (New FULL/PARTIAL Logic) ----------
+      // ---------- FINAL FILTERING ----------
       List<Map<String, dynamic>> pendingCustomers = [];
-      Set<String> addedCustomerIds = {}; // 🔥 Prevent duplicates
+      Set<String> addedCustomerIds = {};
 
-      // 🔥 NEW APPROACH: Filter based on building-level share type
       for (var customer in allCustomers) {
         final customerId = customer["CUSTOMER_ID"]?.toString().trim() ?? "";
-        final customerBuildingId =
-            customer["BUILDING_ID"]?.toString().trim() ?? "";
+        final customerBuildingId = customer["BUILDING_ID"]?.toString().trim() ?? "";
 
         if (customerId.isEmpty || customerBuildingId.isEmpty) continue;
         if (billedCustomerIds.contains(customerId)) continue;
-        if (addedCustomerIds.contains(customerId)) continue; // Already added
+        if (addedCustomerIds.contains(customerId)) continue;
 
-        // Get the final share type for this building
-        final buildingShareType =
-            shareTypeByBuilding[customerBuildingId] ?? "FULL";
-        final buildingSelectedIds =
-            selectedIdsByBuilding[customerBuildingId] ?? [];
+        final buildingShareType = shareTypeByBuilding[customerBuildingId] ?? "FULL";
+        final buildingSelectedIds = selectedIdsByBuilding[customerBuildingId] ?? [];
 
         bool shouldAdd = false;
 
         if (buildingShareType == "FULL") {
-          // Show all customers in this building
           shouldAdd = true;
         } else if (buildingShareType == "PARTIAL") {
-          // Only show selected customers
           shouldAdd = buildingSelectedIds.contains(customerId);
         }
 
@@ -8072,8 +8101,12 @@ class DriverProvider with ChangeNotifier {
 
       print("✅ Final customer count: ${pendingCustomers.length}");
 
-      return BuildingsData.fromEnquiries(pendingCustomers, buildingIds,
-          selectedIdsByBuilding, shareTypeByBuilding);
+      return BuildingsData.fromEnquiries(
+        pendingCustomers,
+        buildingIds,
+        selectedIdsByBuilding,
+        shareTypeByBuilding,
+      );
     } catch (e, stackTrace) {
       print("❌ ERROR: $e");
       print("❌ STACK: $stackTrace");
@@ -8364,6 +8397,8 @@ class DriverProvider with ChangeNotifier {
     if (filterSharedBuildingsData == null) return;
 
     final building = filterSharedBuildingsData!.buildings[buildingName];
+    print('${filterSharedBuildingsData!.buildings} WJFMJKWRF $buildingName building $building');
+
     if (building == null) return;
 
     // Use immutable update pattern with copy constructor for efficiency

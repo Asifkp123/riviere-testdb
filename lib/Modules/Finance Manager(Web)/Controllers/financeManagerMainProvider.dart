@@ -7528,6 +7528,20 @@ print("starting the sectoin....................");
             'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
             'imageUrl': product["IMAGE_URL"] ?? "",
           });
+          final int focCount = (product["FOC"] ?? 0) as int;
+          if (focCount > 0) {
+            productsList.add({
+              'productName': "${product["NAME"] ?? ""}(FOC)",
+              'category': product["CATEGORY"] ?? "",
+              'price': 0.0,
+              'qty': focCount.toDouble(),
+              'agreementType': product["AGREEMENT_TYPE"] ?? "",
+              'plan': plan,
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
         }
       });
 
@@ -8420,6 +8434,20 @@ print("starting the sectoin....................");
             'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
             'imageUrl': product["IMAGE_URL"] ?? "",
           });
+          final int focCount = (product["FOC"] ?? 0) as int;
+          if (focCount > 0) {
+            productsList.add({
+              'productName': "${product["NAME"] ?? ""}(FOC)",
+              'category': product["CATEGORY"] ?? "",
+              'price': 0.0,
+              'qty': focCount.toDouble(),
+              'agreementType': product["AGREEMENT_TYPE"] ?? "",
+              'plan': plan,
+              'productId': product["PRODUCT_ID"] ?? "",
+              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+              'imageUrl': product["IMAGE_URL"] ?? "",
+            });
+          }
         }
       });
 
@@ -9647,8 +9675,42 @@ print("starting the sectoin....................");
       } else {
         totalAmount = (data[fromWhere] ?? 0).toDouble();
       }
-      List<Map<String, dynamic>> productsList = [];
 
+      List<Map<String, dynamic>> productsList = [];
+      if (data.containsKey("FOC_BOTTLES")) {
+        final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+
+        if (foc > 0) {
+          productsList.add({
+            'productName': "FOC Bottle",
+            'category': "FOC Bottle",
+            'price': 0.0,
+            'qty': foc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+// ---------------- M_FOC BOTTLES (Added) ----------------
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mFoc > 0) {
+          productsList.add({
+            'productName': "M FOC Bottle",
+            'category': "FOC Bottle", // Grouping under same category
+            'price': 0.0,
+            'qty': mFoc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
@@ -9773,41 +9835,6 @@ print("starting the sectoin....................");
         }
       }
 
-      if (data.containsKey("FOC_BOTTLES")) {
-        final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-
-        if (foc > 0) {
-          productsList.add({
-            'productName': "FOC Bottle",
-            'category': "FOC Bottle",
-            'price': 0.0,
-            'qty': foc,
-            'agreementType': agreementType,
-            'plan': "",
-            'productId': "",
-            'returnProductId': "",
-            'imageUrl': "",
-          });
-        }
-      }
-      if (data['M_FOC_BOTTLES'] != null) {
-        int mfocCount = (data['M_FOC_BOTTLES'] is int)
-            ? data['M_FOC_BOTTLES']
-            : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
-        if (mfocCount > 0) {
-          productsList.add({
-            'productName': 'M-FOC Bottle',
-            'category': 'MFOC',
-            'price': 0.0,
-            'qty': mfocCount.toDouble(),
-            'agreementType': '',
-            'plan': '',
-            'productId': '',
-            'returnProductId': '',
-            'imageUrl': '',
-          });
-        }
-      }
       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
 
@@ -9846,7 +9873,6 @@ print("starting the sectoin....................");
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
-
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               productsList.add({
@@ -9868,7 +9894,22 @@ print("starting the sectoin....................");
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
               });
-            } else {
+              final int focCount = (product["FOC"] ?? 0) as int;
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
+            }
+            else {
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -9886,8 +9927,21 @@ print("starting the sectoin....................");
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
               });
-            }
-          }
+              final int focCount = (product["FOC"] ?? 0) as int;
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
+            }}
         });
       }
 
@@ -10342,8 +10396,42 @@ print("starting the sectoin....................");
       } else {
         totalAmount = (data[fromWhere] ?? 0).toDouble();
       }
-      List<Map<String, dynamic>> productsList = [];
 
+      List<Map<String, dynamic>> productsList = [];
+      if (data.containsKey("FOC_BOTTLES")) {
+        final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
+
+        if (foc > 0) {
+          productsList.add({
+            'productName': "FOC Bottle",
+            'category': "FOC Bottle",
+            'price': 0.0,
+            'qty': foc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+// ---------------- M_FOC BOTTLES (Added) ----------------
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mFoc > 0) {
+          productsList.add({
+            'productName': "M FOC Bottle",
+            'category': "FOC Bottle", // Grouping under same category
+            'price': 0.0,
+            'qty': mFoc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
 
@@ -10468,41 +10556,6 @@ print("starting the sectoin....................");
         }
       }
 
-      if (data.containsKey("FOC_BOTTLES")) {
-        final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
-
-        if (foc > 0) {
-          productsList.add({
-            'productName': "FOC Bottle",
-            'category': "FOC Bottle",
-            'price': 0.0,
-            'qty': foc,
-            'agreementType': agreementType,
-            'plan': "",
-            'productId': "",
-            'returnProductId': "",
-            'imageUrl': "",
-          });
-        }
-      }
-      if (data['M_FOC_BOTTLES'] != null) {
-        int mfocCount = (data['M_FOC_BOTTLES'] is int)
-            ? data['M_FOC_BOTTLES']
-            : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
-        if (mfocCount > 0) {
-          productsList.add({
-            'productName': 'M-FOC Bottle',
-            'category': 'MFOC',
-            'price': 0.0,
-            'qty': mfocCount.toDouble(),
-            'agreementType': '',
-            'plan': '',
-            'productId': '',
-            'returnProductId': '',
-            'imageUrl': '',
-          });
-        }
-      }
       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
 
@@ -10541,7 +10594,6 @@ print("starting the sectoin....................");
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
-
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               productsList.add({
@@ -10563,7 +10615,22 @@ print("starting the sectoin....................");
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
               });
-            } else {
+              final int focCount = (product["FOC"] ?? 0) as int;
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
+            }
+            else {
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -10581,8 +10648,21 @@ print("starting the sectoin....................");
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
               });
-            }
-          }
+              final int focCount = (product["FOC"] ?? 0) as int;
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
+            }}
         });
       }
 

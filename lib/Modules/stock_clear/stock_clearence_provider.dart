@@ -128,7 +128,50 @@ class StockClearProvider with ChangeNotifier {
   }
 
   Future<void> executeClearance(BuildContext context, int tabIndex) async {
+
+    /// ✅ CUSTOMER CLEAR (ONLY ROUTE)
+    if (tabIndex == 2) {
+      if (_selectedRouteId == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Please select route")),
+        );
+        return;
+      }
+
+      _isLoading = true;
+      notifyListeners();
+
+      try {
+        /// 🔥 CALL YOUR DELETE FUNCTION
+        await deleteByRoute(
+          collectionName: "CUSTOMERS",
+          routeNumber: _selectedRouteName!,
+        );
+
+        await deleteByRoute(
+          collectionName: "SERVICE_AGREEMENTS",
+          routeNumber: _selectedRouteName!,
+        );
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Customer Clearance Successful")),
+        );
+
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: $e")),
+        );
+      } finally {
+        _isLoading = false;
+        notifyListeners();
+      }
+
+      return; /// ✅ VERY IMPORTANT (stop further execution)
+    }
+
+    /// ✅ EXISTING STOCK & SALE LOGIC
     String? targetId = _selectedRouteId ?? _selectedExecutiveId;
+
     if (targetId == null || _selectedRegionId == null) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text("Missing selection")));
@@ -144,13 +187,15 @@ class StockClearProvider with ChangeNotifier {
         isRouteMode: _selectedRouteId != null,
         targetId: targetId,
         regionId: _selectedRegionId!,
-        selectedDate: _selectedDate, routeNumber:_selectedRouteId??'',
+        selectedDate: _selectedDate,
+        routeNumber: _selectedRouteId ?? '',
       );
-      print(_selectedRegionId);
-      print("_selectedRegionId");
+
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text("Clearance Successful")));
+
       setRegion(_selectedRegionId);
+
     } catch (e) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text("Error: $e")));
@@ -159,4 +204,53 @@ class StockClearProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> deleteByRoute({
+    required String collectionName,
+    required String routeNumber,
+  }) async {
+    print("🔥 Deleting from $collectionName...");
+
+    final db = FirebaseFirestore.instance;
+
+    final snap = await db
+        .collection(collectionName)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .get();
+
+    print("Total docs found in $collectionName: ${snap.docs.length}");
+
+    WriteBatch batch = db.batch();
+    int count = 0;
+    int totalDeleted = 0;
+
+    for (var doc in snap.docs) {
+      /// ✅ Print each document details
+      print("🗑 Deleting Doc ID: ${doc.id}");
+      print("   Data: ${doc.data()}");
+
+      batch.delete(doc.reference);
+      count++;
+      totalDeleted++;
+
+      /// 🔥 Commit every 250 operations
+      if (count == 250) {
+        print("⚡ Committing batch of 250...");
+        await batch.commit();
+
+        await Future.delayed(const Duration(milliseconds: 300));
+
+        batch = db.batch();
+        count = 0;
+      }
+    }
+
+    /// Commit remaining
+    if (count > 0) {
+      print("⚡ Committing final batch of $count...");
+      await batch.commit();
+    }
+
+    print("✅ Deleted from $collectionName: $totalDeleted");
+  }
+
 }
