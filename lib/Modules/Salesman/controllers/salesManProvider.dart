@@ -12016,9 +12016,12 @@ class SalesManProvider extends ChangeNotifier {
             final String returnProductId =
                 productData['RETURN_PRODUCT_ID'] ?? '';
             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
-            final int quantity = (productData['QUANTITY'] is int)
+            final int quantity = ((productData['QUANTITY'] is int)
                 ? productData['QUANTITY']
-                : (productData['QUANTITY'] as num?)?.toInt() ?? 0;
+                : (productData['QUANTITY'] as num?)?.toInt() ?? 0) +
+            ((productData['FOC'] is int)
+                ? productData['FOC']
+                : (productData['FOC'] as num?)?.toInt() ?? 0);
 
             // if (productId.isNotEmpty && agreementType.isNotEmpty) {
             //   allBillProducts[productId] = agreementType;

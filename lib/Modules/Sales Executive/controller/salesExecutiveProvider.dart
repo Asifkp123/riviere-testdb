@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Constants/navigator_key.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -2314,8 +2315,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
   ) async {
-    log("Document Id : $docId");
-    log("Document Id : $docId");
+    isEnquiryLoaderOn();
+    try {
+      log("Document Id : $docId");
+      log("Document Id : $docId");
     print("Adding enquiry from $fromWhere with docId $docId");
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
@@ -2364,21 +2367,21 @@ class SalesExecutiveProvider with ChangeNotifier {
     print("enquiryCustomerFOCBottleCt.text ");
     int focBottles = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
     if (focBottles > 0) {
-      await requestSendForFocWatchMan(context, userId, userName, userPhone,
+      await requestSendForFocWatchMan(navigatorKey.currentContext!, userId, userName, userPhone,
           region, regionId, route, customerId, enquiryId);
     }
 
     bool anyPetBottleFoc =
         petBottleList.any((p) => p.isSelected && p.focCount > 0);
     if (anyPetBottleFoc) {
-      await requestSendForPetBottleFOC(context, userId, userName, userPhone,
+      await requestSendForPetBottleFOC(navigatorKey.currentContext!, userId, userName, userPhone,
           region, regionId, route, customerId, enquiryId);
     }
 
     int marketingFocBottles =
         int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
     if (marketingFocBottles > 0) {
-      await requestSendForMarketingFOC(context, userId, userName, userPhone,
+      await requestSendForMarketingFOC(navigatorKey.currentContext!, userId, userName, userPhone,
           region, regionId, route, customerId, enquiryId);
     }
     enquiryMap["NUMBER_OF_MARKETING_FOC_BOTTLES"] = marketingFocBottles;
@@ -2967,7 +2970,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     if (addedType == "Save") {
       String content = (fromWhere == "NEW") ? "added" : "edited";
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
         SnackBar(
           content: Text('Enquiry $content successfully'),
           backgroundColor: green00A82A,
@@ -2975,18 +2978,26 @@ class SalesExecutiveProvider with ChangeNotifier {
       );
 
       if (fromWhere == "EDIT") {
-        finish(context);
+        navigatorKey.currentState?.pop();
       }
       if (isFromTask == true &&
           (logId.isNotEmpty ||
               logId != 'ENQUIRY' && fromWhere == "NEW_CONNECTION")) {
-        finish(context);
+        navigatorKey.currentState?.pop();
       }
-      finish(context);
+      navigatorKey.currentState?.pop();
     }
-
-    isEnquiryLoaderOff();
-    notifyListeners();
+    } catch (e) {
+      log("Error in addEnquiry: $e");
+      ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
+        SnackBar(
+          content: Text("Something went wrong: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      isEnquiryLoaderOff();
+    }
   }
 
   addPetBottleDiscountRequest(
@@ -5375,7 +5386,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$functionsUrl/api/update-five-gallon-stock");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
 
       final requestBody = {
         "loginUserId": loginUserId,
@@ -5393,15 +5404,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           .post(
             url,
             headers: {"Content-Type": "application/json"},
-            body: jsonEncode({
-              "loginUserId": loginUserId,
-              "billId": billId,
-              "routeIdList": staffRouteId ?? [],
-              "route": route ?? "",
-              "loginJobRole": loginJobRole,
-              "regionId": regionId,
-              "freshCoolerProductId": freshCoolerProductId,
-            }),
+            body: jsonEncode(requestBody),
           )
           .timeout(const Duration(seconds: 30));
 

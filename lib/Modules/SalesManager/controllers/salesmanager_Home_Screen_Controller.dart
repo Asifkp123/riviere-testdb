@@ -1583,7 +1583,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalPetBottles = 0;
 
       final url = Uri.parse(
-        "$functionsUrl/api/today-delivery-overview"
+        "$backendUrl/api/today-delivery-overview"
         "?regionId=$regionId"
         "&startDate=${startDate.toIso8601String()}"
         "&endDate=${endDate.toIso8601String()}",
