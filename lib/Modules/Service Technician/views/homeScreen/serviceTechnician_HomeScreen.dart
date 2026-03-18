@@ -20,8 +20,6 @@ import '../../../Salesman/models/serviceRequestSalesman.dart';
 import 'NotificationScreen.dart';
 import 'barcodeScanning.dart';
 
-
-
 class ServiceTechnicianHomeScreen extends StatelessWidget {
   String userName;
   String userId;
@@ -34,12 +32,23 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
 
   String? selectedServiceCategory;
 
-   ServiceTechnicianHomeScreen({super.key,this.selectedServiceCategory,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto});
+  ServiceTechnicianHomeScreen(
+      {super.key,
+      this.selectedServiceCategory,
+      required this.userName,
+      required this.userId,
+      required this.userRouteNumber,
+      required this.userRegion,
+      required this.userPhone,
+      required this.userDesignation,
+      required this.userRegionId,
+      required this.userPhoto});
 
   @override
   Widget build(BuildContext context) {
     final categoryProvider = Provider.of<MainProvider>(context, listen: false);
-    final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+    final serviceRequestPro =
+        Provider.of<Servicerequestcontrollers>(context, listen: false);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -57,10 +66,16 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               InkWell(
-                onTap: (){
-                  callNext(ProfileScreenForServiceTechnician(userId: userId,userName: userName,userPhone: userPhone,), context);
+                onTap: () {
+                  callNext(
+                      ProfileScreenForServiceTechnician(
+                        userId: userId,
+                        userName: userName,
+                        userPhone: userPhone,
+                      ),
+                      context);
                 },
-                child:  const CircleAvatar(
+                child: const CircleAvatar(
                   radius: 16,
                   backgroundImage: AssetImage('assets/images/personimg.png'),
                 ),
@@ -73,7 +88,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: width / 2.15,
-                    child:  Text_Widget(
+                    child: Text_Widget(
                       text: userName,
                       fontSize: 14,
                       fontweight: FontWeight.w600,
@@ -81,10 +96,10 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       textOverflow: TextOverflow.ellipsis,
                     ),
                   ),
-                   Row(
+                  Row(
                     children: [
                       Text_Widget(
-                          text:userPhone ,
+                          text: userPhone,
                           fontSize: 14,
                           fontweight: FontWeight.w600,
                           color: grey5454),
@@ -95,63 +110,76 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
             ],
           ),
           actions: [
-
-            Consumer<Servicerequestcontrollers>(builder:
-                (context5, servTechPro, child) {
+            Consumer<Servicerequestcontrollers>(
+                builder: (context5, servTechPro, child) {
               return IconButton(
-                onPressed: (){
-                  DateTime day=DateTime.now();
-                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                  servTechPro.clearDateControllers();
-                  servTechPro.fetchServiceReports(userRegionId,firstDate,endDate);
-                  print("Service Report Button clicked");
-                  callNext(ServiceReportScreen(userRoute: userRouteNumber,status: 'ALL',userRegion: userRegion,
-                    userRegionId: userRegionId,), context);
-                },
-                  icon: Image.asset("assets/images/report.png",scale: 4,color:blue2C3F,));
-            }
-          ),
-              Consumer<Servicerequestcontrollers>(
-                builder: (context24, serReq, child) =>
-                    IconButton(
                   onPressed: () {
-                     serReq.markAllViewed(userId);
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate =
+                        DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                    servTechPro.clearDateControllers();
+                    servTechPro.fetchServiceReports(
+                        userRegionId, firstDate, endDate);
+                    print("Service Report Button clicked");
                     callNext(
-                      NotificationscreenServiceTech(serviceTechid: userId,userRouteNumber: userRouteNumber,userRegion: userRegion,),
-                      context,
-                    );
+                        ServiceReportScreen(
+                          userRoute: userRouteNumber,
+                          status: 'ALL',
+                          userRegion: userRegion,
+                          userRegionId: userRegionId,
+                        ),
+                        context);
                   },
-                  icon: serReq.unviewedCount > 0
-                ? Badge.count(
-                  backgroundColor: Colors.red,
-                  count: serReq.unviewedCount,
-                  child: const Icon(
-                    Icons.notifications_none_rounded,
-                    size: 24,
+                  icon: Image.asset(
+                    "assets/images/report.png",
+                    scale: 4,
                     color: blue2C3F,
-                  ),
-                )
+                  ));
+            }),
+            Consumer<Servicerequestcontrollers>(
+              builder: (context24, serReq, child) => IconButton(
+                onPressed: () {
+                  serReq.markAllViewed(userId);
+                  callNext(
+                    NotificationscreenServiceTech(
+                      serviceTechid: userId,
+                      userRouteNumber: userRouteNumber,
+                      userRegion: userRegion,
+                    ),
+                    context,
+                  );
+                },
+                icon: serReq.unviewedCount > 0
+                    ? Badge.count(
+                        backgroundColor: Colors.red,
+                        count: serReq.unviewedCount,
+                        child: const Icon(
+                          Icons.notifications_none_rounded,
+                          size: 24,
+                          color: blue2C3F,
+                        ),
+                      )
                     : const Icon(
-                Icons.notifications_none_rounded,
-                size: 24,
-                color: blue2C3F,
+                        Icons.notifications_none_rounded,
+                        size: 24,
+                        color: blue2C3F,
+                      ),
               ),
-                ),
-              ),
-              sizedBoxWT15,
-            ],
-
+            ),
+            sizedBoxWT15,
+          ],
         ),
         body: Padding(
           padding: const EdgeInsets.all(10.0),
-          child: Consumer2<MainProvider,Servicerequestcontrollers>(builder: (context, mainPro,serreq, _) {
+          child: Consumer2<MainProvider, Servicerequestcontrollers>(
+              builder: (context, mainPro, serreq, _) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   decoration: BoxDecoration(
                     image: const DecorationImage(
                         image: AssetImage(
@@ -182,12 +210,14 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                     image: AssetImage(
                                         "assets/images/whiteBgBox.png"),
                                     fit: BoxFit.fill)),
-                            child:  Column(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 GradientText(
-                                  text:serviceRequestPro.totalServiceProductsCount.toString() ,
+                                  text: serviceRequestPro
+                                      .totalServiceProductsCount
+                                      .toString(),
                                   style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -223,12 +253,13 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                     image: AssetImage(
                                         "assets/images/whiteBgBox.png"),
                                     fit: BoxFit.fill)),
-                            child:  Column(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: serviceRequestPro.totalServicedCount.toString(),
+                                  text: serviceRequestPro.totalServicedCount
+                                      .toString(),
                                   style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -263,14 +294,14 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                 image: const DecorationImage(
                                     image: AssetImage(
                                         "assets/images/whiteBgBox.png"),
-                                    fit: BoxFit.fill
-                                )),
-                            child:  Column(
+                                    fit: BoxFit.fill)),
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 GradientText(
-                                  text: serviceRequestPro.totalPendingCount.toString(),
+                                  text: serviceRequestPro.totalPendingCount
+                                      .toString(),
                                   style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
@@ -308,102 +339,103 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 5),
-                          child: TextField(
-                                      readOnly: false, // default
-                                      focusNode: FocusNode(),
-                                      onChanged: (value) {
-                                        serreq.filterServiceRequests(value);
-                                      },
-                                      decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.only(bottom: 11),
-                                      filled: true,
-                                      fillColor: Colors.white,
-                                      hintText: "Search Serial Number",
-                                      hintStyle: GoogleFonts.poppins(
-                                      textStyle: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.grey,
-                                      ),
-                                      ),
-                                      prefixIcon: const Icon(
-                                      Icons.search,
-                                      color: Colors.black,
-                                      size: 24,
-                                      ),
-                                      suffixIcon: null, // default: no suffix icon
-                                      border: OutlineInputBorder(
-                                      borderSide: const BorderSide(
-                                      color: Colors.white,
-                                      width: 1.0,
-                                      ),
-                                      borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                      borderSide: const BorderSide(
-                                      color: Colors.white,
-                                      width: 1.0,
-                                      ),
-                                      borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                      color: Colors.white,
-                                      width: 1,
-                                      ),
-                                      ),
-                                      ),
-                                      ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 5),
+                        child: TextField(
+                          readOnly: false, // default
+                          focusNode: FocusNode(),
+                          onChanged: (value) {
+                            serreq.filterServiceRequests(value);
+                          },
+                          decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.only(bottom: 11),
+                            filled: true,
+                            fillColor: Colors.white,
+                            hintText: "Search Serial Number",
+                            hintStyle: GoogleFonts.poppins(
+                              textStyle: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: Colors.black,
+                              size: 24,
+                            ),
+                            suffixIcon: null, // default: no suffix icon
+                            border: OutlineInputBorder(
+                              borderSide: const BorderSide(
+                                color: Colors.white,
+                                width: 1.0,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: const BorderSide(
+                                color: Colors.white,
+                                width: 1.0,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: Colors.white,
+                                width: 1,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    if(mainPro.selectedServiceTechCategory=="Serviced"||mainPro.selectedServiceTechCategory=="Return")
-                    InkWell(
-                      onTap: () {
-                        final now = DateTime.now();
-                        serreq.toggleDateRowVisibilityHomeScreen();
-                        serreq.setHomeFromDate(now);
-                        serreq.setHomeToDate(now);
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 5),
-                        padding:
-                            const EdgeInsets.symmetric(vertical: 10.5, horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Center(
-                            child: Icon(
-                          Icons.calendar_month_outlined,
-                          color: blue2C3F,
-                          size: 24,
-                        )),
                       ),
                     ),
+                    if (mainPro.selectedServiceTechCategory == "Serviced" ||
+                        mainPro.selectedServiceTechCategory == "Return")
+                      InkWell(
+                        onTap: () {
+                          final now = DateTime.now();
+                          serreq.toggleDateRowVisibilityHomeScreen();
+                          serreq.setHomeFromDate(now);
+                          serreq.setHomeToDate(now);
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 5),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10.5, horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Center(
+                              child: Icon(
+                            Icons.calendar_month_outlined,
+                            color: blue2C3F,
+                            size: 24,
+                          )),
+                        ),
+                      ),
                     InkWell(
                       onTap: () {
                         serreq.clearSerialNumber();
-                          callNext(
-                            Barcodescanning(
-                              userRegion: userRegion,
-                              userDesignation: userDesignation,
-                              userRegionId: userRegionId,
-                              userRouteNumber: userRouteNumber,
-                              userPhoto: userPhoto,
-                              userName: userName,
-                              userId: userId,
-                              userPhone: userPhone,
-                            ),
-                            context,
-                          );
-
+                        callNext(
+                          Barcodescanning(
+                            userRegion: userRegion,
+                            userDesignation: userDesignation,
+                            userRegionId: userRegionId,
+                            userRouteNumber: userRouteNumber,
+                            userPhoto: userPhoto,
+                            userName: userName,
+                            userId: userId,
+                            userPhone: userPhone,
+                          ),
+                          context,
+                        );
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 11),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 13, horizontal: 11),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(10),
@@ -417,162 +449,219 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16,),
-                if (serreq.showDateRowHomeScreen&&(mainPro.selectedServiceTechCategory=="Serviced"||mainPro.selectedServiceTechCategory=="Return"))
+                const SizedBox(
+                  height: 16,
+                ),
+                if (serreq.showDateRowHomeScreen &&
+                    (mainPro.selectedServiceTechCategory == "Serviced" ||
+                        mainPro.selectedServiceTechCategory == "Return"))
                   Column(
                     children: [
-                      Consumer2<MainProvider,ServiceTechProvider>(
-                          builder: (context3,mainPro,srPro,child) {
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              InkWell(
-                                onTap: () async {
-                                  selectDateDialogue(
-                                    context: context,
-                                    lastDate: DateTime.now(),
-                                    firstDate: DateTime(2025),
-                                    initialDate:DateTime.now(),
-                                    iconColor: blue3F9D,
-                                    onDateSelected: (DateTime selectedDate) async {
-                                      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                      DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                      serreq.setHomeFromDate(selectedDate);
-                                      final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
-                                      await serviceRequestPro.fetchAllServiceRequests(userRegionId,
-                                       categoryToRequestStatus(mainPro.selectedServiceTechCategory),srPro.selectedCategoryForServiceTech,firstDate,endDate);
-
-                                    },
-                                  );
-                                      },
-                                child: Container(
-                                  width: width / 2.15,
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 12, horizontal: 16),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      const Icon(
-                                        Icons.calendar_month_outlined,
-                                        color: blue2C3F,
-                                      ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      serreq.salesManagerHomeScreenSelectedFromDate != null
-                                          ? Text(DateFormat('dd-MM-yyyy').format(
-                                          serreq.salesManagerHomeScreenSelectedFromDate!))
-                                          : Text("From Date",
-                                              style: GoogleFonts.poppins(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w300,
-                                                fontSize: 14,
-                                              )),
-                                    ],
-                                  ),
+                      Consumer2<MainProvider, ServiceTechProvider>(
+                          builder: (context3, mainPro, srPro, child) {
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            InkWell(
+                              onTap: () async {
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2025),
+                                  initialDate: DateTime.now(),
+                                  iconColor: blue3F9D,
+                                  onDateSelected:
+                                      (DateTime selectedDate) async {
+                                    DateTime firstDate = DateTime(
+                                        selectedDate.year,
+                                        selectedDate.month,
+                                        selectedDate.day);
+                                    DateTime endDate = DateTime(
+                                        selectedDate.year,
+                                        selectedDate.month,
+                                        selectedDate.day,
+                                        23,
+                                        59,
+                                        59,
+                                        999);
+                                    serreq.setHomeFromDate(selectedDate);
+                                    final serviceRequestPro =
+                                        Provider.of<Servicerequestcontrollers>(
+                                            context,
+                                            listen: false);
+                                    await serviceRequestPro
+                                        .fetchAllServiceRequests(
+                                            userRegionId,
+                                            categoryToRequestStatus(mainPro
+                                                .selectedServiceTechCategory),
+                                            srPro
+                                                .selectedCategoryForServiceTech,
+                                            firstDate,
+                                            endDate);
+                                  },
+                                );
+                              },
+                              child: Container(
+                                width: width / 2.15,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 16),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    const Icon(
+                                      Icons.calendar_month_outlined,
+                                      color: blue2C3F,
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    serreq.salesManagerHomeScreenSelectedFromDate !=
+                                            null
+                                        ? Text(DateFormat('dd-MM-yyyy').format(
+                                            serreq
+                                                .salesManagerHomeScreenSelectedFromDate!))
+                                        : Text("From Date",
+                                            style: GoogleFonts.poppins(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w300,
+                                              fontSize: 14,
+                                            )),
+                                  ],
                                 ),
                               ),
-                              InkWell(
-                                onTap: (){
-                                  selectDateDialogue(
-                                    context: context,
-                                    lastDate: DateTime.now(),
-                                    firstDate: DateTime(2025),
-                                    initialDate:DateTime.now(),
-                                    iconColor: blue3F9D,
-                                    onDateSelected: (DateTime selectedDate) async {
-                                      if(serreq.salesManagerHomeScreenSelectedFromDate!=null){
-                                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                        serreq.setHomeToDate(selectedDate);
-                                        final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
-                                        await serviceRequestPro.fetchAllServiceRequests(userRegionId,
-                                            categoryToRequestStatus(mainPro.selectedServiceTechCategory),srPro.selectedCategoryForServiceTech,serreq.salesManagerHomeScreenSelectedFromDate!,endDate);
-
-                                      }
-
-                                    },
-                                  );
-
-                                   },
-                                    // serreq.salesManagerHomeScreenSelectToDate(context),
-                                child: Container(
-                                  width: width / 2.15,
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 12, horizontal: 16),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      const Icon(
-                                        Icons.calendar_month_outlined,
-                                        color: blue2C3F,
-                                      ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      serreq.salesManagerHomeScreenSelectedToDate != null
-                                          ? Text(DateFormat('dd-MM-yyyy').format(
-                                          serreq.salesManagerHomeScreenSelectedToDate!))
-                                          : Text("To Date",
-                                              style: GoogleFonts.poppins(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w300,
-                                                fontSize: 14,
-                                              )),
-                                    ],
-                                  ),
+                            ),
+                            InkWell(
+                              onTap: () {
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2025),
+                                  initialDate: DateTime.now(),
+                                  iconColor: blue3F9D,
+                                  onDateSelected:
+                                      (DateTime selectedDate) async {
+                                    if (serreq
+                                            .salesManagerHomeScreenSelectedFromDate !=
+                                        null) {
+                                      DateTime endDate = DateTime(
+                                          selectedDate.year,
+                                          selectedDate.month,
+                                          selectedDate.day,
+                                          23,
+                                          59,
+                                          59,
+                                          999);
+                                      serreq.setHomeToDate(selectedDate);
+                                      final serviceRequestPro = Provider.of<
+                                              Servicerequestcontrollers>(
+                                          context,
+                                          listen: false);
+                                      await serviceRequestPro.fetchAllServiceRequests(
+                                          userRegionId,
+                                          categoryToRequestStatus(mainPro
+                                              .selectedServiceTechCategory),
+                                          srPro.selectedCategoryForServiceTech,
+                                          serreq
+                                              .salesManagerHomeScreenSelectedFromDate!,
+                                          endDate);
+                                    }
+                                  },
+                                );
+                              },
+                              // serreq.salesManagerHomeScreenSelectToDate(context),
+                              child: Container(
+                                width: width / 2.15,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 16),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    const Icon(
+                                      Icons.calendar_month_outlined,
+                                      color: blue2C3F,
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    serreq.salesManagerHomeScreenSelectedToDate !=
+                                            null
+                                        ? Text(DateFormat('dd-MM-yyyy').format(
+                                            serreq
+                                                .salesManagerHomeScreenSelectedToDate!))
+                                        : Text("To Date",
+                                            style: GoogleFonts.poppins(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w300,
+                                              fontSize: 14,
+                                            )),
+                                  ],
                                 ),
                               ),
-                            ],
-                          );
-                        }
+                            ),
+                          ],
+                        );
+                      }),
+                      const SizedBox(
+                        height: 16,
                       ),
-                      const SizedBox(height: 16,),
                     ],
                   ),
+
                 /// new tabs
 
-                Consumer2<MainProvider,ServiceTechProvider>(
-                  builder: (context3,mainPro,srPro,child) {
-                    final selectedCategory = mainPro.selectedServiceTechCategory;
-                    final isSale = srPro.selectedCategoryForServiceTech == "Sale";
+                Consumer2<MainProvider, ServiceTechProvider>(
+                    builder: (context3, mainPro, srPro, child) {
+                  final selectedCategory = mainPro.selectedServiceTechCategory;
+                  final isSale = srPro.selectedCategoryForServiceTech == "Sale";
 
-                    return ServiceTechnicianTabBarScreen(
-                        onCategorySelected: (category) async {
-                          categoryProvider.setServiceTechCategory(category);
-                          final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
-                          final now = DateTime.now();
-                          final firstDate = DateTime(now.year, now.month, now.day);
-                          final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                          serviceRequestPro.hideDateFilter();
-                          await serviceRequestPro.fetchAllServiceRequests(userRegionId,
-                              categoryToRequestStatus(category),srPro.selectedCategoryForServiceTech,firstDate,endDate);
-
-                        },
-                        selectedCount:serviceRequestPro.allServiceRequests.length ,
-                        selectedCategory: selectedCategory,isSale:isSale
-                    );
-                  }
-                ),
+                  return ServiceTechnicianTabBarScreen(
+                      onCategorySelected: (category) async {
+                        categoryProvider.setServiceTechCategory(category);
+                        final serviceRequestPro =
+                            Provider.of<Servicerequestcontrollers>(context,
+                                listen: false);
+                        final now = DateTime.now();
+                        final firstDate =
+                            DateTime(now.year, now.month, now.day);
+                        final endDate = firstDate.add(const Duration(
+                            hours: 23, minutes: 59, seconds: 59));
+                        serviceRequestPro.hideDateFilter();
+                        await serviceRequestPro.fetchAllServiceRequests(
+                            userRegionId,
+                            categoryToRequestStatus(category),
+                            srPro.selectedCategoryForServiceTech,
+                            firstDate,
+                            endDate);
+                      },
+                      selectedCount:
+                          serviceRequestPro.allServiceRequests.length,
+                      selectedCategory: selectedCategory,
+                      isSale: isSale);
+                }),
 
                 Expanded(
-                  child: Consumer2<MainProvider,ServiceTechProvider>(
-                    builder: (context, provider,tech, child) {
-                      return ServiceTechTabAll(userId: userId,
-                            userName: userName,
-                            userPhone: userPhone,
-                            userRouteNumber: userRouteNumber,
-                            userRegionId: userRegionId,
-                            userRegion: userRegion,
-                            userDesignation: userDesignation,userPhoto: userPhoto,
-                        selectedStatus:categoryToRequestStatus(provider.selectedServiceTechCategory),);
+                  child: Consumer2<MainProvider, ServiceTechProvider>(
+                    builder: (context, provider, tech, child) {
+                      return ServiceTechTabAll(
+                        userId: userId,
+                        userName: userName,
+                        userPhone: userPhone,
+                        userRouteNumber: userRouteNumber,
+                        userRegionId: userRegionId,
+                        userRegion: userRegion,
+                        userDesignation: userDesignation,
+                        userPhoto: userPhoto,
+                        selectedStatus: categoryToRequestStatus(
+                            provider.selectedServiceTechCategory),
+                      );
 
                       //   getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
                       //     widget.userName,
@@ -583,8 +672,8 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       //    widget.userDesignation,widget.userPhoto,
                       // );
                     },
-                  ),),
-
+                  ),
+                ),
               ],
             );
           }),
@@ -593,6 +682,3 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
     );
   }
 }
-
-
-

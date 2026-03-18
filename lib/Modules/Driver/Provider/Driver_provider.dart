@@ -3582,6 +3582,12 @@ class DriverProvider with ChangeNotifier {
       final unloadedSnapshot = futures[5];
       final damageSnapshot = futures[6];
 
+      print("Damage Query Count: ${damageSnapshot.docs.length}");
+      print("Damage Query regionId used: $regionId");
+      for (final doc in damageSnapshot.docs) {
+        print("Damage Doc ID: ${doc.id} | Data: ${doc.data()}");
+      }
+
       // ------------------- COMMON PROCESSOR -------------------
       void processStock(QuerySnapshot snapshot, Map<String, int> stockMap) {
         for (final doc in snapshot.docs) {
@@ -3621,12 +3627,34 @@ class DriverProvider with ChangeNotifier {
 
       // Process all
       processStock(inventoryInSnapshot, inventoryInStock);
+      print("--- Inventory In Stock Map: $inventoryInStock");
+
       processStock(inventoryOutSnapshot, inventoryOutStock);
+      print("--- Inventory Out Stock Map: $inventoryOutStock");
+
       processStock(sentSnapshot, sentStock);
+      print("--- Sent Stock Map: $sentStock");
+
       processStock(receivedSnapshot, receivedStock);
+      print("--- Received Stock Map: $receivedStock");
+
       processStock(loadedSnapshot, loadedStock);
+      print("--- Loaded Stock Map: $loadedStock");
+
       processStock(unloadedSnapshot, unloadedStock);
+      print("--- Unloaded Stock Map: $unloadedStock");
+
       processStock(damageSnapshot, damageStock);
+      print("--- Damage Stock Map: $damageStock");
+
+      if (damageStock.isEmpty) {
+        print("⚠️ Damage Stock Map is EMPTY — no damage quantities processed");
+      } else {
+        print("✅ Damage Stock Map has ${damageStock.length} product(s)");
+        damageStock.forEach((productId, qty) {
+          print("   Damage Product ID: $productId | Quantity: $qty");
+        });
+      }
 
       // ------------------- MAIN REGION STOCK DOC -------------------
       final mainRegionStockDoc = await FirebaseFirestore.instance
@@ -3696,6 +3724,36 @@ class DriverProvider with ChangeNotifier {
         ...damageStock.keys,
       };
 
+      // for (final productId in productIds) {
+      //   final productQuery = await FirebaseFirestore.instance
+      //       .collection('STOCKS')
+      //       .doc(mainRegionStockDocId)
+      //       .collection('PRODUCTS')
+      //       .where('PRODUCT_ID', isEqualTo: productId)
+      //       .get();
+
+      //   final invIn = inventoryInStock[productId] ?? 0;
+      //   if (productQuery.docs.isNotEmpty) {
+      //     final invOut = inventoryOutStock[productId] ?? 0;
+      //     final received = receivedStock[productId] ?? 0;
+      //     final sent = sentStock[productId] ?? 0;
+      //     final loaded = loadedStock[productId] ?? 0;
+      //     final unloaded = unloadedStock[productId] ?? 0;
+
+      //     final damage = damageStock[productId] ?? 0;
+
+      //     final newStock =
+      //         invIn + received + unloaded - (invOut + sent + loaded + damage);
+
+      //     batch.update(productQuery.docs.first.reference, {
+      //       'STOCK': newStock,
+      //       'LAST_UPDATE': Timestamp.now(),
+      //     });
+
+      //     print("Product $productId Final Stock: $newStock");
+      //   }
+      // }
+
       for (final productId in productIds) {
         final productQuery = await FirebaseFirestore.instance
             .collection('STOCKS')
@@ -3704,25 +3762,37 @@ class DriverProvider with ChangeNotifier {
             .where('PRODUCT_ID', isEqualTo: productId)
             .get();
 
-        final invIn = inventoryInStock[productId] ?? 0;
         if (productQuery.docs.isNotEmpty) {
-          final invOut = inventoryOutStock[productId] ?? 0;
-          final received = receivedStock[productId] ?? 0;
-          final sent = sentStock[productId] ?? 0;
-          final loaded = loadedStock[productId] ?? 0;
-          final unloaded = unloadedStock[productId] ?? 0;
-
           final damage = damageStock[productId] ?? 0;
 
-          final newStock =
-              invIn + received + unloaded - (invOut + sent + loaded + damage);
+          int newStock;
+
+          if (damage > 0) {
+            final currentData =
+                productQuery.docs.first.data() as Map<String, dynamic>;
+            final currentStock = (currentData['STOCK'] ?? 0) as int;
+            newStock = currentStock;
+            print("Product $productId — damage product");
+            print("   currentStock (from STOCKS): $currentStock");
+            print("   damage qty: $damage");
+            print("   keeping newStock: $newStock");
+            print(
+                "Product $productId — damage product | keeping currentStock: $currentStock");
+          } else {
+            final invIn = inventoryInStock[productId] ?? 0;
+            final invOut = inventoryOutStock[productId] ?? 0;
+            final received = receivedStock[productId] ?? 0;
+            final sent = sentStock[productId] ?? 0;
+            final loaded = loadedStock[productId] ?? 0;
+            final unloaded = unloadedStock[productId] ?? 0;
+            newStock = invIn + received + unloaded - (invOut + sent + loaded);
+            print("Product $productId — normal calc | newStock: $newStock");
+          }
 
           batch.update(productQuery.docs.first.reference, {
             'STOCK': newStock,
             'LAST_UPDATE': Timestamp.now(),
           });
-
-          print("Product $productId Final Stock: $newStock");
         }
       }
 

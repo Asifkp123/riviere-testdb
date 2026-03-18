@@ -3111,6 +3111,42 @@ class Servicerequestcontrollers extends ChangeNotifier {
       return false;
     }
   }
+
+  bool isLoadingDamageReport = false;
+  List<ServiceReport> damageReportList = [];
+  List<ServiceReport> filterDamageReports = [];
+
+  Future<void> fetchDamageReport(
+      String regionId, DateTime startDate, DateTime endDate) async {
+    isLoadingDamageReport = true;
+    damageReportList.clear();
+    filterDamageReports.clear();
+    print("regionId $regionId");
+
+    final reportQuery = await db
+        .collection("SERVICE_REQUEST")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("REQUEST_STATUS", whereIn: ["DAMAGE"])
+        .where("STATUS_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("STATUS_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    if (reportQuery.docs.isNotEmpty) {
+      damageReportList.clear();
+      filterDamageReports.clear();
+      for (var doc in reportQuery.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        final reportModel = ServiceReport.fromMap(data);
+        damageReportList.add(reportModel);
+      }
+      filterDamageReports = damageReportList;
+      isLoadingDamageReport = false;
+      notifyListeners();
+    } else {
+      isLoadingDamageReport = false;
+      notifyListeners();
+    }
+  }
 }
 
 // Add this extension at the top of your file if not already present
