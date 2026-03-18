@@ -4169,7 +4169,8 @@ class HeadCashierMainProvider with ChangeNotifier {
   bool requestLoader = false;
 
   Future<List<CustomerEnquiry>> fetchCorporateCustomersDateWiseRequests(
-      DateTime startDate, DateTime endDate) async {
+      DateTime startDate, DateTime endDate)
+  async {
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
     DateTime end = DateTime(endDate.year, endDate.month, endDate.day)
         .add(Duration(days: 1));

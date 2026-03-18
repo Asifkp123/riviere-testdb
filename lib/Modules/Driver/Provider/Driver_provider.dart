@@ -3704,8 +3704,8 @@ class DriverProvider with ChangeNotifier {
             .where('PRODUCT_ID', isEqualTo: productId)
             .get();
 
+        final invIn = inventoryInStock[productId] ?? 0;
         if (productQuery.docs.isNotEmpty) {
-          final invIn = inventoryInStock[productId] ?? 0;
           final invOut = inventoryOutStock[productId] ?? 0;
           final received = receivedStock[productId] ?? 0;
           final sent = sentStock[productId] ?? 0;

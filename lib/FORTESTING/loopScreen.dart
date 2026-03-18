@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "2021")
+        .where("ROUTE_NUMBER", isEqualTo: "225")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -389,7 +389,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "2021")
+        .where("ROUTE_NUMBER", isEqualTo: "225")
         .get();
 
     print("Total SERVICE docs found: ${snap.docs.length}");
@@ -1681,8 +1681,8 @@ class _LoopScreenState extends State<LoopScreen> {
                        deleteCustomersWhereKottappadiService();
                        //
                        //
-                       deleteCustomersWhereKwottappadiNew();
-                       deleteCustomersWhereKottappadiServiceNew();
+                       // deleteCustomersWhereKwottappadiNew();
+                       // deleteCustomersWhereKottappadiServiceNew();
                        // deleteCustomersWhereKottappadiSerive();
                        // //
                        // deleteCustomersWhereKottappadiSerive101();
