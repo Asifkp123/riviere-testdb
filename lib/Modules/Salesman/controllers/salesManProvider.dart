@@ -11592,7 +11592,8 @@ class SalesManProvider extends ChangeNotifier {
     String billId,
     String userId,
     CustomerDetailsModel? customerData,
-  ) async {
+  )
+  async {
     if (kDebugMode) {
       print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");

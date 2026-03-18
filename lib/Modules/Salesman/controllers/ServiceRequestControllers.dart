@@ -3111,6 +3111,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
       return false;
     }
   }
+
+  Future<void> updateFinishServiceByDate(String requestId, DateTime selectedDate) async {
+    try {
+      await db.collection("SERVICE_REQUEST").doc(requestId).update({
+        "FINISH_SERVICE_BY": Timestamp.fromDate(selectedDate),
+      });
+      print("Finish service date updated successfully");
+    } catch (e) {
+      print("Error updating finish service date: $e");
+    }
+  }
 }
 
 // Add this extension at the top of your file if not already present

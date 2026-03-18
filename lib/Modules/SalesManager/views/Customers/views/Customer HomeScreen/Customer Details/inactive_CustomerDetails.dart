@@ -534,7 +534,7 @@ class CustomerInactiveDetails extends StatelessWidget {
                     Expanded(
                         child: InkWell(
                       onTap: () {
-                        callNext(const CustomerDetailsActivity(), context);
+                        callNext( CustomerDetailsActivity(customerId:customerId ,from: "4444444",), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(

@@ -49,6 +49,8 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
         ),
         child: Consumer<ActivityLogsProvider>(
           builder: (context,carePro,child) {
+            print("from date ${carePro.fromDate}");
+            print("from date ${carePro.toDate}");
             return Column(
               children: [
                 sizedBoxHT16,
@@ -156,7 +158,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                                                 Text(
                                                   pendPro.fromDate != null && pendPro.toDate != null
                                                       ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
-                                                      : " Date ",
+                                                      : " Date",
                                                   style: TextStyle(fontSize: 14, color: Colors.black),
                                                 ),
                                               ],

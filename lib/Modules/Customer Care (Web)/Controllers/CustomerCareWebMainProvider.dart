@@ -20228,7 +20228,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String customerId, {
     DateTime? fromDate,
     DateTime? toDate,
+       bool  isInitial=false,
   }) async {
+
+    DateTime? initialDate=fromDate;
+    DateTime? endDate=toDate;
+    if(isInitial){
+      initialDate=DateTime.now().subtract(const Duration(days: 180));
+      endDate=DateTime.now();
+    }
     print("entered fetchInitialConsumptionHistory");
     consumptionList.clear();
     _consumptionPageDocs.clear();
@@ -20239,8 +20247,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       var baseQuery = _buildConsumptionBaseQuery(
         customerId,
-        fromDate: fromDate,
-        toDate: toDate,
+        fromDate: initialDate,
+        toDate: endDate,
       );
 
       // Count total documents
@@ -20730,8 +20738,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void resetConsumptionHistory(String customerId) async {
     // selectedConsumptionDateRange = null; // clear date filter
-    fromDate = null;
-    toDate = null;
+    fromDate = DateTime.now().subtract(const Duration(days: 180));
+    toDate = DateTime.now();
     consumptionCurrentPageIndex = 0;
     _lastConsumptionDoc = null;
     _firstConsumptionDoc = null;

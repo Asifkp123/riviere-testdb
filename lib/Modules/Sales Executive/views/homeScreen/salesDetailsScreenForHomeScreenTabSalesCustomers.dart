@@ -1940,7 +1940,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                   },
                                 ),
 
-                                if (widget.customerData.approvedFocBottles > 0)
+                                if (widget.customerData.addedByType=="sales executive"?((widget.customerData.extraApprovedFocCount??0) > 0):(widget.customerData.approvedFocBottles > 0))
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Row(
@@ -1949,7 +1949,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                       children: [
                                         Text_Widget(
                                           text:
-                                              'FOC Water (${widget.customerData.approvedFocBottles} Item)',
+                                              'FOC Water (${widget.customerData.addedByType=="sales executive"?(widget.customerData.extraApprovedFocCount??0):widget.customerData.approvedFocBottles} Item)',
                                           fontSize: font14,
                                         ),
                                         Text_Widget(
@@ -1960,10 +1960,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                       ],
                                     ),
                                   ),
-                                if ((widget.customerData
-                                            .approvedMarketingFocBottles ??
-                                        0) >
-                                    0)
+                                if (
+                                (widget.customerData.addedByType == "sales executive"
+                                    ? (widget.customerData.extraRequestedMFOCCount ?? 0)
+                                    : (widget.customerData.approvedMarketingFocBottles ?? 0)
+                                ) > 0
+                                )
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Row(
@@ -1972,7 +1974,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                       children: [
                                         Text_Widget(
                                           text:
-                                              'M-FOC Water (${widget.customerData.approvedMarketingFocBottles} Item)',
+                                              'M-FOC Water (${widget.customerData.addedByType == "sales executive"
+                                                  ? (widget.customerData.extraRequestedMFOCCount ?? 0)
+                                                  : (widget.customerData.approvedMarketingFocBottles ?? 0)
+                                              } Item)',
                                           fontSize: font14,
                                         ),
                                         Text_Widget(

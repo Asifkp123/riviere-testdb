@@ -468,8 +468,20 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                         return InkWell(
                           onTap: () {
                             print("testttt");
-                            customerPro.fetchCustomerActivities(customerData!.customerId);
-                            callNext( CustomerDetailsActivity(), context);
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(
+                              day.subtract(const Duration(days: 180)).year,
+                              day.subtract(const Duration(days: 180)).month,
+                              day.subtract(const Duration(days: 180)).day,
+                            );
+                            // DateTime firstDate =
+                            //     DateTime(day.year, day.month, day.day);
+                            DateTime endDate = DateTime(
+                                day.year, day.month, day.day, 23, 59, 59, 999);
+                            customerPro.defaultSalesDate(firstDate,endDate);
+                            customerPro
+                                .fetchCustomerActivities(customerData!.customerId,startDate: firstDate,endDate: endDate);
+                            callNext( CustomerDetailsActivity(from: "SalesMan",customerId: customerData!.customerId,), context);
 
                           },
                           child: Container(
@@ -504,10 +516,15 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                               return InkWell(
                                 onTap: () {
                                   DateTime day = DateTime.now();
-                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                  DateTime firstDate = DateTime(
+                                    day.subtract(const Duration(days: 180)).year,
+                                    day.subtract(const Duration(days: 180)).month,
+                                    day.subtract(const Duration(days: 180)).day,
+                                  );
+                                  // DateTime firstDate = DateTime(day.year, day.month, day.day);
                                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                   // CT1745991290047
-                                  customerPro.defaultSalesDate(day);
+                                  customerPro.defaultSalesDate(firstDate,endDate);
                                   customerPro.fetchSalesForCustomer(customerData!.customerId,firstDate,endDate);
                                   callNext(SalesScreenForSalesman(customerId: customerData!.customerId,), context);
                                 },
@@ -1630,8 +1647,19 @@ class CustomerDetailsForExecutive extends StatelessWidget {
                             builder: (context25,customerPro,child) {
                               return InkWell(
                                 onTap: () {
-                                  customerPro.fetchCustomerActivities(customerData!.customerId??"");
-                                  callNext(const CustomerDetailsActivity(), context);
+                                  DateTime day = DateTime.now();
+                                  DateTime firstDate = DateTime(
+                                    day.subtract(const Duration(days: 180)).year,
+                                    day.subtract(const Duration(days: 180)).month,
+                                    day.subtract(const Duration(days: 180)).day,
+                                  );
+                                  // DateTime firstDate =
+                                  //     DateTime(day.year, day.month, day.day);
+                                  DateTime endDate = DateTime(
+                                      day.year, day.month, day.day, 23, 59, 59, 999);
+                                  customerPro.defaultSalesDate(firstDate,endDate);
+                                  customerPro.fetchCustomerActivities(customerData!.customerId??"",startDate: firstDate,endDate: endDate);
+                                  callNext( CustomerDetailsActivity(customerId: customerData!.customerId,from: "22222",), context);
         
                                 },
                                 child: Container(
@@ -1666,10 +1694,15 @@ class CustomerDetailsForExecutive extends StatelessWidget {
                               return InkWell(
                                 onTap: () {
                                   DateTime day = DateTime.now();
-                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                  DateTime firstDate = DateTime(
+                                    day.subtract(const Duration(days: 180)).year,
+                                    day.subtract(const Duration(days: 180)).month,
+                                    day.subtract(const Duration(days: 180)).day,
+                                  );
+                                  // DateTime firstDate = DateTime(day.year, day.month, day.day);
                                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                                   // CT1745991290047
-                                  customerPro.defaultSalesDate(day);
+                                  customerPro.defaultSalesDate(firstDate,endDate);
                                   customerPro.fetchSalesForCustomer(customerData!.customerId,firstDate,endDate);
                                   callNext(SalesScreenForSalesman(customerId: customerData!.customerId,), context);
                                 },
