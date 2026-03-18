@@ -1702,7 +1702,6 @@ class CashierProvider with ChangeNotifier {
       // ==================================================================
       //                         BILLS LOOP (SALE)
       // ==================================================================
-
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
         if (data["CREDIT_CUSTOMER"] == "YES") {
@@ -1733,9 +1732,9 @@ class CashierProvider with ChangeNotifier {
         }
 
         final Map<String, dynamic> productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         List<Map<String, dynamic>> productsList = [];
 
@@ -1923,11 +1922,11 @@ class CashierProvider with ChangeNotifier {
               'category': product["CATEGORY"] ?? "",
               'price': data["AGREEMENT_TYPE"] == "LOST"
                   ? (product["PLAN"] == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble())
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble())
                   : (product["PLAN"] == "Facility"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()),
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -1935,6 +1934,20 @@ class CashierProvider with ChangeNotifier {
               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
               'imageUrl': product["IMAGE_URL"] ?? "",
             });
+            final int focCount = (product["FOC"] ?? 0) as int;
+            if (focCount > 0) {
+              productsList.add({
+                'productName': "${product["NAME"] ?? ""}(FOC)",
+                'category': product["CATEGORY"] ?? "",
+                'price': 0.0,
+                'qty': focCount.toDouble(),
+                'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                'plan': plan,
+                'productId': product["PRODUCT_ID"] ?? "",
+                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': product["IMAGE_URL"] ?? "",
+              });
+            }
           }
         });
 
@@ -2009,7 +2022,6 @@ class CashierProvider with ChangeNotifier {
           'products': productsList,
         });
       }
-
       // ================================================================
       // SERVICE AGREEMENTS
       // ================================================================
