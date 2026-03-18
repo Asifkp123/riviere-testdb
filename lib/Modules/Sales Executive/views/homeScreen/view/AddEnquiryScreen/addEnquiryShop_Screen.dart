@@ -923,19 +923,21 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   keyboardType: TextInputType.number,
                                   controller:
                                       value4.enquiryCustomerRequiredBottleCt,
-                                  showMandatoryIcon: true,
+                                  showMandatoryIcon: !value4.isPetBottleCustomer,
                                   title: "Required Bottles",
                                   onChanged: (String value) {
                                     value4.fetchBottlePriceCalculation(value);
                                   },
                                   validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter Bottle Count';
-                                    }
-                                    int? bottleCount = int.tryParse(value);
-                                    if (bottleCount == null ||
-                                        bottleCount <= 0) {
-                                      return 'Please enter a valid number greater than zero';
+                                                                        if (!value4.isPetBottleCustomer) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Please enter Bottle Count';
+                                      }
+                                      int? bottleCount = int.tryParse(value);
+                                      if (bottleCount == null ||
+                                          bottleCount <= 0) {
+                                        return 'Please enter a valid number greater than zero';
+                                      }
                                     }
                                     return null;
                                   },
@@ -1028,6 +1030,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 title: "FOC Bottles",
                                 onChanged: (String value) {
                                   value4.fetchBottlePriceCalculation(value);
+                                  value4.notifyListeners();
                                 },
                                 validator: (value) {
                                   return null;
@@ -1045,7 +1048,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                     value4.enquiryCustomerMarketingFOCBottleCt,
                                 showMandatoryIcon: false,
                                 title: "M-FOC Bottles",
-                                onChanged: (String value) {},
+                                onChanged: (String value) {
+                                  value4.notifyListeners();
+                                },
                                 validator: (value) {
                                   return null;
                                 },
@@ -1527,12 +1532,29 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           children: [
                             const PetBottleEnquiry_Widget(),
                             sizedBoxHT10,
-                                                    SizedBox(
-                            width: width,
-                            child: SecondaryButton_Widget(
-                              text: 'Save',
-                              onPressed: () {
-                                if (formKey.currentState!.validate()) {
+                            SizedBox(
+                              width: width,
+                              child: SecondaryButton_Widget(
+                                text: 'Save',
+                                onPressed: () {
+                                  if (value3.isPetBottleCustomer) {
+                                    var selectedProducts = value3.petBottleList
+                                        .where((product) => product.isSelected)
+                                        .toList();
+                                    if (selectedProducts.isEmpty) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                              'Please select at least one pet bottle product'),
+                                          behavior: SnackBarBehavior.floating,
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                  }
+                                  if (formKey.currentState!.validate()) {
                                   if (fromWhere == "NEW") {
                                     showDialog(
                                       context: context,
@@ -1630,15 +1652,35 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Expanded(
-                                  child: SecondaryButton_Widget(
-                                      text: 'Save as Enquiry',
-                                      onPressed: () {
+                                  Expanded(
+                                      child: SecondaryButton_Widget(
+                                          text: 'Save as Enquiry',
+                                          onPressed: () {
                                            if(value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
-                                   return;
-                                   }
-                                        if (formKey.currentState!.validate()) {
+                                              return;
+                                            }
+                                            if (value3.isPetBottleCustomer) {
+                                              var selectedProducts = value3
+                                                  .petBottleList
+                                                  .where((product) =>
+                                                      product.isSelected)
+                                                  .toList();
+                                              if (selectedProducts.isEmpty) {
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  const SnackBar(
+                                                    content: Text(
+                                                        'Please select at least one pet bottle product'),
+                                                    behavior: SnackBarBehavior
+                                                        .floating,
+                                                    backgroundColor: Colors.red,
+                                                  ),
+                                                );
+                                                return;
+                                              }
+                                            }
+                                            if (formKey.currentState!.validate()) {
                                           if (value3
                                                   .enquiryCustomerBuildingNameCt
                                                   .text
@@ -1772,19 +1814,44 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   : Expanded(
                                       child: Consumer<SalesExecutiveProvider>(
                                           builder: (ctx, provider, child) {
+                                            bool hasFoc = provider.enquiryCustomerFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerFOCBottleCt.text != '0';
+                                            bool hasMfoc = provider.enquiryCustomerMarketingFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerMarketingFOCBottleCt.text != '0';
                                             bool showContinueButton =
                                                 provider.isPriceValid() &&
-
                                                     !provider.roomExists &&
-                                                    !provider.hasAnyPhoneConflict;
+                                                    !provider.hasAnyPhoneConflict &&
+                                                    !hasFoc &&
+                                                    !hasMfoc;
                                         return showContinueButton
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',
                                                 onPressed: () async {
                                                      if(value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
-                                   return;
-                                   }
+                                                    return;
+                                                  }
+                                                  if (value3.isPetBottleCustomer) {
+                                                    var selectedProducts = value3
+                                                        .petBottleList
+                                                        .where((product) =>
+                                                            product.isSelected)
+                                                        .toList();
+                                                    if (selectedProducts.isEmpty) {
+                                                      ScaffoldMessenger.of(context)
+                                                          .showSnackBar(
+                                                        const SnackBar(
+                                                          content: Text(
+                                                              'Please select at least one pet bottle product'),
+                                                          behavior:
+                                                              SnackBarBehavior
+                                                                  .floating,
+                                                          backgroundColor:
+                                                              Colors.red,
+                                                        ),
+                                                      );
+                                                      return;
+                                                    }
+                                                  }
                                                   if (formKey.currentState!
                                                       .validate()) {
                                                     if (value3

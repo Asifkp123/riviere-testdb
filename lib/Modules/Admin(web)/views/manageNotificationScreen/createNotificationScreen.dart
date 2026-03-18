@@ -93,8 +93,10 @@ class _LeftSection extends StatelessWidget {
   static Widget _buildJobRoleDropdown() {
     return Consumer<AdminProvider>(
       builder: (context, adminProvider, child) {
-        final allJobRoles =
-        adminProvider.jobRollModelList.map((e) => e.jobRollTitle).toList();
+        final allJobRoles = [
+          ...adminProvider.jobRollModelList.map((e) => e.jobRollTitle),
+          'Customer',
+        ];
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

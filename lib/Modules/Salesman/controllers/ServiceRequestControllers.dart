@@ -20,7 +20,8 @@ import '../views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orde
 
 class Servicerequestcontrollers extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
-  final rtdb.DatabaseReference mRootReference = rtdb.FirebaseDatabase.instance.ref();
+  final rtdb.DatabaseReference mRootReference =
+      rtdb.FirebaseDatabase.instance.ref();
   final ImagePicker picker = ImagePicker(); // Initialize ImagePicker
   String _selectedCategory = "Pending";
 
@@ -31,11 +32,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> imageFromGallery(String from, String id,
-      BuildContext context) async {
+  Future<void> imageFromGallery(
+      String from, String id, BuildContext context) async {
     try {
-      final pickedFile = await picker.pickImage(
-          source: ImageSource.gallery, imageQuality: 15);
+      final pickedFile =
+          await picker.pickImage(source: ImageSource.gallery, imageQuality: 15);
       if (pickedFile != null) {
         setServiceRequestPhotoFile(
             File(pickedFile.path)); // Set local file and notify UI
@@ -50,11 +51,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> imageFromCamera(String from, String id,
-      BuildContext context) async {
+  Future<void> imageFromCamera(
+      String from, String id, BuildContext context) async {
     try {
-      final pickedFile = await picker.pickImage(
-          source: ImageSource.camera, imageQuality: 15);
+      final pickedFile =
+          await picker.pickImage(source: ImageSource.camera, imageQuality: 15);
       if (pickedFile != null) {
         setServiceRequestPhotoFile(
             File(pickedFile.path)); // Set local file and notify UI
@@ -80,8 +81,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  final TextEditingController complaintTitleController = TextEditingController();
-  final TextEditingController complaintDetailsController = TextEditingController();
+  final TextEditingController complaintTitleController =
+      TextEditingController();
+  final TextEditingController complaintDetailsController =
+      TextEditingController();
   final TextEditingController photoUrlController = TextEditingController();
   File? _serviceRequestPhotoFile;
   String serviceRequestPhotoNetwork = '';
@@ -132,9 +135,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final storageRef = firebase_storage.FirebaseStorage.instance
           .ref()
           .child('service_requests')
-          .child('${DateTime
-          .now()
-          .millisecondsSinceEpoch}.jpg');
+          .child('${DateTime.now().millisecondsSinceEpoch}.jpg');
       await storageRef.putFile(file);
       final photoUrl = await storageRef.getDownloadURL();
       photoUrlController.text = photoUrl;
@@ -145,6 +146,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       setUploading(false);
     }
   }
+
   Future<Blob?> uploadServiceRequestPhotoAsBlob(File file) async {
     try {
       setUploading(true);
@@ -164,13 +166,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> addServiceRequestSalesman(BuildContext context,
+  Future<void> addServiceRequestSalesman(
+      BuildContext context,
       String customerId,
       String customerName,
       String customerPhone,
       String customerType,
-      String customerRoute, String salesmanName,String key,CustomerDetailsModel customerModel
-      ) async {
+      String customerRoute,
+      String salesmanName,
+      String key,
+      CustomerDetailsModel customerModel) async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -182,13 +187,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (complaintTitle.isEmpty || complaintDetails.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.red,
-        content: Text(
-            "Please provide both title and details for your complaint"),
+        content:
+            Text("Please provide both title and details for your complaint"),
         duration: Duration(seconds: 3),
       ));
       return;
     }
-
 
     // Fetch customer data (assuming pro is a provider or global variable)
     DocumentSnapshot customerDoc;
@@ -212,9 +216,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       return;
     }
 
-    Map<String, dynamic> customerData = customerDoc.data() as Map<
-        String,
-        dynamic>;
+    Map<String, dynamic> customerData =
+        customerDoc.data() as Map<String, dynamic>;
 
     setServiceRequestLoad(true);
     Map<String, dynamic> blobMap = {};
@@ -225,7 +228,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
           await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
-        final  blobImage = await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
+          final blobImage =
+              await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
           if (blobImage != null) {
             serviceProductImage = blobImage;
           }
@@ -253,12 +257,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
-        "DATE":DateFormat('yyyy-MM-dd').format(DateTime.now()),
+        "DATE": DateFormat('yyyy-MM-dd').format(DateTime.now()),
         "CREATED_DATE": Timestamp.now(),
         "CREATED_AT": Timestamp.now(),
-        "CREATED_DATE_MILLIS": DateTime
-            .now()
-            .millisecondsSinceEpoch,
+        "CREATED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
         "MAIN_ISSUE": complaintTitle,
         "COMPLAINT_TITLE": complaintTitle,
         "COMPLAINT_DETAILS": complaintDetails,
@@ -272,26 +274,24 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "DELIVERY_DAY": customerData['DELIVERY_DAY'] ?? '',
         "ROUTE": customerRoute,
         "ROUTE_NUMBER": customerRoute,
-        "REGION_ID":customerData["REGION_ID"],
-        "REGION":customerData["REGION"],
+        "REGION_ID": customerData["REGION_ID"],
+        "REGION": customerData["REGION"],
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
         "ADDED_ADMIN_TYPE": 'SALESMAN',
         "ADDED_ADMIN_NAME": salesmanName,
         "ADDED_ADMIN_ID": userId,
-
       };
 
-      await db
-          .collection("SERVICE_REQUEST")
-          .doc(key)
-          .set({ ...serviceRequestMap, ...blobMap,}, SetOptions(merge: true));
+      await db.collection("SERVICE_REQUEST").doc(key).set({
+        ...serviceRequestMap,
+        ...blobMap,
+      }, SetOptions(merge: true));
 
       await db.collection("CUSTOMERS").doc(customerId).update({
         "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
       });
-
 
       final serviceRequest = ServiceRequestSalesMan(
         serviceRequestId: key,
@@ -336,8 +336,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         // products: null,
         // customerPhoneNumbers: null,
         serviceProductImage: serviceProductImage!.bytes,
-         postponedReason:customerData['POSTPONED_REASON'] ?? "",
-        statusDate:  Timestamp.now(),
+        postponedReason: customerData['POSTPONED_REASON'] ?? "",
+        statusDate: Timestamp.now(),
         trn: customerData['TRN_NUMBER'] ?? '',
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -346,14 +346,19 @@ class Servicerequestcontrollers extends ChangeNotifier {
         duration: Duration(seconds: 3),
       ));
 
-
       print("sadkjanskdjnaklsd");
 
       Navigator.push(
         context,
         MaterialPageRoute(
-            builder: (context) =>
-                ServiceScreenForPhoneOrders(addedByPhone: userPhone,addedById: userId,addedByName: userName,request:serviceRequest, region: region, regionId: regionId ,)),
+            builder: (context) => ServiceScreenForPhoneOrders(
+                  addedByPhone: userPhone,
+                  addedById: userId,
+                  addedByName: userName,
+                  request: serviceRequest,
+                  region: region,
+                  regionId: regionId,
+                )),
       );
       // Clear form fields
 
@@ -361,7 +366,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
       setSubmittingRequest(false);
       // Navigator.pop(context);
       // Pop dialog on success
-
     } catch (e, stackTrace) {
       print("Error submitting service request: $e");
       print("Stack trace: $stackTrace");
@@ -381,13 +385,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
       // Navigator.pop(context);
     }
   }
-  Future<void> addServiceRequestCustomer(BuildContext context,
+
+  Future<void> addServiceRequestCustomer(
+      BuildContext context,
       String customerId,
       String customerName,
       String customerPhone,
       String customerType,
-      String customerRoute,String key,CustomerDetailsModel customerModel
-      ) async {
+      String customerRoute,
+      String key,
+      CustomerDetailsModel customerModel) async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -399,14 +406,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (complaintTitle.isEmpty || complaintDetails.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.red,
-        content: Text(
-            "Please provide both title and details for your complaint"),
+        content:
+            Text("Please provide both title and details for your complaint"),
         duration: Duration(seconds: 3),
       ));
       setSubmittingRequest(false);
       return;
     }
-
 
     // Fetch customer data (assuming pro is a provider or global variable)
     DocumentSnapshot customerDoc;
@@ -432,9 +438,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       return;
     }
 
-    Map<String, dynamic> customerData = customerDoc.data() as Map<
-        String,
-        dynamic>;
+    Map<String, dynamic> customerData =
+        customerDoc.data() as Map<String, dynamic>;
 
     setServiceRequestLoad(true);
     Map<String, dynamic> blobMap = {};
@@ -445,7 +450,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
           await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
-        final  blobImage = await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
+          final blobImage =
+              await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
           if (blobImage != null) {
             serviceProductImage = blobImage;
           }
@@ -469,12 +475,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
-        "DATE":DateFormat('yyyy-MM-dd').format(DateTime.now()),
+        "DATE": DateFormat('yyyy-MM-dd').format(DateTime.now()),
         "CREATED_DATE": Timestamp.now(),
         "CREATED_AT": Timestamp.now(),
-        "CREATED_DATE_MILLIS": DateTime
-            .now()
-            .millisecondsSinceEpoch,
+        "CREATED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
         "MAIN_ISSUE": complaintTitle,
         "COMPLAINT_TITLE": complaintTitle,
         "COMPLAINT_DETAILS": complaintDetails,
@@ -488,21 +492,20 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "DELIVERY_DAY": customerData['DELIVERY_DAY'] ?? '',
         "ROUTE": customerRoute,
         "ROUTE_NUMBER": customerRoute,
-        "REGION_ID":customerData["REGION_ID"],
-        "REGION":customerData["REGION"],
+        "REGION_ID": customerData["REGION_ID"],
+        "REGION": customerData["REGION"],
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
         "ADDED_ADMIN_TYPE": 'CUSTOMER',
         "ADDED_ADMIN_NAME": customerName,
         "ADDED_ADMIN_ID": userId,
-
       };
 
-      await db
-          .collection("SERVICE_REQUEST")
-          .doc(key)
-          .set({ ...serviceRequestMap, ...blobMap,}, SetOptions(merge: true));
+      await db.collection("SERVICE_REQUEST").doc(key).set({
+        ...serviceRequestMap,
+        ...blobMap,
+      }, SetOptions(merge: true));
 
       await db.collection("CUSTOMERS").doc(customerId).update({
         "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
@@ -551,8 +554,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         // products: null,
         // customerPhoneNumbers: null,
         serviceProductImage: serviceProductImage!.bytes,
-         postponedReason:customerData['POSTPONED_REASON'] ?? "",
-        statusDate:  Timestamp.now(),
+        postponedReason: customerData['POSTPONED_REASON'] ?? "",
+        statusDate: Timestamp.now(),
         trn: customerData['TRN_NUMBER'] ?? '',
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -560,7 +563,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
         content: Text("Service request submitted successfully!"),
         duration: Duration(seconds: 3),
       ));
-
 
       print("sadkjanskdjnaklsd");
 
@@ -570,7 +572,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
       setSubmittingRequest(false);
       // Navigator.pop(context);
       // Pop dialog on success
-
     } catch (e, stackTrace) {
       print("Error submitting service request: $e");
       print("Stack trace: $stackTrace");
@@ -591,7 +592,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  void clearRequestControllers(){
+  void clearRequestControllers() {
     complaintTitleController.clear();
     complaintDetailsController.clear();
     photoUrlController.clear();
@@ -645,7 +646,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
   int _returnedRequestsFacilityCount = 0;
   int _completedRequestsFacilityCount = 0;
 
-
   int get pendingServiceRequestsCount => _pendingServiceRequestsCount;
 
   int get pendingServiceRequestsFacilityCount =>
@@ -685,23 +685,24 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   int get totalRequestsCount =>
       _pendingServiceRequestsCount +
-          _pickedupserviceRequestsCount +
-          _servicePendingRequestsCount +
-          _inprogressserviceRequestsCount +
-          _postponedserviceRequestsCount +
-          _serviceRequestsCount +
-          _returnedRequestsCount + _completedRequestsCount+_awaitingCustomerApprovalCount;
-
+      _pickedupserviceRequestsCount +
+      _servicePendingRequestsCount +
+      _inprogressserviceRequestsCount +
+      _postponedserviceRequestsCount +
+      _serviceRequestsCount +
+      _returnedRequestsCount +
+      _completedRequestsCount +
+      _awaitingCustomerApprovalCount;
 
   int get totalFacilityCount =>
       _pendingServiceRequestsFacilityCount +
-          _pickedupserviceRequestsFacilityCount +
-          _servicePendingRequestsFacilityCount +
-          _inprogressserviceRequestsFacilityCount +
-          _postponedserviceRequestsFacilityCount +
-          _serviceRequestsFacilityCount +
-          _returnedRequestsFacilityCount + _completedRequestsFacilityCount;
-
+      _pickedupserviceRequestsFacilityCount +
+      _servicePendingRequestsFacilityCount +
+      _inprogressserviceRequestsFacilityCount +
+      _postponedserviceRequestsFacilityCount +
+      _serviceRequestsFacilityCount +
+      _returnedRequestsFacilityCount +
+      _completedRequestsFacilityCount;
 
   List<ServiceRequestSalesMan> get pendingserviceRequests =>
       _pendingserviceRequests;
@@ -723,14 +724,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
   List<ServiceRequestSalesMan> get postponedserviceRequests =>
       _postponedserviceRequests;
 
-  List<ServiceRequestSalesMan> get serviceRequests =>
-      _serviceRequests;
+  List<ServiceRequestSalesMan> get serviceRequests => _serviceRequests;
 
-  List<ServiceRequestSalesMan> get returnedRequests =>
-      _returnedRequests;
+  List<ServiceRequestSalesMan> get returnedRequests => _returnedRequests;
 
-  List<ServiceRequestSalesMan> get allserviceRequests =>
-      _allserviceRequests;
+  List<ServiceRequestSalesMan> get allserviceRequests => _allserviceRequests;
 
   List<ServiceRequestSalesMan> get allFacilityserviceRequests =>
       _allFacilityserviceRequests;
@@ -889,14 +887,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
   //   }
   // }
 
-
-
 // Add these as class members
   StreamSubscription<QuerySnapshot>? _pendingSubscription;
   StreamSubscription<QuerySnapshot>? _servicedSubscription;
   StreamSubscription<QuerySnapshot>? _totalSubscription;
 
-  Future<void> fetchServiceRequestCount(String serviceTechRoute, String regionId) async {
+  Future<void> fetchServiceRequestCount(
+      String serviceTechRoute, String regionId) async {
     _isLoading = true;
     notifyListeners();
 
@@ -912,44 +909,51 @@ class Servicerequestcontrollers extends ChangeNotifier {
       // Base query for the region
       var baseQuery = FirebaseFirestore.instance
           .collection('SERVICE_REQUEST')
-          .where("REQUEST_STATUS", whereIn: ['IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED','SERVICED','RETURNED_FROM_STORE'])
-          .where('REGION_ID', isEqualTo: regionId);
+          .where("REQUEST_STATUS", whereIn: [
+        'IN_PROGRESS',
+        'SERVICE_PENDING',
+        'POSTPONED',
+        'SERVICED',
+        'RETURNED_FROM_STORE'
+      ]).where('REGION_ID', isEqualTo: regionId);
 
       // Subscribe to pending requests - real-time
       _pendingSubscription = baseQuery
-          .where("REQUEST_STATUS", whereIn: ['PICKED_UP', 'IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED'])
+          .where("REQUEST_STATUS", whereIn: [
+            'PICKED_UP',
+            'IN_PROGRESS',
+            'SERVICE_PENDING',
+            'POSTPONED'
+          ])
           .snapshots()
           .listen((snapshot) {
-        totalPendingCount = snapshot.size;
-        notifyListeners();
-        debugPrint('Pending count updated: $totalPendingCount');
-      }, onError: (e) {
-        debugPrint('Error in pending count stream: $e');
-      });
+            totalPendingCount = snapshot.size;
+            notifyListeners();
+            debugPrint('Pending count updated: $totalPendingCount');
+          }, onError: (e) {
+            debugPrint('Error in pending count stream: $e');
+          });
 
       // Subscribe to serviced requests - real-time
       _servicedSubscription = baseQuery
           .where("REQUEST_STATUS", whereIn: ['SERVICED', 'RETURNED_FROM_STORE'])
           .snapshots()
           .listen((snapshot) {
-        totalServicedCount = snapshot.size;
-        notifyListeners();
-        debugPrint('Serviced count updated: $totalServicedCount');
-      }, onError: (e) {
-        debugPrint('Error in serviced count stream: $e');
-      });
+            totalServicedCount = snapshot.size;
+            notifyListeners();
+            debugPrint('Serviced count updated: $totalServicedCount');
+          }, onError: (e) {
+            debugPrint('Error in serviced count stream: $e');
+          });
 
       // Subscribe to total requests - real-time
-      _totalSubscription = baseQuery
-          .snapshots()
-          .listen((snapshot) {
+      _totalSubscription = baseQuery.snapshots().listen((snapshot) {
         totalServiceProductsCount = snapshot.size;
         notifyListeners();
         debugPrint('Total count updated: $totalServiceProductsCount');
       }, onError: (e) {
         debugPrint('Error in total count stream: $e');
       });
-
     } catch (e) {
       debugPrint('Error setting up service request count streams: $e');
     } finally {
@@ -969,16 +973,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _totalSubscription = null;
   }
 
-
   List<String> allRoutes = ["All"];
   List<String> routeNumbers = ["All"];
   List<String> routeNumber = ["Select Route"];
 
   Future<void> getRouteNumbers(String region) async {
     print(region + "ddddddddddd");
-    if (region
-        .trim()
-        .isEmpty) {
+    if (region.trim().isEmpty) {
       debugPrint("⚠️ Skipping route fetch: empty region");
       return;
     }
@@ -996,25 +997,24 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     routeNumbers
       ..clear()
-      ..addAll(['All', ...routes.toList()
-        ..sort()
-      ]);
+      ..addAll(['All', ...routes.toList()..sort()]);
 
     debugPrint('✅ routeNumbers = $routeNumbers');
     notifyListeners();
   }
 
-
   Future<void> pickUpServiceRequest(
-      String requestId,
-      String serialNumber,
-      ServiceProductModel products,
-      ) async {
+    String requestId,
+    String serialNumber,
+    ServiceProductModel products,
+  ) async {
     // Update local list
-    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    final index =
+        allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
     if (index != -1) {
       allServiceRequests[index].requestStatus = 'PICKED_UP';
-      allServiceRequests.removeAt(index); // faster than removeWhere since index known
+      allServiceRequests
+          .removeAt(index); // faster than removeWhere since index known
       notifyListeners();
     }
 
@@ -1057,10 +1057,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   addExtraAgreementFromServiceRequest(
       BuildContext context,
-      String customerId,String userID,String userName,String  userPhone,String serviceRequestId
-      ) async {
+      String customerId,
+      String userID,
+      String userName,
+      String userPhone,
+      String serviceRequestId) async {
     // Fetch customer details from CUSTOMERS collection
-    DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+    DocumentSnapshot customerDoc =
+        await db.collection("CUSTOMERS").doc(customerId).get();
 
     if (!customerDoc.exists) {
       print("Customer with ID $customerId not found.");
@@ -1068,13 +1072,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
 
     // Extract customer data
-    Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+    Map<String, dynamic> customerData =
+        customerDoc.data() as Map<String, dynamic>;
 
     // Create a new map for SERVICE_AGREEMENTS
     Map<String, dynamic> serviceAgreementMap = {};
 
     // Add new location to SERVICE_AGREEMENTS
-
 
     serviceAgreementMap["CUSTOMER_STATUS"] = "ACTIVE";
     serviceAgreementMap["CUSTOMER_ID"] = customerId;
@@ -1083,13 +1087,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
     serviceAgreementMap["ADDED_BY_NAME"] = userName;
     serviceAgreementMap["ADDED_BY_PHONE"] = userPhone;
     serviceAgreementMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
-    serviceAgreementMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+    serviceAgreementMap["ADDED_BY_DATE_MILLIS"] =
+        DateTime.now().millisecondsSinceEpoch;
     serviceAgreementMap["CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? '';
-    serviceAgreementMap["CUSTOMER_PHONE"] = customerData["CUSTOMER_PHONE"] ?? '';
-    serviceAgreementMap["CUSTOMER_PHONE_NUMBERS"] = customerData["CUSTOMER_PHONE_NUMBERS"] ?? '';
+    serviceAgreementMap["CUSTOMER_PHONE"] =
+        customerData["CUSTOMER_PHONE"] ?? '';
+    serviceAgreementMap["CUSTOMER_PHONE_NUMBERS"] =
+        customerData["CUSTOMER_PHONE_NUMBERS"] ?? '';
     serviceAgreementMap["EMAIL_ID"] = customerData["EMAIL_ID"] ?? '';
     serviceAgreementMap["BACHELOR"] = customerData["BACHELOR"] ?? '';
-    serviceAgreementMap["WHATSAPP_NUMBER"] = customerData["WHATSAPP_NUMBER"] ?? '';
+    serviceAgreementMap["WHATSAPP_NUMBER"] =
+        customerData["WHATSAPP_NUMBER"] ?? '';
     serviceAgreementMap["REGION"] = customerData["REGION"] ?? '';
     serviceAgreementMap["REGION_ID"] = customerData["REGION_ID"] ?? '';
     serviceAgreementMap["ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"] ?? '';
@@ -1097,34 +1105,44 @@ class Servicerequestcontrollers extends ChangeNotifier {
     serviceAgreementMap["MAIN_ROAD"] = customerData["MAIN_ROAD"] ?? '';
     serviceAgreementMap["LAND_MARK"] = customerData["LAND_MARK"] ?? '';
     serviceAgreementMap["BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? '';
-    serviceAgreementMap["BUILDING_NUMBER"] = customerData["BUILDING_NUMBER"] ?? '';
+    serviceAgreementMap["BUILDING_NUMBER"] =
+        customerData["BUILDING_NUMBER"] ?? '';
     serviceAgreementMap["BUILDING_ID"] = customerData["BUILDING_ID"] ?? '';
     serviceAgreementMap["SECTION"] = customerData["SECTION"] ?? '';
-    serviceAgreementMap["REQUIRED_BOTTLES"] = customerData["REQUIRED_BOTTLES"] ??'';
+    serviceAgreementMap["REQUIRED_BOTTLES"] =
+        customerData["REQUIRED_BOTTLES"] ?? '';
     serviceAgreementMap["FLOOR"] = customerData["FLOOR"] ?? '';
     serviceAgreementMap["ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? '';
     serviceAgreementMap["REMARKS"] = customerData["REMARKS"] ?? '';
     serviceAgreementMap["DELIVERY_DAY"] = customerData["DELIVERY_DAY"] ?? '';
     serviceAgreementMap["LOCATION"] = customerData["LOCATION"] ?? '';
-    serviceAgreementMap["CUSTOMER_PRICE"] = customerData["CUSTOMER_PRICE"] ?? '';
+    serviceAgreementMap["CUSTOMER_PRICE"] =
+        customerData["CUSTOMER_PRICE"] ?? '';
     serviceAgreementMap["LATITUDE"] = customerData["LATITUDE"] ?? '';
     serviceAgreementMap["LONGITUDE"] = customerData["LONGITUDE"] ?? '';
-    serviceAgreementMap["BUILDING_LOCATION"] = customerData["BUILDING_LOCATION"] ?? '';
-    serviceAgreementMap["CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"] ?? '';
-    serviceAgreementMap["SERVICE_REQUESTID"] =serviceRequestId ;
-    serviceAgreementMap["AGREEMENT_TYPE"] ='EXTRA' ;
-    serviceAgreementMap["AGREEMENT_ID"] =('EX$customerId') ;
+    serviceAgreementMap["BUILDING_LOCATION"] =
+        customerData["BUILDING_LOCATION"] ?? '';
+    serviceAgreementMap["CUSTOMER_CATEGORY"] =
+        customerData["CUSTOMER_CATEGORY"] ?? '';
+    serviceAgreementMap["SERVICE_REQUESTID"] = serviceRequestId;
+    serviceAgreementMap["AGREEMENT_TYPE"] = 'EXTRA';
+    serviceAgreementMap["AGREEMENT_ID"] = ('EX$customerId');
     if (customerData.containsKey("ORDERED_PRODUCTS")) {
-      serviceAgreementMap["ORDERED_PRODUCTS"] = customerData["ORDERED_PRODUCTS"] ?? {};
+      serviceAgreementMap["ORDERED_PRODUCTS"] =
+          customerData["ORDERED_PRODUCTS"] ?? {};
     }
     if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
-      serviceAgreementMap["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"] ?? {};
+      serviceAgreementMap["FIVE_GALLON_BOTTLE"] =
+          customerData["FIVE_GALLON_BOTTLE"] ?? {};
     }
     if (customerData.containsKey("PRODUCTS")) {
       serviceAgreementMap["PRODUCTS"] = customerData["PRODUCTS"] ?? {};
     }
     print('customerId is snackbar $customerId');
-    await db.collection("SERVICE_AGREEMENTS").doc('EX$customerId').set(serviceAgreementMap, SetOptions(merge: true));
+    await db
+        .collection("SERVICE_AGREEMENTS")
+        .doc('EX$customerId')
+        .set(serviceAgreementMap, SetOptions(merge: true));
 
     notifyListeners();
   }
@@ -1135,8 +1153,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String userID,
       String userName,
       String userPhone,
-      String serviceRequestId)
-  async {
+      String serviceRequestId) async {
     // Validate customerId
     if (customerId == null || customerId.isEmpty) {
       print("Invalid customerId: $customerId");
@@ -1147,7 +1164,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
 
     // Fetch customer details from CUSTOMERS collection
-    DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+    DocumentSnapshot customerDoc =
+        await db.collection("CUSTOMERS").doc(customerId).get();
 
     if (!customerDoc.exists) {
       print("Customer with ID $customerId not found.");
@@ -1158,7 +1176,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
 
     // Extract customer data
-    Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+    Map<String, dynamic> customerData =
+        customerDoc.data() as Map<String, dynamic>;
 
     // Create a new map for SERVICE_AGREEMENTS
     Map<String, dynamic> serviceAgreementMap = {};
@@ -1171,13 +1190,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
     serviceAgreementMap["ADDED_BY_NAME"] = userName;
     serviceAgreementMap["ADDED_BY_PHONE"] = userPhone;
     serviceAgreementMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
-    serviceAgreementMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+    serviceAgreementMap["ADDED_BY_DATE_MILLIS"] =
+        DateTime.now().millisecondsSinceEpoch;
     serviceAgreementMap["CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? '';
-    serviceAgreementMap["CUSTOMER_PHONE"] = customerData["CUSTOMER_PHONE"] ?? '';
-    serviceAgreementMap["CUSTOMER_PHONE_NUMBERS"] = customerData["CUSTOMER_PHONE_NUMBERS"] ?? '';
+    serviceAgreementMap["CUSTOMER_PHONE"] =
+        customerData["CUSTOMER_PHONE"] ?? '';
+    serviceAgreementMap["CUSTOMER_PHONE_NUMBERS"] =
+        customerData["CUSTOMER_PHONE_NUMBERS"] ?? '';
     serviceAgreementMap["EMAIL_ID"] = customerData["EMAIL_ID"] ?? '';
     serviceAgreementMap["BACHELOR"] = customerData["BACHELOR"] ?? '';
-    serviceAgreementMap["WHATSAPP_NUMBER"] = customerData["WHATSAPP_NUMBER"] ?? '';
+    serviceAgreementMap["WHATSAPP_NUMBER"] =
+        customerData["WHATSAPP_NUMBER"] ?? '';
     serviceAgreementMap["REGION"] = customerData["REGION"] ?? '';
     serviceAgreementMap["REGION_ID"] = customerData["REGION_ID"] ?? '';
     serviceAgreementMap["ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"] ?? '';
@@ -1185,20 +1208,25 @@ class Servicerequestcontrollers extends ChangeNotifier {
     serviceAgreementMap["MAIN_ROAD"] = customerData["MAIN_ROAD"] ?? '';
     serviceAgreementMap["LAND_MARK"] = customerData["LAND_MARK"] ?? '';
     serviceAgreementMap["BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? '';
-    serviceAgreementMap["BUILDING_NUMBER"] = customerData["BUILDING_NUMBER"] ?? '';
+    serviceAgreementMap["BUILDING_NUMBER"] =
+        customerData["BUILDING_NUMBER"] ?? '';
     serviceAgreementMap["BUILDING_ID"] = customerData["BUILDING_ID"] ?? '';
     serviceAgreementMap["SECTION"] = customerData["SECTION"] ?? '';
-    serviceAgreementMap["REQUIRED_BOTTLES"] = customerData["REQUIRED_BOTTLES"] ?? '';
+    serviceAgreementMap["REQUIRED_BOTTLES"] =
+        customerData["REQUIRED_BOTTLES"] ?? '';
     serviceAgreementMap["FLOOR"] = customerData["FLOOR"] ?? '';
     serviceAgreementMap["ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? '';
     serviceAgreementMap["REMARKS"] = customerData["REMARKS"] ?? '';
     serviceAgreementMap["DELIVERY_DAY"] = customerData["DELIVERY_DAY"] ?? '';
     serviceAgreementMap["LOCATION"] = customerData["LOCATION"] ?? '';
-    serviceAgreementMap["CUSTOMER_PRICE"] = customerData["CUSTOMER_PRICE"] ?? '';
+    serviceAgreementMap["CUSTOMER_PRICE"] =
+        customerData["CUSTOMER_PRICE"] ?? '';
     serviceAgreementMap["LATITUDE"] = customerData["LATITUDE"] ?? '';
     serviceAgreementMap["LONGITUDE"] = customerData["LONGITUDE"] ?? '';
-    serviceAgreementMap["BUILDING_LOCATION"] = customerData["BUILDING_LOCATION"] ?? '';
-    serviceAgreementMap["CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"] ?? '';
+    serviceAgreementMap["BUILDING_LOCATION"] =
+        customerData["BUILDING_LOCATION"] ?? '';
+    serviceAgreementMap["CUSTOMER_CATEGORY"] =
+        customerData["CUSTOMER_CATEGORY"] ?? '';
     serviceAgreementMap["SERVICE_REQUESTID"] = serviceRequestId;
     serviceAgreementMap["AGREEMENT_TYPE"] = 'RETURN';
     serviceAgreementMap["AGREEMENT_ID"] = 'Rt$customerId';
@@ -1206,7 +1234,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     serviceAgreementMap["SERVICE_PICK_UP_DATE"] = DateTime.now();
 
     if (customerData.containsKey("ORDERED_PRODUCTS")) {
-      serviceAgreementMap["ORDERED_PRODUCTS"] = customerData["ORDERED_PRODUCTS"] ?? {};
+      serviceAgreementMap["ORDERED_PRODUCTS"] =
+          customerData["ORDERED_PRODUCTS"] ?? {};
     }
     if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
       // serviceAgreementMap["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"] ?? {};
@@ -1227,8 +1256,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
       //   SnackBar(content: Text("Failed to add return agreement. Please try again.")),
       // );
     }
-
-
   }
 
   Future<void> standByServiceRequest(String requestId) async {
@@ -1237,18 +1264,18 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'STAND_BY_TIMESTAMP': FieldValue.serverTimestamp(), // optional
     });
 
-
     _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _pendingServiceRequestsCount = _pendingserviceRequests.length;
 
     notifyListeners();
   }
+
   Future<void> returnedServiceRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'RETURN_PRODUCT_STANDBY',
-      'RETURN_PRODUCT_STANDBY_TIMESTAMP': FieldValue.serverTimestamp(), // optional
+      'RETURN_PRODUCT_STANDBY_TIMESTAMP':
+          FieldValue.serverTimestamp(), // optional
     });
-
 
     _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _pendingServiceRequestsCount = _pendingserviceRequests.length;
@@ -1256,12 +1283,15 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> pendingServicedRequest(String requestId,String serialNumber) async {
-    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+  Future<void> pendingServicedRequest(
+      String requestId, String serialNumber) async {
+    final index =
+        allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
     if (index != -1) {
       allServiceRequests[index].requestStatus = 'SERVICE_PENDING';
       allServiceRequests[index].statusDate = Timestamp.now();
-      allServiceRequests.removeAt(index); // faster than removeWhere since index known
+      allServiceRequests
+          .removeAt(index); // faster than removeWhere since index known
       notifyListeners();
     }
     final prefs = await SharedPreferences.getInstance();
@@ -1277,10 +1307,15 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'STATUS_DATE': FieldValue.serverTimestamp(),
     });
 
-    final querySnapShot=await db.collection("SERIAL_NUMBER").where("SERIAL_NUMBER",isEqualTo:serialNumber).get();
-    if(querySnapShot.docs.isNotEmpty){
-      db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({"STATUS": "SERVICE_PENDING",
-        'PENDING_TIMESTAMP': FieldValue.serverTimestamp()},SetOptions(merge: true));
+    final querySnapShot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNumber)
+        .get();
+    if (querySnapShot.docs.isNotEmpty) {
+      db.collection("SERIAL_NUMBER").doc(querySnapShot.docs.first.id).set({
+        "STATUS": "SERVICE_PENDING",
+        'PENDING_TIMESTAMP': FieldValue.serverTimestamp()
+      }, SetOptions(merge: true));
     }
     _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _pendingServiceRequestsCount = _pendingserviceRequests.length;
@@ -1289,12 +1324,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> inProgressRequest(
-      String requestId,
-      String serialNumber,
-      DateTime eta,
-      ) async {
+    String requestId,
+    String serialNumber,
+    DateTime eta,
+  ) async {
     // Update local list
-    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    final index =
+        allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
     if (index != -1) {
       allServiceRequests[index].requestStatus = 'IN_PROGRESS';
       allServiceRequests[index].inProgressDate = Timestamp.fromDate(eta);
@@ -1314,7 +1350,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'IN_PROGRESS_USER_ID': userId,
       'IN_PROGRESS_USER_NAME': userName,
       'IN_PROGRESS_USER_PHONE': userPhone,
-      'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),   // when status changed
+      'INPROGRESS_TIMESTAMP':
+          FieldValue.serverTimestamp(), // when status changed
       'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta), // target ETA
       'STATUS_DATE': Timestamp.fromDate(eta), // target ETA
     }, SetOptions(merge: true));
@@ -1342,9 +1379,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'APPROVAL WAITING',
       'APPROVALREQUEST_TIME': FieldValue.serverTimestamp(),
-
     });
-
 
     _servicePendingRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _servicePendingRequestsCount = _servicePendingRequests.length;
@@ -1353,13 +1388,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> postponedRequest(
-      String requestId,
-      DateTime eta,
-      String reason,
-      String serialNumber,
-      ) async {
-
-    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    String requestId,
+    DateTime eta,
+    String reason,
+    String serialNumber,
+  ) async {
+    final index =
+        allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
     if (index != -1) {
       allServiceRequests[index].requestStatus = 'POSTPONED';
       allServiceRequests[index].postponedDate = Timestamp.fromDate(eta);
@@ -1377,9 +1412,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'POSTPONED_USER_ID': userId,
       'POSTPONED_USER_NAME': userName,
       'POSTPONED_USER_PHONE': userPhone,
-      'POSTPONED_DATE_TIME': FieldValue.serverTimestamp(), // record when it was postponed
-      'POSTPONED_TIME': Timestamp.fromDate(eta),           // actual postponed ETA
-      'STATUS_DATE': Timestamp.fromDate(eta),           // actual postponed ETA
+      'POSTPONED_DATE_TIME':
+          FieldValue.serverTimestamp(), // record when it was postponed
+      'POSTPONED_TIME': Timestamp.fromDate(eta), // actual postponed ETA
+      'STATUS_DATE': Timestamp.fromDate(eta), // actual postponed ETA
       // 'ESTIMATED_SERVICE_TIME': Timestamp.fromDate(eta), // optional if needed later
     }, SetOptions(merge: true));
 
@@ -1398,12 +1434,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "STATUS_DATE": Timestamp.fromDate(eta),
       }, SetOptions(merge: true));
     }
-
   }
 
-  Future<void> servicedRequest(String requestId,String serialNo) async {
-
-    final index = allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+  Future<void> servicedRequest(String requestId, String serialNo) async {
+    final index =
+        allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
     if (index != -1) {
       allServiceRequests[index].requestStatus = 'SERVICED';
       allServiceRequests[index].statusDate = Timestamp.now();
@@ -1441,7 +1476,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> returnedFromStore(String requestId,String serialNo) async {
+  Future<void> returnedFromStore(String requestId, String serialNo) async {
     print("Returning request $requestId with serial $serialNo");
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? "Unknown";
@@ -1452,7 +1487,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'RETURNED_USER_ID': userId,
       'RETURNED_USER_NAME': userName,
       'RETURNED_USER_PHONE': userPhone,
-      'RETURNED_TIME':FieldValue.serverTimestamp(),
+      'RETURNED_TIME': FieldValue.serverTimestamp(),
       'STATUS_DATE': FieldValue.serverTimestamp(),
     });
 
@@ -1466,11 +1501,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final docId = querySnapshot.docs.first.id;
       await db.collection("SERIAL_NUMBER").doc(docId).set({
         "STATUS": "RETURNED_FROM_STORE",
-        'RETURNED_TIME':FieldValue.serverTimestamp(),
+        'RETURNED_TIME': FieldValue.serverTimestamp(),
         'STATUS_DATE': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     }
-    final serviceRequestDoc = await db.collection('SERVICE_REQUEST').doc(requestId).get();
+    final serviceRequestDoc =
+        await db.collection('SERVICE_REQUEST').doc(requestId).get();
 
     if (serviceRequestDoc.exists) {
       final serviceData = serviceRequestDoc.data() as Map<String, dynamic>;
@@ -1522,13 +1558,240 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> returnRequest(String requestId, DateTime eta,) async {
+  int quantity = 1;
+
+  late final int damageQty = quantity;
+
+  Future<void> submitDamagedRequest(
+    String requestId,
+    String serialNumber,
+    String damageReason,
+  ) async {
+    print("=== submitDamagedRequest START ===");
+    print("requestId: $requestId");
+    print("serialNumber: $serialNumber");
+    print("damageReason: $damageReason");
+
+    final index =
+        allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
+    if (index != -1) {
+      allServiceRequests[index].requestStatus = 'DAMAGE';
+      allServiceRequests.removeWhere((r) => r.serviceRequestId == requestId);
+      notifyListeners();
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? "Unknown";
+    final userName = prefs.getString('userName') ?? "Unknown";
+    final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
+    print("userId: $userId | userName: $userName | userPhone: $userPhone");
+
+    final now = FieldValue.serverTimestamp();
+
+    // ─── 1. Update SERVICE_REQUEST ───────────────────────────────
+    print("--- 1. Updating SERVICE_REQUEST doc: $requestId ---");
+    await db.collection('SERVICE_REQUEST').doc(requestId).set({
+      'REQUEST_STATUS': 'DAMAGE',
+      'DAMAGE_USER_ID': userId,
+      'DAMAGE_USER_NAME': userName,
+      'DAMAGE_USER_PHONE': userPhone,
+      'DAMAGE_TIME': now,
+      'DAMAGE_DATE': now,
+      'STATUS_DATE': now,
+      'DAMAGE_REASON': damageReason,
+    }, SetOptions(merge: true));
+    print("SERVICE_REQUEST/$requestId updated ✅");
+
+    // ─── 2. Update SERIAL_NUMBER ─────────────────────────────────
+    print("--- 2. Fetching SERIAL_NUMBER for: $serialNumber ---");
+    final querySnapshot = await db
+        .collection("SERIAL_NUMBER")
+        .where("SERIAL_NUMBER", isEqualTo: serialNumber)
+        .limit(1)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final docId = querySnapshot.docs.first.id;
+      print("SERIAL_NUMBER doc found: $docId");
+      await db.collection("SERIAL_NUMBER").doc(docId).set({
+        "STATUS": "DAMAGE",
+        'DAMAGE_TIME': now,
+        'DAMAGE_DATE': now,
+        'STATUS_DATE': now,
+        'DAMAGE_REASON': damageReason,
+      }, SetOptions(merge: true));
+      print("SERIAL_NUMBER/$docId updated ✅");
+    } else {
+      print("SERIAL_NUMBER not found for: $serialNumber ❌");
+    }
+
+    // ─── 3. STOCK_TRANSFER + BILLS ───────────────────────────────
+    print("--- 3. Fetching SERVICE_REQUEST doc for bill data ---");
+    final serviceRequestDoc =
+        await db.collection('SERVICE_REQUEST').doc(requestId).get();
+
+    if (serviceRequestDoc.exists) {
+      final serviceData = serviceRequestDoc.data() as Map<String, dynamic>;
+      // final String routeNumber = serviceData['ROUTE_NUMBER'] ?? '';
+      final String regionId = serviceData['REGION_ID'] ?? '';
+      final String customerId = serviceData['CUSTOMER_ID'] ?? '';
+      final String customerName = serviceData['CUSTOMER_NAME'] ?? '';
+      print("routeNumber: $routeNumber | regionId: $regionId");
+      print("customerId: $customerId | customerName: $customerName");
+
+      const String damagedProductId = '1771058711948';
+      const String damagedProductName = 'Damaged Hot and Cool Dispenser';
+      const String damagedProductCategory = 'Accessories';
+      const String productCategoryId = '1739006945144';
+      const int quantity = 1;
+
+      final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+      final billId = 'SR_$transferId';
+      print("Generated billId: $billId | transferId: $transferId");
+
+      final Map<String, dynamic> damageData = {
+        'BILL_ID': billId,
+        'TRANSFER_ID': transferId,
+        'TRANSFER_TYPE': 'DAMAGE',
+        'ROUTE_NUMBER': '',
+        'REGION_ID': regionId,
+        'ADDED_BY_ID': userId,
+        'ADDED_BY_NAME': userName,
+        'ADDED_BY_PHONE': userPhone,
+        'ADDED_BY_DESIGNATION': 'SERVICE TECHNICIAN',
+        'ADDED_BY_DATE': now,
+        'SERVICE_REQUEST_ID': requestId,
+        'SERIAL_NUMBER': serialNumber,
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME': customerName,
+        'DAMAGE_REASON': damageReason,
+        'OTHER_PRODUCTS': [
+          {
+            'productId': damagedProductId,
+            'productName': damagedProductName,
+            'productCategory': damagedProductCategory,
+            'productCategory_id': productCategoryId,
+            'quantity': quantity,
+          }
+        ],
+      };
+
+      print("--- Saving STOCK_TRANSFER/$billId ---");
+      await db.collection('STOCK_TRANSFER').doc(billId).set(damageData);
+      print("STOCK_TRANSFER/$billId saved ✅");
+
+      print("--- Saving BILLS/$billId ---");
+      await db.collection('BILLS').doc(billId).set(damageData);
+      print("BILLS/$billId saved ✅");
+
+      // ─── 4. STOCK calculation ─────────────────────────────────
+      print("--- 4. Fetching STOCKS for regionId: $regionId ---");
+      final stockQuery = await db
+          .collection('STOCKS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .limit(1)
+          .get();
+
+      if (stockQuery.docs.isNotEmpty) {
+        final stockDocId = stockQuery.docs.first.id;
+        print("STOCKS doc found: $stockDocId");
+
+        final now2 = DateTime.now();
+        final startDate = Timestamp.fromDate(
+            DateTime(now2.year, now2.month, now2.day, 0, 0, 0));
+        final endDate = Timestamp.fromDate(
+            DateTime(now2.year, now2.month, now2.day, 23, 59, 59));
+
+        print(
+            "--- Fetching today's DAMAGE bills for routeNumber: $routeNumber ---");
+        final damageBillsSnapshot = await db
+            .collection('BILLS')
+            .where('TRANSFER_TYPE', isEqualTo: 'DAMAGE')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .get();
+        print("Today's DAMAGE bills count: ${damageBillsSnapshot.docs.length}");
+
+        final Map<String, int> damageProducts = {};
+        for (final doc in damageBillsSnapshot.docs) {
+          print("Processing BILLS doc: ${doc.id}");
+          final data = doc.data() as Map<String, dynamic>;
+          final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+          if (otherProducts != null) {
+            for (final productData in otherProducts) {
+              final productMap = productData as Map<String, dynamic>;
+              final String productId = productMap['productId'] ?? '';
+              final int qty = productMap['quantity'] ?? 0;
+              if (productId.isNotEmpty) {
+                damageProducts[productId] =
+                    (damageProducts[productId] ?? 0) + qty;
+                print("productId: $productId | qty: $qty");
+              }
+            }
+          }
+        }
+        print("damageProducts total map: $damageProducts");
+
+        if (damageProducts.isNotEmpty) {
+          final batch = db.batch();
+          final productIds = damageProducts.keys.toList();
+
+          for (final productId in productIds) {
+            print(
+                "--- Fetching STOCKS/$stockDocId/PRODUCTS for productId: $productId ---");
+            final productQuery = await db
+                .collection('STOCKS')
+                .doc(stockDocId)
+                .collection('PRODUCTS')
+                .where('PRODUCT_ID', isEqualTo: damagedProductId)
+                .get();
+
+            if (productQuery.docs.isNotEmpty) {
+              final productDoc = productQuery.docs.first;
+
+              final currentStock = (productDoc.data()['STOCK'] ?? 0) as int;
+
+              final newStock = currentStock + damageQty;
+
+              print(
+                  "productId: $damagedProductId | currentStock: $currentStock | damageQty: $damageQty | newStock: $newStock");
+
+              await productDoc.reference.update({
+                'STOCK': newStock,
+                'LAST_UPDATE': Timestamp.now(),
+              });
+
+              print("STOCK updated correctly ✅");
+            } else {
+              print("STOCKS PRODUCT not found for productId: $productId ❌");
+            }
+          }
+
+          await batch.commit();
+          print("STOCK batch commit ✅");
+        } else {
+          print("No damageProducts to update ❌");
+        }
+      } else {
+        print("STOCKS doc not found for routeNumber: $routeNumber ❌");
+      }
+    } else {
+      print("SERVICE_REQUEST doc not found: $requestId ❌");
+    }
+
+    print("=== submitDamagedRequest END ===");
+    notifyListeners();
+  }
+
+  Future<void> returnRequest(
+    String requestId,
+    DateTime eta,
+  ) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'RETURNED FROM STORE',
       'ESTIMATED_RETURN_TIME': Timestamp.fromDate(eta),
-
     });
-
 
     _returnedRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _returnedRequestsCount = _returnedRequests.length;
@@ -1536,31 +1799,36 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> completedRequest(String requestId, DateTime eta,) async {
+  Future<void> completedRequest(
+    String requestId,
+    DateTime eta,
+  ) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'COMPLETED',
       'COMPLETED_TIME': Timestamp.fromDate(eta),
-
     });
-
 
     _completedRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _completedRequestsCount = _completedRequests.length;
 
     notifyListeners();
   }
+
   bool isAccessoryGeneratedServiceRequest = false;
 
   void notifyAgreementPdfServiceRequest(bool value) {
     isAccessoryGeneratedServiceRequest = value;
     notifyListeners();
   }
+
   void updateAgreementGeneratedStatusSR(List<ProductModel> accessoriesList) {
-    bool hasSelectedAccessory = accessoriesList.any((product) => product.isSelected);
+    bool hasSelectedAccessory =
+        accessoriesList.any((product) => product.isSelected);
     notifyAgreementPdfServiceRequest(hasSelectedAccessory);
   }
+
   int _selectedIndexforinvoiceSR =
-  1; // Initialize with -1 to indicate no selection
+      1; // Initialize with -1 to indicate no selection
 
   int get selectedIndexforinvoiceSR => _selectedIndexforinvoiceSR;
 
@@ -1568,6 +1836,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _selectedIndexforinvoiceSR = index;
     notifyListeners();
   }
+
   bool _isGeneratePdf = false;
 
   bool get isGeneratePdf => _isGeneratePdf;
@@ -1588,7 +1857,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       allServiceRequests = List.from(allServiceRequestsList);
     } else {
       allServiceRequests = allServiceRequestsList
-          .where((e) => e.serialNumber.toLowerCase().contains(text.toLowerCase())).toList();
+          .where(
+              (e) => e.serialNumber.toLowerCase().contains(text.toLowerCase()))
+          .toList();
     }
     notifyListeners();
   }
@@ -1612,16 +1883,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-
-  Future<void> fetchAllServiceRequests(
-      String regionId,
-      String status,
-      String category,
-      DateTime startDate,
-      DateTime endDate)
-  async {
+  Future<void> fetchAllServiceRequests(String regionId, String status,
+      String category, DateTime startDate, DateTime endDate) async {
     try {
-      print("Fetching service requests for region: $regionId, status: $status, category: $category, startDate: $startDate, endDate: $endDate");
+      print(
+          "Fetching service requests for region: $regionId, status: $status, category: $category, startDate: $startDate, endDate: $endDate");
       _isLoading = true;
       _error = null;
       notifyListeners();
@@ -1669,7 +1935,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
             if (!isaPickedup && isbPickedup) return 1;
             return b.createdDate.compareTo(a.createdDate);
           });
-        }else{
+        } else {
           allServiceRequests.sort((a, b) {
             return b.statusDate.compareTo(a.statusDate);
           });
@@ -1688,10 +1954,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-
-
-
-  Future<void> fetchPendingServiceRequests(String servicetechroute,String regionId) async {
+  Future<void> fetchPendingServiceRequests(
+      String servicetechroute, String regionId) async {
     print("${servicetechroute} dddddddddd");
     try {
       _isLoading = true;
@@ -1713,7 +1977,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
 
       notifyListeners();
-      print("Fetched ${_pendingserviceRequests.length} pending service requests for addedById: ");
+      print(
+          "Fetched ${_pendingserviceRequests.length} pending service requests for addedById: ");
     } catch (e) {
       print('Error fetching service requests: $e');
       _pendingServiceRequestsCount = 0; // Reset count on error
@@ -1724,7 +1989,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchServicedRequests(String servicetechroute,String regionId) async {
+  Future<void> fetchServicedRequests(
+      String servicetechroute, String regionId) async {
     print(servicetechroute + "dddddddddd");
     try {
       _isLoading = true;
@@ -1735,8 +2001,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
-          .where('REGION_ID', isEqualTo: servicetechroute).
-      where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
+          .where('REGION_ID', isEqualTo: servicetechroute)
+          .where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
           .get();
 
       _serviceRequests = querySnapshot.docs
@@ -1783,8 +2049,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                saleCustomerIds.add(
-                    customerId); // Track customers with Facility products
+                saleCustomerIds
+                    .add(customerId); // Track customers with Facility products
               }
             });
           }
@@ -1803,10 +2069,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_serviceRequests
-          .length} sale service requests for route: $servicetechroute");
-      print("Fetched ${saleProducts
-          .length} sale products with Five Gallon Bottle for customers.");
+      print(
+          "Fetched ${_serviceRequests.length} sale service requests for route: $servicetechroute");
+      print(
+          "Fetched ${saleProducts.length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1825,8 +2091,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
+          .where('ROUTE', isEqualTo: servicetechroute)
+          .where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
           .get();
 
       _returnedRequests = querySnapshot.docs
@@ -1872,8 +2138,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                saleCustomerIds.add(
-                    customerId); // Track customers with Facility products
+                saleCustomerIds
+                    .add(customerId); // Track customers with Facility products
               }
             });
           }
@@ -1892,10 +2158,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_returnedRequests
-          .length} sale service requests for route: $servicetechroute");
-      print("Fetched ${saleProducts
-          .length} sale products with Five Gallon Bottle for customers.");
+      print(
+          "Fetched ${_returnedRequests.length} sale service requests for route: $servicetechroute");
+      print(
+          "Fetched ${saleProducts.length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1914,8 +2180,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
+          .where('ROUTE', isEqualTo: servicetechroute)
+          .where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
           .get();
 
       _returnedfacilityRequests = querySnapshot.docs
@@ -1962,8 +2228,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                facilityCustomerIds.add(
-                    customerId); // Track customers with Facility products
+                facilityCustomerIds
+                    .add(customerId); // Track customers with Facility products
               }
             });
           }
@@ -1982,10 +2248,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_returnedfacilityRequests
-          .length} facility service requests for route: $servicetechroute");
-      print("Fetched ${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
+      print(
+          "Fetched ${_returnedfacilityRequests.length} facility service requests for route: $servicetechroute");
+      print(
+          "Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -1994,7 +2260,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchApprovedServiceRequests(String servicetechoute,String regionId) async {
+  Future<void> fetchApprovedServiceRequests(
+      String servicetechoute, String regionId) async {
     try {
       _isLoading = true;
       _error = null;
@@ -2012,16 +2279,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
 
-
       _approvedserviceRequests = _approvedserviceRequests;
 
       _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_approvedserviceRequests.length} sale service requests for route: $servicetechoute");
-      print("Fetched ${_salesProducts
-          .length} sale products with Five Gallon Bottle for customers.");
+      print(
+          "Fetched ${_approvedserviceRequests.length} sale service requests for route: $servicetechoute");
+      print(
+          "Fetched ${_salesProducts.length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -2040,14 +2307,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechroute).where(
-          'REQUEST_STATUS', isEqualTo: 'COMPLETED')
+          .where('ROUTE', isEqualTo: servicetechroute)
+          .where('REQUEST_STATUS', isEqualTo: 'COMPLETED')
           .get();
 
       _completedfacilityRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
-
 
       if (_completedfacilityRequests.isEmpty) {
         print(
@@ -2066,8 +2332,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       // Step 2: Fetch products for each customer ID and filter for 'Facility' plan
       List<Map<String, dynamic>> facilityProducts = [];
-      List<String> facilityCustomerIds = [
-      ];
+      List<String> facilityCustomerIds = [];
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -2088,19 +2353,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                facilityCustomerIds.add(
-                    customerId); // Track customers with Facility products
+                facilityCustomerIds
+                    .add(customerId); // Track customers with Facility products
               }
             });
           }
         }
       }
 
-
       _completedfacilityRequests = _completedfacilityRequests
           .where((request) => facilityCustomerIds.contains(request.customerId))
           .toList();
-
 
       _facilityProducts = facilityProducts;
       // filterServiceRequests();
@@ -2108,10 +2371,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_completedfacilityRequests
-          .length} facility service requests for route: $servicetechroute");
-      print("Fetched ${facilityProducts
-          .length} facility products with Five Gallon Bottle for customers.");
+      print(
+          "Fetched ${_completedfacilityRequests.length} facility service requests for route: $servicetechroute");
+      print(
+          "Fetched ${facilityProducts.length} facility products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -2119,7 +2382,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> fetchCustomerApprovalServiceRequests(String servicetechoute) async {
+
+  Future<void> fetchCustomerApprovalServiceRequests(
+      String servicetechoute) async {
     print("ddddddddd");
     try {
       _isLoading = true;
@@ -2129,14 +2394,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('ROUTE', isEqualTo: servicetechoute).where(
-          'REQUEST_STATUS', isEqualTo: 'APPROVAL WAITING')
+          .where('ROUTE', isEqualTo: servicetechoute)
+          .where('REQUEST_STATUS', isEqualTo: 'APPROVAL WAITING')
           .get();
 
       _approvalwaitingserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
-
 
       if (_approvalwaitingserviceRequests.isEmpty) {
         print("Warning: _No customer IDs to process.");
@@ -2152,10 +2416,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .toSet()
           .toList();
 
-
       List<Map<String, dynamic>> saleProducts = [];
-      List<String> saleCustomerIds = [
-      ];
+      List<String> saleCustomerIds = [];
       for (String customerId in customerIds) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -2176,14 +2438,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
                   'PRODUCT_NAME': productName,
                   'PRODUCT_DETAILS': productDetails,
                 });
-                saleCustomerIds.add(
-                    customerId); // Track customers with Facility products
+                saleCustomerIds
+                    .add(customerId); // Track customers with Facility products
               }
             });
           }
         }
       }
-
 
       // _approvalwaitingserviceRequests = _approvalwaitingserviceRequests
       //     .where((request) => saleCustomerIds.contains(request.customerId))
@@ -2194,10 +2455,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
 
-      print("Fetched ${_approvalwaitingserviceRequests
-          .length} sale approvallllservice requests for route: $servicetechoute");
-      print("Fetched ${_salesProducts
-          .length} sale products with Five Gallon Bottle for customers.");
+      print(
+          "Fetched ${_approvalwaitingserviceRequests.length} sale approvallllservice requests for route: $servicetechoute");
+      print(
+          "Fetched ${_salesProducts.length} sale products with Five Gallon Bottle for customers.");
     } catch (e) {
       print('Error fetching service requests or products: $e');
       _error = e.toString();
@@ -2206,10 +2467,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> updateServiceRequestStatus(BuildContext context,
-      String serviceRequestId,
-      String status,
-      String remarks,) async {
+  Future<void> updateServiceRequestStatus(
+    BuildContext context,
+    String serviceRequestId,
+    String status,
+    String remarks,
+  ) async {
     try {
       showDialog(
         context: context,
@@ -2256,11 +2519,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
     super.dispose();
   }
 
-
   ///service reports
   List<ServiceReport> _serviceReports = [];
   List<ServiceReport> _filterserviceReports = [];
-
 
   // List<ServiceReport> get serviceReports => _serviceReports;
   //
@@ -2280,26 +2541,26 @@ class Servicerequestcontrollers extends ChangeNotifier {
   String? selectedCustomerName;
   String? selectedCustomerId;
   String? selectedRoute;
-clearDateControllers(){
-  selectedFromDateSalesManager=DateTime.now();
-  selectedToDateSalesManager=DateTime.now();
-  notifyListeners();
-}
+  clearDateControllers() {
+    selectedFromDateSalesManager = DateTime.now();
+    selectedToDateSalesManager = DateTime.now();
+    notifyListeners();
+  }
 
   TextEditingController salesManagerHomeScreenFromDateController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController salesManagerHomeScreenToDateController =
-  TextEditingController();
+      TextEditingController();
 
   DateTime? salesManagerHomeScreenSelectedFromDate;
   DateTime? salesManagerHomeScreenSelectedToDate;
   bool showDateRowHomeScreen = false;
 
-
-  hideDateFilter(){
-    showDateRowHomeScreen=false;
+  hideDateFilter() {
+    showDateRowHomeScreen = false;
     notifyListeners();
   }
+
   void toggleDateRowVisibilityHomeScreen() {
     showDateRowHomeScreen = !showDateRowHomeScreen;
     if (!showDateRowHomeScreen) {
@@ -2310,13 +2571,13 @@ clearDateControllers(){
     notifyListeners();
   }
 
-
-  setHomeFromDate(DateTime pickedDate){
-    salesManagerHomeScreenSelectedFromDate=pickedDate;
+  setHomeFromDate(DateTime pickedDate) {
+    salesManagerHomeScreenSelectedFromDate = pickedDate;
     notifyListeners();
   }
-  setHomeToDate(DateTime pickedDate){
-    salesManagerHomeScreenSelectedToDate=pickedDate;
+
+  setHomeToDate(DateTime pickedDate) {
+    salesManagerHomeScreenSelectedToDate = pickedDate;
     notifyListeners();
   }
 
@@ -2329,7 +2590,7 @@ clearDateControllers(){
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme:const ColorScheme.light(primary: blue3F9D),
+            colorScheme: const ColorScheme.light(primary: blue3F9D),
           ),
           child: child!,
         );
@@ -2351,7 +2612,7 @@ clearDateControllers(){
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme:const ColorScheme.light(primary: blue3F9D),
+            colorScheme: const ColorScheme.light(primary: blue3F9D),
           ),
           child: child!,
         );
@@ -2491,27 +2752,27 @@ clearDateControllers(){
   //   _isLoading = false;
   //   notifyListeners();
   // }
-  
-  
-  List<ServiceReport>serviceReportList=[];
-  List<ServiceReport>filterServiceReports=[];
 
-bool serviceReportLoader=false;
+  List<ServiceReport> serviceReportList = [];
+  List<ServiceReport> filterServiceReports = [];
 
-isLoadingServiceReport(bool value){
-  serviceReportLoader=value;
-  notifyListeners();
-}
+  bool serviceReportLoader = false;
 
-  Future<void> fetchServiceReports(String regionId,DateTime startDate,DateTime endDate) async {
+  isLoadingServiceReport(bool value) {
+    serviceReportLoader = value;
+    notifyListeners();
+  }
+
+  Future<void> fetchServiceReports(
+      String regionId, DateTime startDate, DateTime endDate) async {
     isLoadingServiceReport(true);
     serviceReportList.clear(); // Clear the list at the start
     filterServiceReports.clear(); // Clear the list at the start
-print("regionId $regionId");
+    print("regionId $regionId");
     final reportQuery = await db
         .collection("SERVICE_REQUEST")
         .where("REGION_ID", isEqualTo: regionId)
-        .where("REQUEST_STATUS", whereIn: ["SERVICED","RETURNED_FROM_STORE"])
+        .where("REQUEST_STATUS", whereIn: ["SERVICED", "RETURNED_FROM_STORE"])
         .where("STATUS_DATE", isGreaterThanOrEqualTo: startDate)
         .where("STATUS_DATE", isLessThanOrEqualTo: endDate)
         .get();
@@ -2524,15 +2785,13 @@ print("regionId $regionId");
         final reportModel = ServiceReport.fromMap(data);
         serviceReportList.add(reportModel);
       }
-      filterServiceReports=serviceReportList;
+      filterServiceReports = serviceReportList;
       isLoadingServiceReport(false);
       notifyListeners();
-    }
-    else{
+    } else {
       isLoadingServiceReport(false);
     }
   }
-
 
   int saleCount = 0;
   int facilityCount = 0;
@@ -2567,7 +2826,6 @@ print("regionId $regionId");
       print("Facility Count: $facilityCount");
 
       notifyListeners(); // ✅ THIS IS REQUIRED
-
     } catch (e) {
       print("Error: $e");
       saleCount = 0;
@@ -2576,15 +2834,15 @@ print("regionId $regionId");
     }
   }
 
-
   void searchServiceReports(String text) {
-    filterServiceReports=serviceReportList.where((element) =>
-        element.serialNumber.toLowerCase().contains(text.toLowerCase())||
-        element.customer.toLowerCase().contains(text.toLowerCase())||
-        element.customerId.toLowerCase().contains(text.toLowerCase())).toList();
+    filterServiceReports = serviceReportList
+        .where((element) =>
+            element.serialNumber.toLowerCase().contains(text.toLowerCase()) ||
+            element.customer.toLowerCase().contains(text.toLowerCase()) ||
+            element.customerId.toLowerCase().contains(text.toLowerCase()))
+        .toList();
     notifyListeners();
   }
-
 
 // Methods to set selected values from Autocomplete
   void setSelectedCustomerName(String? name) {
@@ -2620,7 +2878,7 @@ print("regionId $regionId");
     // Apply reset filters
     print(
         'Filters reset: customerName=$selectedCustomerName, customerId=$selectedCustomerId, '
-            'route=$selectedRoute, fromDate=$selectedFromDateSalesManager, toDate=$selectedToDateSalesManager');
+        'route=$selectedRoute, fromDate=$selectedFromDateSalesManager, toDate=$selectedToDateSalesManager');
     notifyListeners();
   }
 
@@ -2630,7 +2888,7 @@ print("regionId $regionId");
 
   void listenToNotifications(String techId, String regionId) {
     _sub?.cancel();
-    _sub =db
+    _sub = db
         .collection('NOTIFICATIONS')
         .where('NOTIFICATION_JOB_ROLE', isEqualTo: 'Service Technician')
         .where('NOTIFICATION_REGION_ID', arrayContains: regionId)
@@ -2639,9 +2897,9 @@ print("regionId $regionId");
         .listen((snap) {
       notificationslist = snap.docs
           .map((d) => ServiceTechNotificationModel.fromFirestore({
-        'id': d.id,
-        ...d.data(),
-      }))
+                'id': d.id,
+                ...d.data(),
+              }))
           .toList();
 
       unviewedCount = snap.docs.where((d) {
@@ -2661,7 +2919,7 @@ print("regionId $regionId");
     final batch = FirebaseFirestore.instance.batch();
     for (var n in notificationslist) {
       final ref =
-      FirebaseFirestore.instance.collection('NOTIFICATIONS').doc(n.id);
+          FirebaseFirestore.instance.collection('NOTIFICATIONS').doc(n.id);
       batch.update(ref, {
         'VIEWED_BY': FieldValue.arrayUnion([techId]),
       });
@@ -2690,6 +2948,7 @@ print("regionId $regionId");
       }
     }
   }
+
   Future<void> addServiceCharge(String requestId) async {
     if (serviceCharges.isEmpty) {
       return; // Optionally notify user that no charges were added
@@ -2699,11 +2958,12 @@ print("regionId $regionId");
       final firestore = FirebaseFirestore.instance;
 
       // Prepare charges as a list of maps for Firestore
-      final chargesData = serviceCharges.map((charge) => {
-        'SERVICE_NAME': charge['SERVICE_NAME'],
-        'SERVICE_AMOUNT': double.parse(charge['SERVICE_AMOUNT']),
-
-      }).toList();
+      final chargesData = serviceCharges
+          .map((charge) => {
+                'SERVICE_NAME': charge['SERVICE_NAME'],
+                'SERVICE_AMOUNT': double.parse(charge['SERVICE_AMOUNT']),
+              })
+          .toList();
 
       // Update the SERVICE_REQUEST document with the charges field
       await firestore.collection('SERVICE_REQUEST').doc(requestId).set(
@@ -2724,7 +2984,6 @@ print("regionId $regionId");
     }
   }
 
-
   void removeServiceCharge(int index) {
     serviceCharges.removeAt(index);
     notifyListeners();
@@ -2737,38 +2996,43 @@ print("regionId $regionId");
     });
   }
 
-List<ReturnProductTaskModel>returnProductTaskList=[];
-fetchReturnProductTask(String regionId,String routeNumber) async {
-  returnProductTaskList.clear();
-   final querySnapshot=await db.collection("CUSTOMER_CARE_LOGS")
-       .where("CALL_TYPE",isEqualTo: "PRODUCT RETURN")
-       .where("REGION_ID",isEqualTo: regionId)
-       .where("ROUTE_NUMBER",isEqualTo: routeNumber)
-       .where("RETURN_STATUS",isEqualTo: "PENDING").get();
-   if(querySnapshot.docs.isNotEmpty){
-     returnProductTaskList.clear();
-     for(var element in querySnapshot.docs){
-       Map<String,dynamic>data=element.data();
-       final productReturnModel = ReturnProductTaskModel.fromMap(data,element.id);
-       returnProductTaskList.add(productReturnModel);
-     }
-     print("dnsdnduvuyd : ${returnProductTaskList.length}");
-     notifyListeners();
-
-   }
-    
-}
+  List<ReturnProductTaskModel> returnProductTaskList = [];
+  fetchReturnProductTask(String regionId, String routeNumber) async {
+    returnProductTaskList.clear();
+    final querySnapshot = await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("RETURN_STATUS", isEqualTo: "PENDING")
+        .get();
+    if (querySnapshot.docs.isNotEmpty) {
+      returnProductTaskList.clear();
+      for (var element in querySnapshot.docs) {
+        Map<String, dynamic> data = element.data();
+        final productReturnModel =
+            ReturnProductTaskModel.fromMap(data, element.id);
+        returnProductTaskList.add(productReturnModel);
+      }
+      print("dnsdnduvuyd : ${returnProductTaskList.length}");
+      notifyListeners();
+    }
+  }
 
   TextEditingController pickedUpProductSerialCt = TextEditingController();
-clearSerialNumber(){
- pickedUpProductSerialCt.clear();
- notifyListeners();
-}
-  Future<ServiceProductModel?> checkServiceProductIfExists(String serialNumber) async {
+
+  clearSerialNumber() {
+    pickedUpProductSerialCt.clear();
+    notifyListeners();
+  }
+
+  Future<ServiceProductModel?> checkServiceProductIfExists(
+      String serialNumber) async {
     final querySnapshot = await db
         .collection("SERIAL_NUMBER") // 👈 change to your real collection name
         .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim())
-        .where("STATUS", isEqualTo: 'PICKED_UP') // only if STATUS exists for products
+        .where("STATUS",
+            isEqualTo: 'PICKED_UP') // only if STATUS exists for products
         .limit(1)
         .get();
 
@@ -2784,14 +3048,17 @@ clearSerialNumber(){
     return serialNumber == scannedId;
   }
 
-
-  Future<ServiceRequestSalesMan?> scanGetProductData(String serialNumber) async {
-  print("serial number $serialNumber");
+  Future<ServiceRequestSalesMan?> scanGetProductData(
+      String serialNumber) async {
+    print("serial number $serialNumber");
     try {
       final querySnapshot = await db
           .collection("SERVICE_REQUEST")
-          .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim()) // only if STATUS exists for products
-          .where("REQUEST_STATUS", isEqualTo: "PICKED_UP") // only if STATUS exists for products
+          .where("SERIAL_NUMBER",
+              isEqualTo:
+                  serialNumber.trim()) // only if STATUS exists for products
+          .where("REQUEST_STATUS",
+              isEqualTo: "PICKED_UP") // only if STATUS exists for products
           .limit(1)
           .get();
 
@@ -2809,9 +3076,7 @@ clearSerialNumber(){
     }
   }
 
-
   /// update agrements status ............
-
 
   Future<bool> updateServicePickupStatus(String customerId) async {
     try {
@@ -2823,8 +3088,10 @@ clearSerialNumber(){
           .where('CUSTOMER_ID', isEqualTo: customerId)
           .where('AGREEMENT_TYPE', isEqualTo: 'RETURN')
           .where('SERVICE_PICK_UP', isEqualTo: 'NO')
-          .where('SERVICE_PICK_UP_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
-          .where('SERVICE_PICK_UP_DATE', isLessThanOrEqualTo: Timestamp.fromDate(todayEnd))
+          .where('SERVICE_PICK_UP_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
+          .where('SERVICE_PICK_UP_DATE',
+              isLessThanOrEqualTo: Timestamp.fromDate(todayEnd))
           .get();
 
       if (querySnapshot.docs.isEmpty) {
@@ -2839,15 +3106,22 @@ clearSerialNumber(){
 
       print('SERVICE_PICK_UP updated to YES for agreement: ${agreementDoc.id}');
       return true;
-
     } catch (e) {
       print('Error updating service pickup status: $e');
       return false;
     }
   }
 
-
-
+  Future<void> updateFinishServiceByDate(String requestId, DateTime selectedDate) async {
+    try {
+      await db.collection("SERVICE_REQUEST").doc(requestId).update({
+        "FINISH_SERVICE_BY": Timestamp.fromDate(selectedDate),
+      });
+      print("Finish service date updated successfully");
+    } catch (e) {
+      print("Error updating finish service date: $e");
+    }
+  }
 }
 
 // Add this extension at the top of your file if not already present
@@ -2855,9 +3129,4 @@ extension StringExtension on String {
   String capitalize() {
     return "${this[0].toUpperCase()}${substring(1).toLowerCase()}";
   }
-
-
-
-
-
 }

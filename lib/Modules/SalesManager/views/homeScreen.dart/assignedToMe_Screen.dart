@@ -9,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -65,10 +66,19 @@ class AssignedToMeScreen extends StatelessWidget {
                       value.setRouteForAssignedToMeCategory(category);
           
                     },
-                    onTabIndexChanged: (index) {
+                    onTabIndexChanged: (index) async {
                       value.setPageIndex(index);
                       if (index == 0) {
-                        salesManagerProvider.fetchCustomerTask(addedById);
+
+                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                        List<String> routeNo = prefs.getStringList('routeNo') ?? [];
+
+
+                        if (routeNo.isNotEmpty) {
+                          salesManagerProvider.fetchCustomerTask(addedById);
+                        } else {
+                          salesManagerProvider.fetchCustomerTask(addedById);
+                        }
                       } else if (index == 1) {
                         salesManagerProvider.fetchCustomerTaskAssigned(addedById);
           

@@ -294,13 +294,19 @@ class CashierCouponListWidget extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            transfer.addedByType != "Cashier"?
                             Text_Widget(
                               text: "From: ${transfer.addedByType ?? 'N/A'}",
                               fontSize: font16,
                               fontweight: wt500,
+                            ):
+                            Text_Widget(
+                              text: "To: ${transfer.transferToStaffName ?? 'N/A'}",
+                              fontSize: font16,
+                              fontweight: wt500,
                             ),
                             Text_Widget(
-                              text: value.formatTime(transfer.addedDate ?? 'No Date'),
+                              text: value.formatDate(transfer.addedDate ?? 'No Date'),
                               fontSize: font14,
                               fontweight: wt500,
                             ),
@@ -348,7 +354,7 @@ class CashierCouponListWidget extends StatelessWidget {
                     color: Colors.purple,
                     backgroundColor: const Color.fromRGBO(230, 200, 255, 0.5),
                   ),
-                  if (selectedTab == "Pending") ...[
+                  if (selectedTab == "Pending" && transfer.addedByType != "Cashier") ...[
                     sizedBoxHT15,
                     Row(
                       children: [

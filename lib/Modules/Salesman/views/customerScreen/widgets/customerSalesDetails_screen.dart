@@ -106,6 +106,9 @@ class _CustomerSalesDetailsScreenState
       if (salesmanPro.allCouponsList.isEmpty) {
         await salesmanPro.getAllCoupons();
       }
+        await salesmanPro.getFiveGallonProductId();
+
+
 
       salesExePro.fetchMarketingFocRequestStatus(widget.customerId);
       salesExePro.fetchFocRequestStatus(widget.customerId);
@@ -467,14 +470,16 @@ class _CustomerSalesDetailsScreenState
                               ),
                             ],
                           ),
-                          Consumer<SalesExecutiveProvider>(
-                            builder: (context23, provider, child) {
+                          Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                            builder: (context23, provider,salesManPro, child) {
                               return Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   InkWell(
                                     onTap: () async {
+                                      final productId =
+                                          salesManPro.fiveGallonProductId;
                                       final prefs =
                                           await SharedPreferences.getInstance();
                                       // final staffRouteId = prefs.getStringList('routeId');
@@ -483,8 +488,8 @@ class _CustomerSalesDetailsScreenState
                                       await provider.decreaseDepositQuantity(
                                           context,
                                           selectedId,
-                                          provider
-                                              .fiveGallonList.first.productId);
+                                          productId!
+                                      );
                                       provider.calculateOrderTotal(context);
                                     },
                                     child: const CircleAvatar(
@@ -519,15 +524,14 @@ class _CustomerSalesDetailsScreenState
                                         final selectedId =
                                           await PrefsHelper.getSelectedId();
                                         // final stockId = staffRouteId!.first;
-                                        final productId = provider
-                                            .fiveGallonList.first.productId;
+                                        final productId = salesManPro.fiveGallonProductId;
 
                                         if (newVal != null) {
                                           await provider.setDepositQuantity(
                                               context,
                                               newVal,
                                               selectedId,
-                                              productId);
+                                              productId!);
                                           provider.calculateOrderTotal(context);
                                         } else {
                                           provider.clearDepositQuantity();
@@ -563,6 +567,9 @@ class _CustomerSalesDetailsScreenState
                                   ),
                                   InkWell(
                                     onTap: () async {
+                                      final productId =
+                                          salesManPro.fiveGallonProductId;
+
                                       final prefs =
                                           await SharedPreferences.getInstance();
                                       // final staffRouteId = prefs.getStringList('routeId');
@@ -575,8 +582,8 @@ class _CustomerSalesDetailsScreenState
                                       await provider.increaseDepositQuantity(
                                           context,
                                           selectedId,
-                                          provider
-                                              .fiveGallonList.first.productId);
+                                          productId!
+                                      );
                                       provider.calculateOrderTotal(context);
                                     },
                                     child: const CircleAvatar(
@@ -616,13 +623,15 @@ class _CustomerSalesDetailsScreenState
                               ),
                             ],
                           ),
-                          Consumer<SalesExecutiveProvider>(
-                              builder: (context12, provider, child) {
+                          Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                              builder: (context12, provider,salesManPro, child) {
                             return Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 InkWell(
                                   onTap: () async {
+                                    final productId =
+                                        salesManPro.fiveGallonProductId;
                                     final prefs =
                                         await SharedPreferences.getInstance();
                                     // final staffRouteId = prefs.getStringList('routeId');
@@ -632,8 +641,7 @@ class _CustomerSalesDetailsScreenState
                                     await provider.decreaseFacilityQuantity(
                                         context,
                                         selectedId,
-                                        provider
-                                            .fiveGallonList.first.productId);
+                                        productId!);
                                     provider.calculateOrderTotal(context);
                                   },
                                   child: const CircleAvatar(
@@ -668,8 +676,8 @@ class _CustomerSalesDetailsScreenState
                                       final staffRouteId =
                                           prefs.getStringList('routeId');
                                       final stockId = staffRouteId!.first;
-                                      final productId = provider
-                                          .fiveGallonList.first.productId;
+                                      final productId =
+                                          salesManPro.fiveGallonProductId;
 
                                       if (newVal != null) {
                                         final selectedId =
@@ -680,7 +688,7 @@ class _CustomerSalesDetailsScreenState
                                             context,
                                             newVal,
                                             selectedId,
-                                            productId);
+                                            productId!);
                                         // provider.calculateOrderTotal(context23);
                                       }
                                       // final int? newVal = int.tryParse(value);
@@ -709,6 +717,8 @@ class _CustomerSalesDetailsScreenState
                                   onTap: () async {
                                     final prefs =
                                         await SharedPreferences.getInstance();
+                                    final productId =
+                                        salesManPro.fiveGallonProductId;
                                     // final staffRouteId = prefs.getStringList('routeId');
                                     final selectedId =
                                         await PrefsHelper.getSelectedId();
@@ -716,8 +726,7 @@ class _CustomerSalesDetailsScreenState
                                     await provider.increaseFacilityQuantity(
                                         context,
                                         selectedId,
-                                        provider
-                                            .fiveGallonList.first.productId);
+                                        productId!);
                                     provider.calculateOrderTotal(context);
                                   },
                                   child: const CircleAvatar(
@@ -1883,7 +1892,7 @@ class _CustomerSalesDetailsScreenState
                       onPressed: () {
                         // showAddOtherProductDialog2(context);
                         callNext(
-                            const AddProductScreen_AddEnquirySE(), context);
+                            AddProductScreen_AddEnquirySE(customerData: widget.customerData,), context);
                       }),
                 ),
 

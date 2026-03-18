@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "360")
+        .where("ROUTE_NUMBER", isEqualTo: "225")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -389,7 +389,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "360")
+        .where("ROUTE_NUMBER", isEqualTo: "225")
         .get();
 
     print("Total SERVICE docs found: ${snap.docs.length}");
@@ -424,7 +424,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "789")
+        .where("ROUTE_NUMBER", isEqualTo: "2030")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -458,7 +458,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "789")
+        .where("ROUTE_NUMBER", isEqualTo: "2030")
         .get();
 
     print("Total SERVICE docs found: ${snap.docs.length}");
@@ -1677,8 +1677,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       // deleteCustomersWhereKottappadi();
-                       // deleteCustomersWhereKottappadiService();
+                       deleteCustomersWhereKottappadi();
+                       deleteCustomersWhereKottappadiService();
                        //
                        //
                        // deleteCustomersWhereKwottappadiNew();
@@ -1797,7 +1797,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
-                      deleteExcelCustomers();
+                      // deleteExcelCustomers();
                       // updateNameSearchForRoute81();
                       // updateCustomerCategoryForRouteAndRegion();
                     },
@@ -3526,7 +3526,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete CUSTOMERS
   final customerSnapshot = await firestore
       .collection("CUSTOMERS")
-      .where("ROUTE_NUMBER", isEqualTo: "9048")
+        .where("ROUTE_NUMBER", isEqualTo: "2021")
       .get();
 
   if (customerSnapshot.docs.isNotEmpty) {
@@ -3541,7 +3541,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete SERVICE_AGREEMENTS
   final agreementSnapshot = await firestore
       .collection("SERVICE_AGREEMENTS")
-      .where("ROUTE_NUMBER", isEqualTo: "9048")
+      .where("ROUTE_NUMBER", isEqualTo: "2021")
       .get();
 
   if (agreementSnapshot.docs.isNotEmpty) {

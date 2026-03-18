@@ -916,12 +916,8 @@ class _CompletedSalesDetailsScreenState
                                                 onTap: (salesManPro.view_InvoiceLoadingStates [index]??false)
                                                     ? null
                                                     : () async {
-                                                        salesManPro
-                                                            .viewInvoiceLoaderAt(
-                                                                index, true);
-                                                        final pdfBytes =
-                                                            await ServiceAgreementsPdfExportInDb
-                                                                .generateInvoicePdfBytes(
+                                                        salesManPro.viewInvoiceLoaderAt(index, true);
+                                                        final pdfBytes = await ServiceAgreementsPdfExportInDb.generateInvoicePdfBytes(
                                                           agreementType:
                                                               formattedAgreement,
                                                           customerData: widget

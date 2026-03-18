@@ -1,41 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
-import 'package:percent_indicator/multi_segment_linear_indicator.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/newEnqueryDetailScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
-import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/DsrClearanceRequestsForSM_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/discountPrice_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
 import '../../../../Constants/myColors.dart';
-import '../../../../Constants/progressBarWithLabel_screen.dart';
-import '../../../../Constants/stackedCharts_screen.dart';
-import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
-import '../../modalClass/deliveryOrdelModel.dart';
 import 'assignedToMe_Screen.dart';
 import 'focRequestsScreen.dart';
 import 'missing_excess_Adjustment_Screen.dart';
 
 class SalesManagerHomeScreen extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String addedRegion;
-  String regionId;
+ final String addedById;
+ final String addedByName;
+ final String addedByPhone;
+ final String addedRegion;
+ final String regionId;
   SalesManagerHomeScreen(
       {super.key,
       required this.addedById,
@@ -826,8 +819,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             builder: (context2, sPro, child) {
                           return InkWell(
                             onTap: () async {
+
                               value.setRouteForAssignedToMeCategory("Pending");
-                              sPro.fetchCustomerTask(addedById);
+                                sPro.fetchCustomerTask(addedById);
+
+
 
                               callNext(
                                   AssignedToMeScreen(
@@ -1463,7 +1459,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 'PENDING', firstDate, endDate);
                             smHPro.updateDiscountPrice('Pending');
                             smHPro.setSelectedDiscountPriceType("WATER_PRICE");
-                            callNext(const DiscountPriceScreen(), context);
+                            smHPro.fetchDiscountPriceOverView();
+                            callNext( DiscountPriceScreen(regionId: regionId,), context);
                           },
                           child: Container(
                             width: width / 2.3,

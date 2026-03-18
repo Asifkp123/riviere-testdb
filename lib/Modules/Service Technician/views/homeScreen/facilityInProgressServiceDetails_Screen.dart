@@ -30,7 +30,17 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
   String userDesignation;
   String userPhoto;
   final ServiceRequestSalesMan request;
-   FacilityInProgressServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request});
+  FacilityInProgressServiceDetailsScreen(
+      {super.key,
+      required this.userName,
+      required this.userId,
+      required this.userRouteNumber,
+      required this.userRegion,
+      required this.userPhone,
+      required this.userDesignation,
+      required this.userRegionId,
+      required this.userPhoto,
+      required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +48,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -52,7 +63,12 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           child: Padding(
-            padding:  const EdgeInsets.all(16.0),
+            padding: EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 16,
+              bottom: MediaQuery.of(context).viewInsets.bottom + 100,
+            ),
             child: Column(
               children: [
                 Consumer<ServiceTechProvider>(
@@ -62,8 +78,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                       provider.toggle(0);
                     },
                     child: AnimatedContainer(
-                      duration:  const Duration(milliseconds: 300),
-                      padding:  const EdgeInsets.symmetric(
+                      duration: const Duration(milliseconds: 300),
+                      padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 16),
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
@@ -84,13 +100,13 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                   Text_Widget(
+                                  Text_Widget(
                                     text: request.customerName,
                                     fontSize: 14,
                                     fontweight: FontWeight.w500,
                                     color: black1111,
                                   ),
-                                   Text_Widget(
+                                  Text_Widget(
                                     text: request.customerPhone,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
@@ -114,7 +130,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                         const SizedBox(
                                           width: 3,
                                         ),
-                                         Text_Widget(
+                                        Text_Widget(
                                           text: request.customerType,
                                           fontSize: 10,
                                           fontweight: FontWeight.w400,
@@ -181,16 +197,16 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                       fontweight: FontWeight.w400,
                                       color: black1111,
                                     ),
-                                    Consumer<CustomerDetailsProvider>(
-                                        builder: (context32,customerPro,child) {
-                                          return Text_Widget(
-                                            text: customerPro.weeklyAverage.toStringAsFixed(2),
-                                            fontSize: 16,
-                                            fontweight: FontWeight.w700,
-                                            color: blue008E,
-                                          );
-                                        }
-                                    ),
+                                    Consumer<CustomerDetailsProvider>(builder:
+                                        (context32, customerPro, child) {
+                                      return Text_Widget(
+                                        text: customerPro.weeklyAverage
+                                            .toStringAsFixed(2),
+                                        fontSize: 16,
+                                        fontweight: FontWeight.w700,
+                                        color: blue008E,
+                                      );
+                                    }),
                                   ],
                                 ),
                               ),
@@ -215,7 +231,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                     // sizedBoxWT20,
                                     InkWell(
                                       onTap: () {
-                                        whatsappLaunch(number: request.whatsappnum, message: '');
+                                        whatsappLaunch(
+                                            number: request.whatsappnum,
+                                            message: '');
                                         print('whatapp Button clicked');
                                       },
                                       child: Image.asset(
@@ -225,21 +243,20 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                     ),
                                     sizedBoxWT20,
                                     Consumer<ServiceTechProvider>(
-                                        builder: (context1,value1,child) {
-                                        return InkWell(
-                                          onTap: () {
-                      launchUrl(
-                      Uri.parse("tel://${request.customerPhone}"));
+                                        builder: (context1, value1, child) {
+                                      return InkWell(
+                                        onTap: () {
+                                          launchUrl(Uri.parse(
+                                              "tel://${request.customerPhone}"));
 
-                                            print('call Button clicked');
-                                          },
-                                          child: Image.asset(
-                                            'assets/callButton.png',
-                                            scale: 2.6,
-                                          ),
-                                        );
-                                      }
-                                    ),
+                                          print('call Button clicked');
+                                        },
+                                        child: Image.asset(
+                                          'assets/callButton.png',
+                                          scale: 2.6,
+                                        ),
+                                      );
+                                    }),
                                   ],
                                 ),
                                 const SizedBox(
@@ -256,7 +273,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           const SizedBox(
                             height: 3,
                           ),
-                           Text_Widget(
+                          Text_Widget(
                             text: request.buildingname,
                             fontSize: 14,
                             fontweight: FontWeight.w400,
@@ -265,7 +282,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           const SizedBox(
                             height: 16,
                           ),
-                           Row(
+                          Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Column(
@@ -341,7 +358,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                     height: 3,
                                   ),
                                   Text_Widget(
-                                    text:request.roomNo,
+                                    text: request.roomNo,
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
@@ -350,7 +367,6 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-
                           const SizedBox(
                             height: 16,
                           ),
@@ -387,7 +403,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                       ],
                                     ),
                                     if (provider.isExpanded(0))
-                                       Column(
+                                      Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
@@ -423,7 +439,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 3,
                                 ),
-                                 Text_Widget(
+                                Text_Widget(
                                   text: request.whatsappnum,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
@@ -441,7 +457,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 3,
                                 ),
-                                 Text_Widget(
+                                Text_Widget(
                                   text: request.email,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
@@ -459,8 +475,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 3,
                                 ),
-                                 Text_Widget(
-                                  text:request.location,
+                                Text_Widget(
+                                  text: request.location,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
                                   color: black1111,
@@ -477,7 +493,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 3,
                                 ),
-                                 Text_Widget(
+                                Text_Widget(
                                   text: request.street,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
@@ -495,7 +511,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 3,
                                 ),
-                                 Text_Widget(
+                                Text_Widget(
                                   text: request.mainroad,
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
@@ -508,7 +524,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                     Column(
+                                    Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
@@ -530,7 +546,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                       ],
                                     ),
                                     if (provider.isExpanded(0))
-                                       Column(
+                                      Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
@@ -556,7 +572,6 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(
                                   height: 16,
                                 ),
-
                               ],
                             ),
                           provider.isExpanded(0)
@@ -693,10 +708,12 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
                                 image: DecorationImage(
-                                  image: request.serviceProductImage!=null
-                                      ? MemoryImage(request.serviceProductImage!)
-                                      : const AssetImage('assets/images/cooler.jpg')
-                                  as ImageProvider,
+                                  image: request.serviceProductImage != null
+                                      ? MemoryImage(
+                                          request.serviceProductImage!)
+                                      : const AssetImage(
+                                              'assets/images/cooler.jpg')
+                                          as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),
                               ),
@@ -727,7 +744,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(height: 4),
                                   Text(
                                     formatDate(request.createdDate),
-                                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                    style: const TextStyle(
+                                        color: Colors.grey, fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -736,20 +754,22 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 8),
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(42),
                             color: const Color.fromARGB(125, 244, 244, 245),
                           ),
-                          padding:
-                          const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 7, horizontal: 13),
                           child: Column(
                             children: [
                               Row(
                                 children: [
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
                                           text: request.customerName,
@@ -757,7 +777,6 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                           fontweight: wt400,
                                           fontSize: font10),
                                       sizedBoxHT3,
-
                                       Text_Widget(
                                         text: request.customerPhone,
                                         fontweight: wt400,
@@ -767,43 +786,46 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                     ],
                                   ),
                                   Consumer<ServiceTechProvider>(
-                                      builder: (context1,value1,child) {
-                                        return Expanded(
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.end,
-                                            children: [
-                                              InkWell(
-                                                onTap: () {
-                                                  print('whatapp Button clicked');
-                                                  whatsappLaunch(number: request.whatsappnum, message: '');
-                                                },
-                                                child: Image.asset(
-                                                  'assets/whatsAppButton.png',
-                                                  scale: 2.50,
-                                                ),
-                                              ),
-                                              sizedBoxWT10,
-                                              InkWell(
-                                                onTap: () {
-                                  launchUrl(
-                                 Uri.parse("tel://${request.customerPhone}"));
-
-                                                  print('call Button clicked');
-                                                },
-                                                child: Image.asset(
-                                                  'assets/callButton.png',
-                                                  scale: 2.30,
-                                                ),
-                                              ),
-                                            ],
+                                      builder: (context1, value1, child) {
+                                    return Expanded(
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
+                                        children: [
+                                          InkWell(
+                                            onTap: () {
+                                              print('whatapp Button clicked');
+                                              whatsappLaunch(
+                                                  number: request.whatsappnum,
+                                                  message: '');
+                                            },
+                                            child: Image.asset(
+                                              'assets/whatsAppButton.png',
+                                              scale: 2.50,
+                                            ),
                                           ),
-                                        );
-                                      }
-                                  ),
+                                          sizedBoxWT10,
+                                          InkWell(
+                                            onTap: () {
+                                              launchUrl(Uri.parse(
+                                                  "tel://${request.customerPhone}"));
+
+                                              print('call Button clicked');
+                                            },
+                                            child: Image.asset(
+                                              'assets/callButton.png',
+                                              scale: 2.30,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }),
                                 ],
                               ),
                               sizedBoxHT3,
-                              Row(mainAxisAlignment: MainAxisAlignment.start,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   // SizedBox(
                                   //   width:width/5,
@@ -816,35 +838,46 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   // ),
 
                                   SizedBox(
-                                    width:width/2,
+                                    width: width / 2,
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Row(
                                           children: [
-                                            Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
-                                            const SizedBox(width: 2,),
+                                            Image.asset(
+                                              "assets/images/location.png",
+                                              scale: 4.5,
+                                              color: grey5454,
+                                            ),
+                                            const SizedBox(
+                                              width: 2,
+                                            ),
                                             Text_Widget(
                                               text: request.region,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
                                             ),
-
                                           ],
                                         ),
 
                                         Row(
                                           children: [
-                                            Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
-                                            const SizedBox(width: 2,),
+                                            Image.asset(
+                                              "assets/images/routeimg.png",
+                                              scale: 4.5,
+                                              color: grey5454,
+                                            ),
+                                            const SizedBox(
+                                              width: 2,
+                                            ),
                                             Text_Widget(
                                               text: request.routeno,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
                                             ),
-
                                           ],
                                         ),
                                         // Row(
@@ -860,11 +893,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                         //
                                         //   ],
                                         // ),
-
                                       ],
                                     ),
                                   ),
-
                                 ],
                               ),
                             ],
@@ -877,6 +908,90 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 ),
                 const SizedBox(
                   height: 10,
+                ),
+                Consumer<ServiceTechProvider>(
+                  builder: (context, serTech, _) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            serTech.toggleMarkDamage();
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 16),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: blue2C3F,
+                              border: Border.all(
+                                color: Colors.transparent,
+                                width: 1,
+                              ),
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "Mark Damage",
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                  color: whiteFFFF,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (serTech.isDamageMarked) ...[
+                          const SizedBox(height: 12),
+                          const Padding(
+                            padding: EdgeInsets.only(left: 2, bottom: 6),
+                            child: Text_Widget(
+                              text: "Damage Reason",
+                              fontSize: 14,
+                              fontweight: FontWeight.w400,
+                              color: grey9B9B,
+                            ),
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: greyEBEB,
+                            ),
+                            child: TextFormField(
+                              controller: serTech.damageReasonController,
+                              maxLines: 3,
+                              decoration: InputDecoration(
+                                hintText: "Describe the damage...",
+                                hintStyle: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                  color: grey9B9B,
+                                ),
+                                contentPadding: const EdgeInsets.all(12),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(
+                                      color: Colors.transparent),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(
+                                      color: Colors.transparent),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide:
+                                      BorderSide(color: Colors.red.shade200),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
                 ),
                 // const Padding(
                 //   padding: EdgeInsets.only(left: 2),
@@ -1010,51 +1125,79 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         resizeToAvoidBottomInset: false,
-        floatingActionButton:Consumer<Servicerequestcontrollers>(
+        floatingActionButton: Consumer<Servicerequestcontrollers>(
             builder: (context28, provider, child) {
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              height: 43,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  InkWell(
-                    onTap: () {
-                      final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
-                      serviceTechPro.clearEstimateDateTime();
-                      alertDialogForPostponed(
-                          context,
-                          userId,
-                         userName,
-                         userPhone,
-                         userRouteNumber,
-                         userRegionId,
-                         userRegion,
-                         userDesignation,userPhoto,request,provider.remarkController.text);
-                    },
-                    child: Container(
-                      width: width / 2.25,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(50),
-                          color: whiteF4F4,
-                          border: Border.all(color: blue2C3F, width: 1)),
-                      child: Center(
-                        child: Text_Widget(
-                          text: 'Postponed',
-                          fontSize: font14,
-                          color: blue2C3F,
-                          fontweight: wt600,
-                        ),
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            height: 43,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                InkWell(
+                  onTap: () {
+                    final serviceTechPro = Provider.of<ServiceTechProvider>(
+                        context,
+                        listen: false);
+                    serviceTechPro.clearEstimateDateTime();
+                    alertDialogForPostponed(
+                        context,
+                        userId,
+                        userName,
+                        userPhone,
+                        userRouteNumber,
+                        userRegionId,
+                        userRegion,
+                        userDesignation,
+                        userPhoto,
+                        request,
+                        provider.remarkController.text);
+                  },
+                  child: Container(
+                    width: width / 2.25,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(50),
+                        color: whiteF4F4,
+                        border: Border.all(color: blue2C3F, width: 1)),
+                    child: Center(
+                      child: Text_Widget(
+                        text: 'Postponed',
+                        fontSize: font14,
+                        color: blue2C3F,
+                        fontweight: wt600,
                       ),
                     ),
                   ),
-                  InkWell(
-                    onTap: () {
-                      provider.servicedRequest(request.serviceRequestId,request.serialNumber);
-                      showServicedSuccessDialog(
-                        context: context,
-                        onDismiss: () {
+                ),
+                Consumer<ServiceTechProvider>(
+                  builder: (context, serTechPro, _) {
+                    return InkWell(
+                      onTap: () async {
+                        if (serTechPro.isDamageMarked) {
+                          final damageReason =
+                              serTechPro.damageReasonController.text.trim();
+                          if (damageReason.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: Colors.red,
+                                content: Text('Please enter damage reason'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          serTechPro.setDamageSubmitting(true);
+
+                          await provider.submitDamagedRequest(
+                            request.serviceRequestId,
+                            request.serialNumber,
+                            damageReason,
+                          );
+
+                          serTechPro.damageReasonController.clear();
+                          serTechPro.setDamageMarked(false);
+                          serTechPro.setDamageSubmitting(false);
+
                           pushAndRemoveUntil(
                             ServiceTechnicianHomeScreen(
                               userName: userName,
@@ -1068,35 +1211,72 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             ),
                             context,
                           );
-                        },
-                      );
+                          return;
+                        }
 
-                    },
-                    child: Container(
-                      width: width / 2.25,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(50), color: blue2C3F),
-                      child: Center(
-                        child: Text_Widget(
-                          text: 'Serviced',
-                          fontSize: font14,
-                          color: whiteFFFF,
-                          fontweight: wt600,
+                        provider.servicedRequest(
+                            request.serviceRequestId, request.serialNumber);
+                        showServicedSuccessDialog(
+                          context: context,
+                          onDismiss: () {
+                            pushAndRemoveUntil(
+                              ServiceTechnicianHomeScreen(
+                                userName: userName,
+                                userId: userId,
+                                userPhone: userPhone,
+                                userRouteNumber: userRouteNumber,
+                                userRegionId: userRegionId,
+                                userRegion: userRegion,
+                                userDesignation: userDesignation,
+                                userPhoto: userPhoto,
+                              ),
+                              context,
+                            );
+                          },
+                        );
+                      },
+                      child: Container(
+                        width: width / 2.25,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            color: blue2C3F),
+                        child: Center(
+                          child: serTechPro.isDamageSubmitting
+                              ? const SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Text_Widget(
+                                  text: serTechPro.isDamageMarked
+                                      ? 'Submit'
+                                      : 'Serviced',
+                                  fontSize: font14,
+                                  color: whiteFFFF,
+                                  fontweight: wt600,
+                                ),
                         ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-        ));
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        }));
   }
 }
 
-void showBottomSheet(BuildContext context,ServiceRequestSalesMan customer,) {
-  final provider = Provider.of<Servicerequestcontrollers>(context, listen: false);
+void showBottomSheet(
+  BuildContext context,
+  ServiceRequestSalesMan customer,
+) {
+  final provider =
+      Provider.of<Servicerequestcontrollers>(context, listen: false);
   showModalBottomSheet(
     elevation: 10,
     backgroundColor: Colors.white,
@@ -1116,7 +1296,8 @@ void showBottomSheet(BuildContext context,ServiceRequestSalesMan customer,) {
               title: const Text('Camera'),
               onTap: () {
                 // Replace 'from' and 'id' with appropriate values
-                provider.imageFromCamera('facility_service',customer.serviceRequestId , context);
+                provider.imageFromCamera(
+                    'facility_service', customer.serviceRequestId, context);
                 Navigator.pop(context);
               },
             ),
@@ -1125,7 +1306,8 @@ void showBottomSheet(BuildContext context,ServiceRequestSalesMan customer,) {
               title: const Text('Gallery'),
               onTap: () {
                 // Replace 'from' and 'id' with appropriate values
-                provider.imageFromGallery('facility_service', customer.serviceRequestId, context);
+                provider.imageFromGallery(
+                    'facility_service', customer.serviceRequestId, context);
                 Navigator.pop(context);
               },
             ),

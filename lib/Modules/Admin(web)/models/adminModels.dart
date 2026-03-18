@@ -901,14 +901,16 @@ class CustomerReportModel {
   String section;
   String customerStatus;
   String taxCategory;
+
   final int depositCount;
   final int facilityCount;
   final int hotAndCoolDispenserCount;
   final Map<String, dynamic>? products;
   final Map<String, dynamic>? couponData;
   final Map<String, dynamic>? inHandProducts;
-
-
+  final List<String> customerPhoneNumbers;
+  final String foc;
+  final String mFoc;
   CustomerReportModel(
 
       this.enquiryId,
@@ -958,12 +960,17 @@ class CustomerReportModel {
       this.products,
       this.couponData,
       this.inHandProducts,
+  this.customerPhoneNumbers,
+  this.foc,
+  this.mFoc,
       {this.serialNo});
 
 
 
   CustomerReportModel copyWith({
     String? customerName,
+    String? customerPhone,
+    List<String>? customerPhoneNumbers,
     double? customerPrice,
     String? taxCategory,
     String? customerStatus,
@@ -974,7 +981,7 @@ class CustomerReportModel {
       buildingName,
       buildingId,
       customerName ?? this.customerName,
-      customerPhone,
+      customerPhone??this.customerPhone,
       customerId,
       route,
       buildingNumber,
@@ -1015,9 +1022,13 @@ class CustomerReportModel {
       hotAndCoolDispenserCount,
       products,
       couponData ?? this.couponData,
+
       serialNo: serialNo,
       inHandProducts,
-    );
+  customerPhoneNumbers??this.customerPhoneNumbers,
+      foc,mFoc
+
+  );
   }
 
 
@@ -1078,6 +1089,9 @@ class CustomerReportModel {
         map["inHandProducts"] != null && map["inHandProducts"] is Map
             ? Map<String, dynamic>.from(map["inHandProducts"] as Map)
             : null,
+        _parseStringList(map["CUSTOMER_PHONE_NUMBERS"]),
+        _parseString(map["EXTRA_APPROVED_FOC_COUNT"]),
+        _parseString(map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1086,12 +1100,25 @@ class CustomerReportModel {
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
           0, 0, 0.0, 0.0, DateTime.now(), DateTime.now(),DateTime.now(),
           "", [], "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',0,0,0,
-          null, null, null,
+          null, null, null,[],'',''
       );
     }
   }
 
+  static List<String> _parseStringList(dynamic value) {
+    if (value == null) return [];
 
+    if (value is List) {
+      return value.map((e) => e.toString()).toList();
+    }
+
+    if (value is String) {
+      if (value.isEmpty) return [];
+      return value.split(',').map((e) => e.trim()).toList();
+    }
+
+    return [];
+  }
   static String _parseString(dynamic value) {
     if (value == null) return '';
     if (value is String) return value;
@@ -1145,6 +1172,7 @@ class CustomerReportModel {
       "BUILDING_ID": buildingId,
       "CUSTOMER_NAME": customerName,
       "CUSTOMER_PHONE": customerPhone,
+      "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
       "CUSTOMER_ID": customerId,
       "ROUTE_NUMBER": route,
       "BUILDING_NUMBER": buildingNumber,
@@ -1172,6 +1200,9 @@ class CustomerReportModel {
       },
       'PRODUCTS': products,
       'COUPON_DATA': couponData,
+      'EXTRA_APPROVED_FOC_COUNT':foc,
+      'NUMBER_OF_MARKETING_FOC_BOTTLES':mFoc
+
     };
   }
 }
@@ -1181,8 +1212,8 @@ extension CustomerReportUI on CustomerReportModel {
     return {
       // "Enquiry ID": enquiryId,
       "Customer ID": customerId,
-      "Phone": customerPhone,
-      "WhatsApp": whatsappNumber,
+      // "Phone": customerPhone,
+      // "WhatsApp": whatsappNumber,
       "Email": email,
 
       "Category": customerCategory,

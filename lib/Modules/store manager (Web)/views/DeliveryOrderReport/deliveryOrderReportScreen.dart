@@ -52,9 +52,6 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
           return routeName == provider.selectedRouteForCurrentReport;
         }).toList();
 
-        print("Filtering for route: ${provider.selectedRouteForCurrentReport}");
-        print("Original data count: ${routeData.length}");
-        print("Filtered data count: ${filteredRouteData.length}");
       }
 
       List<List<String>> rows = filteredRouteData.map((route) {
@@ -343,6 +340,7 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                           onPressed: () {
 
                                             filterProvider.clearProductsFilters();
+                                            filterProvider.fetchSalesExecutives();
 
                                             Navigator.push(
                                               context,
@@ -469,12 +467,8 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        print("Provider: $provider");
-        print("Current Staff Details: ${provider.currentStaffDetails}");
         String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
-        print("User Region (staffRegionId): $userRegion");
         if (userRegion.isNotEmpty) {
-          print("Loading routes for region: $userRegion");
           provider.loadRoutesForRegion(userRegion);
           _routesLoaded = true;
         } else {
@@ -665,12 +659,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        print("Provider: $provider");
-        print("Current Staff Details: ${provider.currentStaffDetails}");
         String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
-        print("User Region (staffRegionId): $userRegion");
         if (userRegion.isNotEmpty) {
-          print("Loading routes for region: $userRegion");
           provider.loadRoutesForRegion(userRegion);
           _routesLoaded = true;
         } else {
@@ -1109,6 +1099,11 @@ class ProductsReportScreen extends StatelessWidget {
     final provider = Provider.of<StoreManagerWebProvider>(context);
     List<String> productNames = provider.productNames ?? [];
 
+    final selectedFilters = provider.selectedProductFilters;
+    final List<String> displayProducts = selectedFilters.isEmpty
+        ? productNames
+        : productNames.where((p) => selectedFilters.contains(p)).toList();
+
     List<Map<String, dynamic>> filteredProductData = productDataList;
 
     if (provider.selectedRouteForCurrentReport != null &&
@@ -1120,22 +1115,19 @@ class ProductsReportScreen extends StatelessWidget {
         return routeName == provider.selectedRouteForCurrentReport;
       }).toList();
 
-      print("Products filtering for route: ${provider.selectedRouteForCurrentReport}");
-      print("Original product data count: ${productDataList.length}");
-      print("Filtered product data count: ${filteredProductData.length}");
     }
 
     List<String> columns = [
       'SL',
       'Route',
-      ...productNames.expand((product) => [product, 'Return','Sales','Facility','Amount']).toList(),
+      ...displayProducts.expand((product) => [product, 'Return','Sales','Facility','Amount']).toList(),
     ];
 
     List<List<String>> rows = filteredProductData.map((routeData) {
       return [
         routeData['routeName']?.toString() ?? '',
         routeData['routeName']?.toString() ?? '',
-        ...productNames.expand((product) => [
+        ...displayProducts.expand((product) => [
           routeData['issued_$product']?.toString() ?? '0',
           routeData['return_$product']?.toString() ?? '0',
           routeData['sales_$product']?.toString()    ?? '0',
@@ -1148,7 +1140,7 @@ class ProductsReportScreen extends StatelessWidget {
     if (filteredProductData.isNotEmpty) {
       Map<String, dynamic> calculatedTotalRow = {'routeName': 'Total'};
 
-      for (String product in productNames) {
+      for (String product in displayProducts) {
         int issuedTotal = 0;
         int returnTotal = 0;
         int sales = 0;
@@ -1174,7 +1166,7 @@ class ProductsReportScreen extends StatelessWidget {
       rows.add([
         '',
         'Total',
-        ...productNames.expand((product) => [
+        ...displayProducts.expand((product) => [
           calculatedTotalRow['issued_$product']?.toString() ?? '0',
           calculatedTotalRow['return_$product']?.toString() ?? '0',
           calculatedTotalRow['sales_$product']?.toString() ?? '0',
@@ -1326,6 +1318,13 @@ class ProductsReportScreen extends StatelessWidget {
                                         width: 300,
                                         child: RouteSelectionWidget(width: 800),
                                       ),
+
+                                      const SizedBox(width: 10),
+                                      _buildProductMultiSelectDropdown(context),
+
+                                      const SizedBox(width: 10),
+                                      _buildSalesExecutiveDropdown(context),
+
                                       Spacer(),
                                       Consumer<StoreManagerWebProvider>(
                                           builder: (context,storeManagerPro,_) {
@@ -1470,4 +1469,347 @@ class ProductsReportScreen extends StatelessWidget {
       }
     );
   }
+}
+
+
+Widget _buildProductMultiSelectDropdown(BuildContext context) {
+  return Consumer<StoreManagerWebProvider>(
+    builder: (context, provider, _) {
+      final productNames = provider.productNames ?? [];
+      final selected = provider.selectedProductFilters;
+
+      return InkWell(
+        onTap: () => _showProductFilterDialog(context, provider, productNames),
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.grey.shade300),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              Text(
+                selected.isEmpty
+                    ? 'Select Products'
+                    : '${selected.length} selected',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: selected.isEmpty
+                      ? Colors.grey.shade600
+                      : cl000000,
+                  fontWeight: selected.isEmpty
+                      ? FontWeight.w400
+                      : FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_drop_down, color: Colors.grey.shade600,size: 23,),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+void _showProductFilterDialog(
+    BuildContext context,
+    StoreManagerWebProvider provider,
+    List<String> productNames,
+    ) {
+  List<String> tempSelected = List.from(provider.selectedProductFilters);
+
+  showDialog(
+    context: context,
+    builder: (ctx) {
+      return StatefulBuilder(
+        builder: (ctx, setStateDialog) {
+          return AlertDialog(
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Select Products',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                TextButton(
+                  onPressed: () {
+                    setStateDialog((){
+                      tempSelected.clear();
+                      provider.clearProductFilters();
+                      finish(context);
+                    });
+                  },
+                  child: const Text(
+                    'Clear All',
+                    style: TextStyle(
+                      color: Colors.redAccent,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: 300,
+              child: productNames.isEmpty
+                  ? const Center(
+                child: Text(
+                  'No products available.\nPlease select a date range first.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey),
+                ),
+              )
+                  : ListView.builder(
+                shrinkWrap: true,
+                itemCount: productNames.length,
+                itemBuilder: (_, index) {
+                  final product = productNames[index];
+                  final isSelected = tempSelected.contains(product);
+                  return InkWell(
+                    onTap: () {
+                      setStateDialog(() {
+                        if (isSelected) {
+                          tempSelected.remove(product);
+                        } else {
+                          tempSelected.add(product);
+                        }
+                      });
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 4, horizontal: 2),
+                      child: Row(
+                        children: [
+                          Checkbox(
+                            value: isSelected,
+                            activeColor: const Color(0xFF1565C0),
+                            onChanged: (val) {
+                              setStateDialog(() {
+                                if (val == true) {
+                                  tempSelected.add(product);
+                                } else {
+                                  tempSelected.remove(product);
+                                }
+                              });
+                            },
+                          ),
+                          Expanded(
+                            child: Text(
+                              product,
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1565C0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onPressed: () {
+                  provider.updateSelectedProductFilters(tempSelected);
+                  Navigator.pop(ctx);
+                },
+                child: const Text(
+                  'Apply',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
+
+Widget _buildSalesExecutiveDropdown(BuildContext context) {
+  return Consumer<StoreManagerWebProvider>(
+    builder: (context, provider, _) {
+      final names = provider.salesExecutiveNames;
+      final ids = provider.salesExecutiveIds;
+      final selected = provider.selectedSalesExecutiveIds;
+
+      return InkWell(
+        onTap: () => _showSalesExecutiveFilterDialog(context, provider, names, ids),
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.grey.shade300),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                selected.isEmpty
+                    ? 'Select Executive'
+                    : '${selected.length} selected',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: selected.isEmpty ? Colors.grey.shade600 : const Color(0xFF111111),
+                  fontWeight: selected.isEmpty ? FontWeight.w400 : FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_drop_down, color: Colors.grey.shade600, size: 23),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+void _showSalesExecutiveFilterDialog(
+    BuildContext context,
+    StoreManagerWebProvider provider,
+    List<String> names,
+    List<String> ids,
+    ) {
+  List<String> tempSelected = List.from(provider.selectedSalesExecutiveIds);
+
+  showDialog(
+    context: context,
+    builder: (ctx) {
+      return StatefulBuilder(
+        builder: (ctx, setStateDialog) {
+          return AlertDialog(
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Select Executive',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                TextButton(
+                  onPressed: () {
+                    setStateDialog(() {
+                      tempSelected.clear();
+                      provider.clearSalesExecutiveFilter();
+                      Navigator.pop(ctx);
+                    });
+                  },
+                  child: const Text(
+                    'Clear All',
+                    style: TextStyle(color: Colors.redAccent, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: 300,
+              child: names.isEmpty
+                  ? const Center(
+                child: Text(
+                  'No executives available.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey),
+                ),
+              )
+                  : ListView.builder(
+                shrinkWrap: true,
+                itemCount: names.length,
+                itemBuilder: (_, index) {
+                  final id = ids[index];
+                  final name = names[index];
+                  final isSelected = tempSelected.contains(id);
+                  return InkWell(
+                    onTap: () {
+                      setStateDialog(() {
+                        if (isSelected) {
+                          tempSelected.remove(id);
+                        } else {
+                          tempSelected.add(id);
+                        }
+                      });
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                      child: Row(
+                        children: [
+                          Checkbox(
+                            value: isSelected,
+                            activeColor: const Color(0xFF1565C0),
+                            onChanged: (val) {
+                              setStateDialog(() {
+                                if (val == true) {
+                                  tempSelected.add(id);
+                                } else {
+                                  tempSelected.remove(id);
+                                }
+                              });
+                            },
+                          ),
+                          Expanded(
+                            child: Text(
+                              name,
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1565C0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onPressed: () {
+                  provider.updateSelectedSalesExecutives(tempSelected);
+                  Navigator.pop(ctx);
+                },
+                child: const Text('Apply', style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
 }

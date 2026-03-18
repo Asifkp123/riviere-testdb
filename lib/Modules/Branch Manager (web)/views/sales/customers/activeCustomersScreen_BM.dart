@@ -318,7 +318,7 @@ TableRow _buildTableRow(
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
         child: Text(
-          cell.toShortDays(),
+          (cell is List<dynamic> ? (cell as List<dynamic>).join(", ") : cell.toString()).toShortDays(),
           textAlign: TextAlign.center,
           softWrap: false,
           overflow: TextOverflow.ellipsis,

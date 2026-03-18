@@ -369,7 +369,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       ),
       _buildInfoItem(
         label: 'Service Day',
-        value:  corporateCustomerRequest!.deliveryDay,
+        value: corporateCustomerRequest!.deliveryDay.join(', '),
       ),
       _buildInfoItem(
         label: 'Emirates',

@@ -1,1 +1,1 @@
-const String functionsUrl = "https://riviere-cloud-functions-backend-395736832032.us-central1.run.app";
+const String backendUrl = "https://riviere-cloud-functions-backend-395736832032.us-central1.run.app";

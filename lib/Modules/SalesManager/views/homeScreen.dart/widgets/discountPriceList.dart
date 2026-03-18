@@ -80,6 +80,7 @@ class DiscountPriceWidget extends StatelessWidget {
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     smHPro.setDpFromDate(selectedDate);
+                                    smHPro.fetchDiscountPriceOverView();
                                     if(smHPro.discountPriceStatus=="Pending"){
                                       smHPro.fetchDiscountPrice('PENDING',firstDate,endDate);
                                     }
@@ -134,6 +135,7 @@ class DiscountPriceWidget extends StatelessWidget {
                                     if (smHPro.dpFromDateTime != null) {
                                       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
                                       smHPro.setDpTODate(selectedDate);
+                                      smHPro.fetchDiscountPriceOverView();
                                       if(smHPro.discountPriceStatus=="Pending"){
                                         smHPro.fetchDiscountPrice('PENDING',smHPro.dpFromDateTime!,endDate);
                                       }

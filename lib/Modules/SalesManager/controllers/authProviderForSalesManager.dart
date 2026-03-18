@@ -467,10 +467,20 @@ print("generate otp $generatedOTP");
       String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
       String staffRegion= map["STAFF_REGION"]??"";
       String staffRegionId= map["STAFF_REGION_ID"]??"";
+
       String staffJobRole= map["STAFF_JOB_ROLE"]??"";
       String staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
 
-      prefs.setString('userName', staffName);
+
+      await prefs.setStringList('routeNo', List<String>.from(map["STAFF_ROUTE"] ?? []));
+
+      List<String> routeNo = prefs.getStringList('routeNo') ?? [];
+print(routeNo);
+print("routeNorouteNorouteNorouteNo");
+
+
+
+    prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
       print("staffid $staffId");
       prefs.setString('employeeId', staffEmployeeId);
