@@ -425,8 +425,8 @@ import '../../../controllers/salesManProvider.dart';
                                   Consumer<ServiceAgreementProviderForSalesMan>(
                                     builder: (context54,serviceProvider,child) {
 
-                                      return serviceProvider.isGeneratePdf?Center(
-                                        child: const SizedBox(
+                                      return serviceProvider.isGeneratePdf?const Center(
+                                        child: SizedBox(
                                             height: 18,
                                             width: 18,
                                             child: Center(child: CircularProgressIndicator(color: blue2C3F,))),
