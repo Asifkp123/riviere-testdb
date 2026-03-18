@@ -41,170 +41,31 @@ class CorporateCustomersScreen extends StatelessWidget {
             return Column(
               children: [
                 Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            CustomTabBarForFM(
-                              tabs: [
-                                "All",
-                                ...value2.regionsListForFM
-                                    .map((region) => region.regionName)
-                                    .toList()
-                              ],
-                              onTabChanged: (selectedTab) {},
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT15,
-                        getContentForSelectedCategory(
-                            selectedCategory, context, value2.regionsListForFM,value2,staffId??'',jobRole??''),
-
-                      ],
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CustomTabBarForFM(
+                            tabs: [
+                              "All",
+                              ...value2.regionsListForFM
+                                  .map((region) => region.regionName)
+                                  .toList()
+                            ],
+                            onTabChanged: (selectedTab) {},
+                          ),
+                        ],
+                      ),
+                      sizedBoxHT15,
+                      Expanded(
+                        child: getContentForSelectedCategory(
+                            selectedCategory, context, value2.regionsListForFM, value2, staffId ?? '', jobRole ?? ''),
+                      ),
+                    ],
                   ),
                 ),
-                Consumer<FinanaceManagerMainProvider>(
-                  builder: (context, va, _) {
-                    if (va.corporateDocCount <= 0) {
-                      return const SizedBox();
-                    }
 
-                    int totalPages =
-                    (va.corporateDocCount / va.corporatePageSize).ceil();
-                    if (totalPages < 1) totalPages = 1;
-
-                    int startPage =
-                    (va.corporateCurrentPageIndex + 1 - 4).clamp(1, totalPages);
-                    int endPage =
-                    (startPage + 9).clamp(startPage, totalPages);
-
-                    return Container(
-                      width: width,
-                      height: height / 17,
-                      padding: EdgeInsets.only(left: width / 185),
-                      decoration: BoxDecoration(
-                        color: clFFFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            offset: const Offset(0, -4),
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          SizedBox(width: width / 10),
-
-                          /// ⬅ BACK + PAGE NUMBERS + ➡ NEXT
-                          Row(
-                            children: [
-                              /// ⬅ Previous
-                              SizedBox(
-                                height: width / 50,
-                                width: width / 50,
-                                child: ElevatedButton(
-                                  onPressed: va.isCorporateLoading ||
-                                      va.corporateCurrentPageIndex <= 0
-                                      ? null
-                                      : () => va.fetchCorporateCustomersAtPage(
-                                    va.corporateCurrentPageIndex - 1,
-                                  ),
-                                  style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
-                                  child: Icon(
-                                    Icons.arrow_back_ios_new_rounded,
-                                    color: cl000000,
-                                    size: width / 142.51,
-                                  ),
-                                ),
-                              ),
-
-                              const SizedBox(width: 10),
-
-                              /// 🔄 Loader OR Page Numbers
-                              if (va.isCorporateLoading)
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 20),
-                                  child: SizedBox(
-                                    width: 25,
-                                    height: 25,
-                                    child: CircularProgressIndicator(),
-                                  ),
-                                )
-                              else
-                                Row(
-                                  children: [
-                                    for (int i = startPage; i <= endPage; i++)
-                                      InkWell(
-                                        onTap: () =>
-                                            va.fetchCorporateCustomersAtPage(i - 1),
-                                        child: Container(
-                                          margin: EdgeInsets.symmetric(
-                                              horizontal: width / 350),
-                                          padding: EdgeInsets.all(width / 220),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(
-                                              strokeAlign: 0.5,
-                                              color:
-                                              va.corporateCurrentPageIndex + 1 == i
-                                                  ? grey9B9B
-                                                  : Colors.transparent,
-                                              width: 0.5,
-                                            ),
-                                            borderRadius: BorderRadius.circular(5.0),
-                                          ),
-                                          child: Text(
-                                            '$i',
-                                            style: TextStyle(
-                                              color:
-                                              va.corporateCurrentPageIndex + 1 == i
-                                                  ? cl000000
-                                                  : grey9B9B,
-                                              fontSize: width / 125,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-
-                              const SizedBox(width: 10),
-
-                              /// ➡ Next
-                              SizedBox(
-                                height: width / 50,
-                                width: width / 50,
-                                child: ElevatedButton(
-                                  onPressed: va.isCorporateLoading ||
-                                      (va.corporateCurrentPageIndex + 1) >=
-                                          totalPages
-                                      ? null
-                                      : () => va.fetchCorporateCustomersAtPage(
-                                    va.corporateCurrentPageIndex + 1,
-                                  ),
-                                  style: ElevatedButton.styleFrom(padding: EdgeInsets.zero),
-                                  child: Icon(
-                                    Icons.arrow_forward_ios_rounded,
-                                    color: cl000000,
-                                    size: width / 142.51,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          SizedBox(width: width / 10),
-                        ],
-                      ),
-                    );
-                  },
-                )
               ],
             );
           });
@@ -757,14 +618,40 @@ class CustomTabBarForFM extends StatelessWidget {
   }
 }
 
-class CorporateCustomerList extends StatelessWidget {
-   String jobRole;
-   String staffId;
-   CorporateCustomerList({
+class CorporateCustomerList extends StatefulWidget {
+  String jobRole;
+  String staffId;
+  CorporateCustomerList({
     Key? key,
     required this.jobRole,
     required this.staffId,
   }) : super(key: key);
+
+  @override
+  State<CorporateCustomerList> createState() => _CorporateCustomerListState();
+}
+
+class _CorporateCustomerListState extends State<CorporateCustomerList> {
+
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200) {
+        Provider.of<FinanaceManagerMainProvider>(context, listen: false)
+            .fetchCorporateCustomer(loadMore: true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -782,25 +669,33 @@ class CorporateCustomerList extends StatelessWidget {
           ),
         )
             : ListView.builder(
-          itemCount: value.filteredCorporateCustomerList.length,
-          shrinkWrap: true,
-          physics: ScrollPhysics(),
+          controller: _scrollController,
+          itemCount: value.filteredCorporateCustomerList.length + 1,
+          shrinkWrap: false,
+          physics: AlwaysScrollableScrollPhysics(),
           itemBuilder: (context, index) {
+            if (index == value.filteredCorporateCustomerList.length) {
+              return value.isCorporateLoadingMore
+                  ? const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              )
+                  : const SizedBox();
+            }
+
             var item = value.filteredCorporateCustomerList[index];
             var bottle = item.fiveGallonBottle.isNotEmpty
                 ? item.fiveGallonBottle.first
                 : null;
 
             return InkWell(
-
-              onTap: () async{
+              onTap: () async {
                 print('ggggggggggggggggggggg');
-                print(staffId,);
-                print(jobRole,);
-                provider.showCorporateCustomer2Screen(item,staffId,jobRole);
+                print(widget.staffId);
+                print(widget.jobRole);
+                provider.showCorporateCustomer2Screen(item, widget.staffId, widget.jobRole);
                 value.clearFiltersForPaymentStatus();
                 await value.getGrandTotal(item.customerId);
-
               },
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -826,8 +721,7 @@ class CorporateCustomerList extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Image.asset('assets/images/user 2.png',
-                          scale: 2),
+                      Image.asset('assets/images/user 2.png', scale: 2),
                       const SizedBox(width: 10),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -874,10 +768,10 @@ class CorporateCustomerList extends StatelessWidget {
                               color: Colors.grey,
                             ),
                           ),
-                           Text(
-                             item.dueDate.isNotEmpty
-                                 ? 'Due on ${item.dueDate}'  
-                                 : 'No Due Date',
+                          Text(
+                            item.dueDate.isNotEmpty
+                                ? 'Due on ${item.dueDate}'
+                                : 'No Due Date',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
@@ -897,6 +791,8 @@ class CorporateCustomerList extends StatelessWidget {
     );
   }
 }
+
+
 class CorporateCustomerListgm extends StatelessWidget {
    String jobRole;
    String staffId;

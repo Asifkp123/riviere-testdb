@@ -46,31 +46,28 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     try {
       isLoading = true;
       notifyListeners();
+
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? savedRegionId = prefs.getString('staffRegionId');
-      print("regionid..........."+savedRegionId!);
+
+      if (savedRegionId == null || savedRegionId.isEmpty) {
+        isLoading = false;
+        errorMessage = "Region ID missing";
+        notifyListeners();
+        return;
+      }
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-
-      await getHeadCashiers("All");
-      await fetchAllSalesCountAndAmounts(firstDate,endDate);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, minutes: 59, seconds: 59));
+      await fetchAllSalesCountAndAmounts(firstDate, endDate);
       await fetchSettlementsForRoute();
       await fetchCorporateCustomer();
-
-      for (var staff in filteredHeadCashiersList) {
-        if (staff.staffRegionId != null && staff.staffRegionId!.isNotEmpty) {
-          await fetchSettlementForCashier(staff.staffRegionId!);
-        }
-      }
-
       isLoading = false;
       notifyListeners();
     } catch (e) {
       isLoading = false;
       errorMessage = e.toString();
-      print("Error loading head cashier data: $e");
       notifyListeners();
     }
   }
@@ -3820,14 +3817,31 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   int corporateDocCount = 0;
 
   ///dont remove
-  Future<void> fetchCorporateCustomer({String? regionId}) async {
+  ///
+  DocumentSnapshot? _lastCorporateDocument;
+  bool _hasMoreCorporateData = true;
+  bool isCorporateLoadingMore = false;
+  String? _currentRegionFilter;
+
+  Future<void> fetchCorporateCustomer({String? regionId, bool loadMore = false})
+  async {
     try {
-      _isLoadinggg = true;
-      corporatesCustomerModelList.clear();
-      filteredCorporateCustomerList.clear();
-      corporatesCustomerLoader = true;
-      hasInitialDataFetchCreditSettle = true;
-      notifyListeners();
+      if (loadMore) {
+        if (!_hasMoreCorporateData || isCorporateLoadingMore) return;
+        isCorporateLoadingMore = true;
+        notifyListeners();
+      } else {
+        corporateDocCount = 0;
+        _lastCorporateDocument = null;
+        _hasMoreCorporateData = true;
+        _currentRegionFilter = regionId;
+        _isLoadinggg = true;
+        corporatesCustomerModelList.clear();
+        filteredCorporateCustomerList.clear();
+        corporatesCustomerLoader = true;
+        hasInitialDataFetchCreditSettle = true;
+        notifyListeners();
+      }
 
       DateTime selected = selectedCreditCustomerDate ?? DateTime.now();
       DateTime firstDate = DateTime(selected.year, selected.month, selected.day);
@@ -3835,19 +3849,22 @@ print("clikedroute,,,,,,,,,,,,,,,,");
 
       Query query = db
           .collection("CUSTOMERS")
-          // .collection("ENQUIRIES")
-          // .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
           .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES");
-          // .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          // .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
 
-      if (regionId != null && regionId != "All") {
-        query = query.where("REGION_ID", isEqualTo: regionId);
+      if (_currentRegionFilter != null && _currentRegionFilter != "All") {
+        query = query.where("REGION_ID", isEqualTo: _currentRegionFilter);
       }
 
-      QuerySnapshot snapshot = await query.get();
+      Query limitedQuery = _lastCorporateDocument != null
+          ? query.startAfterDocument(_lastCorporateDocument!).limit(30)
+          : query.limit(30);
+
+      QuerySnapshot snapshot = await limitedQuery.get();
 
       if (snapshot.docs.isNotEmpty) {
+        _lastCorporateDocument = snapshot.docs.last;
+        _hasMoreCorporateData = snapshot.docs.length == 30;
+
         List<String> customerIds = [];
         for (var element in snapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
@@ -3897,7 +3914,6 @@ print("clikedroute,,,,,,,,,,,,,,,,");
 
             if (map["FIVE_GALLON_BOTTLE"] is Map) {
               var item = map["FIVE_GALLON_BOTTLE"] as Map;
-
               bottleList.add(
                 FiveGallonBottleModel(
                   safeParseDouble(item["DEPOSIT_COUNT"]),
@@ -3909,7 +3925,6 @@ print("clikedroute,,,,,,,,,,,,,,,,");
                 ),
               );
             }
-
 
             DateTime timestamp = DateTime.now();
             if (map["timestamp"] != null && map["timestamp"] is Timestamp) {
@@ -3926,14 +3941,12 @@ print("clikedroute,,,,,,,,,,,,,,,,");
               paymentUpdatedDate = (map["PAYMENT_UPDATED_DATE"] as Timestamp).toDate();
             }
 
-
             double totalAmount = 0.0;
             if (bottleList.isNotEmpty) {
               totalAmount = bottleList[0].totalPrice;
             } else {
               totalAmount = safeParseDouble(map["TOTAL_PRICE"]);
             }
-
 
             int dsrBottles = safeParseInt(map["DSR_BOTTLES"]);
 
@@ -4005,17 +4018,20 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         filteredCorporateCustomerList = corporatesCustomerModelList;
         filterByPaymentStatus(selectedPaymentFilter);
       } else {
+        _hasMoreCorporateData = false;
         print("No corporate customers found in this date range.");
-        filteredCorporateCustomerList.clear();
+        if (!loadMore) filteredCorporateCustomerList.clear();
       }
 
       _isLoadinggg = false;
+      isCorporateLoadingMore = false;
       corporatesCustomerLoader = false;
       notifyListeners();
 
     } catch (e) {
       print("Error fetching data: $e");
       _isLoadinggg = false;
+      isCorporateLoadingMore = false;
       corporatesCustomerLoader = false;
       notifyListeners();
     }
@@ -6254,7 +6270,38 @@ print("starting the sectoin....................");
           });
         }
       }
+      // PET BOTTLES FOC (NEW LOGIC)
+      // ----------------------------------------------------------
+      if (data['PRODUCTS'] is Map<String, dynamic>) {
+        final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
+        for (var entry in productsMap.entries) {
+          final productData = Map<String, dynamic>.from(entry.value);
+
+          final name = (productData["NAME"] ?? "").toString();
+          final category = (productData["CATEGORY"] ?? "").toString();
+          final foc = (productData["FOC"] ?? 0);
+          final focCount = foc is int ? foc.toDouble() : (foc as num).toDouble();
+
+          if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
+
+          final focKey = "$name FOC";
+
+          productMap.putIfAbsent(
+            focKey,
+                () => {
+              'name': name,
+              'count': 0.0,
+              'totalAmount': 0.0,
+              'category': 'Pet Bottles FOC',
+              'details': [],
+              'isFocItem': true,
+            },
+          );
+
+          productMap[focKey]!['count'] += focCount;
+        }
+      }
       // ----------------------------------------------------------
       // FIVE GALLON BOTTLE (Deposit)
       // ----------------------------------------------------------
@@ -6791,7 +6838,38 @@ print("starting the sectoin....................");
           });
         }
       }
+      // PET BOTTLES FOC (NEW LOGIC)
+      // ----------------------------------------------------------
+      if (data['PRODUCTS'] is Map<String, dynamic>) {
+        final productsMap = Map<String, dynamic>.from(data['PRODUCTS']);
 
+        for (var entry in productsMap.entries) {
+          final productData = Map<String, dynamic>.from(entry.value);
+
+          final name = (productData["NAME"] ?? "").toString();
+          final category = (productData["CATEGORY"] ?? "").toString();
+          final foc = (productData["FOC"] ?? 0);
+          final focCount = foc is int ? foc.toDouble() : (foc as num).toDouble();
+
+          if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
+
+          final focKey = "$name FOC";
+
+          productMap.putIfAbsent(
+            focKey,
+                () => {
+              'name': name,
+              'count': 0.0,
+              'totalAmount': 0.0,
+              'category': 'Pet Bottles FOC',
+              'details': [],
+              'isFocItem': true,
+            },
+          );
+
+          productMap[focKey]!['count'] += focCount;
+        }
+      }
       // ----------------------------------------------------------
       // FIVE GALLON BOTTLE (Deposit)
       // ----------------------------------------------------------
