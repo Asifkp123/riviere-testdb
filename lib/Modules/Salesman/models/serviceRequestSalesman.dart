@@ -258,6 +258,7 @@ class ServiceRequestSalesMan {
   final String postponedReason;
      Timestamp statusDate;
   final String trn;
+  final Timestamp? finishServiceBy;
 
 
   ServiceRequestSalesMan({
@@ -306,6 +307,7 @@ class ServiceRequestSalesMan {
     required this.postponedReason,// Optional
     required this.statusDate,// Optional
     required this.trn,// Optional
+    this.finishServiceBy,
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -402,6 +404,7 @@ class ServiceRequestSalesMan {
       postponedReason: data['POSTPONED_REASON'] ?? '',
       statusDate: data['STATUS_DATE'] ?? Timestamp.now(),
       trn: data['TRN_NUMBER'] ?? '',
+      finishServiceBy: data['FINISH_SERVICE_BY'],
     );
   }
 
@@ -447,7 +450,8 @@ class ServiceRequestSalesMan {
       'SERIAL_NUMBER':serialNumber,
       'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
       'POSTPONED_REASON':postponedReason,
-      'STATUS_DATE':statusDate
+      'STATUS_DATE':statusDate,
+      'FINISH_SERVICE_BY': finishServiceBy,
     };
   }
 

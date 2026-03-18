@@ -2627,27 +2627,68 @@ class SalesExecutiveProvider with ChangeNotifier {
     log("Enquiry Id $enquiryId");
 
     Map<String, dynamic> productsMap = {};
-    if (isPetBottleCustomer) {
-      for (var petBottle in petBottleList
-          .where((product) => product.isSelected)
-          .toSet()
-          .toList()) {
-        productsMap[petBottle.productName] = {
-          'PRODUCT_ID': petBottle.productId,
-          'NAME': petBottle.productName,
-          'PRICE': petBottle.price,
-          'QUANTITY': petBottle.salesCount,
-          'FOC_QUANTITY': petBottle.focCount,
-          'APPROVAL_STATUS': petBottle.approvalStatus == ''?'PENDING': petBottle.approvalStatus,
-          'ORIGINAL_PRICE': petBottle.fetchedPrice,
-          'PLAN': petBottle.plans,
-          'CATEGORY': petBottle.productCategory,
-        };
+    if(fromWhere == "NEW"){
+      if (isPetBottleCustomer) {
+        for (var petBottle in petBottleList
+            .where((product) => product.isSelected)
+            .toSet()
+            .toList()) {
+
+          bool isNotDiscounted = discountedPetBottleList.any((discounted) => discounted.productId != petBottle.productId);
+
+          String approvalStatus;
+          if (isNotDiscounted) {
+            approvalStatus = 'APPROVED';
+          } else {
+            approvalStatus = petBottle.approvalStatus.isEmpty
+                ? 'PENDING'
+                : petBottle.approvalStatus;
+          }
+
+          productsMap[petBottle.productName] = {
+            'PRODUCT_ID': petBottle.productId,
+            'NAME': petBottle.productName,
+            'PRICE': petBottle.price,
+            'QUANTITY': petBottle.salesCount,
+            'FOC_QUANTITY': petBottle.focCount,
+            'APPROVAL_STATUS': approvalStatus,
+            'ORIGINAL_PRICE': petBottle.fetchedPrice,
+            'PLAN': petBottle.plans,
+            'CATEGORY': petBottle.productCategory,
+          };
+        }
+
+        if (addedType == "Continue") {
+          customerMap["PRODUCTS"] = productsMap;
+        }
+        enquiryMap["PRODUCTS"] = productsMap;
       }
-      if (addedType == "Continue") {
-        customerMap["PRODUCTS"] = productsMap;
+    }
+    else {
+      if (isPetBottleCustomer) {
+        for (var petBottle in petBottleList
+            .where((product) => product.isSelected)
+            .toSet()
+            .toList()) {
+          productsMap[petBottle.productName] = {
+            'PRODUCT_ID': petBottle.productId,
+            'NAME': petBottle.productName,
+            'PRICE': petBottle.price,
+            'QUANTITY': petBottle.salesCount,
+            'FOC_QUANTITY': petBottle.focCount,
+            'APPROVAL_STATUS': petBottle.approvalStatus == ''
+                ? 'PENDING'
+                : petBottle.approvalStatus,
+            'ORIGINAL_PRICE': petBottle.fetchedPrice,
+            'PLAN': petBottle.plans,
+            'CATEGORY': petBottle.productCategory,
+          };
+        }
+        if (addedType == "Continue") {
+          customerMap["PRODUCTS"] = productsMap;
+        }
+        enquiryMap["PRODUCTS"] = productsMap;
       }
-      enquiryMap["PRODUCTS"] = productsMap;
     }
 
     if (addedType == "Continue") {
@@ -4026,14 +4067,24 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  clearProductsSelection() {
+  clearProductsSelection(CustomerDetailsModel customerData) {
     for (var element in petBottleList) {
-      element.isSelected = false;
-      element.plans = '';
-      element.salesCount = 0;
-      element.price = element.editedPrice;
-      element.priceController.text = element.editedPrice.toString();
+      final bool existsInProducts = customerData.products.values
+          .whereType<ProductsModel>()
+          .any((p) => p.productId == element.productId);
+
+      if (existsInProducts) {
+        element.price = element.price;
+        element.priceController.text = element.price.toString();
+      } else {
+        element.isSelected = false;
+        element.plans = '';
+        element.salesCount = 0;
+        element.price = element.editedPrice;
+        element.priceController.text = element.editedPrice.toString();
+      }
     }
+
     for (var element in accessoriesList) {
       element.isSelected = false;
       element.plans = '';
@@ -4041,9 +4092,29 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.price = element.editedPrice;
       element.priceController.text = element.editedPrice.toString();
     }
+
     _localSerialNumbers.clear();
     notifyListeners();
   }
+
+  // clearProductsSelection() {
+  //   for (var element in petBottleList) {
+  //     element.isSelected = false;
+  //     element.plans = '';
+  //     element.salesCount = 0;
+  //     element.price = element.editedPrice;
+  //     element.priceController.text = element.editedPrice.toString();
+  //   }
+  //   for (var element in accessoriesList) {
+  //     element.isSelected = false;
+  //     element.plans = '';
+  //     element.salesCount = 0;
+  //     element.price = element.editedPrice;
+  //     element.priceController.text = element.editedPrice.toString();
+  //   }
+  //   _localSerialNumbers.clear();
+  //   notifyListeners();
+  // }
 
   clearAddEnquiryControllers() {
     salesPaymentControllers.clear();
@@ -20198,11 +20269,27 @@ class SalesExecutiveProvider with ChangeNotifier {
     return isValid;
   }
 
-  void resetInvalidPrices() {
+  void resetInvalidPrices(CustomerDetailsModel customerData) {
     print('Resetting invalid prices for ALL products...');
 
     for (var product in petBottleList) {
-      final originalPrice = product.editedPrice;
+      final matchedProduct = customerData.products.values
+          .whereType<ProductsModel>()
+          .firstWhere(
+            (p) => p.productId == product.productId,
+        orElse: () => ProductsModel(
+          productId: '',
+          productName: '',
+          price: -1,
+          originalPrice: -1,
+        ),
+      );
+
+      final bool hasMatchInProducts = matchedProduct.productId.isNotEmpty;
+
+      final double originalPrice =
+      hasMatchInProducts ? matchedProduct.price : product.editedPrice;
+
       final minAllowed = originalPrice - 2;
       final maxAllowed = originalPrice;
 
@@ -20211,13 +20298,34 @@ class SalesExecutiveProvider with ChangeNotifier {
             'Resetting ${product.productName}: ${product.price} → $originalPrice');
 
         product.price = originalPrice;
-        product.priceController.text = originalPrice.toString();
+        product.priceController.text = originalPrice.toStringAsFixed(1);
       }
     }
 
     notifyListeners();
     print('Reset complete\n');
   }
+
+  // void resetInvalidPrices(CustomerDetailsModel customerData) {
+  //   print('Resetting invalid prices for ALL products...');
+  //
+  //   for (var product in petBottleList) {
+  //     final originalPrice = product.editedPrice;
+  //     final minAllowed = originalPrice - 2;
+  //     final maxAllowed = originalPrice;
+  //
+  //     if (product.price < minAllowed || product.price > maxAllowed) {
+  //       print(
+  //           'Resettinggg ${product.approvalStatus}: ${product.productName}: ${product.price} → $originalPrice');
+  //
+  //       product.price = product.approvalStatus == "APPROVED"? product.price:originalPrice;
+  //       product.priceController.text = product.approvalStatus == "APPROVED"? product.price.toStringAsFixed(1):originalPrice.toStringAsFixed(1);
+  //     }
+  //   }
+  //
+  //   notifyListeners();
+  //   print('Reset complete\n');
+  // }
 
   void resetSingleProductPrice(String productId) {
     print('Resetting single product price...');
