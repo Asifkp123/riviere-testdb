@@ -377,6 +377,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     log('Products : ${widget.customerData.products.length} IFOIERJEF ');
+    log('Products : ${widget.customerData
+        .approvedMarketingFocBottles} LKEDLEWKDEW ');
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
