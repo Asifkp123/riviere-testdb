@@ -562,7 +562,9 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       onTap: () {
 
                                         adPro.fetchInitialCustomerConsumptionReport(
-                                          productCategory: adPro.selectedProductFilter,
+                                            fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
+
+                                            productCategory: adPro.selectedProductFilter,
                                             fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
 
                                             foc: adPro.selectedFocForReport,
@@ -808,6 +810,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       adminPro.fetchInitialCustomerConsumptionReport(
                                           productCategory: adminPro.selectedProductFilter,
                                           fromPetBottle: "Yes",
+                                          fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
                                           foc: adminPro.selectedFocForReport,
                                           mFoc: adminPro.selectedMFocForReport,
                                           queryText: adminPro
@@ -859,7 +862,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.only(left: 8),
+                              padding: const EdgeInsets.only(left: 15),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -926,7 +929,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-
+                            SizedBox(height: 5,),
                             // Data Table
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -984,6 +987,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchCustomerConsumptionReportAtPage(pageIndex,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -1000,6 +1005,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex - 1,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+
 
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
@@ -1017,6 +1024,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex + 1,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+
 
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,

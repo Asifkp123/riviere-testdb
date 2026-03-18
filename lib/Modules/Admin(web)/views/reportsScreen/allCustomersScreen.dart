@@ -348,6 +348,8 @@ class AllCustomersScreen extends StatelessWidget {
                                                   adminPro.setPetBottle();
                                                   adminPro.fetchInitialCustomersReport(
                                                     fromPetBottle: "Yes",
+                                                    fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
+
                                                     foc: adminPro.selectedFocForReport,
                                                     mFoc: adminPro.selectedMFocForReport,
                                                     statusQuery: adminPro.selectedCustomerStatus,
@@ -403,6 +405,70 @@ class AllCustomersScreen extends StatelessWidget {
                                               );
                                             }
                                         ),
+                                        Consumer<AdminProvider>(
+                                            builder: (context, adminPro, child) {
+
+                                              return GestureDetector(
+                                                onTap: () {
+                                                  adminPro.setPetBottleFoc();
+                                                  adminPro.fetchInitialCustomersReport(
+                                                    fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+                                                    fromPetBottleFoc: 'All',
+                                                    foc: adminPro.selectedFocForReport,
+                                                    mFoc: adminPro.selectedMFocForReport,
+                                                    statusQuery: adminPro.selectedCustomerStatus,
+                                                    salesExecutiveQuery:
+                                                    adminPro.selectedValueforreport,
+                                                    routeNumber:
+                                                    adminPro.selectedRouteNoForReport,
+                                                    customerTypeQuery: adminPro
+                                                        .selectedCustomerTypeForReport,
+                                                    serviceDayQuery: adminPro
+                                                        .selectedServiceDayForReport,
+                                                    regionQuery: adminPro
+                                                        .selectedRegionForCustomerReport,
+                                                    queryText: adminPro
+                                                        .searchControllerforCustomerReport
+                                                        .text,
+                                                    fromDate:
+                                                    adminPro.fromCustomerReportDate,
+                                                    toDate: adminPro.toCustomerReportDate,
+                                                    dsrBottlesQuery:
+                                                    adminPro.dsrbottlecontroller.text,
+                                                  );
+                                                },
+                                                child: Container(
+                                                  width:180,
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10, vertical: 15),
+                                                  decoration: BoxDecoration(
+                                                    color: adminPro.isPetBottleFocFilterClicked
+                                                        ? blue3F9D
+                                                        : whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(26),
+                                                    border: Border.all(color: grey9B9B),
+                                                    boxShadow: [
+                                                      BoxShadow(
+                                                        color: Colors.grey.withOpacity(0.5),
+                                                        spreadRadius: 1,
+                                                        blurRadius: 2,
+                                                        offset: const Offset(0, 1),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  child: Center(
+                                                    child: Text_Widget(
+                                                      text: 'Pet bottle foc',
+                                                      fontSize: 12,
+                                                      color: adminPro.isPetBottleFocFilterClicked
+                                                          ? whiteFFFF
+                                                          : Colors.black,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -413,6 +479,7 @@ class AllCustomersScreen extends StatelessWidget {
                                         onTap: () =>
                                             adminPro.fetchInitialCustomersReport(
                                               fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+                                              fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
                                               foc: adminPro.selectedFocForReport,
                                               mFoc: adminPro.selectedMFocForReport,
                                               statusQuery: adminPro.selectedCustomerStatus,
@@ -632,6 +699,7 @@ class PaginationCustomerWidget extends StatelessWidget {
             provider.fetchCustomersReportAtPage(
               pageIndex,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
 
                 routeNumber: provider.selectedRouteNoForReport,
                 foc: provider.selectedFocForReport,
@@ -652,6 +720,8 @@ class PaginationCustomerWidget extends StatelessWidget {
             provider.fetchCustomersReportAtPage(
               provider.customersCurrentPageIndex - 1,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+
 
                 foc: provider.selectedFocForReport,
                 mFoc: provider.selectedMFocForReport,
@@ -672,6 +742,8 @@ class PaginationCustomerWidget extends StatelessWidget {
             provider.fetchCustomersReportAtPage(
               provider.customersCurrentPageIndex + 1,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+
 
                 foc: provider.selectedFocForReport,
                 mFoc: provider.selectedMFocForReport,
