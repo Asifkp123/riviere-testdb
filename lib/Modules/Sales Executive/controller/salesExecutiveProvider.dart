@@ -2361,7 +2361,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("Fallback customerId: $customerId");
     }
 
-    print("Final customerId: $customerId");
+    log("Final customerId: $customerId");
     String enquiryStatus = "";
     print(enquiryCustomerFOCBottleCt.text);
     print("enquiryCustomerFOCBottleCt.text ");
@@ -2626,10 +2626,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     log("Enquiry Id $enquiryId");
-    log("Added Type: $addedType");
-    log("isPetBottleCustomere: $isPetBottleCustomer");
-    log("petBottleList Length: ${petBottleList.length}");
-    log("Seleceted petBottleList Length: ${petBottleList.where((product) => product.isSelected).toSet().toList().length}");
 
     Map<String, dynamic> productsMap = {};
     if (isPetBottleCustomer) {
@@ -2668,7 +2664,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("🟢 [5] CUSTOMER_STATUS set");
 
       customerMap["CUSTOMER_ID"] = customerId;
-      print("🟢 [6] CUSTOMER_ID set => '$customerId'");
+      log("🟢 [6] CUSTOMER_ID set => '$customerId'");
 
       customerMap["ADDED_DATE"] = DateTime.now();
       print("🟢 [7] ADDED_DATE set");
@@ -4682,7 +4678,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
     salesMap["COUPON_DATA"] = couponMap;
-    salesMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+    salesMap["PET_BOTTLE_CUSTOMER"] = customerData.isPetBottleCustomer;
 
     // Total coupon units from multi-selection
     int totalCouponUnitsNew = selectedCoupons.fold(
@@ -4883,6 +4879,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "CUSTOMER_STATUS": customerData.customerStatus,
       "CREDIT_CUSTOMER": customerData.isCreditCustomer,
       "APPROVED_CREDIT_CUSTOMER": customerData.approvedCreditCustomer,
+      "PET_BOTTLE_CUSTOMER": customerData.isPetBottleCustomer,
       "ROUTE_NUMBER": customerData.route,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
