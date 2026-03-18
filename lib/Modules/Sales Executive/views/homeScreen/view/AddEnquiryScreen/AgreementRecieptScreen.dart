@@ -363,7 +363,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                 ),
                                               ),
                                               Text(
-                                                'TRN: 100264623800003',
+                                                'TRN: 100264623800SSS003',
                                                 style:
                                                 GoogleFonts.inter(
                                                   fontSize: 8,
