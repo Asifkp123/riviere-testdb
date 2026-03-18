@@ -607,11 +607,13 @@ print(1111111111111);
                 if (productInfo['PRODUCT_ID'] == productId) {
                   print("   ✅ MATCH FOUND!");
                   final int productCount = (productInfo['QUANTITY'] ?? 0).toInt();
+                  final int focCount = (productInfo['FOC'] ?? 0).toInt();
+                  final int totalCount = productCount + focCount;
                   print("   Quantity: $productCount");
                   final String productSaleType = productInfo['PLAN'] ?? '';
                   final double unitPrice = (productInfo['PRICE'] ?? 0).toDouble();
 
-                  totalProductCount += productCount;
+                  totalProductCount += totalCount;
                   totalProductAmount += productCount * unitPrice;
                 }
               }
