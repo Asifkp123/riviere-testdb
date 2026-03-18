@@ -302,6 +302,10 @@ class IssueCard extends StatelessWidget {
       final date = timestamp.toDate();
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
+    String formatDate1(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy ').format(date);
+    }
 
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
@@ -427,6 +431,18 @@ class IssueCard extends StatelessWidget {
                       Text(
                         formatDate(request.createdDate),
                         style: const TextStyle(color: Colors.grey, fontSize: 12),
+                      ),
+                      Visibility(
+                        visible: request.finishServiceBy != null,
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 4),
+                            Text(
+                              "Finish Service By : ${formatDate1(request.finishServiceBy!)}",
+                              style: const TextStyle(color: Colors.red, fontSize: 10),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

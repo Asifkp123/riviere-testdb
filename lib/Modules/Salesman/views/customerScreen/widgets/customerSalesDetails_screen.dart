@@ -1892,7 +1892,7 @@ class _CustomerSalesDetailsScreenState
                       onPressed: () {
                         // showAddOtherProductDialog2(context);
                         callNext(
-                            const AddProductScreen_AddEnquirySE(), context);
+                            AddProductScreen_AddEnquirySE(customerData: widget.customerData,), context);
                       }),
                 ),
 

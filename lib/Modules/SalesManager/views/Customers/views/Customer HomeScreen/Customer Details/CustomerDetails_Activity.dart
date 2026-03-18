@@ -8,14 +8,20 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../../Salesman/controllers/customerDetailScreenController.dart';
 
 class CustomerDetailsActivity extends StatelessWidget {
-  const CustomerDetailsActivity({super.key});
+  final String customerId;
+  final String from;
+  const
+  CustomerDetailsActivity({super.key,required this.customerId,required this.from});
 
   @override
   Widget build(BuildContext context) {
+    print("from $from");
     var height =MediaQuery.of(context).size.height;
     return Scaffold(
       appBar: const Appbar_Widget(title: "Activity",fontSize: 16,fontWeight: FontWeight.w500,),
@@ -26,6 +32,115 @@ class CustomerDetailsActivity extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
             child: Column(
               children: [
+                 SizedBox(height:  from==""?0:15,),
+               from==""?const SizedBox(): Row(
+                  children: [
+                    Consumer<CustomerDetailsProvider>(
+                        builder: (context44,customerDetailsPro, child) {
+                          return Expanded(
+                            flex: 1,
+                            child: InkWell(
+                              onTap: (){
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate:DateTime.now() ,
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    customerDetailsPro.setSalesFromDate(selectedDate);
+                                    customerDetailsPro.fetchCustomerActivities(customerId,startDate:firstDate,endDate: endDate);
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height:height/17.5,
+                                // width: width/2.2,/
+                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                                // margin: const EdgeInsets.symmetric(horizontal: 15),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color:whiteFFFF,
+                                ),
+
+                                child:Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(text:
+                                    customerDetailsPro.salesFromDate.isEmpty?"From Date":customerDetailsPro.salesFromDate,
+                                        fontSize: font13),
+                                    const SizedBox(width: 7,),
+                                    const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                  ],
+                                ),
+
+                              ),
+                            ),
+                          );
+                        }
+                    ),
+                    sizedBoxWT15,
+                    Consumer<CustomerDetailsProvider>(
+                        builder: (context44,customerDetailsPro, child) {
+                          return Expanded(
+                            flex: 1,
+                            child: InkWell(
+                              onTap: (){
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate:DateTime.now() ,
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    if(customerDetailsPro.salesFromDateTime!=null){
+                                      if (!selectedDate.isBefore(customerDetailsPro.salesFromDateTime!)) {
+                                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                        customerDetailsPro.setSalesToDate(selectedDate);
+                                          customerDetailsPro.fetchCustomerActivities(customerId,startDate:customerDetailsPro.salesFromDateTime,endDate: endDate);
+
+                                      }else{
+                                        showSnackbar(context,"Please select a To Date that is after the From Date");
+                                      }
+                                    }else{
+                                      showSnackbar(context,"Please select from Date");
+                                    }
+
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height:height/17.5,
+                                // width: width/2.2,/
+                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                                // margin: const EdgeInsets.symmetric(horizontal: 15),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color:whiteFFFF,
+                                ),
+
+                                child:Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(text:
+                                    customerDetailsPro.salesToDate.isEmpty?"To Date":customerDetailsPro.salesToDate,
+                                        fontSize: font13),
+                                    const SizedBox(width: 7,),
+                                    const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                  ],
+                                ),
+
+                              ),
+                            ),
+                          );
+                        }
+                    ),
+                  ],
+                ),
                 sizedBoxHT8,
                 Consumer<CustomerDetailsProvider>(
                     builder: (context25,customerPro,child) {
