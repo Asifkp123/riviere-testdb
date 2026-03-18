@@ -29,18 +29,111 @@ class CouponTransferScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Select Cashier',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: grey5454,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
+                      // Row(
+                      //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //   children: [
+                          const Text(
+                            'Select Cashier',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: grey5454,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                      //     Row(
+                      //       children: [
+                      //         GestureDetector(
+                      //           onTap: () {
+                      //
+                      //           },
+                      //           child: Consumer<StoreManagerWebProvider>(
+                      //               builder: (context, provider, child) {
+                      //               return Container(
+                      //                 width: 44,
+                      //                 height: 44,
+                      //                 decoration: BoxDecoration(
+                      //                   color: Colors.white,
+                      //                   borderRadius: BorderRadius.circular(8),
+                      //                   boxShadow: [
+                      //                     BoxShadow(
+                      //                       color:
+                      //                       Colors.black.withOpacity(0.2),
+                      //                       offset: Offset(0, 4),
+                      //                       blurRadius: 8,
+                      //                       spreadRadius: 0,
+                      //                     ),
+                      //                   ],
+                      //                 ),
+                      //                 child: Center(
+                      //                     child:
+                      //                     // cashierPro.isLoading
+                      //                     //     ? const Padding(
+                      //                     //   padding: EdgeInsets.all(8.0),
+                      //                     //   child:
+                      //                     //   CircularProgressIndicator(
+                      //                     //     strokeWidth: 2,
+                      //                     //   ),
+                      //                     // )
+                      //                     //     :
+                      //                     Image.asset(
+                      //                       "assets/images/vscode-icons_file-type-pdf2.png",
+                      //                       scale: 4,
+                      //                     )),
+                      //               );
+                      //             }
+                      //           ),
+                      //         ),
+                      //         const SizedBox(width: 15,),
+                      //         GestureDetector(
+                      //           onTap: () {
+                      //
+                      //           },
+                      //           child: Consumer<StoreManagerWebProvider>(
+                      //               builder: (context, provider, child) {
+                      //               return Container(
+                      //                 width: 44,
+                      //                 height: 44,
+                      //                 decoration: BoxDecoration(
+                      //                   color: Colors.white,
+                      //                   borderRadius: BorderRadius.circular(8),
+                      //                   boxShadow: [
+                      //                     BoxShadow(
+                      //                       color:
+                      //                       Colors.black.withOpacity(0.2),
+                      //                       offset: Offset(0, 4),
+                      //                       blurRadius: 8,
+                      //                       spreadRadius: 0,
+                      //                     ),
+                      //                   ],
+                      //                 ),
+                      //                 child:
+                      //                 Center(
+                      //                     child:
+                      //                     // cashierPro.isExcelLoading
+                      //                     //     ? const Padding(
+                      //                     //   padding: EdgeInsets.all(8.0),
+                      //                     //   child:
+                      //                     //   CircularProgressIndicator(
+                      //                     //     strokeWidth: 2,
+                      //                     //   ),
+                      //                     // )
+                      //                     //     :
+                      //                     Image.asset(
+                      //                       "assets/images/vscode-icons_file-type-excel.png",
+                      //                       scale: 4,
+                      //                     )),
+                      //               );
+                      //             }
+                      //           ),
+                      //         )
+                      //       ],
+                      //     ),
+                      //   ],
+                      // ),
                       const SizedBox(height: 10),
-                      CashierSelectionWidget(),
+                      const CashierSelectionWidget(),
 
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
                       const Text(
                         'Coupons',
@@ -52,9 +145,9 @@ class CouponTransferScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       provider.isFetchingCoupons
-                          ? Center(
+                          ? const Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(40.0),
+                          padding: EdgeInsets.all(40.0),
                           child: Column(
                             children: [
                               CircularProgressIndicator(
@@ -222,10 +315,10 @@ class CouponTransferScreen extends StatelessWidget {
               if (provider.isCouponTransferSubmitting)
                 Container(
                   color: Colors.transparent,
-                  child: Center(
+                  child: const Center(
                     child: Card(
                       child: Padding(
-                        padding: const EdgeInsets.all(24.0),
+                        padding: EdgeInsets.all(24.0),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
