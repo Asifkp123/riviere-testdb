@@ -1269,21 +1269,21 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                         //       totalWaterPrice
                                                         //           .toString(),
                                                         // });
-                                                        if (((widget.customerData.addedByType=="sales executive"?
+                                                        if (((widget.customerData.addedByType=="sales executive".toLowerCase()?
                                                         widget.customerData.extraApprovedFocCount:widget.customerData.approvedFocBottles) ??
                                                                 0) >
                                                             0) {
                                                           items.add({
                                                             'name': 'FOC Water',
                                                             'type': 'Facility',
-                                                            'quantity':widget.customerData.addedByType=="sales executive"?
+                                                            'quantity':widget.customerData.addedByType=="sales executive".toLowerCase()?
                                                             widget.customerData.extraApprovedFocCount:widget.customerData.approvedFocBottles,
                                                             // 'rate': '6.5',
                                                             'rate': '0.0',
                                                             'amount': '0.0',
                                                           });
                                                         }
-                                                        if (((widget.customerData.addedByType=="sales executive"?
+                                                        if (((widget.customerData.addedByType=="sales executive".toLowerCase()?
                                                         widget.customerData.extraRequestedMFOCCount:widget.customerData.approvedMarketingFocBottles) ??
                                                                 0) >
                                                             0) {
@@ -1291,7 +1291,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                             'name':
                                                                 'M-FOC Water',
                                                             'type': 'Facility',
-                                                            'quantity':widget.customerData.addedByType=="sales executive"?
+                                                            'quantity':widget.customerData.addedByType=="sales executive".toLowerCase()?
                                                             widget.customerData.extraRequestedMFOCCount:widget.customerData.approvedMarketingFocBottles,
                                                             'rate': '0.0',
                                                             'amount': '0.0',
@@ -2355,7 +2355,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
 
       ///  Combine Facility + FOC + Marketing FOC
 int totalFacilityBottles=0;
-      if (widget.customerData.addedByType == "Sales Executive") {
+      if (widget.customerData.addedByType == "sales executive") {
         totalFacilityBottles = (bottle.facility ?? 0) +
             (widget.customerData.extraRequestedMFOCCount ?? 0) +
             (widget.customerData.extraApprovedFocCount ?? 0);
@@ -2519,7 +2519,7 @@ int totalFacilityBottles=0;
       print(widget.customerData.approvedMarketingFocBottles);
       print("widget.customerData.approvedMarketingFocBottles");
       int totalFacilityBottles = 0;
-      if (widget.customerData.addedByType == "Sales Executive") {
+      if (widget.customerData.addedByType == "sales executive".toLowerCase()) {
         totalFacilityBottles = (bottle.facility ?? 0) +
             (widget.customerData.extraRequestedMFOCCount ?? 0) +
             (widget.customerData.extraApprovedFocCount ?? 0);
