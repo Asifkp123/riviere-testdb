@@ -123,7 +123,6 @@ import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 import 'Constants/navigator_key.dart';
 
-
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
   // html.window.history.pushState(null, '', html.window.location.href);
@@ -568,10 +567,10 @@ class _MyAppState extends State<MyApp> {
 
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-              // home:SplashScreenForBranchManager(),
+            // home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
 
-            home:SplashScreenForCashier(),
+            // home:SplashScreenForCashier(),
 
             // home: SplashScreenForHeadCashier(),
             //
