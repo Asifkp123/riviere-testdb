@@ -10834,6 +10834,7 @@ class CashierProvider with ChangeNotifier {
 
       customersByCashReceivedList.clear();
 
+
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
         if (data["CREDIT_CUSTOMER"] == "YES") {
@@ -10864,9 +10865,9 @@ class CashierProvider with ChangeNotifier {
         }
 
         final Map<String, dynamic> productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         List<Map<String, dynamic>> productsList = [];
 
@@ -11054,11 +11055,11 @@ class CashierProvider with ChangeNotifier {
               'category': product["CATEGORY"] ?? "",
               'price': data["AGREEMENT_TYPE"] == "LOST"
                   ? (product["PLAN"] == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble())
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble())
                   : (product["PLAN"] == "Facility"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()),
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -11154,7 +11155,6 @@ class CashierProvider with ChangeNotifier {
           'products': productsList,
         });
       }
-
       // ================================================================
       // SERVICE AGREEMENTS
       // ================================================================
