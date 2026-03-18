@@ -1030,6 +1030,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 title: "FOC Bottles",
                                 onChanged: (String value) {
                                   value4.fetchBottlePriceCalculation(value);
+                                  value4.notifyListeners();
                                 },
                                 validator: (value) {
                                   return null;
@@ -1047,7 +1048,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                     value4.enquiryCustomerMarketingFOCBottleCt,
                                 showMandatoryIcon: false,
                                 title: "M-FOC Bottles",
-                                onChanged: (String value) {},
+                                onChanged: (String value) {
+                                  value4.notifyListeners();
+                                },
                                 validator: (value) {
                                   return null;
                                 },
@@ -1811,11 +1814,14 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   : Expanded(
                                       child: Consumer<SalesExecutiveProvider>(
                                           builder: (ctx, provider, child) {
+                                            bool hasFoc = provider.enquiryCustomerFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerFOCBottleCt.text != '0';
+                                            bool hasMfoc = provider.enquiryCustomerMarketingFOCBottleCt.text.isNotEmpty && provider.enquiryCustomerMarketingFOCBottleCt.text != '0';
                                             bool showContinueButton =
                                                 provider.isPriceValid() &&
-
                                                     !provider.roomExists &&
-                                                    !provider.hasAnyPhoneConflict;
+                                                    !provider.hasAnyPhoneConflict &&
+                                                    !hasFoc &&
+                                                    !hasMfoc;
                                         return showContinueButton
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',

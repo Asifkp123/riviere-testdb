@@ -10176,6 +10176,8 @@ class SalesManagerMainProvider with ChangeNotifier {
         'EXTRA_MFOC_REQUEST_STATUS': 'YES',
         'EXTRA_MFOC_REQUESTED': finalBottleCount,
         'MARKETING_FOC_STATUS': 'APPROVED',
+        // EXTRA_APPROVED_MFOC_COUNT
+
       };
     } else {
       updateData = {
@@ -10185,16 +10187,14 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
 
     if (customerDoc.exists) {
-      await db.collection("CUSTOMERS").doc(customerId).set(
-            updateData,
-            SetOptions(merge: true),
-          );
+      await db.collection("CUSTOMERS").doc(customerId).set(updateData, SetOptions(merge: true),);
     } else {
       await db.collection("ENQUIRIES").doc(enquiryId).set(
             updateData,
             SetOptions(merge: true),
           );
     }
+    await db.collection("SERVICE_AGREEMENTS").doc(enquiryId).set(updateData, SetOptions(merge: true),);
 
     removeMarketingFocFromList(id);
 

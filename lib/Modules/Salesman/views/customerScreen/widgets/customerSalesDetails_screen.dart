@@ -524,15 +524,14 @@ class _CustomerSalesDetailsScreenState
                                         final selectedId =
                                           await PrefsHelper.getSelectedId();
                                         // final stockId = staffRouteId!.first;
-                                        final productId = provider
-                                            .fiveGallonList.first.productId;
+                                        final productId = salesManPro.fiveGallonProductId;
 
                                         if (newVal != null) {
                                           await provider.setDepositQuantity(
                                               context,
                                               newVal,
                                               selectedId,
-                                              productId);
+                                              productId!);
                                           provider.calculateOrderTotal(context);
                                         } else {
                                           provider.clearDepositQuantity();
@@ -1893,7 +1892,7 @@ class _CustomerSalesDetailsScreenState
                       onPressed: () {
                         // showAddOtherProductDialog2(context);
                         callNext(
-                            const AddProductScreen_AddEnquirySE(), context);
+                            AddProductScreen_AddEnquirySE(customerData: widget.customerData,), context);
                       }),
                 ),
 
