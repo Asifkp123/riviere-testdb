@@ -4593,6 +4593,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       salesMap["APPROVED_MARKETING_FOC_BOTTLES"] = approvedMarketingFocBottles;
       salesMap["M_FOC_BOTTLES"] = approvedMarketingFocBottles;
     }
+
     salesMap["FILLED_FIVE_GALLON_BOTTLE"] = depositQuantity + facilityQuantity;
     salesMap["FIVE_GALLON_BOTTLE"] = {
       "DEPOSIT": depositQuantity,
@@ -4982,6 +4983,17 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     ///
     // Save to Firestore...
+    if ((approvedMarketingFocBottles ?? 0) > 0) {
+      await db.collection("CUSTOMERS")
+          .doc(customerData.customerId)
+          .update({
+        "APPROVED_MARKETING_FOC_BOTTLES": approvedMarketingFocBottles,
+        "APPROVED_FOC_BOTTLES": approvedFocBottles,
+        "EXTRA_MFOC_REQUESTED": 0,
+        "EXTRA_MFOC_REQUEST_STATUS": "NO",
+        "EXTRA_APPROVED_FOC_COUNT": 0,
+      });
+    }
     await db
         .collection("BILLS")
         .doc("${customerData.route}_$documentId")
