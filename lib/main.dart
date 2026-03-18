@@ -123,7 +123,6 @@ import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 import 'Constants/navigator_key.dart';
 
-
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
   // html.window.history.pushState(null, '', html.window.location.href);
