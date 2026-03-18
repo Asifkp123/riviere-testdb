@@ -551,7 +551,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                       return InkWell(
                         onTap: () {
                           customerPro.fetchCustomerActivities(data!.customerId);
-                          callNext(CustomerDetailsActivity(), context);
+                          callNext(CustomerDetailsActivity(customerId: data!.customerId,from: "9999999",), context);
 
                           // Navigator.push(
                           //   context,

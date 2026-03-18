@@ -632,7 +632,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                               // CT1745991290047
-                              customerPro.defaultSalesDate(day);
+                              customerPro.defaultSalesDate(firstDate,endDate);
                               customerPro.salesFromDate='';
                               customerPro.salesToDate='';
                               customerPro.fetchSalesForCustomer(customerData?.customerId??"",firstDate,endDate);

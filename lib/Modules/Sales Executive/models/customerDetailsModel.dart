@@ -87,6 +87,7 @@ class CustomerDetailsModel {
   final List<CouponDetailModel> couponDetails;
    String? extraRequestedStatus;
    int? extraRequestedCount;
+   int? extraApprovedFocCount;
    int? extraRequestedMFOCCount;
   final Map<String, dynamic> petBottleProducts;
 
@@ -174,6 +175,7 @@ class CustomerDetailsModel {
     this.couponDetails = const [],
     this.extraRequestedStatus,
     this.extraRequestedCount,
+    this.extraApprovedFocCount,
     this.extraRequestedMFOCCount,
     this.petBottleProducts = const {},
   });
@@ -408,6 +410,7 @@ class CustomerDetailsModel {
     String? sameCustomerStatus,
     String? extraRequestedStatus,   // ✅ ADDED
     int? extraRequestedCount,       // ✅ ADDED
+    int? extraApprovedFocCount,       // ✅ ADDED
     int? extraRequestedMFOCCount,
     Map<String, dynamic>? petBottleProducts,
   }) {
@@ -498,6 +501,7 @@ class CustomerDetailsModel {
       sameCustomerStatus: sameCustomerStatus ?? this.sameCustomerStatus,
       extraRequestedStatus: extraRequestedStatus ?? this.extraRequestedStatus, // ✅ FIXED
       extraRequestedCount: extraRequestedCount ?? this.extraRequestedCount,     // ✅ FIXED
+      extraApprovedFocCount: extraApprovedFocCount ?? this.extraApprovedFocCount,     // ✅ FIXED
       extraRequestedMFOCCount: extraRequestedMFOCCount ?? this.extraRequestedMFOCCount,     // ✅ FIXED
       petBottleProducts: petBottleProducts ?? this.petBottleProducts,
     );
@@ -662,6 +666,7 @@ class CustomerDetailsModel {
       sameCustomerStatus: sameCustomerStatus,
       extraRequestedStatus: extraRequestedStatus, // ✅ ADDED
       extraRequestedCount: extraRequestedCount,   // ✅ ADDED
+      extraApprovedFocCount: extraApprovedFocCount,   // ✅ ADDED
       extraRequestedMFOCCount: extraRequestedMFOCCount,   // ✅ ADDED
       petBottleProducts: Map.from(petBottleProducts),
     );
@@ -901,6 +906,7 @@ class CustomerDetailsModel {
       couponDetails: couponDetails,
       extraRequestedStatus: map['EXTRA_FOC_REQUEST_STATUS'] ?? 'NO',
       extraRequestedCount: (map['EXTRA_FOC_REQUESTED'] as num?)?.toInt() ?? 0,
+      extraApprovedFocCount: (map['EXTRA_APPROVED_FOC_COUNT'] as num?)?.toInt() ?? 0,
       extraRequestedMFOCCount: (map['EXTRA_MFOC_REQUESTED'] as num?)?.toInt() ?? 0,
       petBottleProducts: petBottleProducts,
     );
@@ -1000,7 +1006,7 @@ class CustomerDetailsModel {
       'MARKETING_FOC_STATUS': marketingFocStatus,
       'SAME_CUSTOMER_STATUS': sameCustomerStatus,
       'EXTRA_FOC_REQUEST_STATUS': extraRequestedStatus ?? '',
-      'EXTRA_FOC_REQUESTED': extraRequestedCount ?? 0,
+      'EXTRA_APPROVED_FOC_COUNT': extraApprovedFocCount ?? 0,
       'EXTRA_MFOC_REQUESTED': extraRequestedMFOCCount ?? 0,
       'PET_BOTTLE_PRODUCTS': petBottleProducts,
     };

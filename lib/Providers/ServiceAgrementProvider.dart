@@ -24,8 +24,8 @@ class ServiceAgreementProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   // Filter variables
-  DateTime? fromDate;
-  DateTime? toDate;
+  DateTime? fromDate=DateTime.now().subtract(const Duration(days: 180));
+  DateTime? toDate=DateTime.now();
   String? selectedWeek;
   String? selectedActivityMonth;
 
@@ -176,8 +176,8 @@ class ServiceAgreementProvider with ChangeNotifier {
   //   notifyListeners();
   // }
   void setActivityAllDateClear() {
-    fromDate = null;
-    toDate = null;
+    fromDate = DateTime.now().subtract(const Duration(days: 180));;
+    toDate = DateTime.now();
     notifyListeners();
   }
 

@@ -264,6 +264,9 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                           width: 300,
                                           child: RouteSelection2Widget(width: 800),
                                         ),
+                                        const SizedBox(width: 10),
+                                        _buildSalesExecutiveDropdown(context,'totalSales'),
+
                                         const Spacer(),
                                         Consumer<StoreManagerWebProvider>(
                                           builder: (context,storeManagerPro,_) {
@@ -1323,7 +1326,7 @@ class ProductsReportScreen extends StatelessWidget {
                                       _buildProductMultiSelectDropdown(context),
 
                                       const SizedBox(width: 10),
-                                      _buildSalesExecutiveDropdown(context),
+                                      _buildSalesExecutiveDropdown(context,'products'),
 
                                       Spacer(),
                                       Consumer<StoreManagerWebProvider>(
@@ -1647,7 +1650,7 @@ void _showProductFilterDialog(
   );
 }
 
-Widget _buildSalesExecutiveDropdown(BuildContext context) {
+Widget _buildSalesExecutiveDropdown(BuildContext context,String from) {
   return Consumer<StoreManagerWebProvider>(
     builder: (context, provider, _) {
       final names = provider.salesExecutiveNames;
@@ -1655,7 +1658,7 @@ Widget _buildSalesExecutiveDropdown(BuildContext context) {
       final selected = provider.selectedSalesExecutiveIds;
 
       return InkWell(
-        onTap: () => _showSalesExecutiveFilterDialog(context, provider, names, ids),
+        onTap: () => _showSalesExecutiveFilterDialog(context, provider, names, ids,from),
         borderRadius: BorderRadius.circular(8),
         child: Container(
           height: 50,
@@ -1700,6 +1703,7 @@ void _showSalesExecutiveFilterDialog(
     StoreManagerWebProvider provider,
     List<String> names,
     List<String> ids,
+    String from,
     ) {
   List<String> tempSelected = List.from(provider.selectedSalesExecutiveIds);
 
@@ -1720,7 +1724,7 @@ void _showSalesExecutiveFilterDialog(
                   onPressed: () {
                     setStateDialog(() {
                       tempSelected.clear();
-                      provider.clearSalesExecutiveFilter();
+                      provider.clearSalesExecutiveFilter(from);
                       Navigator.pop(ctx);
                     });
                   },
@@ -1801,7 +1805,7 @@ void _showSalesExecutiveFilterDialog(
                   ),
                 ),
                 onPressed: () {
-                  provider.updateSelectedSalesExecutives(tempSelected);
+                  provider.updateSelectedSalesExecutives(tempSelected,from);
                   Navigator.pop(ctx);
                 },
                 child: const Text('Apply', style: TextStyle(color: Colors.white)),
