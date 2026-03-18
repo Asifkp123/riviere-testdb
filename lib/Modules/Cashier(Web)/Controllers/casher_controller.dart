@@ -9622,6 +9622,24 @@ class CashierProvider with ChangeNotifier {
         }
       }
 
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mfoc > 0) {
+          productsList.add({
+            'productName': "M-FOC Bottle",
+            'category': "M-FOC Bottle",
+            'price': 0.0,
+            'qty': mfoc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+
+
       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
 
