@@ -97,7 +97,7 @@ class PrimaryButton_Widget_AddProduct extends StatelessWidget {
         fixedSize: Size(width ?? 177, height ?? 41),
         shape: shapeBorder,
       ),
-      child: child ?? // ✅ Use child if provided
+      child: child ??
           Text(
             text,
             style: GoogleFonts.poppins(
