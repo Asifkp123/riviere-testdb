@@ -356,7 +356,9 @@ class SharedBuildingTile extends StatelessWidget {
         children: [
           // Building header (always visible)
           InkWell(
-            onTap: () => provider.toggleBuilding(building.name),
+            onTap: (){
+              provider.toggleBuilding(building.name),
+            },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
