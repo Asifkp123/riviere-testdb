@@ -1152,7 +1152,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     productDataList.clear();
     productTotalRow = null;
-
+    selectedProductFilters = [];
+    selectedSalesExecutiveIds = [];
+    salesExecutiveIds = [];
     notifyListeners();
 
     // 🔥 Fetch fresh data (today)
@@ -4196,6 +4198,18 @@ class StoreManagerWebProvider with ChangeNotifier {
   //   }
   // }
 
+  List<String> selectedProductFilters = [];
+
+  void updateSelectedProductFilters(List<String> selected) {
+    selectedProductFilters = selected;
+    notifyListeners();
+  }
+
+  void clearProductFilters() {
+    selectedProductFilters = [];
+    notifyListeners();
+  }
+
   Future<void> getProductsReport(DateTime fromDate, DateTime toDate,) async {
     isLoadingTable = true;
     lastRouteDocument = null;
@@ -4285,7 +4299,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // From loaded transfers (with filtering)
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4308,6 +4325,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4329,7 +4350,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // From bills (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4383,6 +4407,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4412,6 +4440,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4441,6 +4473,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -6069,6 +6105,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -6098,6 +6139,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -6126,6 +6172,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process bills (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
@@ -7741,6 +7792,21 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
 // salesExecutive names for stocktransfer,,,,,,,,
+  List<String> selectedSalesExecutiveIds = [];
+  String? selectedSalesExecutiveId;
+
+  void updateSelectedSalesExecutives(List<String> ids) {
+    selectedSalesExecutiveIds = ids;
+    notifyListeners();
+      getProductsReport(fromDateProducts!, toDateProducts!);
+  }
+
+  void clearSalesExecutiveFilter() {
+    selectedSalesExecutiveIds = [];
+    notifyListeners();
+    getProductsReport(fromDateProducts!, toDateProducts!);
+  }
+
 
   List<String> salesExecutiveNames = [];
   String selectedExecutiveId = '';
@@ -7752,10 +7818,10 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> fetchSalesExecutives() async {
     try {
       _isLoading = true;
-      notifyListeners();
-
       salesExecutiveNames.clear();
       salesExecutiveIds.clear();
+      notifyListeners();
+
 
       print("Current staff region ID: ${currentStaffDetails?.staffRegionId}");
 
