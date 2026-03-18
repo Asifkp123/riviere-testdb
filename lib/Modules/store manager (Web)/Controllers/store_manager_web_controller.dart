@@ -3118,6 +3118,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       final agreementsSnapshot = futures[7];
       final unloadedSnapshot = futures[8];
 
+
       // Update pagination state
       hasMoreRoutes = routesSnapshot.docs.isNotEmpty;
       if (hasMoreRoutes) {
