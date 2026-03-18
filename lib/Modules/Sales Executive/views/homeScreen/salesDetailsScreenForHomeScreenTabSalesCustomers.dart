@@ -2268,6 +2268,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
       //     'amount': '0.0',
       //   });
       // }
+
+
       ///  Combine Facility + FOC + Marketing FOC
 
       int totalFacilityBottles = (bottle.facility ?? 0) +
