@@ -25,6 +25,7 @@ class ServiceAgreementModelForSalesman {
   List<dynamic> serviceDay;
   String email;
   int focBottles;
+  int mfocBottles;
   int filledFiveGallonBottle;
   String trn;
   Map<String, dynamic>? lostProductsNotGiven;
@@ -54,6 +55,7 @@ class ServiceAgreementModelForSalesman {
     required this.serviceDay,
     required this.email,
     required this.focBottles,
+    required this.mfocBottles,
     required this.filledFiveGallonBottle,
     required this.trn,
     this.lostProductsNotGiven,
@@ -107,6 +109,7 @@ class ServiceAgreementModelForSalesman {
       serviceDay: order.serviceDay,
       email: order.email,
       focBottles:0,
+      mfocBottles: 0,
       filledFiveGallonBottle:0,
       trn: order.trnNumber,
       lostProductsNotGiven: null,
@@ -153,6 +156,7 @@ class ServiceAgreementModelForSalesman {
       serviceDay: map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] is String ? map["DELIVERY_DAY"].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       email: map["EMAIL_ID"] ?? '',
       focBottles: map["FOC_BOTTLES"] ?? 0,
+      mfocBottles: map["APPROVED_MARKETING_FOC_BOTTLES"] ?? 0,
       filledFiveGallonBottle: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
       agreementId: map["AGREEMENT_ID"]??"",
       trn: map["TRN_NUMBER"]??'',
