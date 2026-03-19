@@ -6269,7 +6269,7 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> addDailySales(
+    Future<void> addDailySales(
     CustomerDetailsModel customerData,
     String key,
     String fromWhere,
