@@ -18422,6 +18422,7 @@ String _searchQuery='';
     String? queryText,
     String? foc,
     String? mFoc,
+    String? status,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -18434,6 +18435,7 @@ String _searchQuery='';
         customerTypeQuery: customerTypeQuery,
         mFoc: mFoc,
         foc: foc,
+        status: status,
       );
 
       if (!hasFilters) {
@@ -18455,6 +18457,7 @@ String _searchQuery='';
           queryText: queryText,
           mFoc: mFoc,
           foc: foc,
+          statusQuery: status,
           page: 0,
         );
         print(results);
@@ -18481,6 +18484,7 @@ String _searchQuery='';
     String? queryText,
         String? foc,
         String? mFoc,
+        String? status,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -18515,6 +18519,7 @@ String _searchQuery='';
           queryText: queryText,
           mFoc: mFoc,
           foc: foc,
+          statusQuery: status,
         );
         assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
         customersCurrentPageIndex = pageIndex;
@@ -18536,12 +18541,13 @@ String _searchQuery='';
     String? customerTypeQuery,
     String? foc,
     String? mFoc,
+    String? status,
   }) {
     return [
       regionQuery,
       queryText,
       routeNumber,
-      customerTypeQuery,foc,mFoc
+      customerTypeQuery,foc,mFoc,status
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
