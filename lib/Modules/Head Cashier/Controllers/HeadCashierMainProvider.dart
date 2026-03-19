@@ -4753,7 +4753,11 @@ class HeadCashierMainProvider with ChangeNotifier {
   double saleByCouponAmount = 0.0;
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
-
+  double lostBillsTotal = 0.0;
+  double couponReceivedCash = 0.0;
+  double cashToCardTransfer = 0.0;
+  double cardToCashTransfer = 0.0;
+  double returnTotal = 0;
   Future<void> fetchSeOrRouteSalesReportForHeadCashier(
     String regionId,
     DateTime startDate,
@@ -4793,7 +4797,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalLostAmount = 0;
       totalDepositReturnBottles = 0;
       saleByCouponAmount = 0;
-
+      couponReceivedCash = 0.0;
+      cashToCardTransfer = 0.0;
+      cardToCashTransfer = 0.0;
+      returnTotal = 0.0;
       // -----------------------------
       // BASE QUERY BUILDERS
       // -----------------------------
@@ -4960,6 +4967,47 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .aggregate(sum('LOST_AMOUNT'))
             .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(), // results[18]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "COUPON_RECEIVED")
+            .aggregate(sum('CASH'))
+            .get(), // results[19]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CASH")
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(), // results[20]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CARD")
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(), // results[21]
       ]);
 
       // -----------------------------
@@ -4992,6 +5040,16 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
 
       totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
+
+       returnTotal = (results[18].getSum('RETURN_AMOUNT') ?? 0).toDouble();
+       couponReceivedCash = (results[19].getSum('CASH') ?? 0).toDouble();
+       cashToCardTransfer = (results[20].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+       cardToCashTransfer = (results[21].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+
+      salesByCreditInfo = salesByCreditInfo! - totalLostAmount + returnTotal;
+      totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+      totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
+      totalSalesByCardAmount = totalSalesByCardAmount + cashToCardTransfer - cardToCashTransfer;
 
       notifyListeners();
     } catch (e) {

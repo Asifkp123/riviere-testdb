@@ -4007,7 +4007,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           if (petIndex != -1) {
             petBottleList[petIndex].isSelected = true;
             petBottleList[petIndex].salesCount = value.quantity;
-            petBottleList[petIndex].focController.text = value.focCount.toString();
+            petBottleList[petIndex].focCount = value.focCount;
+            petBottleList[petIndex].focController.text =
+                value.focCount?.toString() ?? "";
 
             petBottleList[petIndex].plans = value.plans;
             petBottleList[petIndex].price = value.price;
@@ -4025,6 +4027,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             accessoriesList[accIndex].isSelected = true;
             accessoriesList[accIndex].salesCount = value.quantity;
             accessoriesList[accIndex].focController.text = value.focCount.toString();
+            accessoriesList[accIndex].focCount = value.focCount;
+            accessoriesList[accIndex].focController.text =
+                value.focCount?.toString() ?? "";
             accessoriesList[accIndex].plans = value.plans;
             accessoriesList[accIndex].price = value.price;
             accessoriesList[accIndex].priceController.text =
@@ -4048,6 +4053,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (petIndex != -1) {
           petBottleList[petIndex].isSelected = true;
           petBottleList[petIndex].salesCount = value.quantity;
+          petBottleList[petIndex].focCount = value.focCount;
+          petBottleList[petIndex].focController.text =
+              value.focCount?.toString() ?? "";
           petBottleList[petIndex].plans = value.plans;
           petBottleList[petIndex].price = value.approvalStatus == 'PENDING'? value.originalPrice:value.price;
           petBottleList[petIndex].priceController.text = value.price.toStringAsFixed(2);
@@ -4061,6 +4069,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (accIndex != -1) {
           accessoriesList[accIndex].isSelected = true;
           accessoriesList[accIndex].salesCount = value.quantity;
+          accessoriesList[petIndex].focCount = value.focCount;
+          accessoriesList[petIndex].focController.text =
+              value.focCount?.toString() ?? "";
           accessoriesList[accIndex].plans = value.plans;
           accessoriesList[accIndex].productSaleQuantity.text =
               value.quantity.toString();
