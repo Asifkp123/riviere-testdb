@@ -9142,6 +9142,7 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> petBottlesList = [];
   List<ProductClass> accessoriesList = [];
   List<ProductClass> othersList = [];
+  List<ProductClass> spareList = [];
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
   List<String> allProductsList = [];
@@ -9154,6 +9155,7 @@ bool productLoading=false;
       // Clear existing lists
       fiveGallonList.clear();
       petBottlesList.clear();
+      spareList.clear();
       accessoriesList.clear();
       accessoriesNames.clear();
       petBottlesNames.clear();
@@ -9239,6 +9241,8 @@ bool productLoading=false;
           print('Pet Bottle products ${petBottlesList.length}');
         } else if (product.productCategoryName == "Accessories") {
           accessoriesList.add(product);
+        }  else if (product.productCategoryName == "Spare Parts") {
+          spareList.add(product);
         } else if (product.productCategoryName == "Others") {
           othersList.add(product);
         }

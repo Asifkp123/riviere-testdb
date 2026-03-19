@@ -69,6 +69,7 @@ class ProductScreen extends StatelessWidget {
                           ...proValue.accessoriesList,
                           ...proValue.petBottlesList,
                           ...proValue.fiveGallonList,
+                          ...proValue.spareList,
                           ...proValue.othersList,
                         ];
 
@@ -518,7 +519,75 @@ class ProductScreen extends StatelessWidget {
                 },
               )
                   : Center(child: Text("No data")),
+              sizedBoxHT20,
+              Text_Widget(
+                text: 'Spare Parts',
+                fontSize: 17,
+                fontweight: wt500,
+                color: Colors.black,
+              ),
+              sizedBoxHT10,
+              proValue.spareList.isNotEmpty
+                  ? GridView.builder(
+                itemCount: proValue.spareList.length,
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 5,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                itemBuilder: (context, index) {
+                  final product = proValue.spareList[index];
+                  final dubaiPrices = product.getPriceForRegion("Dubai");
 
+                  return InkWell(
+                    onTap: () {
+                      proValue.getProductsPriceByCategory();
+                      proValue.updateCategory('Spare Parts');
+                      proValue.productNameController.text = product.productName;
+                      proValue.productDescriptionController.text = product.productDescription;
+
+                      final List<String> regions = proValue.regions;
+                      Map<String, dynamic> allRegionPricesAccessories = {
+                        "currentRegionPrice": {
+                          "price": dubaiPrices?.price ?? 0.0,
+                          "offerPrice": dubaiPrices?.offerPrice ?? 0.0,
+                          "offPrice": dubaiPrices?.offPrice ?? 0.0,
+                        },
+                        "allRegionsPrice": regions.map((region) {
+                          final regionPrice = product.getPriceForRegion(region);
+                          return {
+                            "region": region,
+                            "price": regionPrice?.price ?? 0.0,
+                            "offerPrice": regionPrice?.offerPrice ?? 0.0,
+                            "offPrice": regionPrice?.offPrice ?? 0.0,
+                          };
+                        }).toList(),
+                      };
+
+                      callNext(
+                          ProductDetailsScreen(
+                            productCategoryName: 'Spare Parts',
+                            productId: product.productId,
+                            productImage: product.productImage,
+                            productName: product.productName,
+                            productPrice: allRegionPricesAccessories,
+                            docId: product.docId,
+                          ),
+                          context);
+                    },
+                    child: Productcard(
+                      actualPrize: (dubaiPrices?.price ?? 0.0).toString(),
+                      offerPrize: (dubaiPrices?.offerPrice ?? 0.0).toString(),
+                      offerPercent: (dubaiPrices?.offPrice ?? 0.0).toString(),
+                      productName: product.productName,
+                      productImage: product.productImage,
+                    ),
+                  );
+                },
+              )
+                  : Center(child: Text("No data")),
               sizedBoxHT20,
               Text_Widget(
                 text: 'Others',
@@ -588,6 +657,7 @@ class ProductScreen extends StatelessWidget {
                 },
               )
                   : Center(child: Text("No data")),
+
 
 
               // sizedBoxHT16,

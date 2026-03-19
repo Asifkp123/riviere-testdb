@@ -606,6 +606,7 @@ class CategoryDropDown extends StatelessWidget {
     'Pet Bottles',
     'Five Gallon Bottle',
     'Accessories',
+    'Spare Parts',
   ];
   @override
   Widget build(BuildContext context) {
