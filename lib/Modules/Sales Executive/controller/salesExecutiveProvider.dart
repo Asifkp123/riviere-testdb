@@ -4007,6 +4007,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           if (petIndex != -1) {
             petBottleList[petIndex].isSelected = true;
             petBottleList[petIndex].salesCount = value.quantity;
+            petBottleList[petIndex].focController.text = value.focCount.toString();
+
             petBottleList[petIndex].plans = value.plans;
             petBottleList[petIndex].price = value.price;
             petBottleList[petIndex].approvalStatus = value.approvalStatus;
@@ -4022,6 +4024,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           if (accIndex != -1) {
             accessoriesList[accIndex].isSelected = true;
             accessoriesList[accIndex].salesCount = value.quantity;
+            accessoriesList[accIndex].focController.text = value.focCount.toString();
             accessoriesList[accIndex].plans = value.plans;
             accessoriesList[accIndex].price = value.price;
             accessoriesList[accIndex].priceController.text =
