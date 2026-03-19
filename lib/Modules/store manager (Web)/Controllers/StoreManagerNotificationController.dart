@@ -1,3 +1,4 @@
+import 'package:excel/excel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Cashier(Web)/models/staff.dart';
 import '../modal/damgeReportModel.dart';
+import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+// import 'dart:html' as html;
+
 
 class StoreManagerNotificationProvider extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -479,6 +488,182 @@ Future<Stream<int>> listenNotificationCount() async {
       }
     }
   }
+
+
+  Future<void> exportDamageToExcel(
+      List<VehicleDamageModel> vehicleDamageList,
+      List<CustomerDamageModel> customerDamageList,
+      int selectedTabIndex,
+      ) async {
+    final excel = Excel.createExcel();
+    final Sheet sheet = excel['Sheet1'];
+    // removed: excel.delete('Sheet1')
+
+    final headers = [
+      'SL No',
+      'Date & Time',
+      selectedTabIndex == 0 ? 'Route' : 'Staff',
+      'Type',
+      'Damage Items',
+      'Quantity',
+    ];
+    for (int i = 0; i < headers.length; i++) {
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0)).value = headers[i];
+    }
+
+    int rowIdx = 1;
+    int slNo = 1;
+
+    for (final damage in vehicleDamageList) {
+      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+      final routeStaff = selectedTabIndex == 0
+          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+          : (damage.addedByName ?? 'Executive');
+      final itemNames = damage.damageItems
+          .map((i) => 'Filled 5 Gallon Bottles - ${i.productName.replaceAll('Filled Damage Bottle - ', '')}')
+          .join('\n');
+      final itemQtys = damage.damageItems.map((i) => i.quantity.toString()).join('\n');
+
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx)).value = slNo;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx)).value = dateStr;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx)).value = routeStaff;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx)).value = 'Vehicle Damage';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx)).value = itemNames;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx)).value = itemQtys;
+      rowIdx++; slNo++;
+    }
+
+    for (final damage in customerDamageList) {
+      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+      final routeStaff = selectedTabIndex == 0
+          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+          : (damage.addedByName ?? 'Executive');
+
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx)).value = slNo;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx)).value = dateStr;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx)).value = routeStaff;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx)).value = 'Customer Damage';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx)).value = 'Filled 5 Gallon Bottles';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx)).value = damage.filledFiveGallonBottle;
+      rowIdx++; slNo++;
+    }
+
+    final bytes = excel.save();
+    if (bytes != null) {
+      final dir = await getApplicationDocumentsDirectory();
+      final file = File('${dir.path}/damage_report.xlsx');
+      await file.writeAsBytes(bytes);
+    }
+  }
+
+  Future<void> exportDamageToPdf(
+      List<VehicleDamageModel> vehicleDamageList,
+      List<CustomerDamageModel> customerDamageList,
+      int selectedTabIndex,
+      ) async {
+    final pdf = pw.Document();
+
+    // Build all rows
+    final List<List<String>> rows = [];
+
+    for (int i = 0; i < vehicleDamageList.length; i++) {
+      final damage = vehicleDamageList[i];
+      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+      final routeStaff = selectedTabIndex == 0
+          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+          : (damage.addedByName ?? 'Executive');
+      final itemNames = damage.damageItems
+          .map((item) => 'Filled 5 Gallon Bottles - ${item.productName.replaceAll('Filled Damage Bottle - ', '')}')
+          .join('\n');
+      final itemQtys = damage.damageItems.map((item) => item.quantity.toString()).join('\n');
+
+      rows.add([
+        (i + 1).toString(),
+        dateStr,
+        routeStaff,
+        'Vehicle Damage',
+        itemNames,
+        itemQtys,
+      ]);
+    }
+
+    for (int i = 0; i < customerDamageList.length; i++) {
+      final damage = customerDamageList[i];
+      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+      final routeStaff = selectedTabIndex == 0
+          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+          : (damage.addedByName ?? 'Executive');
+
+      rows.add([
+        (vehicleDamageList.length + i + 1).toString(),
+        dateStr,
+        routeStaff,
+        'Customer Damage',
+        'Filled 5 Gallon Bottles',
+        damage.filledFiveGallonBottle.toString(),
+      ]);
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4.landscape,
+        build: (context) => [
+          pw.Text('Damage Report', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 12),
+          pw.Table(
+            border: pw.TableBorder.all(color: PdfColors.grey400),
+            columnWidths: {
+              0: const pw.FixedColumnWidth(35),
+              1: const pw.FixedColumnWidth(90),
+              2: const pw.FixedColumnWidth(80),
+              3: const pw.FixedColumnWidth(90),
+              4: const pw.FlexColumnWidth(),
+              5: const pw.FixedColumnWidth(50),
+            },
+            children: [
+              // Header row
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(color: PdfColors.blueGrey700),
+                children: [
+                  'SL No',
+                  'Date & Time',
+                  selectedTabIndex == 0 ? 'Route' : 'Staff',
+                  'Type',
+                  'Damage Items',
+                  'Quantity',
+                ].map((h) => pw.Padding(
+                  padding: const pw.EdgeInsets.all(6),
+                  child: pw.Text(h, style: pw.TextStyle(color: PdfColors.white, fontWeight: pw.FontWeight.bold, fontSize: 10)),
+                )).toList(),
+              ),
+              // Data rows
+              ...rows.map((row) => pw.TableRow(
+                children: row.map((cell) => pw.Padding(
+                  padding: const pw.EdgeInsets.all(6),
+                  child: pw.Text(cell, style: const pw.TextStyle(fontSize: 9)),
+                )).toList(),
+              )),
+            ],
+          ),
+        ],
+      ),
+    );
+
+
+    // final bytes = await pdf.save();
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //     "download",
+    //     "Damage_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
+    //   )
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
+  }
+
   Future<void> initialize() async {
     await fetchRoutes();
     await fetchStaff();

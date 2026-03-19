@@ -3112,7 +3112,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> updateFinishServiceByDate(String requestId, DateTime selectedDate) async {
+  Future<void> updateFinishServiceByDate(
+      String requestId, DateTime selectedDate) async {
     try {
       await db.collection("SERVICE_REQUEST").doc(requestId).update({
         "FINISH_SERVICE_BY": Timestamp.fromDate(selectedDate),
@@ -3124,39 +3125,112 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   bool isLoadingDamageReport = false;
+  bool isLoadingMoreDamageReport = false;
   List<ServiceReport> damageReportList = [];
   List<ServiceReport> filterDamageReports = [];
+
+  DocumentSnapshot? damageReportLastDocument;
+  bool damageReportHasMore = true;
+  final int damageReportPageSize = 25;
+  DateTime? _damageStartDate;
+  DateTime? _damageEndDate;
+  String? _damageRegionId;
 
   Future<void> fetchDamageReport(
       String regionId, DateTime startDate, DateTime endDate) async {
     isLoadingDamageReport = true;
     damageReportList.clear();
     filterDamageReports.clear();
-    print("regionId $regionId");
+    damageReportLastDocument = null;
+    damageReportHasMore = true;
 
-    final reportQuery = await db
-        .collection("SERVICE_REQUEST")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("REQUEST_STATUS", whereIn: ["DAMAGE"])
-        .where("STATUS_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("STATUS_DATE", isLessThanOrEqualTo: endDate)
-        .get();
+    _damageRegionId = regionId;
+    _damageStartDate = startDate;
+    _damageEndDate = endDate;
 
-    if (reportQuery.docs.isNotEmpty) {
-      damageReportList.clear();
-      filterDamageReports.clear();
-      for (var doc in reportQuery.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        final reportModel = ServiceReport.fromMap(data);
-        damageReportList.add(reportModel);
+    notifyListeners();
+
+    try {
+      final reportQuery = await db
+          .collection("SERVICE_REQUEST")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("REQUEST_STATUS", whereIn: ["DAMAGE"])
+          .where("CREATED_AT", isGreaterThanOrEqualTo: startDate)
+          .where("CREATED_AT", isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .limit(damageReportPageSize)
+          .get();
+
+      if (reportQuery.docs.isNotEmpty) {
+        for (var doc in reportQuery.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          damageReportList.add(ServiceReport.fromMap(data));
+        }
+        filterDamageReports = List.from(damageReportList);
+        damageReportLastDocument = reportQuery.docs.last;
+
+        damageReportHasMore = reportQuery.docs.length == damageReportPageSize;
+      } else {
+        damageReportHasMore = false;
       }
-      filterDamageReports = damageReportList;
-      isLoadingDamageReport = false;
-      notifyListeners();
-    } else {
+    } catch (e) {
+      print("❌ fetchDamageReport Error: $e");
+    } finally {
       isLoadingDamageReport = false;
       notifyListeners();
     }
+  }
+
+  Future<void> loadMoreDamageReports() async {
+    if (isLoadingMoreDamageReport || !damageReportHasMore) return;
+    if (damageReportLastDocument == null) return;
+
+    isLoadingMoreDamageReport = true;
+    notifyListeners();
+
+    try {
+      final reportQuery = await db
+          .collection("SERVICE_REQUEST")
+          .where("REGION_ID", isEqualTo: _damageRegionId)
+          .where("REQUEST_STATUS", whereIn: ["DAMAGE"])
+          .where("CREATED_AT", isGreaterThanOrEqualTo: _damageStartDate)
+          .where("CREATED_AT", isLessThanOrEqualTo: _damageEndDate)
+          .orderBy("CREATED_AT", descending: true)
+          .limit(damageReportPageSize)
+          .startAfterDocument(damageReportLastDocument!)
+          .get();
+
+      if (reportQuery.docs.isNotEmpty) {
+        for (var doc in reportQuery.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          damageReportList.add(ServiceReport.fromMap(data));
+        }
+        filterDamageReports = List.from(damageReportList);
+        damageReportLastDocument = reportQuery.docs.last;
+        damageReportHasMore = reportQuery.docs.length == damageReportPageSize;
+      } else {
+        damageReportHasMore = false;
+      }
+    } catch (e) {
+      print("❌ loadMoreDamageReports Error: $e");
+    } finally {
+      isLoadingMoreDamageReport = false;
+      notifyListeners();
+    }
+  }
+
+  void searchDamageReports(String text) {
+    if (text.isEmpty) {
+      filterDamageReports = List.from(damageReportList);
+    } else {
+      filterDamageReports = damageReportList
+          .where((element) =>
+              element.serialNumber.toLowerCase().contains(text.toLowerCase()) ||
+              element.customer.toLowerCase().contains(text.toLowerCase()) ||
+              element.route.toLowerCase().contains(text.toLowerCase()))
+          .toList();
+    }
+    notifyListeners();
   }
 }
 

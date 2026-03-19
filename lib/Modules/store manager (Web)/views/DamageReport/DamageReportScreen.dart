@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/modal/damgeReportModel.dart';
 
+import '../../../../Constants/myColors.dart';
 import '../../../Cashier(Web)/models/staff.dart';
 import '../../Controllers/StoreManagerNotificationController.dart';
 
@@ -158,6 +159,74 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               // Date Picker
               Expanded(
                 child: _buildDatePicker(provider),
+              ),
+              SizedBox(width: 16),
+              Consumer<StoreManagerNotificationProvider>(
+                builder: (context,provider,_) {
+                  return InkWell(
+                    onTap: (){
+                      provider.exportDamageToExcel(
+                        provider.vehicleDamageList,
+                        provider.customerDamageList,
+                        provider.selectedTabIndex
+                      );
+                    },
+                    child: Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: whiteFFFF,
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF000000).withOpacity(0.2),
+                            offset: const Offset(0, 4),
+                            blurRadius: 4,
+                            spreadRadius: -1,
+                          ),
+                        ],
+                      ),
+                      child: Image.asset(
+                        "assets/icons/excel.png",
+                        scale: 5,
+                      ),
+                    ),
+                  );
+                }
+              ),
+              SizedBox(width: 16),
+              Consumer<StoreManagerNotificationProvider>(
+                builder: (context,provider,_) {
+                  return InkWell(
+                    onTap: (){
+                      provider.exportDamageToPdf(
+                        provider.vehicleDamageList,
+                        provider.customerDamageList,
+                        provider.selectedTabIndex
+                      );
+                    },
+                    child: Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: whiteFFFF,
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF000000).withOpacity(0.2),
+                            offset: const Offset(0, 4),
+                            blurRadius: 4,
+                            spreadRadius: -1,
+                          ),
+                        ],
+                      ),
+                      child: Image.asset(
+                        "assets/icons/pdf.png",
+                        scale: 5,
+                      ),
+                    ),
+                  );
+                }
               ),
               SizedBox(width: 16),
 
