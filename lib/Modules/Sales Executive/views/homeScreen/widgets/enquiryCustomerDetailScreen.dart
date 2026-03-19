@@ -1195,7 +1195,9 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                   //   ),
                     Consumer<SalesExecutiveProvider>(
                         builder: (context25,saleExPro,child) {
-
+                          print("approvedMarketingFocBottles: ${widget.customerData.approvedMarketingFocBottles}");
+                          print("marketingFocBottlesCount: ${widget.customerData.marketingFocBottlesCount}");
+                          print("marketingFocStatus: ${widget.customerData.marketingFocStatus}");
                           bool showFocSection = saleExPro.numberOfFocBottles > 0;
                           bool showCreditSection = widget.customerData.isCreditCustomer=="YES";
                           bool showMarketingFoc = (widget.customerData.marketingFocBottlesCount ?? 0) > 0 || (widget.customerData.approvedMarketingFocBottles ?? 0) > 0;
@@ -1267,7 +1269,11 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                                       children: [
                                         Text_Widget(
                                           text: widget.customerData.marketingFocStatus == "APPROVED"
-                                              ? "M-FOC : ${widget.customerData.approvedMarketingFocBottles} Five Gallon Bottles"
+                                              ? "M-FOC : ${
+                                              (widget.customerData.approvedMarketingFocBottles ?? 0) > 0
+                                                  ? widget.customerData.approvedMarketingFocBottles
+                                                  : widget.customerData.extraRequestedMFOCCount
+                                          } Five Gallon Bottles"
                                               : "M-FOC : ${widget.customerData.marketingFocBottlesCount} Five Gallon Bottles",
                                           color: black1111,
                                           fontSize: font12,

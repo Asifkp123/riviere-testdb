@@ -758,20 +758,20 @@ class ReportSidebarForAdmin extends StatelessWidget {
             //   selected: sidebarProvider.selectedReportIndex == 8,
             //   onTap: () => sidebarProvider.setSelectedReportIndex(8),
             // ),
-            // ReportSidebarItemForAdmin(
-            //   label: 'Service Report',
-            //   selected: sidebarProvider.selectedReportIndex == 9,
-            //   onTap: () {
-            //     adminPro.clearServiceRequestReports();
-            //     sidebarProvider.setSelectedReportIndex(9);
-            //     adminPro.fetchComplaintTypes();
-            //   },
-            // ),
             ReportSidebarItemForAdmin(
-              label: 'Complaints Report',
+              label: 'Service Report',
               selected: sidebarProvider.selectedReportIndex == 9,
               onTap: () {
+                adminPro.clearServiceRequestReports();
                 sidebarProvider.setSelectedReportIndex(9);
+                adminPro.fetchComplaintTypes();
+              },
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Complaints Report',
+              selected: sidebarProvider.selectedReportIndex == 10,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(10);
                 adminPro.clearComplaintsReports();
                 context
                     .read<CustomerCareWebMainProvider>()
@@ -788,40 +788,40 @@ class ReportSidebarForAdmin extends StatelessWidget {
             // ),
             ReportSidebarItemForAdmin(
                 label: 'Coupon Customers Report',
-                selected: sidebarProvider.selectedReportIndex == 10,
+                selected: sidebarProvider.selectedReportIndex == 11,
                 onTap: () {
-                  sidebarProvider.setSelectedReportIndex(10);
+                  sidebarProvider.setSelectedReportIndex(11);
                   reportsPro.refreshCouponCustomerReport(adminPro);
                 }),
             ReportSidebarItemForAdmin(
               label: 'Coupon Redemption Report',
-              selected: sidebarProvider.selectedReportIndex == 11,
+              selected: sidebarProvider.selectedReportIndex == 12,
               onTap: () {
-                sidebarProvider.setSelectedReportIndex(11);
+                sidebarProvider.setSelectedReportIndex(12);
                 adminPro.refreshCouponRedemptionReport(reportsPro);
 
               }
             ),
             ReportSidebarItemForAdmin(
               label: 'Coupon Issue Report',
-              selected: sidebarProvider.selectedReportIndex == 12,
+              selected: sidebarProvider.selectedReportIndex == 13,
               onTap: (){
-                sidebarProvider.setSelectedReportIndex(12);
+                sidebarProvider.setSelectedReportIndex(13);
                 adminPro.refreshCouponIssueReport();
               }
             ),
             ReportSidebarItemForAdmin(
                 label: 'DSR Clearance Report',
-                selected: sidebarProvider.selectedReportIndex == 13,
+                selected: sidebarProvider.selectedReportIndex == 14,
                 onTap: () {
-                  sidebarProvider.setSelectedReportIndex(13);
+                  sidebarProvider.setSelectedReportIndex(14);
                   reportsPro.clearDsrClearanceFilters(adminPro);
                 }),
             ReportSidebarItemForAdmin(
               label: 'Store Report',
-              selected: sidebarProvider.selectedReportIndex == 14,
+              selected: sidebarProvider.selectedReportIndex == 15,
               onTap: () {
-                sidebarProvider.setSelectedReportIndex(14);
+                sidebarProvider.setSelectedReportIndex(15);
                 adminPro2.calculateTotalPages();
 
                 adminPro2.calculateTotalPagesInvetry('Inventory In');
@@ -837,9 +837,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ),
             ReportSidebarItemForAdmin(
               label: 'Lost Adjustment Report',
-              selected: sidebarProvider.selectedReportIndex == 15,
+              selected: sidebarProvider.selectedReportIndex == 16,
               onTap: () {
-                sidebarProvider.setSelectedReportIndex(15);
+                sidebarProvider.setSelectedReportIndex(16);
                 reportsPro.refreshLostAdjustmentReport(adminPro);
 
                 // sidebarProvider.setSelectedIndex(3);

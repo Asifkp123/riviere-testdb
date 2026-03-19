@@ -123,6 +123,7 @@ import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 import 'Constants/navigator_key.dart';
 
+
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
   // html.window.history.pushState(null, '', html.window.location.href);
@@ -549,7 +550,7 @@ class _MyAppState extends State<MyApp> {
             //servicetechnician
             //Driver
             //Riviere
-            //
+
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
@@ -564,16 +565,12 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForSE(),
             //  home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
-
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            //   home:SplashScreenForBranchManager(),
+            // home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
-
             // home:SplashScreenForCashier(),
-
             // home: SplashScreenForHeadCashier(),
-            //
             // home:SplashScreenForFinanceManager(),
             // home:SplashScreenForGM(),
             // home: LoginScreen(),
@@ -581,7 +578,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
             // home: const LoopScreen(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),

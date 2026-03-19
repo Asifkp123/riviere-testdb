@@ -416,34 +416,34 @@ class ServiceReportScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            sizedBoxWT10,
-                            Consumer<AdminProvider>(
-                              builder: (context,adPro,_) {
-                                return InkWell(
-                                  onTap: (){
-                                    adPro.downloadFilteredServiceReportAsExcel();
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12, horizontal: 12),
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(30),
-                                        border: Border.all(color: blue3F9D)),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Image.asset(
-                                          'assets/icons/excel.png',
-                                          scale: 4,
-                                          color: blue3F9D,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }
-                            ),
+                            // sizedBoxWT10,
+                            // Consumer<AdminProvider>(
+                            //   builder: (context,adPro,_) {
+                            //     return InkWell(
+                            //       onTap: (){
+                            //         adPro.downloadFilteredServiceReportAsExcel();
+                            //       },
+                            //       child: Container(
+                            //         padding: const EdgeInsets.symmetric(
+                            //             vertical: 12, horizontal: 12),
+                            //         decoration: BoxDecoration(
+                            //             color: whiteFFFF,
+                            //             borderRadius: BorderRadius.circular(30),
+                            //             border: Border.all(color: blue3F9D)),
+                            //         child: Row(
+                            //           mainAxisAlignment: MainAxisAlignment.center,
+                            //           children: [
+                            //             Image.asset(
+                            //               'assets/icons/excel.png',
+                            //               scale: 4,
+                            //               color: blue3F9D,
+                            //             ),
+                            //           ],
+                            //         ),
+                            //       ),
+                            //     );
+                            //   }
+                            // ),
                           ],
                         ),
                       ),
@@ -616,7 +616,7 @@ class ServiceRequestReportTable extends StatelessWidget {
                   color: MaterialStateProperty.all(
                       index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
                   cells: [
-                    DataCell(Text('${index + 1}', style: _cellStyle)),
+                    DataCell(Text('${(adPro.serviceRequestCurrentPageIndex * adPro.serviceRequestPageSize) + index + 1}', style: _cellStyle)),
                     DataCell(Text(req.products['PRODUCT_NAME'] ?? "", style: _cellStyle)),
                     DataCell(Text(req.products['SALE_TYPE'] ?? "", style: _cellStyle)),
                     DataCell(Text(req.complaint, style: _cellStyle)),

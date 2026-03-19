@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/testPaginationProvider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/damageReport_Screen.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -22,8 +23,12 @@ class ServiceReportScreen extends StatelessWidget {
   String userRegion;
   String userRegionId;
 
-  ServiceReportScreen( {super.key, required this.userRoute,required this.status,required this.userRegion,
-    required this.userRegionId});
+  ServiceReportScreen(
+      {super.key,
+      required this.userRoute,
+      required this.status,
+      required this.userRegion,
+      required this.userRegionId});
 
   List<String> allColumns = [
     'SL',
@@ -38,7 +43,6 @@ class ServiceReportScreen extends StatelessWidget {
     'Serviced Date',
     'Returned Date',
   ];
-
 
   List<DataRow> buildDataRows(List<List<String>> rowData) {
     return rowData.map((row) {
@@ -69,22 +73,27 @@ class ServiceReportScreen extends StatelessWidget {
     }).toList();
   }
 
-  Widget _buildDataTable(List<String> columns,double width) {
-
+  Widget _buildDataTable(List<String> columns, double width) {
     return Consumer<Servicerequestcontrollers>(
       builder: (context, requestPro, _) {
-
         if (requestPro.serviceReportLoader) {
           return const Padding(
             padding: EdgeInsets.only(top: 80),
-            child: Center(child: CircularProgressIndicator(color: blue7BD9,)),
+            child: Center(
+                child: CircularProgressIndicator(
+              color: blue7BD9,
+            )),
           );
         }
 
         if (requestPro.filterServiceReports.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(100),
-            child: Text_Widget(text: "No data found",fontSize: 16,color: Colors.black54,),
+            child: Text_Widget(
+              text: "No data found",
+              fontSize: 16,
+              color: Colors.black54,
+            ),
           );
         }
 
@@ -95,15 +104,16 @@ class ServiceReportScreen extends StatelessWidget {
             border: TableBorder.all(color: whiteF7F7),
             columns: buildDataColumns(columns),
             rows: requestPro.filterServiceReports.asMap().entries.map((entry) {
-              final index = entry.key;        // gives you the index (0, 1, 2, ...)
+              final index = entry.key; // gives you the index (0, 1, 2, ...)
               final report = entry.value;
               return DataRow(
                 cells: [
                   DataCell(Text_Widget(
                       text: (index + 1).toString(),
-                      fontSize: font14, color: black2129)),
+                      fontSize: font14,
+                      color: black2129)),
                   DataCell(SizedBox(
-                    width: width*.4,
+                    width: width * .4,
                     child: Text_Widget(
                         text: report.serialNumber,
                         fontSize: font14,
@@ -116,7 +126,7 @@ class ServiceReportScreen extends StatelessWidget {
                       fontSize: font14,
                       color: black2129)),
                   DataCell(SizedBox(
-                    width: width*.5,
+                    width: width * .5,
                     child: Text_Widget(
                         text: report.complaintBrief,
                         fontSize: font14,
@@ -134,19 +144,20 @@ class ServiceReportScreen extends StatelessWidget {
                       text: report.region, fontSize: font14, color: black2129)),
                   DataCell(Text_Widget(
                       text: report.route, fontSize: font14, color: black2129)),
-
                   DataCell(Text_Widget(
                       text: outputDateFormat.format(report.initiationDate),
                       fontSize: font14,
                       color: black2129)),
                   DataCell(Text_Widget(
-                      text:report.servicedDate!=null?
-                      outputDateFormat.format(report.servicedDate!):"-",
+                      text: report.servicedDate != null
+                          ? outputDateFormat.format(report.servicedDate!)
+                          : "-",
                       fontSize: font14,
                       color: black2129)),
                   DataCell(Text_Widget(
-                      text:report.returnedDate!=null?
-                      outputDateFormat.format(report.returnedDate!):"-",
+                      text: report.returnedDate != null
+                          ? outputDateFormat.format(report.returnedDate!)
+                          : "-",
                       fontSize: font14,
                       color: black2129)),
                 ],
@@ -167,16 +178,41 @@ class ServiceReportScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final mainPro = Provider.of<MainProvider>(context);
-    final routeProvider = Provider.of<Servicerequestcontrollers>(context, listen: false);
+    final routeProvider =
+        Provider.of<Servicerequestcontrollers>(context, listen: false);
 
     return Scaffold(
         backgroundColor: whiteF4F4,
         appBar: Appbar_Widget(
-          title: "Service  Report",
+          title: "Service Report",
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
             Navigator.pop(context);
+          },
+          actionIcon: Icons.warning,
+          onActionTap: () {
+            final routeProvider =
+                Provider.of<Servicerequestcontrollers>(context, listen: false);
+
+            DateTime now = DateTime.now();
+            DateTime firstDate = DateTime(now.year, now.month, now.day);
+            DateTime endDate =
+                DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+            routeProvider.fetchDamageReport(userRegionId, firstDate, endDate);
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DamageReportScreenServiceTechnician(
+                  userRoute: userRoute,
+                  status: status,
+                  userRegion: userRegion,
+                  userRegionId: userRegionId,
+                ),
+              ),
+            );
           },
         ),
         body: SingleChildScrollView(
@@ -239,110 +275,125 @@ class ServiceReportScreen extends StatelessWidget {
                 ),
                 sizedBoxHT12,
                 Consumer<Servicerequestcontrollers>(
-                    builder: (context2,routeProvider,child) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        InkWell(
-                          // onTap: () => routeProvider.selectFromDate(context),
-                          onTap: (){
-                            selectDateDialogue(
-                              context: context,
-                              lastDate: DateTime.now(),
-                              firstDate: DateTime(2015),
-                              initialDate: DateTime.now(),
-                              iconColor: blue3F9D,
-                              onDateSelected: (DateTime selectedDate) async {
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                routeProvider.salesManagerFromDate(selectedDate);
-                                routeProvider.fetchServiceReports(userRegionId,firstDate,endDate);
-                              },
-                            );
-
-                          },
-                          child: Container(
-                            width: width / 2.25,
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                const Icon(Icons.calendar_month_outlined,
-                                    color: blue3F9D),
-                                const SizedBox(width: 5),
-                                routeProvider.selectedFromDateSalesManager != null
-                                    ? Text(DateFormat('dd/MM/yyyy').format(
-                                        routeProvider
-                                            .selectedFromDateSalesManager!))
-                                    : Text(
-                                        "From Date",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.grey,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14,
-                                        ),
+                    builder: (context2, routeProvider, child) {
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      InkWell(
+                        // onTap: () => routeProvider.selectFromDate(context),
+                        onTap: () {
+                          selectDateDialogue(
+                            context: context,
+                            lastDate: DateTime.now(),
+                            firstDate: DateTime(2015),
+                            initialDate: DateTime.now(),
+                            iconColor: blue3F9D,
+                            onDateSelected: (DateTime selectedDate) async {
+                              DateTime firstDate = DateTime(selectedDate.year,
+                                  selectedDate.month, selectedDate.day);
+                              DateTime endDate = DateTime(
+                                  selectedDate.year,
+                                  selectedDate.month,
+                                  selectedDate.day,
+                                  23,
+                                  59,
+                                  59,
+                                  999);
+                              routeProvider.salesManagerFromDate(selectedDate);
+                              routeProvider.fetchServiceReports(
+                                  userRegionId, firstDate, endDate);
+                            },
+                          );
+                        },
+                        child: Container(
+                          width: width / 2.25,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.calendar_month_outlined,
+                                  color: blue3F9D),
+                              const SizedBox(width: 5),
+                              routeProvider.selectedFromDateSalesManager != null
+                                  ? Text(DateFormat('dd/MM/yyyy').format(
+                                      routeProvider
+                                          .selectedFromDateSalesManager!))
+                                  : Text(
+                                      "From Date",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.grey,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
                                       ),
-                              ],
-                            ),
+                                    ),
+                            ],
                           ),
                         ),
-                        InkWell(
-                          // onTap: () => routeProvider.selectToDate(context),
-                          onTap: (){
-                            selectDateDialogue(
-                              context: context,
-                              lastDate: DateTime.now(),
-                              firstDate: DateTime(2015),
-                              initialDate: DateTime.now(),
-                              iconColor: blue3F9D,
-                              onDateSelected: (DateTime selectedDate) async {
-                                DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                routeProvider.salesManagerToDate(selectedDate);
-                                routeProvider.fetchServiceReports(userRegionId,routeProvider.selectedFromDateSalesManager!,endDate);
-
-                              },
-                            );
-
-                          },
-                          child: Container(
-                            width: width / 2.25,
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                const Icon(Icons.calendar_month_outlined,
-                                    color: blue3F9D),
-                                const SizedBox(width: 5),
-                                routeProvider.selectedToDateSalesManager != null
-                                    ? Text(DateFormat('dd/MM/yyyy').format(
-                                        routeProvider
-                                            .selectedToDateSalesManager!))
-                                    : Text(
-                                        "To Date",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.grey,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14,
-                                        ),
+                      ),
+                      InkWell(
+                        // onTap: () => routeProvider.selectToDate(context),
+                        onTap: () {
+                          selectDateDialogue(
+                            context: context,
+                            lastDate: DateTime.now(),
+                            firstDate: DateTime(2015),
+                            initialDate: DateTime.now(),
+                            iconColor: blue3F9D,
+                            onDateSelected: (DateTime selectedDate) async {
+                              DateTime endDate = DateTime(
+                                  selectedDate.year,
+                                  selectedDate.month,
+                                  selectedDate.day,
+                                  23,
+                                  59,
+                                  59,
+                                  999);
+                              routeProvider.salesManagerToDate(selectedDate);
+                              routeProvider.fetchServiceReports(
+                                  userRegionId,
+                                  routeProvider.selectedFromDateSalesManager!,
+                                  endDate);
+                            },
+                          );
+                        },
+                        child: Container(
+                          width: width / 2.25,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.calendar_month_outlined,
+                                  color: blue3F9D),
+                              const SizedBox(width: 5),
+                              routeProvider.selectedToDateSalesManager != null
+                                  ? Text(DateFormat('dd/MM/yyyy').format(
+                                      routeProvider
+                                          .selectedToDateSalesManager!))
+                                  : Text(
+                                      "To Date",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.grey,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
                                       ),
-                              ],
-                            ),
+                                    ),
+                            ],
                           ),
                         ),
-                      ],
-                    );
-                  }
-                ),
+                      ),
+                    ],
+                  );
+                }),
                 // const SizedBox(height: 16),
                 // Customer Name and Customer ID Autocomplete
                 // Row(
@@ -761,7 +812,7 @@ class ServiceReportScreen extends StatelessWidget {
                 //   ),
                 // ),
                 sizedBoxHT20,
-                _buildDataTable(allColumns,width),
+                _buildDataTable(allColumns, width),
               ],
             ),
           ),

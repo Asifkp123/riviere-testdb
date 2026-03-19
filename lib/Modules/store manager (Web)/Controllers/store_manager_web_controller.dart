@@ -1129,7 +1129,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     routeDataList.clear();
     totalRowData = null;
-
+    selectedSalesExecutiveIds = [];
     notifyListeners();
 
     getDeliveryOrder(startDate, startDate);
@@ -3118,6 +3118,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       final agreementsSnapshot = futures[7];
       final unloadedSnapshot = futures[8];
 
+
       // Update pagination state
       hasMoreRoutes = routesSnapshot.docs.isNotEmpty;
       if (hasMoreRoutes) {
@@ -3185,6 +3186,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process STOCKS - Balance
       for (final doc in stocksSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '';
         final balance = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
@@ -3200,6 +3207,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -3220,7 +3231,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process MARK_DAMAGE (with filtering)
       for (final doc in damageSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -3244,6 +3258,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process BILLS - Sales (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
@@ -3333,7 +3352,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SHORTAGE_OR_EXCESS - Shortage (with filtering)
       for (final doc in shortageSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -3355,7 +3377,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SHORTAGE_OR_EXCESS - Excess (with filtering)
       for (final doc in excessSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -3377,6 +3402,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SERVICE_AGREEMENTS (with filtering)
       for (final doc in agreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by admin type
         // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
@@ -3446,6 +3476,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by admin type
         final adminType = data['ADDED_ADMIN_TYPE']?.toString();
         if (adminType == 'SALESMAN') continue;
@@ -5595,6 +5629,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process STOCKS - Balance
       for (final doc in stocksSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         final routeId = data['TYPE_ID']?.toString() ?? '';
         final balance = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
 
@@ -5607,6 +5647,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process STOCK_TRANSFER - Loaded (with filtering)
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by designation
         final designation = data['ADDED_BY_DESIGNATION']?.toString();
@@ -5625,6 +5670,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process MARK_DAMAGE (with filtering)
       for (final doc in damageSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
@@ -5646,6 +5696,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process BILLS - Sales (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
@@ -5685,6 +5740,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in shortageSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -5706,6 +5766,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in excessSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -5726,6 +5791,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SERVICE_AGREEMENTS (with filtering)
       for (final doc in agreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by admin type
         // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
@@ -5772,6 +5842,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process STOCK_TRANSFER - Unloaded (with filtering)
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by admin type
         // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
@@ -7795,16 +7870,20 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<String> selectedSalesExecutiveIds = [];
   String? selectedSalesExecutiveId;
 
-  void updateSelectedSalesExecutives(List<String> ids) {
+  void updateSelectedSalesExecutives(List<String> ids,String from) {
     selectedSalesExecutiveIds = ids;
     notifyListeners();
-      getProductsReport(fromDateProducts!, toDateProducts!);
+    from== "products"?
+      getProductsReport(fromDateProducts!, toDateProducts!):
+    getDeliveryOrder(fromDateDelivery!, toDateDelivery!);
   }
 
-  void clearSalesExecutiveFilter() {
+  void clearSalesExecutiveFilter(String from) {
     selectedSalesExecutiveIds = [];
     notifyListeners();
-    getProductsReport(fromDateProducts!, toDateProducts!);
+    from == "products"?
+    getProductsReport(fromDateProducts!, toDateProducts!):
+    getDeliveryOrder(fromDateDelivery!, toDateDelivery!);
   }
 
 
