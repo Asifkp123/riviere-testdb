@@ -4663,6 +4663,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     if ((approvedMarketingFocBottles ?? 0) > 0) {
       salesMap["APPROVED_MARKETING_FOC_BOTTLES"] = approvedMarketingFocBottles;
       salesMap["M_FOC_BOTTLES"] = approvedMarketingFocBottles;
+
     }
 
     salesMap["FILLED_FIVE_GALLON_BOTTLE"] = depositQuantity + facilityQuantity;
@@ -4996,6 +4997,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     Map<String, dynamic> serviceAgreementMap =
         Map<String, dynamic>.from(salesMap);
     serviceAgreementMap.remove("STATUS");
+
+    // Add only if value exists and is valid
+    if (approvedMarketingFocBottles != null && approvedMarketingFocBottles > 0) {
+      serviceAgreementMap["EXTRA_APPROVED_MFOC_COUNT"] = approvedMarketingFocBottles;
+    }
 
     // Prepare coupon details list for enquiry
     List<Map<String, dynamic>> couponDetailsList = selectedCoupons.map((c) {
