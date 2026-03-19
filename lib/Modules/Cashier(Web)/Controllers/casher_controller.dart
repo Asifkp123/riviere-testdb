@@ -12940,6 +12940,24 @@ class CashierProvider with ChangeNotifier {
             });
           }
         }
+        if (data['M_FOC_BOTTLES'] != null) {
+          int mfocCount = (data['M_FOC_BOTTLES'] is int)
+              ? data['M_FOC_BOTTLES']
+              : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
+          if (mfocCount > 0) {
+            productsList.add({
+              'productName': 'M-FOC Bottle',
+              'category': 'MFOC',
+              'price': 0.0,
+              'qty': mfocCount.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
 
         if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
           final Map<String, dynamic> productsMap =
