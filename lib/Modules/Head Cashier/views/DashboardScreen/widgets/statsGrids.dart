@@ -48,9 +48,10 @@ class StatsGridForHeadCashier extends StatelessWidget {
         }),
         Consumer2<HeadCashierMainProvider, CashierProvider>(
             builder: (context58, mainPro, cashierPro, child) {
-          double totalReceivedAmount = (mainPro.totalSalesByCashAmount +
-                  mainPro.totalSalesByCardAmount) -
-              mainPro.depositReturnedAmount.abs();
+              double totalReceivedAmount = (mainPro.totalSalesByCashAmount +
+                  mainPro.totalSalesByCardAmount +
+                  mainPro.couponReceivedCash) -
+                  mainPro.depositReturnedAmount.abs();
           return InkWell(
             onTap: () async {
               await cashierPro.fetchCustomersByCashReceivedForHC(
@@ -90,7 +91,8 @@ class StatsGridForHeadCashier extends StatelessWidget {
             color: Color(0xFFFFF7F1),
             title: 'Sales By Cash',
             count: mainprovider.totalSalesByCashAmountCount.toString(),
-            amount: mainprovider.totalSalesByCashAmount.toString(),
+            // amount: mainprovider.totalSalesByCashAmount.toString(),
+            amount: (mainprovider.totalSalesByCashAmount + mainprovider.couponReceivedCash).toString(),
             icon: "assets/finantialManager/salesbycash.png",
             themeColor: orange770A,
           ),
