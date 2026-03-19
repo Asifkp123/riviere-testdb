@@ -1940,7 +1940,8 @@ class DriverProvider with ChangeNotifier {
       String? regionId,
       String? routeNumber,
       String? transferToRouteNumber,
-      String? from}) async {
+      String? from})
+  async {
     print("╔══════════════════════════════════════════════════════════════╗");
     print("║         incrementReceiverStockDriver STARTED                 ║");
     print("╚══════════════════════════════════════════════════════════════╝");
@@ -2356,15 +2357,15 @@ class DriverProvider with ChangeNotifier {
             final productData = productEntry.value as Map<String, dynamic>;
             final productId = (productData['PRODUCT_ID'] ?? '') as String;
             final quantity = (productData['QUANTITY'] ?? 0) as int;
-            final agreementType =
-                (productData['AGREEMENT_TYPE'] ?? '') as String;
-            final returnProductId =
-                (productData['RETURN_PRODUCT_ID'] ?? '') as String;
+            final focCount = (productData['FOC'] ?? 0) as int;
+            final totalQty = quantity + focCount;
+            final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
+            final returnProductId = (productData['RETURN_PRODUCT_ID'] ?? '') as String;
 
             if (productId.isNotEmpty) {
               String targetProductId = productId;
               print(
-                  "Product: $productName, ID: $productId, Qty: $quantity, Agreement: $agreementType");
+                  "Product: $productName, ID: $productId, Qty: $totalQty, Agreement: $agreementType");
 
               if ((agreementType.toUpperCase() == 'RETURN' ||
                       agreementType.toUpperCase() == 'CANCEL') &&
@@ -2377,45 +2378,20 @@ class DriverProvider with ChangeNotifier {
                 case 'EXTRA':
                   // decrement
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) - quantity;
+                      (salesProducts[targetProductId] ?? 0) - totalQty;
                   print(
-                      "$agreementType - Decremented $quantity for $targetProductId");
+                      "$agreementType - Decremented $totalQty for $targetProductId");
                   break;
 
                 case 'CANCEL':
                 case 'RETURN':
                   // increment (return/cancel adds back to stock)
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) + quantity;
+                      (salesProducts[targetProductId] ?? 0) + totalQty;
                   print(
-                      "$agreementType - Incremented $quantity for $targetProductId");
+                      "$agreementType - Incremented $totalQty for $targetProductId");
                   break;
 
-                // switch (agreementType.toUpperCase()) {
-                //   case 'NEW':
-                //   // decrement
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                //     print("NEW - Decremented $quantity for $productId");
-                //     break;
-                //   case 'CANCEL':
-                //   // Cancel increment
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                //     print("CANCEL - Incremented $quantity for $productId");
-                //     break;
-                //   case 'EXTRA':
-                //   // Extra increment
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                //     print("EXTRA - Incremented $quantity for $productId");
-                //     break;
-                //   case 'RETURN':
-                //   // Return- increment
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) + quantity;
-                //     print("RETURN - Incremented $quantity for $productId");
-                //     break;
-                //   case 'NIL':
-                //     salesProducts[productId] = (salesProducts[productId] ?? 0) - quantity;
-                //     print("NIL/OTHER - Incremented $quantity for $productId");
-                //     break;
               }
             }
           }
@@ -2938,6 +2914,8 @@ class DriverProvider with ChangeNotifier {
             final productData = productEntry.value as Map<String, dynamic>;
             final productId = (productData['PRODUCT_ID'] ?? '') as String;
             final quantity = (productData['QUANTITY'] ?? 0) as int;
+            final focCount = (productData['FOC'] ?? 0) as int;
+            final totalQty = quantity + focCount;
             final agreementType =
                 (productData['AGREEMENT_TYPE'] ?? '') as String;
             final returnProductId =
@@ -2958,14 +2936,14 @@ class DriverProvider with ChangeNotifier {
                 case 'NIL':
                 case 'EXTRA':
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) - quantity;
+                      (salesProducts[targetProductId] ?? 0) - totalQty;
                   print(
                       "$agreementType - Decremented $quantity for $targetProductId");
                   break;
                 case 'CANCEL':
                 case 'RETURN':
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) + quantity;
+                      (salesProducts[targetProductId] ?? 0) + totalQty;
                   print(
                       "$agreementType - Incremented $quantity for $targetProductId");
                   break;
@@ -3364,6 +3342,8 @@ class DriverProvider with ChangeNotifier {
             final productData = productEntry.value as Map<String, dynamic>;
             final productId = (productData['PRODUCT_ID'] ?? '') as String;
             final quantity = (productData['QUANTITY'] ?? 0) as int;
+            final focCount = (productData['FOC'] ?? 0) as int;
+            final totalQty = quantity + focCount;
             final agreementType =
                 (productData['AGREEMENT_TYPE'] ?? '') as String;
             final returnProductId =
@@ -3384,16 +3364,16 @@ class DriverProvider with ChangeNotifier {
                 case 'NIL':
                 case 'EXTRA':
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) - quantity;
+                      (salesProducts[targetProductId] ?? 0) - totalQty;
                   print(
-                      "$agreementType - Decremented $quantity for $targetProductId");
+                      "$agreementType - Decremented $totalQty for $targetProductId");
                   break;
                 case 'CANCEL':
                 case 'RETURN':
                   salesProducts[targetProductId] =
-                      (salesProducts[targetProductId] ?? 0) + quantity;
+                      (salesProducts[targetProductId] ?? 0) + totalQty;
                   print(
-                      "$agreementType - Incremented $quantity for $targetProductId");
+                      "$agreementType - Incremented $totalQty for $targetProductId");
                   break;
               }
             }
@@ -8408,57 +8388,53 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  bool isBuildingExpanded(String buildingName) {
-    return filterSharedBuildingsData?.buildings[buildingName]?.isExpanded ??
-        false;
+  bool isBuildingExpanded(String buildingKey) {
+    return filterSharedBuildingsData?.buildings[buildingKey]?.isExpanded ?? false;
   }
 
-  void toggleBuilding(String buildingName) {
+  void toggleBuilding(String buildingKey) {
     if (filterSharedBuildingsData == null) return;
 
-    final building = filterSharedBuildingsData!.buildings[buildingName];
-    print('${filterSharedBuildingsData!.buildings} WJFMJKWRF $buildingName building $building');
-
+    final building = filterSharedBuildingsData!.buildings[buildingKey]; // ✅ now finds it
     if (building == null) return;
 
-    // Use immutable update pattern with copy constructor for efficiency
     final updatedBuilding = building.copyWith(isExpanded: !building.isExpanded);
 
-    // Create a new map only for the changed building
-    final newBuildings =
-        Map<String, Building>.from(filterSharedBuildingsData!.buildings);
-    newBuildings[buildingName] = updatedBuilding;
-    filterSharedBuildingsData =
-        filterSharedBuildingsData!.copyWith(buildings: newBuildings);
+    final newBuildings = Map<String, Building>.from(filterSharedBuildingsData!.buildings);
+    newBuildings[buildingKey] = updatedBuilding;
+    filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: newBuildings);
 
-    // Only notify listeners once
     notifyListeners();
   }
 
-  bool isFloorExpanded(String buildingName, String floorName) {
-    return filterSharedBuildingsData
-            ?.buildings[buildingName]?.floors[floorName]?.floorExpanded ??
-        false;
-  }
 
-  void toggleFloor(String buildingName, String floorName) {
+// ✅ Updated provider methods (just rename param for clarity)
+  void toggleFloor(String buildingKey, String floorName) {
+    print('$buildingKey RFRKFNRF $floorName');
     if (filterSharedBuildingsData == null) return;
 
-    final building = filterSharedBuildingsData!.buildings[buildingName];
+    final building = filterSharedBuildingsData!.buildings[buildingKey];
     if (building == null) return;
-
+    print('$building KFRKJFRKJF building');
     final floor = building.floors[floorName];
+    print('$floor KFMKWRFMRE FMKWKRLMF');
     if (floor == null) return;
+
     final updatedFloor = floor.copyWith(floorExpanded: !floor.floorExpanded);
     final updatedFloors = Map<String, Floor>.from(building.floors);
     updatedFloors[floorName] = updatedFloor;
+
     final updatedBuilding = building.copyWith(floors: updatedFloors);
-    final updatedBuildings =
-        Map<String, Building>.from(filterSharedBuildingsData!.buildings);
-    updatedBuildings[buildingName] = updatedBuilding;
-    filterSharedBuildingsData =
-        filterSharedBuildingsData!.copyWith(buildings: updatedBuildings);
+    final updatedBuildings = Map<String, Building>.from(filterSharedBuildingsData!.buildings);
+    updatedBuildings[buildingKey] = updatedBuilding;
+
+    filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: updatedBuildings);
     notifyListeners();
+  }
+
+  bool isFloorExpanded(String buildingKey, String floorName) {
+    return filterSharedBuildingsData
+        ?.buildings[buildingKey]?.floors[floorName]?.floorExpanded ?? false;
   }
 
   searchCustomerOrBuildingsFromShared(String searchQuery) {

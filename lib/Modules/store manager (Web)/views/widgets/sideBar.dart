@@ -191,6 +191,7 @@ class Sidebar extends StatelessWidget {
 
                     sidebarProvider.setSelectedIndex(10);
                     sidebarProvider.routeVisible = false;
+                    value.clearCashierSelection();
                     Future.wait([
                     value.fetchCashiersForRegion(),
                     value.fetchRegionCoupons(),

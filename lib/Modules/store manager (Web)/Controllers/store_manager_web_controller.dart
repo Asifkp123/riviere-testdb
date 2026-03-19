@@ -17004,5 +17004,66 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  bool isFetchingStaffCoupons = false;
+  List<Map<String, dynamic>> selectedStaffCoupons = [];
+
+  clearCashierSelection(){
+    isFetchingStaffCoupons = false;
+    selectedStaffCoupons.clear();
+    selectedCashier = null;
+    notifyListeners();
+  }
+
+  Future<void> fetchSelectedStaffCoupons(String staffId) async {
+    if (isFetchingStaffCoupons) return;
+
+    try {
+      isFetchingStaffCoupons = true;
+      selectedStaffCoupons.clear();
+      notifyListeners();
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: staffId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Staff stock document not found");
+        isFetchingStaffCoupons = false;
+        notifyListeners();
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .get();
+
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data();
+        String couponId = productData['COUPON_ID'] ?? '';
+        if (couponId.isNotEmpty) {
+          int stock = productData['STOCK'] ?? 0;
+          selectedStaffCoupons.add({
+            'name': productData['NAME'] ?? 'Unknown',
+            'stock': stock,
+          });
+        }
+      }
+
+      print("Fetched ${selectedStaffCoupons.length} coupons for staff");
+      isFetchingStaffCoupons = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching staff coupons: $e");
+      isFetchingStaffCoupons = false;
+      notifyListeners();
+    }
+  }
+
+
 }
 

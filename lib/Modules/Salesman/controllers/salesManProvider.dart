@@ -2536,9 +2536,6 @@ class SalesManProvider extends ChangeNotifier {
     // final result = (dsrReturnCount + soldFocBottles + soldMFocBottles + fiveGallonReturnFoc) - extra - mFocCount;
     final int newValue = result < 0 ? 0 : result;
 
-    print(
-        "🔷 UPDATE_RETURN_DSR_FOC - newValue=$newValue, current=${returnDsrAndFocCt.text}");
-
     // ✅ Only update if value actually changed — prevents onChanged trigger
     if (returnDsrAndFocCt.text != newValue.toString()) {
       returnDsrAndFocCt.text = newValue.toString();
@@ -3372,7 +3369,7 @@ class SalesManProvider extends ChangeNotifier {
                 couponsMap[doc.id] = CouponModel.fromJson(doc.data());
               }
               customerModel = customerModel.copyWith(coupons: couponsMap);
-              log('Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+              log('${customerModel.approvedFocBottles} Fetched ${couponSnapshot.docs.length} coupons from subcollection ${customerModel.approvedFocBottles}');
             }
           } catch (e) {
             debugPrint('Error fetching coupons subcollection: $e');
@@ -6136,6 +6133,37 @@ class SalesManProvider extends ChangeNotifier {
     return focBottlesTotal;
   }
 
+  Future<int> todayBalanceMarketingFocBottles(String routeId, String customerId) async {
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final endDate =
+    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    // STOCK_TRANSFER → same path as DSR bottles
+    final stockSnapshot = await db
+        .collection("STOCKS")
+        .doc(routeId)
+        .collection("STOCK_TRANSFER")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    int focBottlesTotal = stockSnapshot.docs.fold(0, (sum, doc) {
+      final map = doc.data();
+
+      final value = map["M_FOC_BOTTLES"]; // read FOC_BOTTLES field safely
+
+      int bottles =
+      (value is int) ? value : int.tryParse(value.toString()) ?? 0;
+
+      return sum + bottles;
+    });
+
+    return focBottlesTotal;
+  }
+
+
   Map<String, dynamic> productsMapToBills = {};
 
   Future<bool> updateCustomerFromShiftedFields({
@@ -6269,7 +6297,7 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> addDailySales(
+    Future<void> addDailySales(
     CustomerDetailsModel customerData,
     String key,
     String fromWhere,
