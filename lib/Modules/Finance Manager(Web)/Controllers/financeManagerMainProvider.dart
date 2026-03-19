@@ -4562,11 +4562,14 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   int totalCouponsFromData = 0;
   double totalDepositReturnBottles =0;
   double saleByCouponAmount = 0.0;
-
-
+  double couponReceivedCash = 0.0;
+  double cashToCardTransfer = 0.0;
+  double cardToCashTransfer = 0.0;
+  double returnTotal = 0;
+  double lostBillsTotal = 0.0;
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
-
+  double totalLostAmount = 0;
   Future<void> fetchAllSalesCountAndAmounts(DateTime startDate, DateTime endDate)
   async {
     if (isFetchingSalesReport) {
@@ -4601,6 +4604,11 @@ print("clikedroute,,,,,,,,,,,,,,,,");
        totalCouponBookSaleCount = 0;
       totalDepositReturnBottles = 0;
       saleByCouponAmount = 0;
+      couponReceivedCash = 0.0;
+      cashToCardTransfer = 0.0;
+      cardToCashTransfer = 0.0;
+      returnTotal = 0.0;
+      totalLostAmount = 0.0;
 print("starting the sectoin....................");
       final results = await Future.wait([
         db
@@ -4730,6 +4738,51 @@ print("starting the sectoin....................");
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .where("COUPON_AMOUNT", isGreaterThan: 0)
             .count()
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("LOST_AMOUNT", isGreaterThan: 0)
+            .aggregate(sum('LOST_AMOUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "COUPON_RECEIVED")
+            .aggregate(sum('CASH'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CASH")
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CARD")
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .aggregate(sum('TRANSFER_AMOUNT'))
             .get(),
 
       ]);
@@ -4924,7 +4977,15 @@ print("starting the sectoin....................");
       // totalCouponBookSaleAmount = results[17].getSum('COUPON_AMOUNT') ?? 0;
       totalCouponBookSaleCount = results[18].count ?? 0;
 
-
+      totalLostAmount = (results[19].getSum('LOST_AMOUNT') ?? 0).toDouble();
+      returnTotal = (results[20].getSum('RETURN_AMOUNT') ?? 0).toDouble();
+      couponReceivedCash = (results[21].getSum('CASH') ?? 0).toDouble();
+      cashToCardTransfer = (results[22].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+      cardToCashTransfer = (results[23].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+      salesByCreditInfo = salesByCreditInfo! - totalLostAmount + returnTotal;
+      totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+      totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
+      totalSalesByCardAmount = totalSalesByCardAmount + cashToCardTransfer - cardToCashTransfer;
 
       double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
 
@@ -4980,6 +5041,11 @@ print("starting the sectoin....................");
       totalCouponsFromData = 0;
       saleByCouponAmount =0.0;
       totalDepositReturnBottles = 0;
+      couponReceivedCash = 0.0;
+      cashToCardTransfer = 0.0;
+      cardToCashTransfer = 0.0;
+      returnTotal = 0.0;
+      totalLostAmount = 0.0;
       final results = await Future.wait([
         db
             .collection("BILLS")
@@ -5110,6 +5176,56 @@ print("starting the sectoin....................");
             .where("COUPON", isGreaterThan: 0)
             .count()
             .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("LOST_AMOUNT", isGreaterThan: 0)
+            .aggregate(sum('LOST_AMOUNT'))
+            .get(), // results[17]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(), // results[18]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "COUPON_RECEIVED")
+            .aggregate(sum('CASH'))
+            .get(), // results[19]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CASH")
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(), // results[20]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CARD")
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(), // results[21]
       ]);
       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
           .collection("BILLS")
@@ -5297,23 +5413,17 @@ print("starting the sectoin....................");
       totalSalesCouponAmount = results[15].getSum('COUPON') ?? 0;
       totalSalesCouponCount = results[16].count ?? 0;
 
-      cashierSalesReportAmountList = [
-        totalSalesAmount,
-        (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs(),
-        totalSalesByCashAmount,
-        totalSalesByCardAmount,
-        totalPenalty,
-        totalSalesByCorporateCustomers,
-      ];
-      cashierSalesReportCountList = [
-        0,
-        0,
-        totalSalesByCashAmountCount,
-        totalCountByCard,
-        totalPenaltyCount,
-        totalSalesByCorporateCustomersCount,
-      ];
+      totalLostAmount = (results[17].getSum('LOST_AMOUNT') ?? 0).toDouble();
+      returnTotal = (results[18].getSum('RETURN_AMOUNT') ?? 0).toDouble();
+      couponReceivedCash = (results[19].getSum('CASH') ?? 0).toDouble();
+      cashToCardTransfer = (results[20].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+      cardToCashTransfer = (results[21].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
 
+
+      salesByCreditInfo = salesByCreditInfo! - totalLostAmount + returnTotal;
+      totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+      totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
+      totalSalesByCardAmount = totalSalesByCardAmount + cashToCardTransfer - cardToCashTransfer;
 
       double totalReceivedDebug = (totalSalesByCashAmount + totalSalesByCardAmount + shortageAmount) - depositReturnedAmount.abs();
 
