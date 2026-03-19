@@ -411,6 +411,57 @@ class ServiceTechProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Spare parts dropdown state
+  bool isSparePartsOpen = false;
+  bool isLoadingSpares = false;
+  List<techProductModel> sparePartsList = [];
+  techProductModel? selectedSparePart;
+  String? sparePartsError;
+
+  /// Toggle the spare parts dropdown; fetches data on first open.
+  Future<void> toggleSparePartsDropdown() async {
+    isSparePartsOpen = !isSparePartsOpen;
+    notifyListeners();
+
+    if (isSparePartsOpen && sparePartsList.isEmpty) {
+      await fetchSpareParts();
+    }
+  }
+
+  /// Fetch PRODUCTS where PRODUCT_CATEGORY_NAME == "Spare Parts"
+  Future<void> fetchSpareParts() async {
+    isLoadingSpares = true;
+    sparePartsError = null;
+    notifyListeners();
+
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('PRODUCTS')
+          .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Spare Parts')
+          .get();
+
+      sparePartsList = snapshot.docs
+          .map((doc) => techProductModel.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      sparePartsError = 'Failed to load spare parts: $e';
+    } finally {
+      isLoadingSpares = false;
+      notifyListeners();
+    }
+  }
+
+  void selectSparePart(techProductModel product) {
+    selectedSparePart = product;
+    isSparePartsOpen = false;
+    notifyListeners();
+  }
+
+  void clearSparePart() {
+    selectedSparePart = null;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     damageReasonController.dispose();

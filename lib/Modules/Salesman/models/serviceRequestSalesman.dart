@@ -849,3 +849,30 @@ class ReturnProductTaskModel {
         createdDate.hashCode;
   }
 }
+
+
+class techProductModel {
+  final String productId;
+  final String productName;
+  final String productDescription;
+  final String productImage;
+  final String categoryName;
+ 
+  techProductModel({
+    required this.productId,
+    required this.productName,
+    required this.productDescription,
+    required this.productImage,
+    required this.categoryName,
+  });
+ 
+  factory techProductModel.fromMap(Map<String, dynamic> map) {
+    return techProductModel(
+      productId: map['PRODUCT_ID'] ?? '',
+      productName: map['PRODUCT_NAME'] ?? '',
+      productDescription: map['PRODUCT_DESCRIPTION'] ?? '',
+      productImage: map['PRODUCT_IMAGE'] ?? '',
+      categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
+    );
+  }
+}
