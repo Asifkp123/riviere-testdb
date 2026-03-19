@@ -577,7 +577,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
-            // home: const LoopScreen(),
+            home: const StockClearPortal(),
             // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
