@@ -9438,7 +9438,8 @@ class DriverProvider with ChangeNotifier {
       required String routeNumber,
       required String regionId,
       required String routeId,
-      required BuildContext context}) async {
+      required BuildContext context})
+  async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
@@ -9485,7 +9486,8 @@ class DriverProvider with ChangeNotifier {
       required String routeNumber,
       required String regionId,
       required String staffId,
-      required BuildContext context}) async {
+      required BuildContext context})
+  async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
