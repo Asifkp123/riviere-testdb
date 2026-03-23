@@ -12,7 +12,7 @@ import 'dart:io';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 class StoreManagerNotificationProvider extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -703,18 +703,18 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
       ),
     );
 
-    final bytes = await pdf.save();
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    html.AnchorElement(href: url)
-      ..setAttribute(
-        "download",
-        "Damage_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
-      )
-      ..click();
-
-    html.Url.revokeObjectUrl(url);
+    // final bytes = await pdf.save();
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //     "download",
+    //     "Damage_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
+    //   )
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
   }
 
   Future<void> initialize() async {
