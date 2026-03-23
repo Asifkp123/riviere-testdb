@@ -111,6 +111,7 @@ import 'Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
 import 'Modules/Service Technician/Providers/serviceTechnicianProvider.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
@@ -553,7 +554,7 @@ class _MyAppState extends State<MyApp> {
             //Riviere
 
             // home:SplashScreenForStoreOperator(),
-            home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
@@ -569,7 +570,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
             // home:SplashScreenForBranchManager(),
-            // home:SplashScreenForSalesMan(),
+            home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),

@@ -279,6 +279,53 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         );
                       }),
                   sizedBoxHT20,
+
+                  Text_Widget(
+                    text: 'Spare Parts',
+                    fontSize: font14,
+                    fontweight: FontWeight.w400,
+                  ),
+                  sizedBoxHT5,
+
+                  Consumer<StoreManagerWebProvider>(
+                    builder: (context, value, child) {
+
+                      final spareProducts = value.inventoryProducts
+                          .where((product) =>
+                      product.productCategoryName == "Spare Parts")
+                          .toList();
+
+                      return ListView.builder(
+                        itemCount: spareProducts.length,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          final item = spareProducts[index];
+
+                          value.quantityControllers.putIfAbsent(
+                            item.productId,
+                                () => TextEditingController(),
+                          );
+
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: ProductsWidget(
+                              iconData: Icons.arrow_downward_sharp,
+                              productColor: greenFFBA,
+                              backgroundColor: Colors.white,
+                              quantityBoxColor: whiteF7F7,
+                              bottleText: item.productName,
+                              packageImagePath:
+                              'assets/icons/package-received.png',
+                              controller:
+                              value.quantityControllers[item.productId],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  sizedBoxHT20,
                   Text_Widget(
                       text: 'Coupons',
                       fontSize: font14,
