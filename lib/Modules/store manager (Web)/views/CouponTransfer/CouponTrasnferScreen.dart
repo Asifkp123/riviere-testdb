@@ -3,22 +3,26 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
+import 'coupon_transfer_report_screen.dart';
 
 
 
 
 
 class CouponTransferScreen extends StatelessWidget {
-  const CouponTransferScreen({super.key});
+  final String regionId;
+  const CouponTransferScreen({super.key, required this.regionId});
 
   @override
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
-      builder: (context, provider, child) {
+      builder: (ctx, provider, child) {
         return Scaffold (
           backgroundColor: whiteFFFF,
           body: Stack(
@@ -32,13 +36,72 @@ class CouponTransferScreen extends StatelessWidget {
                       // Row(
                       //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       //   children: [
-                          const Text(
-                            'Select Cashier',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: grey5454,
-                              fontWeight: FontWeight.w400,
-                            ),
+                          Row(crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded( flex: 3,
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Select Cashier',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: grey5454,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    const CashierSelectionWidget(),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(width: 20,),
+                              Expanded(
+                                flex: 1,
+                                child: InkWell(
+                                  onTap: () async {
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (context) => const Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    );
+                                    final localPrefs = await SharedPreferences.getInstance();
+                                    final savedRegionId = localPrefs.getString('staffRegionId');
+                                    await provider.fetchCoupons(savedRegionId!);
+                                    print(savedRegionId);
+                                    print("ffffffffffffffffffff");
+                                    provider.selectedReportDate = DateTime.now();
+                                    provider.selectedReportCoupon = 'All';
+                                    await provider.fetchCouponTransferReport( savedRegionId!);
+                                    Navigator.pop(context);
+                                    callNext(
+                                       CouponTransferReportScreen(
+                                        regionId:savedRegionId,
+                                      ),
+                                      context,
+                                    );
+                                  },
+                                  child: Container(
+                                    height: 45,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF3F51B5),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Center(
+                                      child: Text(
+                                        'Report',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                       //     Row(
                       //       children: [
@@ -130,8 +193,7 @@ class CouponTransferScreen extends StatelessWidget {
                       //     ),
                       //   ],
                       // ),
-                      const SizedBox(height: 10),
-                      const CashierSelectionWidget(),
+
                       provider.selectedCashier != null?
                       const SizedBox(height: 12):const SizedBox(),
                       provider.selectedCashier != null?Container(
