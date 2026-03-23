@@ -13392,6 +13392,7 @@ class SalesManProvider extends ChangeNotifier {
             "LostAdjustment",
             "CancelAgreement",
             "LostAgreement",
+            "Quality"
           ])
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("CALLED_STATUS", isEqualTo: "Pending")
@@ -13413,6 +13414,7 @@ class SalesManProvider extends ChangeNotifier {
             "NEW CUSTOMER",
             "NEW_CONNECTION",
             "ENQUIRY",
+            "Quality"
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
@@ -14938,7 +14940,7 @@ class SalesManProvider extends ChangeNotifier {
     String mainSubIssue,
     String complaintDetails,
     String fiveGallonId, {
-    Map<String, dynamic>? additionalData,
+      Map<String, dynamic>? additionalData,
     CustomerDetailsModel? customerDataSalesMan,
   }) async {
     String complaintId =
@@ -14951,14 +14953,20 @@ class SalesManProvider extends ChangeNotifier {
     String? regionId = prefs.getString('regionId');
     String? jobRole = prefs.getString('job_role');
     String? section = prefs.getString('section');
+    final isBottleRelated = ['Replacement', 'Quality'].contains(selectedComplaints);
+
+    if((bottleType=="Water Quality")&&(bottleCount>0)){
+      bottleType='Five Gallon Bottle';
+    }
 
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
       "COMPLAINT_TYPES": selectedComplaints,
-      "BOTTLE_TYPE": selectedComplaints == 'Replacement' ? bottleType : '',
-      "BOTTLE_COUNT": selectedComplaints == 'Replacement' ? bottleCount : '',
-      "MAIN_ISSUE": selectedComplaints != 'Replacement' ? bottleType : '',
-      "SUB_ISSUE": selectedComplaints != 'Replacement' ? mainSubIssue : '',
+      "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
+      "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
+
+      "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
+      "SUB_ISSUE": !isBottleRelated ? mainSubIssue : '',
       "COMPLAINT_DETAILS": complaintDetails,
       "STATUS": "PENDING",
       "CALL_TYPE_STATUS": "PENDING",
@@ -14976,10 +14984,10 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY": jobRole,
       "REGION_ID": regionId,
       "CALL_TYPE": selectedComplaints,
-      "BOTTLE_TYPE": selectedComplaints == 'Replacement' ? bottleType : '',
-      "BOTTLE_COUNT": selectedComplaints == 'Replacement' ? bottleCount : '',
-      "MAIN_ISSUE": selectedComplaints != 'Replacement' ? bottleType : '',
-      "SUB_ISSUE": selectedComplaints != 'Replacement' ? mainSubIssue : '',
+      "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
+      "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
+      "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
+      "SUB_ISSUE": !isBottleRelated ? mainSubIssue : '',
       "COMPLAINT_DETAILS": complaintDetails,
       "CALL_TYPE_STATUS": "PENDING",
       "ADDED_DATE": DateTime.now(),
@@ -15101,6 +15109,7 @@ class SalesManProvider extends ChangeNotifier {
       'ADDED_ADMIN_TYPE': type,
     };
     String key = DateTime.now().microsecondsSinceEpoch.toString();
+    print('$complaintIdSale complaint idsss $complaintId');
     db
         .collection("CUSTOMER_LOGS")
         .doc(complaintIdSale)
