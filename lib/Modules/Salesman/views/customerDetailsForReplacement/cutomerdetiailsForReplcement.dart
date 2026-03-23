@@ -661,6 +661,7 @@ SafeArea(
                                             routeNumber: customerData.routeNumber,
                                             regionId: customerData.regionId,
                                             routeId: routeId,
+                                            customerData:customerData.toMap(),
                                             context: context,
                                           );
                                         }
@@ -678,6 +679,7 @@ SafeArea(
                                             regionId: customerData.regionId,
                                            staffId: customerData.addedById!,
                                             context: context,
+                                             customerData:customerData.toMap(),
                                           );
                                         }
                                         Navigator.of(context).pop();
