@@ -12,6 +12,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/salesManProvider.dart';
 import '../../Salesman/models/buildingDataModel.dart';
+import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../Dialogs/model/modelClass.dart';
 import 'authProviderForDriver.dart';
@@ -9438,7 +9439,9 @@ class DriverProvider with ChangeNotifier {
       required String routeNumber,
       required String regionId,
       required String routeId,
-      required BuildContext context}) async {
+      required Map<String, dynamic> customerData,
+      required BuildContext context,
+      }) async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
@@ -9462,6 +9465,7 @@ class DriverProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE": count,
         "FILLED_FIVE_GALLON_BOTTLE_ID":
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        "CUSTOMER_DATA":customerData,
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
@@ -9485,7 +9489,9 @@ class DriverProvider with ChangeNotifier {
       required String routeNumber,
       required String regionId,
       required String staffId,
-      required BuildContext context}) async {
+      required BuildContext context,
+      required Map<String, dynamic> customerData,
+      }) async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
@@ -9510,6 +9516,7 @@ class DriverProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE_ID": value.fiveGallonList.isNotEmpty
             ? value.fiveGallonList.first.productId
             : '',
+        "CUSTOMER_DATA":customerData,
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
