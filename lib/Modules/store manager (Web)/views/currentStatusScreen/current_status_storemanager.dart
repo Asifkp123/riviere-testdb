@@ -245,6 +245,51 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            const SizedBox(height: 15),
+
+                            Container(
+                              decoration: BoxDecoration(
+                                  border: Border.all(color: greyEBEB)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(5),
+                                    child: Text_Widget(
+                                      text: 'Spare Parts',
+                                      color: black1111,
+                                      fontweight: FontWeight.w600,
+                                      fontSize: font14,
+                                    ),
+                                  ),
+
+                                  inventoryProvider.sparePartsData.isEmpty
+                                      ? const Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: Text('No Spare Parts Available'),
+                                  )
+                                      : ListView.builder(
+                                    itemCount: inventoryProvider.sparePartsData.length,
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemBuilder: (BuildContext context, int index) {
+
+                                      String productId = inventoryProvider
+                                          .sparePartsData.keys.elementAt(index);
+
+                                      Map<String, dynamic> spareItem =
+                                      inventoryProvider.sparePartsData[productId]!;
+
+                                      return _buildItemContainer(
+                                        width,
+                                        height,
+                                        spareItem,
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
                             const SizedBox(
                               height: 15,
                             ),

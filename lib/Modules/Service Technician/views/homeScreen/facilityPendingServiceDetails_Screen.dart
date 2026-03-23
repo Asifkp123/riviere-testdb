@@ -625,6 +625,179 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                   );
                 },
               ),
+              sizedBoxHT10,
+              Consumer<ServiceTechProvider>(builder: (context, serTech, _) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ── Spare Parts Button ──
+                    InkWell(
+                      onTap: serTech.toggleSparePartsDropdown,
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 12, horizontal: 16),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: blue2C3F,
+                          border:
+                              Border.all(color: Colors.transparent, width: 1),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              serTech.selectedSparePart != null
+                                  ? serTech.selectedSparePart!.productName
+                                  : "Spare Parts",
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: whiteFFFF,
+                              ),
+                            ),
+                            AnimatedRotation(
+                              turns: serTech.isSparePartsOpen ? 0.5 : 0,
+                              duration: const Duration(milliseconds: 250),
+                              child: const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: whiteFFFF,
+                                size: 20,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // ── Dropdown List ── ← ഇത് missing ആയിരുന്നു!
+                    if (serTech.isSparePartsOpen) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: greyEBEB,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.06),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: serTech.isLoadingSpares
+                            ? const Padding(
+                                padding: EdgeInsets.all(20),
+                                child: Center(
+                                  child: SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
+                                  ),
+                                ),
+                              )
+                            : serTech.sparePartsList.isEmpty
+                                ? Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Text(
+                                      "No spare parts found.",
+                                      style: GoogleFonts.poppins(
+                                          fontSize: 13, color: grey9B9B),
+                                    ),
+                                  )
+                                : ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints(maxHeight: 250),
+                                      child: ListView.separated(
+                                        shrinkWrap: true,
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 6),
+                                        itemCount:
+                                            serTech.sparePartsList.length,
+                                        separatorBuilder: (_, __) => Divider(
+                                          height: 1,
+                                          color: Colors.grey.shade300,
+                                          indent: 12,
+                                          endIndent: 12,
+                                        ),
+                                        itemBuilder: (context, index) {
+                                          final product =
+                                              serTech.sparePartsList[index];
+                                          final isSelected = serTech
+                                                  .selectedSparePart
+                                                  ?.productId ==
+                                              product.productId;
+                                          return InkWell(
+                                            onTap: () => serTech
+                                                .selectSparePart(product),
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10,
+                                                      horizontal: 14),
+                                              color: isSelected
+                                                  ? blue2C3F.withOpacity(0.08)
+                                                  : Colors.transparent,
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        Text(
+                                                          product.productName,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            color: const Color(
+                                                                0xFF2C2C2C),
+                                                          ),
+                                                        ),
+                                                        if (product
+                                                            .productDescription
+                                                            .isNotEmpty)
+                                                          Text(
+                                                            product
+                                                                .productDescription,
+                                                            style: GoogleFonts
+                                                                .poppins(
+                                                                    fontSize:
+                                                                        11,
+                                                                    color:
+                                                                        grey9B9B),
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  if (isSelected)
+                                                    const Icon(
+                                                        Icons.check_circle,
+                                                        size: 18,
+                                                        color: blue2C3F),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                      ),
+                    ],
+                  ],
+                );
+              }),
             ],
           ),
         ),

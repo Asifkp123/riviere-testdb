@@ -12,8 +12,7 @@ import 'dart:io';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-// import 'dart:html' as html;
-
+import 'dart:html' as html;
 
 class StoreManagerNotificationProvider extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -43,7 +42,9 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
       // Your fetching logic here
       final snapshot = await FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
-          .where("TYPE", isEqualTo: "LOW_STOCK").orderBy("NOTIFICATION_ADDED_TIME", descending: true).limit(100)
+          .where("TYPE", isEqualTo: "LOW_STOCK")
+          .orderBy("NOTIFICATION_ADDED_TIME", descending: true)
+          .limit(100)
           .get();
 
       _notifications = snapshot.docs.map((doc) => doc.data()).toList();
@@ -104,7 +105,6 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
 
   List<Map<String, dynamic>> _checkLowStockProducts(
       List<Map<String, dynamic>> products) {
-
     final List<Map<String, dynamic>> results = [];
 
     for (var product in products) {
@@ -126,20 +126,17 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
     }
 
     return results;
-
-
-    
   }
 
-
-  void addNotificationsToFireStore( Map<String, dynamic> data,String? regionId) {
+  void addNotificationsToFireStore(
+      Map<String, dynamic> data, String? regionId) {
     DateTime now = DateTime.now();
     String id = now.millisecondsSinceEpoch.toString();
     Map<String, dynamic> notificationData = {
       'ID': id,
-      'TYPE':"LOW_STOCK",
-      'STATUS':"NEW",
-      'NOTIFICATION_ADDED_TIME':DateTime.now(),
+      'TYPE': "LOW_STOCK",
+      'STATUS': "NEW",
+      'NOTIFICATION_ADDED_TIME': DateTime.now(),
       'NAME': data['NAME'],
       'PRODUCT_CATEGORY_ID': data['PRODUCT_CATEGORY_ID'],
       'PRODUCT_CATEGORY_NAME': data['PRODUCT_CATEGORY_NAME'],
@@ -147,29 +144,26 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
       'PRODUCT_IMAGE': data['PRODUCT_IMAGE'],
       'MINIMUM_STOCK': data['MINIMUM_STOCK'],
       'STOCK': data['STOCK'],
-      'REGION_ID':regionId,
+      'REGION_ID': regionId,
     };
     FirebaseFirestore.instance
-        .collection('NOTIFICATIONS').doc(id).set(notificationData);
+        .collection('NOTIFICATIONS')
+        .doc(id)
+        .set(notificationData);
     fetchNotifications();
-
   }
 
-
-
-
-Future<Stream<int>> listenNotificationCount() async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  String? savedRegionId = prefs.getString('staffRegionId');
-  return FirebaseFirestore.instance
-      .collection('NOTIFICATIONS')
-      .where("REGION_ID", isEqualTo: savedRegionId)
-      .where("TYPE", isEqualTo: "LOW_STOCK")
-      .where("STATUS", isEqualTo: "NEW")
-      .snapshots()
-      .map((snapshot) => snapshot.docs.length);
-}
-
+  Future<Stream<int>> listenNotificationCount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? savedRegionId = prefs.getString('staffRegionId');
+    return FirebaseFirestore.instance
+        .collection('NOTIFICATIONS')
+        .where("REGION_ID", isEqualTo: savedRegionId)
+        .where("TYPE", isEqualTo: "LOW_STOCK")
+        .where("STATUS", isEqualTo: "NEW")
+        .snapshots()
+        .map((snapshot) => snapshot.docs.length);
+  }
 
   Future<void> changeNotificationStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -227,23 +221,24 @@ Future<Stream<int>> listenNotificationCount() async {
       DateTime dateA, dateB;
 
       if (a['type'] == 'stock') {
-        dateA = (a['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now();
+        dateA = (a['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
+            DateTime.now();
       } else {
-        dateA = (a['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now();
+        dateA = (a['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
+            DateTime.now();
       }
 
       if (b['type'] == 'stock') {
-        dateB = (b['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now();
+        dateB = (b['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
+            DateTime.now();
       } else {
-        dateB = (b['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now();
+        dateB = (b['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
+            DateTime.now();
       }
 
       return dateB.compareTo(dateA);
     });
   }
-
-
-
 
   /// Damage Report all funtoins.................
 
@@ -283,7 +278,11 @@ Future<Stream<int>> listenNotificationCount() async {
   StaffModel? get selectedStaff => _selectedStaff;
   String get selectedCategory => _selectedCategory;
   DateTime? get selectedDate => _selectedDate;
-  final List<String> categoryOptions = ['All', 'Vehicle Damage', 'Customer Damage'];
+  final List<String> categoryOptions = [
+    'All',
+    'Vehicle Damage',
+    'Customer Damage'
+  ];
 
   Future<void> fetchRoutes() async {
     try {
@@ -318,6 +317,7 @@ Future<Stream<int>> listenNotificationCount() async {
       notifyListeners();
     }
   }
+
   Future<void> fetchStaff() async {
     try {
       _isLoadingStaff = true;
@@ -352,22 +352,27 @@ Future<Stream<int>> listenNotificationCount() async {
       notifyListeners();
     }
   }
+
   void setSelectedRoute(RouteModel? route) {
     _selectedRoute = route;
     fetchDamageData();
   }
+
   void setSelectedStaff(StaffModel? staff) {
     _selectedStaff = staff;
     fetchDamageData();
   }
+
   void setSelectedCategory(String category) {
     _selectedCategory = category;
     fetchDamageData();
   }
+
   void setSelectedDate(DateTime? date) {
     _selectedDate = date;
     fetchDamageData();
   }
+
   void clearFilters() {
     _selectedRoute = null;
     _selectedStaff = null;
@@ -376,6 +381,7 @@ Future<Stream<int>> listenNotificationCount() async {
     notifyListeners();
     fetchDamageData();
   }
+
   Future<void> fetchDamageData() async {
     try {
       _isLoadingDamageData = true;
@@ -406,13 +412,15 @@ Future<Stream<int>> listenNotificationCount() async {
       notifyListeners();
     }
   }
+
   Future<void> fetchRouteBasedDamage(String regionId) async {
     Query query = db.collection('MARK_DAMAGE');
 
     query = query.where('REGION_ID', isEqualTo: regionId);
 
     if (_selectedRoute != null) {
-      query = query.where('ROUTE_NUMBER', arrayContains: _selectedRoute!.routeNo);
+      query =
+          query.where('ROUTE_NUMBER', arrayContains: _selectedRoute!.routeNo);
     }
     if (_selectedDate != null) {
       DateTime startOfDay = DateTime(
@@ -432,20 +440,22 @@ Future<Stream<int>> listenNotificationCount() async {
     for (var doc in snapshot.docs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
       if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
-        if (_selectedCategory == 'All' || _selectedCategory == 'Vehicle Damage') {
+        if (_selectedCategory == 'All' ||
+            _selectedCategory == 'Vehicle Damage') {
           _vehicleDamageList.add(VehicleDamageModel.fromJson(data));
         }
-      }
-      else if (data.containsKey('FROM')) {
+      } else if (data.containsKey('FROM')) {
         String fromValue = data['FROM'] ?? '';
         if (fromValue == 'SALESMAN_REPLACE') {
-          if (_selectedCategory == 'All' || _selectedCategory == 'Customer Damage') {
+          if (_selectedCategory == 'All' ||
+              _selectedCategory == 'Customer Damage') {
             _customerDamageList.add(CustomerDamageModel.fromJson(data));
           }
         }
       }
     }
   }
+
   Future<void> fetchExecutiveBasedDamage(String regionId) async {
     Query query = db.collection('MARK_DAMAGE');
     query = query.where('REGION_ID', isEqualTo: regionId);
@@ -474,14 +484,15 @@ Future<Stream<int>> listenNotificationCount() async {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
       if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
-        if (_selectedCategory == 'All' || _selectedCategory == 'Vehicle Damage') {
+        if (_selectedCategory == 'All' ||
+            _selectedCategory == 'Vehicle Damage') {
           _vehicleDamageList.add(VehicleDamageModel.fromJson(data));
         }
-      }
-      else if (data.containsKey('FROM')) {
+      } else if (data.containsKey('FROM')) {
         String fromValue = data['FROM'] ?? '';
         if (fromValue == 'SALES_EXECUTIVE_REPLACE') {
-          if (_selectedCategory == 'All' || _selectedCategory == 'Customer Damage') {
+          if (_selectedCategory == 'All' ||
+              _selectedCategory == 'Customer Damage') {
             _customerDamageList.add(CustomerDamageModel.fromJson(data));
           }
         }
@@ -489,12 +500,11 @@ Future<Stream<int>> listenNotificationCount() async {
     }
   }
 
-
   Future<void> exportDamageToExcel(
-      List<VehicleDamageModel> vehicleDamageList,
-      List<CustomerDamageModel> customerDamageList,
-      int selectedTabIndex,
-      ) async {
+    List<VehicleDamageModel> vehicleDamageList,
+    List<CustomerDamageModel> customerDamageList,
+    int selectedTabIndex,
+  ) async {
     final excel = Excel.createExcel();
     final Sheet sheet = excel['Sheet1'];
     // removed: excel.delete('Sheet1')
@@ -508,7 +518,9 @@ Future<Stream<int>> listenNotificationCount() async {
       'Quantity',
     ];
     for (int i = 0; i < headers.length; i++) {
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0)).value = headers[i];
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0))
+          .value = headers[i];
     }
 
     int rowIdx = 1;
@@ -520,17 +532,32 @@ Future<Stream<int>> listenNotificationCount() async {
           ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
           : (damage.addedByName ?? 'Executive');
       final itemNames = damage.damageItems
-          .map((i) => 'Filled 5 Gallon Bottles - ${i.productName.replaceAll('Filled Damage Bottle - ', '')}')
+          .map((i) =>
+              'Filled 5 Gallon Bottles - ${i.productName.replaceAll('Filled Damage Bottle - ', '')}')
           .join('\n');
-      final itemQtys = damage.damageItems.map((i) => i.quantity.toString()).join('\n');
+      final itemQtys =
+          damage.damageItems.map((i) => i.quantity.toString()).join('\n');
 
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx)).value = slNo;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx)).value = dateStr;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx)).value = routeStaff;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx)).value = 'Vehicle Damage';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx)).value = itemNames;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx)).value = itemQtys;
-      rowIdx++; slNo++;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
+          .value = slNo;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx))
+          .value = dateStr;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx))
+          .value = routeStaff;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx))
+          .value = 'Vehicle Damage';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx))
+          .value = itemNames;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
+          .value = itemQtys;
+      rowIdx++;
+      slNo++;
     }
 
     for (final damage in customerDamageList) {
@@ -539,13 +566,26 @@ Future<Stream<int>> listenNotificationCount() async {
           ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
           : (damage.addedByName ?? 'Executive');
 
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx)).value = slNo;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx)).value = dateStr;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx)).value = routeStaff;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx)).value = 'Customer Damage';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx)).value = 'Filled 5 Gallon Bottles';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx)).value = damage.filledFiveGallonBottle;
-      rowIdx++; slNo++;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
+          .value = slNo;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx))
+          .value = dateStr;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx))
+          .value = routeStaff;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx))
+          .value = 'Customer Damage';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx))
+          .value = 'Filled 5 Gallon Bottles';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
+          .value = damage.filledFiveGallonBottle;
+      rowIdx++;
+      slNo++;
     }
 
     final bytes = excel.save();
@@ -557,10 +597,10 @@ Future<Stream<int>> listenNotificationCount() async {
   }
 
   Future<void> exportDamageToPdf(
-      List<VehicleDamageModel> vehicleDamageList,
-      List<CustomerDamageModel> customerDamageList,
-      int selectedTabIndex,
-      ) async {
+    List<VehicleDamageModel> vehicleDamageList,
+    List<CustomerDamageModel> customerDamageList,
+    int selectedTabIndex,
+  ) async {
     final pdf = pw.Document();
 
     // Build all rows
@@ -573,9 +613,11 @@ Future<Stream<int>> listenNotificationCount() async {
           ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
           : (damage.addedByName ?? 'Executive');
       final itemNames = damage.damageItems
-          .map((item) => 'Filled 5 Gallon Bottles - ${item.productName.replaceAll('Filled Damage Bottle - ', '')}')
+          .map((item) =>
+              'Filled 5 Gallon Bottles - ${item.productName.replaceAll('Filled Damage Bottle - ', '')}')
           .join('\n');
-      final itemQtys = damage.damageItems.map((item) => item.quantity.toString()).join('\n');
+      final itemQtys =
+          damage.damageItems.map((item) => item.quantity.toString()).join('\n');
 
       rows.add([
         (i + 1).toString(),
@@ -608,7 +650,9 @@ Future<Stream<int>> listenNotificationCount() async {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4.landscape,
         build: (context) => [
-          pw.Text('Damage Report', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+          pw.Text('Damage Report',
+              style:
+                  pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 12),
           pw.Table(
             border: pw.TableBorder.all(color: PdfColors.grey400),
@@ -623,7 +667,8 @@ Future<Stream<int>> listenNotificationCount() async {
             children: [
               // Header row
               pw.TableRow(
-                decoration: const pw.BoxDecoration(color: PdfColors.blueGrey700),
+                decoration:
+                    const pw.BoxDecoration(color: PdfColors.blueGrey700),
                 children: [
                   'SL No',
                   'Date & Time',
@@ -631,37 +676,45 @@ Future<Stream<int>> listenNotificationCount() async {
                   'Type',
                   'Damage Items',
                   'Quantity',
-                ].map((h) => pw.Padding(
-                  padding: const pw.EdgeInsets.all(6),
-                  child: pw.Text(h, style: pw.TextStyle(color: PdfColors.white, fontWeight: pw.FontWeight.bold, fontSize: 10)),
-                )).toList(),
+                ]
+                    .map((h) => pw.Padding(
+                          padding: const pw.EdgeInsets.all(6),
+                          child: pw.Text(h,
+                              style: pw.TextStyle(
+                                  color: PdfColors.white,
+                                  fontWeight: pw.FontWeight.bold,
+                                  fontSize: 10)),
+                        ))
+                    .toList(),
               ),
               // Data rows
               ...rows.map((row) => pw.TableRow(
-                children: row.map((cell) => pw.Padding(
-                  padding: const pw.EdgeInsets.all(6),
-                  child: pw.Text(cell, style: const pw.TextStyle(fontSize: 9)),
-                )).toList(),
-              )),
+                    children: row
+                        .map((cell) => pw.Padding(
+                              padding: const pw.EdgeInsets.all(6),
+                              child: pw.Text(cell,
+                                  style: const pw.TextStyle(fontSize: 9)),
+                            ))
+                        .toList(),
+                  )),
             ],
           ),
         ],
       ),
     );
 
+    final bytes = await pdf.save();
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
 
-    // final bytes = await pdf.save();
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    //
-    // html.AnchorElement(href: url)
-    //   ..setAttribute(
-    //     "download",
-    //     "Damage_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
-    //   )
-    //   ..click();
-    //
-    // html.Url.revokeObjectUrl(url);
+    html.AnchorElement(href: url)
+      ..setAttribute(
+        "download",
+        "Damage_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
+      )
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
   }
 
   Future<void> initialize() async {
@@ -669,8 +722,4 @@ Future<Stream<int>> listenNotificationCount() async {
     await fetchStaff();
     await fetchDamageData();
   }
-
-
-
-
 }

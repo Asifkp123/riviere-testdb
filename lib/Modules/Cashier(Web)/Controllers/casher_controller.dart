@@ -4223,8 +4223,7 @@ class CashierProvider with ChangeNotifier {
         '${totalSalesCouponAmount} NFKRFNKRFNKRFN $lostBillsTotal $startDate $endDate $userId');
     print(
         '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
-    totalCreditCustomerAmount =
-        totalCreditCustomerAmount - totalLostAmount + (returnTotal);
+    totalCreditCustomerAmount = totalCreditCustomerAmount - totalLostAmount + (returnTotal);
     totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
 
     totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
@@ -14639,7 +14638,8 @@ class CashierProvider with ChangeNotifier {
 
   Future<void> fetchSeOrRouteAllSalesReport(
       String routeID, regionId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     print(
         "fetchSeOrRouteSalesReport called with ROUTE : $routeID $regionId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -14675,6 +14675,8 @@ class CashierProvider with ChangeNotifier {
       depositReturnedCount = 0;
       lostBillsTotal = 0;
       couponReceivedCash = 0;
+      cashToCardTransfer = 0.0;
+      cardToCashTransfer = 0.0;
       print(
           "eeeeeeeeeeeeeeeeee  : $isSalesmenRequired Region ID $regionId ROUTE ID $routeID startDate $startDate");
       final results = await Future.wait([
@@ -14951,6 +14953,29 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CASH'))
             .get(),
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: int.tryParse(routeID) ?? routeID)
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CASH")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: int.tryParse(routeID) ?? routeID)
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CARD")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(),
       ]);
 
       saleByCouponAmount = 0.0;
@@ -15057,13 +15082,18 @@ class CashierProvider with ChangeNotifier {
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
       lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
       couponReceivedCash = (results[23].getSum('CASH') ?? 0).toDouble();
+      cashToCardTransfer = (results[24].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+      cardToCashTransfer = (results[25].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkref ');
+      print('${cashToCardTransfer} mkmksdasdasasdasdasdankref ');
+      print('${cardToCashTransfer} mkmknkresdaf ');
       print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
-      print(
-          '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
-      totalCreditCustomerAmount =
-          totalCreditCustomerAmount - totalLostAmount + (returnTotal);
+      print('${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
+      totalCreditCustomerAmount = totalCreditCustomerAmount - totalLostAmount + (returnTotal);
       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+
+      totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
+      totalSalesByCardAmount = totalSalesByCardAmount + cashToCardTransfer - cardToCashTransfer;
 
       print("coming......");
       totalDepositReturnBottles = 0.0;
