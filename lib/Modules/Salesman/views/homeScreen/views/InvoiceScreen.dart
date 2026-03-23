@@ -3018,7 +3018,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                             salesmanPro.selectedPaymentTypes.contains("Coupon")))
                        ||((widget.customerData.extraRequestedCount??0)>0 ||
                        (widget.customerData.extraRequestedMFOCCount??0)>0)||
-                       (salesmanPro.isAgreementGenerated && salesmanPro.lostFocQuantity > 0)?
+                       (salesmanPro.isAgreementGenerated && salesmanPro.lostFocQuantity > 0) ||
+                       salesmanPro.isCoolerAdded?
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(

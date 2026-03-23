@@ -5963,8 +5963,12 @@ class SalesManProvider extends ChangeNotifier {
   // ────────────────────────────────────────────────────────────────────────
 
   bool isAgreementGenerated = false;
+  bool isCoolerAdded = false;
   notifyAgreementPdf(bool value) {
     isAgreementGenerated = value;
+    if (value == false) {
+      isCoolerAdded = false;
+    }
     notifyListeners();
   }
 
@@ -6270,6 +6274,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
     Future<void> addDailySales(
+    BuildContext context,
     CustomerDetailsModel customerData,
     String key,
     String fromWhere,
@@ -6280,6 +6285,7 @@ class SalesManProvider extends ChangeNotifier {
   }) async {
 
     try {
+      print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       // Update customer collection with shifted data if fromShiftLocation is YES
@@ -6560,7 +6566,7 @@ class SalesManProvider extends ChangeNotifier {
       populateBaseSalesData(salesMap, userData, customerData, key);
       await processPetBottles(
           salesMap, customerData, key, fromWhere, phoneOrderId);
-      await processExtraAgreement(salesMap, extraAgreementMap, customerData,
+      await processExtraAgreement(context, salesMap, extraAgreementMap, customerData,
           key, userData, fromWhere, phoneOrderId);
       await processReturnAgreement(
         salesMap,
@@ -6593,6 +6599,20 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
           .fold(0.0, (total, product) => total + (product.couponPrice));
+
+
+// Check if couponsDataList has any coupon with "cooler" in the name
+      bool hasCoolerCoupon = couponsDataList.any(
+            (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+      );
+
+
+      if (hasCoolerCoupon) {
+        print("Has Cooler Coupon: $hasCoolerCoupon");
+
+        // await fetchCoolerCouponDetails(couponsDataList);
+      }
+
 
       // NEW MULTI–COUPON DATA SAVING
       // salesMap["COUPON_AMOUNT"] = couponDiscount;
@@ -7349,6 +7369,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> processExtraAgreement(
+      BuildContext context,
       Map<String, dynamic> salesMap,
       Map<String, dynamic> extraAgreementMap,
       CustomerDetailsModel customerData,
@@ -7356,13 +7377,68 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> userData,
       String fromWhere,
       String phoneOrderId) async {
+    print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
+
+    // Identify if a cooler or dispenser coupon is currently selected
+    bool hasCoolerCoupon = couponsDataList
+        .where((coupon) => coupon.isSelected)
+        .any((coupon) => 
+            coupon.couponName.toLowerCase().contains('cooler') || 
+            coupon.couponName.toLowerCase().contains('dispenser'));
+    print("DEBUG: hasCoolerCoupon identified = $hasCoolerCoupon");
+
+    // 1. COOLER AUTO-SELECT (Sync with manual Extra Agreement logic)
+    if (hasCoolerCoupon) {
+      try {
+        // Ensure accessories list is loaded for the current region
+        if (salesExecutiveProvider.extraAgreementAccessoriesList.isEmpty) {
+          print("DEBUG: Accessories list empty, fetching for region ${customerData.region}...");
+          await salesExecutiveProvider.fetchPetBottlesAndAccessories(customerData.region);
+        }
+
+        // Search robustly for the cooler/dispenser in the list
+        var coolerItems = salesExecutiveProvider.extraAgreementAccessoriesList
+            .where((item) => 
+                item.productId == "1748939320824" || 
+                item.productId == "1747819277742" || 
+                item.productName.toLowerCase().contains("hot & cool dispenser") ||
+                item.productName.toLowerCase().contains("cooler")
+            ).toList();
+        
+        if (coolerItems.isNotEmpty) {
+          final cooler = coolerItems.first;
+          print("DEBUG: Auto-selecting Cooler '${cooler.productName}' (ID: ${cooler.productId}) for agreement.");
+          cooler.isSelected = true;
+          // Only increment if not already selected manually to avoid duplicates
+          if (cooler.salesCount == 0) {
+            cooler.salesCount = 1;
+          }
+          if (cooler.plans.isEmpty || cooler.plans == "Sale") cooler.plans = "Coupon";
+          
+          this.isCoolerAdded = true;
+          extraGrandTotal();
+        } else {
+          print("WARNING: No Cooler/Dispenser found in Accessories list after search.");
+          // Fallback: If not found in the list, we MUST still mark it as cooler added
+          // so the UI shows the buttons, even if the table is empty.
+          this.isCoolerAdded = true;
+        }
+      } catch (e) {
+        print("DEBUG: Error in Cooler auto-select: $e");
+      }
+    }
+
+    // 2. STANDARD MANUAL LOGIC + AUTO-ADDED COOLER
     if (selectedSaleAgreements.contains(AgreementType.extra) ||
         (customerData.extraRequestedCount ?? 0) > 0 ||
-        (customerData.extraRequestedMFOCCount ?? 0) > 0) {
+        (customerData.extraRequestedMFOCCount ?? 0) > 0 ||
+        hasCoolerCoupon) {
+      
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
+
       if ((customerData.extraRequestedCount ?? 0) > 0 ||
           (customerData.extraRequestedMFOCCount ?? 0) > 0) {
         salesMap['RETURN_BOTTLES'] =
@@ -7371,30 +7447,36 @@ class SalesManProvider extends ChangeNotifier {
                     (customerData.extraRequestedMFOCCount ?? 0)) +
                 (soldFocBottles - (customerData.extraRequestedCount ?? 0));
       }
-      int index = 0;
-      int baseTime = DateTime.now().millisecondsSinceEpoch;
-      for (var accessory in getSelectedExtraAgreementItems()
-          .where((item) => item.isSelected)) {
-        String productKey = "${baseTime}_$index";
-        // String productKey = "${accessory.productId}_${accessory.plans == "Facility" ? 0 : 1}";
-        extraProductsMap[productKey] = createProductMap(
-          "EXTRA",
-          accessory,
-          customerData.route,
-          key,
-          customerData.customerTaxCategory!,
-        );
-        index++;
-      }
+    }
 
-      updateFiveGallonBottle(
-        updateExtraFiveGallonBottleMap,
-        extraFiveGallonDepositQty,
-        extraFiveGallonFacilityQty,
-        extraFiveGallonTotalPrice,
-        true,
+    int index = 0;
+    int baseTime = DateTime.now().millisecondsSinceEpoch;
+    // This loop now picks up the Cooler because we set it to isSelected above!
+    for (var accessory in getSelectedExtraAgreementItems()
+        .where((item) => item.isSelected)) {
+      String productKey = "${baseTime}_$index";
+      extraProductsMap[productKey] = createProductMap(
+        "EXTRA",
+        accessory,
+        customerData.route,
+        key,
+        customerData.customerTaxCategory!,
       );
+      index++;
+    }
 
+
+    // 4. TRIGGER RECORDING IF COOLER OR EXTRAS EXIST
+    if (selectedSaleAgreements.contains(AgreementType.extra) ||
+        extraProductsMap.isNotEmpty ||
+        (customerData.extraRequestedCount ?? 0) > 0 ||
+        (customerData.extraRequestedMFOCCount ?? 0) > 0 ||
+        hasCoolerCoupon) {
+      
+      salesMap["AGREEMENTS"] = ["EXTRA"];
+      salesMap["AGREEMENTS_ID"] = ["Ex$key"];
+      
+      print("DEBUG: Calling createAgreement for Extra record.");
       await createAgreement(
           salesMap,
           extraAgreementMap,
@@ -7409,43 +7491,31 @@ class SalesManProvider extends ChangeNotifier {
           fromWhere,
           phoneOrderId,
           extraAgreementGrandTotal);
-
-      // if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
-      //
-      // }
+      
+      // Signal that an agreement has been generated so the UI shows the document.
+      isCoolerAdded = true;
+      notifyAgreementPdf(true);
     }
+
     if (fromWhere == "PHONE_ORDER" && extraProductsMap.isNotEmpty) {
       await db
           .collection("PHONE_ORDERS")
           .doc(phoneOrderId)
           .update({"PRODUCTS": extraProductsMap});
-      updateFiveGallonBottle(
-        updateExtraFiveGallonBottleMap,
-        extraFiveGallonDepositQty,
-        extraFiveGallonFacilityQty,
-        extraFiveGallonTotalPrice,
-        true,
-      );
-      if ((updateExtraFiveGallonBottleMap.isNotEmpty ||
-              extraProductsMap.isNotEmpty) &&
-          customerData.customerId.isNotEmpty) {
-        await createAgreement(
-            salesMap,
-            extraAgreementMap,
-            updateExtraFiveGallonBottleMap,
-            extraProductsMap,
-            customerData,
-            key,
-            userData,
-            "EXTRA",
-            "Ex$key",
-            "Ex",
-            fromWhere,
-            phoneOrderId,
-            extraAgreementGrandTotal);
-      }
     }
-    productsMapToBills.addAll(extraProductsMap);
+    
+    // ADD TO GLOBAL BILL MAP (Filter out cooler if it was added via coupon to avoid double listing)
+    if (hasCoolerCoupon) {
+      extraProductsMap.forEach((key, value) {
+        if (value['PRODUCT_ID'] != "1748939320824" &&
+            value['PRODUCT_ID'] != "1747819277742") {
+          productsMapToBills[key] = value;
+        }
+      });
+    } else {
+      productsMapToBills.addAll(extraProductsMap);
+    }
+    print("DEBUG: processExtraAgreement finished. Products: ${extraProductsMap.keys}");
   }
 
   Future<void> processReturnAgreement(
@@ -10151,14 +10221,20 @@ class SalesManProvider extends ChangeNotifier {
             AgreementType.lost,
           );
         }
-        addDailySales(
-          customerData,
-          key,
-          fromWhere,
-          phoneOrderId,
-          fromShiftLocation,
-          callType: callType,
-        );
+        try {
+           addDailySales(
+            context,
+            customerData,
+            key,
+            fromWhere,
+            phoneOrderId,
+            fromShiftLocation,
+            callType: callType,
+          );
+        } catch (e) {
+          print("DEBUG: addDailySales failed in verifyAgreementOtp: $e");
+          return;
+        }
 
         // cancelGrandTotal(customerData);
         break;
@@ -10238,14 +10314,20 @@ class SalesManProvider extends ChangeNotifier {
             );
           }
           print("ffffffffffffffffffffffffff");
-          addDailySales(
-            customerData,
-            key,
-            fromWhere,
-            phoneOrderId,
-            fromShiftLocation,
-            callType: callType,
-          );
+          try {
+             addDailySales(
+              context,
+              customerData,
+              key,
+              fromWhere,
+              phoneOrderId,
+              fromShiftLocation,
+              callType: callType,
+            );
+          } catch (e) {
+            print("DEBUG: Sale failed: $e");
+            return;
+          }
 
           // cancelGrandTotal(customerData);
           break;
@@ -10321,14 +10403,20 @@ class SalesManProvider extends ChangeNotifier {
             AgreementType.lost,
           );
         }
-        addDailySales(
-          customerData,
-          key,
-          fromWhere,
-          phoneOrderId,
-          fromShiftLocation,
-          callType: callType,
-        );
+        try {
+           addDailySales(
+            context,
+            customerData,
+            key,
+            fromWhere,
+            phoneOrderId,
+            fromShiftLocation,
+            callType: callType,
+          );
+        } catch (e) {
+          print("DEBUG: addDailySales failed in skipButtonFunction: $e");
+          return;
+        }
         notifyCancelAgreement();
         // cancelGrandTotal(customerData);
         break;
@@ -12951,6 +13039,7 @@ class SalesManProvider extends ChangeNotifier {
         !extraAgreementItems.any((e) => e.plans == "Sale" && e.salesCount > 0);
 
     if (hasFacilityOnlyExtra) return true;
+    if (isCoolerAdded) return true; // Force invoice visibility for cooler sales
     return baseCondition && (!hasExtraConditions || isMismatch);
   }
 

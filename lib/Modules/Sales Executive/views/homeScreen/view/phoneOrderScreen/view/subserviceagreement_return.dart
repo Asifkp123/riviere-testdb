@@ -1982,15 +1982,21 @@ class _SubServiceAgreementReturnForTakState extends State<SubServiceAgreementRet
     final key = DateTime.now().microsecondsSinceEpoch.toString();
     print("asignedroute"+widget.task.assignedRoute);
     print("callT"+widget.task.callType);
-    salesmanPro.addDailySales(
+    try {
+      await salesmanPro.addDailySales(
+        context,
         widget.customerData,
         key,
         "SALES",
         "",
         widget.fromShiftLocation,
-      callType: widget.task.callType,
-      ticketData: widget.task,
-    );
+        callType: widget.task.callType,
+        ticketData: widget.task,
+      );
+    } catch (e) {
+      print("DEBUG: Sale failed in return: $e");
+      return;
+    }
     if (widget.taskId != null && widget.taskId!.isNotEmpty) {
       await salesmanPro.updateTaskStatus(widget.taskId!,widget.task.callType,);
       salesmanPro.removeTaskFromList(widget.taskId!);

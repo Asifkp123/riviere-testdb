@@ -705,8 +705,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           if (widget.newfrom != null &&
                                               widget.newfrom ==
                                                   'SALES_EXECUTIVE') {
-                                            stockId = await PrefsHelper
-                                                .getSelectedId();
+                                            stockId = await PrefsHelper.getSelectedId();
                                             print(
                                                 '$stockId sales executive stock id ');
                                           } else {
@@ -5490,14 +5489,20 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    salesmanPro.addDailySales(
-      widget.customerData,
-      key,
-      widget.fromWhere,
-      widget.phoneOrderId,
-      widget.fromShiftLocation,
-      ticketData: widget.ticketData,
-    );
+    try {
+       salesmanPro.addDailySales(
+        context,
+        widget.customerData,
+        key,
+        widget.fromWhere,
+        widget.phoneOrderId,
+        widget.fromShiftLocation,
+        ticketData: widget.ticketData,
+      );
+    } catch (e) {
+      print("DEBUG: Sale failed in handleSale: $e");
+      return;
+    }
 
     if (salesExPro.localSerialNumbers.isNotEmpty) {
       await salesExPro.allSerialNumbersAdd(
