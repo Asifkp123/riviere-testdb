@@ -40,7 +40,10 @@ class StatsGrid extends StatelessWidget {
           builder: (context, provider, child) {
             print("UI Coupon Amount: ${provider.totalCouponBookSaleAmount}");
             print(fromWhere);
-            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount) - provider.depositReturnedAmount.abs();
+            double totalReceivedAmount = (provider.totalSalesByCashAmount +
+                provider.totalSalesByCardAmount +
+                provider.couponReceivedCash) -
+                provider.depositReturnedAmount.abs();
             return SingleChildScrollView(
               child: Column(
                 children: [
@@ -289,7 +292,8 @@ class StatsGrid extends StatelessWidget {
                           color: Color(0xFFFFF7F1),
                           title: 'Sales By Cash',
                           count: provider.totalSalesByCashAmountCount.toString(),
-                          amount: provider.totalSalesByCashAmount.toStringAsFixed(2),
+                          // amount: provider.totalSalesByCashAmount.toStringAsFixed(2),
+                          amount: (provider.totalSalesByCashAmount + provider.couponReceivedCash).toStringAsFixed(2),
                           icon: "assets/finantialManager/salesbycash.png",
                           themeColor: orange770A,
                         ),
