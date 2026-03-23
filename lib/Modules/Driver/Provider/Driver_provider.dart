@@ -11617,7 +11617,8 @@ class DriverProvider with ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentDriverId,
-  ) async {
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -11691,6 +11692,7 @@ class DriverProvider with ChangeNotifier {
         stockBatch,
         cashierId,
         transfer.regionId!,
+         currentDriverId,
         transfer.coupons as List,
       );
 
@@ -11732,7 +11734,8 @@ class DriverProvider with ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentDriverId,
-  ) async {
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -11823,11 +11826,13 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> updateCashierStockForDriver(
-    WriteBatch batch,
-    String cashierId,
-    String regionId,
-    List coupons,
-  ) async {
+      WriteBatch batch,
+      String cashierId,
+      String regionId,
+      String driverId,
+      List coupons,
+      )
+  async {
     final receivedSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
@@ -11835,15 +11840,25 @@ class DriverProvider with ChangeNotifier {
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
         .get();
 
-    final sentSnapshot = await FirebaseFirestore.instance
+    final loadingSentSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('ADDED_BY', isEqualTo: cashierId)
         .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'LOADING')
+        .get();
+
+    final unloadingBackSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('ADDED_BY', isEqualTo: cashierId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'UNLOADING')
         .get();
 
     Map<String, int> receivedTotals = {};
-    Map<String, int> sentTotals = {};
+    Map<String, int> loadingSentTotals = {};
+    Map<String, int> unloadingReceivedTotals = {};
 
     for (var doc in receivedSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
@@ -11856,22 +11871,35 @@ class DriverProvider with ChangeNotifier {
       }
     }
 
-    for (var doc in sentSnapshot.docs) {
+    for (var doc in loadingSentSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
       if (docCoupons != null) {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          sentTotals[couponId] = (sentTotals[couponId] ?? 0) + quantity;
+          loadingSentTotals[couponId] = (loadingSentTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    for (var doc in unloadingBackSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          unloadingReceivedTotals[couponId] = (unloadingReceivedTotals[couponId] ?? 0) + quantity;
         }
       }
     }
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalReceived = receivedTotals[couponId] ?? 0;
-      int totalSent = sentTotals[couponId] ?? 0;
-      int currentStock = totalReceived - totalSent;
+      int totalReceived       = receivedTotals[couponId] ?? 0;
+      int totalSent           = loadingSentTotals[couponId] ?? 0;
+      int totalUnloadReceived = unloadingReceivedTotals[couponId] ?? 0;
+
+      int currentStock = totalReceived + totalUnloadReceived - totalSent;
 
       final stockDoc = FirebaseFirestore.instance
           .collection('STOCKS')
@@ -11891,26 +11919,49 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> updateDriverStock(
-    WriteBatch batch,
-    String driverId,
-    String regionId,
-    List coupons,
-  ) async {
-    final approvedSnapshot = await FirebaseFirestore.instance
+      WriteBatch batch,
+      String driverId,
+      String regionId,
+      List coupons,
+      ) async {
+
+    final loadingSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_STAFF_ID', isEqualTo: driverId)
         .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'LOADING')
+        .get();
+
+    final unloadingSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TO_STAFF_ID', isEqualTo: driverId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'UNLOADING')
         .get();
 
     Map<String, int> receivedTotals = {};
-    for (var doc in approvedSnapshot.docs) {
+    Map<String, int> unloadingTotals = {};
+
+    for (var doc in loadingSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
       if (docCoupons != null) {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
           receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    for (var doc in unloadingSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          unloadingTotals[couponId] = (unloadingTotals[couponId] ?? 0) + quantity;
         }
       }
     }
@@ -11925,16 +11976,12 @@ class DriverProvider with ChangeNotifier {
     Map<String, int> soldTotals = {};
     for (var billDoc in billsSnapshot.docs) {
       Map<String, dynamic> billData = billDoc.data();
-      if (billData.containsKey('COUPON_DATA') &&
-          billData['COUPON_DATA'] != null) {
-        Map<String, dynamic> couponData =
-            billData['COUPON_DATA'] as Map<String, dynamic>;
+      if (billData.containsKey('COUPON_DATA') && billData['COUPON_DATA'] != null) {
+        Map<String, dynamic> couponData = billData['COUPON_DATA'] as Map<String, dynamic>;
         couponData.forEach((couponName, couponDetails) {
           if (couponDetails is Map) {
-            String couponId =
-                couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
+            String couponId = couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
             int quantity = couponDetails['QUANTITY'] ?? 0;
-
             if (couponId.isNotEmpty && quantity > 0) {
               soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
             }
@@ -11945,9 +11992,13 @@ class DriverProvider with ChangeNotifier {
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalReceived = receivedTotals[couponId] ?? 0;
-      int totalSold = soldTotals[couponId] ?? 0;
-      int finalStock = totalReceived - totalSold;
+      int totalReceived  = receivedTotals[couponId] ?? 0;
+      int totalUnloaded  = unloadingTotals[couponId] ?? 0;
+      int totalSold      = soldTotals[couponId] ?? 0;
+
+      // LOADING received - UNLOADING returned - SOLD
+      int finalStock = totalReceived - totalUnloaded - totalSold;
+
       final stockDoc = FirebaseFirestore.instance
           .collection('STOCKS')
           .doc(driverId)

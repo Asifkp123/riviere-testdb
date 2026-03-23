@@ -54,8 +54,8 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
 
 
                     Text(
-                      'Coupons',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w400),
+                      'Loading',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(height: 10),
 
@@ -86,7 +86,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ProductsWidget(
-                            controller: provider.couponControllers[coupon.couponId]!,
+                            controller: provider.loadingCouponControllers[coupon.couponId]!,
                             iconData: Icons.arrow_upward_outlined,
                             productColor: greenFFBA,
                             backgroundColor: Colors.white,
@@ -94,17 +94,95 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                             bottleText: coupon.name,
                             packageImagePath: 'assets/icons/package-received.png',
                             productId: coupon.couponId,
-                            focusNode: focusNode,
-                            fieldIndex: index,
+                            // focusNode: focusNode,
+                            // fieldIndex: index,
                             onSubmitted: (_) =>
                                 provider.handleCouponEnterKey(fieldIndex: index),
                             onChanged: (value) {
+                              if (provider.unloadingCouponControllers.values
+                                  .any((c) => c.text.trim().isNotEmpty)) {
+                                provider.loadingCouponControllers[coupon.couponId]?.clear();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Clear Unloading section first!'),
+                                    backgroundColor: Colors.orange,
+                                  ),
+                                );
+                                return;
+                              }
+                              provider.couponTransferType = 'LOADING';
                               if (value.isNotEmpty && value.trim().isNotEmpty) {
                                 provider.checkCouponStockRealTime(
                                   coupon.couponId,
                                   coupon.name,
                                   value,
                                   context, widget.cashierId
+                                );
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    ),
+
+                    SizedBox(height: 20),
+
+                    Text(
+                      'Unloading',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                    ),
+                    SizedBox(height: 10),
+
+                    provider.isFetchingCoupons
+                        ? SizedBox.shrink()
+                        : provider.couponList.isEmpty
+                        ? Padding(
+                      padding: EdgeInsets.all(10),
+                      child: Text('No Coupons Available'),
+                    )
+                        : ListView.builder(
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemCount: provider.couponList.length,
+                      itemBuilder: (context, index) {
+                        final coupon = provider.couponList[index];
+                        final focusNode = provider.getCouponFocusNode(index); // reuse or create separate if needed
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ProductsWidget(
+                            controller: provider.unloadingCouponControllers[coupon.couponId]!,
+                            iconData: Icons.arrow_downward_sharp,
+                            productColor: redD0CA,
+                            backgroundColor: Colors.white,
+                            quantityBoxColor: whiteF7F7,
+                            bottleText: coupon.name,
+                            packageImagePath: 'assets/icons/package-received.png',
+                            productId: coupon.couponId,
+                            // focusNode: focusNode,
+                            // fieldIndex: index,
+                            onSubmitted: (_) =>
+                                provider.handleCouponEnterKey(fieldIndex: index),
+                            onChanged: (value) {
+                              if (provider.loadingCouponControllers.values
+                                  .any((c) => c.text.trim().isNotEmpty)) {
+                                provider.unloadingCouponControllers[coupon.couponId]?.clear();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Clear Loading section first!'),
+                                    backgroundColor: Colors.orange,
+                                  ),
+                                );
+                                return;
+                              }
+                              provider.couponTransferType = 'UNLOADING';
+                              if (value.isNotEmpty && value.trim().isNotEmpty) {
+                                provider.checkCouponStockRealTime(
+                                  coupon.couponId,
+                                  coupon.name,
+                                  value,
+                                  context,
+                                  widget.cashierId,
                                 );
                               }
                             },
@@ -445,13 +523,14 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
     }
 
     bool hasCoupon = false;
-    for (var controller in provider.couponControllers.values) {
-      if (controller.text.isNotEmpty && controller.text.trim().isNotEmpty) {
-        hasCoupon = true;
-        break;
+    for (var c in provider.loadingCouponControllers.values) {
+      if (c.text.trim().isNotEmpty) { hasCoupon = true; break; }
+    }
+    if (!hasCoupon) {
+      for (var c in provider.unloadingCouponControllers.values) {
+        if (c.text.trim().isNotEmpty) { hasCoupon = true; break; }
       }
     }
-
     if (!hasCoupon) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -471,11 +550,25 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
     List<Map<String, dynamic>> transferItems = [];
 
     for (var coupon in provider.couponList) {
-      int qty = int.tryParse(provider.couponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
-      if (qty > 0) {
+      int loadingQty = int.tryParse(
+          provider.loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+      int unloadingQty = int.tryParse(
+          provider.unloadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+
+      if (loadingQty > 0) {
         transferItems.add({
           'name': coupon.name,
-          'quantity': qty,
+          'quantity': loadingQty,
+          'type': 'LOADING',
+          'serialNumber': coupon.serialNumber,
+          'leafCount': coupon.leafCount,
+        });
+      }
+      if (unloadingQty > 0) {
+        transferItems.add({
+          'name': coupon.name,
+          'quantity': unloadingQty,
+          'type': 'UNLOADING',
           'serialNumber': coupon.serialNumber,
           'leafCount': coupon.leafCount,
         });

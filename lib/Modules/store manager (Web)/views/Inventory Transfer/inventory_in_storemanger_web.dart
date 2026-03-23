@@ -207,7 +207,25 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                       ),
                     ),
                   ),
-
+                  sizedBoxHT8,
+                  if (value6.selectedUnit == "Purchase") ...[
+                    BottleInputWidget(
+                      focusNode: value6.filledFiveGallonFocus,
+                      onSubmitted: (_) {
+                        FocusScope.of(context)
+                            .requestFocus(value6.emptyFiveGallonFocus);
+                      },
+                      controller: value6.filledFiveGallonBottle,
+                      backgroundColor: greenFFBA,
+                      bottleImagePath: 'assets/bottleFilled_Img.png',
+                      quantityBoxColor: greenFFD9,
+                      bottleText: value6.fiveGallonList.isNotEmpty
+                          ? value6.fiveGallonList.first.productName
+                          : 'loading.....',
+                      packageImagePath: 'assets/icons/package-received.png',
+                      // productId:value6.fiveGallonList.first.productId  ,
+                    ),
+                  ],
                   sizedBoxHT10,
 
                   Text_Widget(
@@ -278,6 +296,53 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           },
                         );
                       }),
+                  sizedBoxHT20,
+
+                  Text_Widget(
+                    text: 'Spare Parts',
+                    fontSize: font14,
+                    fontweight: FontWeight.w400,
+                  ),
+                  sizedBoxHT5,
+
+                  Consumer<StoreManagerWebProvider>(
+                    builder: (context, value, child) {
+
+                      final spareProducts = value.inventoryProducts
+                          .where((product) =>
+                      product.productCategoryName == "Spare Parts")
+                          .toList();
+
+                      return ListView.builder(
+                        itemCount: spareProducts.length,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          final item = spareProducts[index];
+
+                          value.quantityControllers.putIfAbsent(
+                            item.productId,
+                                () => TextEditingController(),
+                          );
+
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: ProductsWidget(
+                              iconData: Icons.arrow_downward_sharp,
+                              productColor: greenFFBA,
+                              backgroundColor: Colors.white,
+                              quantityBoxColor: whiteF7F7,
+                              bottleText: item.productName,
+                              packageImagePath:
+                              'assets/icons/package-received.png',
+                              controller:
+                              value.quantityControllers[item.productId],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
                   sizedBoxHT20,
                   Text_Widget(
                       text: 'Coupons',
@@ -549,7 +614,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     } else if (value6.selectedUnit == "Purchase") {
                       for (var controller
                           in value6.quantityControllers.values) {
-                        if (controller.text.isNotEmpty) {
+                        if (value6.filledFiveGallonBottle.text.isNotEmpty ||controller.text.isNotEmpty) {
                           hasAtLeastOneValue = true;
                           break;
                         }
