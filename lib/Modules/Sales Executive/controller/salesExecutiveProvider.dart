@@ -3906,6 +3906,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   void initializeControllers(CustomerDetailsModel customerDetails) {
     print("FOC DEBUG: ${customerDetails.focBottlesCount}");
     print("MFOC DEBUG: ${customerDetails.marketingFocBottlesCount}");
+    enquiryTrnNumberController.text = customerDetails.trnNumber;
     enquiryCustomerNameCt.text = customerDetails.customerName;
     enquiryCustomerPhoneCt.text = customerDetails.customerPhone;
     enquiryCustomerEmailCt.text = customerDetails.email;
