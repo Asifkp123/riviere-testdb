@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 import 'package:algolia_client_search/algolia_client_search.dart';
 
 import 'package:intl/intl.dart';
@@ -16,7 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
-import 'package:universal_html/html.dart';
+// import 'package:universal_html/html.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
@@ -6148,15 +6148,15 @@ class AdminProviderTwo with ChangeNotifier {
       // ========== DOWNLOAD CSV ==========
       final fileName = "${_getFileName(filterType)}.csv";
 
-      final blob = html.Blob(
-        [csv.toString()],
-        'text/csv;charset=utf-8',
-      );
-      final url = html.Url.createObjectUrlFromBlob(blob);
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute("download", fileName)
-        ..click();
-      html.Url.revokeObjectUrl(url);
+      // final blob = html.Blob(
+      //   [csv.toString()],
+      //   'text/csv;charset=utf-8',
+      // );
+      // final url = html.Url.createObjectUrlFromBlob(blob);
+      // final anchor = html.AnchorElement(href: url)
+      //   ..setAttribute("download", fileName)
+      //   ..click();
+      // html.Url.revokeObjectUrl(url);
 
     } catch (e) {
       debugPrint(' Error generating CSV: $e');
