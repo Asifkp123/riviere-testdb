@@ -597,6 +597,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           scrollDirection: Axis.horizontal,
           child: SingleChildScrollView(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Table Header
                 Container(
@@ -621,7 +622,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                         ),
                       ),
                       SizedBox(
-                        width: 150,
+                        width: 160,
                         child: Text(
                           'Date & Time',
                           style: TextStyle(
@@ -632,7 +633,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                       ),
                       // Route or Staff Column
                       SizedBox(
-                        width: 80,
+                        width: 100,
                         child: Text(
                           provider.selectedTabIndex == 0 ? 'Route' : 'Staff',
                           style: TextStyle(
@@ -653,7 +654,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                       ):SizedBox(width: 0,),
                       // Type Column
                       SizedBox(
-                        width: 150,
+                        width: 250,
                         child: Text(
                           'Type',
                           style: TextStyle(
@@ -663,7 +664,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
                         ),
                       ),
                       SizedBox(
-                        width: 300,
+                        width: 400,
                         child: Text(
                           'Damage Items',
                           style: TextStyle(
@@ -732,7 +733,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
             ),
           ),
           SizedBox(
-            width: 150,
+            width: 160,
             child: Text(
               DateFormat('dd/MM/yyyy\nhh:mm a').format(damage.addedDate),
               style: TextStyle(fontSize: 14),
@@ -740,7 +741,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           ),
           // Route or Staff name
           SizedBox(
-            width: 80,
+            width: 100,
             child: Text(
               tabIndex == 0
                   ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
@@ -757,7 +758,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           ):SizedBox(width: 0,),
           // Type Column
           SizedBox(
-            width: 150,
+            width: 250,
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
@@ -775,7 +776,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
             ),
           ),
           SizedBox(
-            width: 300,
+            width: 400,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: damage.damageItems.map((item) {
@@ -831,7 +832,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
             ),
           ),
           SizedBox(
-            width: 150,
+            width: 160,
             child: Text(
               DateFormat('dd/MM/yyyy\nhh:mm a').format(damage.addedDate),
               style: TextStyle(fontSize: 14),
@@ -839,7 +840,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           ),
           // Route or Staff name
           SizedBox(
-            width: 80,
+            width: 100,
             child: Text(
               tabIndex == 0
                   ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
@@ -855,7 +856,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
           ),
           // Type Column
           SizedBox(
-            width: 150,
+            width: 250,
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
@@ -873,7 +874,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
             ),
           ),
           SizedBox(
-            width: 300,
+            width: 400,
             child: Text(
               'Filled 5 Gallon Bottles',
               style: TextStyle(fontSize: 14),
