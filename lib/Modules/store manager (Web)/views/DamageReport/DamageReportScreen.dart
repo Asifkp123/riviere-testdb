@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/modal/damgeReportModel.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 import '../../../../Constants/myColors.dart';
 import '../../../Cashier(Web)/models/staff.dart';
@@ -504,7 +506,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Date',
+          'Date Range',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -514,15 +516,61 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
         SizedBox(height: 8),
         InkWell(
           onTap: () async {
-            DateTime? picked = await showDatePicker(
+
+            PickerDateRange? pickedRange;
+
+            await showDialog(
+              barrierDismissible: false,
               context: context,
-              initialDate: provider.selectedDate ?? DateTime.now(),
-              firstDate: DateTime(2020),
-              lastDate: DateTime.now(),
+              builder: (dialogContext) {
+                return StatefulBuilder(
+                  builder: (context, setDialogState) {
+                    return AlertDialog(
+                      title: const Text("Select Date Range"),
+                      content: SizedBox(
+                        width: 300,
+                        height: 350,
+                        child: SfDateRangePicker(
+                          selectionMode: DateRangePickerSelectionMode.range,
+                          initialSelectedRange: provider.startDate != null && provider.endDate != null
+                              ? PickerDateRange(provider.startDate!, provider.endDate!)
+                              : null,
+                          minDate: DateTime(2020),
+                          maxDate: DateTime.now(),
+                          onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                            setDialogState(() {
+                              pickedRange = args.value;
+                            });
+                          },
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: const Text("Cancel"),
+                        ),
+                        ElevatedButton(
+                          onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                              ? () {
+                            final selectedStart = pickedRange!.startDate!;
+                            final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                            Navigator.pop(dialogContext);
+
+                            provider.startDate = selectedStart;
+                            provider.endDate = selectedEnd;
+
+                            provider.fetchDamageData();
+                          }
+                              : null,
+                          child: const Text("OK"),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
             );
-            if (picked != null) {
-              provider.setSelectedDate(picked);
-            }
           },
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -534,11 +582,11 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  provider.selectedDate != null
-                      ? DateFormat('dd/MM/yyyy').format(provider.selectedDate!)
-                      : 'Select date',
+                  provider.startDate != null
+                      ? "${DateFormat('dd/MM/yyyy').format(provider.startDate!)}-${provider.endDate==null?"End date":DateFormat('dd/MM/yyyy').format(provider.endDate!)}"
+                      : 'Select date Range',
                   style: TextStyle(
-                    color: provider.selectedDate != null
+                    color: provider.startDate != null&&provider.endDate!=null
                         ? Colors.black87
                         : Colors.grey[600],
                   ),

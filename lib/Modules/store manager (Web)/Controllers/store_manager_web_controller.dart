@@ -5,11 +5,14 @@ import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import '../../../Constants/myColors.dart';
 import '../../../Models/allStoreDetailsModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -23,6 +26,7 @@ import 'package:excel/excel.dart' as excelLib;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 // import 'dart:html' as html;
+
 class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
     // fetchCurrentStockStatus();
@@ -17087,7 +17091,589 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+///coupon transfer report
 
+  Map<String, TextEditingController> couponControllers = {};
+  DateTime? selectedReportDate;
+  String selectedReportCoupon = 'All';
 
+  List<CouponModel> couponList = [];
+
+  List<Map<String, dynamic>> reportCouponList = [];
+  List<Map<String, dynamic>> allReportData = [];
+  List<Map<String, dynamic>> filteredReportData = [];
+  bool isLoadingReport = false;
+  void selectReportDate(DateTime date) {
+    selectedReportDate = date;
+    notifyListeners();
+  }
+
+  void selectReportCoupon(String couponId) {
+    selectedReportCoupon = couponId;
+    notifyListeners();
+  }
+  Future<void> fetchCoupons(String cashierId) async {
+    if (isFetchingCoupons) return;
+
+    try {
+      isFetchingCoupons = true;
+      notifyListeners();
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Cashier stock document not found");
+        couponList.clear();
+        isFetchingCoupons = false;
+        notifyListeners();
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .get();
+
+      couponList.clear();
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data();
+        String couponId = productData['COUPON_ID'] ?? '';
+        if (couponId.isNotEmpty) {
+          CouponModel coupon = CouponModel.fromJson(productData);
+          couponList.add(coupon);
+        }
+      }
+
+      couponControllers.clear();
+
+      /// ✅ CREATE TEXT CONTROLLERS
+      for (var coupon in couponList) {
+        if (!couponControllers.containsKey(coupon.couponId)) {
+          couponControllers[coupon.couponId] = TextEditingController();
+        }
+      }
+      initializeCouponFocus(couponList.length);
+
+      print("Fetched ${couponList.length} coupons for cashier");
+      isFetchingCoupons = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching coupons: $e");
+      isFetchingCoupons = false;
+      notifyListeners();
+    }
+  }
+
+  void filterReportData() {
+    // STEP 1: FILTER BY TAB, COUPON, AND CASHIER
+    List<Map<String, dynamic>> tempFiltered = allReportData.where((data) {
+      // 1. Tab Match (Type filter like 'Driver', 'Salesman', etc.)
+      bool tabMatch = true;
+      // If you use provider.selectedReportTab logic, add it here.
+
+      // 2. Coupon Match
+      bool couponMatch = selectedReportCoupon == 'All' ||
+          data['couponId'] == selectedReportCoupon;
+
+      // 3. Cashier Match (NEW)
+      // If selectedCashier is null, we show all (true).
+      // Otherwise, check if data['staffId'] matches the selected cashier's ID.
+      bool cashierMatch = selectedCashier == null ||
+          data['staffId'] == selectedCashier!.staffId;
+
+      return tabMatch && couponMatch && cashierMatch;
+    }).toList();
+
+    // STEP 2: GROUP DATA (Grouping by Unique Transaction)
+    // We include staffId in the key to ensure different cashiers aren't merged
+    // if they happen to have the same timestamp.
+    Map<String, Map<String, dynamic>> groupedMap = {};
+
+    for (var item in tempFiltered) {
+      // Unique key: Date + Time + Staff
+      String key = "${item['date']}_${item['time']}_${item['staffId']}";
+
+      if (!groupedMap.containsKey(key)) {
+        groupedMap[key] = {
+          'date': item['date'],
+          'time': item['time'],
+          'particular': item['particular'], // This is usually the Cashier Name
+          'staffId': item['staffId'],
+          'coupons': <String, dynamic>{}
+        };
+      }
+
+      // Add the specific coupon count to the 'coupons' map inside this group
+      // Key is the CouponID, Value is the Count
+      groupedMap[key]!['coupons'][item['couponId']] = item['count'] ?? 0;
+    }
+
+    // STEP 3: ASSIGN GROUPED RESULT
+    filteredReportData = groupedMap.values.toList();
+
+    // Optional: Sort by date/time if needed before notifying
+    // filteredReportData.sort((a, b) => b['date'].compareTo(a['date']));
+
+    notifyListeners();
+  }
+  Future<void> fetchCouponTransferReport(
+      String regionId) async {
+    if (isLoadingReport) return;
+
+    isLoadingReport = true;
+    notifyListeners();
+
+    try {
+      DateTime targetDate = selectedReportDate ?? DateTime.now();
+      DateTime startDate =
+      DateTime(targetDate.year, targetDate.month, targetDate.day);
+      DateTime endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      allReportData.clear();
+      Set<String> couponIds = {};
+
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        List coupons = data['COUPONS'] ?? [];
+
+        for (var coupon in coupons) {
+          couponIds.add(coupon['couponId']);
+
+          allReportData.add({
+            'date': DateFormat('dd/MM/yyyy')
+                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'time': DateFormat('hh:mm a')
+                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'particular': data['TRANSFER_TO_CASHIER_NAME'] ??
+                data['ADDED_BY_TYPE'] ??
+                'Unknown',
+            'jobRole': data['ADDED_BY_TYPE'] ?? '',
+            'transferToStaffType': data['TRANSFER_TO_STAFF_TYPE'] ?? '',
+            'staffId':
+            data['TRANSFER_TO_STAFF_ID'] ?? data['TRANSFER_TO_CASHIER_ID'],
+            'count': coupon['quantity'],
+            'couponId': coupon['couponId'],
+            'couponName': coupon['couponName'],
+          });
+        }
+      }
+
+      reportCouponList.clear();
+
+      if (couponIds.isNotEmpty) {
+        List<String> couponIdsList = couponIds.toList();
+
+        List<Future<DocumentSnapshot>> futures = [];
+        for (String couponId in couponIdsList) {
+          futures.add(db.collection('COUPONS').doc(couponId).get());
+        }
+
+        List<DocumentSnapshot> couponDocs = await Future.wait(futures);
+
+        for (var couponDoc in couponDocs) {
+          if (couponDoc.exists) {
+            Map<String, dynamic> couponData =
+            couponDoc.data() as Map<String, dynamic>;
+            reportCouponList.add({
+              'couponId': couponDoc.id,
+              'name': couponData['NAME'] ?? '',
+            });
+          }
+        }
+      }
+
+      filterReportData();
+    } catch (e) {
+      print('Error fetching report: $e');
+    } finally {
+      isLoadingReport = false;
+      notifyListeners();
+    }
+  }
+///excel and pdf
+  Future<void> generateCouponDistributionPDF(
+      String regionId,
+      String selectedReportDate,
+      ) async {
+    final processed = await processCouponReport(regionId);
+
+    String regionName = processed["regionName"] ?? "N/A";
+
+    // 1. Map data to Cashiers instead of Routes/Executives
+    // Ensure your processCouponReport returns a "cashiers" key
+    Map<String, Map<String, int>> cashiers =
+    Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
+
+    List<String> couponTypes = List<String>.from(processed["couponTypes"] ?? []);
+    couponTypes.sort();
+
+    final pdf = pw.Document();
+    final boldFont = await PdfGoogleFonts.notoSansBold();
+    final normalFont = await PdfGoogleFonts.notoSansRegular();
+
+    /// ================= TOTAL CALCULATION =================
+    Map<String, int> cashierTotals = {for (var t in couponTypes) t: 0};
+
+    cashiers.forEach((_, data) {
+      for (var type in couponTypes) {
+        cashierTotals[type] = cashierTotals[type]! + (data[type] ?? 0);
+      }
+    });
+
+    final logoBytes = (await rootBundle.load("assets/riviere.png")).buffer.asUint8List();
+    final logoImage = pw.MemoryImage(logoBytes);
+    PdfColor headerBlue = PdfColor.fromInt(0xffAFDDF3);
+
+    /// ================= UI HELPERS =================
+    String getCouponHeader(String name) {
+      if (name.isEmpty) return "";
+      String onlyLetters = name.replaceAll(RegExp(r'[^A-Za-z]'), '');
+      return onlyLetters.isNotEmpty
+          ? onlyLetters.substring(onlyLetters.length - 1).toUpperCase()
+          : name.substring(0, 1).toUpperCase();
+    }
+
+    pw.Widget tableCell(String text, pw.Font font) {
+      return pw.Container(
+        padding: const pw.EdgeInsets.all(4),
+        alignment: pw.Alignment.center,
+        child: pw.Text(
+          text,
+          style: pw.TextStyle(font: font, fontSize: 9),
+        ),
+      );
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4.landscape.copyWith(
+          marginLeft: 15, marginRight: 15, marginTop: 15, marginBottom: 15,
+        ),
+        build: (context) => [
+          /// ================= TOP HEADER (Kept Exactly Same) =================
+          pw.Container(
+            padding: const pw.EdgeInsets.all(10),
+            decoration: pw.BoxDecoration(
+              color: headerBlue,
+              border: pw.Border.all(width: 1),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text("Date: $selectedReportDate", style: pw.TextStyle(font: normalFont, fontSize: 10)),
+                pw.SizedBox(height: 5),
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text(regionName, style: pw.TextStyle(font: boldFont, fontSize: 14)),
+                    pw.Text("COUPON DISTRIBUTION DETAILS", style: pw.TextStyle(font: boldFont, fontSize: 18)),
+                    pw.Container(width: 80, height: 40, child: pw.Image(logoImage, fit: pw.BoxFit.contain)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          pw.SizedBox(height: 25),
+
+          /// ================= CASHIER TABLE (Replaces Route/Exe) =================
+          pw.Table(
+            border: pw.TableBorder.all(),
+            children: [
+              // Header Row
+              pw.TableRow(
+                children: [
+                  tableCell("CASHIER NAME", boldFont),
+                  ...couponTypes.map((e) => tableCell(getCouponHeader(e), boldFont))
+                ],
+              ),
+              // Data Rows
+              ...cashiers.entries.map((entry) {
+                return pw.TableRow(
+                  children: [
+                    tableCell(entry.key, normalFont), // The Cashier's Name
+                    ...couponTypes.map(
+                          (type) => tableCell("${entry.value[type] ?? 0}", normalFont),
+                    )
+                  ],
+                );
+              }),
+              // Total Row
+              pw.TableRow(
+                children: [
+                  tableCell("TOTAL", boldFont),
+                  ...couponTypes.map(
+                        (type) => tableCell("${cashierTotals[type]}", boldFont),
+                  )
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    /// ================= SAVE & DOWNLOAD =================
+    final Uint8List bytes = await pdf.save();
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // html.AnchorElement(href: url)
+    //   ..setAttribute("download", "Cashier_Coupon_Distribution.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
+  }
+  Future<String> fetchRegionName(String regionId) async {
+    try {
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('REGIONS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        return (snapshot.docs.first['REGION_NAME'] ?? regionId).toString();
+      }
+    } catch (e) {
+      print("Region fetch error: $e");
+    }
+
+    return regionId; // fallback if not found
+  }
+  Future<Map<String, dynamic>> processCouponReport(String regionId) async {
+    List<Map<String, dynamic>> rawData =
+    await fetchCouponTransferRawData(regionId);
+
+    String regionName = await fetchRegionName(regionId);
+
+    // Grouping by Cashier Name: Map<CashierName, Map<CouponName, Quantity>>
+    Map<String, Map<String, int>> cashierData = {};
+    Set<String> couponTypes = {};
+
+    for (var data in rawData) {
+      /// 1. Extract Cashier Info
+      // Using Name as the key for the PDF display
+      String cashierName = (data['TRANSFER_TO_CASHIER_NAME'] ?? 'Unknown Cashier').toString();
+
+      /// 2. Extract Coupon List
+      List<dynamic> coupons = (data['COUPONS'] as List?) ?? [];
+
+      for (var coupon in coupons) {
+        if (coupon is! Map) continue;
+
+        String couponName = (coupon['couponName'] ?? '').toString();
+        if (couponName.isEmpty) continue;
+
+        int qty = 0;
+        if (coupon['quantity'] is int) {
+          qty = coupon['quantity'];
+        } else {
+          qty = int.tryParse(coupon['quantity'].toString()) ?? 0;
+        }
+
+        // Add to unique coupon set for table columns
+        couponTypes.add(couponName);
+
+        /// 3. Grouping Logic (Strictly Cashier)
+        cashierData.putIfAbsent(cashierName, () => {});
+        cashierData[cashierName]![couponName] =
+            (cashierData[cashierName]![couponName] ?? 0) + qty;
+      }
+    }
+
+    return {
+      "regionName": regionName,
+      "cashiers": cashierData,
+      "couponTypes": couponTypes.toList()..sort(),
+    };
+  }
+  Future<List<Map<String, dynamic>>> fetchCouponTransferRawData(
+      String regionId) async {
+    DateTime targetDate = selectedReportDate ?? DateTime.now();
+    DateTime startDate =
+    DateTime(targetDate.year, targetDate.month, targetDate.day);
+    DateTime endDate =
+    startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('ADDED_BY_TYPE', isEqualTo:"Store Manager")
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE', descending: true)
+        .get();
+
+    List<Map<String, dynamic>> result = [];
+
+    for (var doc in snapshot.docs) {
+      result.add(doc.data() as Map<String, dynamic>);
+    }
+
+    return result;
+  }
+
+  Future<void> generateCouponDistributionExcel(
+      String regionId, String date) async {
+    final processed = await processCouponReport(regionId);
+
+    String regionName = processed["regionName"] ?? "";
+
+    // 1. Get Cashier data from processed map
+    Map<String, Map<String, int>> cashiers =
+    Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
+
+    List<String> couponTypes = List<String>.from(processed["couponTypes"]);
+    couponTypes.sort();
+
+    /// ================= TOTAL CALCULATION =================
+    Map<String, int> cashierTotals = {for (var type in couponTypes) type: 0};
+
+    cashiers.forEach((name, data) {
+      for (var type in couponTypes) {
+        cashierTotals[type] = cashierTotals[type]! + (data[type] ?? 0);
+      }
+    });
+
+    /// ================= CREATE EXCEL =================
+    final xlsio.Workbook workbook = xlsio.Workbook();
+    final xlsio.Worksheet sheet = workbook.worksheets[0];
+
+    int row = 1;
+
+    /// ================= REGION + DATE =================
+    sheet.getRangeByIndex(row, 1)
+      ..setText("Region : $regionName")
+      ..cellStyle.bold = true;
+
+    row++;
+
+    sheet.getRangeByIndex(row, 1)
+      ..setText("Date : $date")
+      ..cellStyle.bold = true;
+
+    row += 2;
+
+    /// ================= MAIN HEADER =================
+    // Total columns = Cashier Name Column (1) + Coupon Columns
+    int totalColumns = couponTypes.length + 1;
+
+    final xlsio.Range headerRange = sheet.getRangeByIndex(row, 1, row, totalColumns);
+    headerRange.merge();
+    headerRange.setText("COUPON DISTRIBUTION DETAILS");
+    headerRange.cellStyle.backColor = '#C5D9F1';
+    headerRange.cellStyle.bold = true;
+    headerRange.cellStyle.hAlign = xlsio.HAlignType.center;
+    headerRange.cellStyle.vAlign = xlsio.VAlignType.center;
+    headerRange.cellStyle.fontSize = 14;
+    headerRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.medium;
+
+    row += 2;
+    int tableStartRow = row;
+
+    /// ================= TABLE HEADER (Cashier Name + Coupons) =================
+    sheet.getRangeByIndex(row, 1)
+      ..setText("CASHIER NAME")
+      ..cellStyle.bold = true
+      ..cellStyle.backColor = '#F2F2F2'
+      ..cellStyle.hAlign = xlsio.HAlignType.left;
+
+    for (int i = 0; i < couponTypes.length; i++) {
+      final cell = sheet.getRangeByIndex(row, i + 2);
+      cell.setText(getCouponHeader(couponTypes[i]));
+      cell.cellStyle.bold = true;
+      cell.cellStyle.backColor = '#F2F2F2';
+      cell.cellStyle.hAlign = xlsio.HAlignType.center;
+    }
+
+    row++;
+
+    /// ================= DATA ROWS =================
+    cashiers.forEach((name, data) {
+      sheet.getRangeByIndex(row, 1).setText(name);
+
+      for (int i = 0; i < couponTypes.length; i++) {
+        final cell = sheet.getRangeByIndex(row, i + 2);
+        cell.setNumber((data[couponTypes[i]] ?? 0).toDouble());
+        cell.cellStyle.hAlign = xlsio.HAlignType.center;
+      }
+      row++;
+    });
+
+    /// ================= TOTAL ROW =================
+    sheet.getRangeByIndex(row, 1)
+      ..setText("GRAND TOTAL")
+      ..cellStyle.bold = true
+      ..cellStyle.backColor = '#EBF1DE';
+
+    for (int i = 0; i < couponTypes.length; i++) {
+      final cell = sheet.getRangeByIndex(row, i + 2);
+      cell.setNumber(cashierTotals[couponTypes[i]]!.toDouble());
+      cell.cellStyle.bold = true;
+      cell.cellStyle.backColor = '#EBF1DE';
+      cell.cellStyle.hAlign = xlsio.HAlignType.center;
+    }
+
+    /// ================= BORDERS & STYLING =================
+    final xlsio.Range fullTableRange = sheet.getRangeByIndex(tableStartRow, 1, row, totalColumns);
+    fullTableRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
+
+    // Outer Border
+    fullTableRange.cellStyle.borders.top.lineStyle = xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.bottom.lineStyle = xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.left.lineStyle = xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.right.lineStyle = xlsio.LineStyle.medium;
+
+    /// ================= COLUMN WIDTHS =================
+    sheet.getRangeByIndex(1, 1).columnWidth = 25; // Cashier name column wider
+    for (int i = 0; i < couponTypes.length; i++) {
+      sheet.getRangeByIndex(1, i + 2).columnWidth = 6; // Coupon columns compact
+    }
+
+    /// ================= SAVE FILE =================
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    // final blob = html.Blob([Uint8List.fromList(bytes)],
+    //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute("download", "Cashier_Coupon_Report_${date.replaceAll('-', '_')}.xlsx")
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
+  }
+  String getCouponHeader(String name) {
+    if (name.isEmpty) return "";
+
+    if (RegExp(r'^[0-9]').hasMatch(name)) {
+      String onlyLetters = name.replaceAll(RegExp(r'[^A-Za-z]'), '');
+
+      if (onlyLetters.isNotEmpty) {
+        return onlyLetters.substring(onlyLetters.length - 1).toUpperCase();
+      }
+      return "";
+    }
+
+    return name.substring(0, 1).toUpperCase();
+  }
 }
 
