@@ -411,7 +411,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
-                                  text: "From: ${transfer.addedByType ?? 'N/A'}",
+                                  text: "From: ${transfer.addedByType ?? 'N/A'} - ${transfer.type ?? 'N/A'}",
                                   fontSize: font16,
                                   fontweight: wt500,
                                 ),

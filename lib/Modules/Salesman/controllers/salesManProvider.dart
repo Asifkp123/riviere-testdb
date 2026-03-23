@@ -17245,6 +17245,7 @@ class SalesManProvider extends ChangeNotifier {
         stockBatch,
         cashierId,
         transfer.regionId!,
+        currentSalesmanId,
         transfer.coupons as List,
       );
 
@@ -17380,6 +17381,7 @@ class SalesManProvider extends ChangeNotifier {
       WriteBatch batch,
       String cashierId,
       String regionId,
+      String salesmanId,
       List coupons,
       )
   async {
@@ -17400,7 +17402,6 @@ class SalesManProvider extends ChangeNotifier {
         .where('TYPE', isEqualTo: 'LOADING')
         .get();
 
-    // Cashier RECEIVED BACK from Salesman (UNLOADING)
     final unloadingBackSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('ADDED_BY', isEqualTo: cashierId)
