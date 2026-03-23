@@ -62,7 +62,26 @@ class FOCCombinedModel {
   factory FOCCombinedModel.fromData({
     required String id,
     required Map<String, dynamic> focData,
+    String? filterByApprovalStatus,
   }) {
+    Map<String, dynamic>? rawProducts =
+    focData['PET_BOTTLE_PRODUCTS'] as Map<String, dynamic>?;
+
+    Map<String, dynamic>? filteredProducts;
+
+    if (rawProducts != null) {
+      if (filterByApprovalStatus != null) {
+        final entries = rawProducts.entries.where((entry) {
+          final productMap = entry.value as Map<String, dynamic>?;
+          return productMap?['FOC_APPROVAL_STATUS'] == filterByApprovalStatus;
+        });
+        filteredProducts = entries.isNotEmpty
+            ? Map<String, dynamic>.fromEntries(entries)
+            : null;
+      } else {
+        filteredProducts = rawProducts;
+      }
+    }
     return FOCCombinedModel(
       id: id,
       enquiryId: focData['ENQUIRY_ID'] as String?,
@@ -92,7 +111,7 @@ class FOCCombinedModel {
       customerLong: focData?['LONGITUDE']?.toString(),
       focStatus: focData?['STATUS']?.toString(),
       requestFrom: focData?['REQUEST_FROM']?.toString(),
-      petBottleProducts: focData['PET_BOTTLE_PRODUCTS'] as Map<String, dynamic>?,
+      petBottleProducts: filteredProducts,
     );
   }
 

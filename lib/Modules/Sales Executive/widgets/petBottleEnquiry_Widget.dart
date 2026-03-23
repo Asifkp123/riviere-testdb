@@ -37,7 +37,8 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                       var item = selectedProducts[index];
                       bool newProduct = item.approvalStatus != "APPROVED" &&
                           item.approvalStatus != "REJECTED";
-
+                      print(item.focApprovalStatus);
+                      print('item.focApprovalStatus');
                       return Padding(
                         key: ValueKey('pet_item_${item.productId}'),
                         padding: const EdgeInsets.only(bottom: 16.0),
@@ -196,7 +197,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 10),
-                              Column(
+                             if(item.focApprovalStatus !='APPROVED' && item.focApprovalStatus !='REJECTED') Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text_Widget(

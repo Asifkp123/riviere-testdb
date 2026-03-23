@@ -400,6 +400,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           'PRODUCT_ID': product.productId,
           'NAME': product.productName,
           'FOC_QUANTITY': product.focCount,
+          'FOC_APPROVAL_STATUS': product.focApprovalStatus,
         };
       }
     }
@@ -1700,6 +1701,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             price,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["APPROVAL_STATUS"] ?? "",
+            map["FOC_APPROVAL_STATUS"] ?? "",
             map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
 
             // or preload a value if needed
@@ -2651,6 +2653,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             'PRICE': petBottle.price,
             'QUANTITY': petBottle.salesCount,
             'FOC_QUANTITY': petBottle.focCount,
+            'FOC_APPROVAL_STATUS': 'PENDING',
             'APPROVAL_STATUS': approvalStatus,
             'ORIGINAL_PRICE': petBottle.fetchedPrice,
             'PLAN': petBottle.plans,
@@ -2679,6 +2682,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             'APPROVAL_STATUS': petBottle.approvalStatus == ''
                 ? 'PENDING'
                 : petBottle.approvalStatus,
+            'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus == ''
+                ? 'PENDING'
+                : petBottle.focApprovalStatus,
             'ORIGINAL_PRICE': petBottle.fetchedPrice,
             'PLAN': petBottle.plans,
             'CATEGORY': petBottle.productCategory,
@@ -4014,6 +4020,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             petBottleList[petIndex].plans = value.plans;
             petBottleList[petIndex].price = value.price;
             petBottleList[petIndex].approvalStatus = value.approvalStatus;
+            petBottleList[petIndex].focApprovalStatus = value.focApprovalStatus;
             petBottleList[petIndex].priceController.text =
                 value.price.toString();
             petBottleList[petIndex].productSaleQuantity.text =
@@ -8104,10 +8111,39 @@ class SalesExecutiveProvider with ChangeNotifier {
     await completer.future;
   }
 
+  // Future<void> fetchPetBottleFocStatus(String customerId) async {
+  //   print(customerId);
+  //   print("customerId");
+  //   // Cancel previous subscription if exists
+  //   petBottleFocSubscription?.cancel();
+  //   final completer = Completer<void>();
+  //   petBottleFocSubscription = db
+  //       .collection("PETBOTTLE_FOC_REQUESTS")
+  //       .where("CUSTOMER_ID", isEqualTo: customerId)
+  //       .orderBy("ADDED_DATE", descending: true)
+  //       .snapshots()
+  //       .listen((querySnapshot) {
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       final Map<String, dynamic> map = querySnapshot.docs.first.data();
+  //       petBottleFocRequestStatus = map["STATUS"] ?? "";
+  //       petBottleFocProducts =
+  //           map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?;
+  //     } else {
+  //       petBottleFocRequestStatus = "";
+  //       petBottleFocProducts = null;
+  //     }
+  //     notifyListeners();
+  //     if (!completer.isCompleted) completer.complete();
+  //   }, onError: (e) {
+  //     print("Error listening to Pet Bottle FOC request status: $e");
+  //     petBottleFocRequestStatus = "";
+  //     petBottleFocProducts = null;
+  //     notifyListeners();
+  //     if (!completer.isCompleted) completer.complete();
+  //   });
+  //   await completer.future;
+  // }
   Future<void> fetchPetBottleFocStatus(String customerId) async {
-    print(customerId);
-    print("customerId");
-    // Cancel previous subscription if exists
     petBottleFocSubscription?.cancel();
     final completer = Completer<void>();
     petBottleFocSubscription = db
@@ -8119,8 +8155,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         final Map<String, dynamic> map = querySnapshot.docs.first.data();
         petBottleFocRequestStatus = map["STATUS"] ?? "";
+
         petBottleFocProducts =
-            map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?;
+        map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?;
       } else {
         petBottleFocRequestStatus = "";
         petBottleFocProducts = null;
@@ -8128,7 +8165,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
       if (!completer.isCompleted) completer.complete();
     }, onError: (e) {
-      print("Error listening to Pet Bottle FOC request status: $e");
       petBottleFocRequestStatus = "";
       petBottleFocProducts = null;
       notifyListeners();
@@ -22280,6 +22316,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       int? count = int.tryParse(value);
       if (count != null && count >= 0) {
+        if(product.focController.text != product.focCount.toString()){
+          product.focApprovalStatus = 'PENDING';
+        }
         product.focCount = count;
       } else {
         product.focController.text = product.focCount.toString();

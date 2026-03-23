@@ -1351,22 +1351,22 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                   sizedBoxHT8,
                   Consumer<SalesExecutiveProvider>(
                     builder: (context1, provider, _) {
-                      if (provider.petBottleFocRequestStatus.isEmpty) {
-                        return const SizedBox();
-                      }
-
-                      Color statusColor = Colors.orange;
-                      IconData statusIcon = Icons.access_time_rounded;
-                      if (provider.petBottleFocRequestStatus == 'APPROVED') {
-                        statusColor = Colors.green;
-                        statusIcon = Icons.check_circle_rounded;
-                      } else if (provider.petBottleFocRequestStatus == 'REJECTED') {
-                        statusColor = Colors.red;
-                        statusIcon = Icons.cancel_rounded;
-                      }
+                      // if (provider.petBottleFocRequestStatus.isEmpty) {
+                      //   return const SizedBox();
+                      // }
+                      //
+                      // Color statusColor = Colors.orange;
+                      // IconData statusIcon = Icons.access_time_rounded;
+                      // if (provider.petBottleFocRequestStatus == 'APPROVED') {
+                      //   statusColor = Colors.green;
+                      //   statusIcon = Icons.check_circle_rounded;
+                      // } else if (provider.petBottleFocRequestStatus == 'REJECTED') {
+                      //   statusColor = Colors.red;
+                      //   statusIcon = Icons.cancel_rounded;
+                      // }
 
                       return _buildPetBottleFocStatusCard(
-                          context, provider, statusColor, statusIcon);
+                          context, provider);
                     },
                   ),
                   Container(
@@ -1836,103 +1836,258 @@ Widget _buildDiscountStatusCard(
   );
 }
 
-Widget _buildPetBottleFocStatusCard(
-  BuildContext context,
-  SalesExecutiveProvider provider,
-  Color statusColor,
-  IconData statusIcon,
-) {
-  final productsMap = provider.petBottleFocProducts ?? {};
-  final List<dynamic> productsList = productsMap.values.toList();
+// Widget _buildPetBottleFocStatusCard(
+//   BuildContext context,
+//   SalesExecutiveProvider provider,
+//   Color statusColor,
+//   IconData statusIcon,
+// ) {
+//   final productsMap = provider.petBottleFocProducts ?? {};
+//   final List<dynamic> productsList = productsMap.values.toList();
+//
+//   return Container(
+//     width: double.infinity,
+//     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+//     margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 10),
+//     decoration: BoxDecoration(
+//       color: whiteFFFF,
+//       borderRadius: BorderRadius.circular(16),
+//       boxShadow: [
+//         BoxShadow(
+//           color: grey.withOpacity(0.1),
+//           spreadRadius: 0.5,
+//           blurRadius: 1,
+//           offset: const Offset(0, 1),
+//         ),
+//       ],
+//     ),
+//     child: Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         Row(
+//           children: [
+//             Icon(statusIcon, color: statusColor, size: 18),
+//             const SizedBox(width: 6),
+//             Text_Widget(
+//               text:
+//                   "Pet Bottle FOC - ${provider.petBottleFocRequestStatus == 'PENDING' ? 'Pending' : provider.petBottleFocRequestStatus == 'APPROVED' ? 'Approved' : 'Rejected'}",
+//               fontSize: font16,
+//               fontweight: wt500,
+//               color: statusColor,
+//             ),
+//           ],
+//         ),
+//         sizedBoxHT8,
+//         ListView.separated(
+//           shrinkWrap: true,
+//           physics: const NeverScrollableScrollPhysics(),
+//           itemCount: productsList.length,
+//           separatorBuilder: (_, __) =>
+//               Divider(color: grey.withOpacity(0.15), height: 10),
+//           itemBuilder: (context, index) {
+//             final product = productsList[index] as Map<String, dynamic>;
+//             return Row(
+//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//               children: [
+//                 Expanded(
+//                   child: Text_Widget(
+//                     text: product['NAME'] ?? 'Unknown',
+//                     fontSize: font13,
+//                     fontweight: wt400,
+//                   ),
+//                 ),
+//                 Text_Widget(
+//                   text: "Qty: ${product['FOC_QUANTITY'] ?? 0}",
+//                   fontSize: font13,
+//                   fontweight: wt500,
+//                   color: blue3F9D,
+//                 ),
+//               ],
+//             );
+//           },
+//         ),
+//         sizedBoxHT8,
+//         Divider(color: grey.withOpacity(0.2), height: 1),
+//         sizedBoxHT8,
+//         Container(
+//           alignment: Alignment.center,
+//           decoration: BoxDecoration(
+//             color: provider.petBottleFocRequestStatus == "APPROVED"
+//                 ? greenFFE0
+//                 : provider.petBottleFocRequestStatus == "PENDING"
+//                 ? blue9CFE
+//                 : redEE2E0,
+//             borderRadius: const BorderRadius.all(Radius.circular(80)),
+//           ),
+//           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+//           margin: const EdgeInsets.only(right: 5, bottom: 5),
+//           child: Text_Widget(
+//             text: provider.petBottleFocRequestStatus,
+//             color: provider.petBottleFocRequestStatus == "APPROVED"
+//                 ? Colors.black87
+//                 : provider.petBottleFocRequestStatus == "PENDING"
+//                 ? Colors.white
+//                 : Colors.redAccent,
+//             fontSize: font13,
+//           ),
+//         ),
+//       ],
+//     ),
+//   );
+// }
 
-  return Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 10),
-    decoration: BoxDecoration(
-      color: whiteFFFF,
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: grey.withOpacity(0.1),
-          spreadRadius: 0.5,
-          blurRadius: 1,
-          offset: const Offset(0, 1),
-        ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(statusIcon, color: statusColor, size: 18),
-            const SizedBox(width: 6),
-            Text_Widget(
-              text:
-                  "Pet Bottle FOC - ${provider.petBottleFocRequestStatus == 'PENDING' ? 'Pending' : provider.petBottleFocRequestStatus == 'APPROVED' ? 'Approved' : 'Rejected'}",
-              fontSize: font16,
-              fontweight: wt500,
-              color: statusColor,
-            ),
-          ],
-        ),
-        sizedBoxHT8,
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: productsList.length,
-          separatorBuilder: (_, __) =>
-              Divider(color: grey.withOpacity(0.15), height: 10),
-          itemBuilder: (context, index) {
-            final product = productsList[index] as Map<String, dynamic>;
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text_Widget(
-                    text: product['NAME'] ?? 'Unknown',
-                    fontSize: font13,
-                    fontweight: wt400,
+Widget _buildPetBottleFocStatusCard(
+    BuildContext context,
+    SalesExecutiveProvider provider,
+    ) {
+  final productsMap = provider.petBottleFocProducts ?? {};
+  final List<MapEntry<String, dynamic>> productEntries =
+  productsMap.entries.toList();
+
+  if (productEntries.isEmpty) return const SizedBox.shrink();
+
+  // ✅ Group products by their FOC_APPROVAL_STATUS
+  final Map<String, List<Map<String, dynamic>>> grouped = {
+    'APPROVED': [],
+    'PENDING': [],
+    'REJECTED': [],
+  };
+
+  for (final entry in productEntries) {
+    final product = entry.value as Map<String, dynamic>;
+    final status = product['FOC_APPROVAL_STATUS'] ?? 'PENDING';
+    if (grouped.containsKey(status)) {
+      grouped[status]!.add(product);
+    } else {
+      grouped['PENDING']!.add(product); // fallback
+    }
+  }
+
+  // Helper to build each status group container
+  Widget buildStatusGroup(
+      String status,
+      List<Map<String, dynamic>> products,
+      ) {
+    if (products.isEmpty) return const SizedBox.shrink();
+
+    final Color statusColor = status == 'APPROVED'
+        ? Colors.green
+        : status == 'REJECTED'
+        ? Colors.redAccent
+        : Colors.orange;
+
+    final Color statusBg = status == 'APPROVED'
+        ? greenFFE0
+        : status == 'REJECTED'
+        ? redEE2E0
+        : blue9CFE;
+
+    final Color statusTextColor = status == 'APPROVED'
+        ? Colors.black87
+        : status == 'REJECTED'
+        ? Colors.redAccent
+        : Colors.white;
+
+    final IconData statusIcon = status == 'APPROVED'
+        ? Icons.check_circle_outline
+        : status == 'REJECTED'
+        ? Icons.cancel_outlined
+        : Icons.hourglass_empty;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      margin: const EdgeInsets.only(left: 16, right: 16, bottom: 12, top: 4),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: grey.withOpacity(0.1),
+            spreadRadius: 0.5,
+            blurRadius: 1,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Status Header ──────────────────────────────
+          Row(
+            children: [
+              Icon(statusIcon, color: statusColor, size: 18),
+              const SizedBox(width: 6),
+              Text_Widget(
+                text: "Pet Bottle FOC - ${status[0]}${status.substring(1).toLowerCase()}",
+                fontSize: font16,
+                fontweight: wt500,
+                color: statusColor,
+              ),
+            ],
+          ),
+          sizedBoxHT8,
+
+          // ── Product Rows ───────────────────────────────
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: products.length,
+            separatorBuilder: (_, __) =>
+                Divider(color: grey.withOpacity(0.15), height: 10),
+            itemBuilder: (context, index) {
+              final product = products[index];
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text_Widget(
+                      text: product['NAME'] ?? 'Unknown',
+                      fontSize: font13,
+                      fontweight: wt400,
+                    ),
                   ),
-                ),
-                Text_Widget(
-                  text: "Qty: ${product['FOC_QUANTITY'] ?? 0}",
-                  fontSize: font13,
-                  fontweight: wt500,
-                  color: blue3F9D,
-                ),
-              ],
-            );
-          },
-        ),
-        sizedBoxHT8,
-        Divider(color: grey.withOpacity(0.2), height: 1),
-        sizedBoxHT8,
-        Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: provider.petBottleFocRequestStatus == "APPROVED"
-                ? greenFFE0
-                : provider.petBottleFocRequestStatus == "PENDING"
-                ? blue9CFE
-                : redEE2E0,
-            borderRadius: const BorderRadius.all(Radius.circular(80)),
+                  Text_Widget(
+                    text: "Qty: ${product['FOC_QUANTITY'] ?? 0}",
+                    fontSize: font13,
+                    fontweight: wt500,
+                    color: blue3F9D,
+                  ),
+                ],
+              );
+            },
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-          margin: const EdgeInsets.only(right: 5, bottom: 5),
-          child: Text_Widget(
-            text: provider.petBottleFocRequestStatus,
-            color: provider.petBottleFocRequestStatus == "APPROVED"
-                ? Colors.black87
-                : provider.petBottleFocRequestStatus == "PENDING"
-                ? Colors.white
-                : Colors.redAccent,
-            fontSize: font13,
+          sizedBoxHT8,
+          Divider(color: grey.withOpacity(0.2), height: 1),
+          sizedBoxHT8,
+
+          // ── Status Badge ───────────────────────────────
+          Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: statusBg,
+              borderRadius: const BorderRadius.all(Radius.circular(80)),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+            margin: const EdgeInsets.only(right: 5, bottom: 5),
+            child: Text_Widget(
+              text: status,
+              color: statusTextColor,
+              fontSize: font13,
+            ),
           ),
-        ),
-      ],
-    ),
+        ],
+      ),
+    );
+  }
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      buildStatusGroup('APPROVED', grouped['APPROVED']!),
+      buildStatusGroup('PENDING', grouped['PENDING']!),
+      buildStatusGroup('REJECTED', grouped['REJECTED']!),
+    ],
   );
 }
 

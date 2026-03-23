@@ -86,6 +86,7 @@ class ProductModel {
   double? fetchedPrice;
   String? returnProductId;
   String approvalStatus;
+  String focApprovalStatus;
   double? vatAmount;
   int focCount = 0;
   TextEditingController focController;
@@ -108,6 +109,7 @@ class ProductModel {
       this.fetchedPrice,
       this.returnProductId,
       this.approvalStatus,
+      this.focApprovalStatus,
       this.vatAmount,
       {
         this.salesQty = 0,
@@ -137,6 +139,7 @@ class ProductModel {
     TextEditingController? priceController,
     String? returnProductId,
     String? approvalStatus,
+    String? focApprovalStatus,
   }) {
     return ProductModel(
       productId ?? this.productId,
@@ -155,6 +158,7 @@ class ProductModel {
       fetchedPrice ?? this.fetchedPrice,
       returnProductId ?? this.returnProductId,
       approvalStatus ?? this.approvalStatus,
+      focApprovalStatus ?? this.focApprovalStatus,
       vatAmount ?? this.vatAmount,
       salesQty: salesQty ?? this.salesQty,
       facilityQty: facilityQty ?? this.facilityQty,
