@@ -47,7 +47,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
       DeliveryOrderReportScreen(),
       const StoreManagerNotificationScreen(),
       dashBoardScreenManager(regionId: regionId??'',),
-      const CouponTransferScreen(),
+      CouponTransferScreen(regionId: regionId??'',),
       const DamageReportScreen(),
     ];
   }

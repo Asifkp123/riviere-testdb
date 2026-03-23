@@ -207,7 +207,25 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                       ),
                     ),
                   ),
-
+                  sizedBoxHT8,
+                  if (value6.selectedUnit == "Purchase") ...[
+                    BottleInputWidget(
+                      focusNode: value6.filledFiveGallonFocus,
+                      onSubmitted: (_) {
+                        FocusScope.of(context)
+                            .requestFocus(value6.emptyFiveGallonFocus);
+                      },
+                      controller: value6.filledFiveGallonBottle,
+                      backgroundColor: greenFFBA,
+                      bottleImagePath: 'assets/bottleFilled_Img.png',
+                      quantityBoxColor: greenFFD9,
+                      bottleText: value6.fiveGallonList.isNotEmpty
+                          ? value6.fiveGallonList.first.productName
+                          : 'loading.....',
+                      packageImagePath: 'assets/icons/package-received.png',
+                      // productId:value6.fiveGallonList.first.productId  ,
+                    ),
+                  ],
                   sizedBoxHT10,
 
                   Text_Widget(
@@ -596,7 +614,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     } else if (value6.selectedUnit == "Purchase") {
                       for (var controller
                           in value6.quantityControllers.values) {
-                        if (controller.text.isNotEmpty) {
+                        if (value6.filledFiveGallonBottle.text.isNotEmpty ||controller.text.isNotEmpty) {
                           hasAtLeastOneValue = true;
                           break;
                         }
