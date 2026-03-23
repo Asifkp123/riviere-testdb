@@ -123,7 +123,6 @@ import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 import 'Constants/navigator_key.dart';
 
-
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
   // html.window.history.pushState(null, '', html.window.location.href);
@@ -559,8 +558,8 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
-            // home: SplashScreenForSalesMan(),
-            // home: const SplashScreenForRiviere(),
+            // home: SplashScreenForSalesMan(),s
+            home: const SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             //  home: const SplashScreen(),
@@ -572,7 +571,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
-            home:SplashScreenForGM(),
+            // home:SplashScreenForGM(),
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
