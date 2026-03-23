@@ -488,7 +488,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                       customerId: customerDetailsModel.customerId);
                   // salesmanPro.checkStockAvailable(customerDetailsModel!.route);
-                  log("Start clearng couponQrVariables");
+                  log("Start clearng couponQrVariables ${customerDetailsModel.approvedFocBottles}");
                   salesExecutivePro.clearCouponQRVariables();
                   log("Start clearng qrControllers");
                   salesExecutivePro.clearQrControllers();
@@ -502,6 +502,10 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   log("Start notifySalesShowCount");
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
+                  salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
+                  salesmanPro.setMFocDetails((customerDetailsModel.extraRequestedMFOCCount??0));
+
+
                   if (prefs.getString('job_role') != 'Sales Manager') {
                     print('**********in driver pending **********');
                     callNext(

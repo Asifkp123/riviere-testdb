@@ -2217,17 +2217,30 @@ class _CompletedSalesDetailsScreenState
                               fetchedCustomerDetails.customerId,
                             );
 
+                            final totalMFocBottle =
+                            await salesmanPro.todayBalanceMarketingFocBottles(
+                              staffRouteId.first,
+                              fetchedCustomerDetails.customerId,
+                            );
+
                             int balanceFoc =
                                 fetchedCustomerDetails.focBottlesCount! -
                                     totalFocBottle;
+
+                            int balanceMFoc =
+                                fetchedCustomerDetails.marketingFocBottlesCount! -
+                                    totalMFocBottle;
+
                             balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
 
                             final updatedCustomerDetails =
                                 fetchedCustomerDetails.copyWith(
                               dsrBottles: balanceDsr,
                               approvedFocBottles: balanceFoc,
+                                  approvedMarketingFocBottles: balanceMFoc
                             );
 
+                            print('${updatedCustomerDetails.approvedFocBottles} KRFKRMFRKMF ');
                             salesExecutivePro.clearQrControllers();
                             salesExecutivePro
                                 .checkStockAvailable(staffRouteId.first);

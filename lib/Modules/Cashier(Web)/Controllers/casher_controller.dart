@@ -5,7 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import 'package:flutter/services.dart';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -4223,8 +4223,7 @@ class CashierProvider with ChangeNotifier {
         '${totalSalesCouponAmount} NFKRFNKRFNKRFN $lostBillsTotal $startDate $endDate $userId');
     print(
         '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
-    totalCreditCustomerAmount =
-        totalCreditCustomerAmount - totalLostAmount + (returnTotal);
+    totalCreditCustomerAmount = totalCreditCustomerAmount - totalLostAmount + (returnTotal);
     totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
 
     totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
@@ -7754,14 +7753,14 @@ class CashierProvider with ChangeNotifier {
     try {
       final bytes = await pdf.save();
       // Save and download logic for web
-      if (kIsWeb) {
-        final blob = html.Blob([bytes], 'application/pdf');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "CreditSettlement.pdf")
-          ..click();
-        html.Url.revokeObjectUrl(url);
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob([bytes], 'application/pdf');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download", "CreditSettlement.pdf")
+      //     ..click();
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } catch (e) {
       print('Error generating PDF: $e');
     }
@@ -7833,16 +7832,16 @@ class CashierProvider with ChangeNotifier {
 
     try {
       final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "credit_settlements.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
-      }
+      // if (kIsWeb && bytes != null) {
+      //   final blob = html.Blob([
+      //     bytes
+      //   ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download", "credit_settlements.xlsx")
+      //     ..click();
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } catch (e) {
       print('Error generating Excel: $e');
     }
@@ -12941,6 +12940,24 @@ class CashierProvider with ChangeNotifier {
             });
           }
         }
+        if (data['M_FOC_BOTTLES'] != null) {
+          int mfocCount = (data['M_FOC_BOTTLES'] is int)
+              ? data['M_FOC_BOTTLES']
+              : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
+          if (mfocCount > 0) {
+            productsList.add({
+              'productName': 'M-FOC Bottle',
+              'category': 'MFOC',
+              'price': 0.0,
+              'qty': mfocCount.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
 
         if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
           final Map<String, dynamic> productsMap =
@@ -14621,7 +14638,8 @@ class CashierProvider with ChangeNotifier {
 
   Future<void> fetchSeOrRouteAllSalesReport(
       String routeID, regionId, DateTime startDate, DateTime endDate,
-      {bool isSalesmenRequired = false}) async {
+      {bool isSalesmenRequired = false})
+  async {
     print(
         "fetchSeOrRouteSalesReport called with ROUTE : $routeID $regionId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
@@ -14657,6 +14675,8 @@ class CashierProvider with ChangeNotifier {
       depositReturnedCount = 0;
       lostBillsTotal = 0;
       couponReceivedCash = 0;
+      cashToCardTransfer = 0.0;
+      cardToCashTransfer = 0.0;
       print(
           "eeeeeeeeeeeeeeeeee  : $isSalesmenRequired Region ID $regionId ROUTE ID $routeID startDate $startDate");
       final results = await Future.wait([
@@ -14933,6 +14953,29 @@ class CashierProvider with ChangeNotifier {
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CASH'))
             .get(),
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: int.tryParse(routeID) ?? routeID)
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CASH")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE_NUMBER", isEqualTo: int.tryParse(routeID) ?? routeID)
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CARD")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(),
       ]);
 
       saleByCouponAmount = 0.0;
@@ -15039,13 +15082,18 @@ class CashierProvider with ChangeNotifier {
       returnTotal = results[21].getSum('RETURN_AMOUNT') ?? 0;
       lostBillsTotal = (results[22].getSum('LOST_AMOUNT') ?? 0).toDouble();
       couponReceivedCash = (results[23].getSum('CASH') ?? 0).toDouble();
+      cashToCardTransfer = (results[24].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+      cardToCashTransfer = (results[25].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
       print('${returnTotal} mkmknkref ');
+      print('${cashToCardTransfer} mkmksdasdasasdasdasdankref ');
+      print('${cardToCashTransfer} mkmknkresdaf ');
       print('${returnTotal} mkmknkrefroutecliktimeeeeee ');
-      print(
-          '${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
-      totalCreditCustomerAmount =
-          totalCreditCustomerAmount - totalLostAmount + (returnTotal);
+      print('${returnTotal} mkmknkref ${(totalCreditCustomerAmount - totalLostAmount)}');
+      totalCreditCustomerAmount = totalCreditCustomerAmount - totalLostAmount + (returnTotal);
       totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+
+      totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
+      totalSalesByCardAmount = totalSalesByCardAmount + cashToCardTransfer - cardToCashTransfer;
 
       print("coming......");
       totalDepositReturnBottles = 0.0;
@@ -18073,17 +18121,17 @@ class CashierProvider with ChangeNotifier {
     /// ================= SAVE FILE =================
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
-
-    final blob = html.Blob([Uint8List.fromList(bytes)],
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    html.AnchorElement(href: url)
-      ..setAttribute("download", "Coupon_Distribution.xlsx")
-      ..click();
-
-    html.Url.revokeObjectUrl(url);
+    //
+    // final blob = html.Blob([Uint8List.fromList(bytes)],
+    //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    //
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute("download", "Coupon_Distribution.xlsx")
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
   }
 
   /// ===== COUPON HEADER LOGIC =====
@@ -18353,15 +18401,15 @@ class CashierProvider with ChangeNotifier {
 
     final Uint8List bytes = await pdf.save();
 
-    final blob = html.Blob([bytes], 'application/pdf');
-
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    html.AnchorElement(href: url)
-      ..setAttribute("download", "Coupon_Distribution.pdf")
-      ..click();
-
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes], 'application/pdf');
+    //
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute("download", "Coupon_Distribution.pdf")
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
   }
 
   /// ===== TABLE CELL FUNCTION =====
@@ -18484,19 +18532,19 @@ class CashierProvider with ChangeNotifier {
 
       final bytes = await pdf.save();
 
-      final blob = html.Blob([bytes], 'application/pdf');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-
-      final anchor = html.AnchorElement()
-        ..href = url
-        ..style.display = 'none'
-        ..download =
-            'Credit_Sheet_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.pdf';
-
-      html.document.body?.children.add(anchor);
-      anchor.click();
-      html.document.body?.children.remove(anchor);
-      html.Url.revokeObjectUrl(url);
+      // final blob = html.Blob([bytes], 'application/pdf');
+      // final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      // final anchor = html.AnchorElement()
+      //   ..href = url
+      //   ..style.display = 'none'
+      //   ..download =
+      //       'Credit_Sheet_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.pdf';
+      //
+      // html.document.body?.children.add(anchor);
+      // anchor.click();
+      // html.document.body?.children.remove(anchor);
+      // html.Url.revokeObjectUrl(url);
     } finally {
       _isDownloadingPdf = false;
       notifyListeners();
@@ -18605,25 +18653,25 @@ class CashierProvider with ChangeNotifier {
 
       final List<int>? fileBytes = excel.save();
 
-      if (fileBytes != null) {
-        final blob = html.Blob(
-          [Uint8List.fromList(fileBytes)],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement()
-          ..href = url
-          ..style.display = 'none'
-          ..download =
-              'Credit_Sheet_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx';
-
-        html.document.body?.children.add(anchor);
-        anchor.click();
-        html.document.body?.children.remove(anchor);
-        html.Url.revokeObjectUrl(url);
-      }
+      // if (fileBytes != null) {
+      //   final blob = html.Blob(
+      //     [Uint8List.fromList(fileBytes)],
+      //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      //   );
+      //
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   final anchor = html.AnchorElement()
+      //     ..href = url
+      //     ..style.display = 'none'
+      //     ..download =
+      //         'Credit_Sheet_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx';
+      //
+      //   html.document.body?.children.add(anchor);
+      //   anchor.click();
+      //   html.document.body?.children.remove(anchor);
+      //   html.Url.revokeObjectUrl(url);
+      // }
     } finally {
       // ✅ Reset flag after finishing
       isDownloadingExcel = false;
@@ -18796,22 +18844,22 @@ class CashierProvider with ChangeNotifier {
     // 6️⃣ Save / Download (Web)
     final fileBytes = excel.save();
 
-    final blob = html.Blob(
-      [Uint8List.fromList(fileBytes!)],
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    );
+    // final blob = html.Blob(
+    //   [Uint8List.fromList(fileBytes!)],
+    //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    // );
 
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    final anchor = html.AnchorElement()
-      ..href = url
-      ..style.display = 'none'
-      ..download = 'Coupon_Sale_${dateText.replaceAll('/', '-')}.xlsx';
-
-    html.document.body?.children.add(anchor);
-    anchor.click();
-    html.document.body?.children.remove(anchor);
-    html.Url.revokeObjectUrl(url);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // final anchor = html.AnchorElement()
+    //   ..href = url
+    //   ..style.display = 'none'
+    //   ..download = 'Coupon_Sale_${dateText.replaceAll('/', '-')}.xlsx';
+    //
+    // html.document.body?.children.add(anchor);
+    // anchor.click();
+    // html.document.body?.children.remove(anchor);
+    // html.Url.revokeObjectUrl(url);
   }
 
   int _toInt(dynamic value) {
@@ -18913,37 +18961,37 @@ class CashierProvider with ChangeNotifier {
     );
 
     /// Convert PDF to bytes
-    Uint8List bytes = await pdf.save();
+    // Uint8List bytes = await pdf.save();
 
     /// === ===== ===== ==== ===== ======
     /// 🌐 WEB DOWNLOAD
     /// === ===== ===== ==== ===== ======
-    if (kIsWeb) {
-      final blob = html.Blob([bytes], 'application/pdf');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute("download", "Coupon_Sales_Report_$routeNumber.pdf")
-        ..click();
-
-      html.Url.revokeObjectUrl(url);
-
-      print("PDF Downloaded in Browser");
-    }
+    // if (kIsWeb) {
+    //   final blob = html.Blob([bytes], 'application/pdf');
+    //   final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    //   final anchor = html.AnchorElement(href: url)
+    //     ..setAttribute("download", "Coupon_Sales_Report_$routeNumber.pdf")
+    //     ..click();
+    //
+    //   html.Url.revokeObjectUrl(url);
+    //
+    //   print("PDF Downloaded in Browser");
+    // }
 
     /// ============================
     /// 📱 MOBILE SAVE
     /// ============================
-    else {
-      final directory = await getApplicationDocumentsDirectory();
-
-      final file =
-          File("${directory.path}/Coupon_Sales_Report_$routeNumber.pdf");
-
-      await file.writeAsBytes(bytes);
-
-      print("PDF Saved at: ${file.path}");
-    }
+    // else {
+    //   final directory = await getApplicationDocumentsDirectory();
+    //
+    //   final file =
+    //       File("${directory.path}/Coupon_Sales_Report_$routeNumber.pdf");
+    //
+    //   await file.writeAsBytes(bytes);
+    //
+    //   print("PDF Saved at: ${file.path}");
+    // }
   }
 
   pw.Widget _cell(
@@ -19117,32 +19165,32 @@ class CashierProvider with ChangeNotifier {
     var fileBytes = excel.save();
 
     if (fileBytes != null) {
-      if (kIsWeb) {
-        final blob = html.Blob(
-          [fileBytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        html.AnchorElement(href: url)
-          ..setAttribute("download", "Coupon_Sales_Report_$routeNumber.xlsx")
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-
-        print("Excel Downloaded in Browser");
-      } else {
-        final directory = await getApplicationDocumentsDirectory();
-
-        final file = File(
-          "${directory.path}/Coupon_Sales_Report_$routeNumber.xlsx",
-        );
-
-        await file.writeAsBytes(fileBytes);
-
-        print("Excel Saved at: ${file.path}");
-      }
+      // if (kIsWeb) {
+      //   final blob = html.Blob(
+      //     [fileBytes],
+      //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      //   );
+      //
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //
+      //   html.AnchorElement(href: url)
+      //     ..setAttribute("download", "Coupon_Sales_Report_$routeNumber.xlsx")
+      //     ..click();
+      //
+      //   html.Url.revokeObjectUrl(url);
+      //
+      //   print("Excel Downloaded in Browser");
+      // } else {
+      //   final directory = await getApplicationDocumentsDirectory();
+      //
+      //   final file = File(
+      //     "${directory.path}/Coupon_Sales_Report_$routeNumber.xlsx",
+      //   );
+      //
+      //   await file.writeAsBytes(fileBytes);
+      //
+      //   print("Excel Saved at: ${file.path}");
+      // }
     }
   }
   //

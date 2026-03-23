@@ -12,6 +12,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/salesManProvider.dart';
 import '../../Salesman/models/buildingDataModel.dart';
+import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../Dialogs/model/modelClass.dart';
 import 'authProviderForDriver.dart';
@@ -8388,57 +8389,53 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  bool isBuildingExpanded(String buildingName) {
-    return filterSharedBuildingsData?.buildings[buildingName]?.isExpanded ??
-        false;
+  bool isBuildingExpanded(String buildingKey) {
+    return filterSharedBuildingsData?.buildings[buildingKey]?.isExpanded ?? false;
   }
 
-  void toggleBuilding(String buildingName) {
+  void toggleBuilding(String buildingKey) {
     if (filterSharedBuildingsData == null) return;
 
-    final building = filterSharedBuildingsData!.buildings[buildingName];
-    print('${filterSharedBuildingsData!.buildings} WJFMJKWRF $buildingName building $building');
-
+    final building = filterSharedBuildingsData!.buildings[buildingKey]; // ✅ now finds it
     if (building == null) return;
 
-    // Use immutable update pattern with copy constructor for efficiency
     final updatedBuilding = building.copyWith(isExpanded: !building.isExpanded);
 
-    // Create a new map only for the changed building
-    final newBuildings =
-        Map<String, Building>.from(filterSharedBuildingsData!.buildings);
-    newBuildings[buildingName] = updatedBuilding;
-    filterSharedBuildingsData =
-        filterSharedBuildingsData!.copyWith(buildings: newBuildings);
+    final newBuildings = Map<String, Building>.from(filterSharedBuildingsData!.buildings);
+    newBuildings[buildingKey] = updatedBuilding;
+    filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: newBuildings);
 
-    // Only notify listeners once
     notifyListeners();
   }
 
-  bool isFloorExpanded(String buildingName, String floorName) {
-    return filterSharedBuildingsData
-            ?.buildings[buildingName]?.floors[floorName]?.floorExpanded ??
-        false;
-  }
 
-  void toggleFloor(String buildingName, String floorName) {
+// ✅ Updated provider methods (just rename param for clarity)
+  void toggleFloor(String buildingKey, String floorName) {
+    print('$buildingKey RFRKFNRF $floorName');
     if (filterSharedBuildingsData == null) return;
 
-    final building = filterSharedBuildingsData!.buildings[buildingName];
+    final building = filterSharedBuildingsData!.buildings[buildingKey];
     if (building == null) return;
-
+    print('$building KFRKJFRKJF building');
     final floor = building.floors[floorName];
+    print('$floor KFMKWRFMRE FMKWKRLMF');
     if (floor == null) return;
+
     final updatedFloor = floor.copyWith(floorExpanded: !floor.floorExpanded);
     final updatedFloors = Map<String, Floor>.from(building.floors);
     updatedFloors[floorName] = updatedFloor;
+
     final updatedBuilding = building.copyWith(floors: updatedFloors);
-    final updatedBuildings =
-        Map<String, Building>.from(filterSharedBuildingsData!.buildings);
-    updatedBuildings[buildingName] = updatedBuilding;
-    filterSharedBuildingsData =
-        filterSharedBuildingsData!.copyWith(buildings: updatedBuildings);
+    final updatedBuildings = Map<String, Building>.from(filterSharedBuildingsData!.buildings);
+    updatedBuildings[buildingKey] = updatedBuilding;
+
+    filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: updatedBuildings);
     notifyListeners();
+  }
+
+  bool isFloorExpanded(String buildingKey, String floorName) {
+    return filterSharedBuildingsData
+        ?.buildings[buildingKey]?.floors[floorName]?.floorExpanded ?? false;
   }
 
   searchCustomerOrBuildingsFromShared(String searchQuery) {
@@ -9442,7 +9439,9 @@ class DriverProvider with ChangeNotifier {
       required String routeNumber,
       required String regionId,
       required String routeId,
-      required BuildContext context}) async {
+      required Map<String, dynamic> customerData,
+      required BuildContext context,
+      }) async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
@@ -9466,6 +9465,7 @@ class DriverProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE": count,
         "FILLED_FIVE_GALLON_BOTTLE_ID":
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        "CUSTOMER_DATA":customerData,
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
@@ -9489,7 +9489,9 @@ class DriverProvider with ChangeNotifier {
       required String routeNumber,
       required String regionId,
       required String staffId,
-      required BuildContext context}) async {
+      required BuildContext context,
+      required Map<String, dynamic> customerData,
+      }) async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
@@ -9514,6 +9516,7 @@ class DriverProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE_ID": value.fiveGallonList.isNotEmpty
             ? value.fiveGallonList.first.productId
             : '',
+        "CUSTOMER_DATA":customerData,
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);

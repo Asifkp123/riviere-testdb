@@ -1295,6 +1295,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<ProductClass> warehousePetBottlesList = [];
   List<ProductClass> warehouseFiveGallonList = [];
   List<ProductClass> fiveGallonDamageList = [];
+  List<ProductClass> sparePartsList = [];
 
   List<LoadedClassStoreManager> warehouseLoadedList = [];
   List<UnloadedClassStoreManager> warehouseUnloadedList = [];
@@ -1430,6 +1431,25 @@ class StoreManagerWebProvider with ChangeNotifier {
               );
               fiveGallonDamageList.add(damageProduct);
               unloadedList.add(unloadedProduct);
+              break;
+            case 'Spare Parts':
+              ProductClass spareProduct = ProductClass(
+                  productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
+                  productMap['PRODUCT_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                  productMap['PRODUCT_IMAGE'] ?? '',
+                  productMap['PRODUCT_DESCRIPTION'] ?? '',
+                  productMap['ADDED_BY'] ?? '',
+                  productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
+                  regionalPrices
+              );
+
+              sparePartsList.add(spareProduct);
 
               break;
           }
@@ -10871,7 +10891,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
   Map<String, Map<String, dynamic>> couponsData = {};
-
+  Map<String, Map<String, dynamic>> sparePartsData = {};
   StreamSubscription<QuerySnapshot>? warehouseStockSubscription;
   StreamSubscription<QuerySnapshot>? productsStockSubscription;
   Future<void> fetchCurrentStockStatus() async {
@@ -10946,6 +10966,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       accessoriesData.clear();
       othersData.clear();
       couponsData.clear();
+      sparePartsData.clear();
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
@@ -10985,6 +11006,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           othersData[productId] = productInfo;
         }else if (couponId.isNotEmpty) {
           couponsData[couponId] = productInfo;
+        } else if (productCategory == "Spare Parts") {
+          sparePartsData[productId] = productInfo;
         }
       }
 
@@ -10995,6 +11018,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   StreamSubscription<QuerySnapshot>? damageStockSubscription;
   Future<void> fetchDamageStock() async {
     try {
+
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -17003,6 +17027,67 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Error fetching scrap: $e");
     }
   }
+
+  bool isFetchingStaffCoupons = false;
+  List<Map<String, dynamic>> selectedStaffCoupons = [];
+
+  clearCashierSelection(){
+    isFetchingStaffCoupons = false;
+    selectedStaffCoupons.clear();
+    selectedCashier = null;
+    notifyListeners();
+  }
+
+  Future<void> fetchSelectedStaffCoupons(String staffId) async {
+    if (isFetchingStaffCoupons) return;
+
+    try {
+      isFetchingStaffCoupons = true;
+      selectedStaffCoupons.clear();
+      notifyListeners();
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: staffId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Staff stock document not found");
+        isFetchingStaffCoupons = false;
+        notifyListeners();
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .get();
+
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data();
+        String couponId = productData['COUPON_ID'] ?? '';
+        if (couponId.isNotEmpty) {
+          int stock = productData['STOCK'] ?? 0;
+          selectedStaffCoupons.add({
+            'name': productData['NAME'] ?? 'Unknown',
+            'stock': stock,
+          });
+        }
+      }
+
+      print("Fetched ${selectedStaffCoupons.length} coupons for staff");
+      isFetchingStaffCoupons = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching staff coupons: $e");
+      isFetchingStaffCoupons = false;
+      notifyListeners();
+    }
+  }
+
 
 }
 

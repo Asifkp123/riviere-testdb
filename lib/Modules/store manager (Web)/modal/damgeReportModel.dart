@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../Salesman/models/ticketPendingModel.dart';
+
 class RouteModel {
   final String routeId;
   final String routeNo;
@@ -70,6 +72,7 @@ class VehicleDamageModel {
   final List<String> routeNumber;
   final String transferId;
   final String unloaded;
+  final TicketModelSm customerData;
 
   VehicleDamageModel({
     required this.id,
@@ -86,6 +89,7 @@ class VehicleDamageModel {
     required this.routeNumber,
     required this.transferId,
     required this.unloaded,
+    required this.customerData,
   });
 
   factory VehicleDamageModel.fromJson(Map<String, dynamic> json) {
@@ -117,6 +121,42 @@ class VehicleDamageModel {
           : [],
       transferId: json['TRANSFER_ID'] ?? '',
       unloaded: json['UNLOADED'] ?? '',
+      customerData: json['CUSTOMER_DATA'] != null
+          ? TicketModelSm.fromMap(
+        Map<String, dynamic>.from(json['CUSTOMER_DATA']),json['CUSTOMER_DATA']['DOC_ID']
+      )
+          : TicketModelSm(
+        docId: '',
+        assignedRoute: '',
+        buildingName: '',
+        calledStatus: '',
+        callType: '',
+        callTypeStatus: '',
+        createdAt: Timestamp.now(),
+        customerCategory: '',
+        customerId: '',
+        customerName: '---',
+        customerPhone: '',
+        mainIssue: '',
+        region: '',
+        regionId: '',
+        roomNumber: '',
+        floor: '',
+        routeNumber: '',
+        subIssue: '',
+        subDetailsIssue: '',
+        dsrBottles: 0,
+        customerPrice: 0,
+        buildingNumber: '',
+        complaintBrief: '',
+        enquiryId: '',
+        customerStatus: '',
+        location: '',
+        mainRoad: '',
+        streetName: '',
+        addedDate: '',
+        agreementId: '',
+      ),
     );
   }
 }
@@ -134,6 +174,7 @@ class CustomerDamageModel {
   final String transferId;
   final String unloaded;
   final String? addedByName;
+  final TicketModelSm customerData;
 
   CustomerDamageModel({
     required this.id,
@@ -148,6 +189,7 @@ class CustomerDamageModel {
     required this.transferId,
     required this.unloaded,
     this.addedByName,
+    required this.customerData,
   });
 
   factory CustomerDamageModel.fromJson(Map<String, dynamic> json) {
@@ -170,6 +212,42 @@ class CustomerDamageModel {
       transferId: json['TRANSFER_ID'] ?? '',
       unloaded: json['UNLOADED'] ?? '',
       addedByName: json['ADDED_BY_NAME'],
+      customerData: json['CUSTOMER_DATA'] != null
+          ? TicketModelSm.fromMap(
+          Map<String, dynamic>.from(json['CUSTOMER_DATA']),json['CUSTOMER_DATA']['DOC_ID']
+      )
+          : TicketModelSm(
+        docId: '',
+        assignedRoute: '',
+        buildingName: '',
+        calledStatus: '',
+        callType: '',
+        callTypeStatus: '',
+        createdAt: Timestamp.now(),
+        customerCategory: '',
+        customerId: '',
+        customerName: '---',
+        customerPhone: '',
+        mainIssue: '',
+        region: '',
+        regionId: '',
+        roomNumber: '',
+        floor: '',
+        routeNumber: '',
+        subIssue: '',
+        subDetailsIssue: '',
+        dsrBottles: 0,
+        customerPrice: 0,
+        buildingNumber: '',
+        complaintBrief: '',
+        enquiryId: '',
+        customerStatus: '',
+        location: '',
+        mainRoad: '',
+        streetName: '',
+        addedDate: '',
+        agreementId: '',
+      ),
     );
   }
 }

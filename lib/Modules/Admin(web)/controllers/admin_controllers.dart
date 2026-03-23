@@ -9142,6 +9142,7 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> petBottlesList = [];
   List<ProductClass> accessoriesList = [];
   List<ProductClass> othersList = [];
+  List<ProductClass> spareList = [];
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
   List<String> allProductsList = [];
@@ -9154,6 +9155,7 @@ bool productLoading=false;
       // Clear existing lists
       fiveGallonList.clear();
       petBottlesList.clear();
+      spareList.clear();
       accessoriesList.clear();
       accessoriesNames.clear();
       petBottlesNames.clear();
@@ -9239,6 +9241,8 @@ bool productLoading=false;
           print('Pet Bottle products ${petBottlesList.length}');
         } else if (product.productCategoryName == "Accessories") {
           accessoriesList.add(product);
+        }  else if (product.productCategoryName == "Spare Parts") {
+          spareList.add(product);
         } else if (product.productCategoryName == "Others") {
           othersList.add(product);
         }
@@ -18418,6 +18422,7 @@ String _searchQuery='';
     String? queryText,
     String? foc,
     String? mFoc,
+    String? status,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -18430,6 +18435,7 @@ String _searchQuery='';
         customerTypeQuery: customerTypeQuery,
         mFoc: mFoc,
         foc: foc,
+        status: status,
       );
 
       if (!hasFilters) {
@@ -18451,6 +18457,7 @@ String _searchQuery='';
           queryText: queryText,
           mFoc: mFoc,
           foc: foc,
+          statusQuery: status,
           page: 0,
         );
         print(results);
@@ -18477,6 +18484,7 @@ String _searchQuery='';
     String? queryText,
         String? foc,
         String? mFoc,
+        String? status,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -18511,6 +18519,7 @@ String _searchQuery='';
           queryText: queryText,
           mFoc: mFoc,
           foc: foc,
+          statusQuery: status,
         );
         assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
         customersCurrentPageIndex = pageIndex;
@@ -18532,12 +18541,13 @@ String _searchQuery='';
     String? customerTypeQuery,
     String? foc,
     String? mFoc,
+    String? status,
   }) {
     return [
       regionQuery,
       queryText,
       routeNumber,
-      customerTypeQuery,foc,mFoc
+      customerTypeQuery,foc,mFoc,status
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
