@@ -29,7 +29,7 @@ import '../../Cashier(Web)/models/cashSettleMentModel.dart';
 import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
-import 'package:universal_html/html.dart' as web_file;
+// import 'package:universal_html/html.dart' as web_file;
 
 import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Finance Manager(Web)/model/modelClass.dart';
@@ -43,7 +43,7 @@ import '../views/CRM/Model/vacationCustomer_model.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
 import 'dart:typed_data';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 
 class BranchManagerProvider extends ChangeNotifier{
   BranchManagerProvider(){
@@ -1568,17 +1568,17 @@ selectedRouteForVacationCustomer(String route){
 
       /// comment  below code if debugg error in mobile app - also comment import web_file
 
-      var blob = web_file.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          'native');
-
-
-      var anchorElement = web_file.AnchorElement(
-        href: web_file.Url.createObjectUrlFromBlob(blob).toString(),
-      )
-        ..setAttribute("download", "Branch_${from}.xlsx")
-        ..click();
+      // var blob = web_file.Blob(
+      //     [bytes],
+      //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      //     'native');
+      //
+      //
+      // var anchorElement = web_file.AnchorElement(
+      //   href: web_file.Url.createObjectUrlFromBlob(blob).toString(),
+      // )
+      //   ..setAttribute("download", "Branch_${from}.xlsx")
+      //   ..click();
 
       /// comment end
     }
@@ -10037,14 +10037,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -10208,14 +10208,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -10338,14 +10338,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -10468,14 +10468,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -10591,14 +10591,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -11107,14 +11107,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "customerConsume_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "customerConsume_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -11827,14 +11827,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "deposit_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "deposit_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -11962,15 +11962,15 @@ selectedRouteForVacationCustomer(String route){
         final fileName =
             "new_enquiry_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
 
-        final blob = html.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob(
+        //   [bytes],
+        //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        // );
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", fileName)
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
       print('❌ Error generating Excel: $e');
@@ -12309,14 +12309,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "complaint_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "complaint_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -12437,14 +12437,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "service_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "service_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -12789,15 +12789,15 @@ selectedRouteForVacationCustomer(String route){
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
         final fileName = _getFileName(filterType);
-        final blob = html.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob(
+        //   [bytes],
+        //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        // );
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", fileName)
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
 
         debugPrint('✅ Excel downloaded successfully: $fileName');
       }
