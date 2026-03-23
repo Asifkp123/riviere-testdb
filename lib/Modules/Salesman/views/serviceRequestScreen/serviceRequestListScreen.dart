@@ -647,6 +647,33 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       }
                                       break;
 
+                                    case "Quality":
+                                      if (myTicketModelSm.callTypeStatus ==
+                                          "APPROVED") {
+                                        provider.weeklyAverageConsumption(
+                                            myTicketModelSm.customerId);
+                                        provider.setInitialCount(myTicketModelSm
+                                            .bottleCount!
+                                            .toInt());
+                                        callNext(
+                                          SalesDetailsContainer_Widget_forReplacement(
+                                            customerData: myTicketModelSm,
+                                          ),
+                                          context,
+                                        );
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(const SnackBar(
+                                          content: Center(
+                                            child: Text(
+                                              "Sales Manager approval Pending",
+                                            ),
+                                          ),
+                                        ));
+                                      }
+                                      break;
+
+
                                     case "LostAdjustment":
                                       if (myTicketModelSm.callTypeStatus ==
                                           "APPROVED") {
@@ -2395,6 +2422,43 @@ class TicketCard extends StatelessWidget {
                 //     fontweight: wt400,
                 //   ),
                 // ),
+              ],
+            ),
+          ],
+        );
+
+      case 'Quality':
+        return Column(
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.find_replace,
+                  size: 30,
+                  color: Colors.red,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "Quality",
+                    fontSize: font15,
+                    color: Colors.black87,
+                    fontweight: wt500,
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                SizedBox(width: width * .085),
+                Expanded(
+                  child: Text_Widget(
+                    text: ticket.bottleType ?? 'Water Quality',
+                    fontSize: font12,
+                    color: Colors.black87,
+                    fontweight: wt400,
+                  ),
+                ),
               ],
             ),
           ],

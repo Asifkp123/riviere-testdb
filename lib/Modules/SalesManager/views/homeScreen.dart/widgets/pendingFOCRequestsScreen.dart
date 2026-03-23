@@ -783,12 +783,25 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                               DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(
                               hours: 23, minutes: 59, seconds: 59));
+
+                          Map<String, dynamic>? updatedPetBottleProducts;
+                          if (customerType.petBottleProducts != null) {
+                            updatedPetBottleProducts = {};
+                            customerType.petBottleProducts!.forEach((key, value) {
+                              final currentQty = routeProvider.petBottleFocCounts[index]?[key] ?? 0;
+                              final data = Map<String, dynamic>.from(value as Map<String, dynamic>);
+                              data['FOC_QUANTITY'] = currentQty;
+                              data['FOC_APPROVAL_STATUS'] = 'REJECTED';
+                              updatedPetBottleProducts![key] = data;
+                            });
+                          }
                           await salesManagerPro.changeStatusOfFocReject(
                             customerType.enquiryId ?? "",
                             id,
                             addedId,
                             addedByName,
                             addedByPhone,
+                            updatedPetBottleProducts,
                           );
                           // await salesManagerPro.removeApprovedItem(id, index, context);
                           // routeProvider.resetIncrementValue(index);
@@ -878,6 +891,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                                 final currentQty = routeProvider.petBottleFocCounts[index]?[key] ?? 0;
                                 final data = Map<String, dynamic>.from(value as Map<String, dynamic>);
                                 data['FOC_QUANTITY'] = currentQty;
+                                data['FOC_APPROVAL_STATUS'] = 'APPROVED';
                                 updatedPetBottleProducts![key] = data;
                               });
                             }

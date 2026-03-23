@@ -12,7 +12,7 @@ import 'dart:io';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 class StoreManagerNotificationProvider extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -367,7 +367,8 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
     _selectedCategory = category;
     fetchDamageData();
   }
-
+  DateTime? startDate;
+  DateTime? endDate;
   void setSelectedDate(DateTime? date) {
     _selectedDate = date;
     fetchDamageData();
@@ -378,6 +379,8 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
     _selectedStaff = null;
     _selectedCategory = 'All';
     _selectedDate = null;
+    startDate=null;
+    endDate=null;
     notifyListeners();
     fetchDamageData();
   }
@@ -422,13 +425,18 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
       query =
           query.where('ROUTE_NUMBER', arrayContains: _selectedRoute!.routeNo);
     }
-    if (_selectedDate != null) {
+    if (startDate != null&&endDate!=null) {
       DateTime startOfDay = DateTime(
-        _selectedDate!.year,
-        _selectedDate!.month,
-        _selectedDate!.day,
+        startDate!.year,
+        startDate!.month,
+        startDate!.day,
       );
-      DateTime endOfDay = startOfDay.add(Duration(days: 1));
+      DateTime endOfDay = DateTime(
+        endDate!.year,
+        endDate!.month,
+        endDate!.day,
+        23, 59, 59, 999,
+      );
 
       query = query
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
@@ -703,18 +711,18 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
       ),
     );
 
-    final bytes = await pdf.save();
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    html.AnchorElement(href: url)
-      ..setAttribute(
-        "download",
-        "Damage_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
-      )
-      ..click();
-
-    html.Url.revokeObjectUrl(url);
+    // final bytes = await pdf.save();
+    // final blob = html.Blob([bytes]);
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute(
+    //     "download",
+    //     "Damage_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
+    //   )
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
   }
 
   Future<void> initialize() async {

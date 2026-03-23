@@ -757,33 +757,33 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                     customerData.callType !="Other"? sizedBoxHT10:const SizedBox(),
         
                     customerData.callType !="Other"? Text_Widget(
-                      text: customerData.callType =="Replacement"?"Product Name":"Main Issue",
+                      text: (customerData.callType =="Replacement"||customerData.callType =="Quality")?"Product Name":"Main Issue",
                       fontSize: font14,
                       fontweight: wt500,
                       color: grey9B9B,
                     ):const SizedBox(),
                     customerData.callType !="Other"?Text_Widget(
-                      text:customerData.callType =="Replacement"? customerData.bottleType!:customerData.mainIssue!??"",
+                      text:(customerData.callType =="Replacement"||customerData.callType =="Quality")? customerData.bottleType!:customerData.mainIssue!??"",
                       fontSize: font13,
                       fontweight: wt500,
                       color: Colors.black,
                     ):const SizedBox(),
                     sizedBoxHT8,
         
-                    customerData.callType !="Other" && customerData.callType !="Replacement" && customerData.callType !="Support Agent"? Text_Widget(
+                    customerData.callType !="Other" && customerData.callType !="Replacement"&& customerData.callType !="Quality" && customerData.callType !="Support Agent"? Text_Widget(
                       text: "Sub Issue",
                       fontSize: font14,
                       fontweight: wt500,
                       color: grey9B9B,
                     ):const SizedBox(),
-                    customerData.callType !="Other" && customerData.callType !="Replacement" && customerData.callType !="Support Agent"?Text_Widget(
+                    customerData.callType !="Other" && customerData.callType !="Replacement"&& customerData.callType !="Quality" && customerData.callType !="Support Agent"?Text_Widget(
                       text: customerData.subIssue!??"",
                       fontSize: font13,
                       fontweight: wt500,
                       color: Colors.black,
                     ):const SizedBox(),
         
-                    customerData.callType !="Other" && customerData.callType !="Replacement" && customerData.callType !="Support Agent"?sizedBoxHT8:const SizedBox(),
+                    customerData.callType !="Other" && customerData.callType !="Replacement" && customerData.callType !="Quality" && customerData.callType !="Support Agent"?sizedBoxHT8:const SizedBox(),
         
                     Text_Widget(
                       text: "Complaint",
@@ -1023,7 +1023,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                   ? const SizedBox(height: 10,)
                   :Column(
                 children: [
-                  customerData.callType =="Service Issue" || customerData.callType =="Quality" ||
+                  customerData.callType =="Service Issue" ||
+                      // customerData.callType =="Quality" ||
                       customerData.callType =="CancelAgreement" ||customerData.callType =="LostAdjustment" ||
                        customerData.callType =="LostAgreement" ||
                       customerData.callType =="Equipment Issue" || customerData.callType =="Support Agent" ||
@@ -1081,7 +1082,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                       );
                     },
                   ),
-                  customerData.callType =="Service Issue" || customerData.callType =="Quality" ||
+                  customerData.callType =="Service Issue" ||
+                      // customerData.callType =="Quality" ||
                       customerData.callType =="Equipment Issue" || customerData.callType =="Support Agent" ||
                       customerData.callType =="Other"?
                   Consumer<SalesManagerHomeScreenProvider>(
@@ -1280,7 +1282,9 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                           color: Colors.black,
                                         ),
                                         content: Text_Widget(
-                                          text: 'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?',
+                                          text: customerData.bottleType=='Replacement'?
+                                          'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?':
+                                          'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
                                           fontSize: font14,
                                           color: grey9B9B,
                                         ),

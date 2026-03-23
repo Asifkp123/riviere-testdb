@@ -1069,25 +1069,44 @@ class _CustomerSalesDetailsScreenState
                                 .length,
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context59, int index) {
+                              // var item = provider.petBottleList
+                              //     .where((product) =>
+                              //         product.isSelected ||
+                              //         (provider.petBottleFocRequestStatus ==
+                              //                 "APPROVED" &&
+                              //             provider.petBottleFocProducts?.values
+                              //                     .any((focItem) =>
+                              //                         focItem['PRODUCT_ID']
+                              //                             .toString() ==
+                              //                         product.productId) ==
+                              //                 true))
+                              //     .toList()[index];
+                              //
+                              // final focEntry = (provider.petBottleFocRequestStatus == "APPROVED" && provider.petBottleFocProducts != null)
+                              //     ? provider.petBottleFocProducts!.values.firstWhere(
+                              //         (f) => f['PRODUCT_ID'].toString() == item.productId,
+                              //         orElse: () => null)
+                              //     : null;
+                              // final int maxApproved = focEntry != null ? (focEntry['FOC_QUANTITY'] as num).toInt() : 0;
+
                               var item = provider.petBottleList
                                   .where((product) =>
-                                      product.isSelected ||
-                                      (provider.petBottleFocRequestStatus ==
-                                              "APPROVED" &&
-                                          provider.petBottleFocProducts?.values
-                                                  .any((focItem) =>
-                                                      focItem['PRODUCT_ID']
-                                                          .toString() ==
-                                                      product.productId) ==
-                                              true))
+                              product.isSelected ||
+                                  (provider.petBottleFocProducts?.values.any((focItem) =>
+                                  focItem['PRODUCT_ID'].toString() == product.productId &&
+                                      focItem['FOC_APPROVAL_STATUS'] == 'APPROVED') ==
+                                      true))
                                   .toList()[index];
 
-                              final focEntry = (provider.petBottleFocRequestStatus == "APPROVED" && provider.petBottleFocProducts != null)
-                                  ? provider.petBottleFocProducts!.values.firstWhere(
-                                      (f) => f['PRODUCT_ID'].toString() == item.productId,
-                                      orElse: () => null)
-                                  : null;
-                              final int maxApproved = focEntry != null ? (focEntry['FOC_QUANTITY'] as num).toInt() : 0;
+                              final focEntry = provider.petBottleFocProducts?.values.firstWhere(
+                                    (f) =>
+                                f['PRODUCT_ID'].toString() == item.productId &&
+                                    f['FOC_APPROVAL_STATUS'] == 'APPROVED',
+                                orElse: () => null,
+                              );
+
+                              final int maxApproved =
+                              focEntry != null ? (focEntry['FOC_QUANTITY'] as num).toInt() : 0;
 
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 16.0),

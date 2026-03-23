@@ -60,6 +60,7 @@ import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
+import 'package:riviere/Modules/stock_clear/stock_clearence_provider.dart';
 import 'package:riviere/Modules/stock_clear/stocke%20clearence%20portal.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
@@ -111,6 +112,7 @@ import 'Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
 import 'Modules/Service Technician/Providers/serviceTechnicianProvider.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
@@ -505,6 +507,7 @@ void main() async {
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
     ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
     ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
+    ChangeNotifierProvider(create: (context) => StockClearProvider()),
   ], child: const MyApp()));
 }
 
@@ -576,7 +579,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
-            // home: const LoopScreen(),
+            // home: const StockClearPortal(),
             // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),

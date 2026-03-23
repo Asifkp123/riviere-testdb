@@ -9816,7 +9816,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       final QuerySnapshot focSnapshot = await db
           .collection('PETBOTTLE_FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
-          .where('STATUS', isEqualTo: status)
+          // .where('STATUS', isEqualTo: status)
           .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
           .where(dateField, isLessThanOrEqualTo: endTimestamp)
           .orderBy(dateField, descending: true)
@@ -9830,6 +9830,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             return FOCCombinedModel.fromData(
               focData: focData,
               id: focDoc.id,
+              filterByApprovalStatus: status,
             );
           }),
         );
@@ -10048,6 +10049,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     // Base update map
     Map<String, dynamic> customerUpdateData = {};
+    Map<String, dynamic> customerUpdateDataPetBottle = {};
     if (requestFrom == "EXTRA_FOC" || requestFrom == "ENQUIRY") {
       customerUpdateData = {
         'EXTRA_APPROVED_FOC_COUNT': finalBottleCount,
@@ -10062,6 +10064,13 @@ class SalesManagerMainProvider with ChangeNotifier {
 
     if (updatedPetBottleProducts != null) {
       customerUpdateData['PET_BOTTLE_PRODUCTS'] = updatedPetBottleProducts;
+      updatedPetBottleProducts.forEach((productName, productData) {
+        final data = productData as Map<String, dynamic>;
+        customerUpdateDataPetBottle['PRODUCTS.$productName.FOC_APPROVAL_STATUS'] =
+        'APPROVED';
+        customerUpdateDataPetBottle['PRODUCTS.$productName.FOC_QUANTITY'] =
+        data['FOC_QUANTITY'];
+      });
     }
 
     // 🔥 Add EXTRA_FOC fields when requestFrom == "EXTRA_FOC"
@@ -10077,11 +10086,15 @@ class SalesManagerMainProvider with ChangeNotifier {
             customerUpdateData,
             SetOptions(merge: true),
           );
+
+      await db.collection("CUSTOMERS").doc(customerId).update(customerUpdateDataPetBottle);
+
     } else {
       await db.collection("ENQUIRIES").doc(enquiryId).set(
             customerUpdateData,
             SetOptions(merge: true),
           );
+      await db.collection("ENQUIRIES").doc(enquiryId).update(customerUpdateDataPetBottle);
     }
 
     notifyListeners();
@@ -10099,23 +10112,55 @@ class SalesManagerMainProvider with ChangeNotifier {
     String addedbyId,
     String addedByName,
     String addedByPhone,
+    Map<String, dynamic>? updatedPetBottleProducts,
   ) async {
     String collectionPath = selectedFocType == "PETBOTTLE_FOC"
         ? "PETBOTTLE_FOC_REQUESTS"
         : "FOC_REQUESTS";
 
-    await db.collection(collectionPath).doc(id).set({
-      'STATUS': 'REJECTED',
-      'REJECTED_BY_ID': addedbyId,
-      'REJECTED_BY_NAME': addedByName,
-      'REJECTED_BY_PHONE': addedByPhone,
-      'REJECTED_TIME': DateTime.now(),
-    }, SetOptions(merge: true));
 
-    if (enquiryId != '') {
-      db.collection("ENQUIRIES").doc(enquiryId).set({
-        'FOC_STATUS': 'REJECTED',
+    if(selectedFocType == "PETBOTTLE_FOC") {
+      await db.collection(collectionPath).doc(id).set({
+        'STATUS': 'REJECTED',
+        'REJECTED_BY_ID': addedbyId,
+        'REJECTED_BY_NAME': addedByName,
+        'REJECTED_BY_PHONE': addedByPhone,
+        'REJECTED_TIME': DateTime.now(),
+        'PET_BOTTLE_PRODUCTS': updatedPetBottleProducts,
       }, SetOptions(merge: true));
+
+      if (enquiryId != '') {
+        Map<String, dynamic> customerUpdateData = {};
+        updatedPetBottleProducts?.forEach((productName, productData) {
+          final data = productData as Map<String, dynamic>;
+          customerUpdateData['PRODUCTS.$productName.FOC_APPROVAL_STATUS'] =
+          'REJECTED';
+          customerUpdateData['PRODUCTS.$productName.FOC_QUANTITY'] =
+          data['FOC_QUANTITY'];
+        });
+
+        db.collection("ENQUIRIES").doc(enquiryId).set({
+          'FOC_STATUS': 'REJECTED',
+          'PET_BOTTLE_PRODUCTS': updatedPetBottleProducts,
+        }, SetOptions(merge: true));
+        await db.collection("ENQUIRIES").doc(enquiryId).update(customerUpdateData);
+      }
+
+    }
+    else{
+      await db.collection(collectionPath).doc(id).set({
+        'STATUS': 'REJECTED',
+        'REJECTED_BY_ID': addedbyId,
+        'REJECTED_BY_NAME': addedByName,
+        'REJECTED_BY_PHONE': addedByPhone,
+        'REJECTED_TIME': DateTime.now(),
+      }, SetOptions(merge: true));
+
+      if (enquiryId != '') {
+        db.collection("ENQUIRIES").doc(enquiryId).set({
+          'FOC_STATUS': 'REJECTED',
+        }, SetOptions(merge: true));
+      }
     }
 
     removeFocFromList(id);

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/modal/damgeReportModel.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 import '../../../../Constants/myColors.dart';
 import '../../../Cashier(Web)/models/staff.dart';
+import '../../../Salesman/models/ticketPendingModel.dart';
 import '../../Controllers/StoreManagerNotificationController.dart';
 
 
@@ -503,7 +506,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Date',
+          'Date Range',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -513,15 +516,61 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
         SizedBox(height: 8),
         InkWell(
           onTap: () async {
-            DateTime? picked = await showDatePicker(
+
+            PickerDateRange? pickedRange;
+
+            await showDialog(
+              barrierDismissible: false,
               context: context,
-              initialDate: provider.selectedDate ?? DateTime.now(),
-              firstDate: DateTime(2020),
-              lastDate: DateTime.now(),
+              builder: (dialogContext) {
+                return StatefulBuilder(
+                  builder: (context, setDialogState) {
+                    return AlertDialog(
+                      title: const Text("Select Date Range"),
+                      content: SizedBox(
+                        width: 300,
+                        height: 350,
+                        child: SfDateRangePicker(
+                          selectionMode: DateRangePickerSelectionMode.range,
+                          initialSelectedRange: provider.startDate != null && provider.endDate != null
+                              ? PickerDateRange(provider.startDate!, provider.endDate!)
+                              : null,
+                          minDate: DateTime(2020),
+                          maxDate: DateTime.now(),
+                          onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                            setDialogState(() {
+                              pickedRange = args.value;
+                            });
+                          },
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: const Text("Cancel"),
+                        ),
+                        ElevatedButton(
+                          onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                              ? () {
+                            final selectedStart = pickedRange!.startDate!;
+                            final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                            Navigator.pop(dialogContext);
+
+                            provider.startDate = selectedStart;
+                            provider.endDate = selectedEnd;
+
+                            provider.fetchDamageData();
+                          }
+                              : null,
+                          child: const Text("OK"),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
             );
-            if (picked != null) {
-              provider.setSelectedDate(picked);
-            }
           },
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -533,11 +582,11 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  provider.selectedDate != null
-                      ? DateFormat('dd/MM/yyyy').format(provider.selectedDate!)
-                      : 'Select date',
+                  provider.startDate != null
+                      ? "${DateFormat('dd/MM/yyyy').format(provider.startDate!)}-${provider.endDate==null?"End date":DateFormat('dd/MM/yyyy').format(provider.endDate!)}"
+                      : 'Select date Range',
                   style: TextStyle(
-                    color: provider.selectedDate != null
+                    color: provider.startDate != null&&provider.endDate!=null
                         ? Colors.black87
                         : Colors.grey[600],
                   ),
@@ -552,6 +601,7 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
   }
 
   Widget _buildDataTable(StoreManagerNotificationProvider provider) {
+    final ScrollController _horizontalController = ScrollController();
     if (provider.isLoadingDamageData) {
       return Center(
         child: CircularProgressIndicator(
@@ -585,96 +635,114 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.grey[300]!),
       ),
-      child: Column(
-        children: [
-          // Table Header
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Color(0xFF3F9DBF).withOpacity(0.1),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(8),
-                topRight: Radius.circular(8),
-              ),
-            ),
-            child: Row(
+      child: Scrollbar(
+        controller: _horizontalController,
+        thumbVisibility: true,
+        trackVisibility: true,
+        thickness: 8,
+        child: SingleChildScrollView(
+          controller: _horizontalController,
+          scrollDirection: Axis.horizontal,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    'SL No',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                // Table Header
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Color(0xFF3F9DBF).withOpacity(0.1),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(8),
+                      topRight: Radius.circular(8),
                     ),
                   ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    'Date & Time',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width:60,
+                        child: Text(
+                          'SL No',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 160,
+                        child: Text(
+                          'Date & Time',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      // Route or Staff Column
+                      SizedBox(
+                        width: 100,
+                        child: Text(
+                          provider.selectedTabIndex == 0 ? 'Route' : 'Staff',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      provider.selectedCategory!="Vehicle Damage"?SizedBox(
+                        width: 200,
+                        child: Text(
+                          'Customer Name' ,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ):SizedBox(width: 0,),
+                      // Type Column
+                      SizedBox(
+                        width: 250,
+                        child: Text(
+                          'Type',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 400,
+                        child: Text(
+                          'Damage Items',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      // NEW: Quantity Column
+                      SizedBox(
+                        width: 80,
+                        child: Text(
+                          'Quantity',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                // Route or Staff Column
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    provider.selectedTabIndex == 0 ? 'Route' : 'Staff',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                // Type Column
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    'Type',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    'Damage Items',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                // NEW: Quantity Column
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    'Quantity',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
 
-          // Table Body
-          Expanded(
-            child: ListView(
-              children: [
+                // Table Body
                 ...provider.vehicleDamageList.asMap().entries.map((entry) {
                   return _buildVehicleDamageRow(
-                    entry.key + 1,
-                    entry.value,
-                    provider.selectedTabIndex,
+                      entry.key + 1,
+                      entry.value,
+                      provider.selectedTabIndex,
+                      provider
                   );
                 }).toList(),
 
@@ -689,12 +757,12 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildVehicleDamageRow(int slNo, VehicleDamageModel damage, int tabIndex) {
+  Widget _buildVehicleDamageRow(int slNo, VehicleDamageModel damage, int tabIndex,StoreManagerNotificationProvider provider) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
@@ -705,23 +773,23 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            flex: 1,
+          SizedBox(
+            width: 60,
             child: Text(
               slNo.toString(),
               style: TextStyle(fontSize: 14),
             ),
           ),
-          Expanded(
-            flex: 2,
+          SizedBox(
+            width: 160,
             child: Text(
               DateFormat('dd/MM/yyyy\nhh:mm a').format(damage.addedDate),
               style: TextStyle(fontSize: 14),
             ),
           ),
           // Route or Staff name
-          Expanded(
-            flex: 2,
+          SizedBox(
+            width: 100,
             child: Text(
               tabIndex == 0
                   ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
@@ -729,9 +797,16 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               style: TextStyle(fontSize: 14),
             ),
           ),
+          provider.selectedCategory!="Vehicle Damage"?SizedBox(
+            width: 200,
+            child: Text(
+              damage.customerData.customerName,
+              style: TextStyle(fontSize: 14),
+            ),
+          ):SizedBox(width: 0,),
           // Type Column
-          Expanded(
-            flex: 2,
+          SizedBox(
+            width: 250,
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
@@ -748,8 +823,8 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               ),
             ),
           ),
-          Expanded(
-            flex: 3,
+          SizedBox(
+            width: 400,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: damage.damageItems.map((item) {
@@ -766,8 +841,8 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
             ),
           ),
           // NEW: Quantity Column
-          Expanded(
-            flex: 1,
+          SizedBox(
+            width: 80,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: damage.damageItems.map((item) {
@@ -797,23 +872,23 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            flex: 1,
+          SizedBox(
+            width: 60,
             child: Text(
               slNo.toString(),
               style: TextStyle(fontSize: 14),
             ),
           ),
-          Expanded(
-            flex: 2,
+          SizedBox(
+            width: 160,
             child: Text(
               DateFormat('dd/MM/yyyy\nhh:mm a').format(damage.addedDate),
               style: TextStyle(fontSize: 14),
             ),
           ),
           // Route or Staff name
-          Expanded(
-            flex: 2,
+          SizedBox(
+            width: 100,
             child: Text(
               tabIndex == 0
                   ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
@@ -821,9 +896,15 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               style: TextStyle(fontSize: 14),
             ),
           ),
+          SizedBox(width: 200,
+            child: Text(
+              damage.customerData.customerName,
+              style: TextStyle(fontSize: 14),
+            ),
+          ),
           // Type Column
-          Expanded(
-            flex: 2,
+          SizedBox(
+            width: 250,
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
@@ -840,16 +921,16 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               ),
             ),
           ),
-          Expanded(
-            flex: 3,
+          SizedBox(
+            width: 400,
             child: Text(
               'Filled 5 Gallon Bottles',
               style: TextStyle(fontSize: 14),
             ),
           ),
           // NEW: Quantity Column
-          Expanded(
-            flex: 1,
+          SizedBox(
+            width: 80,
             child: Text(
               damage.filledFiveGallonBottle.toString(),
               style: TextStyle(fontSize: 14),
