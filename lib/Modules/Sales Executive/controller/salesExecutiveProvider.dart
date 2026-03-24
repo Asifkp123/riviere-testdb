@@ -4452,6 +4452,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PRICE': petBottle.price,
         'QUANTITY': petBottle.salesCount,
         'FOC': petBottle.focCount,
+        'FOC_QUANTITY': petBottle.focCount,
+        'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus,
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
       };
@@ -4759,6 +4761,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         'IMAGE_URL': petBottle.productImage,
         'QUANTITY': petBottle.isSelected ? petBottle.salesCount : 0,
         'FOC': petBottle.focCount,
+        'FOC_QUANTITY': petBottle.focCount,
+        'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus,
         'PLAN': petBottle.isSelected ? petBottle.plans : 'Facility',
         'CATEGORY': petBottle.productCategory,
         'RETURN_PRODUCT_ID': petBottle.returnProductId,
