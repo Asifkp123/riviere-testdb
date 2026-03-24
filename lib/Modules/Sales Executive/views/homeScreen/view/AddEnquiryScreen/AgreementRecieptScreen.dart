@@ -2590,21 +2590,15 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
 
           
                                   // if(seProvider.isAccessoryGenerated){
-                                  final bool hasInvoiceItems = widget.items.any((item) {
-                                    final name = (item['name'] ?? '').toString().toLowerCase();
-                                    final bool isCouponCooler = name.contains("cooler") && name.contains("coupon");
-                                    double qty = (item['quantity'] is num
-                                        ? item['quantity'].toDouble()
-                                        : double.tryParse(item['quantity'].toString()) ?? 0);
-                                    return qty > 0 && !isCouponCooler;
-                                  });
+                                  final bool hasInvoiceItems = widget.items.any((item) =>
+                                  (item['quantity'] is num
+                                      ? item['quantity'].toDouble()
+                                      : double.tryParse(item['quantity'].toString()) ?? 0) > 0);
                                   final List<Map<String, dynamic>> filteredItems = widget.items.where((item) {
-                                    final name = (item['name'] ?? '').toString().toLowerCase();
-                                    final bool isCouponCooler = name.contains("cooler") && name.contains("coupon");
                                     double qty = (item['quantity'] is num)
                                         ? item['quantity'].toDouble()
                                         : double.tryParse(item['quantity'].toString()) ?? 0;
-                                    return qty > 0 && !isCouponCooler;
+                                    return qty > 0;
                                   }).toList();
                                   if(seProvider.isAccessoryGenerated && hasInvoiceItems){
                                     print("22222222222");
@@ -3329,18 +3323,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                                     maxLines: 1,
                                   ),
                                 ),
-                                // DataCell(
-                                //   Text(
-                                //     '--',
-                                //     textAlign: TextAlign.center,
-                                //     style: GoogleFonts.inter(
-                                //       fontSize: 7,
-                                //       color: Colors.black,
-                                //       fontWeight: FontWeight.w500,
-                                //     ),
-                                //     maxLines: 1,
-                                //   ),
-                                // ),
+
                                 DataCell(
                                   Text(
                                     item['type'],
