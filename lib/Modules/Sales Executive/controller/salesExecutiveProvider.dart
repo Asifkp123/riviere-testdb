@@ -2636,13 +2636,10 @@ class SalesExecutiveProvider with ChangeNotifier {
             .toSet()
             .toList()) {
 
-          // for(var bottle in discountedPetBottleList){
-          //   print(bottle.productName);
-          //   print(bottle.approvalStatus);
-          //   print('dfgbfhghgdvf');
-          // }
 
-          bool isNotDiscounted = discountedPetBottleList.any((discounted) => discounted.productId != petBottle.productId);
+          bool isNotDiscounted = !discountedPetBottleList.any(
+                  (discounted) => discounted.productId == petBottle.productId
+          );
 
           String approvalStatus;
           if (isNotDiscounted) {
@@ -2679,6 +2676,11 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where((product) => product.isSelected)
             .toSet()
             .toList()) {
+          bool isDiscounted = petBottle.price < (petBottle.fetchedPrice! * 0.8);
+
+          if(isDiscounted == false){
+             _removeProductFromDiscountApprovals(enquiryId, petBottle.productId);
+          }
           productsMap[petBottle.productName] = {
             'PRODUCT_ID': petBottle.productId,
             'NAME': petBottle.productName,
@@ -2687,7 +2689,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             'FOC_QUANTITY': petBottle.focCount,
             'APPROVAL_STATUS': petBottle.approvalStatus == ''
                 ? 'PENDING'
-                : petBottle.approvalStatus,
+                : isDiscounted == false?'APPROVED':petBottle.approvalStatus,
             'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus == ''
                 ? 'PENDING'
                 : petBottle.focApprovalStatus,
@@ -3211,6 +3213,42 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+  Future<void> _removeProductFromDiscountApprovals(
+      String docId,
+      String productId,
+      ) async {
+    try {
+      final docRef = db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .doc(docId);
+
+      final docSnapshot = await docRef.get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        final products = data?['PRODUCTS'] as Map<String, dynamic>?;
+
+        if (products != null && products.containsKey(productId)) {
+          await docRef.update({
+            'PRODUCTS.$productId': FieldValue.delete(),
+          });
+
+          debugPrint("Removed product $productId from discount approvals for $docId");
+
+          final updatedSnapshot = await docRef.get();
+          final updatedProducts = updatedSnapshot.data()?['PRODUCTS'] as Map<String, dynamic>?;
+
+          if (updatedProducts == null || updatedProducts.isEmpty) {
+            await docRef.delete();
+            debugPrint("No products left — deleted discount approval doc: $docId");
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint("Error removing product from discount approvals: $e");
+    }
   }
 
   Future<void> addEnquiryToPendingTasks(
@@ -4070,9 +4108,11 @@ class SalesExecutiveProvider with ChangeNotifier {
           petBottleList[petIndex].focCount = value.focCount;
           petBottleList[petIndex].focController.text =
               value.focCount?.toString() ?? "";
+          petBottleList[petIndex].approvalStatus = value.approvalStatus;
           petBottleList[petIndex].plans = value.plans;
+          petBottleList[petIndex].fetchedPrice = value.approvalStatus == 'PENDING'? value.originalPrice:value.price;
           petBottleList[petIndex].price = value.approvalStatus == 'PENDING'? value.originalPrice:value.price;
-          petBottleList[petIndex].priceController.text = value.price.toStringAsFixed(2);
+          petBottleList[petIndex].priceController.text = value.approvalStatus == 'PENDING'?value.originalPrice.toStringAsFixed(2):value.price.toStringAsFixed(2);
           petBottleList[petIndex].productSaleQuantity.text =
               value.quantity.toString();
         }
@@ -20334,13 +20374,14 @@ class SalesExecutiveProvider with ChangeNotifier {
       final minAllowed = originalPrice - 2;
       final maxAllowed = originalPrice;
 
-      if (product.price < minAllowed || product.price > maxAllowed) {
-        print(
-            'Resetting ${product.productName}: ${product.price} → $originalPrice');
+        if (product.price < minAllowed || product.price > maxAllowed) {
+          print(
+              'Resettinggg ${product.productName}: ${product
+                  .price} → $originalPrice, ${product.approvalStatus}');
 
-        product.price = originalPrice;
-        product.priceController.text = originalPrice.toStringAsFixed(1);
-      }
+          product.price = product.approvalStatus == 'PENDING'?product.fetchedPrice!:originalPrice;
+          product.priceController.text = product.approvalStatus == 'PENDING'?product.fetchedPrice!.toStringAsFixed(1):originalPrice.toStringAsFixed(1);
+        }
     }
 
     notifyListeners();
