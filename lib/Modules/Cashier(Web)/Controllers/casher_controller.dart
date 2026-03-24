@@ -17123,7 +17123,9 @@ class CashierProvider with ChangeNotifier {
   Map<String, TextEditingController> couponControllers = {};
   Map<String, bool> couponStockWarnings = {};
   List<Map<String, dynamic>> selectedStaffCoupons = [];
-
+  Map<String, TextEditingController> loadingCouponControllers = {};
+  Map<String, TextEditingController> unloadingCouponControllers = {};
+  String couponTransferType = 'LOADING';
   ///focus coupons
   List<FocusNode> couponFocusNodes = [];
   int currentCouponFocusIndex = -1;
@@ -17249,14 +17251,13 @@ class CashierProvider with ChangeNotifier {
         }
       }
 
-      couponControllers.clear();
-
-      /// ✅ CREATE TEXT CONTROLLERS
+      loadingCouponControllers.clear();
+      unloadingCouponControllers.clear();
       for (var coupon in couponList) {
-        if (!couponControllers.containsKey(coupon.couponId)) {
-          couponControllers[coupon.couponId] = TextEditingController();
-        }
+        loadingCouponControllers[coupon.couponId] = TextEditingController();
+        unloadingCouponControllers[coupon.couponId] = TextEditingController();
       }
+
       initializeCouponFocus(couponList.length);
 
       print("Fetched ${couponList.length} coupons for cashier");
@@ -17380,9 +17381,11 @@ class CashierProvider with ChangeNotifier {
       String stockDocId = stocksQuery.docs.first.id;
 
       for (var coupon in couponList) {
-        int enteredQty = int.tryParse(
-                couponControllers[coupon.couponId]?.text.trim() ?? '') ??
-            0;
+        int loadingQty = int.tryParse(
+            loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+        int unloadingQty = int.tryParse(
+            unloadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+        int enteredQty = loadingQty + unloadingQty;
 
         if (enteredQty > 0) {
           QuerySnapshot couponQuery = await db
@@ -17508,24 +17511,39 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> submitCouponTransfer(
-      BuildContext context, String cashierId) async {
+      BuildContext context, String cashierId)
+  async {
     try {
       isSubmittingCouponTransfer = true;
       notifyListeners();
       List<Map<String, dynamic>> couponsData = [];
       for (var coupon in couponList) {
-        int qty = int.tryParse(
-                couponControllers[coupon.couponId]?.text.trim() ?? '') ??
-            0;
-        if (qty > 0) {
+        int loadingQty = int.tryParse(
+            loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+        int unloadingQty = int.tryParse(
+            unloadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+
+        if (loadingQty > 0) {
           couponsData.add({
             'couponId': coupon.couponId,
             'couponName': coupon.name,
-            'quantity': qty,
+            'quantity': loadingQty,
             'serialNumber': coupon.serialNumber,
+            'TYPE': 'LOADING',
+          });
+        }
+
+        if (unloadingQty > 0) {
+          couponsData.add({
+            'couponId': coupon.couponId,
+            'couponName': coupon.name,
+            'quantity': unloadingQty,
+            'serialNumber': coupon.serialNumber,
+            'TYPE': 'UNLOADING',
           });
         }
       }
+
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
@@ -17550,6 +17568,7 @@ class CashierProvider with ChangeNotifier {
         'TRANSFER_TO_STAFF_ROUTE': selectedStaff!.staffRoute,
         'TRANSFER_TO_STAFF_ROUTE_ID': selectedStaff!.staffRouteId,
         'COUPONS': couponsData,
+        'TYPE': couponTransferType,
       };
 
       await db.collection('STOCK_TRANSFER').doc(transferId).set(transferData);
@@ -17567,9 +17586,8 @@ class CashierProvider with ChangeNotifier {
           .doc(transferId)
           .set(transferData);
 
-      for (var controller in couponControllers.values) {
-        controller.clear();
-      }
+      for (var c in loadingCouponControllers.values) { c.clear(); }
+      for (var c in unloadingCouponControllers.values) { c.clear(); }
       selectedStaff = null;
       selectedStaffType = 'Sales Man';
 

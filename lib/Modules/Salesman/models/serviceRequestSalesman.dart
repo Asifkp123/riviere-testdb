@@ -850,29 +850,31 @@ class ReturnProductTaskModel {
   }
 }
 
-
 class techProductModel {
   final String productId;
   final String productName;
   final String productDescription;
   final String productImage;
   final String categoryName;
- 
+  final int stock;
+
   techProductModel({
     required this.productId,
     required this.productName,
     required this.productDescription,
     required this.productImage,
     required this.categoryName,
+    required this.stock,
   });
- 
+
   factory techProductModel.fromMap(Map<String, dynamic> map) {
     return techProductModel(
       productId: map['PRODUCT_ID'] ?? '',
-      productName: map['PRODUCT_NAME'] ?? '',
+      productName: map['NAME'] ?? '',
       productDescription: map['PRODUCT_DESCRIPTION'] ?? '',
       productImage: map['PRODUCT_IMAGE'] ?? '',
       categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
+      stock: (map['STOCK'] ?? 0) as int,
     );
   }
 }
