@@ -818,7 +818,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                         }
 
                                                         for (var item in salesManPro
-                                                            .getSelectedExtraAgreementItems()) {
+                                                            .getSelectedExtraAgreementItemsForInvoice()) {
                                                           if (item.plans ==
                                                               "Sale") {
                                                             tableItems.add(
@@ -2053,7 +2053,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                           );
                                                         }
                                                         for (var item in salesManPro
-                                                            .getSelectedExtraAgreementItems()) {
+                                                            .getSelectedExtraAgreementItemsForInvoice()) {
                                                           if (item.plans ==
                                                               "Sale") {
                                                             tableItems.add(
@@ -2845,7 +2845,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                               }
 
                                               for (var item in salesManPro
-                                                  .getSelectedExtraAgreementItems()) {
+                                                  .getSelectedExtraAgreementItemsForInvoice()) {
                                                 if (item.plans == "Sale") {
                                                   tableItems.add(
                                                     SalesTableItem(
@@ -4173,7 +4173,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                 );
                                               }
                                               for (var item in salesManPro
-                                                  .getSelectedExtraAgreementItems()) {
+                                                  .getSelectedExtraAgreementItemsForInvoice()) {
                                                 if (item.plans == "Sale") {
                                                   tableItems.add(
                                                     SalesTableItem(
@@ -4379,97 +4379,80 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       ),
                                     )),
 
-                        // salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
-                        (salesmanPro.isAgreementGenerated &&
-                                    salesmanPro.shouldShowInvoice() &&
-                                    !(salesmanPro.selectedPaymentTypes.length ==
-                                            1 &&
-                                        salesmanPro.selectedPaymentTypes
-                                            .contains("Coupon"))) ||
-                                ((widget.customerData.extraRequestedCount ??
-                                            0) >
-                                        0 ||
-                                    (widget.customerData
-                                                .extraRequestedMFOCCount ??
-                                            0) >
-                                        0) ||
-                                (salesmanPro.isAgreementGenerated &&
-                                    salesmanPro.lostFocQuantity > 0)
-                            ? Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 15.0),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    CustomIconButton(
-                                      index: 1,
-                                      onTap: () {
-                                        provider.updateIndexforinvoice(1);
-                                      },
-                                      icon: Icons.keyboard_arrow_left,
-                                    ),
-                                    sizedBoxWT15,
-                                    CustomIconButton(
-                                      index: 0,
-                                      onTap: () {
-                                        provider.updateIndexforinvoice(0);
-                                      },
-                                      icon: Icons.keyboard_arrow_right,
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : const SizedBox.shrink()
-                      ],
-                    );
-                  }),
-                ),
-              ),
-              bottomNavigationBar: Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: SafeArea(
-                  child: SizedBox(
-                    height: 50,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 15.0,
-                      ),
+                    // salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
+                   (salesmanPro.isAgreementGenerated &&
+                        salesmanPro.shouldShowInvoice() &&
+                        !(salesmanPro.selectedPaymentTypes.length == 1 &&
+                            salesmanPro.selectedPaymentTypes.contains("Coupon")))
+                       ||((widget.customerData.extraRequestedCount??0)>0 ||
+                       (widget.customerData.extraRequestedMFOCCount??0)>0)||
+                       (salesmanPro.isAgreementGenerated && salesmanPro.lostFocQuantity > 0) ||
+                       salesmanPro.isCoolerAdded?
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Consumer2<SalesManProvider,
-                              ServiceAgreementProviderForSE>(
-                            builder: (ctx, salesmanPro, agreementPro, _) {
-                              final bool showDeliveryNote =
-                                  !(widget.customerData.creditCustomerStatus ==
-                                          "PENDING" ||
-                                      (widget.customerData.creditCustomerStatus
-                                              ?.isEmpty ??
-                                          true));
-                              // agreementPro.isGeneratePdf= false;
-                              if (agreementPro.isGeneratePdf) {
-                                return const Expanded(
-                                  child: Center(
-                                    child: SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                        color: blue0DED,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }
-                              return Expanded(
-                                child: SecondaryButton_Widget(
-                                  text: "Share",
-                                  onPressed: () => runOnce(() {
-                                    agreementPro.isLoadingPdf(true);
-                                    // final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
-                                    final isOnlyCouponPayment = salesmanPro
-                                            .selectedPaymentTypes.isNotEmpty &&
-                                        salesmanPro.selectedPaymentTypes
-                                            .every((p) => p == "Coupon");
+                          CustomIconButton(
+                            index: 1,
+                            onTap: () {
+                              provider.updateIndexforinvoice(1);
+                            },
+                            icon: Icons.keyboard_arrow_left,
+                          ),
+                          sizedBoxWT15,
+                          CustomIconButton(
+                            index: 0,
+                            onTap: () {
+                              provider.updateIndexforinvoice(0);
+                            },
+                            icon: Icons.keyboard_arrow_right,
+                          ),
+                        ],
+                      ),
+                    ):const SizedBox.shrink()
+                  ],
+                );
+              }
+            ),
+          ),
+        ),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: SafeArea(
+            child: SizedBox(
+              height: 50,
+              child:Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15.0,),
+                child: Row(
+                  children: [
+                    Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
+                      builder: (ctx, salesmanPro, agreementPro, _) {
+                        final bool showDeliveryNote = !(widget.customerData.creditCustomerStatus == "PENDING" ||
+                            (widget.customerData.creditCustomerStatus?.isEmpty ?? true));
+                        // agreementPro.isGeneratePdf= false;
+                        if (agreementPro.isGeneratePdf) {
+                          return const Expanded(
+                            child: Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: blue0DED,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                        return Expanded(
+                          child: SecondaryButton_Widget(
+                            text: "Share",
+                            onPressed:() => runOnce((){
+                              agreementPro.isLoadingPdf(true);
+                              // final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
+                              final isOnlyCouponPayment = salesmanPro.selectedPaymentTypes.isNotEmpty &&
+                                  salesmanPro.selectedPaymentTypes.every((p) => p == "Coupon");
 
                                     final combined =
                                         salesmanPro.isAgreementGenerated &&
@@ -4957,7 +4940,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                   );
                 }
 
-                for (var item in salesManPro.getSelectedExtraAgreementItems()) {
+                for (var item in salesManPro.getSelectedExtraAgreementItems(
+                    isForInvoice: false)) {
                   if (agreementPro.serviceAgreementCategory == "Extra") {
                     tableItems.add(
                       SalesTableItem(
