@@ -205,8 +205,10 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
 
                               Consumer<SalesExecutiveProvider>(
                                   builder: (context, sPro, child) {
+
                                     final controller = item.priceController;
 
+                                    print(controller.text);
                                     return SizedBox(
                                       height: 40,
                                       width: 88,
