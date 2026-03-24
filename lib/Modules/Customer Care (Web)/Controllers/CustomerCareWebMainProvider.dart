@@ -13991,7 +13991,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .collection("SERVICE_REQUEST")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
+// ✅ SPARE_PARTS sub-collection
+      final sparePartsSnapshot = await db
+          .collection("PRODUCT")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Spare Parts")
+          .get();
 
+      for (var doc in sparePartsSnapshot.docs) {
+        Map<String, dynamic> productData = Map.from(doc.data() as Map<String, dynamic>)
+          ..remove("PRODUCT_PRICE");
+
+        await db
+            .collection("SERVICE_REQUEST")
+            .doc(key)
+            .collection("SPARE_PARTS")
+            .doc(doc.id)
+            .set(productData);
+      }
       db
           .collection("CUSTOMER_LOGS")
           .doc(key)
