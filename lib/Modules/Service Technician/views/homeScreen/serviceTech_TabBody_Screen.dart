@@ -308,7 +308,7 @@ class IssueListScreen extends StatelessWidget {
                                   listen: false);
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
-
+                          await servTech.fetchSaleDate(request.serialNumber);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -1024,6 +1024,11 @@ class SalesIssueListScreen extends StatelessWidget {
 
           return InkWell(
             onTap: () {
+              final servTech =
+                  Provider.of<ServiceTechProvider>(context, listen: false);
+
+              servTech.fetchSaleDate(request.serialNumber);
+
               Navigator.push(
                 context,
                 MaterialPageRoute(
