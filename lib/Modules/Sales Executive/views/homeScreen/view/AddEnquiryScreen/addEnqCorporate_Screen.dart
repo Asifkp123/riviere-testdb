@@ -1692,8 +1692,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                             ))
                         : Column(
                           children: [
-                            const PetBottleEnquiry_Widget(),
-                            const SizedBox(height: 20,),
+                            value.isExistingCustomer? const PetBottleEnquiry_Widget():SizedBox(),
+                             SizedBox(height: value.isExistingCustomer?  20:0,),
                            SizedBox(
                             width: width,
                             child: SecondaryButton_Widget(
