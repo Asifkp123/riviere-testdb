@@ -36,6 +36,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("kjrbfvhebrgthrbg ");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutiveProvider =
@@ -832,16 +833,16 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                   return FloatingActionButton(
                     shape: const CircleBorder(),
                     backgroundColor: blue3F9D,
-                    onPressed: () => runOnce(() {
+                    onPressed: () => runOnce(() async {
                       provider.clearCalenderController();
                       provider.setHomeRouteForEnquiryRoute();
                       provider.clearAddEnquiryControllers();
-                      provider.fetchCouponRegionWise(region);
+                    await  provider.fetchCouponRegionWise(region);
                       provider.fetchSuppliers();
 
                       // provider.fetchPetBottlesAndAccessories(region);
                       provider.fetchPetBottlesAndAccessories(region);
-                      provider.fetchLocation(provider.homeSelectedRoute, region);
+                      await    provider.fetchLocation(provider.homeSelectedRoute, region);
                       provider.updateIndex('Residence Customer');
                       provider.setSelectedCategory('Residence Customer');
                       provider.fetchWaterPriceByRegion();
