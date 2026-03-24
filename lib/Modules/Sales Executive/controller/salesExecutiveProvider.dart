@@ -4109,6 +4109,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           petBottleList[petIndex].focController.text =
               value.focCount?.toString() ?? "";
           petBottleList[petIndex].approvalStatus = value.approvalStatus;
+          petBottleList[petIndex].focApprovalStatus = value.focApprovalStatus;
           petBottleList[petIndex].plans = value.plans;
           petBottleList[petIndex].fetchedPrice = value.approvalStatus == 'PENDING'? value.originalPrice:value.price;
           petBottleList[petIndex].price = value.approvalStatus == 'PENDING'? value.originalPrice:value.price;
