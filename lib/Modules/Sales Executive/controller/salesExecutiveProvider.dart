@@ -1060,6 +1060,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     fiveGallonTotalPrize = 0;
     notifyListeners();
   }
+  clearFacilityQuantity() {
+    facilityCountCt.text = '0';
+    facilityQuantity = 0;
+    fiveGallonTotalPrize = 0;
+    notifyListeners();
+  }
   // Future<void> decreaseDepositQuantity(
   //     BuildContext context,
   //     String stockId,
