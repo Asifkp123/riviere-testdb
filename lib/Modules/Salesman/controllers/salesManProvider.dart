@@ -190,6 +190,25 @@ class SalesManProvider extends ChangeNotifier {
     return _billDataLoadingMap[billId] ?? false;
   }
 
+  // Fetch products from the SERVICE_AGREEMENTS collection
+  Future<Map<String, dynamic>> fetchAgreementProducts(String agreementId) async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('SERVICE_AGREEMENTS')
+          .doc(agreementId)
+          .get();
+      if (doc.exists) {
+        return doc.data()?['PRODUCTS'] ?? {};
+      }
+    } catch (e) {
+      print('Error fetching agreement products: $e');
+    }
+    return {};
+  }
+
+
+
+
   // fetch products .....
   List<ProductClass> accessoriesList = [];
   List<ProductClass> petBottlesList = [];
@@ -6875,8 +6894,16 @@ class SalesManProvider extends ChangeNotifier {
       //   print(
       //       "✅ Final check - Setting M_FOC_BOTTLES before DB save: $soldMfocBottles");
       // }
-      print(
-          "📋 salesMap M_FOC_BOTTLES value before save: ${salesMap["M_FOC_BOTTLES"]}");
+      // Ensure the 'Coupon cooler' product is removed from the Tax Invoice products map
+  print(productsMapToBills as Map<String, dynamic>);
+      productsMapToBills.removeWhere((key, value) {
+
+        String pId = value['PRODUCT_ID']?.toString() ?? "";
+        String pName = value['NAME']?.toString().toLowerCase().trim() ?? "";
+        return pId == "1774249286458" || (pName.contains("cooler") && pName.contains("coupon"));
+      });
+      salesMap["PRODUCTS"] = productsMapToBills;
+
       await db
           .collection("BILLS")
           .doc("${customerData.route}_$key")
@@ -7429,9 +7456,7 @@ class SalesManProvider extends ChangeNotifier {
         // Search robustly for the cooler/dispenser in the list
         var coolerItems = salesExecutiveProvider.extraAgreementAccessoriesList
             .where((item) => 
-                item.productId == "1748939320824" || 
-                item.productId == "1747819277742" || 
-                item.productName.toLowerCase().contains("hot & cool dispenser") ||
+                item.productId == "1774249286458" ||
                 item.productName.toLowerCase().contains("cooler")
             ).toList();
         
@@ -7443,7 +7468,7 @@ class SalesManProvider extends ChangeNotifier {
           if (cooler.salesCount == 0) {
             cooler.salesCount = 1;
           }
-          if (cooler.plans.isEmpty || cooler.plans == "Sale") cooler.plans = "Coupon";
+          if (cooler.plans.isEmpty) cooler.plans = "Sale";
           
           this.isCoolerAdded = true;
           extraGrandTotal();
@@ -7532,17 +7557,13 @@ class SalesManProvider extends ChangeNotifier {
           .update({"PRODUCTS": extraProductsMap});
     }
     
-    // ADD TO GLOBAL BILL MAP (Filter out cooler if it was added via coupon to avoid double listing)
-    if (hasCoolerCoupon) {
-      extraProductsMap.forEach((key, value) {
-        if (value['PRODUCT_ID'] != "1748939320824" &&
-            value['PRODUCT_ID'] != "1747819277742") {
-          productsMapToBills[key] = value;
-        }
-      });
-    } else {
-      productsMapToBills.addAll(extraProductsMap);
-    }
+    // ADD TO GLOBAL BILL MAP (Filter out the 'Coupon cooler' product to avoid listing it on the Tax Invoice)
+    extraProductsMap.forEach((key, value) {
+      final pName = value['NAME'].toString().toLowerCase().trim();
+      if (value['PRODUCT_ID'] != "1774249286458" && !(pName.contains("cooler") && pName.contains("coupon"))) {
+        productsMapToBills[key] = value;
+      }
+    });
     print("DEBUG: processExtraAgreement finished. Products: ${extraProductsMap.keys}");
   }
 
@@ -9627,11 +9648,20 @@ class SalesManProvider extends ChangeNotifier {
   int extraFiveGallonFacilityQty = 0;
   double extraFiveGallonTotalPrice = 0;
   double extraAgreementGrandTotal = 0;
-  List<ProductModel> getSelectedExtraAgreementItems() {
+  List<ProductModel> getSelectedExtraAgreementItems({bool isForInvoice = false}) {
     return salesExecutiveProvider.extraAgreementAccessoriesList
-        .where((e) => e.isSelected && e.salesCount != 0)
+        .where((e) =>
+            e.isSelected &&
+            e.salesCount != 0 &&
+            (!isForInvoice ||
+                (e.productId != "1774249286458" &&
+                    !(e.productName.toLowerCase().trim().contains("cooler") && 
+                      e.productName.toLowerCase().trim().contains("coupon")))))
         .toList();
   }
+
+  List<ProductModel> getSelectedExtraAgreementItemsForInvoice() =>
+      getSelectedExtraAgreementItems(isForInvoice: true);
 
   Future<void> incrementFiveGallonDeposit(
       BuildContext context, CustomerDetailsModel customerData) async {
@@ -17830,4 +17860,86 @@ class SalesManProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+
+  // Future<void> addProduct() async {
+  //   final db = FirebaseFirestore.instance;
+  //
+  //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //   Map<String, dynamic> productPrice = {
+  //     "Abu Dhabi": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 2,
+  //     },
+  //     "Ajman": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 2,
+  //     },
+  //     "Al Ain": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 1,
+  //     },
+  //     "Al Barsha": {
+  //       "PRICE": 10,
+  //       "OFFER_PRICE": 9,
+  //       "OFF_PRICE": 10,
+  //     },
+  //     "Al Test Region": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 9,
+  //       "OFF_PRICE": 10,
+  //     },
+  //     "Dubai": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 1,
+  //     },
+  //     "Ras al Kaima": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 0.79,
+  //       "OFF_PRICE": 21,
+  //     },
+  //     "RasalKaima": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 0.99,
+  //       "OFF_PRICE": 1,
+  //     },
+  //     "Sharjah": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 1,
+  //     },
+  //     "Test Region": {
+  //       "PRICE": 50,
+  //       "OFFER_PRICE": 9,
+  //       "OFF_PRICE": 50,
+  //     },
+  //   };
+  //   await db.collection("PRODUCTS").doc(docId).set({
+  //     "ADDED_BY": "user123",
+  //     "ADDED_BY_NAME": "Asif",
+  //     "ADDED_TIME": FieldValue.serverTimestamp(),
+  //     "DOC_ID": docId,
+  //
+  //     "PRODUCT_CATEGORY_ID": "1739006945144",
+  //     "PRODUCT_CATEGORY_NAME": "Accessories",
+  //     "PRODUCT_DESCRIPTION": "xcx",
+  //
+  //     "PRODUCT_ID": docId,
+  //     "PRODUCT_IMAGE": "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1773913106421.jpg?alt=media&token=a6a66e0e-4726-47d3-b5c4-938272224bbe",
+  //     "PRODUCT_IMAGE_BASE64": "base64string",
+  //     "PRODUCT_NAME": "Coupon cooler",
+  //
+  //     "PRODUCT_PRICE": productPrice,
+  //
+  //     "RETURN_PRODUCT_ID": "1747819226933",
+  //     "SUB_CATEGORY_ID": "1747810634647",
+  //     "SUB_CATEGORY_NAME": "Hot&CoolDispenser",
+  //   }, SetOptions(merge: true));
+  // }
+
 }

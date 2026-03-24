@@ -818,7 +818,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                         }
 
                                                         for (var item in salesManPro
-                                                            .getSelectedExtraAgreementItems()) {
+                                                            .getSelectedExtraAgreementItemsForInvoice()) {
                                                           if (item.plans ==
                                                               "Sale") {
                                                             tableItems.add(
@@ -2053,7 +2053,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                           );
                                                         }
                                                         for (var item in salesManPro
-                                                            .getSelectedExtraAgreementItems()) {
+                                                            .getSelectedExtraAgreementItemsForInvoice()) {
                                                           if (item.plans ==
                                                               "Sale") {
                                                             tableItems.add(
@@ -2845,7 +2845,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                               }
 
                                               for (var item in salesManPro
-                                                  .getSelectedExtraAgreementItems()) {
+                                                  .getSelectedExtraAgreementItemsForInvoice()) {
                                                 if (item.plans == "Sale") {
                                                   tableItems.add(
                                                     SalesTableItem(
@@ -4173,7 +4173,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                 );
                                               }
                                               for (var item in salesManPro
-                                                  .getSelectedExtraAgreementItems()) {
+                                                  .getSelectedExtraAgreementItemsForInvoice()) {
                                                 if (item.plans == "Sale") {
                                                   tableItems.add(
                                                     SalesTableItem(
@@ -4940,7 +4940,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                   );
                 }
 
-                for (var item in salesManPro.getSelectedExtraAgreementItems()) {
+                for (var item in salesManPro.getSelectedExtraAgreementItems(
+                    isForInvoice: false)) {
                   if (agreementPro.serviceAgreementCategory == "Extra") {
                     tableItems.add(
                       SalesTableItem(
