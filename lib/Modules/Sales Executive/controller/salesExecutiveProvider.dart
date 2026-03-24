@@ -20419,6 +20419,28 @@ class SalesExecutiveProvider with ChangeNotifier {
     print('Reset complete\n');
   }
 
+  void resetInvalidPricesForContinue() {
+    print('Resetting invalid prices for ALL products...');
+
+    for (var product in petBottleList) {
+      final originalPrice = product.editedPrice;
+      final minAllowed = originalPrice - 2;
+      final maxAllowed = originalPrice;
+
+      if (product.price < minAllowed || product.price > maxAllowed) {
+        print(
+            'Resetting ${product.productName}: ${product.price} → $originalPrice');
+
+        product.price = originalPrice;
+        product.priceController.text = originalPrice.toString();
+      }
+    }
+
+    notifyListeners();
+    print('Reset complete\n');
+  }
+
+
   // void resetInvalidPrices(CustomerDetailsModel customerData) {
   //   print('Resetting invalid prices for ALL products...');
   //
