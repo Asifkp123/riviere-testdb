@@ -3025,12 +3025,19 @@ class _CustomerSalesDetailsScreenState
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 itemCount: provider.petBottleList
-                                    .where((product) => product.focCount > 0)
+                                    .where((product) => product.focCount > 0 && product.focApprovalStatus == 'APPROVED')
                                     .toList()
                                     .length,
+                                // provider.petBottleList
+                                //     .where((product) => product.focCount > 0)
+                                //     .toList()
+                                //     .length,
                                 itemBuilder: (BuildContext contextFoc, int index) {
+                                  // final item = provider.petBottleList
+                                  //     .where((product) => product.focCount > 0)
+                                  //     .toList()[index];
                                   final item = provider.petBottleList
-                                      .where((product) => product.focCount > 0)
+                                      .where((product) => product.focCount > 0 && product.focApprovalStatus == 'APPROVED')
                                       .toList()[index];
 
                                   return Padding(

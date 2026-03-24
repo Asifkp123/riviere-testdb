@@ -547,31 +547,38 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       InkWell(
-                        onTap: () {
-                          serTech.toggleMarkDamage();
-                        },
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 16),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            color: blue2C3F,
-                            border: Border.all(
-                              color: Colors.transparent,
-                              width: 1,
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: "Mark Damage",
-                                fontSize: 14,
-                                fontweight: FontWeight.w500,
-                                color: whiteFFFF,
+                        onTap: serTech.selectedSpareParts.isNotEmpty ||
+                                serTech.isSparePartsOpen
+                            ? null
+                            : () => serTech.toggleMarkDamage(),
+                        child: Opacity(
+                          opacity: serTech.selectedSpareParts.isNotEmpty ||
+                                  serTech.isSparePartsOpen
+                              ? 0.4
+                              : 1.0,
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 16),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: blue2C3F,
+                              border: Border.all(
+                                color: Colors.transparent,
+                                width: 1,
                               ),
-                            ],
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "Mark Damage",
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                  color: whiteFFFF,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -675,40 +682,45 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
 
                     // ── Dropdown button ──
                     InkWell(
-                      onTap: () => serTech.toggleSparePartsDropdown(context),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 12, horizontal: 16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: blue2C3F,
-                          border:
-                              Border.all(color: Colors.transparent, width: 1),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              serTech.selectedSpareParts.isEmpty
-                                  ? "Spare Parts"
-                                  : "${serTech.selectedSpareParts.length} selected",
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: whiteFFFF,
+                      onTap: serTech.isDamageMarked
+                          ? null
+                          : () => serTech.toggleSparePartsDropdown(context),
+                      child: Opacity(
+                        opacity: serTech.isDamageMarked ? 0.4 : 1.0,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: blue2C3F,
+                            border:
+                                Border.all(color: Colors.transparent, width: 1),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                serTech.selectedSpareParts.isEmpty
+                                    ? "Spare Parts"
+                                    : "${serTech.selectedSpareParts.length} selected",
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: whiteFFFF,
+                                ),
                               ),
-                            ),
-                            AnimatedRotation(
-                              turns: serTech.isSparePartsOpen ? 0.5 : 0,
-                              duration: const Duration(milliseconds: 250),
-                              child: const Icon(
-                                Icons.keyboard_arrow_down,
-                                color: whiteFFFF,
-                                size: 20,
+                              AnimatedRotation(
+                                turns: serTech.isSparePartsOpen ? 0.5 : 0,
+                                duration: const Duration(milliseconds: 250),
+                                child: const Icon(
+                                  Icons.keyboard_arrow_down,
+                                  color: whiteFFFF,
+                                  size: 20,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -964,7 +976,6 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
 
             // --- Update / Submit Button ---
             Consumer<MainProvider>(builder: (context, mainPro, _) {
-              // Note: Ensure SerTechPro/serTech is accessible here via your provider
               return InkWell(
                 onTap: () async {
                   // 1. CHECK IF DAMAGE IS MARKED
@@ -1038,6 +1049,71 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
 
                   serviceReqPro.inProgressRequest(
                       request.serviceRequestId, request.serialNumber, eta);
+
+                  if (SerTechPro.selectedSpareParts.isNotEmpty) {
+                    final db = FirebaseFirestore.instance;
+                    print(
+                        "🔍 Total selected spare parts: ${SerTechPro.selectedSpareParts.length}");
+
+                    for (final entry in SerTechPro.selectedSpareParts) {
+                      final part = entry.key;
+                      final qty = entry.value;
+
+                      print("──────────────────────────────");
+                      print("🛒 Processing Part:");
+                      print("   product.productId  : ${part.productId}");
+                      print("   product.productName: ${part.productName}");
+                      print("   quantity           : $qty");
+                      print(
+                          "   serviceRequestId   : ${request.serviceRequestId}");
+                      print(
+                          "   Firestore Path     : SERVICE_REQUEST/${request.serviceRequestId}/SPARE_PARTS/${part.productId}");
+
+                      final sparePartDoc = await db
+                          .collection("SERVICE_REQUEST")
+                          .doc(request.serviceRequestId)
+                          .collection("SPARE_PARTS")
+                          .doc(part.productId)
+                          .get();
+
+                      print("   sparePartDoc.exists: ${sparePartDoc.exists}");
+                      if (sparePartDoc.exists) {
+                        print("   sparePartDoc data  : ${sparePartDoc.data()}");
+                      }
+
+                      if (sparePartDoc.exists) {
+                        final spareSaleId =
+                            DateTime.now().millisecondsSinceEpoch.toString();
+
+                        final spareSaleData = {
+                          "PRODUCT_ID": part.productId,
+                          "PRODUCT_NAME": part.productName,
+                          "QUANTITY": qty,
+                        };
+
+                        print("   SPARE_SALE docId   : $spareSaleId");
+                        print("   SPARE_SALE data    : $spareSaleData");
+                        print(
+                            "   SPARE_SALE Path    : SERVICE_REQUEST/${request.serviceRequestId}/SPARE_PARTS/${part.productId}/SPARE_SALE/$spareSaleId");
+
+                        await db
+                            .collection("SERVICE_REQUEST")
+                            .doc(request.serviceRequestId)
+                            .collection("SPARE_PARTS")
+                            .doc(part.productId)
+                            .collection("SPARE_SALE")
+                            .doc(spareSaleId)
+                            .set(spareSaleData);
+
+                        print(
+                            "✅ SPARE_SALE added for: ${part.productName} x$qty");
+                      } else {
+                        print(
+                            "❌ Product not found in SPARE_PARTS: ${part.productId}");
+                      }
+                      print("──────────────────────────────");
+                    }
+                  }
                   finish(context);
                 },
                 child: Container(
