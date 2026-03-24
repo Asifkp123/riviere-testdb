@@ -90,6 +90,7 @@ import 'Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 
+import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';

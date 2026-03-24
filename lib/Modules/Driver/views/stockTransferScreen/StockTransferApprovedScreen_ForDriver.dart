@@ -148,7 +148,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
             sizedBoxHT10,
             // loaded list..........
             sizedBoxHT20,
-            value1.filteredApprovedLoadedAndUnloadedList.isEmpty
+            value1.filteredApprovedLoadedAndUnloadedList.isEmpty&&value1.driverCouponApprovedList.isEmpty
                 ? Center(child: Text("Approve list empty"))
                 : ListView.separated(
                     shrinkWrap: true,
@@ -323,7 +323,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: "From: ${transfer.addedByType ?? 'N/A'}",
+                                text: "From: ${transfer.addedByType ?? 'N/A'} - ${transfer.type ?? 'N/A'}",
                                 fontSize: font16,
                                 fontweight: wt500,
                               ),
