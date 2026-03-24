@@ -1945,7 +1945,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                         clipBehavior: Clip.hardEdge,
                         child: value.isExpanded
                             ? value.loaderBool
-                                ? const Center(
+                                ?const Center(
                                     child: CircularProgressIndicator(
                                         color: blue2C3F),
                                   )
@@ -4820,7 +4820,10 @@ Widget _buildItemsTable(
               };
             }
             final double productFoc = (item['FOC'] ?? 0).toDouble();
-            if (productFoc > 0 && (item['CATEGORY'] ?? '') == 'Pet Bottles') {
+            final String category = (item['CATEGORY'] ?? '').toString();
+
+            if (productFoc > 0 &&   (category.toLowerCase() == 'pet bottles' ||
+                category.toLowerCase() == 'others')) {
               final focKey = '$itemName-FOC';
               if (groupedData.containsKey(focKey)) {
                 groupedData[focKey]!['qty'] += productFoc;
