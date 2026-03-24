@@ -2439,7 +2439,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
 
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
-    if (isCreditCustomer) {
+    if (isCreditCustomer&&fromWhere == "NEW") {
       enquiryMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
       enquiryMap["HEAD_CASHIER_APPROVAL"] = "PENDING";
     }
@@ -4725,6 +4725,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Add accessories products
     for (var accessories
         in accessoriesList.where((product) => product.isSelected).toList()) {
+      final bool isCouponCooler = accessories.productId == "1774249286458" ||
+          (accessories.productName.toLowerCase().contains("cooler") &&
+              accessories.productName.toLowerCase().contains("coupon"));
+      if (isCouponCooler) continue;
+
       productsMap[accessories.productName] = {
         'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': accessories.productId,

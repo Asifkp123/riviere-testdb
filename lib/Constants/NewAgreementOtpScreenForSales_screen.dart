@@ -402,14 +402,19 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   'amount': amount,
                                 };
 
+                                final bool isCouponCooler = value.productId == "1774249286458" || (value.productName.toLowerCase().contains("cooler") && value.productName.toLowerCase().contains("coupon"));
                                 if (value.productCategory == "Accessories") {
                                   if (value.plans == 'Sale') {
-                                    items.add(item);
+                                    if (!isCouponCooler) {
+                                      items.add(item);
+                                    }
                                   } else {
                                     agreementItems.add(item);
                                   }
                                 } else {
-                                  items.add(item);
+                                  if (!isCouponCooler) {
+                                    items.add(item);
+                                  }
                                 }
                               });
                             }
@@ -417,14 +422,15 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             if (customerDetailsModel.products.isNotEmpty) {
                               customerDetailsModel.products.forEach((key, value) {
 
-                                if (value.productCategory == "Accessories" && value.plans == 'Sale') {
+                                final bool isCouponCooler = value.productId == "1774249286458" || (value.productName.toLowerCase().contains("cooler") && value.productName.toLowerCase().contains("coupon"));
+                                if ((value.productCategory == "Accessories" || isCouponCooler) && value.plans == 'Sale') {
 
                                   final item = {
                                     'name': value.productName,
                                     'type': value.plans,
                                     'quantity': value.quantity,
-                                    'rate': value.price?.toString(),
-                                    'amount': (value.price * value.quantity).toString(),
+                                    'rate': isCouponCooler ? '0.0' : value.price?.toString(),
+                                    'amount': isCouponCooler ? '0.0' : (value.price * value.quantity).toString(),
                                   };
 
                                   agreementItems.add(item);
