@@ -747,6 +747,18 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                     style: const TextStyle(
                                         color: Colors.grey, fontSize: 12),
                                   ),
+                                  const SizedBox(height: 4),
+                                  Consumer<ServiceTechProvider>(
+                                    builder: (context, serTech, _) {
+                                      if (serTech.fetchedSaleDate == null)
+                                        return const SizedBox.shrink();
+                                      return Text(
+                                        'Purchased on : ${DateFormat('dd-MM-yyyy').format(serTech.fetchedSaleDate!)}',
+                                        style: const TextStyle(
+                                            color: Colors.grey, fontSize: 11),
+                                      );
+                                    },
+                                  ),
                                 ],
                               ),
                             ),

@@ -4335,10 +4335,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               ],
                             ),
                           ),
-                        if ((widget.customerData.approvedMarketingFocBottles ??
-                                    0) >
-                                0 ||
+                        if (
+                        ((widget.customerData.approvedMarketingFocBottles ??
+                                    0) > 0 ||
                             (widget.customerData.extraRequestedMFOCCount ?? 0) >
+                                0)&&
+                            (int.tryParse(
+                                salesmanPro.mFocSelectedCountCT.text) ??
+                                0) >
                                 0)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
