@@ -4877,6 +4877,7 @@ class SalesManProvider extends ChangeNotifier {
 
   List<ProductModel> petBottlesWithTissueList = [];
   fetchPetBottlesAndTissue() {
+    print("ca;;ed");
     petBottlesWithTissueList.clear();
     petBottlesWithTissueList = salesExecutiveProvider.productsList
         .where((item) =>
