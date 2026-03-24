@@ -373,6 +373,8 @@ class CustomerScreen extends StatelessWidget {
           const SizedBox(width: 15),
           SearchButton(onTap: () {
             adminPro.fetchInitialCustomersDetailsReport(
+              status: adminPro.selectedCustomerStatus!=''?adminPro.selectedCustomerStatus:null,
+
               fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
 
               foc: adminPro.selectedFocForReport,
@@ -491,6 +493,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 onSelected: (_) async {
                   dbProvider.setSelectedCity(region.regionName);
                   await dbProvider.fetchInitialCustomersDetailsReport(
+
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+
                     fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
 
                     foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
@@ -536,6 +541,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                 if (selection != null) {
                   dbProvider.setSelectedRouteForCustomerReport(selection);
                   await dbProvider.fetchInitialCustomersDetailsReport(
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+
                     fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
 
                     foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
@@ -570,6 +577,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   dbProvider
                       .setSelecteedCustomerTypeForCustomerReport(selection);
                   await dbProvider.fetchInitialCustomersDetailsReport(
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
                     fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
 
                     foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
@@ -586,6 +594,45 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   );
                 }
               },
+            ),
+
+            const SizedBox(width: 15),
+            CustomDropdownButton(
+              width: 130,
+              options: const [
+                'Active',
+                'InActive',
+                'onVacation',
+              ],
+              onSelected: (String? selection) async {
+                if (selection != null) {
+                  dbProvider.setSelectedCustomerStatus(
+                      selection);
+                  await dbProvider.fetchInitialCustomersDetailsReport(
+                    status: selection!=''?selection:null,
+                    fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+
+                    foc: dbProvider.selectedFocForReport! != "FOC"? dbProvider.selectedFocForReport:null,
+                    mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
+                    queryText: dbProvider.searchCustomerController.text,
+                    regionQuery: dbProvider.selectedCity != "All"
+                        ? dbProvider.selectedCity
+                        : null,
+                    routeNumber:
+                    dbProvider.selectedRouteNoForReport != "Route"
+                        ? dbProvider.selectedRouteNoForReport
+                        : null,
+                    customerTypeQuery:
+                    dbProvider.selectedCustomerTypeForReport !=
+                        "Customer Type"
+                        ? dbProvider.selectedCustomerTypeForReport
+                        : null,
+
+                  );
+                }
+              },
+              initialValue: dbProvider.selectedCustomerStatus,
+              hintText:'Status',
             ),
             const SizedBox(width: 15),
             Container(
@@ -622,6 +669,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
 
 
                       await dbProvider.fetchInitialCustomersDetailsReport(
+                        status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+
                         fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
 
                         foc: selection != "FOC"?selection:null,
@@ -679,6 +728,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
 
                       await dbProvider.fetchInitialCustomersDetailsReport(
                         fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+                        status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
 
                         mFoc: selection != "MFOC"?selection:null,
                         foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
@@ -706,6 +756,7 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                   adminPro.setPetBottle();
                   adminPro.fetchInitialCustomersDetailsReport(
                     fromPetBottle: "Yes",
+                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
 
                     foc: adminPro.selectedFocForReport,
                     mFoc: adminPro.selectedMFocForReport,
@@ -830,6 +881,8 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
             provider.fetchCustomersDetailsAtPage(
               pageIndex,
               fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
+              status: provider.selectedCustomerStatus!=''?provider.selectedCustomerStatus:null,
+              queryText: provider.searchCustomerController.text,
 
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,
@@ -842,6 +895,7 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
             provider.fetchCustomersDetailsAtPage(
               provider.customersCurrentPageIndex - 1,
               fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
+              status: provider.selectedCustomerStatus!=''?provider.selectedCustomerStatus:null,
 
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,
@@ -849,13 +903,15 @@ class PaginationCustomerDetailsWidget extends StatelessWidget {
               regionQuery: provider.selectedCity,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
 
-              // queryText: provider.searchControllerforCustomerReport.text,
+              queryText: provider.searchCustomerController.text,
             );
           },
           onNextPage: (callType) {
             provider.fetchCustomersDetailsAtPage(
               provider.customersCurrentPageIndex + 1,
               fromPetBottle:provider.isPetBottleFilterClicked?"Yes":null,
+              status: provider.selectedCustomerStatus!=''?provider.selectedCustomerStatus:null,
+              queryText: provider.searchCustomerController.text,
 
               foc: provider.selectedFocForReport,
               mFoc: provider.selectedMFocForReport,

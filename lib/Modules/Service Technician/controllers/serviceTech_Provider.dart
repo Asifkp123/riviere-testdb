@@ -65,6 +65,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Constants/myColors.dart';
@@ -408,6 +409,118 @@ class ServiceTechProvider with ChangeNotifier {
 
   void setDamageSubmitting(bool value) {
     _isDamageSubmitting = value;
+    notifyListeners();
+  }
+
+  /// ── Fields ──
+  List<techProductModel> sparePartsList = [];
+  Map<String, int> _selectedSparePartsQty = {};
+  Map<String, int> get selectedSparePartsQty => _selectedSparePartsQty;
+
+  List<MapEntry<techProductModel, int>> get selectedSpareParts {
+    List<MapEntry<techProductModel, int>> result = [];
+    for (final entry in _selectedSparePartsQty.entries) {
+      try {
+        final product = sparePartsList.firstWhere(
+          (p) => p.productId == entry.key,
+        );
+        result.add(MapEntry(product, entry.value));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  bool isSparePartsOpen = false;
+  bool isLoadingSpares = false;
+  String? sparePartsError;
+
+  void toggleSparePartsDropdown(BuildContext context) {
+    isSparePartsOpen = !isSparePartsOpen;
+    notifyListeners();
+    if (isSparePartsOpen && sparePartsList.isEmpty) {
+      fetchSpareParts(context);
+    }
+  }
+
+  Future<void> fetchSpareParts(BuildContext context) async {
+    isLoadingSpares = true;
+    sparePartsError = null;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final technicianRegionId = prefs.getString('regionId') ?? '';
+
+      final stockSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
+          .where('REGION_ID', isEqualTo: technicianRegionId)
+          .limit(1)
+          .get();
+
+      if (stockSnapshot.docs.isEmpty) {
+        sparePartsError = 'No warehouse found for your region.';
+        isLoadingSpares = false;
+        notifyListeners();
+        return;
+      }
+
+      final stockDocId = stockSnapshot.docs.first.id;
+
+      final productsSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockDocId)
+          .collection('PRODUCTS')
+          .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Spare Parts')
+          .get();
+
+      sparePartsList = productsSnapshot.docs
+          .map((doc) => techProductModel.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      sparePartsError = 'Failed to load spare parts: $e';
+    } finally {
+      isLoadingSpares = false;
+      notifyListeners();
+    }
+  }
+
+  void incrementSparePart(BuildContext context, techProductModel product) {
+    final currentQty = _selectedSparePartsQty[product.productId] ?? 0;
+    if (currentQty >= product.stock) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text('${product.productName} — only ${product.stock} in stock.'),
+          backgroundColor: Colors.red.shade600,
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      return;
+    }
+    _selectedSparePartsQty[product.productId] = currentQty + 1;
+    notifyListeners();
+  }
+
+  void decrementSparePart(techProductModel product) {
+    final currentQty = _selectedSparePartsQty[product.productId] ?? 0;
+    if (currentQty <= 1) {
+      _selectedSparePartsQty.remove(product.productId);
+    } else {
+      _selectedSparePartsQty[product.productId] = currentQty - 1;
+    }
+    notifyListeners();
+  }
+
+  void removeSparePart(techProductModel product) {
+    _selectedSparePartsQty.remove(product.productId);
+    notifyListeners();
+  }
+
+  void clearSparePartsSelection() {
+    _selectedSparePartsQty.clear();
     notifyListeners();
   }
 

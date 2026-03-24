@@ -225,6 +225,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String serviceRequestId = key; // Firestore auto-ID
       Blob? serviceProductImage;
       // Upload photo if it exists and URL is empty
+
+      QuerySnapshot sparePartsSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Spare Parts")
+          .get();
+
+      print("Spare parts fetched: ${sparePartsSnapshot.docs.length}");
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
           await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
@@ -288,6 +295,25 @@ class Servicerequestcontrollers extends ChangeNotifier {
         ...serviceRequestMap,
         ...blobMap,
       }, SetOptions(merge: true));
+
+      for (var doc in sparePartsSnapshot.docs) {
+        Map<String, dynamic> productData = doc.data() as Map<String, dynamic>;
+        String productId = doc.id; // Product ID as document ID
+
+        Map<String, dynamic> filteredProductData = Map.from(productData)
+          ..remove("PRODUCT_PRICE");
+
+        await db
+            .collection("SERVICE_REQUEST")
+            .doc(key)
+            .collection("SPARE_PARTS")
+            .doc(productId)
+            .set(filteredProductData);
+
+        print("Spare part added: $productId");
+      }
+
+      print("All spare parts added to sub-collection.");
 
       await db.collection("CUSTOMERS").doc(customerId).update({
         "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
@@ -1328,7 +1354,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     String serialNumber,
     DateTime eta,
   ) async {
-    // Update local list
+    // ── Update local list ──
     final index =
         allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
     if (index != -1) {
@@ -1344,23 +1370,26 @@ class Servicerequestcontrollers extends ChangeNotifier {
     final userId = prefs.getString('userId') ?? "Unknown";
     final userName = prefs.getString('userName') ?? "Unknown";
     final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
-    // Update SERVICE_REQUEST document
+    final technicianRegionId = prefs.getString('regionId') ?? '';
+
+    // ── Update SERVICE_REQUEST document ──
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'REQUEST_STATUS': 'IN_PROGRESS',
       'IN_PROGRESS_USER_ID': userId,
       'IN_PROGRESS_USER_NAME': userName,
       'IN_PROGRESS_USER_PHONE': userPhone,
-      'INPROGRESS_TIMESTAMP':
-          FieldValue.serverTimestamp(), // when status changed
-      'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta), // target ETA
-      'STATUS_DATE': Timestamp.fromDate(eta), // target ETA
+      'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),
+      'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta),
+      'STATUS_DATE': Timestamp.fromDate(eta),
     }, SetOptions(merge: true));
 
-    // Update SERIAL_NUMBER collection
+    print("✅ SERVICE_REQUEST updated to IN_PROGRESS: $requestId");
+
+    // ── Update SERIAL_NUMBER collection ──
     final querySnapshot = await db
         .collection("SERIAL_NUMBER")
         .where("SERIAL_NUMBER", isEqualTo: serialNumber)
-        .limit(1) // optimization: only need first match
+        .limit(1)
         .get();
 
     if (querySnapshot.docs.isNotEmpty) {
@@ -1369,10 +1398,199 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "STATUS": "IN_PROGRESS",
         "INPROGRESS_TIMESTAMP": FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+      print("✅ SERIAL_NUMBER updated: $docId");
     }
 
-    // Notify UI after Firestore update
+    // ── SPARE_PARTS sub-collection → SPARE_SALE add + stock deduct ──
+    print("🔍 Checking SPARE_PARTS sub-collection for requestId: $requestId");
+
+    final sparePartsSnapshot = await db
+        .collection("SERVICE_REQUEST")
+        .doc(requestId)
+        .collection("SPARE_PARTS")
+        .get();
+
+    print("🔍 SPARE_PARTS docs found: ${sparePartsSnapshot.docs.length}");
+
+    // Collect spare parts used in this request for stock deduction
+    final List<Map<String, dynamic>> usedSpareParts = [];
+
+    for (final sparePartDoc in sparePartsSnapshot.docs) {
+      final sparePartId = sparePartDoc.id;
+      final sparePartData = sparePartDoc.data();
+
+      print("──────────────────────────────────────");
+      print("📦 SPARE_PARTS doc: $sparePartId");
+      print("   data: $sparePartData");
+
+      // ── Fetch SPARE_SALE sub-collection inside this SPARE_PARTS doc ──
+      final spareSaleSnapshot = await db
+          .collection("SERVICE_REQUEST")
+          .doc(requestId)
+          .collection("SPARE_PARTS")
+          .doc(sparePartId)
+          .collection("SPARE_SALE")
+          .get();
+
+      print("   SPARE_SALE docs found: ${spareSaleSnapshot.docs.length}");
+
+      // ── Calculate total quantity from all SPARE_SALE docs ──
+      int totalQty = 0;
+      for (final spareSaleDoc in spareSaleSnapshot.docs) {
+        final saleData = spareSaleDoc.data();
+        final qty = (saleData['QUANTITY'] ?? 0) as int;
+        totalQty += qty;
+
+        print("   📄 SPARE_SALE doc: ${spareSaleDoc.id}");
+        print("      PRODUCT_ID  : ${saleData['PRODUCT_ID']}");
+        print("      PRODUCT_NAME: ${saleData['PRODUCT_NAME']}");
+        print("      QUANTITY    : $qty");
+      }
+
+      if (totalQty > 0) {
+        print(
+            "   ✅ Total QUANTITY for $sparePartId: $totalQty → deducting stock");
+
+        usedSpareParts.add({
+          'PRODUCT_ID': sparePartId,
+          'PRODUCT_NAME': sparePartData['PRODUCT_NAME'] ?? '',
+          'QUANTITY': totalQty,
+        });
+      } else {
+        print("   ⚠️ No SPARE_SALE found or quantity is 0 for: $sparePartId");
+      }
+
+      print("──────────────────────────────────────");
+    }
+
+    // ── Deduct stock for used spare parts ──
+    if (usedSpareParts.isNotEmpty) {
+      print("🔧 Deducting stock for ${usedSpareParts.length} spare parts...");
+      await _deductSparePartsStock(
+        spareParts: usedSpareParts,
+        technicianRegionId: technicianRegionId,
+        currentRequestId: requestId,
+      );
+      print("✅ Stock deduction complete.");
+    } else {
+      print("ℹ️ No spare parts to deduct stock for.");
+    }
+
     notifyListeners();
+  }
+
+  Future<void> _deductSparePartsStock({
+    required List<Map<String, dynamic>> spareParts,
+    required String technicianRegionId,
+    required String currentRequestId,
+  }) async {
+    try {
+      print("🔧 _deductSparePartsStock started");
+      print("   technicianRegionId: $technicianRegionId");
+      print("   currentRequestId  : $currentRequestId");
+      print("   spareParts count  : ${spareParts.length}");
+
+      // ── Step 1: IN total per product from STOCK_TRANSFER ──
+      final inSnapshot = await db
+          .collection('STOCK_TRANSFER')
+          .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
+          .where('REGION_ID', isEqualTo: technicianRegionId)
+          .get();
+
+      final Map<String, int> inTotals = {};
+      for (final doc in inSnapshot.docs) {
+        for (final p in List.from(doc.data()['OTHER_PRODUCTS'] ?? [])) {
+          if (p['productCategory'] == 'Spare Parts') {
+            final pid = p['productId'] as String? ?? '';
+            inTotals[pid] =
+                (inTotals[pid] ?? 0) + ((p['quantity'] ?? 0) as int);
+          }
+        }
+      }
+      print("🔍 inTotals: $inTotals");
+
+      // ── Step 2: OUT total per product from STOCK_TRANSFER ──
+      final outSnapshot = await db
+          .collection('STOCK_TRANSFER')
+          .where('INVENTORY_STATUS', isEqualTo: 'OUT')
+          .where('REGION_ID', isEqualTo: technicianRegionId)
+          .get();
+
+      final Map<String, int> outTotals = {};
+      for (final doc in outSnapshot.docs) {
+        for (final p in List.from(doc.data()['OTHER_PRODUCTS'] ?? [])) {
+          if (p['productCategory'] == 'Spare Parts') {
+            final pid = p['productId'] as String? ?? '';
+            outTotals[pid] =
+                (outTotals[pid] ?? 0) + ((p['quantity'] ?? 0) as int);
+          }
+        }
+      }
+      print("🔍 outTotals: $outTotals");
+
+      // ── Step 3: Update STOCKS WAREHOUSE ──
+      final stockSnapshot = await db
+          .collection('STOCKS')
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
+          .where('REGION_ID', isEqualTo: technicianRegionId)
+          .limit(1)
+          .get();
+
+      if (stockSnapshot.docs.isEmpty) {
+        print(
+            "⚠️ No WAREHOUSE STOCKS doc found for region: $technicianRegionId");
+        return;
+      }
+
+      final stockDocId = stockSnapshot.docs.first.id;
+      print("✅ STOCKS doc found: $stockDocId");
+
+      for (final sparePart in spareParts) {
+        final pid = sparePart['PRODUCT_ID'] as String;
+        final selectedQty = sparePart['QUANTITY'] as int;
+
+        // ── Calculate actual remaining stock ──
+        final actualRemaining =
+            (inTotals[pid] ?? 0) - (outTotals[pid] ?? 0) - selectedQty;
+
+        final newStock = actualRemaining.clamp(0, 999999);
+
+        print("──────────────────────────────────────");
+        print("🔸 Product    : ${sparePart['PRODUCT_NAME']}");
+        print("   PRODUCT_ID : $pid");
+        print("   IN         : ${inTotals[pid] ?? 0}");
+        print("   OUT        : ${outTotals[pid] ?? 0}");
+        print("   This Req   : $selectedQty");
+        print("   New Stock  : $newStock");
+        print("──────────────────────────────────────");
+
+        final productSnapshot = await db
+            .collection('STOCKS')
+            .doc(stockDocId)
+            .collection('PRODUCTS')
+            .where('PRODUCT_ID', isEqualTo: pid)
+            .limit(1)
+            .get();
+
+        if (productSnapshot.docs.isNotEmpty) {
+          await db
+              .collection('STOCKS')
+              .doc(stockDocId)
+              .collection('PRODUCTS')
+              .doc(productSnapshot.docs.first.id)
+              .update({'STOCK': newStock});
+
+          print("✅ Stock updated: ${sparePart['PRODUCT_NAME']} → $newStock");
+        } else {
+          print("⚠️ Product not found in STOCKS: $pid");
+        }
+      }
+
+      print("✅ _deductSparePartsStock completed.");
+    } catch (e, stackTrace) {
+      print("❌ Error in _deductSparePartsStock: $e");
+      print("   StackTrace: $stackTrace");
+    }
   }
 
   Future<void> awaitApprovalRequest(String requestId) async {
@@ -1449,6 +1667,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     final userId = prefs.getString('userId') ?? "Unknown";
     final userName = prefs.getString('userName') ?? "Unknown";
     final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
+
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICED',
       'SERVICED_USER_ID': userId,
@@ -3112,7 +3331,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> updateFinishServiceByDate(String requestId, DateTime selectedDate) async {
+  Future<void> updateFinishServiceByDate(
+      String requestId, DateTime selectedDate) async {
     try {
       await db.collection("SERVICE_REQUEST").doc(requestId).update({
         "FINISH_SERVICE_BY": Timestamp.fromDate(selectedDate),
@@ -3124,39 +3344,112 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   bool isLoadingDamageReport = false;
+  bool isLoadingMoreDamageReport = false;
   List<ServiceReport> damageReportList = [];
   List<ServiceReport> filterDamageReports = [];
+
+  DocumentSnapshot? damageReportLastDocument;
+  bool damageReportHasMore = true;
+  final int damageReportPageSize = 25;
+  DateTime? _damageStartDate;
+  DateTime? _damageEndDate;
+  String? _damageRegionId;
 
   Future<void> fetchDamageReport(
       String regionId, DateTime startDate, DateTime endDate) async {
     isLoadingDamageReport = true;
     damageReportList.clear();
     filterDamageReports.clear();
-    print("regionId $regionId");
+    damageReportLastDocument = null;
+    damageReportHasMore = true;
 
-    final reportQuery = await db
-        .collection("SERVICE_REQUEST")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("REQUEST_STATUS", whereIn: ["DAMAGE"])
-        .where("STATUS_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("STATUS_DATE", isLessThanOrEqualTo: endDate)
-        .get();
+    _damageRegionId = regionId;
+    _damageStartDate = startDate;
+    _damageEndDate = endDate;
 
-    if (reportQuery.docs.isNotEmpty) {
-      damageReportList.clear();
-      filterDamageReports.clear();
-      for (var doc in reportQuery.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        final reportModel = ServiceReport.fromMap(data);
-        damageReportList.add(reportModel);
+    notifyListeners();
+
+    try {
+      final reportQuery = await db
+          .collection("SERVICE_REQUEST")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("REQUEST_STATUS", whereIn: ["DAMAGE"])
+          .where("CREATED_AT", isGreaterThanOrEqualTo: startDate)
+          .where("CREATED_AT", isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .limit(damageReportPageSize)
+          .get();
+
+      if (reportQuery.docs.isNotEmpty) {
+        for (var doc in reportQuery.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          damageReportList.add(ServiceReport.fromMap(data));
+        }
+        filterDamageReports = List.from(damageReportList);
+        damageReportLastDocument = reportQuery.docs.last;
+
+        damageReportHasMore = reportQuery.docs.length == damageReportPageSize;
+      } else {
+        damageReportHasMore = false;
       }
-      filterDamageReports = damageReportList;
-      isLoadingDamageReport = false;
-      notifyListeners();
-    } else {
+    } catch (e) {
+      print("❌ fetchDamageReport Error: $e");
+    } finally {
       isLoadingDamageReport = false;
       notifyListeners();
     }
+  }
+
+  Future<void> loadMoreDamageReports() async {
+    if (isLoadingMoreDamageReport || !damageReportHasMore) return;
+    if (damageReportLastDocument == null) return;
+
+    isLoadingMoreDamageReport = true;
+    notifyListeners();
+
+    try {
+      final reportQuery = await db
+          .collection("SERVICE_REQUEST")
+          .where("REGION_ID", isEqualTo: _damageRegionId)
+          .where("REQUEST_STATUS", whereIn: ["DAMAGE"])
+          .where("CREATED_AT", isGreaterThanOrEqualTo: _damageStartDate)
+          .where("CREATED_AT", isLessThanOrEqualTo: _damageEndDate)
+          .orderBy("CREATED_AT", descending: true)
+          .limit(damageReportPageSize)
+          .startAfterDocument(damageReportLastDocument!)
+          .get();
+
+      if (reportQuery.docs.isNotEmpty) {
+        for (var doc in reportQuery.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          damageReportList.add(ServiceReport.fromMap(data));
+        }
+        filterDamageReports = List.from(damageReportList);
+        damageReportLastDocument = reportQuery.docs.last;
+        damageReportHasMore = reportQuery.docs.length == damageReportPageSize;
+      } else {
+        damageReportHasMore = false;
+      }
+    } catch (e) {
+      print("❌ loadMoreDamageReports Error: $e");
+    } finally {
+      isLoadingMoreDamageReport = false;
+      notifyListeners();
+    }
+  }
+
+  void searchDamageReports(String text) {
+    if (text.isEmpty) {
+      filterDamageReports = List.from(damageReportList);
+    } else {
+      filterDamageReports = damageReportList
+          .where((element) =>
+              element.serialNumber.toLowerCase().contains(text.toLowerCase()) ||
+              element.customer.toLowerCase().contains(text.toLowerCase()) ||
+              element.route.toLowerCase().contains(text.toLowerCase()))
+          .toList();
+    }
+    notifyListeners();
   }
 }
 

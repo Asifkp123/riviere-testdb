@@ -253,6 +253,7 @@ class ProductDetailsScreen extends StatelessWidget {
                               SizedBox(width: 200,),
                               InkWell(
                                 onTap: () {
+                                  value.selectedProductImage=null;
                                   callNext(ProductEditPage(
                                     productPrice: productPrice,
                                     productImage: productImage,

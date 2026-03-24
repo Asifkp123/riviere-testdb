@@ -541,6 +541,13 @@ class _CompletedSalesDetailsScreenState
                                                       salesManPro
                                                           .agreementLoaderAt(
                                                               index, true);
+                                                      // Fetch full products list from agreement (includes hidden billing items like Coupon cooler)
+                                                      final agreementProds = await salesManPro.fetchAgreementProducts(summary.agreementId);
+                                                      if (agreementProds.isNotEmpty) {
+                                                        agreementProds.forEach((pKey, pValue) {
+                                                          summary.products[pKey] = ProductsModel.fromMap(pValue as Map<String, dynamic>);
+                                                        });
+                                                      }
                                                       await ServiceAgreementsPdfExportInDb
                                                           .shareServiceAgreementForCompletedSale(
                                                         agreementType: summary
@@ -636,6 +643,13 @@ class _CompletedSalesDetailsScreenState
                                                       salesManPro
                                                           .viewAgreementLoaderAt(
                                                               index, true);
+                                                      // Fetch full products list from agreement (includes hidden billing items like Coupon cooler)
+                                                      final agreementProdsView = await salesManPro.fetchAgreementProducts(summary.agreementId);
+                                                      if (agreementProdsView.isNotEmpty) {
+                                                        agreementProdsView.forEach((pKey, pValue) {
+                                                          summary.products[pKey] = ProductsModel.fromMap(pValue as Map<String, dynamic>);
+                                                        });
+                                                      }
                                                       final pdfBytes =
                                                           await ServiceAgreementsPdfExportInDb
                                                               .previewServiceAgreementForCompletedSale(
@@ -1305,11 +1319,13 @@ class _CompletedSalesDetailsScreenState
                                                         '${item.productName}(${item.quantity})',
                                                     fontSize: font13,
                                                   ),
-                                                  Text_Widget(
-                                                    text:
-                                                        '${item.price * item.quantity} AED',
-                                                    fontSize: font13,
-                                                  )
+                                                  (item.productName.toLowerCase().contains("cooler") && item.productName.toLowerCase().contains("coupon"))
+                                                      ? const SizedBox.shrink()
+                                                      : Text_Widget(
+                                                          text:
+                                                              '${item.price * item.quantity} AED',
+                                                          fontSize: font13,
+                                                        )
                                                 ],
                                               );
                                             }),
@@ -1471,8 +1487,10 @@ class _CompletedSalesDetailsScreenState
                                                   .toLowerCase()
                                                   .contains("tissue");
 
+                                              bool isCouponCooler = item.productName.toLowerCase().contains("cooler") && item.productName.toLowerCase().contains("coupon");
                                               // Calculate price: Show price for Sale plan, tissue, or Facility (for LOST agreements)
                                               double displayPrice = 0.0;
+                                              if (isCouponCooler) { displayPrice = 0.0; } else 
                                               if (summary.agreementType ==
                                                   "LOST") {
                                                 displayPrice = item.plans ==
@@ -1501,12 +1519,12 @@ class _CompletedSalesDetailsScreenState
                                                           '${item.productName}(${item.quantity})',
                                                       fontSize: font13,
                                                     ),
-                                                    Text_Widget(
-                                                      text: displayPrice > 0
-                                                          ? '${displayPrice.toStringAsFixed(2)} AED'
-                                                          : "0 AED",
-                                                      fontSize: font13,
-                                                    )
+                                                     isCouponCooler ? const SizedBox.shrink() : Text_Widget(
+                                                       text: displayPrice > 0
+                                                           ? '${displayPrice.toStringAsFixed(2)} AED'
+                                                           : "0 AED",
+                                                       fontSize: font13,
+                                                     )
                                                   ],
                                                 ),
                                               );
@@ -2217,17 +2235,30 @@ class _CompletedSalesDetailsScreenState
                               fetchedCustomerDetails.customerId,
                             );
 
+                            final totalMFocBottle =
+                            await salesmanPro.todayBalanceMarketingFocBottles(
+                              staffRouteId.first,
+                              fetchedCustomerDetails.customerId,
+                            );
+
                             int balanceFoc =
                                 fetchedCustomerDetails.focBottlesCount! -
                                     totalFocBottle;
+
+                            int balanceMFoc =
+                                fetchedCustomerDetails.marketingFocBottlesCount! -
+                                    totalMFocBottle;
+
                             balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
 
                             final updatedCustomerDetails =
                                 fetchedCustomerDetails.copyWith(
                               dsrBottles: balanceDsr,
                               approvedFocBottles: balanceFoc,
+                                  approvedMarketingFocBottles: balanceMFoc
                             );
 
+                            print('${updatedCustomerDetails.approvedFocBottles} KRFKRMFRKMF ');
                             salesExecutivePro.clearQrControllers();
                             salesExecutivePro
                                 .checkStockAvailable(staffRouteId.first);

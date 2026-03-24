@@ -98,7 +98,7 @@ class ClearanceForm extends StatelessWidget {
                     onChanged: (val) => prov.setRoute(val),
                   ),
                   const SizedBox(height: 40),
-                  _buildSubmitButton(context, prov, "customer"),
+                  _buildSubmitButton(context, prov, "customers"),
                 ]
 
                 /// ✅ STOCK & SALE CLEAR (EXISTING UI)
@@ -277,7 +277,7 @@ class ClearanceForm extends StatelessWidget {
     // Check if a selection has been made
     bool isSelectionMade;
 
-    if (tabName == "customer") {
+    if (tabName == "customers") {
       isSelectionMade = prov.selectedRouteId != null;
     } else {
       isSelectionMade =

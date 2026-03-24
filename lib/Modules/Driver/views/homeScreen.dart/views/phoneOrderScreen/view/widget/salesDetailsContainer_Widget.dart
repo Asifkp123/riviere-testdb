@@ -2268,7 +2268,7 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                         buildSelectableComplaintType('Other'),
                       ],
                     ),
-                    if (isReplacementSelected) ...[
+                    if (isReplacementSelected || isQualitySelected) ...[
                       sizedBoxHT10,
                       const Text_Widget(text: 'Select Replacement Product', fontSize: 11),
                       sizedBoxHT10,
@@ -2282,7 +2282,7 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                                   selectedBottleProductId = exe.fiveGallonList.isNotEmpty
                                       ? exe.fiveGallonList.first.productId
                                       : '';
-                                  print("productid,,,,,,,,,,,,,,," + selectedBottleProductId);
+                                  print("productid,,,,,,,,,,,,,,,iiiii${exe.fiveGallonList.length}" + selectedBottleProductId);
                                 });
                               },
                               child: Container(
@@ -2380,6 +2380,7 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                             ),
                           ],
                         ),
+                      if(isReplacementSelected)
                       ...customerData.products.entries.map((entry) {
                         final product = entry.value as ProductsModel;
                         if (product.productCategory == 'Pet Bottles' || product.productCategory == 'Others'
@@ -3098,12 +3099,13 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                                       if (isSupportAgentSelected) {
                                         additionalData['supportAgentIssue'] = selectedBottleType;
                                       }
+
                                       value.addCustomerComplaint(
                                         customerData.customerId,
                                         customerData.customerName,
                                         selectedComplaint,
                                         selectedBottleType ?? '',
-                                        isReplacementSelected ? bottleCount : 0,
+                                        (isReplacementSelected || isQualitySelected) ? bottleCount : 0,
                                         selectedSubIssue!,
                                         complaintDetailsController.text,
                                         selectedBottleProductId,

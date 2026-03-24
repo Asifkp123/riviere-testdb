@@ -145,12 +145,14 @@ class StockClearProvider with ChangeNotifier {
         /// 🔥 CALL YOUR DELETE FUNCTION
         await deleteByRoute(
           collectionName: "CUSTOMERS",
-          routeNumber: _selectedRouteName!,
+          regionId: _selectedRegionId??'',
+          routeNumber: _selectedRouteName??'',
         );
 
         await deleteByRoute(
           collectionName: "SERVICE_AGREEMENTS",
-          routeNumber: _selectedRouteName!,
+          routeNumber: _selectedRouteName??'',
+          regionId:_selectedRegionId??'',
         );
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -207,13 +209,20 @@ class StockClearProvider with ChangeNotifier {
   Future<void> deleteByRoute({
     required String collectionName,
     required String routeNumber,
+    required String regionId,
   }) async {
     print("🔥 Deleting from $collectionName...");
+
+    if (routeNumber.isEmpty || regionId.isEmpty) {
+      print("❌ Invalid input: routeNumber or regionId is empty");
+      return;
+    }
 
     final db = FirebaseFirestore.instance;
 
     final snap = await db
         .collection(collectionName)
+        .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
         .get();
 

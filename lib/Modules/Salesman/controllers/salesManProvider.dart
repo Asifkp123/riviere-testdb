@@ -190,6 +190,25 @@ class SalesManProvider extends ChangeNotifier {
     return _billDataLoadingMap[billId] ?? false;
   }
 
+  // Fetch products from the SERVICE_AGREEMENTS collection
+  Future<Map<String, dynamic>> fetchAgreementProducts(String agreementId) async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('SERVICE_AGREEMENTS')
+          .doc(agreementId)
+          .get();
+      if (doc.exists) {
+        return doc.data()?['PRODUCTS'] ?? {};
+      }
+    } catch (e) {
+      print('Error fetching agreement products: $e');
+    }
+    return {};
+  }
+
+
+
+
   // fetch products .....
   List<ProductClass> accessoriesList = [];
   List<ProductClass> petBottlesList = [];
@@ -2536,9 +2555,6 @@ class SalesManProvider extends ChangeNotifier {
     // final result = (dsrReturnCount + soldFocBottles + soldMFocBottles + fiveGallonReturnFoc) - extra - mFocCount;
     final int newValue = result < 0 ? 0 : result;
 
-    print(
-        "🔷 UPDATE_RETURN_DSR_FOC - newValue=$newValue, current=${returnDsrAndFocCt.text}");
-
     // ✅ Only update if value actually changed — prevents onChanged trigger
     if (returnDsrAndFocCt.text != newValue.toString()) {
       returnDsrAndFocCt.text = newValue.toString();
@@ -3372,7 +3388,7 @@ class SalesManProvider extends ChangeNotifier {
                 couponsMap[doc.id] = CouponModel.fromJson(doc.data());
               }
               customerModel = customerModel.copyWith(coupons: couponsMap);
-              log('Fetched ${couponSnapshot.docs.length} coupons from subcollection');
+              log('${customerModel.approvedFocBottles} Fetched ${couponSnapshot.docs.length} coupons from subcollection ${customerModel.approvedFocBottles}');
             }
           } catch (e) {
             debugPrint('Error fetching coupons subcollection: $e');
@@ -5963,8 +5979,12 @@ class SalesManProvider extends ChangeNotifier {
   // ────────────────────────────────────────────────────────────────────────
 
   bool isAgreementGenerated = false;
+  bool isCoolerAdded = false;
   notifyAgreementPdf(bool value) {
     isAgreementGenerated = value;
+    if (value == false) {
+      isCoolerAdded = false;
+    }
     notifyListeners();
   }
 
@@ -6136,6 +6156,37 @@ class SalesManProvider extends ChangeNotifier {
     return focBottlesTotal;
   }
 
+  Future<int> todayBalanceMarketingFocBottles(String routeId, String customerId) async {
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final endDate =
+    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    // STOCK_TRANSFER → same path as DSR bottles
+    final stockSnapshot = await db
+        .collection("STOCKS")
+        .doc(routeId)
+        .collection("STOCK_TRANSFER")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .get();
+
+    int focBottlesTotal = stockSnapshot.docs.fold(0, (sum, doc) {
+      final map = doc.data();
+
+      final value = map["M_FOC_BOTTLES"]; // read FOC_BOTTLES field safely
+
+      int bottles =
+      (value is int) ? value : int.tryParse(value.toString()) ?? 0;
+
+      return sum + bottles;
+    });
+
+    return focBottlesTotal;
+  }
+
+
   Map<String, dynamic> productsMapToBills = {};
 
   Future<bool> updateCustomerFromShiftedFields({
@@ -6269,7 +6320,8 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> addDailySales(
+    Future<void> addDailySales(
+    BuildContext context,
     CustomerDetailsModel customerData,
     String key,
     String fromWhere,
@@ -6280,6 +6332,7 @@ class SalesManProvider extends ChangeNotifier {
   }) async {
 
     try {
+      print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       // Update customer collection with shifted data if fromShiftLocation is YES
@@ -6560,7 +6613,7 @@ class SalesManProvider extends ChangeNotifier {
       populateBaseSalesData(salesMap, userData, customerData, key);
       await processPetBottles(
           salesMap, customerData, key, fromWhere, phoneOrderId);
-      await processExtraAgreement(salesMap, extraAgreementMap, customerData,
+      await processExtraAgreement(context, salesMap, extraAgreementMap, customerData,
           key, userData, fromWhere, phoneOrderId);
       await processReturnAgreement(
         salesMap,
@@ -6593,6 +6646,20 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
           .fold(0.0, (total, product) => total + (product.couponPrice));
+
+
+// Check if couponsDataList has any coupon with "cooler" in the name
+      bool hasCoolerCoupon = couponsDataList.any(
+            (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+      );
+
+
+      if (hasCoolerCoupon) {
+        print("Has Cooler Coupon: $hasCoolerCoupon");
+
+        // await fetchCoolerCouponDetails(couponsDataList);
+      }
+
 
       // NEW MULTI–COUPON DATA SAVING
       // salesMap["COUPON_AMOUNT"] = couponDiscount;
@@ -6827,8 +6894,16 @@ class SalesManProvider extends ChangeNotifier {
       //   print(
       //       "✅ Final check - Setting M_FOC_BOTTLES before DB save: $soldMfocBottles");
       // }
-      print(
-          "📋 salesMap M_FOC_BOTTLES value before save: ${salesMap["M_FOC_BOTTLES"]}");
+      // Ensure the 'Coupon cooler' product is removed from the Tax Invoice products map
+  print(productsMapToBills as Map<String, dynamic>);
+      productsMapToBills.removeWhere((key, value) {
+
+        String pId = value['PRODUCT_ID']?.toString() ?? "";
+        String pName = value['NAME']?.toString().toLowerCase().trim() ?? "";
+        return pId == "1774249286458" || (pName.contains("cooler") && pName.contains("coupon"));
+      });
+      salesMap["PRODUCTS"] = productsMapToBills;
+
       await db
           .collection("BILLS")
           .doc("${customerData.route}_$key")
@@ -7349,6 +7424,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> processExtraAgreement(
+      BuildContext context,
       Map<String, dynamic> salesMap,
       Map<String, dynamic> extraAgreementMap,
       CustomerDetailsModel customerData,
@@ -7356,13 +7432,66 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> userData,
       String fromWhere,
       String phoneOrderId) async {
+    print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
+
+    // Identify if a cooler or dispenser coupon is currently selected
+    bool hasCoolerCoupon = couponsDataList
+        .where((coupon) => coupon.isSelected)
+        .any((coupon) => 
+            coupon.couponName.toLowerCase().contains('cooler') || 
+            coupon.couponName.toLowerCase().contains('dispenser'));
+    print("DEBUG: hasCoolerCoupon identified = $hasCoolerCoupon");
+
+    // 1. COOLER AUTO-SELECT (Sync with manual Extra Agreement logic)
+    if (hasCoolerCoupon) {
+      try {
+        // Ensure accessories list is loaded for the current region
+        if (salesExecutiveProvider.extraAgreementAccessoriesList.isEmpty) {
+          print("DEBUG: Accessories list empty, fetching for region ${customerData.region}...");
+          await salesExecutiveProvider.fetchPetBottlesAndAccessories(customerData.region);
+        }
+
+        // Search robustly for the cooler/dispenser in the list
+        var coolerItems = salesExecutiveProvider.extraAgreementAccessoriesList
+            .where((item) => 
+                item.productId == "1774249286458" ||
+                item.productName.toLowerCase().contains("cooler")
+            ).toList();
+        
+        if (coolerItems.isNotEmpty) {
+          final cooler = coolerItems.first;
+          print("DEBUG: Auto-selecting Cooler '${cooler.productName}' (ID: ${cooler.productId}) for agreement.");
+          cooler.isSelected = true;
+          // Only increment if not already selected manually to avoid duplicates
+          if (cooler.salesCount == 0) {
+            cooler.salesCount = 1;
+          }
+          if (cooler.plans.isEmpty) cooler.plans = "Sale";
+          
+          this.isCoolerAdded = true;
+          extraGrandTotal();
+        } else {
+          print("WARNING: No Cooler/Dispenser found in Accessories list after search.");
+          // Fallback: If not found in the list, we MUST still mark it as cooler added
+          // so the UI shows the buttons, even if the table is empty.
+          this.isCoolerAdded = true;
+        }
+      } catch (e) {
+        print("DEBUG: Error in Cooler auto-select: $e");
+      }
+    }
+
+    // 2. STANDARD MANUAL LOGIC + AUTO-ADDED COOLER
     if (selectedSaleAgreements.contains(AgreementType.extra) ||
         (customerData.extraRequestedCount ?? 0) > 0 ||
-        (customerData.extraRequestedMFOCCount ?? 0) > 0) {
+        (customerData.extraRequestedMFOCCount ?? 0) > 0 ||
+        hasCoolerCoupon) {
+      
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
+
       if ((customerData.extraRequestedCount ?? 0) > 0 ||
           (customerData.extraRequestedMFOCCount ?? 0) > 0) {
         salesMap['RETURN_BOTTLES'] =
@@ -7371,30 +7500,36 @@ class SalesManProvider extends ChangeNotifier {
                     (customerData.extraRequestedMFOCCount ?? 0)) +
                 (soldFocBottles - (customerData.extraRequestedCount ?? 0));
       }
-      int index = 0;
-      int baseTime = DateTime.now().millisecondsSinceEpoch;
-      for (var accessory in getSelectedExtraAgreementItems()
-          .where((item) => item.isSelected)) {
-        String productKey = "${baseTime}_$index";
-        // String productKey = "${accessory.productId}_${accessory.plans == "Facility" ? 0 : 1}";
-        extraProductsMap[productKey] = createProductMap(
-          "EXTRA",
-          accessory,
-          customerData.route,
-          key,
-          customerData.customerTaxCategory!,
-        );
-        index++;
-      }
+    }
 
-      updateFiveGallonBottle(
-        updateExtraFiveGallonBottleMap,
-        extraFiveGallonDepositQty,
-        extraFiveGallonFacilityQty,
-        extraFiveGallonTotalPrice,
-        true,
+    int index = 0;
+    int baseTime = DateTime.now().millisecondsSinceEpoch;
+    // This loop now picks up the Cooler because we set it to isSelected above!
+    for (var accessory in getSelectedExtraAgreementItems()
+        .where((item) => item.isSelected)) {
+      String productKey = "${baseTime}_$index";
+      extraProductsMap[productKey] = createProductMap(
+        "EXTRA",
+        accessory,
+        customerData.route,
+        key,
+        customerData.customerTaxCategory!,
       );
+      index++;
+    }
 
+
+    // 4. TRIGGER RECORDING IF COOLER OR EXTRAS EXIST
+    if (selectedSaleAgreements.contains(AgreementType.extra) ||
+        extraProductsMap.isNotEmpty ||
+        (customerData.extraRequestedCount ?? 0) > 0 ||
+        (customerData.extraRequestedMFOCCount ?? 0) > 0 ||
+        hasCoolerCoupon) {
+      
+      salesMap["AGREEMENTS"] = ["EXTRA"];
+      salesMap["AGREEMENTS_ID"] = ["Ex$key"];
+      
+      print("DEBUG: Calling createAgreement for Extra record.");
       await createAgreement(
           salesMap,
           extraAgreementMap,
@@ -7409,43 +7544,27 @@ class SalesManProvider extends ChangeNotifier {
           fromWhere,
           phoneOrderId,
           extraAgreementGrandTotal);
-
-      // if ((updateExtraFiveGallonBottleMap.isNotEmpty || extraProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
-      //
-      // }
+      
+      // Signal that an agreement has been generated so the UI shows the document.
+      isCoolerAdded = true;
+      notifyAgreementPdf(true);
     }
+
     if (fromWhere == "PHONE_ORDER" && extraProductsMap.isNotEmpty) {
       await db
           .collection("PHONE_ORDERS")
           .doc(phoneOrderId)
           .update({"PRODUCTS": extraProductsMap});
-      updateFiveGallonBottle(
-        updateExtraFiveGallonBottleMap,
-        extraFiveGallonDepositQty,
-        extraFiveGallonFacilityQty,
-        extraFiveGallonTotalPrice,
-        true,
-      );
-      if ((updateExtraFiveGallonBottleMap.isNotEmpty ||
-              extraProductsMap.isNotEmpty) &&
-          customerData.customerId.isNotEmpty) {
-        await createAgreement(
-            salesMap,
-            extraAgreementMap,
-            updateExtraFiveGallonBottleMap,
-            extraProductsMap,
-            customerData,
-            key,
-            userData,
-            "EXTRA",
-            "Ex$key",
-            "Ex",
-            fromWhere,
-            phoneOrderId,
-            extraAgreementGrandTotal);
-      }
     }
-    productsMapToBills.addAll(extraProductsMap);
+    
+    // ADD TO GLOBAL BILL MAP (Filter out the 'Coupon cooler' product to avoid listing it on the Tax Invoice)
+    extraProductsMap.forEach((key, value) {
+      final pName = value['NAME'].toString().toLowerCase().trim();
+      if (value['PRODUCT_ID'] != "1774249286458" && !(pName.contains("cooler") && pName.contains("coupon"))) {
+        productsMapToBills[key] = value;
+      }
+    });
+    print("DEBUG: processExtraAgreement finished. Products: ${extraProductsMap.keys}");
   }
 
   Future<void> processReturnAgreement(
@@ -9529,11 +9648,20 @@ class SalesManProvider extends ChangeNotifier {
   int extraFiveGallonFacilityQty = 0;
   double extraFiveGallonTotalPrice = 0;
   double extraAgreementGrandTotal = 0;
-  List<ProductModel> getSelectedExtraAgreementItems() {
+  List<ProductModel> getSelectedExtraAgreementItems({bool isForInvoice = false}) {
     return salesExecutiveProvider.extraAgreementAccessoriesList
-        .where((e) => e.isSelected && e.salesCount != 0)
+        .where((e) =>
+            e.isSelected &&
+            e.salesCount != 0 &&
+            (!isForInvoice ||
+                (e.productId != "1774249286458" &&
+                    !(e.productName.toLowerCase().trim().contains("cooler") && 
+                      e.productName.toLowerCase().trim().contains("coupon")))))
         .toList();
   }
+
+  List<ProductModel> getSelectedExtraAgreementItemsForInvoice() =>
+      getSelectedExtraAgreementItems(isForInvoice: true);
 
   Future<void> incrementFiveGallonDeposit(
       BuildContext context, CustomerDetailsModel customerData) async {
@@ -10151,14 +10279,20 @@ class SalesManProvider extends ChangeNotifier {
             AgreementType.lost,
           );
         }
-        addDailySales(
-          customerData,
-          key,
-          fromWhere,
-          phoneOrderId,
-          fromShiftLocation,
-          callType: callType,
-        );
+        try {
+           addDailySales(
+            context,
+            customerData,
+            key,
+            fromWhere,
+            phoneOrderId,
+            fromShiftLocation,
+            callType: callType,
+          );
+        } catch (e) {
+          print("DEBUG: addDailySales failed in verifyAgreementOtp: $e");
+          return;
+        }
 
         // cancelGrandTotal(customerData);
         break;
@@ -10238,14 +10372,20 @@ class SalesManProvider extends ChangeNotifier {
             );
           }
           print("ffffffffffffffffffffffffff");
-          addDailySales(
-            customerData,
-            key,
-            fromWhere,
-            phoneOrderId,
-            fromShiftLocation,
-            callType: callType,
-          );
+          try {
+             addDailySales(
+              context,
+              customerData,
+              key,
+              fromWhere,
+              phoneOrderId,
+              fromShiftLocation,
+              callType: callType,
+            );
+          } catch (e) {
+            print("DEBUG: Sale failed: $e");
+            return;
+          }
 
           // cancelGrandTotal(customerData);
           break;
@@ -10321,14 +10461,20 @@ class SalesManProvider extends ChangeNotifier {
             AgreementType.lost,
           );
         }
-        addDailySales(
-          customerData,
-          key,
-          fromWhere,
-          phoneOrderId,
-          fromShiftLocation,
-          callType: callType,
-        );
+        try {
+           addDailySales(
+            context,
+            customerData,
+            key,
+            fromWhere,
+            phoneOrderId,
+            fromShiftLocation,
+            callType: callType,
+          );
+        } catch (e) {
+          print("DEBUG: addDailySales failed in skipButtonFunction: $e");
+          return;
+        }
         notifyCancelAgreement();
         // cancelGrandTotal(customerData);
         break;
@@ -12951,6 +13097,7 @@ class SalesManProvider extends ChangeNotifier {
         !extraAgreementItems.any((e) => e.plans == "Sale" && e.salesCount > 0);
 
     if (hasFacilityOnlyExtra) return true;
+    if (isCoolerAdded) return true; // Force invoice visibility for cooler sales
     return baseCondition && (!hasExtraConditions || isMismatch);
   }
 
@@ -13364,6 +13511,7 @@ class SalesManProvider extends ChangeNotifier {
             "LostAdjustment",
             "CancelAgreement",
             "LostAgreement",
+            "Quality"
           ])
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
           .where("CALLED_STATUS", isEqualTo: "Pending")
@@ -13385,6 +13533,7 @@ class SalesManProvider extends ChangeNotifier {
             "NEW CUSTOMER",
             "NEW_CONNECTION",
             "ENQUIRY",
+            "Quality"
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
@@ -14910,7 +15059,7 @@ class SalesManProvider extends ChangeNotifier {
     String mainSubIssue,
     String complaintDetails,
     String fiveGallonId, {
-    Map<String, dynamic>? additionalData,
+      Map<String, dynamic>? additionalData,
     CustomerDetailsModel? customerDataSalesMan,
   }) async {
     String complaintId =
@@ -14923,14 +15072,20 @@ class SalesManProvider extends ChangeNotifier {
     String? regionId = prefs.getString('regionId');
     String? jobRole = prefs.getString('job_role');
     String? section = prefs.getString('section');
+    final isBottleRelated = ['Replacement', 'Quality'].contains(selectedComplaints);
+
+    if((bottleType=="Water Quality")&&(bottleCount>0)){
+      bottleType='Five Gallon Bottle';
+    }
 
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
       "COMPLAINT_TYPES": selectedComplaints,
-      "BOTTLE_TYPE": selectedComplaints == 'Replacement' ? bottleType : '',
-      "BOTTLE_COUNT": selectedComplaints == 'Replacement' ? bottleCount : '',
-      "MAIN_ISSUE": selectedComplaints != 'Replacement' ? bottleType : '',
-      "SUB_ISSUE": selectedComplaints != 'Replacement' ? mainSubIssue : '',
+      "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
+      "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
+
+      "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
+      "SUB_ISSUE": !isBottleRelated ? mainSubIssue : '',
       "COMPLAINT_DETAILS": complaintDetails,
       "STATUS": "PENDING",
       "CALL_TYPE_STATUS": "PENDING",
@@ -14948,10 +15103,10 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY": jobRole,
       "REGION_ID": regionId,
       "CALL_TYPE": selectedComplaints,
-      "BOTTLE_TYPE": selectedComplaints == 'Replacement' ? bottleType : '',
-      "BOTTLE_COUNT": selectedComplaints == 'Replacement' ? bottleCount : '',
-      "MAIN_ISSUE": selectedComplaints != 'Replacement' ? bottleType : '',
-      "SUB_ISSUE": selectedComplaints != 'Replacement' ? mainSubIssue : '',
+      "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
+      "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
+      "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
+      "SUB_ISSUE": !isBottleRelated ? mainSubIssue : '',
       "COMPLAINT_DETAILS": complaintDetails,
       "CALL_TYPE_STATUS": "PENDING",
       "ADDED_DATE": DateTime.now(),
@@ -15073,6 +15228,7 @@ class SalesManProvider extends ChangeNotifier {
       'ADDED_ADMIN_TYPE': type,
     };
     String key = DateTime.now().microsecondsSinceEpoch.toString();
+    print('$complaintIdSale complaint idsss $complaintId');
     db
         .collection("CUSTOMER_LOGS")
         .doc(complaintIdSale)
@@ -17143,7 +17299,8 @@ class SalesManProvider extends ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentSalesmanId,
-  ) async {
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -17216,6 +17373,7 @@ class SalesManProvider extends ChangeNotifier {
         stockBatch,
         cashierId,
         transfer.regionId!,
+        currentSalesmanId,
         transfer.coupons as List,
       );
 
@@ -17256,7 +17414,8 @@ class SalesManProvider extends ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentSalesmanId,
-  ) async {
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -17347,11 +17506,14 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> updateCashierStockForSalesman(
-    WriteBatch batch,
-    String cashierId,
-    String regionId,
-    List coupons,
-  ) async {
+      WriteBatch batch,
+      String cashierId,
+      String regionId,
+      String salesmanId,
+      List coupons,
+      )
+  async {
+
     final receivedSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
@@ -17359,15 +17521,26 @@ class SalesManProvider extends ChangeNotifier {
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
         .get();
 
-    final sentSnapshot = await FirebaseFirestore.instance
+    // Cashier SENT to Salesman
+    final loadingSentSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('ADDED_BY', isEqualTo: cashierId)
         .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'LOADING')
+        .get();
+
+    final unloadingBackSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('ADDED_BY', isEqualTo: cashierId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'UNLOADING')
         .get();
 
     Map<String, int> receivedTotals = {};
-    Map<String, int> sentTotals = {};
+    Map<String, int> loadingSentTotals = {};
+    Map<String, int> unloadingReceivedTotals = {};
 
     for (var doc in receivedSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
@@ -17380,22 +17553,35 @@ class SalesManProvider extends ChangeNotifier {
       }
     }
 
-    for (var doc in sentSnapshot.docs) {
+    for (var doc in loadingSentSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
       if (docCoupons != null) {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          sentTotals[couponId] = (sentTotals[couponId] ?? 0) + quantity;
+          loadingSentTotals[couponId] = (loadingSentTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    for (var doc in unloadingBackSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          unloadingReceivedTotals[couponId] = (unloadingReceivedTotals[couponId] ?? 0) + quantity;
         }
       }
     }
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalReceived = receivedTotals[couponId] ?? 0;
-      int totalSent = sentTotals[couponId] ?? 0;
-      int currentStock = totalReceived - totalSent;
+      int totalReceived       = receivedTotals[couponId] ?? 0;
+      int totalSent           = loadingSentTotals[couponId] ?? 0;
+      int totalUnloadReceived = unloadingReceivedTotals[couponId] ?? 0;
+
+      int currentStock = totalReceived + totalUnloadReceived - totalSent;
 
       final stockDoc = FirebaseFirestore.instance
           .collection('STOCKS')
@@ -17423,26 +17609,50 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> updateSalesmanStock(
-    WriteBatch batch,
-    String salesmanId,
-    String regionId,
-    List coupons,
-  ) async {
-    final approvedSnapshot = await FirebaseFirestore.instance
+      WriteBatch batch,
+      String salesmanId,
+      String regionId,
+      List coupons,
+      )
+  async {
+
+    final loadingSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_STAFF_ID', isEqualTo: salesmanId)
         .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'LOADING')
+        .get();
+
+    final unloadingSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TO_STAFF_ID', isEqualTo: salesmanId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'UNLOADING')
         .get();
 
     Map<String, int> receivedTotals = {};
-    for (var doc in approvedSnapshot.docs) {
+    Map<String, int> unloadingTotals = {};
+
+    for (var doc in loadingSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
       if (docCoupons != null) {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
           receivedTotals[couponId] = (receivedTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    for (var doc in unloadingSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          unloadingTotals[couponId] = (unloadingTotals[couponId] ?? 0) + quantity;
         }
       }
     }
@@ -17457,16 +17667,12 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, int> soldTotals = {};
     for (var billDoc in billsSnapshot.docs) {
       Map<String, dynamic> billData = billDoc.data();
-      if (billData.containsKey('COUPON_DATA') &&
-          billData['COUPON_DATA'] != null) {
-        Map<String, dynamic> couponData =
-            billData['COUPON_DATA'] as Map<String, dynamic>;
+      if (billData.containsKey('COUPON_DATA') && billData['COUPON_DATA'] != null) {
+        Map<String, dynamic> couponData = billData['COUPON_DATA'] as Map<String, dynamic>;
         couponData.forEach((couponName, couponDetails) {
           if (couponDetails is Map) {
-            String couponId =
-                couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
+            String couponId = couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
             int quantity = couponDetails['QUANTITY'] ?? 0;
-
             if (couponId.isNotEmpty && quantity > 0) {
               soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
             }
@@ -17477,9 +17683,12 @@ class SalesManProvider extends ChangeNotifier {
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalReceived = receivedTotals[couponId] ?? 0;
-      int totalSold = soldTotals[couponId] ?? 0;
-      int finalStock = totalReceived - totalSold;
+      int totalReceived  = receivedTotals[couponId] ?? 0;
+      int totalUnloaded  = unloadingTotals[couponId] ?? 0;
+      int totalSold      = soldTotals[couponId] ?? 0;
+
+      int finalStock = totalReceived - totalUnloaded - totalSold;
+
       final stockDoc = FirebaseFirestore.instance
           .collection('STOCKS')
           .doc(salesmanId)
@@ -17713,4 +17922,86 @@ class SalesManProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+
+  // Future<void> addProduct() async {
+  //   final db = FirebaseFirestore.instance;
+  //
+  //   String docId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //   Map<String, dynamic> productPrice = {
+  //     "Abu Dhabi": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 2,
+  //     },
+  //     "Ajman": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 2,
+  //     },
+  //     "Al Ain": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 1,
+  //     },
+  //     "Al Barsha": {
+  //       "PRICE": 10,
+  //       "OFFER_PRICE": 9,
+  //       "OFF_PRICE": 10,
+  //     },
+  //     "Al Test Region": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 9,
+  //       "OFF_PRICE": 10,
+  //     },
+  //     "Dubai": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 1,
+  //     },
+  //     "Ras al Kaima": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 0.79,
+  //       "OFF_PRICE": 21,
+  //     },
+  //     "RasalKaima": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 0.99,
+  //       "OFF_PRICE": 1,
+  //     },
+  //     "Sharjah": {
+  //       "PRICE": 350,
+  //       "OFFER_PRICE": 350,
+  //       "OFF_PRICE": 1,
+  //     },
+  //     "Test Region": {
+  //       "PRICE": 50,
+  //       "OFFER_PRICE": 9,
+  //       "OFF_PRICE": 50,
+  //     },
+  //   };
+  //   await db.collection("PRODUCTS").doc(docId).set({
+  //     "ADDED_BY": "user123",
+  //     "ADDED_BY_NAME": "Asif",
+  //     "ADDED_TIME": FieldValue.serverTimestamp(),
+  //     "DOC_ID": docId,
+  //
+  //     "PRODUCT_CATEGORY_ID": "1739006945144",
+  //     "PRODUCT_CATEGORY_NAME": "Accessories",
+  //     "PRODUCT_DESCRIPTION": "xcx",
+  //
+  //     "PRODUCT_ID": docId,
+  //     "PRODUCT_IMAGE": "https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1773913106421.jpg?alt=media&token=a6a66e0e-4726-47d3-b5c4-938272224bbe",
+  //     "PRODUCT_IMAGE_BASE64": "base64string",
+  //     "PRODUCT_NAME": "Coupon cooler",
+  //
+  //     "PRODUCT_PRICE": productPrice,
+  //
+  //     "RETURN_PRODUCT_ID": "1747819226933",
+  //     "SUB_CATEGORY_ID": "1747810634647",
+  //     "SUB_CATEGORY_NAME": "Hot&CoolDispenser",
+  //   }, SetOptions(merge: true));
+  // }
+
 }

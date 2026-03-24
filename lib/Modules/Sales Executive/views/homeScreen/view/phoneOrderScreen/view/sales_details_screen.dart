@@ -97,7 +97,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   void loadCoupons() async {
     print(
-        "${widget.customerData.customerId} asdfasdfasd22222222222222222222222 ${(widget.customerData.extraRequestedCount ?? 0)}");
+        "${widget.customerData.approvedFocBottles} asdfasdfasd22222222222222222222222 ${(widget.customerData.extraRequestedCount ?? 0)}");
 
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
     for (var item in salesmanPro.couponsDataList) {
@@ -377,8 +377,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     log('Products : ${widget.customerData.products.length} IFOIERJEF ');
-    log('Products : ${widget.customerData
-        .approvedMarketingFocBottles} LKEDLEWKDEW ');
+    log('Products : ${widget.customerData.approvedMarketingFocBottles} LKEDLEWKDEW ');
+    log('Products : ${widget.customerData.approvedFocBottles} LKFNRKLJFNRLKF ');
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -403,8 +403,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Consumer<SalesManProvider>(
                 builder: (context34, salesmanPro, child) {
-              print(widget.fromShiftLocation);
-              print("widget.fromShiftLocation");
               // print(widget.userDesignation);
               // print(widget.addedByPhone);
               // print("widget.fromWhere");
@@ -705,8 +703,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           if (widget.newfrom != null &&
                                               widget.newfrom ==
                                                   'SALES_EXECUTIVE') {
-                                            stockId = await PrefsHelper
-                                                .getSelectedId();
+                                            stockId = await PrefsHelper.getSelectedId();
                                             print(
                                                 '$stockId sales executive stock id ');
                                           } else {
@@ -5490,14 +5487,20 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    salesmanPro.addDailySales(
-      widget.customerData,
-      key,
-      widget.fromWhere,
-      widget.phoneOrderId,
-      widget.fromShiftLocation,
-      ticketData: widget.ticketData,
-    );
+    try {
+       salesmanPro.addDailySales(
+        context,
+        widget.customerData,
+        key,
+        widget.fromWhere,
+        widget.phoneOrderId,
+        widget.fromShiftLocation,
+        ticketData: widget.ticketData,
+      );
+    } catch (e) {
+      print("DEBUG: Sale failed in handleSale: $e");
+      return;
+    }
 
     if (salesExPro.localSerialNumbers.isNotEmpty) {
       await salesExPro.allSerialNumbersAdd(

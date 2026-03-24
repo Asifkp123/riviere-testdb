@@ -1088,6 +1088,7 @@ class ProductsModel {
   String agreementType;
   String returnProductId;
   String approvalStatus;
+  String focApprovalStatus;
   final int salesQty;
   final int facilityQty;
 
@@ -1105,6 +1106,7 @@ class ProductsModel {
     this.agreementType = '',
     this.returnProductId = '',
     this.approvalStatus = '',
+    this.focApprovalStatus = '',
     this.salesQty = 0,
     this.facilityQty = 0,
   });
@@ -1123,6 +1125,7 @@ class ProductsModel {
       agreementType: map['AGREEMENT_TYPE'] as String? ?? '',
       returnProductId: map['RETURN_PRODUCT_ID'] as String? ?? '',
       approvalStatus: map['APPROVAL_STATUS'] as String? ?? '',
+      focApprovalStatus: map['FOC_APPROVAL_STATUS'] as String? ?? '',
       salesQty: (map['SALE_QUANTITY'] ?? 0).toInt(),
       facilityQty: (map['FACILITY_QUANTITY'] ?? 0).toInt(),
       originalPrice: (map['ORIGINAL_PRICE'] as num? ?? 0).toDouble(),
@@ -1142,6 +1145,7 @@ class ProductsModel {
       'AGREEMENT_TYPE': agreementType,
       'RETURN_PRODUCT_ID': returnProductId,
       'APPROVAL_STATUS': approvalStatus,
+      'FOC_APPROVAL_STATUS': focApprovalStatus,
       'SALE_QUANTITY': salesQty,
       'FACILITY_QUANTITY': facilityQty,
     };
@@ -1176,6 +1180,7 @@ class ProductsModel {
       agreementType: agreementType ?? this.agreementType,
       returnProductId: returnProductId ?? this.returnProductId,
       approvalStatus: approvalStatus ?? this.approvalStatus,
+      focApprovalStatus: focApprovalStatus ?? this.focApprovalStatus,
 
     );
   }

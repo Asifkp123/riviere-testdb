@@ -200,6 +200,8 @@ class ServiceReportScreen extends StatelessWidget {
             DateTime endDate =
                 DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
+            routeProvider.salesManagerFromDate(now);
+            routeProvider.salesManagerToDate(now);
             routeProvider.fetchDamageReport(userRegionId, firstDate, endDate);
 
             Navigator.push(
@@ -212,7 +214,16 @@ class ServiceReportScreen extends StatelessWidget {
                   userRegionId: userRegionId,
                 ),
               ),
-            );
+            ).then((_) {
+              DateTime now = DateTime.now();
+              DateTime firstDate = DateTime(now.year, now.month, now.day);
+              DateTime endDate =
+                  DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+              routeProvider.salesManagerFromDate(now);
+              routeProvider.salesManagerToDate(now);
+              routeProvider.fetchDamageReport(userRegionId, firstDate, endDate);
+            });
           },
         ),
         body: SingleChildScrollView(
@@ -246,7 +257,7 @@ class ServiceReportScreen extends StatelessWidget {
                             color: Colors.black,
                             size: 24,
                           ),
-                          suffixIcon: null, // default: no suffix icon
+                          suffixIcon: null,
                           border: OutlineInputBorder(
                             borderSide: const BorderSide(
                               color: Colors.white,

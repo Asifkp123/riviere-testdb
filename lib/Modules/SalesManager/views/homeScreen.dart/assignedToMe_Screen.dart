@@ -175,7 +175,7 @@ Widget pending(BuildContext context, String addedById,
                   print(task.callType);
                   return InkWell(
                     onTap: () {
-                      if ((task.callType == "Replacement" && task.callTypeStatus !="COMPLETED" && mainPro.selectedPageIndex !=1)|| from =="Completed") {
+                      if (((task.callType == "Replacement"|| task.callType =="Quality" ) && task.callTypeStatus !="COMPLETED" && mainPro.selectedPageIndex !=1)|| from =="Completed") {
                         provider.weeklyAverageConsumption(task.customerId);
                         provider.setInitialCount(task.bottleCount!.toInt());
                         callNext(CustomerDetailsScreenReplacement(customerData: task), context);
@@ -575,7 +575,7 @@ Widget pending(BuildContext context, String addedById,
                               ],
                             ),
                           ),
-                          task.callType=="LostAdjustment" || task.callType=="LostAgreement" || task.callType=="Replacement"|| task.callType == "CancelAgreement"?
+                          task.callType=="LostAdjustment" || task.callType=="LostAgreement" || task.callType=="Replacement"||task.callType=="Quality"|| task.callType == "CancelAgreement"?
                           Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Row(
@@ -888,7 +888,8 @@ Widget pending(BuildContext context, String addedById,
                               ),
                             ),
                           ),
-                          (task.callType =="Service Issue" || task.callType =="Quality" ||
+                          (task.callType =="Service Issue" ||
+                              // task.callType =="Quality" ||
                               task.callType =="Equipment Issue" || task.callType =="Support Agent" ||
                               task.callType =="Other")&& task.callTypeStatus !="COMPLETED"?
                               InkWell(
