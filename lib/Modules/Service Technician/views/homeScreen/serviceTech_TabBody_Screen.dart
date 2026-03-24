@@ -315,7 +315,11 @@ class IssueListScreen extends StatelessWidget {
                               builder: (context) =>
                                   _getDestinationScreen(request),
                             ),
-                          );
+                          ).then((_) {
+                            context
+                                .read<ServiceTechProvider>()
+                                .resetSparePartsState();
+                          });
                           await customerDetailsPro
                               .weeklyAverageConsumption(request.customerId);
                         },
@@ -1023,9 +1027,11 @@ class SalesIssueListScreen extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                    builder: (context) =>
-                        _getDestinationScreen(index, request)),
-              );
+                  builder: (context) => _getDestinationScreen(index, request),
+                ),
+              ).then((_) {
+                context.read<ServiceTechProvider>().resetSparePartsState();
+              });
             },
             child: SalesIssueCard(
               request: request,

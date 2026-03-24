@@ -1667,6 +1667,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     final userId = prefs.getString('userId') ?? "Unknown";
     final userName = prefs.getString('userName') ?? "Unknown";
     final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
+    final technicianRegionId = prefs.getString('regionId') ?? '';
 
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICED',
@@ -1690,6 +1691,48 @@ class Servicerequestcontrollers extends ChangeNotifier {
         'SERVICE_TIME': FieldValue.serverTimestamp(),
         'STATUS_DATE': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+    }
+    final sparePartsSnapshot = await db
+        .collection("SERVICE_REQUEST")
+        .doc(requestId)
+        .collection("SPARE_PARTS")
+        .get();
+
+    final List<Map<String, dynamic>> usedSpareParts = [];
+
+    for (final sparePartDoc in sparePartsSnapshot.docs) {
+      final sparePartId = sparePartDoc.id;
+      final sparePartData = sparePartDoc.data();
+
+      final spareSaleSnapshot = await db
+          .collection("SERVICE_REQUEST")
+          .doc(requestId)
+          .collection("SPARE_PARTS")
+          .doc(sparePartId)
+          .collection("SPARE_SALE")
+          .get();
+
+      int totalQty = 0;
+      for (final spareSaleDoc in spareSaleSnapshot.docs) {
+        final qty = (spareSaleDoc.data()['QUANTITY'] ?? 0) as int;
+        totalQty += qty;
+      }
+
+      if (totalQty > 0) {
+        usedSpareParts.add({
+          'PRODUCT_ID': sparePartId,
+          'PRODUCT_NAME': sparePartData['PRODUCT_NAME'] ?? '',
+          'QUANTITY': totalQty,
+        });
+      }
+    }
+
+    if (usedSpareParts.isNotEmpty) {
+      await _deductSparePartsStock(
+        spareParts: usedSpareParts,
+        technicianRegionId: technicianRegionId,
+        currentRequestId: requestId,
+      );
     }
 
     notifyListeners();

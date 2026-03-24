@@ -2439,7 +2439,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
 
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
-    if (isCreditCustomer) {
+    if (isCreditCustomer&&fromWhere == "NEW") {
       enquiryMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
       enquiryMap["HEAD_CASHIER_APPROVAL"] = "PENDING";
     }
