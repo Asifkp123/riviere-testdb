@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -249,6 +250,34 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             List<Map<String, dynamic>> items = [];
                             List<Map<String, dynamic>> agreementItems = [];
 
+                            // Fetch standalone cooler price from DB for the specific region
+                            double dbCoolerPrice = 0.0;
+                            bool foundCoolerPackage = customerDetailsModel.coupons?.values.any((v) {
+                              final nameLower = v.name.toLowerCase();
+                              return v.couponId == "1774249286458" || 
+                                  (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+                            }) ?? false;
+
+                            if (foundCoolerPackage) {
+                              try {
+                                DocumentSnapshot coolerDoc = await FirebaseFirestore.instance.collection('PRODUCTS').doc('1774249286458').get();
+                                if (coolerDoc.exists) {
+                                  Map<String, dynamic> data = coolerDoc.data() as Map<String, dynamic>;
+                                  Map<String, dynamic> regionPrices = data['PRODUCT_PRICE'] ?? {};
+                                  String regionName = customerDetailsModel.region;
+                                  
+                                  if (regionPrices.containsKey(regionName)) {
+                                    dbCoolerPrice = (regionPrices[regionName]['PRICE'] ?? 0.0).toDouble();
+                                  } else if (regionPrices.isNotEmpty) {
+                                    // Fallback to first available region price if specific region not found
+                                    dbCoolerPrice = (regionPrices.values.first['PRICE'] ?? 0.0).toDouble();
+                                  }
+                                }
+                              } catch (e) {
+                                print("Error fetching live cooler price: $e");
+                              }
+                            }
+
                             final totalRedeemedCouponQty = provider.selectedCoupons.fold<int>(
                               0,
                                   (sum, c) => sum + c.redeemedCount,
@@ -321,7 +350,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 'amount': depositAmount.toString(),
                               };
 
-                              // items.add(depositItem);
+                              items.add(depositItem);
                               agreementItems.add(depositItem); // Add to agreementItems
                             }
 
@@ -402,19 +431,14 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   'amount': amount,
                                 };
 
-                                final bool isCouponCooler = value.productId == "1774249286458" || (value.productName.toLowerCase().contains("cooler") && value.productName.toLowerCase().contains("coupon"));
                                 if (value.productCategory == "Accessories") {
                                   if (value.plans == 'Sale') {
-                                    if (!isCouponCooler) {
-                                      items.add(item);
-                                    }
+                                    items.add(item);
                                   } else {
                                     agreementItems.add(item);
                                   }
                                 } else {
-                                  if (!isCouponCooler) {
-                                    items.add(item);
-                                  }
+                                  items.add(item);
                                 }
                               });
                             }
@@ -422,15 +446,14 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             if (customerDetailsModel.products.isNotEmpty) {
                               customerDetailsModel.products.forEach((key, value) {
 
-                                final bool isCouponCooler = value.productId == "1774249286458" || (value.productName.toLowerCase().contains("cooler") && value.productName.toLowerCase().contains("coupon"));
-                                if ((value.productCategory == "Accessories" || isCouponCooler) && value.plans == 'Sale') {
+                                if (value.productCategory == "Accessories" && value.plans == 'Sale') {
 
                                   final item = {
                                     'name': value.productName,
                                     'type': value.plans,
                                     'quantity': value.quantity,
-                                    'rate': isCouponCooler ? '0.0' : value.price?.toString(),
-                                    'amount': isCouponCooler ? '0.0' : (value.price * value.quantity).toString(),
+                                    'rate': value.price?.toString(),
+                                    'amount': (value.price * value.quantity).toString(),
                                   };
 
                                   agreementItems.add(item);
@@ -440,15 +463,60 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             }
 
                             /// Add coupons
-                            if (customerDetailsModel.coupons.isNotEmpty) {
-                              customerDetailsModel.coupons.forEach((key, value) {
-                                items.add({
-                                  'name': value.name,
-                                  'type': 'Sale',
-                                  'quantity':1,
-                                  'rate': value.price?.toString() ?? '0.00',
-                                  'amount': value.price.toString(),
-                                });
+                            if (customerDetailsModel.coupons != null) {
+                              customerDetailsModel.coupons!.forEach((key, value) {
+                                // Robust check: case-insensitive match for "cooler" and "coupon" / "coupen" or specific ID
+                                final nameLower = value.name.toLowerCase();
+                                final isCoolerCoupon = value.couponId == "1774249286458" || 
+                                    (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+                                
+                                // Ensure quantity is at least 1.0 for these sold packages
+                                double qty = value.qty.toDouble();
+                                if (isCoolerCoupon && qty == 0) qty = 1.0;
+                                
+                                // Use the DB-fetched cooler price if available, otherwise fallback to the selected coupon's price
+                                final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0) ? dbCoolerPrice : value.price.toDouble();
+                                final double totalAmount = qty * rateValue;
+
+                                if (isCoolerCoupon) {
+                                  // 1. Add to items (Tax Invoice) using the ORIGINAL coupon name (e.g., J Coupon...)
+                                  if (rateValue > 0) {
+                                    items.add({
+                                      'name': value.name, // Keep original j-coupon name here
+                                      'type': 'Purchase',
+                                      'rate': rateValue.toString(),
+                                      'quantity': qty,
+                                      'amount': totalAmount.toString(),
+                                    });
+                                    
+                                    // 2. Add to agreementItems using the "Coupon cooler" name and "Sale" type
+                                    // Only one entry needed now per user request
+                                    agreementItems.add({
+                                      'name': "Coupon cooler",
+                                      'type': 'Sale',
+                                      'rate': rateValue.toString(),
+                                      'quantity': qty,
+                                      'amount': totalAmount.toString(),
+                                    });
+                                  }
+                                } else {
+                                  // Regular purchased coupons added to BOTH
+                                  items.add({
+                                    'name': value.name,
+                                    'type': 'Purchase',
+                                    'rate': rateValue.toString(),
+                                    'quantity': qty,
+                                    'amount': totalAmount.toString(),
+                                  });
+                                  
+                                  agreementItems.add({
+                                    'name': value.name,
+                                    'type': 'Purchase',
+                                    'rate': rateValue.toString(),
+                                    'quantity': qty,
+                                    'amount': totalAmount.toString(),
+                                  });
+                                }
                               });
                             }
 

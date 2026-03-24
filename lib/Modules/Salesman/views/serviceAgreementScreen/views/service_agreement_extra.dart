@@ -27,7 +27,6 @@ import '../../../controllers/salesManProvider.dart';
           child: Column(children: [
             Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
                 builder: (context23,salesManPro,serviceProvider,child) {
-                  print("selected date extra in extra screen:${serviceProvider.selectDateExtra}");
                 return InkWell(
                   onTap: () {
                     salesManPro.selectDateDialogue(
@@ -206,6 +205,24 @@ import '../../../controllers/salesManProvider.dart';
                                 children: [
                                   Text_Widget(
                                       text: "Foc Bottle (${item.focBottles})",
+                                      fontSize: font12h,
+                                      fontweight: wt400,
+                                      color: Colors.black),
+                                  Text_Widget(
+                                      text: "0 AED",
+                                      fontSize: font12h,
+                                      fontweight: wt400,
+                                      color: Colors.black),
+                                ],
+                              ),
+                            ):const SizedBox.shrink(),
+                            item.mfocBottles!=0?  Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                      text: "M-Foc Bottle (${item.mfocBottles})",
                                       fontSize: font12h,
                                       fontweight: wt400,
                                       color: Colors.black),
@@ -671,6 +688,24 @@ class ServiceAgreementForDriver extends StatelessWidget {
                                   children: [
                                     Text_Widget(
                                         text: "Foc Bottle (${item.focBottles})",
+                                        fontSize: font12h,
+                                        fontweight: wt400,
+                                        color: Colors.black),
+                                    Text_Widget(
+                                        text: "0 AED",
+                                        fontSize: font12h,
+                                        fontweight: wt400,
+                                        color: Colors.black),
+                                  ],
+                                ),
+                              ):const SizedBox.shrink(),
+                              item.mfocBottles!=0?  Padding(
+                                padding: const EdgeInsets.only(top: 5),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                        text: "M-Foc Bottle (${item.mfocBottles})",
                                         fontSize: font12h,
                                         fontweight: wt400,
                                         color: Colors.black),
