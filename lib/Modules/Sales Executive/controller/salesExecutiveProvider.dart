@@ -2636,6 +2636,12 @@ class SalesExecutiveProvider with ChangeNotifier {
             .toSet()
             .toList()) {
 
+          // for(var bottle in discountedPetBottleList){
+          //   print(bottle.productName);
+          //   print(bottle.approvalStatus);
+          //   print('dfgbfhghgdvf');
+          // }
+
           bool isNotDiscounted = discountedPetBottleList.any((discounted) => discounted.productId != petBottle.productId);
 
           String approvalStatus;
