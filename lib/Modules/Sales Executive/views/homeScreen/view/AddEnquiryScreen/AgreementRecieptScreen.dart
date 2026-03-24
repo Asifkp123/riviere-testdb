@@ -2590,15 +2590,21 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
 
           
                                   // if(seProvider.isAccessoryGenerated){
-                                  final bool hasInvoiceItems = widget.items.any((item) =>
-                                  (item['quantity'] is num
-                                      ? item['quantity'].toDouble()
-                                      : double.tryParse(item['quantity'].toString()) ?? 0) > 0);
+                                  final bool hasInvoiceItems = widget.items.any((item) {
+                                    final name = (item['name'] ?? '').toString().toLowerCase();
+                                    final bool isCouponCooler = name.contains("cooler") && name.contains("coupon");
+                                    double qty = (item['quantity'] is num
+                                        ? item['quantity'].toDouble()
+                                        : double.tryParse(item['quantity'].toString()) ?? 0);
+                                    return qty > 0 && !isCouponCooler;
+                                  });
                                   final List<Map<String, dynamic>> filteredItems = widget.items.where((item) {
+                                    final name = (item['name'] ?? '').toString().toLowerCase();
+                                    final bool isCouponCooler = name.contains("cooler") && name.contains("coupon");
                                     double qty = (item['quantity'] is num)
                                         ? item['quantity'].toDouble()
                                         : double.tryParse(item['quantity'].toString()) ?? 0;
-                                    return qty > 0;
+                                    return qty > 0 && !isCouponCooler;
                                   }).toList();
                                   if(seProvider.isAccessoryGenerated && hasInvoiceItems){
                                     print("22222222222");

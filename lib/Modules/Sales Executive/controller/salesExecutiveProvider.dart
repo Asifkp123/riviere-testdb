@@ -4731,6 +4731,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Add accessories products
     for (var accessories
         in accessoriesList.where((product) => product.isSelected).toList()) {
+      final bool isCouponCooler = accessories.productId == "1774249286458" ||
+          (accessories.productName.toLowerCase().contains("cooler") &&
+              accessories.productName.toLowerCase().contains("coupon"));
+      if (isCouponCooler) continue;
+
       productsMap[accessories.productName] = {
         'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': accessories.productId,
