@@ -24,9 +24,11 @@ import '../../Salesman/views/serviceAgreementScreen/views/Service Agreement For 
 import '../views/homeScreen/facilityPickedUpServiceDetails_Screen.dart';
 import '../views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
 
-void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId,String serialNo) {
+void dateTimeUpdateAlertDialog(
+    BuildContext context, String from, String requestId, String serialNo) {
   Future<void> _selectDate(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
+    final homeProvider =
+        Provider.of<ServiceTechProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: homeProvider.selectedDate,
@@ -35,8 +37,7 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme:  const ColorScheme.light(primary: blue3F9D)
-          ),
+              colorScheme: const ColorScheme.light(primary: blue3F9D)),
           child: child!,
         );
       },
@@ -48,7 +49,8 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
   }
 
   Future<void> _selectTime(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
+    final homeProvider =
+        Provider.of<ServiceTechProvider>(context, listen: false);
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
@@ -58,6 +60,7 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
       homeProvider.updateTime(picked);
     }
   }
+
   showDialog(
     context: context,
     builder: (context) {
@@ -65,252 +68,263 @@ void dateTimeUpdateAlertDialog(BuildContext context,String from,String requestId
       var width = MediaQuery.of(context).size.width;
       return AlertDialog(
         backgroundColor: whiteFFFF,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        content:   Consumer2<ServiceTechProvider,MainProvider>(
-          builder: (context,SerTechPro,mainPro,_) {
-            return Container(
-              width: width,
-              // padding: EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  color: whiteFFFF
-              ),
-              child: Column(mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text_Widget(
-                    text:from=="IN_PROGRESS"? "Edit Estimate Date & Time":"Add Estimate Date & Time", fontSize: 14,
-                    fontweight: FontWeight.w600,color: black1111,),
-                  const SizedBox(height: 20,),
-                  const Padding(
-                    padding: EdgeInsets.only(left: 2),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text_Widget(
-                        text: "Date",
-                        fontSize: 14,
-                        fontweight: FontWeight.w400,
-                        color: grey9B9B,
-                      ),
-                    ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        height: 45,
-                        width: width / 1.6,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: greyEBEB,
-                        ),
-                        child: TextFormField(
-                          controller:SerTechPro.selectedDateController,
-                          decoration: InputDecoration(
-                            hintText: "Set Date",
-                            hintStyle: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 14,
-                              color: grey9B9B,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.transparent),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.transparent),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.transparent),
-                            ),
-                            disabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.transparent),
-                            ),
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: () => _selectDate(context),
-                        child: Container(
-                          padding:
-                          const EdgeInsets.symmetric(vertical: 10.5, horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: greyEBEB,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child:  const Center(
-                              child: Icon(
-                                Icons.calendar_month_outlined,
-                                color: black1111,
-                                size: 25,
-                              )),
-                        ),
-                      )
-
-                    ],
-                  ),
-                  const SizedBox(height: 10,),
-                  const Padding(
-                    padding: EdgeInsets.only(left: 2),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text_Widget(
-                        text: "Time",
-                        fontSize: 14,
-                        fontweight: FontWeight.w400,
-                        color: grey9B9B,
-                      ),
-                    ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        height: 45,
-                        width: width / 1.6,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: greyEBEB,
-                        ),
-                        child: TextFormField(
-                          controller: SerTechPro.selectedTimeController,
-                          decoration: InputDecoration(
-                            hintText: "Set Time",
-                            hintStyle: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 14,
-                              color: grey9B9B,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.transparent), // Remove border here
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.transparent), // Remove border here
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.transparent), // Remove border here
-                            ),
-                            disabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.transparent), // Remove border here
-                            ),
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: ()=>_selectTime(context),
-                        child: Container(
-                          padding:
-                          EdgeInsets.symmetric(vertical: 11, horizontal: 15),
-                          decoration: BoxDecoration(
-                            color: greyEBEB,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Center(
-                              child: Image.asset(
-                                "assets/images/scannerIcon.png",
-                                scale: 4.5,
-                                color: black1111,
-                              )),
-                        ),
-                      )
-
-                    ],
-                  ),
-                  sizedBoxHT15,
-                  SizedBox(
-                    height: 37,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.max,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        InkWell(
-                          onTap:(){
-                            finish(context);
-                          },
-                          child: Container(
-                            width: width/2.6,
-                            padding: const EdgeInsets.symmetric(vertical: 10,),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(50),
-                                color: whiteF4F4,
-                                border: Border.all(color: blue2C3F,width: 1)
-                            ),
-                            child:  Center(
-                              child: Text_Widget(
-                                text: 'Cancel',
-                                fontSize: font14,
-                                color: blue2C3F,
-                                fontweight: wt600,),
-                            ),
-
-                          ),
-                        ),
-
-              InkWell(
-                onTap: () async {
-                  final updatedDate = SerTechPro.selectedDate;
-                  final updatedTime = SerTechPro.selectedTime;
-                  Servicerequestcontrollers servReq =
-                  Provider.of<Servicerequestcontrollers>(context, listen: false);
-
-                  if (updatedDate != null && updatedTime != null) {
-                    final updatedDateTime = DateTime(
-                      updatedDate.year,
-                      updatedDate.month,
-                      updatedDate.day,
-                      updatedTime.hour,
-                      updatedTime.minute
-                    );
-
-                  print(updatedDateTime.toString);
-               print("fggggggggggggggggggg $requestId");
-                    SerTechPro.updateServicePendingDate(from,serialNo,requestId,updatedDateTime, servReq);
-                    finish(context);
-
-                  }
-                  // if (from == "POSTPONED") {
-                  //   mainPro.setServiceTechCategory("Postponed");
-                  // } else {
-                  //   mainPro.setServiceTechCategory("In Progress");
-                  // }
-
-                  },
-                child: Container(
-                  width: width / 2.6,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(50),
-                    color: blue2C3F,
-                  ),
-                  child: Center(
+        content: Consumer2<ServiceTechProvider, MainProvider>(
+            builder: (context, SerTechPro, mainPro, _) {
+          return Container(
+            width: width,
+            // padding: EdgeInsets.all(16),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22), color: whiteFFFF),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text_Widget(
+                  text: from == "IN_PROGRESS"
+                      ? "Edit Estimate Date & Time"
+                      : "Add Estimate Date & Time",
+                  fontSize: 14,
+                  fontweight: FontWeight.w600,
+                  color: black1111,
+                ),
+                const SizedBox(
+                  height: 20,
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(left: 2),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
                     child: Text_Widget(
-                      text: 'Update',
-                      fontSize: font14,
-                      color: whiteFFFF,
-                      fontweight: wt600,
+                      text: "Date",
+                      fontSize: 14,
+                      fontweight: FontWeight.w400,
+                      color: grey9B9B,
                     ),
                   ),
                 ),
-              ),
-
-              ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      height: 45,
+                      width: width / 1.6,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: greyEBEB,
+                      ),
+                      child: TextFormField(
+                        controller: SerTechPro.selectedDateController,
+                        decoration: InputDecoration(
+                          hintText: "Set Date",
+                          hintStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14,
+                            color: grey9B9B,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.transparent),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.transparent),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.transparent),
+                          ),
+                          disabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.transparent),
+                          ),
+                        ),
+                      ),
                     ),
-                  )
-                ],
-              ),
-            );
-          }
-        ),
+                    InkWell(
+                      onTap: () => _selectDate(context),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 10.5, horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: greyEBEB,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Center(
+                            child: Icon(
+                          Icons.calendar_month_outlined,
+                          color: black1111,
+                          size: 25,
+                        )),
+                      ),
+                    )
+                  ],
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(left: 2),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text_Widget(
+                      text: "Time",
+                      fontSize: 14,
+                      fontweight: FontWeight.w400,
+                      color: grey9B9B,
+                    ),
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      height: 45,
+                      width: width / 1.6,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: greyEBEB,
+                      ),
+                      child: TextFormField(
+                        controller: SerTechPro.selectedTimeController,
+                        decoration: InputDecoration(
+                          hintText: "Set Time",
+                          hintStyle: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14,
+                            color: grey9B9B,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                                color:
+                                    Colors.transparent), // Remove border here
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                                color:
+                                    Colors.transparent), // Remove border here
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                                color:
+                                    Colors.transparent), // Remove border here
+                          ),
+                          disabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                                color:
+                                    Colors.transparent), // Remove border here
+                          ),
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () => _selectTime(context),
+                      child: Container(
+                        padding:
+                            EdgeInsets.symmetric(vertical: 11, horizontal: 15),
+                        decoration: BoxDecoration(
+                          color: greyEBEB,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          "assets/images/scannerIcon.png",
+                          scale: 4.5,
+                          color: black1111,
+                        )),
+                      ),
+                    )
+                  ],
+                ),
+                sizedBoxHT15,
+                SizedBox(
+                  height: 37,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          finish(context);
+                        },
+                        child: Container(
+                          width: width / 2.6,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(50),
+                              color: whiteF4F4,
+                              border: Border.all(color: blue2C3F, width: 1)),
+                          child: Center(
+                            child: Text_Widget(
+                              text: 'Cancel',
+                              fontSize: font14,
+                              color: blue2C3F,
+                              fontweight: wt600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () async {
+                          final updatedDate = SerTechPro.selectedDate;
+                          final updatedTime = SerTechPro.selectedTime;
+                          Servicerequestcontrollers servReq =
+                              Provider.of<Servicerequestcontrollers>(context,
+                                  listen: false);
+
+                          if (updatedDate != null && updatedTime != null) {
+                            final updatedDateTime = DateTime(
+                                updatedDate.year,
+                                updatedDate.month,
+                                updatedDate.day,
+                                updatedTime.hour,
+                                updatedTime.minute);
+
+                            print(updatedDateTime.toString);
+                            print("fggggggggggggggggggg $requestId");
+                            SerTechPro.updateServicePendingDate(from, serialNo,
+                                requestId, updatedDateTime, servReq);
+                            finish(context);
+                          }
+                          // if (from == "POSTPONED") {
+                          //   mainPro.setServiceTechCategory("Postponed");
+                          // } else {
+                          //   mainPro.setServiceTechCategory("In Progress");
+                          // }
+                        },
+                        child: Container(
+                          width: width / 2.6,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            color: blue2C3F,
+                          ),
+                          child: Center(
+                            child: Text_Widget(
+                              text: 'Update',
+                              fontSize: font14,
+                              color: whiteFFFF,
+                              fontweight: wt600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          );
+        }),
       );
     },
   );
@@ -321,7 +335,7 @@ void showServicedSuccessDialog({
   required VoidCallback onDismiss,
   String title = "Serviced",
   String message =
-  "Your assigned task has been completed successfully. Keep up the excellent work!",
+      "Your assigned task has been completed successfully. Keep up the excellent work!",
   String imagePath = "assets/images/Comfirm_Successfull.gif",
 }) {
   showDialog(
@@ -382,16 +396,16 @@ void showServicedSuccessDialog({
   );
 }
 
-
-void servicedSuccessAlertDialogForSales(BuildContext context, String userName,
-String userId,
-String userPhone,
-String userRouteNumber,
-String userRegionId,
-String userRegion,
-String userDesignation,
-String userPhoto
-    ) {
+void servicedSuccessAlertDialogForSales(
+    BuildContext context,
+    String userName,
+    String userId,
+    String userPhone,
+    String userRouteNumber,
+    String userRegionId,
+    String userRegion,
+    String userDesignation,
+    String userPhoto) {
   showDialog(
     context: context,
     builder: (context) {
@@ -401,16 +415,18 @@ String userPhoto
       Future.delayed(const Duration(seconds: 3), () {
         Navigator.of(context).pop();
         Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>  SalesPendingServiceDetailsInvoiceScreen(userId: userId,
-              userName: userName,
-              userPhone: userPhone,
-              userRouteNumber: userRouteNumber,
-              userRegionId: userRegionId,
-              userRegion: userRegion,
-              userDesignation: userDesignation,userPhoto:userPhoto),
-        ));
+            context,
+            MaterialPageRoute(
+              builder: (context) => SalesPendingServiceDetailsInvoiceScreen(
+                  userId: userId,
+                  userName: userName,
+                  userPhone: userPhone,
+                  userRouteNumber: userRouteNumber,
+                  userRegionId: userRegionId,
+                  userRegion: userRegion,
+                  userDesignation: userDesignation,
+                  userPhoto: userPhoto),
+            ));
       });
 
       return AlertDialog(
@@ -429,23 +445,21 @@ String userPhoto
                 "assets/images/Comfirm_Successfull.gif",
                 scale: 7,
               ),
-               Text(
+              Text(
                 'Serviced',
                 style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: black1111
-                ),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: black1111),
               ),
               Text_Widget(
-                  text: "Your assigned task has been completed successfully."
-                      " Keep up the excellent work!",
-                  fontSize: 12,
+                text: "Your assigned task has been completed successfully."
+                    " Keep up the excellent work!",
+                fontSize: 12,
                 fontweight: FontWeight.w400,
                 color: grey5454,
                 textAlign: TextAlign.center,
               )
-
             ],
           ),
         ),
@@ -453,15 +467,18 @@ String userPhoto
     },
   );
 }
-void salesPendingSuccessAlertDialog(BuildContext context, String userName,
-String userId,
-String userPhone,
-String userRouteNumber,
-String userRegionId,
-String userRegion,
-String userDesignation,
-String userPhoto,
-    ) {
+
+void salesPendingSuccessAlertDialog(
+  BuildContext context,
+  String userName,
+  String userId,
+  String userPhone,
+  String userRouteNumber,
+  String userRegionId,
+  String userRegion,
+  String userDesignation,
+  String userPhoto,
+) {
   showDialog(
     context: context,
     builder: (context) {
@@ -473,13 +490,15 @@ String userPhoto,
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => SalesPendingServiceDetailsInvoiceScreen(userId: userId,
-              userName: userName,
-              userPhone: userPhone,
-              userRouteNumber: userRouteNumber,
-              userRegionId: userRegionId,
-              userRegion: userRegion,
-              userDesignation: userDesignation,userPhoto: userPhoto),
+            builder: (context) => SalesPendingServiceDetailsInvoiceScreen(
+                userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userRouteNumber: userRouteNumber,
+                userRegionId: userRegionId,
+                userRegion: userRegion,
+                userDesignation: userDesignation,
+                userPhoto: userPhoto),
           ),
         );
       });
@@ -491,30 +510,29 @@ String userPhoto,
           borderRadius: BorderRadius.circular(20),
         ),
         content: Container(
-          child: Column(mainAxisSize: MainAxisSize.min,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset(
                 "assets/images/Comfirm_Successfull.gif",
                 scale: 7,
               ),
-               Text(
+              Text(
                 'Serviced',
                 style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: black1111
-                ),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: black1111),
               ),
               Text_Widget(
-                  text: "Your assigned task has been completed successfully."
-                      " Keep up the excellent work!",
-                  fontSize: 12,
+                text: "Your assigned task has been completed successfully."
+                    " Keep up the excellent work!",
+                fontSize: 12,
                 fontweight: FontWeight.w400,
                 color: grey5454,
                 textAlign: TextAlign.center,
               )
-
             ],
           ),
         ),
@@ -523,288 +541,7 @@ String userPhoto,
   );
 }
 
-void alertScanQr(BuildContext context, String userName,
-String userId,
-String userPhone,
-String userRouteNumber,
-String userRegionId,
-String userRegion,
-String userDesignation,
-String userPhoto, ServiceRequestSalesMan request,String from
-
-    ){
-  showDialog(
-      context: context,
-      builder: (context){
-        var height = MediaQuery.of(context).size.height;
-        var width = MediaQuery.of(context).size.width;
-        return AlertDialog(
-          backgroundColor: greyF3F3,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          content: Container(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-               const Text_Widget(
-                   text: "Product Serial Number",
-                   fontSize: 12,
-                 fontweight: FontWeight.w400,
-                 color: grey5454,
-               ),
-                  Text_Widget(
-                   text: request.serviceRequestId,
-                   fontSize: 16,
-                 fontweight: FontWeight.w500,
-                 color: black1111,
-               ),
-                  sizedBoxHT16,
-                  Container(
-                    height: 37,
-                    child: Row(mainAxisSize: MainAxisSize.max,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Consumer2<MainProvider,Servicerequestcontrollers>(
-                            builder: (context,mainPro,serReq,_) {
-                            return InkWell(
-
-                              onTap:(){
-                                print(from+"dsssssssssssss");
-                                Navigator.of(context).pop();
-                                from=='Standby'?
-
-                                callNextReplacement(ServiceScreenForPhoneOrders(addedByPhone: userPhone,addedById: userId,addedByName:userName,request: request, region: userRegion,regionId: userRegionId,), context):
-                               callNextReplacement(ServiceTechnicianHomeScreen(
-                                 selectedServiceCategory: 'Postponed',
-                                 userId: userId,
-                                 userName: userName,
-                                 userPhone: userPhone,
-                                 userRouteNumber: userRouteNumber,
-                                 userRegionId: userRegionId,
-                                 userRegion: userRegion,
-                                 userDesignation: userDesignation,userPhoto: userPhoto,), context);
-                              },
-                              child: Container(
-                                width: width/2.55,
-                                padding: const EdgeInsets.symmetric(vertical: 10,),
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(50),
-                                    color: whiteF4F4,
-                                    border: Border.all(color: blue2C3F,width: 1)
-                                ),
-                                child:  Center(
-                                  child: Text_Widget(
-                                    text: 'Cancel',
-                                    fontSize: font14,
-                                    color: blue2C3F,
-                                    fontweight: wt600,),
-                                ),
-
-                              ),
-                            );
-                          }
-                        ),
-                        sizedBoxWT8,
-
-                        Consumer<Servicerequestcontrollers>(
-                            builder: (context,val,child) {
-                            return InkWell(
-                              onTap: (){
-                                print(from+"dsssssssssssss");
-                                val.getFiveGallonCounts(request.customerId);
-                                Navigator.of(context).pop();
-                                from=='Standby'?
-
-                                callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,
-                                  requestId:request.serviceRequestId,from: 'Standby',request: request, region: userRegion,regionId: userDesignation, serialNumber: '', products: ServiceProductModel.empty(),), context):
-
-                                callNextReplacement(ServiceDetailsScreen2(userId: userId,
-                                  userName: userName,
-                                  userPhone: userPhone,
-                                  userRouteNumber: userRouteNumber,
-                                  userRegionId: userRegionId,
-                                  userRegion: userRegion,
-                                  userDesignation: userDesignation,userPhoto: userPhoto,request:request,from:from), context);
-                              },
-                              child: Container(
-                                width: width/2.55,
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(50),
-                                    color: blue2C3F
-                                ),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: 'Confirm',
-                                    fontSize: font14,
-                                    color: whiteFFFF,
-                                    fontweight: wt600,),
-                                ),
-                              ),
-                            );
-                          }
-                        ),
-                      ],
-                    ),
-                  )
-                ],
-              ),
-          ),
-        );
-      });
-}
-
-void alertOtherBrand(BuildContext context, String userName,
-String userId,
-String userPhone,
-String userRouteNumber,
-String userRegionId,
-String userRegion,
-String userDesignation,
-String userPhoto,
-    ){
-  showDialog(
-      context: context,
-      builder: (context){
-        var height = MediaQuery.of(context).size.height;
-        var width = MediaQuery.of(context).size.width;
-        return AlertDialog(
-          backgroundColor: greyF3F3,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          content: Container(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text("Other Brand Accessory",
-                    style: GoogleFonts.roboto(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: black0000,
-                    ),
-                  ),
-                 sizedBoxHT17,
-                 RichText(text: TextSpan(
-                   children: [
-                     TextSpan(
-                       text: "Brand Name ",
-                       style: GoogleFonts.roboto(
-                         fontSize: 15,
-                         fontWeight: FontWeight.w400,
-                         color: grey5454,
-                       )
-                     ),
-                     TextSpan(
-                       text: "- Samsung",
-                       style: GoogleFonts.roboto(
-                         fontSize: 15,
-                         fontWeight: FontWeight.w500,
-                         color: black1111,
-                       )
-                     )
-                   ]
-                 )),
-                 sizedBoxHT5,
-                 RichText(text: TextSpan(
-                   children: [
-                     TextSpan(
-                       text: "Serial Number ",
-                       style: GoogleFonts.roboto(
-                         fontSize: 15,
-                         fontWeight: FontWeight.w400,
-                         color: grey5454,
-                       )
-                     ),
-                     TextSpan(
-                       text: "- HA12548795412",
-                       style: GoogleFonts.roboto(
-                         fontSize: 15,
-                         fontWeight: FontWeight.w500,
-                         color: black1111,
-                       )
-                     )
-                   ]
-                 )),
-
-                  sizedBoxHT25,
-                  Container(
-                    height: 37,
-                    child: Row(mainAxisSize: MainAxisSize.max,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        InkWell(
-                          onTap:(){
-                            Navigator.of(context).pop();
-                            finish(context);
-                            },
-                          child: Container(
-                            width: width/2.55,
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(50),
-                                color: whiteF4F4,
-                                border: Border.all(color: blue2C3F,width: 1)
-                            ),
-                            child:  Center(
-                              child: Text_Widget(
-                                text: 'Cancel',
-                                fontSize: font14,
-                                color: blue2C3F,
-                                fontweight: wt600,),
-                            ),
-
-                          ),
-                        ),
-                        sizedBoxWT8,
-
-                        InkWell(
-                          onTap: () {
-                            Navigator.of(context).pop();
-                            callNextReplacement(
-                                ServiceTechnicianHomeScreen(
-                                  selectedServiceCategory: "Pending",userId: userId,
-                                  userName: userName,
-                                  userPhone: userPhone,
-                                  userRouteNumber: userRouteNumber,
-                                  userRegionId: userRegionId,
-                                  userRegion: userRegion,
-                                  userDesignation: userDesignation,userPhoto: userPhoto
-                                ),
-                                context);
-                          },
-                          child: Container(
-                            width: width/2.55,
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(50),
-                                color: blue2C3F
-                            ),
-                            child: Center(
-                              child: Text_Widget(
-                                text: 'Confirm',
-                                fontSize: font14,
-                                color: whiteFFFF,
-                                fontweight: wt600,),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                ],
-              ),
-          ),
-        );
-      });
-
-}
-
-void alertDialogForPostponed(
+void alertScanQr(
     BuildContext context,
     String userName,
     String userId,
@@ -815,9 +552,315 @@ void alertDialogForPostponed(
     String userDesignation,
     String userPhoto,
     ServiceRequestSalesMan request,
-    String remark, // Note: This parameter may be redundant
-    ) {
-  final serviceReqPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
+    String from) {
+  showDialog(
+      context: context,
+      builder: (context) {
+        var height = MediaQuery.of(context).size.height;
+        var width = MediaQuery.of(context).size.width;
+        return AlertDialog(
+          backgroundColor: greyF3F3,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          content: Container(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text_Widget(
+                  text: "Product Serial Number",
+                  fontSize: 12,
+                  fontweight: FontWeight.w400,
+                  color: grey5454,
+                ),
+                Text_Widget(
+                  text: request.serviceRequestId,
+                  fontSize: 16,
+                  fontweight: FontWeight.w500,
+                  color: black1111,
+                ),
+                sizedBoxHT16,
+                Container(
+                  height: 37,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Consumer2<MainProvider, Servicerequestcontrollers>(
+                          builder: (context, mainPro, serReq, _) {
+                        return InkWell(
+                          onTap: () {
+                            print(from + "dsssssssssssss");
+                            Navigator.of(context).pop();
+                            from == 'Standby'
+                                ? callNextReplacement(
+                                    ServiceScreenForPhoneOrders(
+                                      addedByPhone: userPhone,
+                                      addedById: userId,
+                                      addedByName: userName,
+                                      request: request,
+                                      region: userRegion,
+                                      regionId: userRegionId,
+                                    ),
+                                    context)
+                                : callNextReplacement(
+                                    ServiceTechnicianHomeScreen(
+                                      selectedServiceCategory: 'Postponed',
+                                      userId: userId,
+                                      userName: userName,
+                                      userPhone: userPhone,
+                                      userRouteNumber: userRouteNumber,
+                                      userRegionId: userRegionId,
+                                      userRegion: userRegion,
+                                      userDesignation: userDesignation,
+                                      userPhoto: userPhoto,
+                                    ),
+                                    context);
+                          },
+                          child: Container(
+                            width: width / 2.55,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(50),
+                                color: whiteF4F4,
+                                border: Border.all(color: blue2C3F, width: 1)),
+                            child: Center(
+                              child: Text_Widget(
+                                text: 'Cancel',
+                                fontSize: font14,
+                                color: blue2C3F,
+                                fontweight: wt600,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                      sizedBoxWT8,
+                      Consumer<Servicerequestcontrollers>(
+                          builder: (context, val, child) {
+                        return InkWell(
+                          onTap: () {
+                            print(from + "dsssssssssssss");
+                            val.getFiveGallonCounts(request.customerId);
+                            Navigator.of(context).pop();
+                            from == 'Standby'
+                                ? callNextReplacement(
+                                    ServiceAgreementForPhoneOrder(
+                                      addedByPhone: userPhone,
+                                      addedById: userId,
+                                      addedByName: userName,
+                                      requestId: request.serviceRequestId,
+                                      from: 'Standby',
+                                      request: request,
+                                      region: userRegion,
+                                      regionId: userDesignation,
+                                      serialNumber: '',
+                                      products: ServiceProductModel.empty(),
+                                    ),
+                                    context)
+                                : callNextReplacement(
+                                    ServiceDetailsScreen2(
+                                        userId: userId,
+                                        userName: userName,
+                                        userPhone: userPhone,
+                                        userRouteNumber: userRouteNumber,
+                                        userRegionId: userRegionId,
+                                        userRegion: userRegion,
+                                        userDesignation: userDesignation,
+                                        userPhoto: userPhoto,
+                                        request: request,
+                                        from: from),
+                                    context);
+                          },
+                          child: Container(
+                            width: width / 2.55,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(50),
+                                color: blue2C3F),
+                            child: Center(
+                              child: Text_Widget(
+                                text: 'Confirm',
+                                fontSize: font14,
+                                color: whiteFFFF,
+                                fontweight: wt600,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        );
+      });
+}
+
+void alertOtherBrand(
+  BuildContext context,
+  String userName,
+  String userId,
+  String userPhone,
+  String userRouteNumber,
+  String userRegionId,
+  String userRegion,
+  String userDesignation,
+  String userPhoto,
+) {
+  showDialog(
+      context: context,
+      builder: (context) {
+        var height = MediaQuery.of(context).size.height;
+        var width = MediaQuery.of(context).size.width;
+        return AlertDialog(
+          backgroundColor: greyF3F3,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          content: Container(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "Other Brand Accessory",
+                  style: GoogleFonts.roboto(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: black0000,
+                  ),
+                ),
+                sizedBoxHT17,
+                RichText(
+                    text: TextSpan(children: [
+                  TextSpan(
+                      text: "Brand Name ",
+                      style: GoogleFonts.roboto(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        color: grey5454,
+                      )),
+                  TextSpan(
+                      text: "- Samsung",
+                      style: GoogleFonts.roboto(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: black1111,
+                      ))
+                ])),
+                sizedBoxHT5,
+                RichText(
+                    text: TextSpan(children: [
+                  TextSpan(
+                      text: "Serial Number ",
+                      style: GoogleFonts.roboto(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        color: grey5454,
+                      )),
+                  TextSpan(
+                      text: "- HA12548795412",
+                      style: GoogleFonts.roboto(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: black1111,
+                      ))
+                ])),
+                sizedBoxHT25,
+                Container(
+                  height: 37,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          finish(context);
+                        },
+                        child: Container(
+                          width: width / 2.55,
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(50),
+                              color: whiteF4F4,
+                              border: Border.all(color: blue2C3F, width: 1)),
+                          child: Center(
+                            child: Text_Widget(
+                              text: 'Cancel',
+                              fontSize: font14,
+                              color: blue2C3F,
+                              fontweight: wt600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT8,
+                      InkWell(
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          callNextReplacement(
+                              ServiceTechnicianHomeScreen(
+                                  selectedServiceCategory: "Pending",
+                                  userId: userId,
+                                  userName: userName,
+                                  userPhone: userPhone,
+                                  userRouteNumber: userRouteNumber,
+                                  userRegionId: userRegionId,
+                                  userRegion: userRegion,
+                                  userDesignation: userDesignation,
+                                  userPhoto: userPhoto),
+                              context);
+                        },
+                        child: Container(
+                          width: width / 2.55,
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(50),
+                              color: blue2C3F),
+                          child: Center(
+                            child: Text_Widget(
+                              text: 'Confirm',
+                              fontSize: font14,
+                              color: whiteFFFF,
+                              fontweight: wt600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        );
+      });
+}
+
+void alertDialogForPostponed(
+  BuildContext context,
+  String userName,
+  String userId,
+  String userPhone,
+  String userRouteNumber,
+  String userRegionId,
+  String userRegion,
+  String userDesignation,
+  String userPhoto,
+  ServiceRequestSalesMan request,
+  String remark, // Note: This parameter may be redundant
+) {
+  final serviceReqPro =
+      Provider.of<Servicerequestcontrollers>(context, listen: false);
   List<String> generateReasons() {
     return [
       'Reason 1',
@@ -894,26 +937,31 @@ void alertDialogForPostponed(
                               color: grey9B9B,
                             ),
                             border: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
                               borderSide: BorderSide(color: Colors.transparent),
                             ),
                             enabledBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
                               borderSide: BorderSide(color: Colors.transparent),
                             ),
                             focusedBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
                               borderSide: BorderSide(color: Colors.transparent),
                             ),
                             disabledBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
                               borderSide: BorderSide(color: Colors.transparent),
                             ),
                           ),
                         ),
                       ),
                       InkWell(
-                        onTap: () => serTechPro.selectDate(context,'Postponed'),
+                        onTap: () =>
+                            serTechPro.selectDate(context, 'Postponed'),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               vertical: 10.5, horizontal: 12),
@@ -966,19 +1014,23 @@ void alertDialogForPostponed(
                               color: grey9B9B,
                             ),
                             border: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
                               borderSide: BorderSide(color: Colors.transparent),
                             ),
                             enabledBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
                               borderSide: BorderSide(color: Colors.transparent),
                             ),
                             focusedBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
                               borderSide: BorderSide(color: Colors.transparent),
                             ),
                             disabledBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
                               borderSide: BorderSide(color: Colors.transparent),
                             ),
                           ),
@@ -1138,7 +1190,7 @@ void alertDialogForPostponed(
                             color: greyEBEB,
                           ),
                           child: TextFormField(
-                            controller:reasonController,
+                            controller: reasonController,
                             readOnly: false, // Prevent manual editing
                             decoration: InputDecoration(
                               hintText: "Type here",
@@ -1148,20 +1200,28 @@ void alertDialogForPostponed(
                                 color: grey9B9B,
                               ),
                               border: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(12)),
-                                borderSide: BorderSide(color: Colors.transparent),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(12)),
+                                borderSide:
+                                    BorderSide(color: Colors.transparent),
                               ),
                               enabledBorder: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(12)),
-                                borderSide: BorderSide(color: Colors.transparent),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(12)),
+                                borderSide:
+                                    BorderSide(color: Colors.transparent),
                               ),
                               focusedBorder: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(12)),
-                                borderSide: BorderSide(color: Colors.transparent),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(12)),
+                                borderSide:
+                                    BorderSide(color: Colors.transparent),
                               ),
                               disabledBorder: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(12)),
-                                borderSide: BorderSide(color: Colors.transparent),
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(12)),
+                                borderSide:
+                                    BorderSide(color: Colors.transparent),
                               ),
                             ),
                           ),
@@ -1188,7 +1248,7 @@ void alertDialogForPostponed(
                               color: whiteF4F4,
                               border: Border.all(color: blue2C3F, width: 1),
                             ),
-                            child:  Center(
+                            child: Center(
                               child: Text_Widget(
                                 text: 'Cancel',
                                 fontSize: font14,
@@ -1200,14 +1260,19 @@ void alertDialogForPostponed(
                         ),
                         InkWell(
                           onTap: () async {
-                            final dateStr = serTechPro.selectedDateController.text.trim();
-                            final timeStr = serTechPro.selectedTimeController.text.trim();
-                            final reason  = reasonController.text.trim();
+                            final dateStr =
+                                serTechPro.selectedDateController.text.trim();
+                            final timeStr =
+                                serTechPro.selectedTimeController.text.trim();
+                            final reason = reasonController.text.trim();
 
                             // Validate required inputs in one go
-                            if ([dateStr, timeStr, reason].any((e) => e.isEmpty)) {
+                            if ([dateStr, timeStr, reason]
+                                .any((e) => e.isEmpty)) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Please select date, time, and reason')),
+                                const SnackBar(
+                                    content: Text(
+                                        'Please select date, time, and reason')),
                               );
                               return;
                             }
@@ -1215,16 +1280,19 @@ void alertDialogForPostponed(
                             // Parse DateTime safely
                             late DateTime eta;
                             try {
-                              eta = DateFormat('dd/MM/yyyy hh:mm a').parse('$dateStr $timeStr');
+                              eta = DateFormat('dd/MM/yyyy hh:mm a')
+                                  .parse('$dateStr $timeStr');
                             } catch (_) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Invalid date/time format')),
+                                const SnackBar(
+                                    content: Text('Invalid date/time format')),
                               );
                               return;
                             }
 
                             // Debug log
-                            debugPrint("Postponed requestId: ${request.serviceRequestId}");
+                            debugPrint(
+                                "Postponed requestId: ${request.serviceRequestId}");
 
                             // API call
                             await serviceReqPro.postponedRequest(

@@ -8939,8 +8939,12 @@ class CashierProvider with ChangeNotifier {
           final foc = (productData["FOC"] ?? 0);
           final focCount = foc is int ? foc.toDouble() : (foc as num).toDouble();
 
-          if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
+          // if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
+          if (name.isEmpty || focCount <= 0) continue;
 
+          if (!(category == "Pet Bottles" || category == "Others")) {
+            continue;
+          }
           final focKey = "$name FOC";
 
           productMap.putIfAbsent(
@@ -8949,13 +8953,15 @@ class CashierProvider with ChangeNotifier {
               'name': name,
               'count': 0.0,
               'totalAmount': 0.0,
-              'category': 'Pet Bottles FOC',
+              'category': '$category FOC',
               'details': [],
               'isFocItem': true,
             },
           );
 
           productMap[focKey]!['count'] += focCount;
+
+
         }
       }
 
@@ -9265,8 +9271,13 @@ class CashierProvider with ChangeNotifier {
           final foc = (productData["FOC"] ?? 0);
           final focCount = foc is int ? foc.toDouble() : (foc as num).toDouble();
 
-          if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
 
+          if (name.isEmpty || focCount <= 0) continue;
+
+          // ✅ ONLY ALLOW THESE CATEGORIES
+          if (!(category == "Pet Bottles" || category == "Others")) {
+            continue;
+          }
           final focKey = "$name FOC";
 
           productMap.putIfAbsent(
@@ -9275,7 +9286,7 @@ class CashierProvider with ChangeNotifier {
               'name': name,
               'count': 0.0,
               'totalAmount': 0.0,
-              'category': 'Pet Bottles FOC',
+              'category': '$category FOC',
               'details': [],
               'isFocItem': true,
             },
