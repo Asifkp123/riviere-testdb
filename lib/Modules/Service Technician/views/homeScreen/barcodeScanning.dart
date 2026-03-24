@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 ///ASIF COMMENTED FOR build issue qr
 
 // import 'package:mobile_scanner/mobile_scanner.dart';
@@ -24,7 +24,6 @@ import '../../controllers/serviceTech_Provider.dart';
 import 'facilityPickedUpServiceDetails_Screen.dart';
 
 class Barcodescanning extends StatefulWidget {
-
   String userName;
   String userId;
   String userPhone;
@@ -34,8 +33,17 @@ class Barcodescanning extends StatefulWidget {
   String userDesignation;
   String userPhoto;
 
-
-  Barcodescanning({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,});
+  Barcodescanning({
+    super.key,
+    required this.userName,
+    required this.userId,
+    required this.userRouteNumber,
+    required this.userRegion,
+    required this.userPhone,
+    required this.userDesignation,
+    required this.userRegionId,
+    required this.userPhoto,
+  });
 
   @override
   State<Barcodescanning> createState() => _BarcodescanningState();
@@ -72,183 +80,187 @@ class _BarcodescanningState extends State<Barcodescanning> {
           Navigator.pop(context);
         },
       ),
-      body:    Consumer<Servicerequestcontrollers>(
-          builder: (context33,serviceReqPro,child) {
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                // Expanded(
-                //   flex: 7,
-                //   child: Consumer<MainProvider>(
-                //     builder: (context, value2, child) {
-                //       return MobileScanner(
-                //         onDetect: (BarcodeCapture barcodeCapture) async {
-                //           final barcode = barcodeCapture.barcodes.first;
-                //           final String? rawValue = barcode.rawValue;
-                //
-                //           if (rawValue != null && rawValue != scannedBarcode) {
-                //             setState(() {
-                //               scannedBarcode = rawValue;
-                //             });
-                //
-                //             // Call the provider method to process the barcode
-                //              value2.onBarcodeScanned(
-                //               rawValue,
-                //               context,
-                //               widget.userId,
-                //               widget.userRouteNumber,
-                //             );
-                //
-                //             // Find the matching ServiceRequestSalesMan object
-                //             ServiceRequestSalesMan? request;
-                //             try {
-                //               request = value2.listServiceRequestSalesMan.firstWhere(
-                //                     (item) => item.serviceRequestId == rawValue,
-                //               );
-                //             } catch (e) {
-                //               // Handle case where no matching request is found
-                //               ScaffoldMessenger.of(context).showSnackBar(
-                //                 SnackBar(content: Text('No matching service request found for barcode: $rawValue')),
-                //               );
-                //               return;
-                //             }
-                //
-                //             // Show the alert dialog with the scanned service request
-                //             if (request != null) {
-                //               alertScaneer(
-                //                 context,
-                //                 widget.userName,
-                //                 widget.userId,
-                //                 widget.userPhone,
-                //                 widget.userRouteNumber,
-                //                 widget.userRegionId,
-                //                 widget.userRegion,
-                //                 widget.userDesignation,
-                //                 widget.userPhoto,
-                //                 request,
-                //               );
-                //             }
-                //           }
-                //         },
-                //       );
-                //     },
-                //   ),
-                // ),
-                // Expanded(
-                //   flex: 2,
-                //   child: Center(
-                //     child: Text(
-                //       scannedBarcode != null
-                //           ? "Scanned Barcode: $scannedBarcode"
-                //           : "No barcode found.",
-                //       textAlign: TextAlign.center,
-                //       style: TextStyle(fontSize: 16),
-                //     ),
-                //   ),
-                // ),
-            
-                sizedBoxHT29,
-                SizedBox(
-                  height: 185,
-                  width: 185,
-                  child: QRScannerWidget(
-                    onQRScanned: (scannedData) {
-                      setState(() {
-                        // scannedBarcode = scannedData;
-                        serviceReqPro.pickedUpProductSerialCt.text = scannedData;
-            
-                      });
-            
-            
-                    },
-                  ),
-                ),
-            
-                sizedBoxHT29,
-                const Text(
-                  'Serial Number',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                sizedBoxHT15,
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: TextFormField(
-                    controller:serviceReqPro.pickedUpProductSerialCt,
-                    decoration: const InputDecoration(
-                      hintText: 'Enter or scan serial number',
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                    ),
-                    style: const TextStyle(
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-            
-                sizedBoxHT35,
-                Consumer<Servicerequestcontrollers>(
-                    builder: (context33,serviceReqPro,child) {
-                      return Padding(
-                        padding: const EdgeInsets.only(left: 16, right: 16),
-                        child: PrimaryButton_Widget(
-                            text: 'Submit',
-                            backgroundColor: blue3F9D,
-                            textColor: Colors.white,
-                            height: 47,
-                            width: width / 1.1,
-                            fontweight: wt400,
-                            onPressed:() async {
+      body: Consumer<Servicerequestcontrollers>(
+          builder: (context33, serviceReqPro, child) {
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              // Expanded(
+              //   flex: 7,
+              //   child: Consumer<MainProvider>(
+              //     builder: (context, value2, child) {
+              //       return MobileScanner(
+              //         onDetect: (BarcodeCapture barcodeCapture) async {
+              //           final barcode = barcodeCapture.barcodes.first;
+              //           final String? rawValue = barcode.rawValue;
+              //
+              //           if (rawValue != null && rawValue != scannedBarcode) {
+              //             setState(() {
+              //               scannedBarcode = rawValue;
+              //             });
+              //
+              //             // Call the provider method to process the barcode
+              //              value2.onBarcodeScanned(
+              //               rawValue,
+              //               context,
+              //               widget.userId,
+              //               widget.userRouteNumber,
+              //             );
+              //
+              //             // Find the matching ServiceRequestSalesMan object
+              //             ServiceRequestSalesMan? request;
+              //             try {
+              //               request = value2.listServiceRequestSalesMan.firstWhere(
+              //                     (item) => item.serviceRequestId == rawValue,
+              //               );
+              //             } catch (e) {
+              //               // Handle case where no matching request is found
+              //               ScaffoldMessenger.of(context).showSnackBar(
+              //                 SnackBar(content: Text('No matching service request found for barcode: $rawValue')),
+              //               );
+              //               return;
+              //             }
+              //
+              //             // Show the alert dialog with the scanned service request
+              //             if (request != null) {
+              //               alertScaneer(
+              //                 context,
+              //                 widget.userName,
+              //                 widget.userId,
+              //                 widget.userPhone,
+              //                 widget.userRouteNumber,
+              //                 widget.userRegionId,
+              //                 widget.userRegion,
+              //                 widget.userDesignation,
+              //                 widget.userPhoto,
+              //                 request,
+              //               );
+              //             }
+              //           }
+              //         },
+              //       );
+              //     },
+              //   ),
+              // ),
+              // Expanded(
+              //   flex: 2,
+              //   child: Center(
+              //     child: Text(
+              //       scannedBarcode != null
+              //           ? "Scanned Barcode: $scannedBarcode"
+              //           : "No barcode found.",
+              //       textAlign: TextAlign.center,
+              //       style: TextStyle(fontSize: 16),
+              //     ),
+              //   ),
+              // ),
 
-                              final serviceTechPro = Provider.of<ServiceTechProvider>(context, listen: false);
-                              serviceTechPro.clearEstimateDateTime();
-                              ServiceRequestSalesMan? productData =await serviceReqPro.scanGetProductData(serviceReqPro.pickedUpProductSerialCt.text);
-                             print("productData ");
-                              if(productData!=null){
-                                callNextReplacement(ServiceDetailsScreen2(userId: widget.userId,
-                                    userName: widget.userName,
-                                    userPhone: widget.userPhone,
-                                    userRouteNumber: widget.userRouteNumber,
-                                    userRegionId: widget.userRegionId,
-                                    userRegion: widget.userRegion,
-                                    userDesignation: widget.userDesignation,userPhoto: widget.userPhoto,request:productData,from:'Facility'), context);
-            
-                              }
-                              else {
-                                if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
-                                  showSnackbar(context, 'Please enter or scan serial number');
-                                }else{
-                                  print("Serial number does not match");
-                                  showSnackbar(context, 'Serial number does not match');
-                                }
-            
-                              }
-            
-            
-                            }),
-                      );
-                    }
+              sizedBoxHT29,
+              SizedBox(
+                height: 185,
+                width: 185,
+                child: QRScannerWidget(
+                  onQRScanned: (scannedData) {
+                    setState(() {
+                      // scannedBarcode = scannedData;
+                      serviceReqPro.pickedUpProductSerialCt.text = scannedData;
+                    });
+                  },
                 ),
-            
-            
-              ],
-            ),
-          );
-        }
-      ),
+              ),
+
+              sizedBoxHT29,
+              const Text(
+                'Serial Number',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+              sizedBoxHT15,
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: TextFormField(
+                  controller: serviceReqPro.pickedUpProductSerialCt,
+                  decoration: const InputDecoration(
+                    hintText: 'Enter or scan serial number',
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                  ),
+                  style: const TextStyle(
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+
+              sizedBoxHT35,
+              Consumer<Servicerequestcontrollers>(
+                  builder: (context33, serviceReqPro, child) {
+                return Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 16),
+                  child: PrimaryButton_Widget(
+                      text: 'Submit',
+                      backgroundColor: blue3F9D,
+                      textColor: Colors.white,
+                      height: 47,
+                      width: width / 1.1,
+                      fontweight: wt400,
+                      onPressed: () async {
+                        final serviceTechPro = Provider.of<ServiceTechProvider>(
+                            context,
+                            listen: false);
+                        serviceTechPro.clearEstimateDateTime();
+                        ServiceRequestSalesMan? productData =
+                            await serviceReqPro.scanGetProductData(
+                                serviceReqPro.pickedUpProductSerialCt.text);
+                        print("productData ");
+                        if (productData != null) {
+                          serviceTechPro.resetSparePartsState();
+                          serviceTechPro
+                              .fetchSaleDate(productData.serialNumber);
+                          callNextReplacement(
+                              ServiceDetailsScreen2(
+                                  userId: widget.userId,
+                                  userName: widget.userName,
+                                  userPhone: widget.userPhone,
+                                  userRouteNumber: widget.userRouteNumber,
+                                  userRegionId: widget.userRegionId,
+                                  userRegion: widget.userRegion,
+                                  userDesignation: widget.userDesignation,
+                                  userPhoto: widget.userPhoto,
+                                  request: productData,
+                                  from: 'Facility'),
+                              context);
+                        } else {
+                          if (serviceReqPro
+                              .pickedUpProductSerialCt.text.isEmpty) {
+                            showSnackbar(
+                                context, 'Please enter or scan serial number');
+                          } else {
+                            print("Serial number does not match");
+                            showSnackbar(
+                                context, 'Serial number does not match');
+                          }
+                        }
+                      }),
+                );
+              }),
+            ],
+          ),
+        );
+      }),
     );
   }
 }
+
 void alertScaneer(
     BuildContext context,
     String userName,
@@ -259,8 +271,7 @@ void alertScaneer(
     String userRegion,
     String userDesignation,
     String userPhoto,
-    ServiceRequestSalesMan request
-    ) {
+    ServiceRequestSalesMan request) {
   showDialog(
       context: context,
       builder: (context) {
@@ -335,19 +346,25 @@ void alertScaneer(
                       sizedBoxWT8,
                       InkWell(
                         onTap: () {
+                          final serviceTechPro =
+                              Provider.of<ServiceTechProvider>(context,
+                                  listen: false);
+                          serviceTechPro.resetSparePartsState();
+                          serviceTechPro.fetchSaleDate(request.serialNumber);
                           Navigator.of(context).pop();
                           callNextReplacement(
                             ServiceDetailsScreen2(
-                              userId: userId,
-                              userName: userName,
-                              userPhone: userPhone,
-                              userRouteNumber: userRouteNumber,
-                              userRegionId: userRegionId,
-                              userRegion: userRegion,
-                              userDesignation: userDesignation,
-                              userPhoto: userPhoto,
-                              request: request,from:'' // Pass scannedBarcode as request
-                            ),
+                                userId: userId,
+                                userName: userName,
+                                userPhone: userPhone,
+                                userRouteNumber: userRouteNumber,
+                                userRegionId: userRegionId,
+                                userRegion: userRegion,
+                                userDesignation: userDesignation,
+                                userPhoto: userPhoto,
+                                request: request,
+                                from: '' // Pass scannedBarcode as request
+                                ),
                             context,
                           );
                         },

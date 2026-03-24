@@ -207,6 +207,21 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                         style: const TextStyle(
                                             color: Colors.grey, fontSize: 12),
                                       ),
+                                      const SizedBox(height: 4),
+                                   
+                                      Consumer<ServiceTechProvider>(
+                                        builder: (context, serTech, _) {
+                                        
+                                          if (serTech.fetchedSaleDate == null)
+                                            return const SizedBox.shrink();
+                                          return Text(
+                                            'Purchased on : ${DateFormat('dd-MM-yyyy').format(serTech.fetchedSaleDate!)}',
+                                            style: const TextStyle(
+                                                color: Colors.grey,
+                                                fontSize: 11),
+                                          );
+                                        },
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -762,32 +777,40 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             InkWell(
-                              onTap: () {
-                                serTech.toggleMarkDamage();
-                              },
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 16),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue2C3F,
-                                  border: Border.all(
-                                    color: Colors.transparent,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: const Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Mark Damage",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                      color: whiteFFFF,
+                              onTap: serTech.selectedSpareParts.isNotEmpty ||
+                                      serTech.isSparePartsOpen
+                                  ? null
+                                  : () => serTech.toggleMarkDamage(),
+                              child: Opacity(
+                                opacity:
+                                    serTech.selectedSpareParts.isNotEmpty ||
+                                            serTech.isSparePartsOpen
+                                        ? 0.4
+                                        : 1.0,
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 16),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: blue2C3F,
+                                    border: Border.all(
+                                      color: Colors.transparent,
+                                      width: 1,
                                     ),
-                                  ],
+                                  ),
+                                  child: const Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Mark Damage",
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: whiteFFFF,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -893,42 +916,48 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                           // ── Dropdown button ──
                           InkWell(
-                            onTap: () =>
-                                serTech.toggleSparePartsDropdown(context),
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 16),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: blue2C3F,
-                                border: Border.all(
-                                    color: Colors.transparent, width: 1),
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    serTech.selectedSpareParts.isEmpty
-                                        ? "Spare Parts"
-                                        : "${serTech.selectedSpareParts.length} selected",
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: whiteFFFF,
+                            onTap: serTech.isDamageMarked
+                                ? null
+                                : () =>
+                                    serTech.toggleSparePartsDropdown(context),
+                            child: Opacity(
+                              opacity: serTech.isDamageMarked ? 0.4 : 1.0,
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: blue2C3F,
+                                  border: Border.all(
+                                      color: Colors.transparent, width: 1),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      serTech.selectedSpareParts.isEmpty
+                                          ? "Spare Parts"
+                                          : "${serTech.selectedSpareParts.length} selected",
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: whiteFFFF,
+                                      ),
                                     ),
-                                  ),
-                                  AnimatedRotation(
-                                    turns: serTech.isSparePartsOpen ? 0.5 : 0,
-                                    duration: const Duration(milliseconds: 250),
-                                    child: const Icon(
-                                      Icons.keyboard_arrow_down,
-                                      color: whiteFFFF,
-                                      size: 20,
+                                    AnimatedRotation(
+                                      turns: serTech.isSparePartsOpen ? 0.5 : 0,
+                                      duration:
+                                          const Duration(milliseconds: 250),
+                                      child: const Icon(
+                                        Icons.keyboard_arrow_down,
+                                        color: whiteFFFF,
+                                        size: 20,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -1058,12 +1087,11 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                                           ),
                                                         ),
 
-                                                        // ── + / - counter (no checkbox) ──
+                                                        // ── + / - counter ──
                                                         Row(
                                                           mainAxisSize:
                                                               MainAxisSize.min,
                                                           children: [
-                                                            // Decrement button
                                                             GestureDetector(
                                                               onTap: qty == 0
                                                                   ? null
@@ -1094,8 +1122,6 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                                                 ),
                                                               ),
                                                             ),
-
-                                                            // Qty number
                                                             SizedBox(
                                                               width: 32,
                                                               child: Text(
@@ -1115,8 +1141,6 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                                                 ),
                                                               ),
                                                             ),
-
-                                                            // Increment button
                                                             GestureDetector(
                                                               onTap: isOutOfStock
                                                                   ? null

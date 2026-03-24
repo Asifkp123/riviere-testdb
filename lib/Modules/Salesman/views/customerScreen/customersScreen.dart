@@ -139,7 +139,7 @@ class CustomersScreen extends StatelessWidget {
               builder: (context2,salesManPro,child) {
               return salesManPro.selectedCategory=="Enquiries"?
                 FloatingActionButton(
-                onPressed: () {
+                onPressed: () async {
                   SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
                   if(provider.selectedRoute.isEmpty){
                     provider.selectedRoute=route;
@@ -149,7 +149,7 @@ class CustomersScreen extends StatelessWidget {
                   provider.clearAddEnquiryControllers();
 
                   provider.fetchPetBottlesAndAccessories(region);
-                  provider.fetchLocation(provider.selectedRoute,region);
+                 await provider.fetchLocation(provider.selectedRoute,region);
                   provider.fetchBuildings(region,provider.selectedRoute,'',fromLoc: true);
                   provider.fetchSuppliers();
                   provider.setSalesManEnquiryRoute(route);

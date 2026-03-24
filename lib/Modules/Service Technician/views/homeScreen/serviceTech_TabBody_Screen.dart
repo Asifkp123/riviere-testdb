@@ -308,14 +308,18 @@ class IssueListScreen extends StatelessWidget {
                                   listen: false);
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
-
+                          await servTech.fetchSaleDate(request.serialNumber);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) =>
                                   _getDestinationScreen(request),
                             ),
-                          );
+                          ).then((_) {
+                            context
+                                .read<ServiceTechProvider>()
+                                .resetSparePartsState();
+                          });
                           await customerDetailsPro
                               .weeklyAverageConsumption(request.customerId);
                         },
@@ -1020,12 +1024,19 @@ class SalesIssueListScreen extends StatelessWidget {
 
           return InkWell(
             onTap: () {
+              final servTech =
+                  Provider.of<ServiceTechProvider>(context, listen: false);
+
+              servTech.fetchSaleDate(request.serialNumber);
+
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                    builder: (context) =>
-                        _getDestinationScreen(index, request)),
-              );
+                  builder: (context) => _getDestinationScreen(index, request),
+                ),
+              ).then((_) {
+                context.read<ServiceTechProvider>().resetSparePartsState();
+              });
             },
             child: SalesIssueCard(
               request: request,

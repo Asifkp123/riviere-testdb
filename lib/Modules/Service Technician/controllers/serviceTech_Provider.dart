@@ -514,6 +514,61 @@ class ServiceTechProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime? fetchedSaleDate;
+
+  Future<void> fetchSaleDate(String serialNumber) async {
+    fetchedSaleDate = null;
+    notifyListeners();
+    try {
+      print('════════════════════════════════');
+      print('🔍 fetchSaleDate CALLED');
+      print('   Input serialNumber : $serialNumber');
+
+      final snap = await FirebaseFirestore.instance
+          .collection('SERIAL_NUMBER')
+          .where('SERIAL_NUMBER', isEqualTo: serialNumber)
+          .limit(1)
+          .get();
+
+      print('   Docs found         : ${snap.docs.length}');
+
+      if (snap.docs.isEmpty) {
+        print('❌ No document found for serialNumber: $serialNumber');
+        print('════════════════════════════════');
+        return;
+      }
+
+      final doc = snap.docs.first;
+      final data = doc.data();
+
+      print('   Doc ID             : ${doc.id}');
+      print('   SERIAL_NUMBER      : ${data['SERIAL_NUMBER']}');
+      print('   SALE_DATE (raw)    : ${data['SALE_DATE']}');
+      print('   SALE_DATE_MILLI    : ${data['SALE_DATE_MILLI']}');
+      print('   SALE_TYPE          : ${data['SALE_TYPE']}');
+      print('   STATUS             : ${data['STATUS']}');
+      print('   PRODUCT_NAME       : ${data['PRODUCT_NAME']}');
+      print('   PRODUCT_ID         : ${data['PRODUCT_ID']}');
+
+      final saleDateRaw = data['SALE_DATE'];
+      if (saleDateRaw == null) {
+        print('❌ SALE_DATE is null');
+        print('════════════════════════════════');
+        return;
+      }
+
+      fetchedSaleDate = DateTime.tryParse(saleDateRaw.toString());
+      print('   Parsed saleDate    : $fetchedSaleDate');
+      print('✅ fetchSaleDate SUCCESS');
+      print('════════════════════════════════');
+      notifyListeners();
+    } catch (e) {
+      print('❌ fetchSaleDate ERROR: $e');
+      print('════════════════════════════════');
+      fetchedSaleDate = null;
+    }
+  }
+
   void removeSparePart(techProductModel product) {
     _selectedSparePartsQty.remove(product.productId);
     notifyListeners();
@@ -521,6 +576,15 @@ class ServiceTechProvider with ChangeNotifier {
 
   void clearSparePartsSelection() {
     _selectedSparePartsQty.clear();
+    notifyListeners();
+  }
+
+  void resetSparePartsState() {
+    _selectedSparePartsQty.clear();
+    sparePartsList.clear();
+    isSparePartsOpen = false;
+    isLoadingSpares = false;
+    sparePartsError = null;
     notifyListeners();
   }
 
