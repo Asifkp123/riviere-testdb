@@ -524,6 +524,15 @@ class ServiceTechProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void resetSparePartsState() {
+    _selectedSparePartsQty.clear();
+    sparePartsList.clear();
+    isSparePartsOpen = false;
+    isLoadingSpares = false;
+    sparePartsError = null;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     damageReasonController.dispose();
