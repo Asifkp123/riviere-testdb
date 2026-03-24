@@ -10377,7 +10377,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
         agreementType == "Lost"
             ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
             : '0',
-        agreementData.fiveGallonBottle.facility.toString(),
+        (agreementData.fiveGallonBottle.facility+agreementData.mfocBottles).toString(),
         agreementType == "Lost"
             ? facilityAmount.toStringAsFixed(2)
             : '0.00',
@@ -10392,6 +10392,14 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
         'Facility',
         '0',
         agreementData.focBottles.toString(),
+        '0.00',
+      ]);
+    } if (agreementData.mfocBottles != 0) {
+      tableData.add([
+        'M-Foc bottle',
+        'Facility',
+        '0',
+        agreementData.mfocBottles.toString(),
         '0.00',
       ]);
     }
