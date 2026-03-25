@@ -2853,12 +2853,52 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   orElse: () => null,
                                                 )
                                             : null;
-                                        final int maxApproved = focEntry != null
-                                            ? (focEntry['FOC_QUANTITY'] as num)
-                                                .toInt()
-                                            : 0;
+                                        final int maxApprovedFromRequest =
+                                            focEntry != null
+                                                ? (focEntry['FOC_QUANTITY']
+                                                        as num)
+                                                    .toInt()
+                                                : 0;
 
-                                        if (maxApproved <= 0) {
+                                        // Get original assigned FOC from customer data (default profile)
+                                        int originalFocLimit = 0;
+
+                                        // Try to find the product by iterating through both maps to find the one with matching productId
+                                        ProductsModel? originalProd;
+                                        widget.customerData.petBottleProducts
+                                            .forEach((key, value) {
+                                          if (value is ProductsModel &&
+                                              value.productId ==
+                                                  item.productId) {
+                                            originalProd = value;
+                                          }
+                                        });
+
+                                        if (originalProd == null) {
+                                          widget.customerData.products
+                                              .forEach((key, value) {
+                                            if (value is ProductsModel &&
+                                                value.productId ==
+                                                    item.productId) {
+                                              originalProd = value;
+                                            }
+                                          });
+                                        }
+
+                                        if (originalProd != null) {
+                                          originalFocLimit =
+                                              originalProd!.focCount;
+                                        }
+
+                                        // Total allowed FOC is the max of the static original assigned count or newly approved FOC limit
+                                        final int maxApproved =
+                                            (originalFocLimit >
+                                                    maxApprovedFromRequest)
+                                                ? originalFocLimit
+                                                : maxApprovedFromRequest;
+
+                                        if (maxApproved <= 0 &&
+                                            item.focCount <= 0) {
                                           return const SizedBox.shrink();
                                         }
 
