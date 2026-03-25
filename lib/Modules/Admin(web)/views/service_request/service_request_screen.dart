@@ -511,7 +511,7 @@ class ServiceRequestScreen extends StatelessWidget {
                           ),
                           IconText(
                             iconPath: 'assets/images/bed.png',
-                            text: "${customer.roomNumber}",
+                            text: customer.roomNumber,
                             iconWidth: 25,
                           ),
                           IconText(
@@ -527,36 +527,10 @@ class ServiceRequestScreen extends StatelessWidget {
                             text: "${customer.routeNumber}",
                             iconWidth: 25,
                           ),
-                          IconText(
-                            iconPath: 'assets/icons/price.png',
-                            text: "${customer.customerPrice}",
-                            iconWidth: 25,
-                          ),
+
                         ],
                       ),
-                      SizedBox(height: 10),
-                      Text.rich(
-                        TextSpan(
-                          style: GoogleFonts.poppins(
-                            fontSize: 13,
-                            color: grey5454,
-                          ),
-                          children: [
-                            const TextSpan(text: 'Enquiry By: '),
-                            TextSpan(
-                              text: customer.addedByName,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 14),
-                            ),
-                            const TextSpan(text: '   '),
-                            TextSpan(
-                              text: customer.addedAdminType,
-                              style:
-                              const TextStyle(fontStyle: FontStyle.italic),
-                            ),
-                          ],
-                        ),
-                      ),
+
                     ],
                   ),
                 ),
@@ -627,11 +601,7 @@ class ServiceRequestScreen extends StatelessWidget {
                     const SizedBox(height: 25),
                     Row(
                       children: [
-                        Image.asset(
-                          'assets/mapButton.png',
-                          scale: 2.5,
-                        ),
-                        const SizedBox(width: 8),
+
                         Image.asset(
                           'assets/whatsAppButton.png',
                           scale: 2.5,
