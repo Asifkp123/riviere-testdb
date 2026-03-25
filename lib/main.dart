@@ -90,6 +90,7 @@ import 'Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 
+import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -112,6 +113,7 @@ import 'Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
 import 'Modules/Service Technician/Providers/serviceTechnicianProvider.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
@@ -567,7 +569,7 @@ class _MyAppState extends State<MyApp> {
             //  home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
-            home:SplashScreenForCashier(),
+            // home:SplashScreenForCashier(),
             // home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
@@ -579,7 +581,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',sa`lesmanRegion: '',),
             // home: const StockClearPortal(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),

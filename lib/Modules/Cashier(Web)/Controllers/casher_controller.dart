@@ -8946,8 +8946,12 @@ selectedReportStaff = 'All';
           final foc = (productData["FOC"] ?? 0);
           final focCount = foc is int ? foc.toDouble() : (foc as num).toDouble();
 
-          if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
+          // if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
+          if (name.isEmpty || focCount <= 0) continue;
 
+          if (!(category == "Pet Bottles" || category == "Others")) {
+            continue;
+          }
           final focKey = "$name FOC";
 
           productMap.putIfAbsent(
@@ -8956,13 +8960,15 @@ selectedReportStaff = 'All';
               'name': name,
               'count': 0.0,
               'totalAmount': 0.0,
-              'category': 'Pet Bottles FOC',
+              'category': '$category FOC',
               'details': [],
               'isFocItem': true,
             },
           );
 
           productMap[focKey]!['count'] += focCount;
+
+
         }
       }
 
@@ -9272,8 +9278,13 @@ selectedReportStaff = 'All';
           final foc = (productData["FOC"] ?? 0);
           final focCount = foc is int ? foc.toDouble() : (foc as num).toDouble();
 
-          if (category != "Pet Bottles" || name.isEmpty || focCount <= 0) continue;
 
+          if (name.isEmpty || focCount <= 0) continue;
+
+          // ✅ ONLY ALLOW THESE CATEGORIES
+          if (!(category == "Pet Bottles" || category == "Others")) {
+            continue;
+          }
           final focKey = "$name FOC";
 
           productMap.putIfAbsent(
@@ -9282,7 +9293,7 @@ selectedReportStaff = 'All';
               'name': name,
               'count': 0.0,
               'totalAmount': 0.0,
-              'category': 'Pet Bottles FOC',
+              'category': '$category FOC',
               'details': [],
               'isFocItem': true,
             },
@@ -17147,7 +17158,9 @@ selectedReportStaff = 'All';
   Map<String, TextEditingController> couponControllers = {};
   Map<String, bool> couponStockWarnings = {};
   List<Map<String, dynamic>> selectedStaffCoupons = [];
-
+  Map<String, TextEditingController> loadingCouponControllers = {};
+  Map<String, TextEditingController> unloadingCouponControllers = {};
+  String couponTransferType = 'LOADING';
   ///focus coupons
   List<FocusNode> couponFocusNodes = [];
   int currentCouponFocusIndex = -1;
@@ -17273,14 +17286,13 @@ selectedReportStaff = 'All';
         }
       }
 
-      couponControllers.clear();
-
-      /// ✅ CREATE TEXT CONTROLLERS
+      loadingCouponControllers.clear();
+      unloadingCouponControllers.clear();
       for (var coupon in couponList) {
-        if (!couponControllers.containsKey(coupon.couponId)) {
-          couponControllers[coupon.couponId] = TextEditingController();
-        }
+        loadingCouponControllers[coupon.couponId] = TextEditingController();
+        unloadingCouponControllers[coupon.couponId] = TextEditingController();
       }
+
       initializeCouponFocus(couponList.length);
 
       print("Fetched ${couponList.length} coupons for cashier");
@@ -17404,9 +17416,11 @@ selectedReportStaff = 'All';
       String stockDocId = stocksQuery.docs.first.id;
 
       for (var coupon in couponList) {
-        int enteredQty = int.tryParse(
-                couponControllers[coupon.couponId]?.text.trim() ?? '') ??
-            0;
+        int loadingQty = int.tryParse(
+            loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+        int unloadingQty = int.tryParse(
+            unloadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+        int enteredQty = loadingQty + unloadingQty;
 
         if (enteredQty > 0) {
           QuerySnapshot couponQuery = await db
@@ -17532,24 +17546,39 @@ selectedReportStaff = 'All';
   }
 
   Future<void> submitCouponTransfer(
-      BuildContext context, String cashierId) async {
+      BuildContext context, String cashierId)
+  async {
     try {
       isSubmittingCouponTransfer = true;
       notifyListeners();
       List<Map<String, dynamic>> couponsData = [];
       for (var coupon in couponList) {
-        int qty = int.tryParse(
-                couponControllers[coupon.couponId]?.text.trim() ?? '') ??
-            0;
-        if (qty > 0) {
+        int loadingQty = int.tryParse(
+            loadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+        int unloadingQty = int.tryParse(
+            unloadingCouponControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+
+        if (loadingQty > 0) {
           couponsData.add({
             'couponId': coupon.couponId,
             'couponName': coupon.name,
-            'quantity': qty,
+            'quantity': loadingQty,
             'serialNumber': coupon.serialNumber,
+            'TYPE': 'LOADING',
+          });
+        }
+
+        if (unloadingQty > 0) {
+          couponsData.add({
+            'couponId': coupon.couponId,
+            'couponName': coupon.name,
+            'quantity': unloadingQty,
+            'serialNumber': coupon.serialNumber,
+            'TYPE': 'UNLOADING',
           });
         }
       }
+
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
@@ -17574,6 +17603,7 @@ selectedReportStaff = 'All';
         'TRANSFER_TO_STAFF_ROUTE': selectedStaff!.staffRoute,
         'TRANSFER_TO_STAFF_ROUTE_ID': selectedStaff!.staffRouteId,
         'COUPONS': couponsData,
+        'TYPE': couponTransferType,
       };
 
       await db.collection('STOCK_TRANSFER').doc(transferId).set(transferData);
@@ -17591,9 +17621,8 @@ selectedReportStaff = 'All';
           .doc(transferId)
           .set(transferData);
 
-      for (var controller in couponControllers.values) {
-        controller.clear();
-      }
+      for (var c in loadingCouponControllers.values) { c.clear(); }
+      for (var c in unloadingCouponControllers.values) { c.clear(); }
       selectedStaff = null;
       selectedStaffType = 'Sales Man';
 

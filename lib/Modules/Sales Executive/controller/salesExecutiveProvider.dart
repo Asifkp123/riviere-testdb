@@ -400,6 +400,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           'PRODUCT_ID': product.productId,
           'NAME': product.productName,
           'FOC_QUANTITY': product.focCount,
+          'FOC_APPROVAL_STATUS': product.focApprovalStatus,
         };
       }
     }
@@ -1059,6 +1060,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     fiveGallonTotalPrize = 0;
     notifyListeners();
   }
+  clearFacilityQuantity() {
+    facilityCountCt.text = '0';
+    facilityQuantity = 0;
+    fiveGallonTotalPrize = 0;
+    notifyListeners();
+  }
   // Future<void> decreaseDepositQuantity(
   //     BuildContext context,
   //     String stockId,
@@ -1700,6 +1707,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             price,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["APPROVAL_STATUS"] ?? "",
+            map["FOC_APPROVAL_STATUS"] ?? "",
             map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
 
             // or preload a value if needed
@@ -1837,6 +1845,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> fetchCouponRegionWise(String region) async {
     try {
       manualCouponList.clear();
+
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("COUPONS")
           .where("REGION", isEqualTo: region)
@@ -1845,8 +1854,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         manualCouponList = querySnapshot.docs.map((doc) {
           Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
           return CouponModel(
-            qty: (map['QUANTITY'] ?? 0).toInt(),
+            qty: _toInt(map['QUANTITY']), // ✅ FIXED
 
             couponId: map["COUPON_ID"] ?? "",
             name: map["NAME"] ?? "",
@@ -1854,13 +1864,13 @@ class SalesExecutiveProvider with ChangeNotifier {
             symbol: map["SYMBOL"] ?? "",
             offerPrice: _toDouble(map["OFFER_PRICE"]),
             offer: _toDouble(map["OFFER"]),
-            // offer: map["OFFER"] ?? "",
             region: map["REGION"] ?? "",
             offerPercentage: map["OFFER_PERCENTAGE"] ?? "",
             isSelected: false,
-            couponVatAmountTotal: map["COUPON_VAT_AMOUNT_TOTAL"] ?? "",
+            couponVatAmountTotal: _toDouble(map["COUPON_VAT_AMOUNT_TOTAL"]),
           );
         }).toList();
+
         debugPrint("manualCouponList : ${manualCouponList.length}");
         notifyListeners();
       }
@@ -1868,12 +1878,24 @@ class SalesExecutiveProvider with ChangeNotifier {
       debugPrint('Error fetching coupons by region: $e');
     }
   }
-
   double _toDouble(dynamic value) {
     if (value is double) return value;
     if (value is int) return value.toDouble();
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
+  }
+  int _toInt(dynamic value) {
+    if (value == null) return 0;
+
+    if (value is int) return value;
+
+    if (value is double) return value.toInt();
+
+    if (value is String) {
+      return int.tryParse(value) ?? 0;
+    }
+
+    return 0;
   }
 
   manualCouponSelection(int index) {
@@ -2437,7 +2459,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
 
     enquiryMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
-    if (isCreditCustomer) {
+    if (isCreditCustomer&&fromWhere == "NEW") {
       enquiryMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
       enquiryMap["HEAD_CASHIER_APPROVAL"] = "PENDING";
     }
@@ -2634,7 +2656,10 @@ class SalesExecutiveProvider with ChangeNotifier {
             .toSet()
             .toList()) {
 
-          bool isNotDiscounted = discountedPetBottleList.any((discounted) => discounted.productId != petBottle.productId);
+
+          bool isNotDiscounted = !discountedPetBottleList.any(
+                  (discounted) => discounted.productId == petBottle.productId
+          );
 
           String approvalStatus;
           if (isNotDiscounted) {
@@ -2651,6 +2676,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             'PRICE': petBottle.price,
             'QUANTITY': petBottle.salesCount,
             'FOC_QUANTITY': petBottle.focCount,
+            'FOC_APPROVAL_STATUS': 'PENDING',
             'APPROVAL_STATUS': approvalStatus,
             'ORIGINAL_PRICE': petBottle.fetchedPrice,
             'PLAN': petBottle.plans,
@@ -2670,6 +2696,11 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where((product) => product.isSelected)
             .toSet()
             .toList()) {
+          bool isDiscounted = petBottle.price < (petBottle.fetchedPrice! * 0.8);
+
+          if(isDiscounted == false){
+             _removeProductFromDiscountApprovals(enquiryId, petBottle.productId);
+          }
           productsMap[petBottle.productName] = {
             'PRODUCT_ID': petBottle.productId,
             'NAME': petBottle.productName,
@@ -2678,7 +2709,10 @@ class SalesExecutiveProvider with ChangeNotifier {
             'FOC_QUANTITY': petBottle.focCount,
             'APPROVAL_STATUS': petBottle.approvalStatus == ''
                 ? 'PENDING'
-                : petBottle.approvalStatus,
+                : isDiscounted == false?'APPROVED':petBottle.approvalStatus,
+            'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus == ''
+                ? 'PENDING'
+                : petBottle.focApprovalStatus,
             'ORIGINAL_PRICE': petBottle.fetchedPrice,
             'PLAN': petBottle.plans,
             'CATEGORY': petBottle.productCategory,
@@ -3199,6 +3233,42 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+  Future<void> _removeProductFromDiscountApprovals(
+      String docId,
+      String productId,
+      ) async {
+    try {
+      final docRef = db
+          .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
+          .doc(docId);
+
+      final docSnapshot = await docRef.get();
+
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        final products = data?['PRODUCTS'] as Map<String, dynamic>?;
+
+        if (products != null && products.containsKey(productId)) {
+          await docRef.update({
+            'PRODUCTS.$productId': FieldValue.delete(),
+          });
+
+          debugPrint("Removed product $productId from discount approvals for $docId");
+
+          final updatedSnapshot = await docRef.get();
+          final updatedProducts = updatedSnapshot.data()?['PRODUCTS'] as Map<String, dynamic>?;
+
+          if (updatedProducts == null || updatedProducts.isEmpty) {
+            await docRef.delete();
+            debugPrint("No products left — deleted discount approval doc: $docId");
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint("Error removing product from discount approvals: $e");
+    }
   }
 
   Future<void> addEnquiryToPendingTasks(
@@ -3906,6 +3976,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   void initializeControllers(CustomerDetailsModel customerDetails) {
     print("FOC DEBUG: ${customerDetails.focBottlesCount}");
     print("MFOC DEBUG: ${customerDetails.marketingFocBottlesCount}");
+    enquiryTrnNumberController.text = customerDetails.trnNumber;
     enquiryCustomerNameCt.text = customerDetails.customerName;
     enquiryCustomerPhoneCt.text = customerDetails.customerPhone;
     enquiryCustomerEmailCt.text = customerDetails.email;
@@ -4014,6 +4085,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             petBottleList[petIndex].plans = value.plans;
             petBottleList[petIndex].price = value.price;
             petBottleList[petIndex].approvalStatus = value.approvalStatus;
+            petBottleList[petIndex].focApprovalStatus = value.focApprovalStatus;
             petBottleList[petIndex].priceController.text =
                 value.price.toString();
             petBottleList[petIndex].productSaleQuantity.text =
@@ -4056,9 +4128,12 @@ class SalesExecutiveProvider with ChangeNotifier {
           petBottleList[petIndex].focCount = value.focCount;
           petBottleList[petIndex].focController.text =
               value.focCount?.toString() ?? "";
+          petBottleList[petIndex].approvalStatus = value.approvalStatus;
+          petBottleList[petIndex].focApprovalStatus = value.focApprovalStatus;
           petBottleList[petIndex].plans = value.plans;
+          petBottleList[petIndex].fetchedPrice = value.approvalStatus == 'PENDING'? value.originalPrice:value.price;
           petBottleList[petIndex].price = value.approvalStatus == 'PENDING'? value.originalPrice:value.price;
-          petBottleList[petIndex].priceController.text = value.price.toStringAsFixed(2);
+          petBottleList[petIndex].priceController.text = value.approvalStatus == 'PENDING'?value.originalPrice.toStringAsFixed(2):value.price.toStringAsFixed(2);
           petBottleList[petIndex].productSaleQuantity.text =
               value.quantity.toString();
         }
@@ -4397,6 +4472,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PRICE': petBottle.price,
         'QUANTITY': petBottle.salesCount,
         'FOC': petBottle.focCount,
+        'FOC_QUANTITY': petBottle.focCount,
+        'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus,
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
       };
@@ -4704,6 +4781,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         'IMAGE_URL': petBottle.productImage,
         'QUANTITY': petBottle.isSelected ? petBottle.salesCount : 0,
         'FOC': petBottle.focCount,
+        'FOC_QUANTITY': petBottle.focCount,
+        'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus,
         'PLAN': petBottle.isSelected ? petBottle.plans : 'Facility',
         'CATEGORY': petBottle.productCategory,
         'RETURN_PRODUCT_ID': petBottle.returnProductId,
@@ -4717,6 +4796,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Add accessories products
     for (var accessories
         in accessoriesList.where((product) => product.isSelected).toList()) {
+      final bool isCouponCooler = accessories.productId == "1774249286458" ||
+          (accessories.productName.toLowerCase().contains("cooler") &&
+              accessories.productName.toLowerCase().contains("coupon"));
+      if (isCouponCooler) continue;
+
       productsMap[accessories.productName] = {
         'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': accessories.productId,
@@ -6373,32 +6457,38 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<LocationModel> filteredLocationList = [];
   fetchLocation(String route, String region) async {
     try {
+      if (route.isEmpty || region.isEmpty) {
+        debugPrint("Route or Region is empty");
+        return;
+      }
       filteredLocationList.clear();
       locationList.clear();
+      debugPrint("Fetching for Route: ${route.trim()} | Region: ${region.trim()}");
       final QuerySnapshot querySnapshot = await db
           .collection("LOCATIONS")
-          .where("LOCATION_ROUTE", isEqualTo: route)
-          .where("LOCATION_REGION", isEqualTo: region)
+          .where("LOCATION_ROUTE", isEqualTo: route.trim())
+          .where("LOCATION_REGION", isEqualTo: region.trim())
           .get();
       if (querySnapshot.docs.isNotEmpty) {
         locationList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
           return LocationModel(
-            data["LOCATION_ID"] ?? "",
-            data["LOCATION_NAME"] ?? "",
-            data["LOCATION_REGION"] ?? "",
-            data["LOCATION_ROUTE"] ?? "",
+            data["LOCATION_ID"]?.toString() ?? "",
+            data["LOCATION_NAME"]?.toString() ?? "",
+            data["LOCATION_REGION"]?.toString() ?? "",
+            data["LOCATION_ROUTE"]?.toString() ?? "",
           );
         }).toList();
-        filteredLocationList = locationList;
-        print("kdkdkkkddddddddddddd : ${filteredLocationList.length}");
-        notifyListeners();
+      } else {
+        locationList = [];
+        debugPrint("No locations found");
       }
+      filteredLocationList = locationList;
+      notifyListeners();
     } catch (error) {
       debugPrint("Error fetching locations: $error");
     }
   }
-
   List<BuildingModel> buildingsList = [];
   List<BuildingModel> filteredBuildingsList = [];
 
@@ -8104,10 +8194,39 @@ class SalesExecutiveProvider with ChangeNotifier {
     await completer.future;
   }
 
+  // Future<void> fetchPetBottleFocStatus(String customerId) async {
+  //   print(customerId);
+  //   print("customerId");
+  //   // Cancel previous subscription if exists
+  //   petBottleFocSubscription?.cancel();
+  //   final completer = Completer<void>();
+  //   petBottleFocSubscription = db
+  //       .collection("PETBOTTLE_FOC_REQUESTS")
+  //       .where("CUSTOMER_ID", isEqualTo: customerId)
+  //       .orderBy("ADDED_DATE", descending: true)
+  //       .snapshots()
+  //       .listen((querySnapshot) {
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       final Map<String, dynamic> map = querySnapshot.docs.first.data();
+  //       petBottleFocRequestStatus = map["STATUS"] ?? "";
+  //       petBottleFocProducts =
+  //           map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?;
+  //     } else {
+  //       petBottleFocRequestStatus = "";
+  //       petBottleFocProducts = null;
+  //     }
+  //     notifyListeners();
+  //     if (!completer.isCompleted) completer.complete();
+  //   }, onError: (e) {
+  //     print("Error listening to Pet Bottle FOC request status: $e");
+  //     petBottleFocRequestStatus = "";
+  //     petBottleFocProducts = null;
+  //     notifyListeners();
+  //     if (!completer.isCompleted) completer.complete();
+  //   });
+  //   await completer.future;
+  // }
   Future<void> fetchPetBottleFocStatus(String customerId) async {
-    print(customerId);
-    print("customerId");
-    // Cancel previous subscription if exists
     petBottleFocSubscription?.cancel();
     final completer = Completer<void>();
     petBottleFocSubscription = db
@@ -8119,8 +8238,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         final Map<String, dynamic> map = querySnapshot.docs.first.data();
         petBottleFocRequestStatus = map["STATUS"] ?? "";
+
         petBottleFocProducts =
-            map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?;
+        map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?;
       } else {
         petBottleFocRequestStatus = "";
         petBottleFocProducts = null;
@@ -8128,7 +8248,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
       if (!completer.isCompleted) completer.complete();
     }, onError: (e) {
-      print("Error listening to Pet Bottle FOC request status: $e");
       petBottleFocRequestStatus = "";
       petBottleFocProducts = null;
       notifyListeners();
@@ -20286,18 +20405,41 @@ class SalesExecutiveProvider with ChangeNotifier {
       final minAllowed = originalPrice - 2;
       final maxAllowed = originalPrice;
 
+        if (product.price < minAllowed || product.price > maxAllowed) {
+          print(
+              'Resettinggg ${product.productName}: ${product
+                  .price} → $originalPrice, ${product.approvalStatus}');
+
+          product.price = product.approvalStatus == 'PENDING'?product.fetchedPrice!:originalPrice;
+          product.priceController.text = product.approvalStatus == 'PENDING'?product.fetchedPrice!.toStringAsFixed(1):originalPrice.toStringAsFixed(1);
+        }
+    }
+
+    notifyListeners();
+    print('Reset complete\n');
+  }
+
+  void resetInvalidPricesForContinue() {
+    print('Resetting invalid prices for ALL products...');
+
+    for (var product in petBottleList) {
+      final originalPrice = product.editedPrice;
+      final minAllowed = originalPrice - 2;
+      final maxAllowed = originalPrice;
+
       if (product.price < minAllowed || product.price > maxAllowed) {
         print(
             'Resetting ${product.productName}: ${product.price} → $originalPrice');
 
         product.price = originalPrice;
-        product.priceController.text = originalPrice.toStringAsFixed(1);
+        product.priceController.text = originalPrice.toString();
       }
     }
 
     notifyListeners();
     print('Reset complete\n');
   }
+
 
   // void resetInvalidPrices(CustomerDetailsModel customerData) {
   //   print('Resetting invalid prices for ALL products...');
@@ -21703,7 +21845,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentExecutiveId,
-  ) async {
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -21815,7 +21958,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentExecutiveId,
-  ) async {
+  )
+  async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -21906,11 +22050,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> updateCashierStockForExecutive(
-    WriteBatch batch,
-    String cashierId,
-    String regionId,
-    List coupons,
-  ) async {
+      WriteBatch batch,
+      String cashierId,
+      String regionId,
+      List coupons,
+      )
+  async {
     final receivedSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
@@ -21918,15 +22063,25 @@ class SalesExecutiveProvider with ChangeNotifier {
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
         .get();
 
-    final sentSnapshot = await FirebaseFirestore.instance
+    final loadingSentSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('ADDED_BY', isEqualTo: cashierId)
         .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'LOADING')
+        .get();
+
+    final unloadingBackSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('ADDED_BY', isEqualTo: cashierId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'UNLOADING')
         .get();
 
     Map<String, int> receivedTotals = {};
-    Map<String, int> sentTotals = {};
+    Map<String, int> loadingSentTotals = {};
+    Map<String, int> unloadingReceivedTotals = {};
 
     for (var doc in receivedSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
@@ -21939,22 +22094,35 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     }
 
-    for (var doc in sentSnapshot.docs) {
+    for (var doc in loadingSentSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
       if (docCoupons != null) {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          sentTotals[couponId] = (sentTotals[couponId] ?? 0) + quantity;
+          loadingSentTotals[couponId] = (loadingSentTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
+    for (var doc in unloadingBackSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          unloadingReceivedTotals[couponId] = (unloadingReceivedTotals[couponId] ?? 0) + quantity;
         }
       }
     }
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalReceived = receivedTotals[couponId] ?? 0;
-      int totalSent = sentTotals[couponId] ?? 0;
-      int currentStock = totalReceived - totalSent;
+      int totalReceived       = receivedTotals[couponId] ?? 0;
+      int totalSent           = loadingSentTotals[couponId] ?? 0;
+      int totalUnloadReceived = unloadingReceivedTotals[couponId] ?? 0;
+
+      int currentStock = totalReceived + totalUnloadReceived - totalSent;
 
       final stockDoc = FirebaseFirestore.instance
           .collection('STOCKS')
@@ -21974,20 +22142,33 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> updateExecutiveStock(
-    WriteBatch batch,
-    String executiveId,
-    String regionId,
-    List coupons,
-  ) async {
-    final approvedSnapshot = await FirebaseFirestore.instance
+      WriteBatch batch,
+      String executiveId,
+      String regionId,
+      List coupons,
+      )
+  async {
+
+    final loadingSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_STAFF_ID', isEqualTo: executiveId)
         .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'LOADING')
+        .get();
+
+    final unloadingSnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TO_STAFF_ID', isEqualTo: executiveId)
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('TYPE', isEqualTo: 'UNLOADING')
         .get();
 
     Map<String, int> receivedTotals = {};
-    for (var doc in approvedSnapshot.docs) {
+    Map<String, int> unloadingTotals = {};
+
+    for (var doc in loadingSnapshot.docs) {
       List? docCoupons = doc.data()['COUPONS'] as List?;
       if (docCoupons != null) {
         for (var coupon in docCoupons) {
@@ -21997,6 +22178,18 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
     }
+
+    for (var doc in unloadingSnapshot.docs) {
+      List? docCoupons = doc.data()['COUPONS'] as List?;
+      if (docCoupons != null) {
+        for (var coupon in docCoupons) {
+          String couponId = coupon['couponId'] ?? '';
+          int quantity = coupon['quantity'] ?? 0;
+          unloadingTotals[couponId] = (unloadingTotals[couponId] ?? 0) + quantity;
+        }
+      }
+    }
+
     final billsSnapshot = await FirebaseFirestore.instance
         .collection('BILLS')
         .where('ADDED_BY_ID', isEqualTo: executiveId)
@@ -22007,17 +22200,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     Map<String, int> soldTotals = {};
     for (var billDoc in billsSnapshot.docs) {
       Map<String, dynamic> billData = billDoc.data();
-
-      if (billData.containsKey('COUPON_DATA') &&
-          billData['COUPON_DATA'] != null) {
-        Map<String, dynamic> couponData =
-            billData['COUPON_DATA'] as Map<String, dynamic>;
+      if (billData.containsKey('COUPON_DATA') && billData['COUPON_DATA'] != null) {
+        Map<String, dynamic> couponData = billData['COUPON_DATA'] as Map<String, dynamic>;
         couponData.forEach((couponName, couponDetails) {
           if (couponDetails is Map) {
-            String couponId =
-                couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
+            String couponId = couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
             int quantity = couponDetails['QUANTITY'] ?? 0;
-
             if (couponId.isNotEmpty && quantity > 0) {
               soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
             }
@@ -22028,10 +22216,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
+      int totalReceived  = receivedTotals[couponId] ?? 0;
+      int totalUnloaded  = unloadingTotals[couponId] ?? 0;
+      int totalSold      = soldTotals[couponId] ?? 0;
 
-      int totalReceived = receivedTotals[couponId] ?? 0;
-      int totalSold = soldTotals[couponId] ?? 0;
-      int finalStock = totalReceived - totalSold;
+      int finalStock = totalReceived - totalUnloaded - totalSold;
 
       final stockDoc = FirebaseFirestore.instance
           .collection('STOCKS')
@@ -22280,6 +22469,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       int? count = int.tryParse(value);
       if (count != null && count >= 0) {
+        if(product.focController.text != product.focCount.toString()){
+          product.focApprovalStatus = 'PENDING';
+        }
         product.focCount = count;
       } else {
         product.focController.text = product.focCount.toString();

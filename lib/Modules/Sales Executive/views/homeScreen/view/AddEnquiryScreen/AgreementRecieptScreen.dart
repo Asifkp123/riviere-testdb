@@ -3323,18 +3323,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                                     maxLines: 1,
                                   ),
                                 ),
-                                // DataCell(
-                                //   Text(
-                                //     '--',
-                                //     textAlign: TextAlign.center,
-                                //     style: GoogleFonts.inter(
-                                //       fontSize: 7,
-                                //       color: Colors.black,
-                                //       fontWeight: FontWeight.w500,
-                                //     ),
-                                //     maxLines: 1,
-                                //   ),
-                                // ),
+
                                 DataCell(
                                   Text(
                                     item['type'],

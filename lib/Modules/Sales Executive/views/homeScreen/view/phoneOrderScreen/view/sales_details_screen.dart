@@ -86,8 +86,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
       await salesmanPro.fetchCouponsStaff(widget.addedById);
       salesmanPro.fetchPetBottlesAndTissue();
-      salesmanPro
-          .initializeSelectedProductsFromCustomer(widget.customerData.products);
+      salesmanPro.initializeSelectedProductsFromCustomer(
+          widget.customerData.products,
+          clearFirst: true);
+      salesmanPro.initializeSelectedProductsFromCustomer(
+          widget.customerData.petBottleProducts,
+          clearFirst: false);
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
 
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
@@ -423,7 +427,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           salesmanPro.orderedFiveGallonBottles != 0))
                     Column(
                       children: [
-                        Container(
+                          Container(
                           // height: 160,
                           margin: const EdgeInsets.symmetric(vertical: 8),
                           padding: const EdgeInsets.symmetric(
@@ -703,8 +707,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           if (widget.newfrom != null &&
                                               widget.newfrom ==
                                                   'SALES_EXECUTIVE') {
-                                            stockId = await PrefsHelper
-                                                .getSelectedId();
+                                            stockId = await PrefsHelper.getSelectedId();
                                             print(
                                                 '$stockId sales executive stock id ');
                                           } else {
@@ -2526,8 +2529,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         itemCount:
                             salesmanPro.getSelectedProductsItems().length,
                         itemBuilder: (BuildContext context, int index) {
-                          var item =
-                              salesmanPro.getSelectedProductsItems()[index];
+                          var item = salesmanPro.getSelectedProductsItems()[index];
                           return Padding(
                               padding: const EdgeInsets.only(bottom: 16.0),
                               child: Container(
@@ -2836,9 +2838,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       builder: (context, salesExePro, child) {
                                         // Find maxApproved for this item from
                                         // the approved FOC products map
-                                        final focEntry = (salesExePro
-                                                        .petBottleFocRequestStatus ==
-                                                    "APPROVED" &&
+                                        final focEntry = (salesExePro.petBottleFocRequestStatus == "APPROVED" &&
                                                 salesExePro
                                                         .petBottleFocProducts !=
                                                     null)
@@ -4337,10 +4337,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               ],
                             ),
                           ),
-                        if ((widget.customerData.approvedMarketingFocBottles ??
-                                    0) >
-                                0 ||
+                        if (
+                        ((widget.customerData.approvedMarketingFocBottles ??
+                                    0) > 0 ||
                             (widget.customerData.extraRequestedMFOCCount ?? 0) >
+                                0)&&
+                            (int.tryParse(
+                                salesmanPro.mFocSelectedCountCT.text) ??
+                                0) >
                                 0)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
@@ -4457,8 +4461,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           children: [
                                             Expanded(
                                               child: Text_Widget(
-                                                text:
-                                                    '${item.productName}(${item.salesCount})',
+                                                text: item.focCount > 0
+                                                    ? '${item.productName}(${item.salesCount} + ${item.focCount} FOC)'
+                                                    : '${item.productName}(${item.salesCount})',
                                                 fontSize: font13,
                                               ),
                                             ),
@@ -5488,14 +5493,20 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
 
-    salesmanPro.addDailySales(
-      widget.customerData,
-      key,
-      widget.fromWhere,
-      widget.phoneOrderId,
-      widget.fromShiftLocation,
-      ticketData: widget.ticketData,
-    );
+    try {
+       salesmanPro.addDailySales(
+        context,
+        widget.customerData,
+        key,
+        widget.fromWhere,
+        widget.phoneOrderId,
+        widget.fromShiftLocation,
+        ticketData: widget.ticketData,
+      );
+    } catch (e) {
+      print("DEBUG: Sale failed in handleSale: $e");
+      return;
+    }
 
     if (salesExPro.localSerialNumbers.isNotEmpty) {
       await salesExPro.allSerialNumbersAdd(

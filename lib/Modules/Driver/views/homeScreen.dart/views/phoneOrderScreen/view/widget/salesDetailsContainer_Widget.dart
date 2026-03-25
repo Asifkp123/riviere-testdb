@@ -1925,7 +1925,7 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
           borderRadius: BorderRadius.circular(20.0),
         ),
         child: StatefulBuilder(
-          builder: (context, setState) {
+          builder: (contextaa, setState) {
             Widget buildSelectableComplaintType(String complaint) {
               bool isSelected = selectedComplaint == complaint;
               return InkWell(
@@ -2268,7 +2268,7 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                         buildSelectableComplaintType('Other'),
                       ],
                     ),
-                    if (isReplacementSelected) ...[
+                    if (isReplacementSelected || isQualitySelected) ...[
                       sizedBoxHT10,
                       const Text_Widget(text: 'Select Replacement Product', fontSize: 11),
                       sizedBoxHT10,
@@ -2282,7 +2282,7 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                                   selectedBottleProductId = exe.fiveGallonList.isNotEmpty
                                       ? exe.fiveGallonList.first.productId
                                       : '';
-                                  print("productid,,,,,,,,,,,,,,," + selectedBottleProductId);
+                                  print("productid,,,,,,,,,,,,,,,iiiii${exe.fiveGallonList.length}" + selectedBottleProductId);
                                 });
                               },
                               child: Container(
@@ -2302,15 +2302,17 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                                       color: black1111,
                                     ),
                                     const SizedBox(width: 8),
-                                    Container(
-                                      width: 16,
-                                      height: 16,
-                                      decoration: BoxDecoration(
-                                        border: Border.all(color: blue3F9D, width: 1),
-                                        shape: BoxShape.circle,
-                                        color: selectedBottleType == "Five Gallon Bottle"
-                                            ? blue3F9D
-                                            : Colors.transparent,
+                                    Visibility(visible: selectedComplaint!='Quality',
+                                      child: Container(
+                                        width: 16,
+                                        height: 16,
+                                        decoration: BoxDecoration(
+                                          border: Border.all(color: blue3F9D, width: 1),
+                                          shape: BoxShape.circle,
+                                          color: selectedBottleType == "Five Gallon Bottle"
+                                              ? blue3F9D
+                                              : Colors.transparent,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -2362,7 +2364,11 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                                   GestureDetector(
                                     onTap: () {
                                       setState(() {
-                                        bottleCount++;
+                                        if((customerData.dsrBottles+(customerData.approvedFocBottles??0)+(customerData.approvedMarketingFocBottles??0))>bottleCount){
+                                          bottleCount++;
+                                        }else{
+                                          showSnackbar(context, 'Maximum Available Bottle Count is ${(customerData.dsrBottles+(customerData.approvedFocBottles??0)+(customerData.approvedMarketingFocBottles??0))}');
+                                        }
                                       });
                                     },
                                     child: Container(
@@ -2380,6 +2386,7 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                             ),
                           ],
                         ),
+                      if(isReplacementSelected)
                       ...customerData.products.entries.map((entry) {
                         final product = entry.value as ProductsModel;
                         if (product.productCategory == 'Pet Bottles' || product.productCategory == 'Others'
@@ -3098,12 +3105,13 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                                       if (isSupportAgentSelected) {
                                         additionalData['supportAgentIssue'] = selectedBottleType;
                                       }
+
                                       value.addCustomerComplaint(
                                         customerData.customerId,
                                         customerData.customerName,
                                         selectedComplaint,
                                         selectedBottleType ?? '',
-                                        isReplacementSelected ? bottleCount : 0,
+                                        (isReplacementSelected || isQualitySelected) ? bottleCount : 0,
                                         selectedSubIssue!,
                                         complaintDetailsController.text,
                                         selectedBottleProductId,

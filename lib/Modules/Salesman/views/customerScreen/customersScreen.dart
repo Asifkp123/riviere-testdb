@@ -23,7 +23,8 @@ import '../../controllers/customerDetailScreenController.dart';
 
 class CustomersScreen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere;
-   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId
+
+  CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId
      ,required this.route,required this.fromWhere,});
 
   @override
@@ -139,7 +140,7 @@ class CustomersScreen extends StatelessWidget {
               builder: (context2,salesManPro,child) {
               return salesManPro.selectedCategory=="Enquiries"?
                 FloatingActionButton(
-                onPressed: () {
+                onPressed: () async {
                   SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
                   if(provider.selectedRoute.isEmpty){
                     provider.selectedRoute=route;
@@ -149,7 +150,7 @@ class CustomersScreen extends StatelessWidget {
                   provider.clearAddEnquiryControllers();
 
                   provider.fetchPetBottlesAndAccessories(region);
-                  provider.fetchLocation(provider.selectedRoute,region);
+                 await provider.fetchLocation(provider.selectedRoute,region);
                   provider.fetchBuildings(region,provider.selectedRoute,'',fromLoc: true);
                   provider.fetchSuppliers();
                   provider.setSalesManEnquiryRoute(route);

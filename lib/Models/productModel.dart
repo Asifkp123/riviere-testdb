@@ -86,33 +86,33 @@ class ProductModel {
   double? fetchedPrice;
   String? returnProductId;
   String approvalStatus;
+  String focApprovalStatus;
   double? vatAmount;
   int focCount = 0;
   TextEditingController focController;
 
-
   ProductModel(
-      this.productId,
-      this.productImage,
-      this.productName,
-      this.price,
-      this.salesCount,
-      this.isSelected,
-      this.plans,
-      this.productCategory,
-      this.offerPrice,
-      this.offPrice,
-      this.region,
-      this.productSaleQuantity,
-      this.productFacilityQuantity,
-      this.fetchedPrice,
-      this.returnProductId,
-      this.approvalStatus,
-      this.vatAmount,
-      {
-        this.salesQty = 0,
-        this.facilityQty = 0,
-      }): editedPrice = price,
+    this.productId,
+    this.productImage,
+    this.productName,
+    this.price,
+    this.salesCount,
+    this.isSelected,
+    this.plans,
+    this.productCategory,
+    this.offerPrice,
+    this.offPrice,
+    this.region,
+    this.productSaleQuantity,
+    this.productFacilityQuantity,
+    this.fetchedPrice,
+    this.returnProductId,
+    this.approvalStatus,
+    this.focApprovalStatus,
+    this.vatAmount, {
+    this.salesQty = 0,
+    this.facilityQty = 0,
+  })  : editedPrice = price,
         priceController = TextEditingController(text: price.toString()),
         focController = TextEditingController(text: '0');
 
@@ -137,6 +137,7 @@ class ProductModel {
     TextEditingController? priceController,
     String? returnProductId,
     String? approvalStatus,
+    String? focApprovalStatus,
   }) {
     return ProductModel(
       productId ?? this.productId,
@@ -155,17 +156,13 @@ class ProductModel {
       fetchedPrice ?? this.fetchedPrice,
       returnProductId ?? this.returnProductId,
       approvalStatus ?? this.approvalStatus,
+      focApprovalStatus ?? this.focApprovalStatus,
       vatAmount ?? this.vatAmount,
       salesQty: salesQty ?? this.salesQty,
       facilityQty: facilityQty ?? this.facilityQty,
     )..priceController = priceController ?? this.priceController;
   }
 }
-
-
-
-
-
 
 class ExistingProductModel {
   String productId;
@@ -183,20 +180,20 @@ class ExistingProductModel {
   TextEditingController productFacilityQuantity;
 
   ExistingProductModel(
-      this.productId,
-      this.productImage,
-      this.productName,
-      this.price,
-      this.salesCount,
-      this.isSelected,
-      this.plans,
-      this.productCategory,
-      this.offerPrice,
-      this.offPrice,
-      this.region,
-      this.productSaleQuantity,
-      this.productFacilityQuantity,
-      );
+    this.productId,
+    this.productImage,
+    this.productName,
+    this.price,
+    this.salesCount,
+    this.isSelected,
+    this.plans,
+    this.productCategory,
+    this.offerPrice,
+    this.offPrice,
+    this.region,
+    this.productSaleQuantity,
+    this.productFacilityQuantity,
+  );
 
   @override
   String toString() {
@@ -219,11 +216,10 @@ ExistingProductModel(
   }
 }
 
-
 class SerialNumberModel {
   final String serialNumber;
   final String returnProductId;
-   String saleType;
+  String saleType;
   final String productId;
   final String productName;
   final double productPrice;
@@ -235,6 +231,7 @@ class SerialNumberModel {
   final String? phoneNumber;
   final String? route;
   final String? routeId;
+  final DateTime? saleDate;
 
   SerialNumberModel({
     required this.serialNumber,
@@ -251,10 +248,11 @@ class SerialNumberModel {
     this.phoneNumber,
     this.route,
     this.routeId,
+    this.saleDate,
   });
 
-
-  Map<String, dynamic> toFirebaseMap(String userId, String regionId, String jobRole) {
+  Map<String, dynamic> toFirebaseMap(
+      String userId, String regionId, String jobRole) {
     String docId = DateTime.now().millisecondsSinceEpoch.toString();
     return {
       'SERIAL_NUMBER': serialNumber,
@@ -275,8 +273,7 @@ class SerialNumberModel {
       'ADDED_BY_ROUTE': route ?? '',
       'ADDED_BY_ROUTE_ID': routeId ?? '',
       'DOC_ID': docId,
-
-
+      'SALE_DATE': (saleDate ?? DateTime.now()).toIso8601String(),
     };
   }
 }
@@ -289,14 +286,13 @@ class ProductStockModel {
   int stockCount;
 
   ProductStockModel(
-      this.productId,
-      this.productName,
-      this.categoryId,
-      this.categoryName,
-      this.stockCount,
-      );
+    this.productId,
+    this.productName,
+    this.categoryId,
+    this.categoryName,
+    this.stockCount,
+  );
 }
-
 
 class ServiceProductModel {
   String productId;
@@ -309,15 +305,15 @@ class ServiceProductModel {
   String returnProductId;
 
   ServiceProductModel(
-      this.productId,
-      this.productName,
-      this.price,
-      this.plans,
-      this.productCategory,
-      this.region,
-      this.serialNumber,
-      this.returnProductId,
-      );
+    this.productId,
+    this.productName,
+    this.price,
+    this.plans,
+    this.productCategory,
+    this.region,
+    this.serialNumber,
+    this.returnProductId,
+  );
 
   /// Convert Firestore map → Model
   factory ServiceProductModel.fromMap(Map<String, dynamic> data) {
@@ -349,16 +345,15 @@ class ServiceProductModel {
 
   /// Empty model
   factory ServiceProductModel.empty() {
-    return ServiceProductModel("", "", 0.0, "", "", "", '','');
+    return ServiceProductModel("", "", 0.0, "", "", "", '', '');
   }
-
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-          other is ServiceProductModel &&
-              runtimeType == other.runtimeType &&
-              productId == other.productId;
+      other is ServiceProductModel &&
+          runtimeType == other.runtimeType &&
+          productId == other.productId;
 
   @override
   int get hashCode => productId.hashCode;
@@ -369,18 +364,16 @@ class ServiceProductModel {
   }
 }
 
-
-
 class SalesExecutiveDetailModel {
   String staffId;
   String staffName;
   String staffPhone;
 
   SalesExecutiveDetailModel(
-      this.staffId,
-      this.staffName,
-      this.staffPhone,
-      );
+    this.staffId,
+    this.staffName,
+    this.staffPhone,
+  );
 }
 
 class RouteDataModel {
@@ -389,7 +382,7 @@ class RouteDataModel {
   String regionName;
   String regionId;
 
-  RouteDataModel(this.id, this.routeNo, this.regionName,this.regionId);
+  RouteDataModel(this.id, this.routeNo, this.regionName, this.regionId);
 }
 
 class PhoneOrderProductModel {
@@ -401,11 +394,11 @@ class PhoneOrderProductModel {
   int quantity;
 
   PhoneOrderProductModel(
-      this.productId,
-      this.productImage,
-      this.productName,
-      this.price,
-      this.productCategory,
-      this.quantity,
-      );
+    this.productId,
+    this.productImage,
+    this.productName,
+    this.price,
+    this.productCategory,
+    this.quantity,
+  );
 }

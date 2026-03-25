@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -1344,7 +1345,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                             }
 
                                                             if (value.focCount >
-                                                                0) {
+                                                                0 && value.focApprovalStatus == 'APPROVED') {
                                                               items.add({
                                                                 'name': value
                                                                     .productName,
@@ -1657,7 +1658,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                         }
 
                                                         if (value.focCount >
-                                                            0) {
+                                                            0 && value.focApprovalStatus == 'APPROVED') {
                                                           items.add({
                                                             'name': value
                                                                 .productName,
@@ -2047,7 +2048,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                 ],
                                               ),
                                             ),
-                                          if (item.focCount > 0)
+                                          if (item.focCount > 0 && item.focApprovalStatus == 'APPROVED')
                                             Padding(
                                               padding:
                                                   const EdgeInsets.only(top: 5),
@@ -2416,6 +2417,66 @@ int totalFacilityBottles=0;
         }
       });
 
+      // --- Coupons processing (Added) ---
+      double dbCoolerPrice = 0.0;
+      bool foundCoolerPackage = widget.customerData.coupons.values.any((v) {
+        final nameLower = v.name.toLowerCase();
+        return v.couponId == "1774249286458" || 
+            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+      });
+
+      if (foundCoolerPackage) {
+        try {
+          DocumentSnapshot coolerDoc = await FirebaseFirestore.instance.collection('PRODUCTS').doc('1774249286458').get();
+          if (coolerDoc.exists) {
+            Map<String, dynamic> data = coolerDoc.data() as Map<String, dynamic>;
+            Map<String, dynamic> regionPrices = data['PRODUCT_PRICE'] ?? {};
+            String regionName = widget.customerData.region;
+            
+            if (regionPrices.containsKey(regionName)) {
+              dbCoolerPrice = (regionPrices[regionName]['PRICE'] ?? 0.0).toDouble();
+            } else if (regionPrices.isNotEmpty) {
+              dbCoolerPrice = (regionPrices.values.first['PRICE'] ?? 0.0).toDouble();
+            }
+          }
+        } catch (e) {
+          print("Error fetching live cooler price: $e");
+        }
+      }
+
+      widget.customerData.coupons.forEach((key, value) {
+        final nameLower = value.name.toLowerCase();
+        final isCoolerCoupon = value.couponId == "1774249286458" || 
+            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+        
+        double qty = value.qty.toDouble();
+        if (isCoolerCoupon && qty == 0) qty = 1.0;
+        
+        final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0) ? dbCoolerPrice : value.price.toDouble();
+        final double totalAmount = qty * rateValue;
+
+        if (isCoolerCoupon) {
+          if (rateValue > 0) {
+            items.add({
+              'name': "Coupon cooler",
+              'type': 'Sale',
+              'rate': rateValue.toString(),
+              'quantity': qty,
+              'amount': totalAmount.toString(),
+            });
+          }
+        } else {
+          items.add({
+            'name': value.name,
+            'type': 'Purchase',
+            'rate': rateValue.toString(),
+            'quantity': qty,
+            'amount': totalAmount.toString(),
+          });
+        }
+      });
+      // ----------------------------------
+
       // Calculate total amount
       double totalAmount =
           items.fold(0.0, (sum, item) => sum + double.parse(item['amount']));
@@ -2579,6 +2640,66 @@ int totalFacilityBottles=0;
           }
         }
       });
+
+      // --- Coupons processing (Added) ---
+      double dbCoolerPriceView = 0.0;
+      bool foundCoolerPackageView = widget.customerData.coupons.values.any((v) {
+        final nameLower = v.name.toLowerCase();
+        return v.couponId == "1774249286458" || 
+            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+      });
+
+      if (foundCoolerPackageView) {
+        try {
+          DocumentSnapshot coolerDoc = await FirebaseFirestore.instance.collection('PRODUCTS').doc('1774249286458').get();
+          if (coolerDoc.exists) {
+            Map<String, dynamic> data = coolerDoc.data() as Map<String, dynamic>;
+            Map<String, dynamic> regionPrices = data['PRODUCT_PRICE'] ?? {};
+            String regionName = widget.customerData.region;
+            
+            if (regionPrices.containsKey(regionName)) {
+              dbCoolerPriceView = (regionPrices[regionName]['PRICE'] ?? 0.0).toDouble();
+            } else if (regionPrices.isNotEmpty) {
+              dbCoolerPriceView = (regionPrices.values.first['PRICE'] ?? 0.0).toDouble();
+            }
+          }
+        } catch (e) {
+          print("Error fetching live cooler price: $e");
+        }
+      }
+
+      widget.customerData.coupons.forEach((key, value) {
+        final nameLower = value.name.toLowerCase();
+        final isCoolerCoupon = value.couponId == "1774249286458" || 
+            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+        
+        double qty = value.qty.toDouble();
+        if (isCoolerCoupon && qty == 0) qty = 1.0;
+        
+        final double rateValue = (isCoolerCoupon && dbCoolerPriceView > 0) ? dbCoolerPriceView : value.price.toDouble();
+        final double totalAmount = qty * rateValue;
+
+        if (isCoolerCoupon) {
+          if (rateValue > 0) {
+            items.add({
+              'name': "Coupon cooler",
+              'type': 'Sale',
+              'rate': rateValue.toString(),
+              'quantity': qty,
+              'amount': totalAmount.toString(),
+            });
+          }
+        } else {
+          items.add({
+            'name': value.name,
+            'type': 'Purchase',
+            'rate': rateValue.toString(),
+            'quantity': qty,
+            'amount': totalAmount.toString(),
+          });
+        }
+      });
+      // ----------------------------------
 
       // Calculate total amount
       double totalAmount =

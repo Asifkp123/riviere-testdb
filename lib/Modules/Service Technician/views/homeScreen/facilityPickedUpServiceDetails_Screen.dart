@@ -207,6 +207,19 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                         style: const TextStyle(
                                             color: Colors.grey, fontSize: 12),
                                       ),
+                                      const SizedBox(height: 4),
+                                      Consumer<ServiceTechProvider>(
+                                        builder: (context, serTech, _) {
+                                          if (serTech.fetchedSaleDate == null)
+                                            return const SizedBox.shrink();
+                                          return Text(
+                                            'Purchased on : ${DateFormat('dd-MM-yyyy').format(serTech.fetchedSaleDate!)}',
+                                            style: const TextStyle(
+                                                color: Colors.grey,
+                                                fontSize: 11),
+                                          );
+                                        },
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -762,32 +775,40 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             InkWell(
-                              onTap: () {
-                                serTech.toggleMarkDamage();
-                              },
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 16),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue2C3F,
-                                  border: Border.all(
-                                    color: Colors.transparent,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: const Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Mark Damage",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                      color: whiteFFFF,
+                              onTap: serTech.selectedSpareParts.isNotEmpty ||
+                                      serTech.isSparePartsOpen
+                                  ? null
+                                  : () => serTech.toggleMarkDamage(),
+                              child: Opacity(
+                                opacity:
+                                    serTech.selectedSpareParts.isNotEmpty ||
+                                            serTech.isSparePartsOpen
+                                        ? 0.4
+                                        : 1.0,
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 16),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: whiteFAFA,
+                                    border: Border.all(
+                                      color: black0000,
+                                      width: 1,
                                     ),
-                                  ],
+                                  ),
+                                  child: const Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Mark Damage",
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black0000,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -799,13 +820,13 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   text: "Damage Reason",
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
-                                  color: grey9B9B,
+                                  color: black0000,
                                 ),
                               ),
                               Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
-                                  color: greyEBEB,
+                                  color: whiteFAFA,
                                 ),
                                 child: TextFormField(
                                   controller: serTech.damageReasonController,
@@ -815,18 +836,18 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     hintStyle: GoogleFonts.poppins(
                                       fontWeight: FontWeight.w400,
                                       fontSize: 14,
-                                      color: grey9B9B,
+                                      color: black0000,
                                     ),
                                     contentPadding: const EdgeInsets.all(12),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                          color: Colors.transparent),
+                                      borderSide:
+                                          const BorderSide(color: black0000),
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                          color: Colors.transparent),
+                                      borderSide:
+                                          const BorderSide(color: black0000),
                                     ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -841,6 +862,329 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         );
                       },
                     ),
+                    sizedBoxHT10,
+                    Consumer<ServiceTechProvider>(
+                        builder: (context, serTech, _) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // ── Selected chips with qty ──
+                          if (serTech.selectedSpareParts.isNotEmpty) ...[
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: serTech.selectedSpareParts.map((entry) {
+                                final part = entry.key;
+                                final qty = entry.value;
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: blue2C3F,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${part.productName} x$qty',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: whiteFFFF,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      GestureDetector(
+                                        onTap: () =>
+                                            serTech.removeSparePart(part),
+                                        child: const Icon(
+                                          Icons.close,
+                                          size: 14,
+                                          color: whiteFFFF,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+
+                          // ── Dropdown button ──
+                          InkWell(
+                            onTap: serTech.isDamageMarked
+                                ? null
+                                : () =>
+                                    serTech.toggleSparePartsDropdown(context),
+                            child: Opacity(
+                              opacity: serTech.isDamageMarked ? 0.4 : 1.0,
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: whiteFAFA,
+                                  border:
+                                      Border.all(color: black0000, width: 1),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      serTech.selectedSpareParts.isEmpty
+                                          ? "Spare Parts"
+                                          : "${serTech.selectedSpareParts.length} selected",
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: black0000,
+                                      ),
+                                    ),
+                                    AnimatedRotation(
+                                      turns: serTech.isSparePartsOpen ? 0.5 : 0,
+                                      duration:
+                                          const Duration(milliseconds: 250),
+                                      child: const Icon(
+                                        Icons.keyboard_arrow_down,
+                                        color: black0000,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // ── Dropdown list ──
+                          if (serTech.isSparePartsOpen) ...[
+                            const SizedBox(height: 6),
+                            Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: greyEBEB,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.06),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: serTech.isLoadingSpares
+                                  ? const Padding(
+                                      padding: EdgeInsets.all(20),
+                                      child: Center(
+                                        child: SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2),
+                                        ),
+                                      ),
+                                    )
+                                  : serTech.sparePartsList.isEmpty
+                                      ? Padding(
+                                          padding: const EdgeInsets.all(16),
+                                          child: Text(
+                                            "No spare parts found.",
+                                            style: GoogleFonts.poppins(
+                                                fontSize: 13, color: grey9B9B),
+                                          ),
+                                        )
+                                      : ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                                maxHeight: 250),
+                                            child: ListView.separated(
+                                              shrinkWrap: true,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 6),
+                                              itemCount:
+                                                  serTech.sparePartsList.length,
+                                              separatorBuilder: (_, __) =>
+                                                  Divider(
+                                                height: 1,
+                                                color: Colors.grey.shade300,
+                                                indent: 12,
+                                                endIndent: 12,
+                                              ),
+                                              itemBuilder: (context, index) {
+                                                final product = serTech
+                                                    .sparePartsList[index];
+                                                final qty =
+                                                    serTech.selectedSparePartsQty[
+                                                            product
+                                                                .productId] ??
+                                                        0;
+                                                final isOutOfStock =
+                                                    product.stock <= 0;
+
+                                                return Opacity(
+                                                  opacity:
+                                                      isOutOfStock ? 0.45 : 1.0,
+                                                  child: Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        vertical: 10,
+                                                        horizontal: 14),
+                                                    color: qty > 0
+                                                        ? blue2C3F
+                                                            .withOpacity(0.08)
+                                                        : Colors.transparent,
+                                                    child: Row(
+                                                      children: [
+                                                        // ── Product name ──
+                                                        Expanded(
+                                                          child: Column(
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: [
+                                                              Text(
+                                                                product
+                                                                    .productName,
+                                                                style:
+                                                                    GoogleFonts
+                                                                        .poppins(
+                                                                  fontSize: 13,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  color: isOutOfStock
+                                                                      ? grey9B9B
+                                                                      : const Color(
+                                                                          0xFF2C2C2C),
+                                                                ),
+                                                              ),
+                                                              if (product
+                                                                  .productDescription
+                                                                  .isNotEmpty)
+                                                                Text(
+                                                                  product
+                                                                      .productDescription,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                          fontSize:
+                                                                              11,
+                                                                          color:
+                                                                              grey9B9B),
+                                                                  maxLines: 1,
+                                                                  overflow:
+                                                                      TextOverflow
+                                                                          .ellipsis,
+                                                                ),
+                                                            ],
+                                                          ),
+                                                        ),
+
+                                                        // ── + / - counter ──
+                                                        Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            GestureDetector(
+                                                              onTap: qty == 0
+                                                                  ? null
+                                                                  : () => serTech
+                                                                      .decrementSparePart(
+                                                                          product),
+                                                              child: Container(
+                                                                width: 28,
+                                                                height: 28,
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: qty > 0
+                                                                      ? blueCEF3
+                                                                      : Colors
+                                                                          .grey
+                                                                          .shade300,
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              6),
+                                                                ),
+                                                                child: Icon(
+                                                                  Icons.remove,
+                                                                  size: 14,
+                                                                  color: qty > 0
+                                                                      ? whiteFFFF
+                                                                      : grey9B9B,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            SizedBox(
+                                                              width: 32,
+                                                              child: Text(
+                                                                '$qty',
+                                                                textAlign:
+                                                                    TextAlign
+                                                                        .center,
+                                                                style:
+                                                                    GoogleFonts
+                                                                        .poppins(
+                                                                  fontSize: 13,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                  color: const Color(
+                                                                      0xFF2C2C2C),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            GestureDetector(
+                                                              onTap: isOutOfStock
+                                                                  ? null
+                                                                  : () => serTech
+                                                                      .incrementSparePart(
+                                                                          context,
+                                                                          product),
+                                                              child: Container(
+                                                                width: 28,
+                                                                height: 28,
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: isOutOfStock
+                                                                      ? Colors
+                                                                          .grey
+                                                                          .shade300
+                                                                      : blueCEF3,
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              6),
+                                                                ),
+                                                                child: Icon(
+                                                                  Icons.add,
+                                                                  size: 14,
+                                                                  color: isOutOfStock
+                                                                      ? grey9B9B
+                                                                      : whiteFFFF,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                            ),
+                          ],
+                        ],
+                      );
+                    }),
                   ],
                 ),
               ],
@@ -1075,6 +1419,75 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           request.serviceRequestId,
                           request.serialNumber,
                           estimateDateTime);
+
+                      if (serTech.selectedSpareParts.isNotEmpty) {
+                        final db = FirebaseFirestore.instance;
+                        print(
+                            "🔍 Total selected spare parts: ${serTech.selectedSpareParts.length}");
+
+                        for (final entry in serTech.selectedSpareParts) {
+                          final part = entry.key;
+                          final qty = entry.value;
+
+                          print("──────────────────────────────");
+                          print("🛒 Processing Part:");
+                          print("   product.productId  : ${part.productId}");
+                          print("   product.productName: ${part.productName}");
+                          print("   quantity           : $qty");
+                          print(
+                              "   serviceRequestId   : ${request.serviceRequestId}");
+                          print(
+                              "   Firestore Path     : SERVICE_REQUEST/${request.serviceRequestId}/SPARE_PARTS/${part.productId}");
+
+                          final sparePartDoc = await db
+                              .collection("SERVICE_REQUEST")
+                              .doc(request.serviceRequestId)
+                              .collection("SPARE_PARTS")
+                              .doc(part.productId)
+                              .get();
+
+                          print(
+                              "   sparePartDoc.exists: ${sparePartDoc.exists}");
+                          if (sparePartDoc.exists) {
+                            print(
+                                "   sparePartDoc data  : ${sparePartDoc.data()}");
+                          }
+
+                          if (sparePartDoc.exists) {
+                            final spareSaleId = DateTime.now()
+                                .millisecondsSinceEpoch
+                                .toString();
+
+                            final spareSaleData = {
+                              "PRODUCT_ID": part.productId,
+                              "PRODUCT_NAME": part.productName,
+                              "QUANTITY": qty,
+                            };
+
+                            print("   SPARE_SALE docId   : $spareSaleId");
+                            print("   SPARE_SALE data    : $spareSaleData");
+                            print(
+                                "   SPARE_SALE Path    : SERVICE_REQUEST/${request.serviceRequestId}/SPARE_PARTS/${part.productId}/SPARE_SALE/$spareSaleId");
+
+                            await db
+                                .collection("SERVICE_REQUEST")
+                                .doc(request.serviceRequestId)
+                                .collection("SPARE_PARTS")
+                                .doc(part.productId)
+                                .collection("SPARE_SALE")
+                                .doc(spareSaleId)
+                                .set(spareSaleData);
+
+                            print(
+                                "✅ SPARE_SALE added for: ${part.productName} x$qty");
+                          } else {
+                            print(
+                                "❌ Product not found in SPARE_PARTS: ${part.productId}");
+                          }
+                          print("──────────────────────────────");
+                        }
+                      }
+
                       final customerDetailsModel = await salesmanPro
                           .getCustomerDetails(request.customerId);
                       ServiceProductModel? productModel;

@@ -65,6 +65,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Constants/myColors.dart';
@@ -411,36 +412,69 @@ class ServiceTechProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Spare parts dropdown state
+  /// ── Fields ──
+  List<techProductModel> sparePartsList = [];
+  Map<String, int> _selectedSparePartsQty = {};
+  Map<String, int> get selectedSparePartsQty => _selectedSparePartsQty;
+
+  List<MapEntry<techProductModel, int>> get selectedSpareParts {
+    List<MapEntry<techProductModel, int>> result = [];
+    for (final entry in _selectedSparePartsQty.entries) {
+      try {
+        final product = sparePartsList.firstWhere(
+          (p) => p.productId == entry.key,
+        );
+        result.add(MapEntry(product, entry.value));
+      } catch (_) {}
+    }
+    return result;
+  }
+
   bool isSparePartsOpen = false;
   bool isLoadingSpares = false;
-  List<techProductModel> sparePartsList = [];
-  techProductModel? selectedSparePart;
   String? sparePartsError;
 
-  /// Toggle the spare parts dropdown; fetches data on first open.
-  Future<void> toggleSparePartsDropdown() async {
+  void toggleSparePartsDropdown(BuildContext context) {
     isSparePartsOpen = !isSparePartsOpen;
     notifyListeners();
-
     if (isSparePartsOpen && sparePartsList.isEmpty) {
-      await fetchSpareParts();
+      fetchSpareParts(context);
     }
   }
 
-  /// Fetch PRODUCTS where PRODUCT_CATEGORY_NAME == "Spare Parts"
-  Future<void> fetchSpareParts() async {
+  Future<void> fetchSpareParts(BuildContext context) async {
     isLoadingSpares = true;
     sparePartsError = null;
     notifyListeners();
 
     try {
-      final snapshot = await FirebaseFirestore.instance
+      final prefs = await SharedPreferences.getInstance();
+      final technicianRegionId = prefs.getString('regionId') ?? '';
+
+      final stockSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
+          .where('REGION_ID', isEqualTo: technicianRegionId)
+          .limit(1)
+          .get();
+
+      if (stockSnapshot.docs.isEmpty) {
+        sparePartsError = 'No warehouse found for your region.';
+        isLoadingSpares = false;
+        notifyListeners();
+        return;
+      }
+
+      final stockDocId = stockSnapshot.docs.first.id;
+
+      final productsSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockDocId)
           .collection('PRODUCTS')
           .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Spare Parts')
           .get();
 
-      sparePartsList = snapshot.docs
+      sparePartsList = productsSnapshot.docs
           .map((doc) => techProductModel.fromMap(doc.data()))
           .toList();
     } catch (e) {
@@ -451,14 +485,106 @@ class ServiceTechProvider with ChangeNotifier {
     }
   }
 
-  void selectSparePart(techProductModel product) {
-    selectedSparePart = product;
-    isSparePartsOpen = false;
+  void incrementSparePart(BuildContext context, techProductModel product) {
+    final currentQty = _selectedSparePartsQty[product.productId] ?? 0;
+    if (currentQty >= product.stock) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text('${product.productName} — only ${product.stock} in stock.'),
+          backgroundColor: Colors.red.shade600,
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      return;
+    }
+    _selectedSparePartsQty[product.productId] = currentQty + 1;
     notifyListeners();
   }
 
-  void clearSparePart() {
-    selectedSparePart = null;
+  void decrementSparePart(techProductModel product) {
+    final currentQty = _selectedSparePartsQty[product.productId] ?? 0;
+    if (currentQty <= 1) {
+      _selectedSparePartsQty.remove(product.productId);
+    } else {
+      _selectedSparePartsQty[product.productId] = currentQty - 1;
+    }
+    notifyListeners();
+  }
+
+  DateTime? fetchedSaleDate;
+
+  Future<void> fetchSaleDate(String serialNumber) async {
+    fetchedSaleDate = null;
+    notifyListeners();
+    try {
+      print('════════════════════════════════');
+      print('🔍 fetchSaleDate CALLED');
+      print('   Input serialNumber : $serialNumber');
+
+      final snap = await FirebaseFirestore.instance
+          .collection('SERIAL_NUMBER')
+          .where('SERIAL_NUMBER', isEqualTo: serialNumber)
+          .limit(1)
+          .get();
+
+      print('   Docs found         : ${snap.docs.length}');
+
+      if (snap.docs.isEmpty) {
+        print('❌ No document found for serialNumber: $serialNumber');
+        print('════════════════════════════════');
+        return;
+      }
+
+      final doc = snap.docs.first;
+      final data = doc.data();
+
+      print('   Doc ID             : ${doc.id}');
+      print('   SERIAL_NUMBER      : ${data['SERIAL_NUMBER']}');
+      print('   SALE_DATE (raw)    : ${data['SALE_DATE']}');
+      print('   SALE_DATE_MILLI    : ${data['SALE_DATE_MILLI']}');
+      print('   SALE_TYPE          : ${data['SALE_TYPE']}');
+      print('   STATUS             : ${data['STATUS']}');
+      print('   PRODUCT_NAME       : ${data['PRODUCT_NAME']}');
+      print('   PRODUCT_ID         : ${data['PRODUCT_ID']}');
+
+      final saleDateRaw = data['SALE_DATE'];
+      if (saleDateRaw == null) {
+        print('❌ SALE_DATE is null');
+        print('════════════════════════════════');
+        return;
+      }
+
+      fetchedSaleDate = DateTime.tryParse(saleDateRaw.toString());
+      print('   Parsed saleDate    : $fetchedSaleDate');
+      print('✅ fetchSaleDate SUCCESS');
+      print('════════════════════════════════');
+      notifyListeners();
+    } catch (e) {
+      print('❌ fetchSaleDate ERROR: $e');
+      print('════════════════════════════════');
+      fetchedSaleDate = null;
+    }
+  }
+
+  void removeSparePart(techProductModel product) {
+    _selectedSparePartsQty.remove(product.productId);
+    notifyListeners();
+  }
+
+  void clearSparePartsSelection() {
+    _selectedSparePartsQty.clear();
+    notifyListeners();
+  }
+
+  void resetSparePartsState() {
+    _selectedSparePartsQty.clear();
+    sparePartsList.clear();
+    isSparePartsOpen = false;
+    isLoadingSpares = false;
+    sparePartsError = null;
     notifyListeners();
   }
 
