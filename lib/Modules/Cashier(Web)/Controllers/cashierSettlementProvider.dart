@@ -45,30 +45,52 @@ class CashierSettlementProvider with ChangeNotifier {
     if (userRegionId != null && userRegionId.isNotEmpty) {
       query = query.where('REGION_ID', isEqualTo: userRegionId);
     }
-    if (_filterDate != null && _filterDate!.isNotEmpty) {
+    if (startSettlementDate != null && endSettlementDate!=null) {
       try {
-        List<String> dateParts = _filterDate!.split('/');
-        if (dateParts.length == 3) {
-          int day = int.parse(dateParts[0]);
-          int month = int.parse(dateParts[1]);
-          int year = int.parse(dateParts[2]);
-          DateTime startDate = DateTime(year, month, day);
-          DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
-          Timestamp startTimestamp = Timestamp.fromDate(startDate);
+
+        DateTime day = startSettlementDate??DateTime.now();
+        DateTime end = endSettlementDate??DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = DateTime(
+          end.year,
+          end.month,
+          end.day,
+          23, 59, 59, 999,
+        );
+          Timestamp startTimestamp = Timestamp.fromDate(firstDate);
           Timestamp endTimestamp = Timestamp.fromDate(endDate);
           query = query
               .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
               .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
-        }
+
+        // List<String> dateParts = _filterDate!.split('/');
+        // if (dateParts.length == 3) {
+        //   int day = int.parse(dateParts[0]);
+        //   int month = int.parse(dateParts[1]);
+        //   int year = int.parse(dateParts[2]);
+        //   DateTime startDate = DateTime(year, month, day);
+        //   DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+        //   Timestamp startTimestamp = Timestamp.fromDate(startDate);
+        //   Timestamp endTimestamp = Timestamp.fromDate(endDate);
+        //   query = query
+        //       .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+        //       .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
+        // }
       } catch (e) {
         print("Error parsing filterDate: $e");
       }
     }
 
     if (_searchQuery.isNotEmpty) {
+      String searchQuery = _searchQuery.trim();
+
+      if (searchQuery.isNotEmpty) {
+        searchQuery =
+            searchQuery[0].toUpperCase() + searchQuery.substring(1);
+      }
       query = query
-          .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
-          .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+          .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
+          .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
     }
     if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
       query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
@@ -76,6 +98,7 @@ class CashierSettlementProvider with ChangeNotifier {
 
     AggregateQuerySnapshot snapshot = await query.count().get();
     _totalDocs = snapshot.count ?? 0;
+    print("cfvrgjuhtriugh$_totalDocs");
     notifyListeners();
   }
 
@@ -214,20 +237,24 @@ class CashierSettlementProvider with ChangeNotifier {
       String? userRegionId;
 
       if (from == "head") {
+        print("Search Query From Head  Working........");
         SharedPreferences prefs = await SharedPreferences.getInstance();
         userRegionId = prefs.getString('staffRegionId');
       } else {
+        print("Search Query From Non Head  Working........");
         SharedPreferences prefs = await SharedPreferences.getInstance();
         userRegionId = prefs.getString('regionId');
       }
 
       // 1. Region Filter
       if (userRegionId != null && userRegionId.isNotEmpty) {
+        print("Search Query Filter Region Id  Working........");
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
 
       // 2. Route Filter
       if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+        print("Search Query Filter Rout Working........");
         query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
       }
 
@@ -251,71 +278,73 @@ class CashierSettlementProvider with ChangeNotifier {
           }
         }
       }
-
-      // 5. Month Filter (NEW)
+      // ✅ FILTER CHECKS
+      bool hasSearchQuery = _searchQuery.trim().isNotEmpty;
       bool hasMonthFilter = _selectedMonth != null;
-      if (hasMonthFilter) {
-        // Get the first day of the selected month at 00:00:00
-        DateTime startDate = DateTime(_selectedMonth!.year, _selectedMonth!.month, 1, 0, 0, 0);
+      bool hasDateFilter = startSettlementDate != null && endSettlementDate != null;
 
-        // Get the last day of the selected month at 23:59:59
-        DateTime endDate = DateTime(_selectedMonth!.year, _selectedMonth!.month + 1, 0, 23, 59, 59, 999);
+// ✅ SEARCH (TOP PRIORITY)
+      if (hasSearchQuery) {
+        print("Search Query Working........");
 
-        Timestamp startTimestamp = Timestamp.fromDate(startDate);
-        Timestamp endTimestamp = Timestamp.fromDate(endDate);
-
-        print("Month filter: ${startDate} to ${endDate}");
-
-        query = query
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-            .orderBy('ADDED_DATE', descending: true);
-      }
-
-      // 6. Date Filter (Specific day filter)
-      bool hasDateFilter = _filterDate != null && _filterDate!.isNotEmpty;
-      if (hasDateFilter && !hasMonthFilter) { // Only apply if month filter is not active
-        try {
-          List<String> dateParts = _filterDate!.split('/');
-          if (dateParts.length == 3) {
-            int day = int.parse(dateParts[0]);
-            int month = int.parse(dateParts[1]);
-            int year = int.parse(dateParts[2]);
-
-            DateTime startDate = DateTime(year, month, day, 0, 0, 0);
-            DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
-
-            Timestamp startTimestamp = Timestamp.fromDate(startDate);
-            Timestamp endTimestamp = Timestamp.fromDate(endDate);
-
-            print("Date filter: $startDate to $endDate");
-
-            query = query
-                .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-                .orderBy('ADDED_DATE', descending: true);
-          }
-        } catch (e) {
-          print("Error parsing filterDate: $e");
-          hasDateFilter = false;
+        String searchQuery = _searchQuery.trim();
+        print("Search Query1 Working........");
+        if (searchQuery.isNotEmpty) {
+          searchQuery =_searchQuery;
+              // searchQuery[0].toUpperCase() + searchQuery.substring(1);
+          print("Search Query $searchQuery Working........");
         }
-      }
 
-      // 7. Search Query (Cashier name search)
-      bool hasSearchQuery = _searchQuery.isNotEmpty;
-      String searchQuery = _searchQuery.trim();
-      if (searchQuery.isNotEmpty) {
-        searchQuery = searchQuery[0].toUpperCase() + searchQuery.substring(1).toLowerCase();
-      }
-
-      if (hasSearchQuery && !hasDateFilter && !hasMonthFilter) {
         query = query
             .orderBy('CASHIER')
             .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
             .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
-      } else if (!hasDateFilter && !hasSearchQuery && !hasMonthFilter) {
-        query = query.orderBy(FieldPath.documentId, descending: true);
+        print("Search Query ${query.count()} Working........");
       }
+
+// ✅ MONTH FILTER
+      else if (hasMonthFilter) {
+        print("Month Searching Working........");
+
+        DateTime startDate = DateTime(_selectedMonth!.year, _selectedMonth!.month, 1);
+        DateTime endDate = DateTime(_selectedMonth!.year, _selectedMonth!.month + 1, 0, 23, 59, 59, 999);
+
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+            .orderBy('ADDED_DATE', descending: true);
+      }
+
+// ✅ DATE FILTER
+      else if (hasDateFilter) {
+        print("Date Search Working........");
+
+        DateTime startDate = DateTime(
+          startSettlementDate!.year,
+          startSettlementDate!.month,
+          startSettlementDate!.day,
+        );
+
+        DateTime endDate = DateTime(
+          endSettlementDate!.year,
+          endSettlementDate!.month,
+          endSettlementDate!.day,
+          23, 59, 59, 999,
+        );
+
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+            .orderBy('ADDED_DATE', descending: true);
+      }
+
+// ✅ DEFAULT
+      else {
+        print("DEfault worked");
+        query = query.orderBy('ADDED_DATE', descending: true);
+      }
+
+
 
       // 8. Pagination
       query = query.limit(_pageSize);
@@ -669,7 +698,8 @@ class CashierSettlementProvider with ChangeNotifier {
   }
 
   final TextEditingController searchController = TextEditingController();
-
+  DateTime? startSettlementDate=DateTime.now();
+  DateTime? endSettlementDate=DateTime.now();
   void resetPendingFilters() {
 
     _searchQuery = '';

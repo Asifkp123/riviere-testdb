@@ -86,8 +86,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
       await salesmanPro.fetchCouponsStaff(widget.addedById);
       salesmanPro.fetchPetBottlesAndTissue();
-      salesmanPro
-          .initializeSelectedProductsFromCustomer(widget.customerData.products);
+      salesmanPro.initializeSelectedProductsFromCustomer(
+          widget.customerData.products,
+          clearFirst: true);
+      salesmanPro.initializeSelectedProductsFromCustomer(
+          widget.customerData.petBottleProducts,
+          clearFirst: false);
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
 
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
@@ -1599,7 +1603,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                         widget.customerData);
                                                   },
 
-// ✅ Enforce min boundary only when user finishes typing
+                                                                  // ✅ Enforce min boundary only when user finishes typing
                                                   onEditingComplete: () {
                                                     final current =
                                                         int.tryParse(provider
@@ -2663,6 +2667,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               Consumer<SalesManProvider>(
                                                   builder: (context58,
                                                       salesmanPro, child) {
+                                                if (item.productSaleQuantity.text != item.salesCount.toString()) {
+                                                  item.productSaleQuantity.value = TextEditingValue(
+                                                    text: item.salesCount.toString(),
+                                                    selection: TextSelection.collapsed(offset: item.salesCount.toString().length),
+                                                  );
+                                                }
                                                 return Container(
                                                   key: ValueKey(
                                                       'sales_${item.productId}'),
@@ -2679,16 +2689,16 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   ),
                                                   child: TextFormField(
                                                     key: ValueKey(
-                                                      'field_${item.productId}_${item.salesCount}_${salesmanPro.resetTriggers[item.productId] ?? 0}',
+                                                      'field_${item.productId}',
                                                     ),
-                                                    initialValue: item
-                                                        .salesCount
-                                                        .toString(),
+                                                    controller: item.productSaleQuantity,
                                                     textAlign: TextAlign.center,
                                                     keyboardType:
                                                         TextInputType.number,
                                                     onChanged: (value) async {
-                                                      if (value.isEmpty) return;
+                                                      if (value.isEmpty) {
+                                                        value = '0';
+                                                      }
                                                       final newCount =
                                                           int.tryParse(value);
                                                       if (newCount == null ||
@@ -2738,16 +2748,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                     .customerData);
                                                         salesmanPro
                                                             .clearPaymentSelections();
-                                                        if (salesmanPro
-                                                            .fiveGallonFocusNode
-                                                            .hasFocus) {
-                                                          salesmanPro
-                                                              .fiveGallonFocusNode
-                                                              .unfocus();
-                                                        }
-                                                        FocusScope.of(context)
-                                                            .requestFocus(
-                                                                FocusNode());
+
                                                       } else {
                                                         salesmanPro
                                                             .updateValidatedCount(
@@ -2834,9 +2835,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       builder: (context, salesExePro, child) {
                                         // Find maxApproved for this item from
                                         // the approved FOC products map
-                                        final focEntry = (salesExePro
-                                                        .petBottleFocRequestStatus ==
-                                                    "APPROVED" &&
+                                        final focEntry = (salesExePro.petBottleFocRequestStatus == "APPROVED" &&
                                                 salesExePro
                                                         .petBottleFocProducts !=
                                                     null)
@@ -3123,7 +3122,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               fontweight: wt400,
                               fontSize: font13,
                               onPressed: () {
-                                showDialog(
+                              showDialog(
                                     context: context,
                                     barrierDismissible: false,
                                     builder: (BuildContext context5) {
@@ -3160,16 +3159,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesmanPro.clearReturnControllers();
                                 salesmanPro.clearLostControllers();
                                 salesmanPro.clearCancelAgreement();
-                                salesmanPro
-                                    .clearAgreements(widget.customerData);
+                                salesmanPro.clearAgreements(widget.customerData);
                                 salesmanPro.clearInHandControllers();
                                 salesmanPro.clearCouponSelection();
-                                salesmanPro.resetSaleAndReturnCounts(
-                                    widget.customerData);
+                                salesmanPro.resetSaleAndReturnCounts(widget.customerData);
                                 salesmanPro.cancelledFocBottles = 0;
                                 salesmanPro.lostFocQuantity = 0;
-                                salesmanPro.salesDetailsGrandTotalSum(
-                                    widget.customerData);
+                                salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                 callNext(
                                     ServiceAgreementSubscreen(
                                       customerData: widget.customerData,
@@ -3182,8 +3178,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               }),
                               child: PrimaryButtonWithIcon_Widget(
                                   text: 'Service Agreements',
-                                  image:
-                                      'assets/icons/serviceAgreement_Icon.png',
+                                  image: 'assets/icons/serviceAgreement_Icon.png',
                                   backgroundColor: blue8ED0,
                                   fontSize: font12,
                                   fontweight: wt400,
@@ -4459,8 +4454,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           children: [
                                             Expanded(
                                               child: Text_Widget(
-                                                text:
-                                                    '${item.productName}(${item.salesCount})',
+                                                text: item.focCount > 0
+                                                    ? '${item.productName}(${item.salesCount} + ${item.focCount} FOC)'
+                                                    : '${item.productName}(${item.salesCount})',
                                                 fontSize: font13,
                                               ),
                                             ),

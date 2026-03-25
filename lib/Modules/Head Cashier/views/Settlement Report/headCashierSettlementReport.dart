@@ -363,6 +363,8 @@ class HeadCashierSettlementReport extends StatelessWidget {
                           ),
                           onPressed: () {
                             cashierPro.selectedsettlementdate="";
+                            cashierPro.startCouponsDate=DateTime.now();
+                            cashierPro.endCouponsDate=DateTime.now();
                             value10.resetAndFetchPendingTaskProvider();
                             value10.setSelectedRouteNo(null);
                             value10.fetchTotalDocCount();

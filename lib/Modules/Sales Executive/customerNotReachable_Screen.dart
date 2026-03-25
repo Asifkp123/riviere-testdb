@@ -383,7 +383,7 @@ class CustomerDetailsScreen1 extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Customer Details',
+        title: 'Customer Detailslllll',
         onBackPressed: () {
           Navigator.pop(context);
         },

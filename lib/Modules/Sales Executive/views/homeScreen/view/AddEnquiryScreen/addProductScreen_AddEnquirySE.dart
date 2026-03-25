@@ -45,10 +45,26 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
         appBar: Appbar_Widget(
           title: 'Add Product',
           backgroundColor: whiteFFFF,
+          // onBackPressed: () {
+          //   if(customerData == null) {
+          //     homeProvider.resetInvalidPricesForContinue();
+          //   }
+          //   else{
+          //     homeProvider.resetInvalidPrices(customerData!);
+          //   }
+          //   Navigator.pop(context);
+          //   homeProvider.clearProductsSelection(customerData!);
+          //   homeProvider.calculateOrderTotal(context);
+          // },
           onBackPressed: () {
-            homeProvider.resetInvalidPrices(customerData!);
+            if(customerData == null) {
+              homeProvider.resetInvalidPricesForContinue();
+            }
+            else{
+              homeProvider.resetInvalidPrices(customerData!);
+              homeProvider.clearProductsSelection(customerData!);
+            }
             Navigator.pop(context);
-            homeProvider.clearProductsSelection(customerData!);
             homeProvider.calculateOrderTotal(context);
           },
           //height: 50,
@@ -80,7 +96,12 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                     width: double.maxFinite,
                     text: "Continue",
                     onPressed: () {
-                      homeProvider.resetInvalidPrices(customerData!);
+                      if(customerData == null) {
+                        homeProvider.resetInvalidPricesForContinue();
+                      }
+                      else{
+                        homeProvider.resetInvalidPrices(customerData!);
+                      }
                       Navigator.pop(context);
                       provider.salesPaymentType.clear();
                       provider.calculateOrderTotal(context);
