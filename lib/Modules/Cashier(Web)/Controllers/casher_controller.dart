@@ -9027,7 +9027,8 @@ selectedReportStaff = 'All';
   }
 
   Future<void> fetchTotalProductsByRouteFromTotalSales(
-      String routeId, regionId) async {
+      String routeId, regionId)
+  async {
     print("routeId: $routeId");
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDsrBottles = 0.0;

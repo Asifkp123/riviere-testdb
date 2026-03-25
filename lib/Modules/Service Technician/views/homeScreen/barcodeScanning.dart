@@ -217,12 +217,18 @@ class _BarcodescanningState extends State<Barcodescanning> {
                         final serviceTechPro = Provider.of<ServiceTechProvider>(
                             context,
                             listen: false);
+                        final serviceReqPro =
+                            // ✅ Fix
+                            Provider.of<Servicerequestcontrollers>(context,
+                                listen: false);
                         serviceTechPro.clearEstimateDateTime();
                         ServiceRequestSalesMan? productData =
                             await serviceReqPro.scanGetProductData(
                                 serviceReqPro.pickedUpProductSerialCt.text);
                         print("productData ");
                         if (productData != null) {
+                          serviceReqPro.checkSparePartsStatus(
+                              productData.serviceRequestId);
                           serviceTechPro.resetSparePartsState();
                           serviceTechPro
                               .fetchSaleDate(productData.serialNumber);
@@ -349,8 +355,13 @@ void alertScaneer(
                           final serviceTechPro =
                               Provider.of<ServiceTechProvider>(context,
                                   listen: false);
+                          final serviceReqPro =
+                              Provider.of<Servicerequestcontrollers>(context);
                           serviceTechPro.resetSparePartsState();
                           serviceTechPro.fetchSaleDate(request.serialNumber);
+                          serviceReqPro
+                              .checkSparePartsStatus(request.serviceRequestId);
+
                           Navigator.of(context).pop();
                           callNextReplacement(
                             ServiceDetailsScreen2(
