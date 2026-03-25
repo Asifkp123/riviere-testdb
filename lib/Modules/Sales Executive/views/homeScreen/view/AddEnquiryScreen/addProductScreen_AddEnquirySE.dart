@@ -45,15 +45,26 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
         appBar: Appbar_Widget(
           title: 'Add Product',
           backgroundColor: whiteFFFF,
+          // onBackPressed: () {
+          //   if(customerData == null) {
+          //     homeProvider.resetInvalidPricesForContinue();
+          //   }
+          //   else{
+          //     homeProvider.resetInvalidPrices(customerData!);
+          //   }
+          //   Navigator.pop(context);
+          //   homeProvider.clearProductsSelection(customerData!);
+          //   homeProvider.calculateOrderTotal(context);
+          // },
           onBackPressed: () {
             if(customerData == null) {
               homeProvider.resetInvalidPricesForContinue();
             }
             else{
               homeProvider.resetInvalidPrices(customerData!);
+              homeProvider.clearProductsSelection(customerData!);
             }
             Navigator.pop(context);
-            homeProvider.clearProductsSelection(customerData!);
             homeProvider.calculateOrderTotal(context);
           },
           //height: 50,
