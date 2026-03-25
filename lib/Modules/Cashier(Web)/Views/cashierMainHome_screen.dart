@@ -392,6 +392,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                         builder: (contextd, val, cashierPro, childd) {
                           return InkWell(
                             onTap: () async {
+                              cashierPro.startCouponsDate=DateTime.now();
+                              cashierPro.endCouponsDate=DateTime.now();
 
                               await cashierPro.getCashierPendingCoupons(userId);
 

@@ -1224,7 +1224,10 @@ class _CustomerSalesDetailsScreenState
                                                     builder: (context58, value,
                                                         child) {
                                                   if (item.productSaleQuantity.text != item.salesCount.toString()) {
-                                                    item.productSaleQuantity.text = item.salesCount.toString();
+                                                    item.productSaleQuantity.value = TextEditingValue(
+                                                      text: item.salesCount.toString(),
+                                                      selection: TextSelection.collapsed(offset: item.salesCount.toString().length),
+                                                    );
                                                   }
                                                   return Container(
                                                     key: ValueKey(

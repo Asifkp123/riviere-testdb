@@ -1479,6 +1479,46 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool isSparePartsRequested = false;
+
+  void setSparePartsRequested(bool value) {
+    isSparePartsRequested = value;
+    notifyListeners();
+  }
+
+  Future<void> checkSparePartsStatus(String requestId) async {
+    try {
+      final doc = await db.collection('SERVICE_REQUEST').doc(requestId).get();
+
+      final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
+
+      isSparePartsRequested = spareStatus == 'Pending';
+      notifyListeners();
+    } catch (e) {
+      print("❌ Error checking spare parts status: $e");
+    }
+  }
+
+  Future<void> requestForSpareParts(
+    String requestId,
+    DateTime eta,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? "Unknown";
+    final userName = prefs.getString('userName') ?? "Unknown";
+
+    await db.collection('SERVICE_REQUEST').doc(requestId).set({
+      'SPARE_STATUS': 'Pending',
+      'SPARE_REQUESTED_BY': userName,
+      'SPARE_REQUESTED_BY_ID': userId,
+      'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
+    }, SetOptions(merge: true));
+
+    isSparePartsRequested = true;
+    notifyListeners();
+    print("✅ Spare parts request submitted: $requestId");
+  }
+
   Future<void> _deductSparePartsStock({
     required List<Map<String, dynamic>> spareParts,
     required String technicianRegionId,

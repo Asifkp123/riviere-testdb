@@ -6,11 +6,13 @@ import 'dart:developer';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/modals/class.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
@@ -53,6 +55,114 @@ class CashierCouponStockPage extends StatelessWidget {
             ),
             child: Column(
               children: [
+                Align(
+                  child: Consumer<CashierProvider>(
+                      builder: (context,provider,child) {
+                        return Align(
+                          alignment: Alignment.centerRight,
+                          child: InkWell(
+                            onTap: () async {
+                  
+                  
+                              PickerDateRange? pickedRange;
+                  
+                              await showDialog(
+                                barrierDismissible: false,
+                                context: context,
+                                builder: (dialogContext) {
+                                  return StatefulBuilder(
+                                    builder: (context, setDialogState) {
+                                      return AlertDialog(
+                                        title: const Text("Select Date Range"),
+                                        content: SizedBox(
+                                          width: 300,
+                                          height: 350,
+                                          child: SfDateRangePicker(
+                                            selectionMode: DateRangePickerSelectionMode.range,
+                                            initialSelectedRange: provider.startCouponsDate != null && provider.endCouponsDate != null
+                                                ? PickerDateRange(provider.startCouponsDate!, provider.endCouponsDate!)
+                                                : null,
+                                            minDate: DateTime(2020),
+                                            maxDate: DateTime.now(),
+                                            onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                                              setDialogState(() {
+                                                pickedRange = args.value;
+                                              });
+                                            },
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(dialogContext),
+                                            child: const Text("Cancel"),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                                                ? () {
+                                              final selectedStart = pickedRange!.startDate!;
+                                              final selectedEnd = pickedRange!.endDate ?? selectedStart;
+                  
+                                              Navigator.pop(dialogContext);
+                  
+                                              provider.startCouponsDate = selectedStart;
+                                              provider.endCouponsDate = selectedEnd;
+                                              _handleCategorySelection(provider.selectedCouponTab, context);
+                                            }
+                                                : null,
+                                            child: const Text("OK"),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  );
+                                },
+                              );
+                            },
+                            child: Container(
+                              width: 250,
+                              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: greyEBEB, width: 1),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text("${DateFormat('dd MMM yyyy')
+                                          .format(provider.startCouponsDate!)}-${provider.endCouponsDate==null?"End Date":DateFormat('dd MMM yyyy')
+                                          .format(provider.endCouponsDate!)}",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13,
+                                        color:black1111
+
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 2,
+                                    ),
+                                  ),
+                                  InkWell(
+                                       onTap:(){
+                                         provider.startCouponsDate=DateTime.now();
+                                         provider.endCouponsDate=DateTime.now();
+                                         _handleCategorySelection(provider.selectedCouponTab, context);
+                                          },
+                                    child: const Icon(
+                                      Icons.close,
+                                      color: blue3F9D,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                  ),
+                ),
+                SizedBox(height: 10),
                 Row(
                   children: [
 

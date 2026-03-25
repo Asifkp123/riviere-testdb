@@ -1543,6 +1543,12 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                       SalesExecutiveProvider>(
                                                   builder: (context58,
                                                       salesExePro, child) {
+                                                if (item.productSaleQuantity.text != item.salesCount.toString()) {
+                                                  item.productSaleQuantity.value = TextEditingValue(
+                                                    text: item.salesCount.toString(),
+                                                    selection: TextSelection.collapsed(offset: item.salesCount.toString().length),
+                                                  );
+                                                }
                                                 return Container(
                                                   key: ValueKey(
                                                       'pet_${item.productId}'),
@@ -1559,19 +1565,16 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                   ),
                                                   child: TextFormField(
                                                     key: ValueKey(
-                                                      // 'field_${item.productId}_${item.salesCount}'),
-                                                      'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}',
+                                                      'field_${item.productId}',
                                                     ),
-                                                    initialValue: item
-                                                        .salesCount
-                                                        .toString(),
+                                                    controller: item.productSaleQuantity,
                                                     textAlign:
                                                         TextAlign.center,
                                                     keyboardType:
                                                         TextInputType.number,
                                                     onChanged: (value) async {
                                                       if (value.isEmpty) {
-                                                        return;
+                                                        value = '0';
                                                       }
                                           
                                                       final newCount =
@@ -1893,6 +1896,12 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                         SalesExecutiveProvider>(
                                                     builder: (context58,
                                                         salesExePro, child) {
+                                                  if (item.productSaleQuantity.text != item.salesCount.toString()) {
+                                                    item.productSaleQuantity.value = TextEditingValue(
+                                                      text: item.salesCount.toString(),
+                                                      selection: TextSelection.collapsed(offset: item.salesCount.toString().length),
+                                                    );
+                                                  }
                                                   return Container(
                                                     key: ValueKey(
                                                         'accessories_${item.productId}'),
@@ -1909,18 +1918,15 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     ),
                                                     child: TextFormField(
                                                       key: ValueKey(
-                                                          // 'field_${item.productId}_${item.salesCount}'),
-                                                          'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}'),
-                                                      initialValue: item
-                                                          .salesCount
-                                                          .toString(),
+                                                          'field_${item.productId}'),
+                                                      controller: item.productSaleQuantity,
                                                       textAlign:
                                                           TextAlign.center,
                                                       keyboardType:
                                                           TextInputType.number,
                                                       onChanged: (value) async {
                                                         if (value.isEmpty) {
-                                                          return;
+                                                          value = '0';
                                                         }
 
                                                         final newCount =
