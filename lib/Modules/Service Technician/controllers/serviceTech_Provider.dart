@@ -569,6 +569,30 @@ class ServiceTechProvider with ChangeNotifier {
     }
   }
 
+  final TextEditingController sparePartsSearchController =
+      TextEditingController();
+  String sparePartsSearchQuery = '';
+
+  List<techProductModel> get filteredSparePartsList {
+    if (sparePartsSearchQuery.isEmpty) return sparePartsList;
+    return sparePartsList
+        .where((p) => p.productName
+            .toLowerCase()
+            .contains(sparePartsSearchQuery.toLowerCase()))
+        .toList();
+  }
+
+  void searchSpareParts(String query) {
+    sparePartsSearchQuery = query;
+    notifyListeners();
+  }
+
+  void clearSparePartsSearch() {
+    sparePartsSearchController.clear();
+    sparePartsSearchQuery = '';
+    notifyListeners();
+  }
+
   void removeSparePart(techProductModel product) {
     _selectedSparePartsQty.remove(product.productId);
     notifyListeners();
@@ -585,6 +609,8 @@ class ServiceTechProvider with ChangeNotifier {
     isSparePartsOpen = false;
     isLoadingSpares = false;
     sparePartsError = null;
+    sparePartsSearchQuery = '';
+    sparePartsSearchController.clear();
     notifyListeners();
   }
 
