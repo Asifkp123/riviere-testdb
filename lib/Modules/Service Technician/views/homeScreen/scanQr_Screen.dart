@@ -308,8 +308,14 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                             final serviceTechPro =
                                 Provider.of<ServiceTechProvider>(context,
                                     listen: false);
+                            final serviceReqPro =
+                                // ✅ Fix
+                                Provider.of<Servicerequestcontrollers>(context,
+                                    listen: false);
                             serviceTechPro.clearEstimateDateTime();
                             serviceTechPro.resetSparePartsState();
+                            serviceReqPro.checkSparePartsStatus(
+                                widget.request.serviceRequestId);
                             serviceTechPro
                                 .fetchSaleDate(widget.request.serialNumber);
                             bool serialNumber =
