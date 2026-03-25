@@ -574,9 +574,9 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                 vertical: 12, horizontal: 16),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
-                              color: blue2C3F,
+                              color: whiteFAFA,
                               border: Border.all(
-                                color: Colors.transparent,
+                                color: black0000,
                                 width: 1,
                               ),
                             ),
@@ -587,7 +587,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                   text: "Mark Damage",
                                   fontSize: 14,
                                   fontweight: FontWeight.w500,
-                                  color: whiteFFFF,
+                                  color: black0000,
                                 ),
                               ],
                             ),
@@ -602,13 +602,13 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                             text: "Damage Reason",
                             fontSize: 14,
                             fontweight: FontWeight.w400,
-                            color: grey9B9B,
+                            color: black0000,
                           ),
                         ),
                         Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
-                            color: greyEBEB,
+                            color: whiteFAFA,
                           ),
                           child: TextFormField(
                             controller: serTech.damageReasonController,
@@ -618,18 +618,16 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                               hintStyle: GoogleFonts.poppins(
                                 fontWeight: FontWeight.w400,
                                 fontSize: 14,
-                                color: grey9B9B,
+                                color: black0000,
                               ),
                               contentPadding: const EdgeInsets.all(12),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide:
-                                    const BorderSide(color: Colors.transparent),
+                                borderSide: const BorderSide(color: black0000),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide:
-                                    const BorderSide(color: Colors.transparent),
+                                borderSide: const BorderSide(color: black0000),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -661,7 +659,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: blue2C3F,
+                              color: whiteFAFA,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Row(
@@ -705,9 +703,8 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                               vertical: 12, horizontal: 16),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
-                            color: blue2C3F,
-                            border:
-                                Border.all(color: Colors.transparent, width: 1),
+                            color: whiteFAFA,
+                            border: Border.all(color: black0000, width: 1),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -719,7 +716,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
-                                  color: whiteFFFF,
+                                  color: black0000,
                                 ),
                               ),
                               AnimatedRotation(
@@ -727,7 +724,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                 duration: const Duration(milliseconds: 250),
                                 child: const Icon(
                                   Icons.keyboard_arrow_down,
-                                  color: whiteFFFF,
+                                  color: black0000,
                                   size: 20,
                                 ),
                               ),
