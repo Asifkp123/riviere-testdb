@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/my_functions.dart';
@@ -245,6 +246,8 @@ class CashierSettlementReport extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                           ),
                           onPressed: () {
+                            value10.startSettlementDate=DateTime.now();
+                            value10.endSettlementDate=DateTime.now();
                             value10.resetAndFetchPendingTaskProvider();
                           },
                           child: Container(
@@ -1172,9 +1175,65 @@ class DatePickersettlement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CashierProvider>(
+    return Consumer<CashierSettlementProvider>(
       builder: (context, dateProvider, _) => GestureDetector(
-        onTap: () => _showDatePicker(context, dateProvider),
+        // onTap: () => _showDatePicker(context, dateProvider),
+        onTap: () async{
+
+          PickerDateRange? pickedRange;
+
+          await showDialog(
+          barrierDismissible: false,
+          context: context,
+          builder: (dialogContext) {
+            return StatefulBuilder(
+              builder: (context, setDialogState) {
+                return AlertDialog(
+                  title: const Text("Select Date Range"),
+                  content: SizedBox(
+                    width: 300,
+                    height: 350,
+                    child: SfDateRangePicker(
+                      selectionMode: DateRangePickerSelectionMode.range,
+                      initialSelectedRange: dateProvider.startSettlementDate != null && dateProvider.endSettlementDate != null
+                          ? PickerDateRange(dateProvider.startSettlementDate!, dateProvider.endSettlementDate!)
+                          : null,
+                      minDate: DateTime(2020),
+                      maxDate: DateTime.now(),
+                      onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                        setDialogState(() {
+                          pickedRange = args.value;
+                        });
+                      },
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: const Text("Cancel"),
+                    ),
+                    ElevatedButton(
+                      onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                          ? () {
+                        final selectedStart = pickedRange!.startDate!;
+                        final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                        Navigator.pop(dialogContext);
+
+                        dateProvider.startSettlementDate = selectedStart;
+                        dateProvider.endSettlementDate = selectedEnd;
+                        dateProvider.resetAndFetchPendingTaskProvider();
+                      }
+                          : null,
+                      child: const Text("OK"),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+          );
+        },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
@@ -1193,11 +1252,16 @@ class DatePickersettlement extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                dateProvider.selectedsettlementdate.isEmpty
-                    ? 'Today'
-                    : dateProvider.selectedsettlementdate,
-                style: const TextStyle(fontSize: 14),
+              Text("${DateFormat('dd MMM yyyy')
+                  .format(dateProvider.startSettlementDate!)}-${dateProvider.endSettlementDate==null?"End Date":DateFormat('dd MMM yyyy')
+                  .format(dateProvider.endSettlementDate!)}",
+                style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color:black1111
+
+                ),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
               ),
               const SizedBox(width: 25),
               const Icon(Icons.calendar_month),
