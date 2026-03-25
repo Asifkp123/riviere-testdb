@@ -6336,7 +6336,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+    async {
 
     try {
       print("DEBUG: context is $context");
@@ -7645,7 +7646,8 @@ class SalesManProvider extends ChangeNotifier {
       CustomerDetailsModel customerData,
       String key,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     Map<String, dynamic> productsMap = {};
     var selectedPetBottles = petBottlesWithTissueList
         .where((e) => e.isSelected && e.salesCount > 0)
@@ -7669,7 +7671,9 @@ class SalesManProvider extends ChangeNotifier {
     final focPetBottles =
         petBottlesWithTissueList.where((e) => e.focCount > 0).toList();
     for (var product in focPetBottles) {
-      String productKey = "${baseTime}_foc_$index";
+      print("jjjigyuhghjgjhbjhbjh");
+      // String productKey = "${baseTime}_foc_$index";
+      String productKey = product.productName;
       productsMap[productKey] = {
         'AGREEMENT_TYPE': 'FOC',
         'BILL_ID': "${customerData.route}_$key",
@@ -7677,6 +7681,8 @@ class SalesManProvider extends ChangeNotifier {
         'NAME': product.productName,
         'IMAGE_URL': product.productImage,
         'PRICE': 0,
+        'FOC': product.focCount,
+        'FOC_QUANTITY': product.focCount,
         'QUANTITY': product.focCount,
         'PLAN': product.plans,
         'CATEGORY': product.productCategory,
