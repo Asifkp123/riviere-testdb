@@ -11,6 +11,7 @@ import 'loginScreenForRiviere.dart';
 class SplashScreenForRiviere extends StatefulWidget {
   const SplashScreenForRiviere({super.key});
 
+
   @override
   _SplashScreenForRiviereState createState() =>
       _SplashScreenForRiviereState();
