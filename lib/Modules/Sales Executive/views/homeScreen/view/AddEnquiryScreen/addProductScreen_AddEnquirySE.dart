@@ -46,7 +46,12 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
           title: 'Add Product',
           backgroundColor: whiteFFFF,
           onBackPressed: () {
-            homeProvider.resetInvalidPrices(customerData!);
+            if(customerData == null) {
+              homeProvider.resetInvalidPricesForContinue();
+            }
+            else{
+              homeProvider.resetInvalidPrices(customerData!);
+            }
             Navigator.pop(context);
             homeProvider.clearProductsSelection(customerData!);
             homeProvider.calculateOrderTotal(context);
@@ -80,7 +85,12 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                     width: double.maxFinite,
                     text: "Continue",
                     onPressed: () {
-                      homeProvider.resetInvalidPrices(customerData!);
+                      if(customerData == null) {
+                        homeProvider.resetInvalidPricesForContinue();
+                      }
+                      else{
+                        homeProvider.resetInvalidPrices(customerData!);
+                      }
                       Navigator.pop(context);
                       provider.salesPaymentType.clear();
                       provider.calculateOrderTotal(context);

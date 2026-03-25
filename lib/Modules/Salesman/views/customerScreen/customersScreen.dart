@@ -23,7 +23,8 @@ import '../../controllers/customerDetailScreenController.dart';
 
 class CustomersScreen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere;
-   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId
+
+  CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId
      ,required this.route,required this.fromWhere,});
 
   @override
