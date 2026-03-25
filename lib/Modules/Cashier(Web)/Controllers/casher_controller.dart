@@ -7357,7 +7357,14 @@ class CashierProvider with ChangeNotifier {
     filterEndDate = end;
     filterSettlements();
   }
-
+void clearCouponReportFilter(){
+startCashierTransferDate=DateTime.now();
+endCashierTransferDate=DateTime.now();
+selectedReportTab = 'All';
+selectedReportCoupon = 'All';
+selectedReportStaff = 'All';
+  notifyListeners();
+}
   void clearFilters() {
     creditSearchController.clear();
     filterStartDate = null;
@@ -9020,7 +9027,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchTotalProductsByRouteFromTotalSales(
-      String routeId, regionId) async {
+      String routeId, regionId)
+  async {
     print("routeId: $routeId");
     final Map<String, Map<String, dynamic>> productMap = {};
     double totalDsrBottles = 0.0;
@@ -16615,9 +16623,15 @@ class CashierProvider with ChangeNotifier {
     isLoadingCouponPending = true;
     notifyListeners();
     try {
-      DateTime day = DateTime.now();
+      DateTime day = startCouponsDate??DateTime.now();
+      DateTime end = endCouponsDate??DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = DateTime(
+        end.year,
+        end.month,
+        end.day,
+        23, 59, 59, 999,
+      );
 
       final results = await Future.wait([
         FirebaseFirestore.instance
@@ -16659,10 +16673,15 @@ class CashierProvider with ChangeNotifier {
     isLoadingCouponApproved = true;
     notifyListeners();
     try {
-      DateTime day = DateTime.now();
+      DateTime day = startCouponsDate??DateTime.now();
+      DateTime end = endCouponsDate??DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
+      DateTime endDate = DateTime(
+        end.year,
+        end.month,
+        end.day,
+        23, 59, 59, 999,
+      );
       final results = await Future.wait([
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
@@ -16703,9 +16722,15 @@ class CashierProvider with ChangeNotifier {
     isLoadingCouponRejected = true;
     notifyListeners();
     try {
-      DateTime day = DateTime.now();
+      DateTime day = startCouponsDate??DateTime.now();
+      DateTime end = endCouponsDate??DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate = DateTime(
+        end.year,
+        end.month,
+        end.day,
+        23, 59, 59, 999,
+      );
 
       final results = await Future.wait([
         FirebaseFirestore.instance
@@ -17671,6 +17696,10 @@ class CashierProvider with ChangeNotifier {
   }
 
   /// OPTIMIZED report code...................
+  DateTime? startCashierTransferDate=DateTime.now();
+  DateTime? endCashierTransferDate=DateTime.now();
+  DateTime? startCouponsDate=DateTime.now();
+  DateTime? endCouponsDate=DateTime.now();
 
   DateTime? selectedReportDate;
   String selectedReportTab = 'All';
@@ -17710,12 +17739,15 @@ class CashierProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      DateTime targetDate = selectedReportDate ?? DateTime.now();
+      DateTime targetDate = startCashierTransferDate ?? DateTime.now();
       DateTime startDate =
           DateTime(targetDate.year, targetDate.month, targetDate.day);
-      DateTime endDate =
-          startDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
-
+      DateTime endDate = DateTime(
+        endCashierTransferDate!.year,
+        endCashierTransferDate!.month,
+        endCashierTransferDate!.day,
+        23, 59, 59, 999,
+      );
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
@@ -20913,5 +20945,7 @@ class CashierProvider with ChangeNotifier {
       return false;
     }
   }
+
+
 
 }
