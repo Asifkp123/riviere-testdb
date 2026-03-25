@@ -1345,7 +1345,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                             }
 
                                                             if (value.focCount >
-                                                                0) {
+                                                                0 && value.focApprovalStatus == 'APPROVED') {
                                                               items.add({
                                                                 'name': value
                                                                     .productName,
@@ -1658,7 +1658,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                         }
 
                                                         if (value.focCount >
-                                                            0) {
+                                                            0 && value.focApprovalStatus == 'APPROVED') {
                                                           items.add({
                                                             'name': value
                                                                 .productName,
@@ -2048,7 +2048,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                 ],
                                               ),
                                             ),
-                                          if (item.focCount > 0)
+                                          if (item.focCount > 0 && item.focApprovalStatus == 'APPROVED')
                                             Padding(
                                               padding:
                                                   const EdgeInsets.only(top: 5),

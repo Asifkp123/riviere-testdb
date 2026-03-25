@@ -4472,6 +4472,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PRICE': petBottle.price,
         'QUANTITY': petBottle.salesCount,
         'FOC': petBottle.focCount,
+        'FOC_QUANTITY': petBottle.focCount,
+        'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus,
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
       };
@@ -4779,6 +4781,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         'IMAGE_URL': petBottle.productImage,
         'QUANTITY': petBottle.isSelected ? petBottle.salesCount : 0,
         'FOC': petBottle.focCount,
+        'FOC_QUANTITY': petBottle.focCount,
+        'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus,
         'PLAN': petBottle.isSelected ? petBottle.plans : 'Facility',
         'CATEGORY': petBottle.productCategory,
         'RETURN_PRODUCT_ID': petBottle.returnProductId,
@@ -20414,6 +20418,28 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
     print('Reset complete\n');
   }
+
+  void resetInvalidPricesForContinue() {
+    print('Resetting invalid prices for ALL products...');
+
+    for (var product in petBottleList) {
+      final originalPrice = product.editedPrice;
+      final minAllowed = originalPrice - 2;
+      final maxAllowed = originalPrice;
+
+      if (product.price < minAllowed || product.price > maxAllowed) {
+        print(
+            'Resetting ${product.productName}: ${product.price} → $originalPrice');
+
+        product.price = originalPrice;
+        product.priceController.text = originalPrice.toString();
+      }
+    }
+
+    notifyListeners();
+    print('Reset complete\n');
+  }
+
 
   // void resetInvalidPrices(CustomerDetailsModel customerData) {
   //   print('Resetting invalid prices for ALL products...');
