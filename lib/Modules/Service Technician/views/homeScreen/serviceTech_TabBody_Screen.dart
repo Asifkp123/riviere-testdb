@@ -303,11 +303,16 @@ class IssueListScreen extends StatelessWidget {
                           final servTech = Provider.of<ServiceTechProvider>(
                               context,
                               listen: false);
+                          final serviceReqPro =
+                              Provider.of<Servicerequestcontrollers>(context,
+                                  listen: false);
                           final customerDetailsPro =
                               Provider.of<CustomerDetailsProvider>(context,
                                   listen: false);
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
+                          serviceReqPro
+                              .checkSparePartsStatus(request.serviceRequestId);
                           await servTech.fetchSaleDate(request.serialNumber);
                           Navigator.push(
                             context,
