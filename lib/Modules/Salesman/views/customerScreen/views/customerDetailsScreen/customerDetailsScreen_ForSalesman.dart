@@ -3796,8 +3796,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           buildSelectableComplaintType('Other'),
                         ],
                       ),
-                      if (isReplacementSelected) ...[
+                      if (isReplacementSelected || isQualitySelected) ...[
                         sizedBoxHT10,
+                        if (customerData.fiveGallonBottle != null)
                         const Text_Widget(
                             text: 'Select Replacement Product', fontSize: 11),
                         sizedBoxHT10,
@@ -3834,17 +3835,20 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                       color: black1111,
                                     ),
                                     const SizedBox(width: 8),
-                                    Container(
-                                      width: 16,
-                                      height: 16,
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                            color: blue3F9D, width: 1),
-                                        shape: BoxShape.circle,
-                                        color: selectedBottleType ==
-                                                "Five Gallon Bottle"
-                                            ? blue3F9D
-                                            : Colors.transparent,
+                                    Visibility(
+                                      visible: selectedComplaint != 'Quality',
+                                      child: Container(
+                                        width: 16,
+                                        height: 16,
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                              color: blue3F9D, width: 1),
+                                          shape: BoxShape.circle,
+                                          color: selectedBottleType ==
+                                                  "Five Gallon Bottle"
+                                              ? blue3F9D
+                                              : Colors.transparent,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -3897,7 +3901,17 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   GestureDetector(
                                     onTap: () {
                                       setState(() {
-                                        bottleCount++;
+                                        if ((customerData.dsrBottles +
+                                            (customerData.approvedFocBottles ?? 0) +
+                                            (customerData.approvedMarketingFocBottles ?? 0)) >
+                                            bottleCount) {
+                                          bottleCount++;
+                                        } else {
+                                          showSnackbar(
+                                            context,
+                                            'Maximum Available Bottle Count is ${(customerData.dsrBottles + (customerData.approvedFocBottles ?? 0) + (customerData.approvedMarketingFocBottles ?? 0))}',
+                                          );
+                                        }
                                       });
                                     },
                                     child: Container(
@@ -3915,6 +3929,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ),
                           ],
                         ),
+                        if(isReplacementSelected)
                         ...customerData.products.entries.map((entry) {
                           final product = entry.value as ProductsModel;
                           if (product.productCategory == 'Pet Bottles' ||
@@ -4751,7 +4766,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                       customerData.customerName,
                                       selectedComplaint,
                                       selectedBottleType ?? '',
-                                      isReplacementSelected ? bottleCount : 0,
+                                      (isReplacementSelected || isQualitySelected) ? bottleCount : 0,
                                       selectedSubIssue!,
                                       complaintDetailsController.text,
                                       selectedBottleProductId,
