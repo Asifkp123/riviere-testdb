@@ -1221,6 +1221,9 @@ class _CustomerSalesDetailsScreenState
                                                         SalesExecutiveProvider>(
                                                     builder: (context58, value,
                                                         child) {
+                                                  if (item.productSaleQuantity.text != item.salesCount.toString()) {
+                                                    item.productSaleQuantity.text = item.salesCount.toString();
+                                                  }
                                                   return Container(
                                                     key: ValueKey(
                                                         'petbottle_${item.productId}'),
@@ -1237,10 +1240,8 @@ class _CustomerSalesDetailsScreenState
                                                     ),
                                                     child: TextFormField(
                                                       key: ValueKey(
-                                                          'field_petbottle_${item.productId}_${item.salesCount}'),
-                                                      initialValue: item
-                                                          .salesCount
-                                                          .toString(),
+                                                          'field_petbottle_${item.productId}'),
+                                                      controller: item.productSaleQuantity,
                                                       textAlign:
                                                           TextAlign.center,
                                                       keyboardType:
@@ -1248,7 +1249,7 @@ class _CustomerSalesDetailsScreenState
                                                       onChanged:
                                                           (textValue) async {
                                                         if (textValue.isEmpty) {
-                                                          return;
+                                                          textValue = '0';
                                                         }
 
                                                         final newCount =
@@ -1697,6 +1698,12 @@ class _CustomerSalesDetailsScreenState
                                                         SalesExecutiveProvider>(
                                                     builder: (context58, value,
                                                         child) {
+                                                  if (item.productSaleQuantity.text != item.salesCount.toString()) {
+                                                    item.productSaleQuantity.value = TextEditingValue(
+                                                      text: item.salesCount.toString(),
+                                                      selection: TextSelection.collapsed(offset: item.salesCount.toString().length),
+                                                    );
+                                                  }
                                                   return Container(
                                                     key: ValueKey(
                                                         'accessory_${item.productId}'),
@@ -1711,12 +1718,15 @@ class _CustomerSalesDetailsScreenState
                                                           BorderRadius.circular(
                                                               4),
                                                     ),
-                                                    child: TextFormField(
+                                                    child:
+                                                    TextFormField(
                                                       key: ValueKey(
-                                                          'field_accessory_${item.productId}_${item.salesCount}'),
-                                                      initialValue: item
-                                                          .salesCount
-                                                          .toString(),
+                                                          'field_accessory_${item.productId}'),
+                                                      // initialValue: item
+                                                      //     .salesCount
+                                                      //     .toString(),
+                                                      controller: item.productSaleQuantity,
+
                                                       textAlign:
                                                           TextAlign.center,
                                                       keyboardType:
@@ -1724,7 +1734,7 @@ class _CustomerSalesDetailsScreenState
                                                       onChanged:
                                                           (textValue) async {
                                                         if (textValue.isEmpty) {
-                                                          return;
+                                                          textValue = '0';
                                                         }
 
                                                         final newCount =
