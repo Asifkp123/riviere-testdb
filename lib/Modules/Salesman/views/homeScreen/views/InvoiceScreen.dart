@@ -4125,6 +4125,19 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   ),
                                                 );
                                               }
+                                              if (salesManPro.soldMfocBottles >
+                                                  0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'M-FOC Water',
+                                                    saleType: 'Facility',
+                                                    price: 0.0,
+                                                    quantity: salesManPro
+                                                        .soldMfocBottles,
+                                                    amount: 0.0,
+                                                  ),
+                                                );
+                                              }
                                               for (var item in salesManPro
                                                   .getSelectedProductsItems()) {
                                                 tableItems.add(
