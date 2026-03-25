@@ -4894,13 +4894,17 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   void initializeSelectedProductsFromCustomer(
-      Map<String, dynamic> customerProducts) {
+      Map<String, dynamic> customerProducts, {bool clearFirst = true}) {
     ///wwwwwwwwwwwwwwwwwww
-    // First clear existing selections to be safe
-    for (var p in petBottlesWithTissueList) {
-      p.isSelected = false;
-      p.salesCount = 0;
-      p.plans = "";
+    // First clear existing selections if requested
+    if (clearFirst) {
+      for (var p in petBottlesWithTissueList) {
+        p.isSelected = false;
+        p.salesCount = 0;
+        p.focCount = 0;
+        p.focController.text = '0';
+        p.plans = "";
+      }
     }
 
     // Now populate from customerProducts
@@ -4909,9 +4913,11 @@ class SalesManProvider extends ChangeNotifier {
         final cp = value;
         for (var p in petBottlesWithTissueList) {
           if (p.productId == cp.productId) {
-            log("value: is ProductsModel and productId matched");
+            log("value: is ProductsModel and productId matched: ${cp.productName}");
             p.isSelected = true;
             p.salesCount = cp.quantity;
+            p.focCount = cp.focCount;
+            p.focController.text = cp.focCount.toString();
             p.plans = cp.plans;
           }
         }
@@ -5057,7 +5063,7 @@ class SalesManProvider extends ChangeNotifier {
 
   List<ProductModel> getSelectedProductsItems() {
     return petBottlesWithTissueList
-        .where((e) => e.isSelected && e.salesCount != 0)
+        .where((e) => e.isSelected && (e.salesCount != 0 || e.focCount != 0))
         .toList();
   }
 

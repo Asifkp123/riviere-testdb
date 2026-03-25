@@ -86,8 +86,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
       await salesmanPro.fetchCouponsStaff(widget.addedById);
       salesmanPro.fetchPetBottlesAndTissue();
-      salesmanPro
-          .initializeSelectedProductsFromCustomer(widget.customerData.products);
+      salesmanPro.initializeSelectedProductsFromCustomer(
+          widget.customerData.products,
+          clearFirst: true);
+      salesmanPro.initializeSelectedProductsFromCustomer(
+          widget.customerData.petBottleProducts,
+          clearFirst: false);
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
 
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
@@ -2834,9 +2838,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       builder: (context, salesExePro, child) {
                                         // Find maxApproved for this item from
                                         // the approved FOC products map
-                                        final focEntry = (salesExePro
-                                                        .petBottleFocRequestStatus ==
-                                                    "APPROVED" &&
+                                        final focEntry = (salesExePro.petBottleFocRequestStatus == "APPROVED" &&
                                                 salesExePro
                                                         .petBottleFocProducts !=
                                                     null)
@@ -4459,8 +4461,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           children: [
                                             Expanded(
                                               child: Text_Widget(
-                                                text:
-                                                    '${item.productName}(${item.salesCount})',
+                                                text: item.focCount > 0
+                                                    ? '${item.productName}(${item.salesCount} + ${item.focCount} FOC)'
+                                                    : '${item.productName}(${item.salesCount})',
                                                 fontSize: font13,
                                               ),
                                             ),
