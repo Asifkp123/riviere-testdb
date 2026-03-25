@@ -223,6 +223,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                         builder: (context,value10,child) {
                           return InkWell(
                             onTap: () {
+                              value10.startSettlementDate=DateTime.now();
+                              value10.endSettlementDate=DateTime.now();
                               value10.resetAndFetchPendingTaskProvider();
                               callNext(CashierSettlementReport(), context);
                             },
@@ -392,6 +394,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                         builder: (contextd, val, cashierPro, childd) {
                           return InkWell(
                             onTap: () async {
+                              cashierPro.startCouponsDate=DateTime.now();
+                              cashierPro.endCouponsDate=DateTime.now();
 
                               await cashierPro.getCashierPendingCoupons(userId);
 
