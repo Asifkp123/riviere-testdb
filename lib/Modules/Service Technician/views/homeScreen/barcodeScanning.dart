@@ -224,6 +224,8 @@ class _BarcodescanningState extends State<Barcodescanning> {
                         print("productData ");
                         if (productData != null) {
                           serviceTechPro.resetSparePartsState();
+                          serviceTechPro
+                              .fetchSaleDate(productData.serialNumber);
                           callNextReplacement(
                               ServiceDetailsScreen2(
                                   userId: widget.userId,
@@ -348,6 +350,7 @@ void alertScaneer(
                               Provider.of<ServiceTechProvider>(context,
                                   listen: false);
                           serviceTechPro.resetSparePartsState();
+                          serviceTechPro.fetchSaleDate(request.serialNumber);
                           Navigator.of(context).pop();
                           callNextReplacement(
                             ServiceDetailsScreen2(

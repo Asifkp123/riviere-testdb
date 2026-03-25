@@ -690,6 +690,8 @@ class _CustomerSalesDetailsScreenState
                                             selectedId,
                                             productId!);
                                         // provider.calculateOrderTotal(context23);
+                                      }else{
+                                        provider.clearFacilityQuantity();
                                       }
                                       // final int? newVal = int.tryParse(value);
                                       // final prefs =

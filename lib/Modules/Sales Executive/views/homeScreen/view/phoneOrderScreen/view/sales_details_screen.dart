@@ -423,7 +423,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           salesmanPro.orderedFiveGallonBottles != 0))
                     Column(
                       children: [
-                        Container(
+                          Container(
                           // height: 160,
                           margin: const EdgeInsets.symmetric(vertical: 8),
                           padding: const EdgeInsets.symmetric(
@@ -2525,8 +2525,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         itemCount:
                             salesmanPro.getSelectedProductsItems().length,
                         itemBuilder: (BuildContext context, int index) {
-                          var item =
-                              salesmanPro.getSelectedProductsItems()[index];
+                          var item = salesmanPro.getSelectedProductsItems()[index];
                           return Padding(
                               padding: const EdgeInsets.only(bottom: 16.0),
                               child: Container(
@@ -4336,10 +4335,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               ],
                             ),
                           ),
-                        if ((widget.customerData.approvedMarketingFocBottles ??
-                                    0) >
-                                0 ||
+                        if (
+                        ((widget.customerData.approvedMarketingFocBottles ??
+                                    0) > 0 ||
                             (widget.customerData.extraRequestedMFOCCount ?? 0) >
+                                0)&&
+                            (int.tryParse(
+                                salesmanPro.mFocSelectedCountCT.text) ??
+                                0) >
                                 0)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),

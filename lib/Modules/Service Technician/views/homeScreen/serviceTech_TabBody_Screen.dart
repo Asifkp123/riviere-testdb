@@ -308,7 +308,7 @@ class IssueListScreen extends StatelessWidget {
                                   listen: false);
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
-
+                          await servTech.fetchSaleDate(request.serialNumber);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -1024,6 +1024,11 @@ class SalesIssueListScreen extends StatelessWidget {
 
           return InkWell(
             onTap: () {
+              final servTech =
+                  Provider.of<ServiceTechProvider>(context, listen: false);
+
+              servTech.fetchSaleDate(request.serialNumber);
+
               Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -1633,16 +1638,17 @@ Widget _getContentForAllSelectedCategoryForServiceTech(
         userPhoto: userPhoto,
       );
     case "Sale":
-      return ComingSoonScreen();
-    // return SalesIssueListScreen(userId: userId,
-    //   userName: userName,
-    //   userPhone: userPhone,
-    //   userRouteNumber: userRouteNumber,
-    //   userRegionId: userRegionId,
-    //   userRegion: userRegion,
-    //   userDesignation: userDesignation,
-    //     userPhoto: userPhoto,
-    // );
+      // return ComingSoonScreen();
+      return SalesIssueListScreen(
+        userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,
+        userPhoto: userPhoto,
+      );
     default:
       return Padding(
         padding: const EdgeInsets.only(top: 80),
