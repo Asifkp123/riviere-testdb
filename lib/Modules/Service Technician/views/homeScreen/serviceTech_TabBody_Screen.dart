@@ -1638,16 +1638,17 @@ Widget _getContentForAllSelectedCategoryForServiceTech(
         userPhoto: userPhoto,
       );
     case "Sale":
-      return ComingSoonScreen();
-    // return SalesIssueListScreen(userId: userId,
-    //   userName: userName,
-    //   userPhone: userPhone,
-    //   userRouteNumber: userRouteNumber,
-    //   userRegionId: userRegionId,
-    //   userRegion: userRegion,
-    //   userDesignation: userDesignation,
-    //     userPhoto: userPhoto,
-    // );
+      // return ComingSoonScreen();
+      return SalesIssueListScreen(
+        userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,
+        userPhoto: userPhoto,
+      );
     default:
       return Padding(
         padding: const EdgeInsets.only(top: 80),

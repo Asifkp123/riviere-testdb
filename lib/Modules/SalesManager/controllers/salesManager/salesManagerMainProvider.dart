@@ -9805,9 +9805,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     try {
       combinedList.clear();
       originalList.clear();
-      String dateField = status == 'PENDING'
-          ? 'ADDED_DATE'
-          : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME');
+      String dateField = 'ADDED_DATE' ;
+      // String dateField = status == 'PENDING'
+      //     ? 'ADDED_DATE'
+      //     : (status == 'APPROVED' ? 'APPROVED_TIME' : 'REJECTED_TIME');
       Timestamp startTimestamp = Timestamp.fromDate(startDate);
       Timestamp endTimestamp = Timestamp.fromDate(endDate);
 

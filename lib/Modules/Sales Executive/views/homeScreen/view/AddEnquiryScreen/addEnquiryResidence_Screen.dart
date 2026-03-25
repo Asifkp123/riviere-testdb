@@ -1800,17 +1800,14 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                             context)
                                                         .showSnackBar(
                                                       const SnackBar(
-                                                        content: Text(
-                                                            'Please select at least one pet bottle product'),
+                                                        content: Text('Please select at least one pet bottle product'),
                                                         behavior:
-                                                            SnackBarBehavior
-                                                                .floating,
-                                                        backgroundColor:
-                                                            Colors.red,
+                                                        SnackBarBehavior.floating,
+                                                        backgroundColor: Colors.red,
                                                       ),
                                                     );
                                                     return;
-                                                  }
+                                                   }
                                                   }
                                                   if (formKey.currentState!
                                                       .validate()) {

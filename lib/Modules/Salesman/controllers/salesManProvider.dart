@@ -11891,6 +11891,7 @@ class SalesManProvider extends ChangeNotifier {
             .where('TRANSFER_TO_STAFF_ID', isEqualTo: userId)
             .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TYPE', isEqualTo: 'LOADING')
             .get(),
 
         db
@@ -11921,20 +11922,14 @@ class SalesManProvider extends ChangeNotifier {
                 isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EXTRA_APPROVED_FOC_COUNT'))
             .get(),
+        db
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_TO_STAFF_ID', isEqualTo: userId)
+            .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TYPE', isEqualTo: 'UNLOADING')
+            .get(),
 
-        // db
-        //     .collection('STOCK_TRANSFER')
-        //     .where('REGION_ID', isEqualTo: regionId)
-        //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        //     .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
-        //     .where('ADDED_BY_DATE',
-        //     isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-        //     .where('ADDED_BY_DATE',
-        //     isLessThan: Timestamp.fromDate(startOfTomorrow))
-        //     .aggregate(sum('EXTRA_APPROVED_MFOC_COUNT'))
-        //     .get(),
-
-        // Add after totalFocDeductionQuery
       ]);
 
       final stockDoc = futures[0] as DocumentSnapshot;
@@ -11952,6 +11947,7 @@ class SalesManProvider extends ChangeNotifier {
       final couponBillDocs = futures[12] as QuerySnapshot;
       final serviceReturnQuery = futures[13] as QuerySnapshot;
       final AggregateQuerySnapshot totalFocDeductionQuery = futures[14] as AggregateQuerySnapshot;
+      final couponUnloadingDocs = futures[15] as QuerySnapshot;
       // final AggregateQuerySnapshot totalMFocDeductionQuery = futures[15] as AggregateQuerySnapshot;
 
       print("==================DEBUG COUPON QUERIES==================");
@@ -12075,7 +12071,21 @@ class SalesManProvider extends ChangeNotifier {
           }
         }
       }
-
+// ← NEW: Process unloading.........
+      Map<String, int> couponUnloadingMap = {};
+      for (var doc in couponUnloadingDocs.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        List? coupons = data['COUPONS'] as List?;
+        if (coupons != null) {
+          for (var coupon in coupons) {
+            String couponId = coupon['couponId'] ?? '';
+            int quantity = coupon['quantity'] ?? 0;
+            if (couponId.isNotEmpty) {
+              couponUnloadingMap[couponId] = (couponUnloadingMap[couponId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
       // ← NEW: Process Coupon Bills Sold.........
       Map<String, int> couponSoldMap = {};
       for (var doc in couponBillDocs.docs) {
@@ -12334,11 +12344,12 @@ class SalesManProvider extends ChangeNotifier {
       }
       print(userId);
       print('llllllllllllllll');
-      // ← NEW: Update Coupon Stock (Same as updateFiveGallonStock)
+      // ← NEW: Update Coupon Stock
       for (String couponId in couponApprovedMap.keys) {
-        final int approvedQty = couponApprovedMap[couponId] ?? 0;
-        final int soldQty = couponSoldMap[couponId] ?? 0;
-        final int finalCouponStock = approvedQty - soldQty;
+        final int approvedQty  = couponApprovedMap[couponId] ?? 0;
+        final int unloadingQty = couponUnloadingMap[couponId] ?? 0;
+        final int soldQty      = couponSoldMap[couponId] ?? 0;
+        final int finalCouponStock = approvedQty - unloadingQty - soldQty;
 
         batch.set(
             db
@@ -12349,8 +12360,7 @@ class SalesManProvider extends ChangeNotifier {
             {"STOCK": finalCouponStock},
             SetOptions(merge: true));
 
-        print(
-            "Couponfinalstock $couponId: Approved=$approvedQty, Sold=$soldQty, Final=$finalCouponStock");
+        print("Couponfinalstock $couponId: Approved=$approvedQty, Unloading=$unloadingQty, Sold=$soldQty, Final=$finalCouponStock");
       }
 
       // Execute all updates in single batch - MUCH FASTER

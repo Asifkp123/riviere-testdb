@@ -60,6 +60,7 @@ import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 import '../same_customers/same_customers_screen.dart';
+import '../service_request/service_request_screen.dart';
 
 const int _adminCouponTabIndex = 20;
 
@@ -89,6 +90,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       // ComingSoonScreen(),
       PhoneOrdersHomeForAdmin(),
       SameCustomersScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
+      ServiceRequestScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
       StaffListPage(),
       CouponsScreen(),

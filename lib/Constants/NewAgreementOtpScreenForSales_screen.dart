@@ -324,7 +324,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
                             /// Pet Bottle FOC
                             for (var p in provider.petBottleList) {
-                              if (p.focCount > 0) {
+                              if (p.focCount > 0 && p.focApprovalStatus == 'APPROVED') {
                                 items.add({
                                   'name': '${p.productName} - FOC',
                                   'type': 'Facility',
