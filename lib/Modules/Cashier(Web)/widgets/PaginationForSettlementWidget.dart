@@ -71,7 +71,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
                 onTap: () {
                   if (currentPage > 1 && !provider.isLoading) {
                     provider.loadingArrowDirection = 'previous';
-                    provider.fetchPreviousPage();
+                    provider.fetchSettlements(pageNumber: currentPage-1);
                   }
                 },
                 child: Icon(
@@ -100,7 +100,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
                 onTap: () {
                   if (currentPage < totalPages && !provider.isLoading) {
                     provider.loadingArrowDirection = 'next';
-                    provider.fetchNextPage();
+                    provider.fetchSettlements(pageNumber: currentPage+1);
                   }
                 },
                 child: Icon(
@@ -148,12 +148,8 @@ class PaginationForSettlementWidget extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (pageNum != currentPage && !provider.isLoading) {
-            if (pageNum == currentPage - 1) {
-              provider.fetchPreviousPage();
-            } else if (pageNum == currentPage + 1) {
-              provider.fetchNextPage();
-            } else {
-              provider.fetchSettlements(isRefresh: true, pageNumber: pageNum);
+            if (pageNum != currentPage && !provider.isLoading) {
+              provider.fetchSettlements(pageNumber: pageNum);
             }
           }
         },
