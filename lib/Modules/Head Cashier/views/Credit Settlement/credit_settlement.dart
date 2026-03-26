@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -941,7 +942,7 @@ class DatePickersettlement extends StatelessWidget {
         builder: (context, dateProvider, _){
           return InkWell(
             onTap: (){
-              _showDatePicker(context,regionID);
+              _showDatePicker(context,regionID,dateProvider);
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -978,23 +979,65 @@ class DatePickersettlement extends StatelessWidget {
   }
 
   Future<void> _showDatePicker(
-      BuildContext context,String regionID) async {
+      BuildContext context,String regionID,HeadCashierProvider provider) async {
 
-    final DateTime? pickedDate = await showDatePicker(
+    PickerDateRange? pickedRange;
+
+    await showDialog(
+      barrierDismissible: false,
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text("Select Date Range"),
+              content: SizedBox(
+                width: 300,
+                height: 350,
+                child: SfDateRangePicker(
+                  selectionMode: DateRangePickerSelectionMode.range,
+                  initialSelectedRange: provider.startCreditHeadDate != null && provider.endCreditHeadDate != null
+                      ? PickerDateRange(provider.startCreditHeadDate!, provider.endCreditHeadDate!)
+                      : null,
+                  minDate: DateTime(2020),
+                  maxDate: DateTime.now(),
+                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                    setDialogState(() {
+                      pickedRange = args.value;
+                    });
+                  },
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text("Cancel"),
+                ),
+                ElevatedButton(
+                  onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                      ? () {
+                    final selectedStart = pickedRange!.startDate!;
+                    final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                    Navigator.pop(dialogContext);
+
+                    provider.startCreditHeadDate = selectedStart;
+                    provider.endCreditHeadDate = selectedEnd;
+                    // provider.fetchCouponTransferReport(
+                    //   widget.cashierId,
+                    //   widget.regionId,
+                    // );
+                  }
+                      : null,
+                  child: const Text("OK"),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
 
-    if (pickedDate != null) {
-      final headCashierProvider = Provider.of<HeadCashierProvider>(context, listen: false);
-      final formattedDate =
-          "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-      headCashierProvider.selectSettlementDate(formattedDate,pickedDate);
-      headCashierProvider.getCreditSettlementReport(regionID);
-
-    }
   }
 }
 

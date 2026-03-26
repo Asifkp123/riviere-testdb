@@ -10095,7 +10095,7 @@ class SalesManagerMainProvider with ChangeNotifier {
             customerUpdateData,
             SetOptions(merge: true),
           );
-      await db.collection("ENQUIRIES").doc(enquiryId).update(customerUpdateDataPetBottle);
+      await db.collection("ENQUIRIES").doc(enquiryId).set(customerUpdateDataPetBottle,  SetOptions(merge: true),);
     }
 
     notifyListeners();

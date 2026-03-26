@@ -2877,7 +2877,13 @@ class InvoicePdfExport {
         'quantity': salesmanPro.soldFocBottles,
       });
     }
-
+    if (salesmanPro.soldMfocBottles > 0) {
+      itemsList.add({
+        'name': 'M-FOC Water',
+        'type': 'Facility',
+        'quantity': salesmanPro.soldMfocBottles,
+      });
+    }
     // Add other products
     for (var item in salesmanPro.getSelectedProductsItems()) {
       itemsList.add({
@@ -3070,6 +3076,15 @@ class InvoicePdfExport {
         'saleType': 'Facility',
         'price': 0.0,
         'quantity': salesmanPro.soldFocBottles,
+      });
+    }
+
+    if (salesmanPro.soldMfocBottles > 0) {
+      itemsList.add({
+        'itemName': 'M-FOC Water',
+        'saleType': 'Facility',
+        'price': 0.0,
+        'quantity': salesmanPro.soldMfocBottles,
       });
     }
 
@@ -8577,7 +8592,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
     if ((agreementData.fiveGallonBottle.focExtra ?? 0 )> 0) {
       tableData.add([
         'FOC Extra',
-        'Facility',
+        'Facility (FOC)',
         agreementType == "Lost"
             ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
             : '0',
@@ -8588,10 +8603,26 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
             .toStringAsFixed(2)
             : '0.00',
       ]);
-    }if ((agreementData.fiveGallonBottle.mFocExtra ?? 0 )> 0) {
+    }else if(agreementData.focBottles>0){
+      tableData.add([
+        'FOC Extra',
+        'Facility (FOC)',
+        agreementType == "Lost"
+            ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
+            : '0',
+        agreementData.focBottles.toString(),
+        agreementType == "Lost"
+            ? (agreementData.focBottles *
+            agreementData.fiveGallonBottle.depositPrice)
+            .toStringAsFixed(2)
+            : '0.00',
+      ]);
+
+    }
+    if ((agreementData.fiveGallonBottle.mFocExtra ?? 0 )> 0) {
       tableData.add([
         'Five Gallon',
-        'Facility',
+        'Facility (M-FOC)',
         agreementType == "Lost"
             ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
             : '0',
@@ -8602,12 +8633,27 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
             .toStringAsFixed(2)
             : '0.00',
       ]);
+    }else if(agreementData.mFocBottles>0){
+      tableData.add([
+        'Five Gallon',
+        'Facility (M-FOC)',
+        agreementType == "Lost"
+            ? agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2)
+            : '0',
+        agreementData.mFocBottles.toString(),
+        agreementType == "Lost"
+            ? (agreementData.mFocBottles *
+            agreementData.fiveGallonBottle.depositPrice)
+            .toStringAsFixed(2)
+            : '0.00',
+      ]);
+
     }
     for (var item in agreementData.products.values) {
       if (agreementType == "Extra") {
         if (item.productCategory == "Accessories") {
           tableData.add([
-            item.productName,
+            item.agreementType == "FOC" ? "${item.productName} Foc" : item.productName,
             item.plans,
             item.plans == "Facility" ? '0': item.price.toStringAsFixed(2),
             item.quantity.toString(),
@@ -8618,7 +8664,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
       else{
         if (item.productCategory == "Accessories" && item.plans == "Facility") {
           tableData.add([
-            item.productName,
+            item.agreementType == "FOC" ? "${item.productName} Foc" : item.productName,
             item.plans,
             agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
             item.quantity.toString(),
@@ -11864,6 +11910,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
 
     // Add FOC Water
     addRow('FOC Water', summaryData.focBottles);
+    addRow('M-FOC Water', summaryData.mFocBottles);
 
     for (final item in summaryData.products.values) {
       if (item.productCategory == "Accessories" && item.plans == "Facility") {
@@ -12135,7 +12182,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
           pw.TableRow(
             children: [
               _buildTableDataCell(slNo.toString(), font: font),
-              _buildTableDataCell(item.productName, font: font),
+              _buildTableDataCell(item.agreementType == "FOC" ? "${item.productName} Foc" : item.productName, font: font),
               _buildTableDataCell(quantity.toString(), font: font),
               _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
               _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
