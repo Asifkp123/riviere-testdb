@@ -5555,17 +5555,17 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     categoryProvider.selectCategory("Pending");
 
     // Force fetch pending customers to update the UI with the correct list
-    if (staffRouteId != null && staffRouteId.isNotEmpty) {
-      DateTime now = DateTime.now();
-      DateTime firstDate = DateTime(now.year, now.month, now.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-      String regionId = prefs.getString('regionId') ?? "";
-      String section = prefs.getString('section') ?? "";
-
-      await salesmanPro.fetchSaleBuildings('pending', firstDate, endDate,
-          staffRouteId.first, route ?? "", regionId, section);
-    }
+    // if (staffRouteId != null && staffRouteId.isNotEmpty) {
+    //   DateTime now = DateTime.now();
+    //   DateTime firstDate = DateTime(now.year, now.month, now.day);
+    //   DateTime endDate =
+    //       firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    //   String regionId = prefs.getString('regionId') ?? "";
+    //   String section = prefs.getString('section') ?? "";
+    // 
+    //   await salesmanPro.fetchSaleBuildings('pending', firstDate, endDate,
+    //       staffRouteId.first, route ?? "", regionId, section);
+    // }
 
     Future.delayed(const Duration(seconds: 4), () async {
       //
