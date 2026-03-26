@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/spareParts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -28,9 +29,20 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
   String userDesignation;
   String userPhoto;
   final ServiceRequestSalesMan request;
-   SalesPendingServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request});
+  SalesPendingServiceDetailsScreen(
+      {super.key,
+      required this.userName,
+      required this.userId,
+      required this.userRouteNumber,
+      required this.userRegion,
+      required this.userPhone,
+      required this.userDesignation,
+      required this.userRegionId,
+      required this.userPhoto,
+      required this.request});
   Future<void> _selectDate(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
+    final homeProvider =
+        Provider.of<ServiceTechProvider>(context, listen: false);
 
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -45,7 +57,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
   }
 
   Future<void> _selectTime(BuildContext context) async {
-    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
+    final homeProvider =
+        Provider.of<ServiceTechProvider>(context, listen: false);
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
@@ -63,8 +76,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
 
-    final serviceReqPro = Provider.of<Servicerequestcontrollers>(context,listen: false);
-
+    final serviceReqPro =
+        Provider.of<Servicerequestcontrollers>(context, listen: false);
 
     final SerTechPro = Provider.of<ServiceTechProvider>(context);
     var height = MediaQuery.of(context).size.height;
@@ -73,7 +86,6 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
         backgroundColor: whiteF4F4,
         appBar: Appbar_Widget(
           title: "Service  Details",
-
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
@@ -104,7 +116,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 8),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -112,19 +125,28 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                   text: request.serviceRequestId,
                                   fontSize: font16,
                                   color: blue2C3F,
-                                  fontweight: wt600,),
+                                  fontweight: wt600,
+                                ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 13, vertical: 6),
                                   decoration: BoxDecoration(
-                                    color:redDE6E6,
+                                    color: redDE6E6,
                                     borderRadius: BorderRadius.circular(18),
                                   ),
-                                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      const Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
+                                      const Text_Widget(
+                                          text: "Pending",
+                                          fontSize: 12,
+                                          fontweight: FontWeight.w400,
                                           color: orange8000),
                                       sizedBoxWT3,
-                                      Image.asset("assets/images/avg_pace.png",scale: 3.5,)
+                                      Image.asset(
+                                        "assets/images/avg_pace.png",
+                                        scale: 3.5,
+                                      )
                                     ],
                                   ),
                                 )
@@ -144,8 +166,9 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                     image: DecorationImage(
                                       image: request.servicePhoto.isNotEmpty
                                           ? NetworkImage(request.servicePhoto)
-                                          : const AssetImage('assets/images/water.png')
-                                      as ImageProvider,
+                                          : const AssetImage(
+                                                  'assets/images/water.png')
+                                              as ImageProvider,
                                       fit: BoxFit.cover,
                                     ),
                                   ),
@@ -153,7 +176,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
                                         text: request.complaintTitle,
@@ -176,7 +200,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                       const SizedBox(height: 4),
                                       Text(
                                         formatDate(request.createdDate),
-                                        style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                        style: const TextStyle(
+                                            color: Colors.grey, fontSize: 12),
                                       ),
                                     ],
                                   ),
@@ -185,20 +210,22 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 8),
                             child: Container(
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(42),
                                 color: const Color.fromARGB(125, 244, 244, 245),
                               ),
-                              padding:
-                              const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 7, horizontal: 13),
                               child: Column(
                                 children: [
                                   Row(
                                     children: [
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
                                               text: request.customerName,
@@ -206,7 +233,6 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                               fontweight: wt400,
                                               fontSize: font10),
                                           sizedBoxHT3,
-
                                           Text_Widget(
                                             text: request.customerPhone,
                                             fontweight: wt400,
@@ -216,44 +242,48 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         ],
                                       ),
                                       Consumer<ServiceTechProvider>(
-                                          builder: (context1,value1,child) {
-                                            return Expanded(
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.end,
-                                                children: [
-                                                  InkWell(
-                                                    onTap: () {
-                                                      print('whatapp Button clicked');
-                                                      whatsappLaunch(number: request.whatsappnum, message: '');
-                                                    },
-                                                    child: Image.asset(
-                                                      'assets/whatsAppButton.png',
-                                                      scale: 2.50,
-                                                    ),
-                                                  ),
-                                                  sizedBoxWT10,
-                                                  InkWell(
-                                                    onTap: () {
-    launchUrl(
-    Uri.parse("tel://${request.customerPhone}"));
-
-                                                    },
-                                                    child: Image.asset(
-                                                      'assets/callButton.png',
-                                                      scale: 2.30,
-                                                    ),
-                                                  ),
-                                                ],
+                                          builder: (context1, value1, child) {
+                                        return Expanded(
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.end,
+                                            children: [
+                                              InkWell(
+                                                onTap: () {
+                                                  print(
+                                                      'whatapp Button clicked');
+                                                  whatsappLaunch(
+                                                      number:
+                                                          request.whatsappnum,
+                                                      message: '');
+                                                },
+                                                child: Image.asset(
+                                                  'assets/whatsAppButton.png',
+                                                  scale: 2.50,
+                                                ),
                                               ),
-                                            );
-                                          }
-                                      ),
+                                              sizedBoxWT10,
+                                              InkWell(
+                                                onTap: () {
+                                                  launchUrl(Uri.parse(
+                                                      "tel://${request.customerPhone}"));
+                                                },
+                                                child: Image.asset(
+                                                  'assets/callButton.png',
+                                                  scale: 2.30,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      }),
                                     ],
                                   ),
-                                  Row(mainAxisAlignment: MainAxisAlignment.start,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
                                       SizedBox(
-                                        width:width/5,
+                                        width: width / 5,
                                         child: Text_Widget(
                                           text: request.buildingno,
                                           fontweight: wt400,
@@ -262,81 +292,99 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         ),
                                       ),
                                       SizedBox(
-                                        width:width/2,
+                                        width: width / 2,
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Row(
                                               children: [
-                                                Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
-                                                const SizedBox(width: 2,),
+                                                Image.asset(
+                                                  "assets/images/location.png",
+                                                  scale: 4.5,
+                                                  color: grey5454,
+                                                ),
+                                                const SizedBox(
+                                                  width: 2,
+                                                ),
                                                 Text_Widget(
                                                   text: request.floorno,
                                                   fontweight: wt400,
                                                   fontSize: font10,
                                                   color: grey5454,
                                                 ),
-
                                               ],
                                             ),
-
                                             Row(
                                               children: [
-                                                Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
-                                                const SizedBox(width: 2,),
+                                                Image.asset(
+                                                  "assets/images/routeimg.png",
+                                                  scale: 4.5,
+                                                  color: grey5454,
+                                                ),
+                                                const SizedBox(
+                                                  width: 2,
+                                                ),
                                                 Text_Widget(
                                                   text: request.routeno,
                                                   fontweight: wt400,
                                                   fontSize: font10,
                                                   color: grey5454,
                                                 ),
-
                                               ],
                                             ),
                                             Row(
                                               children: [
-                                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                                const SizedBox(width: 2,),
+                                                Image.asset(
+                                                  "assets/images/userIcon.png",
+                                                  scale: 4.5,
+                                                  color: grey5454,
+                                                ),
+                                                const SizedBox(
+                                                  width: 2,
+                                                ),
                                                 Text_Widget(
                                                   text: 'Rahman Ali',
                                                   fontweight: wt400,
                                                   fontSize: font10,
                                                   color: grey5454,
                                                 ),
-
                                               ],
                                             ),
-
                                           ],
                                         ),
                                       ),
-
                                     ],
                                   ),
                                 ],
                               ),
                             ),
                           ),
-
                           sizedBoxHT10,
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16,),
-
+                    const SizedBox(
+                      height: 16,
+                    ),
                     Container(
                       width: width,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(22),
-                          color: whiteFFFF
-                      ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.center,
+                          color: whiteFFFF),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           const Text_Widget(
-                            text: "Add Estimate Date & Time", fontSize: 14,
-                            fontweight: FontWeight.w600,color: black1111,),
-                          const SizedBox(height: 20,),
+                            text: "Add Estimate Date & Time",
+                            fontSize: 14,
+                            fontweight: FontWeight.w600,
+                            color: black1111,
+                          ),
+                          const SizedBox(
+                            height: 20,
+                          ),
                           const Padding(
                             padding: EdgeInsets.only(left: 2),
                             child: Align(
@@ -349,7 +397,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Container(
                                 height: 43,
@@ -359,7 +408,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                   color: greyEBEB,
                                 ),
                                 child: TextFormField(
-                                  controller:SerTechPro.selectedDateController,
+                                  controller: SerTechPro.selectedDateController,
                                   decoration: InputDecoration(
                                     hintText: "Set Date",
                                     hintStyle: GoogleFonts.poppins(
@@ -369,19 +418,27 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                     ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                      borderSide: const BorderSide(
+                                          color: Colors
+                                              .transparent), // Remove border here
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                      borderSide: const BorderSide(
+                                          color: Colors
+                                              .transparent), // Remove border here
                                     ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                      borderSide: const BorderSide(
+                                          color: Colors
+                                              .transparent), // Remove border here
                                     ),
                                     disabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                      borderSide: const BorderSide(
+                                          color: Colors
+                                              .transparent), // Remove border here
                                     ),
                                   ),
                                 ),
@@ -389,24 +446,25 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               InkWell(
                                 onTap: () => _selectDate(context),
                                 child: Container(
-                                  padding:
-                                  const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 9.5, horizontal: 11),
                                   decoration: BoxDecoration(
                                     color: greyEBEB,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child:  const Center(
+                                  child: const Center(
                                       child: Icon(
-                                        Icons.calendar_month_outlined,
-                                        color: black1111,
-                                        size: 24,
-                                      )),
+                                    Icons.calendar_month_outlined,
+                                    color: black1111,
+                                    size: 24,
+                                  )),
                                 ),
                               )
-
                             ],
                           ),
-                          const SizedBox(height: 10,),
+                          const SizedBox(
+                            height: 10,
+                          ),
                           const Padding(
                             padding: EdgeInsets.only(left: 2),
                             child: Align(
@@ -419,7 +477,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Container(
                                 height: 43,
@@ -439,154 +498,533 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                     ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                      borderSide: const BorderSide(
+                                          color: Colors
+                                              .transparent), // Remove border here
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                      borderSide: const BorderSide(
+                                          color: Colors
+                                              .transparent), // Remove border here
                                     ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                      borderSide: const BorderSide(
+                                          color: Colors
+                                              .transparent), // Remove border here
                                     ),
                                     disabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                      borderSide: const BorderSide(
+                                          color: Colors
+                                              .transparent), // Remove border here
                                     ),
                                   ),
                                 ),
                               ),
                               InkWell(
-                                onTap: ()=>_selectTime(context),
+                                onTap: () => _selectTime(context),
                                 child: Container(
-                                  padding:
-                                  const EdgeInsets.symmetric(vertical: 11, horizontal: 13),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 11, horizontal: 13),
                                   decoration: BoxDecoration(
                                     color: greyEBEB,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Center(
                                       child: Image.asset(
-                                        "assets/images/scannerIcon.png",
-                                        scale: 4.5,
-                                        color: black1111,
-                                      )),
+                                    "assets/images/scannerIcon.png",
+                                    scale: 4.5,
+                                    color: black1111,
+                                  )),
                                 ),
                               )
-
                             ],
+                          ),
+                          sizedBoxHT10,
+                          Consumer<ServiceTechProvider>(
+                            builder: (context, serTech, _) {
+                              // Note: serviceReqPro ഇവിടെ മറ്റ് കാര്യങ്ങൾക്ക് വേണമെങ്കിൽ ഉപയോഗിക്കാം,
+                              // പക്ഷെ ബട്ടൺ ഡിസേബിൾ ചെയ്യാൻ 'serTech' തന്നെ ഉപയോഗിക്കണം.
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // --- MARK DAMAGE BUTTON ---
+                                  InkWell(
+                                    onTap: serTech.selectedSpareParts
+                                                .isNotEmpty ||
+                                            serTech.isSparePartsOpen ||
+                                            serTech
+                                                .isSparePartsRequested // 👈 Changed to serTech
+                                        ? null
+                                        : () => serTech.toggleMarkDamage(),
+                                    child: Opacity(
+                                      opacity: serTech.selectedSpareParts
+                                                  .isNotEmpty ||
+                                              serTech.isSparePartsOpen ||
+                                              serTech
+                                                  .isSparePartsRequested // 👈 Changed to serTech
+                                          ? 0.4
+                                          : 1.0,
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 12, horizontal: 16),
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          color: whiteFAFA,
+                                          border: Border.all(
+                                              color: black0000, width: 1),
+                                        ),
+                                        child: const Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: "Mark Damage",
+                                              fontSize: 14,
+                                              fontweight: FontWeight.w500,
+                                              color: black0000,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  // Damage Reason TextField
+                                  if (serTech.isDamageMarked) ...[
+                                    const SizedBox(height: 12),
+                                    const Padding(
+                                      padding:
+                                          EdgeInsets.only(left: 2, bottom: 6),
+                                      child: Text_Widget(
+                                        text: "Damage Reason",
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w400,
+                                        color: black0000,
+                                      ),
+                                    ),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: whiteFAFA,
+                                      ),
+                                      child: TextFormField(
+                                        controller:
+                                            serTech.damageReasonController,
+                                        maxLines: 3,
+                                        decoration: InputDecoration(
+                                          hintText: "Describe the damage...",
+                                          hintStyle: GoogleFonts.poppins(
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14,
+                                            color: black0000,
+                                          ),
+                                          contentPadding:
+                                              const EdgeInsets.all(12),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            borderSide: const BorderSide(
+                                                color: black0000),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            borderSide: const BorderSide(
+                                                color: black0000),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            borderSide: BorderSide(
+                                                color: Colors.red.shade200),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+
+                                  const SizedBox(height: 10), // സ്പേസിംഗ്
+
+                                  // --- SPARE PARTS BUTTON & LIST ---
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      // Selected Spare Parts Chips
+                                      if (serTech
+                                          .selectedSpareParts.isNotEmpty) ...[
+                                        Wrap(
+                                          spacing: 6,
+                                          runSpacing: 6,
+                                          children: serTech.selectedSpareParts
+                                              .map((entry) {
+                                            final part = entry.key;
+                                            final qty = entry.value;
+                                            return Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 6),
+                                              decoration: BoxDecoration(
+                                                color: blue2C3F,
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    '${part.productName} x$qty',
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      color: whiteFFFF,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  // Spare request ചെയ്തിട്ടില്ലെങ്കിൽ മാത്രം ഡിലീറ്റ് ഐക്കൺ കാണിക്കുക
+                                                  if (!serTech
+                                                      .isSparePartsRequested) // 👈 Changed to serTech
+                                                    GestureDetector(
+                                                      onTap: () => serTech
+                                                          .removeSparePart(
+                                                              part),
+                                                      child: const Icon(
+                                                          Icons.close,
+                                                          size: 14,
+                                                          color: whiteFFFF),
+                                                    ),
+                                                ],
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                        const SizedBox(height: 8),
+                                      ],
+
+                                      // Spare Parts Navigation Button
+                                      InkWell(
+                                        onTap: serTech.isDamageMarked ||
+                                                serTech
+                                                    .isSparePartsRequested // 👈 Changed to serTech
+                                            ? null
+                                            : () {
+                                                serTech.clearSparePartsSearch();
+                                                // ശ്രദ്ധിക്കുക: resetSparePartsState ഇവിടെ വിളിക്കരുത്,
+                                                // കാരണം അത് isSparePartsRequested വാല്യൂവിനെ false ആക്കിയേക്കാം.
+                                                if (serTech
+                                                    .sparePartsList.isEmpty) {
+                                                  serTech
+                                                      .fetchSpareParts(context);
+                                                }
+                                                Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        const SparePartsPage(),
+                                                  ),
+                                                );
+                                              },
+                                        child: Opacity(
+                                          opacity: serTech.isDamageMarked ||
+                                                  serTech
+                                                      .isSparePartsRequested // 👈 Changed to serTech
+                                              ? 0.4
+                                              : 1.0,
+                                          child: Container(
+                                            width: double.infinity,
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 12, horizontal: 16),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              color: whiteFAFA,
+                                              border: Border.all(
+                                                  color: black0000, width: 1),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text(
+                                                  serTech.selectedSpareParts
+                                                          .isEmpty
+                                                      ? "Spare Parts"
+                                                      : "${serTech.selectedSpareParts.length} selected",
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: black0000,
+                                                  ),
+                                                ),
+                                                const Icon(
+                                                  Icons.arrow_forward_ios,
+                                                  color: black0000,
+                                                  size: 16,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         ],
                       ),
                     ),
-
-
-
                   ],
                 ),
-
-
               ],
             ),
           ),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         resizeToAvoidBottomInset: false,
-        floatingActionButton:  Container(
+        floatingActionButton: Container(
           margin: const EdgeInsets.symmetric(horizontal: 16),
           height: 41,
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               InkWell(
-                onTap: (){
-    callNextReplacement(ServiceTechnicianHomeScreen(userId: userId,
-    userName: userName,
-    userPhone: userPhone,
-    userRouteNumber: userRouteNumber,
-    userRegionId: userRegionId,
-    userRegion: userRegion,
-    userDesignation: userDesignation,userPhoto: userPhoto), context);
-
+                onTap: () {
+                  callNextReplacement(
+                      ServiceTechnicianHomeScreen(
+                          userId: userId,
+                          userName: userName,
+                          userPhone: userPhone,
+                          userRouteNumber: userRouteNumber,
+                          userRegionId: userRegionId,
+                          userRegion: userRegion,
+                          userDesignation: userDesignation,
+                          userPhoto: userPhoto),
+                      context);
                 },
                 child: Container(
-                  width: width/2.25,
+                  width: width / 2.25,
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(50),
                       color: whiteF4F4,
-                      border: Border.all(color: blue2C3F,width: 1)
-                  ),
-                  child:  Center(
+                      border: Border.all(color: blue2C3F, width: 1)),
+                  child: Center(
                     child: Text_Widget(
                       text: 'Cancel',
                       fontSize: font14,
                       color: blue2C3F,
-                      fontweight: wt600,),
+                      fontweight: wt600,
+                    ),
                   ),
-
                 ),
               ),
-              Consumer<MainProvider>(
-                  builder: (context,mainPro,_) {
-                    return InkWell(
-                      onTap: () {
-                        final dateStr = SerTechPro.selectedDateController.text.trim();
-                        final timeStr = SerTechPro.selectedTimeController.text.trim();
-
-                        if (dateStr.isEmpty || timeStr.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              backgroundColor: Colors.red,
-                                content: Text('Please select date and time')),
-                          );
-                          return;
-                        }
-
-                        DateTime? eta;
-                        try {
-                          eta = DateFormat("dd/MM/yyyy hh:mm a").parseStrict("$dateStr $timeStr");
-                        } catch (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Invalid date/time format')),
-                          );
-                          return;
-                        }
-
-                        // Proceed only if eta is valid
-                        serviceReqPro.inProgressRequest(
-                          request.serviceRequestId,
-                          request.serialNumber,
-                          eta,
+              Consumer<MainProvider>(builder: (context, mainPro, _) {
+                return InkWell(
+                  onTap: () async {
+                    // ── 1st condition: Damage marked flow ──
+                    if (SerTechPro.isDamageMarked) {
+                      final damageReason =
+                          SerTechPro.damageReasonController.text.trim();
+                      if (damageReason.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text('Please enter damage reason'),
+                          ),
                         );
+                        return;
+                      }
 
-                        // Close dialogs/screens
-                        finish(context);
-                        finish(context);
-
-                        // If you need navigation later, you can restore your commented code here.
-                      },
-
-                      child: Container(
-                        width: width/2.25,
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(50),
-                            color: blue2C3F
+                      SerTechPro.setDamageSubmitting(true);
+                      callNextReplacement(
+                        ServiceTechnicianHomeScreen(
+                          userName: userName,
+                          userId: userId,
+                          userPhone: userPhone,
+                          userRouteNumber: userRouteNumber,
+                          userRegionId: userRegionId,
+                          userRegion: userRegion,
+                          userDesignation: userDesignation,
+                          userPhoto: userPhoto,
                         ),
-                        child: Center(
-                          child: Text_Widget(
-                            text: 'update',
-                            fontSize: font14,
-                            color: whiteFFFF,
-                            fontweight: wt600,),
+                        context,
+                      );
+                      await serviceReqPro.submitDamagedRequest(
+                        request.serviceRequestId,
+                        request.serialNumber,
+                        damageReason,
+                      );
+                      SerTechPro.damageReasonController.clear();
+                      SerTechPro.setDamageMarked(false);
+                      SerTechPro.setDamageSubmitting(false);
+                      serviceReqPro.notifyListeners();
+                      return;
+                    }
+
+                    // ── Date & time validation ──
+                    final dateStr =
+                        SerTechPro.selectedDateController.text.trim();
+                    final timeStr =
+                        SerTechPro.selectedTimeController.text.trim();
+
+                    if (dateStr.isEmpty || timeStr.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          backgroundColor: Colors.red,
+                          content: Text('Please select date and time'),
                         ),
-                      ),
+                      );
+                      return;
+                    }
+
+                    DateTime eta;
+                    try {
+                      eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                        "${SerTechPro.selectedDateController.text} ${SerTechPro.selectedTimeController.text}",
+                      );
+                    } on FormatException {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text('Invalid date/time format')),
+                      );
+                      return;
+                    }
+
+                    // ── 2nd condition: Spare parts request flow ──
+                    if (SerTechPro.selectedSpareParts.isNotEmpty &&
+                        !serviceReqPro.isSparePartsRequested) {
+                      callNextReplacement(
+                        ServiceTechnicianHomeScreen(
+                          userName: userName,
+                          userId: userId,
+                          userPhone: userPhone,
+                          userRouteNumber: userRouteNumber,
+                          userRegionId: userRegionId,
+                          userRegion: userRegion,
+                          userDesignation: userDesignation,
+                          userPhoto: userPhoto,
+                        ),
+                        context,
+                      );
+                      await serviceReqPro.requestForSpareParts(
+                        request.serviceRequestId,
+                        eta,
+                      );
+                      return;
+                    }
+
+                    // ── 3rd condition: SPARE_STATUS check ──
+                    if (serviceReqPro.isSparePartsRequested) {
+                      final doc = await FirebaseFirestore.instance
+                          .collection('SERVICE_REQUEST')
+                          .doc(request.serviceRequestId)
+                          .get();
+
+                      final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
+
+                      if (spareStatus != 'Approved') {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            backgroundColor: Colors.orange,
+                            content: Text(
+                              'Spare parts request is not yet approved. Please wait for approval.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                    }
+
+                    // ── 4th condition: Normal update flow ──
+                    serviceReqPro.inProgressRequest(
+                      request.serviceRequestId,
+                      request.serialNumber,
+                      eta,
                     );
-                  }
-              ),
+
+                    if (SerTechPro.selectedSpareParts.isNotEmpty) {
+                      final db = FirebaseFirestore.instance;
+                      for (final entry in SerTechPro.selectedSpareParts) {
+                        final part = entry.key;
+                        final qty = entry.value;
+
+                        final sparePartDoc = await db
+                            .collection("SERVICE_REQUEST")
+                            .doc(request.serviceRequestId)
+                            .collection("SPARE_PARTS")
+                            .doc(part.productId)
+                            .get();
+
+                        if (sparePartDoc.exists) {
+                          final spareSaleId =
+                              DateTime.now().millisecondsSinceEpoch.toString();
+                          await db
+                              .collection("SERVICE_REQUEST")
+                              .doc(request.serviceRequestId)
+                              .collection("SPARE_PARTS")
+                              .doc(part.productId)
+                              .collection("SPARE_SALE")
+                              .doc(spareSaleId)
+                              .set({
+                            "PRODUCT_ID": part.productId,
+                            "PRODUCT_NAME": part.productName,
+                            "QUANTITY": qty,
+                          });
+                          print(
+                              "✅ SPARE_SALE added for: ${part.productName} x$qty");
+                        } else {
+                          print(
+                              "❌ Product not found in SPARE_PARTS: ${part.productId}");
+                        }
+                      }
+                    }
+
+                    finish(context);
+                  },
+                  child: Container(
+                    width: width / 2.25,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(50),
+                      color: blue2C3F,
+                    ),
+                    child: Center(
+                      child: SerTechPro.isDamageSubmitting
+                          ? const SizedBox(
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text_Widget(
+                              text: SerTechPro.isDamageMarked
+                                  ? 'Submit'
+                                  : SerTechPro.selectedSpareParts.isNotEmpty &&
+                                          !serviceReqPro.isSparePartsRequested
+                                      ? 'Request'
+                                      : 'Update',
+                              fontSize: font14,
+                              color: whiteFFFF,
+                              fontweight: wt600,
+                            ),
+                    ),
+                  ),
+                );
+              }),
             ],
           ),
-        )
-    );
+        ));
   }
 }
