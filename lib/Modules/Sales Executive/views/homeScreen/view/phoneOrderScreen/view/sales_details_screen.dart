@@ -86,12 +86,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
       await salesmanPro.fetchCouponsStaff(widget.addedById);
       salesmanPro.fetchPetBottlesAndTissue();
-      salesmanPro.initializeSelectedProductsFromCustomer(
-          widget.customerData.products,
-          clearFirst: true);
-      salesmanPro.initializeSelectedProductsFromCustomer(
-          widget.customerData.petBottleProducts,
-          clearFirst: false);
+      salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
+        salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.petBottleProducts, clearFirst: false);
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
 
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);

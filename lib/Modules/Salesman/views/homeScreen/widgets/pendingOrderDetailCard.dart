@@ -162,6 +162,8 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     salesExecutivePro.clearCouponQRVariables();
 
                     salesmanPro.showOtherProducts(customerDetailsModel);
+                    await salesExecutivePro
+                        .fetchPetBottlesAndAccessories(customerDetailsModel.regionId);
                     salesmanPro.fetchPetBottlesAndTissue();
                     salesmanPro.clearProducts();
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -174,26 +176,24 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     log("Start getCustomerCoupons 222222222222");
                     log(widget.from );
 
-                    if (widget.from != 'salesman' && widget.from != 'driver') {
-                      log("3333333333");
+                    log("3333333333");
 
-                      hideCustomLoader(context);
-                      await Future.delayed(const Duration(milliseconds: 200));
+                    hideCustomLoader(context);
+                    await Future.delayed(const Duration(milliseconds: 200));
 
-                      callNext(
-                        SalesDetailsScreen(
-                          customerData: customerDetailsModel,
-                          addedByPhone: widget.addedByPhone,
-                          addedById: widget.addedById,
-                          addedByName: widget.addedByName,
-                          fromWhere: 'SALES',
-                          phoneOrderId: '',
-                          userDesignation: '',
-                          fromShiftLocation: '',
-                        ),
-                        savedContext,
-                      );
-                    }
+                    callNext(
+                      SalesDetailsScreen(
+                        customerData: customerDetailsModel,
+                        addedByPhone: widget.addedByPhone,
+                        addedById: widget.addedById,
+                        addedByName: widget.addedByName,
+                        fromWhere: 'SALES',
+                        phoneOrderId: '',
+                        userDesignation: '',
+                        fromShiftLocation: '',
+                      ),
+                      savedContext,
+                    );
                   } else {
                     hideCustomLoader(context);
                     await Future.delayed(const Duration(milliseconds: 200));
@@ -494,7 +494,8 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesExecutivePro.clearQrControllers();
                   log("Start showOtherProducts");
                   salesmanPro.showOtherProducts(customerDetailsModel);
-                  log("Start fetchPetBottlesAndTissue");
+                  await salesExecutivePro
+                      .fetchPetBottlesAndAccessories(customerDetailsModel.regionId);
                   salesmanPro.fetchPetBottlesAndTissue();
                   log("Start getFiveGallonProductId 2");
                   await salesmanPro.getFiveGallonProductId();
@@ -725,6 +726,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             // salesmanPro.checkStockAvailable(staffRouteId!.first);
             salesExecutivePro.clearCouponQRVariables();
             salesExecutivePro.clearQrControllers();
+            await salesExecutivePro
+                .fetchPetBottlesAndAccessories(customerDetailsModel.regionId);
             salesmanPro.fetchPetBottlesAndTissue();
             log("Start getFiveGallonProductId");
             await salesmanPro.getFiveGallonProductId();
