@@ -377,7 +377,7 @@ class _CompletedSalesDetailsScreenState
                 //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 //                 children: [
                 //                   Text_Widget(
-                //                     text: '${item.productName}(${item.quantity})',
+                //                     text: '${item.productName} (${item.quantity})',
                 //                     fontSize: font13,
                 //                   ),
                 //                   Text_Widget(
@@ -454,7 +454,7 @@ class _CompletedSalesDetailsScreenState
                 //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 //                 children: [
                 //                   Text_Widget(
-                //                     text: '${item.productName}(${item.quantity})',
+                //                     text: '${item.productName} (${item.quantity})',
                 //                     fontSize: font13,
                 //                   ),
                 //                   Text_Widget(
@@ -1173,83 +1173,8 @@ class _CompletedSalesDetailsScreenState
                                     ),
                                   ),
 
-                                // Pet Bottle FOC Section
-                                Builder(builder: (context) {
-                                  // Use bill's PET_BOTTLE_PRODUCTS if available, else fall back to customer data
-                                  final Map<String, dynamic> focPetBottleMap =
-                                      summary.petBottleProducts.isNotEmpty
-                                          ? summary.petBottleProducts
-                                          : widget.customerData.petBottleProducts;
+                                 // Removed redundant Pet Bottle FOC Section (already listed in products below)
 
-                                  if (focPetBottleMap.isEmpty) {
-                                    return const SizedBox.shrink();
-                                  }
-
-                                  final focEntries = focPetBottleMap.entries
-                                      .where((e) {
-                                    final val = e.value;
-                                    int qty = 0;
-                                    if (val is Map) {
-                                      qty = (val['FOC_QUANTITY'] ?? val['FOC'] ?? 0) as int;
-                                    }
-                                    return qty > 0;
-                                  }).toList();
-
-                                  if (focEntries.isEmpty) {
-                                    return const SizedBox.shrink();
-                                  }
-
-                                  return Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // "FOC Pet Bottles" label badge
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6, bottom: 4),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                              decoration: BoxDecoration(
-                                                color: Colors.green.withOpacity(0.1),
-                                                borderRadius: BorderRadius.circular(26),
-                                                border: Border.all(color: Colors.green.withOpacity(0.3)),
-                                              ),
-                                              child: Text_Widget(
-                                                text: 'FOC Pet Bottles',
-                                                fontSize: font10,
-                                                color: Colors.green,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      ...focEntries.map((entry) {
-                                        final String name = entry.key;
-                                        final dynamic val = entry.value;
-                                        int focQty = 0;
-                                        if (val is Map) {
-                                          focQty = (val['FOC_QUANTITY'] ?? val['FOC'] ?? 0) as int;
-                                        }
-                                        return Padding(
-                                          padding: const EdgeInsets.only(bottom: 3),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text_Widget(
-                                                text: '$name ($focQty)',
-                                                fontSize: font13,
-                                              ),
-                                              Text_Widget(
-                                                text: '0.0 AED',
-                                                fontSize: font13,
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      }).toList(),
-                                    ],
-                                  );
-                                }),
 
                                 // Pet Bottles Section
                                 summary.products.values
@@ -1314,11 +1239,14 @@ class _CompletedSalesDetailsScreenState
                                                     MainAxisAlignment
                                                         .spaceBetween,
                                                 children: [
-                                                  Text_Widget(
-                                                    text:
-                                                        '${item.productName}(${item.quantity})',
-                                                    fontSize: font13,
-                                                  ),
+                                                   Expanded(
+                                                     child: Text_Widget(
+                                                       text: item.agreementType == "FOC"
+                                                           ? '${item.productName} (${item.quantity}) Foc'
+                                                           : '${item.productName} (${item.quantity})',
+                                                       fontSize: font13,
+                                                     ),
+                                                   ),
                                                   (item.productName.toLowerCase().contains("cooler") && item.productName.toLowerCase().contains("coupon"))
                                                       ? const SizedBox.shrink()
                                                       : Text_Widget(
@@ -1515,8 +1443,9 @@ class _CompletedSalesDetailsScreenState
                                                           .spaceBetween,
                                                   children: [
                                                     Text_Widget(
-                                                      text:
-                                                          '${item.productName}(${item.quantity})',
+                                                      text: item.agreementType == "FOC"
+                                                          ? '${item.productName} (${item.quantity}) Foc'
+                                                          : '${item.productName} (${item.quantity})',
                                                       fontSize: font13,
                                                     ),
                                                      isCouponCooler ? const SizedBox.shrink() : Text_Widget(
@@ -1588,7 +1517,7 @@ class _CompletedSalesDetailsScreenState
                                               children: [
                                                 Text_Widget(
                                                   text:
-                                                      '${item.productName}(${item.quantity})',
+                                                      '${item.productName} (${item.quantity})',
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(

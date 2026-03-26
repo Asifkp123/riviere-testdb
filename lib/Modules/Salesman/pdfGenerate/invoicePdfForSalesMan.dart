@@ -8607,7 +8607,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
       if (agreementType == "Extra") {
         if (item.productCategory == "Accessories") {
           tableData.add([
-            item.productName,
+            item.agreementType == "FOC" ? "${item.productName} Foc" : item.productName,
             item.plans,
             item.plans == "Facility" ? '0': item.price.toStringAsFixed(2),
             item.quantity.toString(),
@@ -8618,7 +8618,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
       else{
         if (item.productCategory == "Accessories" && item.plans == "Facility") {
           tableData.add([
-            item.productName,
+            item.agreementType == "FOC" ? "${item.productName} Foc" : item.productName,
             item.plans,
             agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
             item.quantity.toString(),
@@ -12135,7 +12135,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
           pw.TableRow(
             children: [
               _buildTableDataCell(slNo.toString(), font: font),
-              _buildTableDataCell(item.productName, font: font),
+              _buildTableDataCell(item.agreementType == "FOC" ? "${item.productName} Foc" : item.productName, font: font),
               _buildTableDataCell(quantity.toString(), font: font),
               _buildTableDataCell(unitPrice.toStringAsFixed(2), font: font),
               _buildTableDataCell(grossAmount.toStringAsFixed(2), font: font),
