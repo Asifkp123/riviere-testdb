@@ -12181,9 +12181,15 @@ class SalesManProvider extends ChangeNotifier {
       // final int totalMFocDeduction =
       //     totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
 
-      print('MFOC  FOC $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
+      print('MFOC  FOC ${(customerData?.extraRequestedMFOCCount??0)} $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
+
+      int mfocSelected = 0;
+      if((customerData?.extraRequestedMFOCCount??0)==0 && (int.tryParse(mFocSelectedCountCT.text.trim())??0)>0){
+        mfocSelected = int.parse(mFocSelectedCountCT.text);
+      }
+      print('$mfocSelected KFMKERMFERF ');
       final int updatedEmptyStock =
-          actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
+          mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
