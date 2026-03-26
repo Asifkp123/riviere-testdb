@@ -616,10 +616,10 @@ class RoutePendingScreen extends StatelessWidget {
 
                               List<Map<String, dynamic>> productsWithStock = await provider.checkRouteStock(routeid ?? routeNumber);
                               Navigator.of(context).pop();
-                              // if (productsWithStock.isNotEmpty) {
-                              //   showStockAlertDialog(context, productsWithStock);
-                              //   return;
-                              // }
+                              if (productsWithStock.isNotEmpty) {
+                                showStockAlertDialog(context, productsWithStock);
+                                return;
+                              }
 
 
                               print("clickfunctionssss");
