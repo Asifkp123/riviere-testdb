@@ -22489,6 +22489,35 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
+
+  Future<int> checkPetBottleStock(String productId, String selectedId) async {
+    try {
+      print("checkPetBottleStock........." + selectedId);
+
+      final stockDoc = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(selectedId)
+          .collection('PRODUCTS')
+          .doc(productId)
+          .get();
+
+      if (!stockDoc.exists) return 0;
+
+      int stock = stockDoc.data()?['STOCK'] ?? 0;
+      print("Stock for $productId: $stock");
+
+      return stock;
+    } catch (e) {
+      print("Stock check error: $e");
+      return 0;
+    }
+  }
+
+
+
+
+
 }
 
 class Region {

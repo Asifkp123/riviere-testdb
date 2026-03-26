@@ -5068,7 +5068,7 @@ class SalesManProvider extends ChangeNotifier {
 
   List<ProductModel> getSelectedProductsItems() {
     return petBottlesWithTissueList
-        .where((e) => e.isSelected && (e.salesCount != 0 || e.focCount != 0))
+        .where((e) => e.salesCount != 0 || e.focCount != 0)
         .toList();
   }
 
@@ -5888,6 +5888,8 @@ class SalesManProvider extends ChangeNotifier {
 
   removeProductFromList(ProductModel item) {
     item.isSelected = false;
+    item.salesCount = 0;
+    item.focCount = 0;
     notifyListeners();
   }
 
@@ -6485,6 +6487,8 @@ class SalesManProvider extends ChangeNotifier {
 
       ///asif
 
+      salesMap["TOTAL_BILL_AMOUNT"] = salesDetailsGrandTotal;
+      salesMap["GRAND_TOTAL"] = salesDetailsGrandTotal;
       salesMap["TOTAL_SALES_AMOUNT"] = salesDetailsGrandTotal;
       salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
 
@@ -7657,7 +7661,7 @@ class SalesManProvider extends ChangeNotifier {
   async {
     Map<String, dynamic> productsMap = {};
     var selectedPetBottles = petBottlesWithTissueList
-        .where((e) => e.isSelected && e.salesCount > 0)
+        .where((e) => e.salesCount > 0)
         .toSet()
         .toList();
     int index = 0;
@@ -9671,11 +9675,10 @@ class SalesManProvider extends ChangeNotifier {
   List<ProductModel> getSelectedExtraAgreementItems({bool isForInvoice = false}) {
     return salesExecutiveProvider.extraAgreementAccessoriesList
         .where((e) =>
-            e.isSelected &&
             e.salesCount != 0 &&
             (!isForInvoice ||
                 (e.productId != "1774249286458" &&
-                    !(e.productName.toLowerCase().trim().contains("cooler") && 
+                    !(e.productName.toLowerCase().trim().contains("cooler") &&
                       e.productName.toLowerCase().trim().contains("coupon")))))
         .toList();
   }
@@ -12178,9 +12181,15 @@ class SalesManProvider extends ChangeNotifier {
       // final int totalMFocDeduction =
       //     totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
 
-      print('MFOC  FOC $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
+      print('MFOC  FOC ${(customerData?.extraRequestedMFOCCount??0)} $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
+
+      int mfocSelected = 0;
+      if((customerData?.extraRequestedMFOCCount??0)==0 && (int.tryParse(mFocSelectedCountCT.text.trim())??0)>0){
+        mfocSelected = int.parse(mFocSelectedCountCT.text);
+      }
+      print('$mfocSelected KFMKERMFERF ');
       final int updatedEmptyStock =
-          actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
+          mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');

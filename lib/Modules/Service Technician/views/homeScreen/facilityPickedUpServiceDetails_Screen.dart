@@ -1087,6 +1087,90 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                       // ── 1st condition: Sales flow ──
                       if (from == 'Sales') {
+                        // If damage is marked in Sales flow
+                        if (serTech.isDamageMarked) {
+                          final damageReason =
+                              serTech.damageReasonController.text.trim();
+                          if (damageReason.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: Colors.red,
+                                content: Text('Please enter damage reason'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          serTech.setDamageSubmitting(true);
+                          callNextReplacement(
+                            ServiceTechnicianHomeScreen(
+                              userName: userName,
+                              userId: userId,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userPhoto: userPhoto,
+                            ),
+                            context,
+                          );
+                          await serviceReqPro.submitDamagedRequest(
+                            request.serviceRequestId,
+                            request.serialNumber,
+                            damageReason,
+                          );
+
+                          serTech.damageReasonController.clear();
+                          serTech.setDamageMarked(false);
+                          serviceReqPro.notifyListeners();
+                          serTech.setDamageSubmitting(false);
+                          return;
+                        }
+
+                        if (serTech.selectedSpareParts.isNotEmpty &&
+                            !serviceReqPro.isSparePartsRequested) {
+                          callNextReplacement(
+                            ServiceTechnicianHomeScreen(
+                              userName: userName,
+                              userId: userId,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userPhoto: userPhoto,
+                            ),
+                            context,
+                          );
+                          serviceReqPro.requestForSpareParts(
+                            request.serviceRequestId,
+                            DateTime.now(),
+                          );
+                          return;
+                        }
+                        if (serviceReqPro.isSparePartsRequested) {
+                          final doc = await FirebaseFirestore.instance
+                              .collection('SERVICE_REQUEST')
+                              .doc(request.serviceRequestId)
+                              .get();
+
+                          final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
+
+                          if (spareStatus != 'Approved') {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: Colors.orange,
+                                content: Text(
+                                  'Spare parts request is not yet approved. Please wait for approval.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                        }
+
+                        // Normal Sales flow (no damage, no spare parts)
                         serviceReqPro
                             .addServiceCharge(request.serviceRequestId);
                         await serviceReqPro
@@ -1160,15 +1244,15 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       final timeStr =
                           SerTechPro.selectedTimeController.text.trim();
 
-                      if (dateStr.isEmpty || timeStr.isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            backgroundColor: Colors.red,
-                            content: Text('Please select date and time'),
-                          ),
-                        );
-                        return;
-                      }
+                      // if (dateStr.isEmpty || timeStr.isEmpty) {
+                      //   ScaffoldMessenger.of(context).showSnackBar(
+                      //     const SnackBar(
+                      //       backgroundColor: Colors.red,
+                      //       content: Text('Please select date and time'),
+                      //     ),
+                      //   );
+                      //   return;
+                      // }
 
                       DateTime estimateDateTime;
                       try {
@@ -1336,7 +1420,14 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               )
                             : Text_Widget(
                                 text: from == 'Sales'
-                                    ? 'Send Request'
+                                    ? serTech.isDamageMarked
+                                        ? 'Submit'
+                                        : serTech.selectedSpareParts
+                                                    .isNotEmpty &&
+                                                !serviceReqPro
+                                                    .isSparePartsRequested
+                                            ? 'Request'
+                                            : 'Send Request'
                                     : serTech.isDamageMarked
                                         ? 'Submit'
                                         : serTech.selectedSpareParts
