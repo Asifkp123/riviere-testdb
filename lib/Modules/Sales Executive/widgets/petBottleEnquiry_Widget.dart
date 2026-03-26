@@ -9,6 +9,8 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../Constants/my_functions.dart';
+import '../../../Services/PrefsHelper.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/petBottleSelectionDialog.dart';
 
 class PetBottleEnquiry_Widget extends StatelessWidget {
@@ -123,9 +125,17 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               contentPadding: EdgeInsets.zero,
                                               border: InputBorder.none,
                                             ),
-                                            onChanged: (value) {
+                                            onChanged: (value) async {
                                                 int? c = int.tryParse(value);
                                                 if (c != null) {
+                                                  final selectedId = await PrefsHelper.getSelectedId();
+                                                  int stock = await provider.checkPetBottleStock(item.productId, selectedId);
+
+                                                  if (c > stock) {
+                                                    showWarningSnackBar(context, '⚠️ Only $stock bottles available');
+                                                    return;
+                                                  }
+
                                                   item.salesCount = c;
                                                   provider
                                                       .validateAndSetPetBottleSalesCount(
@@ -228,9 +238,17 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                         contentPadding: EdgeInsets.zero,
                                         border: InputBorder.none,
                                       ),
-                                      onChanged: (value) {
-                                        provider.validateAndSetPetBottleFoc(
-                                            item, value);
+                                      onChanged: (value) async {
+                                        int? f = int.tryParse(value);
+                                        if (f != null) {
+                                          final selectedId = await PrefsHelper.getSelectedId();
+                                          int stock = await provider.checkPetBottleStock(item.productId, selectedId);
+                                          if (f > stock) {
+                                            showWarningSnackBar(context, '⚠️ Only $stock bottles available');
+                                            return;
+                                          }
+                                          provider.validateAndSetPetBottleFoc(item, value);
+                                        }
                                       },
                                     ),
                                   ),
