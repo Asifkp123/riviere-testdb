@@ -1026,7 +1026,7 @@ class DatePickersettlement extends StatelessWidget {
                     // provider.fetchCouponTransferReport(
                     //   widget.cashierId,
                     //   widget.regionId,
-                    );
+                    // );
                   }
                       : null,
                   child: const Text("OK"),
