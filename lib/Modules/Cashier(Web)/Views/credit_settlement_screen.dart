@@ -1356,11 +1356,11 @@ class CreditSettlementScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 8),
-                          if (provider.filterStartDate != null ||
-                              provider.creditSearchController.text.isNotEmpty)
+                          // if (provider.filterStartDate != null ||
+                          //     provider.creditSearchController.text.isNotEmpty)
                             IconButton(
                               onPressed: () => provider.clearFilters(),
-                              icon: Icon(Icons.clear, color: grey5454),
+                              icon: Icon(Icons.refresh, color: Colors.blue),
                               tooltip: "Clear Filters",
                             ),
                         ],

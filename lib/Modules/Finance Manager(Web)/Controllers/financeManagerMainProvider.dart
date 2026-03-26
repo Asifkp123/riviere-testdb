@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../../Head Cashier/model/CorpurateCustomerListModel.dart';
@@ -1499,17 +1500,34 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   DateTime? selectedToDate;
   TextEditingController toDateController = TextEditingController();
   void filterByExactDate() {
-    if (selectedToDate == null) {
+    if (startSettlementDate == null || endSettlementDate == null) {
       filteredSettlements = List.from(settlements);
     } else {
+      DateTime startDate = DateTime(
+        startSettlementDate!.year,
+        startSettlementDate!.month,
+        startSettlementDate!.day,
+      );
+
+      DateTime endDate = DateTime(
+        endSettlementDate!.year,
+        endSettlementDate!.month,
+        endSettlementDate!.day,
+      );
+
       filteredSettlements = settlements.where((settlement) {
-        DateTime settlementDate = settlement.addedDate ?? DateTime.now();
+        if (settlement.addedDate == null) return false;
 
-        bool matches = settlementDate.year == selectedToDate!.year &&
-            settlementDate.month == selectedToDate!.month &&
-            settlementDate.day == selectedToDate!.day;
+        DateTime settlementDate = settlement.addedDate!;
 
-        return matches;
+        DateTime dateOnly = DateTime(
+          settlementDate.year,
+          settlementDate.month,
+          settlementDate.day,
+        );
+
+        return (dateOnly.isAtSameMomentAs(startDate) || dateOnly.isAfter(startDate)) &&
+            (dateOnly.isAtSameMomentAs(endDate) || dateOnly.isBefore(endDate));
       }).toList();
     }
 
@@ -1519,30 +1537,100 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
+DateTime? startSettlementDate;
+DateTime? endSettlementDate;
   Future<void> selectToDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
+
+    PickerDateRange? pickedRange;
+
+    await showDialog(
+      barrierDismissible: false,
       context: context,
-      initialDate: selectedToDate ?? DateTime.now(),
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text("Select Date Range"),
+              content: SizedBox(
+                width: 300,
+                height: 350,
+                child: SfDateRangePicker(
+                  selectionMode: DateRangePickerSelectionMode.range,
+                  initialSelectedRange: startSettlementDate != null && endSettlementDate != null
+                      ? PickerDateRange(startSettlementDate!,endSettlementDate!)
+                      : null,
+                  minDate: DateTime(2020),
+                  maxDate: DateTime.now(),
+                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                    setDialogState(() {
+                      pickedRange = args.value;
+                    });
+                  },
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text("Cancel"),
+                ),
+                ElevatedButton(
+                  onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                      ? () {
+                    final selectedStart = pickedRange!.startDate!;
+                    final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                    Navigator.pop(dialogContext);
+
+                   startSettlementDate = selectedStart;
+                   endSettlementDate = selectedEnd;
+
+                  }
+                      : null,
+                  child: const Text("OK"),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
 
-    if (picked != null) {
-      selectedToDate = picked;
-      toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+          toDateController.text = startSettlementDate==null||endSettlementDate==null?"Filter by Date":"${DateFormat('dd MMM yyyy')
+              .format(startSettlementDate!)}-${endSettlementDate==null?"End Date":DateFormat('dd MMM yyyy')
+              .format(endSettlementDate!)}";
 
-      print("Selected Date: ${picked.toString()}");
-      print("Total settlements: ${settlements.length}");
+          print("Total settlements: ${settlements.length}");
 
-      if (settlements.isEmpty) {
-        await fetchSettlementsForRoute();
-      }
-      filterByExactDate();
+          if (settlements.isEmpty) {
+            await fetchSettlementsForRoute();
+          }
+          filterByExactDate();
 
-      print("Filtered settlements: ${filteredSettlements.length}");
-    }
+          print("Filtered settlements: ${filteredSettlements.length}");
+
   }
+  //   final DateTime? picked = await showDatePicker(
+  //     context: context,
+  //     initialDate: selectedToDate ?? DateTime.now(),
+  //     firstDate: DateTime(2020),
+  //     lastDate: DateTime.now(),
+  //   );
+  //
+  //   if (picked != null) {
+  //     selectedToDate = picked;
+  //     toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
+  //
+  //     print("Selected Date: ${picked.toString()}");
+  //     print("Total settlements: ${settlements.length}");
+  //
+  //     if (settlements.isEmpty) {
+  //       await fetchSettlementsForRoute();
+  //     }
+  //     filterByExactDate();
+  //
+  //     print("Filtered settlements: ${filteredSettlements.length}");
+  //   }
+  // }
   // Future<void> selectToDate(BuildContext context) async {
   //   final DateTime? picked = await showDatePicker(
   //     context: context,
