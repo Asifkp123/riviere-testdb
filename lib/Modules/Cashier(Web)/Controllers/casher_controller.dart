@@ -2684,13 +2684,8 @@ class CashierProvider with ChangeNotifier {
           .where("SETTLED_BY", isEqualTo: cashierId)
           // .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .where("CUSTOMER_CATEGORY", whereIn: [
-        "Residence Customer",
-        "Watchman",
-        "Corporate Customer",
-        "Shop"
-      ]);
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         billQuery = billQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -9425,7 +9420,8 @@ selectedReportStaff = 'All';
 
   List<Map<String, dynamic>> customersByPaymentTypeList = [];
   Future<void> fetchCustomersByPaymentType(
-      String staffId, String fromWhere) async {
+      String staffId, String fromWhere)
+  async {
     customersByPaymentTypeList.clear();
 
     DateTime startDate = DateTime(selectedCashierDateTime.year,
@@ -9715,6 +9711,9 @@ selectedReportStaff = 'All';
             }
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
+              final int focCount = (product["FOC"] ?? 0) as int;
+              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              if (normalQty > 0) {
               productsList.add({
                 'productId': product["PRODUCT_ID"] ?? "",
                 'productName': product["NAME"] ?? "",
@@ -9727,14 +9726,13 @@ selectedReportStaff = 'All';
                     ? 0.0
                     : (product["PRICE"] ?? 0).toDouble()),
                 'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                'qty': normalQty,
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
                 'plan': product["PLAN"] ?? "",
                 'billId': product["BILL_ID"] ?? "",
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
-              });
-              final int focCount = (product["FOC"] ?? 0) as int;
+              });}
               if (focCount > 0) {
                 productsList.add({
                   'productName': "${product["NAME"] ?? ""}(FOC)",
@@ -9750,6 +9748,9 @@ selectedReportStaff = 'All';
               }
             }
             else {
+              final int focCount = (product["FOC"] ?? 0) as int;
+              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              if (normalQty > 0) {
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
@@ -9760,14 +9761,14 @@ selectedReportStaff = 'All';
                     : (product["PLAN"] == "Facility"
                     ? 0.0
                     : (product["PRICE"] ?? 0).toDouble()),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                'qty': normalQty,
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
                 'plan': product["PLAN"] ?? "",
                 'productId': product["PRODUCT_ID"] ?? "",
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
-              });
-              final int focCount = (product["FOC"] ?? 0) as int;
+              });}
+
               if (focCount > 0) {
                 productsList.add({
                   'productName': "${product["NAME"] ?? ""}(FOC)",
@@ -10376,26 +10377,28 @@ selectedReportStaff = 'All';
             }
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
-              productsList.add({
-                'productId': product["PRODUCT_ID"] ?? "",
-                'productName': product["NAME"] ?? "",
-                'category': product["CATEGORY"] ?? "",
-                'price': data["AGREEMENT_TYPE"] == "LOST"
-                    ? ((product["PLAN"] == "Deposit"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()))
-                    : (product["PLAN"] == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
-                'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': product["AGREEMENT_TYPE"] ?? "",
-                'plan': product["PLAN"] ?? "",
-                'billId': product["BILL_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
               final int focCount = (product["FOC"] ?? 0) as int;
+              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              if (normalQty > 0) {
+                productsList.add({
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'productName': product["NAME"] ?? "",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': data["AGREEMENT_TYPE"] == "LOST"
+                      ? ((product["PLAN"] == "Deposit"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()))
+                      : (product["PLAN"] == "Facility"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
+                  'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
+                  'qty': normalQty,
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'billId': product["BILL_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });}
               if (focCount > 0) {
                 productsList.add({
                   'productName': "${product["NAME"] ?? ""}(FOC)",
@@ -10411,24 +10414,27 @@ selectedReportStaff = 'All';
               }
             }
             else {
-              productsList.add({
-                'productName': product["NAME"] ?? "",
-                'category': product["CATEGORY"] ?? "",
-                'price': data["AGREEMENT_TYPE"] == "LOST"
-                    ? ((product["PLAN"] == "Deposit"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()))
-                    : (product["PLAN"] == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': product["AGREEMENT_TYPE"] ?? "",
-                'plan': product["PLAN"] ?? "",
-                'productId': product["PRODUCT_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
               final int focCount = (product["FOC"] ?? 0) as int;
+              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              if (normalQty > 0) {
+                productsList.add({
+                  'productName': product["NAME"] ?? "",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': data["AGREEMENT_TYPE"] == "LOST"
+                      ? ((product["PLAN"] == "Deposit"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()))
+                      : (product["PLAN"] == "Facility"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
+                  'qty': normalQty,
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });}
+
               if (focCount > 0) {
                 productsList.add({
                   'productName': "${product["NAME"] ?? ""}(FOC)",
@@ -10493,16 +10499,16 @@ selectedReportStaff = 'All';
         }
 
         final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
-            final plan = product["PLAN"] ?? "";
             final category = product["CATEGORY"] ?? "";
+            final plan = product["PLAN"] ?? "";
             final agreementType = product["AGREEMENT_TYPE"] ?? "";
 
             ///  SKIP CONDITIONS
@@ -10510,6 +10516,7 @@ selectedReportStaff = 'All';
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
+
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -10609,6 +10616,7 @@ selectedReportStaff = 'All';
 
         // CANCEL CASE
         if (agreementType == "CANCEL" && fromWhere != "LOST") {
+          print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
@@ -10673,14 +10681,15 @@ selectedReportStaff = 'All';
               (agreementType == "NEW" || agreementType == "EXTRA")) {
             return;
           }
+
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
             'price': agreementType == "LOST"
                 ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
                 : (plan == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
+                ? 0.0
+                : (product["PRICE"] ?? 0).toDouble()),
             'qty': (product["QUANTITY"] ?? 0).toDouble(),
             'agreementType': product["AGREEMENT_TYPE"] ?? "",
             'plan': plan,
@@ -10854,13 +10863,7 @@ selectedReportStaff = 'All';
           .collection('BILLS')
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .where("CUSTOMER_CATEGORY", whereIn: [
-        "Residence Customer",
-        "Watchman",
-        "Corporate Customer",
-        "Shop"
-      ]).get();
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
 
       final serviceSnapshot = await db
           .collection('SERVICE_AGREEMENTS')
@@ -11083,10 +11086,12 @@ selectedReportStaff = 'All';
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
             final category = product["CATEGORY"] ?? "";
-
+            final int focCount = (product["FOC"] ?? 0) as int;
+            final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
             if (category == "Accessories" && plan == "Facility") {
               return;
             }
+            if (normalQty > 0) {
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -11097,14 +11102,14 @@ selectedReportStaff = 'All';
                   : (product["PLAN"] == "Facility"
                   ? 0.0
                   : (product["PRICE"] ?? 0).toDouble()),
-              'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              // 'qty': (product["QUANTITY"] ?? 0).toDouble(),
+              'qty': normalQty,
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
               'productId': product["PRODUCT_ID"] ?? "",
               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
               'imageUrl': product["IMAGE_URL"] ?? "",
-            });
-            final int focCount = (product["FOC"] ?? 0) as int;
+            });}
             if (focCount > 0) {
               productsList.add({
                 'productName': "${product["NAME"] ?? ""}(FOC)",
@@ -11764,7 +11769,8 @@ selectedReportStaff = 'All';
     regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
     try {
       final billsSnapshot = await db
@@ -11774,12 +11780,6 @@ selectedReportStaff = 'All';
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .where("CUSTOMER_CATEGORY", whereIn: [
-            "Residence Customer",
-            "Watchman",
-            "Corporate Customer",
-            "Shop"
-          ])
           .get();
 
       final serviceSnapshot = await db
