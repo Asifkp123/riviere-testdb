@@ -51,7 +51,7 @@ class ServiceRequestScreen extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildCustomerHeader(context, adminPro),
+              buildSpareRequestHeader(context, adminPro),
               const SizedBox(height: 16),
               buildCustomerFiltersRow(context),
               const SizedBox(height: 16),
@@ -62,21 +62,20 @@ class ServiceRequestScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Align(
-                // alignment: Alignment.bottomCenter,
                 alignment: Alignment.bottomCenter,
                 child: Consumer<AdminProvider>(builder: (context, va, child) {
                   return Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: va.isLoadingEnquiries
-                          ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          color: blue0DED,
-                          // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                        ),
-                      )
-                          : PaginationSameCustomerDetailsWidget());
+                    padding: const EdgeInsets.all(16),
+                    child: va.isLoadingSpareRequests
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              color: blue0DED,
+                            ),
+                          )
+                        : PaginationSpareRequestWidget(),
+                  );
                 }),
               ),
             ],
@@ -88,10 +87,8 @@ class ServiceRequestScreen extends StatelessWidget {
 
   Widget buildCustomerFiltersRow(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
     return Consumer2<AdminProvider, AdminWebProvider>(
       builder: (context, dbProvider, adminController, child) {
-        // Prepend "All" as a RegionModel instance
         List<RegionModel> regions = [
           RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
           ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId,
@@ -135,12 +132,11 @@ class ServiceRequestScreen extends StatelessWidget {
                               color: isSelected
                                   ? clFFFFFF
                                   : (region.regionName == "All"
-                                  ? black1111
-                                  : grey5454),
+                                      ? black1111
+                                      : grey5454),
                             ),
                           ),
                           if (isSelected) const SizedBox(width: 5),
-
                         ],
                       ),
                       selected: isSelected,
@@ -151,13 +147,13 @@ class ServiceRequestScreen extends StatelessWidget {
                       backgroundColor: clFFFFFF,
                       elevation: 4,
                       shadowColor:
-                      const Color(0xff0C0C0D).withValues(alpha: 0.15),
+                          const Color(0xff0C0C0D).withValues(alpha: 0.15),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                         side: BorderSide(
                           width: 1,
                           color:
-                          isSelected ? const Color(0xff2C3F9D) : grey9B9B,
+                              isSelected ? const Color(0xff2C3F9D) : grey9B9B,
                         ),
                       ),
                     );
@@ -179,7 +175,6 @@ class ServiceRequestScreen extends StatelessWidget {
                       }
                     },
                   ),
-
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -188,7 +183,7 @@ class ServiceRequestScreen extends StatelessWidget {
                           adminController.selectFromDate(context);
                         },
                         child: Container(
-                          width: width /8,
+                          width: width / 8,
                           height: 40,
                           padding: EdgeInsets.symmetric(horizontal: 10),
                           decoration: BoxDecoration(
@@ -213,14 +208,13 @@ class ServiceRequestScreen extends StatelessWidget {
                           child: Center(
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              // mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text_Widget(
                                   text: adminController.fromEnquiryDate != null
                                       ? DateFormat('dd/MM/yyyy').format(
-                                      adminController.fromEnquiryDate!)
+                                          adminController.fromEnquiryDate!)
                                       : 'From Date',
-                                  fontSize:14,
+                                  fontSize: 14,
                                   fontweight: wt400,
                                   color: grey5454,
                                 ),
@@ -241,10 +235,9 @@ class ServiceRequestScreen extends StatelessWidget {
                           adminController.selectToDate(context);
                         },
                         child: Container(
-                          width: width /8,
+                          width: width / 8,
                           height: 40,
                           padding: EdgeInsets.symmetric(horizontal: 10),
-
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(30),
                             border: Border.all(color: grey9B9B, width: 1),
@@ -267,12 +260,11 @@ class ServiceRequestScreen extends StatelessWidget {
                           child: Center(
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              // mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text_Widget(
                                   text: adminController.toEnquiryDate != null
                                       ? DateFormat('dd/MM/yyyy').format(
-                                      adminController.toEnquiryDate!)
+                                          adminController.toEnquiryDate!)
                                       : 'To Date',
                                   fontSize: 14,
                                   fontweight: wt400,
@@ -291,9 +283,16 @@ class ServiceRequestScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-
                   RefreshButton(onTap: () {
-                    dbProvider.sameCusRefresh(adminController);
+                    dbProvider.fetchInitialSpareServiceRequests(
+                        // spareStatusQuery: dbProvider.selectedSpareStatus,
+                        // regionQuery: dbProvider.selectedCity,
+                        // routeQuery: dbProvider.selectedRouteNoForReport != "Route"
+                        //     ? dbProvider.selectedRouteNoForReport
+                        //     : null,
+                        // fromDate: adminController.fromEnquiryDate,
+                        // toDate: adminController.toEnquiryDate,
+                        );
                   }),
                 ],
               ),
@@ -306,86 +305,54 @@ class ServiceRequestScreen extends StatelessWidget {
     );
   }
 
-  Widget buildCustomerHeader(BuildContext context, AdminProvider adminPro) {
-    return Consumer<AdminWebProvider>(builder: (ctx, adminController, child) {
-      return Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
-              spreadRadius: 1,
-              blurRadius: 2,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Text_Widget(
-              text: "Service Request",
-              fontweight: FontWeight.w500,
-              fontSize: 22,
-            ),
-            const Spacer(),
-            CustomSearchField(
-                controller: adminPro.searchSameCustomerController,
-                hintText: 'Search here'),
-            const SizedBox(width: 15),
-            SearchButton(onTap: () {
-              adminPro.fetchInitialSameCustomers(
-                enquiryByQuery: adminController.selectedEnquiryBy,
-                executiveQuery: adminController.selectedExecutive,
-                toDate: adminController.toEnquiryDate,
-                statusQuery: adminPro.selectedSameCustomerStatus,
-                queryText: adminPro.searchSameCustomerController.text,
-                regionQuery: adminPro.selectedCity,
-                fromDate: adminController.fromEnquiryDate,
-                routeQuery: adminPro.selectedRouteNoForReport != "Route"
-                    ? adminPro.selectedRouteNoForReport
-                    : null,
-              );
-            }),
-            const SizedBox(width: 15),
-            ExcelDownloadButton(
-              onTap: () async {
-                // await adminPro.fetchInitialSameCustomers(
-                //   enquiryByQuery: adminController.selectedEnquiryBy,
-                //   executiveQuery: adminController.selectedExecutive,
-                //   statusQuery: adminPro.selectedSameCustomerStatus,
-                //   queryText: adminPro.searchSameCustomerController.text,
-                //   regionQuery: adminPro.selectedCity,
-                //   fromDate: adminController.fromEnquiryDate,
-                //   toDate: adminController.toEnquiryDate,
-                //   routeQuery: adminPro.selectedRouteNoForReport != "Route"
-                //       ? adminPro.selectedRouteNoForReport
-                //       : null,
-                // );
-
-                adminPro
-                    .createExcelSameCustomersReport(adminPro.filterEnquiryList);
-              },
-            ),
-          ],
-        ),
-      );
-    });
+  Widget buildSpareRequestHeader(BuildContext context, AdminProvider adminPro) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Text_Widget(
+            text: "Spare Requests",
+            fontweight: FontWeight.w500,
+            fontSize: 22,
+          ),
+          const Spacer(),
+          CustomSearchField(
+            controller: adminPro.searchSpareRequestController,
+            hintText: 'Search here',
+          ),
+          const SizedBox(width: 15),
+          SearchButton(onTap: () {
+            adminPro.fetchInitialSpareServiceRequests(
+                // spareStatusQuery: adminPro.selectedSpareStatus,
+                // queryText: adminPro.searchSpareRequestController.text,
+                // regionQuery: adminPro.selectedCity,
+                // routeQuery: adminPro.selectedRouteNoForReport != "Route"
+                //     ? adminPro.selectedRouteNoForReport
+                //     : null,
+                );
+          }),
+          const SizedBox(width: 15),
+          ExcelDownloadButton(
+            onTap: () async {},
+          ),
+        ],
+      ),
+    );
   }
 
-  // {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
-  //   {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
-  //   {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-  //   {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
-  //   {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
-  //   {'icon': 'assets/images/bed.png', 'text': 'Room'},
-  //   {'icon': 'assets/images/location.png', 'text': 'Region'},
-  //   {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-  //   {'icon': 'assets/icons/mage_building-b.png', 'text': 'Building No'},
-  //   {'icon': 'assets/icons/customer id.png', 'text': 'Customer ID'},
-  //   {'icon': 'assets/icons/price.png', 'text': 'Price'},
   Widget buildCustomersList(BuildContext context, AdminProvider dbProvider) {
-    if (dbProvider.isLoadingEnquiries) {
+    if (dbProvider.isLoadingSpareRequests) {
       return const Center(
         child: SizedBox(
           height: 30,
@@ -397,7 +364,7 @@ class ServiceRequestScreen extends StatelessWidget {
       );
     }
 
-    if (dbProvider.filterEnquiryList.isEmpty) {
+    if (dbProvider.filterSpareRequestList.isEmpty) {
       return SizedBox(
         width: double.infinity,
         child: Center(
@@ -420,9 +387,9 @@ class ServiceRequestScreen extends StatelessWidget {
       shrinkWrap: true,
       physics: const ScrollPhysics(),
       separatorBuilder: (context, index) => const SizedBox(height: 16),
-      itemCount: dbProvider.filterEnquiryList.length,
+      itemCount: dbProvider.filterSpareRequestList.length,
       itemBuilder: (context, index) {
-        final customer = dbProvider.filterEnquiryList[index];
+        final customer = dbProvider.filterSpareRequestList[index];
         return Padding(
           padding: const EdgeInsets.all(16),
           child: Container(
@@ -485,7 +452,7 @@ class ServiceRequestScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: 3),
                               Text(
-                                customer.buildingNumber,
+                                customer.routeNumber,
                                 style: GoogleFonts.poppins(
                                   fontSize: 14,
                                   color: black1111,
@@ -516,21 +483,18 @@ class ServiceRequestScreen extends StatelessWidget {
                           ),
                           IconText(
                             iconPath: 'assets/images/location.png',
-                            text: "${customer.region}",
+                            text: customer.region,
                             iconWidth: 25,
-                            textColor:
-                            blue9CFE, // region text gets different color
-                            iconColor: blue9CFE, // region icon also colored
+                            textColor: blue9CFE,
+                            iconColor: blue9CFE,
                           ),
                           IconText(
                             iconPath: 'assets/icons/routeIcon.png',
-                            text: "${customer.routeNumber}",
+                            text: customer.routeNumber,
                             iconWidth: 25,
                           ),
-
                         ],
                       ),
-
                     ],
                   ),
                 ),
@@ -548,13 +512,12 @@ class ServiceRequestScreen extends StatelessWidget {
                             salesExPro.clearPickUpControllers();
                             salesExPro.toggleFOCEdit(false);
 
-                            final phones =
-                            ad.getCustomerPhonesFromModel(customer!);
+                            final phones = customer.customerPhoneNumbers;
 
                             final customerDetails =
-                            await ad.getCustomerDetailsByRoomAndPhone(
+                                await ad.getCustomerDetailsByRoomAndPhone(
                               room: customer.roomNumber,
-                              location: customer.location,
+                              location: customer.region,
                               route: customer.routeNumber,
                               building: customer.buildingName,
                               floor: customer.floor,
@@ -562,28 +525,15 @@ class ServiceRequestScreen extends StatelessWidget {
                             );
 
                             if (customerDetails != null) {
-                              final customDetailPro =
-                              Provider.of<CustomerDetailsProvider>(context,
-                                  listen: false);
-
-                              // await customDetailPro.weeklyAverageConsumption(
-                              //   customerDetails.customerId,
-                              // );
-
-                              print(customerDetails.customerPhoneNumbers
-                                  .toList()
-                                  .toString() +
-                                  "kehjfsnrldekms");
-
                               callNext(
                                 ViewExisitingCustomerDetails(
                                   data: customerDetails,
                                   addedById: customerDetails.addedById ?? '',
                                   addedByName:
-                                  customerDetails.addedByName ?? '',
+                                      customerDetails.addedByName ?? '',
                                   addedByPhone:
-                                  customerDetails.addedByPhone ?? '',
-                                  fromWhere: '', // 🔥 FIXED
+                                      customerDetails.addedByPhone ?? '',
+                                  fromWhere: '',
                                 ),
                                 context,
                               );
@@ -601,7 +551,6 @@ class ServiceRequestScreen extends StatelessWidget {
                     const SizedBox(height: 25),
                     Row(
                       children: [
-
                         Image.asset(
                           'assets/whatsAppButton.png',
                           scale: 2.5,
@@ -613,64 +562,62 @@ class ServiceRequestScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    SizedBox(
-                      height: 16,
-                    ),
+                    const SizedBox(height: 16),
                     Consumer<AdminProvider>(builder: (ctx, v, child) {
-                      return v.selectedSameCustomerStatus == 'REQUESTED'
+                      return v.selectedSpareStatus == 'Pending'
                           ? Row(
-                        children: [
-                          _actionButton(
-                            "Reject",
-                            const Color(0xffFF3B30),
-                            onPressed: () {
-                              showConfirmationDialog(
-                                context: context,
-                                title: "Reject Request",
-                                message:
-                                "Are you sure you want to reject this request?",
-                                confirmText: "Reject",
-                                confirmColor: const Color(0xffFF3B30),
-                                onConfirm: () async {
-                                  await v.updateSameCustomerStatus(
-                                    context: context,
-                                    sameCustomerDocId: customer.enquiryId,
-                                    enquiryId: customer.enquiryId,
-                                    isApproved: false,
-                                    actionByName: adminName,
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 16),
-                          _actionButton(
-                            "Approve",
-                            const Color(0xff34C759),
-                            onPressed: () {
-                              showConfirmationDialog(
-                                context: context,
-                                title: "Approve Request",
-                                message:
-                                "Are you sure you want to approve this request?",
-                                confirmText: "Approve",
-                                confirmColor: const Color(0xff34C759),
-                                onConfirm: () async {
-                                  await v.updateSameCustomerStatus(
-                                    sameCustomerDocId: customer.enquiryId,
-                                    enquiryId: customer.enquiryId,
-                                    isApproved: true,
-                                    actionByName: adminName,
-                                    context: context,
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                        ],
-                      )
-                          : SizedBox();
-                    })
+                              children: [
+                                _actionButton(
+                                  "Reject",
+                                  const Color(0xffFF3B30),
+                                  onPressed: () {
+                                    showConfirmationDialog(
+                                      context: context,
+                                      title: "Reject Request",
+                                      message:
+                                          "Are you sure you want to reject this request?",
+                                      confirmText: "Reject",
+                                      confirmColor: const Color(0xffFF3B30),
+                                      onConfirm: () async {
+                                        // await v.updateSpareRequestStatus(
+                                        //   context: context,
+                                        //   serviceRequestDocId:
+                                        //       customer.enquiryId,
+                                        //   isApproved: false,
+                                        //   actionByName: adminName,
+                                        // );
+                                      },
+                                    );
+                                  },
+                                ),
+                                const SizedBox(width: 16),
+                                _actionButton(
+                                  "Approve",
+                                  const Color(0xff34C759),
+                                  onPressed: () {
+                                    showConfirmationDialog(
+                                      context: context,
+                                      title: "Approve Request",
+                                      message:
+                                          "Are you sure you want to approve this request?",
+                                      confirmText: "Approve",
+                                      confirmColor: const Color(0xff34C759),
+                                      onConfirm: () async {
+                                        // await v.updateSpareRequestStatus(
+                                        //   context: context,
+                                        //   serviceRequestDocId:
+                                        //       customer.enquiryId,
+                                        //   isApproved: true,
+                                        //   actionByName: adminName,
+                                        // );
+                                      },
+                                    );
+                                  },
+                                ),
+                              ],
+                            )
+                          : const SizedBox();
+                    }),
                   ],
                 ),
               ],
@@ -724,32 +671,34 @@ Future<void> showConfirmationDialog({
 Widget buildStatusTabs(AdminProvider p) {
   return Row(
     children: [
-      _statusChip("Pending", p.pendingCount,
-          p.selectedSameCustomerStatus == 'REQUESTED', () {
-            p.selectSameCustomerStatus('REQUESTED');
-          }),
+      _statusChip(
+        "Pending",
+        p.sparePendingCount,
+        p.selectedSpareStatus == 'Pending',
+        () => p.setSelectedSpareStatus('Pending'),
+      ),
       _statusChip(
         "Approved",
-        p.approvedCount,
-        p.selectedSameCustomerStatus == 'APPROVED',
-            () => p.selectSameCustomerStatus('APPROVED'),
+        p.spareApprovedCount,
+        p.selectedSpareStatus == 'Approved',
+        () => p.setSelectedSpareStatus('Approved'),
       ),
       _statusChip(
         "Rejected",
-        p.rejectedCount,
-        p.selectedSameCustomerStatus == 'REJECTED',
-            () => p.selectSameCustomerStatus('REJECTED'),
+        p.spareRejectedCount,
+        p.selectedSpareStatus == 'Rejected',
+        () => p.setSelectedSpareStatus('Rejected'),
       ),
     ],
   );
 }
 
 Widget _statusChip(
-    String label,
-    int count,
-    bool selected,
-    VoidCallback onTap,
-    ) {
+  String label,
+  int count,
+  bool selected,
+  VoidCallback onTap,
+) {
   return InkWell(
     borderRadius: BorderRadius.circular(20),
     onTap: onTap,
@@ -773,17 +722,17 @@ Widget _statusChip(
 }
 
 Widget _actionButtonNew(
-    String text,
-    Color arrowColor, {
-      required VoidCallback onPressed,
-    }) {
+  String text,
+  Color arrowColor, {
+  required VoidCallback onPressed,
+}) {
   return InkWell(
     onTap: onPressed,
     borderRadius: BorderRadius.circular(30),
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xffF3F3F3), // light grey like image
+        color: const Color(0xffF3F3F3),
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(
@@ -805,10 +754,10 @@ Widget _actionButtonNew(
             ),
           ),
           const SizedBox(width: 10),
-          Icon(
+          const Icon(
             Icons.arrow_forward_ios,
             size: 14,
-            color: Colors.black87, // red arrow like image
+            color: Colors.black87,
           ),
         ],
       ),
@@ -831,60 +780,57 @@ Widget _actionButton(String text, Color color,
   );
 }
 
-class PaginationSameCustomerDetailsWidget extends StatelessWidget {
-  const PaginationSameCustomerDetailsWidget({super.key});
+class PaginationSpareRequestWidget extends StatelessWidget {
+  const PaginationSpareRequestWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Consumer2<AdminProvider, AdminWebProvider>(
       builder: (context, provider, adminController, child) {
         return FirestorePaginationWidget(
-          totalDocCount: provider.enquiryDocCount,
-          pageSize: provider.enquiryPageSize,
-          currentPageIndex: provider.enquiryCurrentPageIndex,
-          isLoading: provider.isLoadingEnquiries,
+          totalDocCount: provider.spareRequestDocCount,
+          pageSize: provider.spareRequestPageSize,
+          currentPageIndex: provider.spareRequestCurrentPageIndex,
+          isLoading: provider.isLoadingSpareRequests,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            provider.fetchEnquiriesAtPage(
-              pageIndex,
-              regionQuery: provider.selectedCity,
-              enquiryByQuery: adminController.selectedEnquiryBy,
-              executiveQuery: adminController.selectedExecutive,
-              toDate: adminController.toEnquiryDate,
-              statusQuery: provider.selectedSameCustomerStatus,
-              queryText: provider.searchSameCustomerController.text,
-              routeQuery: provider.selectedRouteNoForReport != "Route"
-                  ? provider.selectedRouteNoForReport
-                  : null,
-            );
+            // provider.fetchSpareRequestsAtPage(
+            //   pageIndex,
+            //   spareStatusQuery: provider.selectedSpareStatus,
+            //   regionQuery: provider.selectedCity,
+            //   queryText: provider.searchSpareRequestController.text,
+            //   routeQuery: provider.selectedRouteNoForReport != "Route"
+            //       ? provider.selectedRouteNoForReport
+            //       : null,
+            //   fromDate: adminController.fromEnquiryDate,
+            //   toDate: adminController.toEnquiryDate,
+            // );
           },
           onPreviousPage: () {
-            provider.fetchEnquiriesAtPage(
-              provider.customersCurrentPageIndex - 1,
-              regionQuery: provider.selectedCity,
-              enquiryByQuery: adminController.selectedEnquiryBy,
-              executiveQuery: adminController.selectedExecutive,
-              toDate: adminController.toEnquiryDate,
-              statusQuery: provider.selectedSameCustomerStatus,
-              queryText: provider.searchSameCustomerController.text,
-              routeQuery: provider.selectedRouteNoForReport != "Route"
-                  ? provider.selectedRouteNoForReport
-                  : null,
-            );
+            // provider.fetchSpareRequestsAtPage(
+            //   provider.spareRequestCurrentPageIndex - 1,
+            //   spareStatusQuery: provider.selectedSpareStatus,
+            //   regionQuery: provider.selectedCity,
+            //   queryText: provider.searchSpareRequestController.text,
+            //   routeQuery: provider.selectedRouteNoForReport != "Route"
+            //       ? provider.selectedRouteNoForReport
+            //       : null,
+            //   fromDate: adminController.fromEnquiryDate,
+            //   toDate: adminController.toEnquiryDate,
+            // );
           },
           onNextPage: (callType) {
-            provider.fetchEnquiriesAtPage(
-              provider.customersCurrentPageIndex + 1,
-              regionQuery: provider.selectedCity,
-              enquiryByQuery: adminController.selectedEnquiryBy,
-              executiveQuery: adminController.selectedExecutive,
-              toDate: adminController.toEnquiryDate,
-              statusQuery: provider.selectedSameCustomerStatus,
-              queryText: provider.searchSameCustomerController.text,
-              routeQuery: provider.selectedRouteNoForReport != "Route"
-                  ? provider.selectedRouteNoForReport
-                  : null,
-            );
+            // provider.fetchSpareRequestsAtPage(
+            //   provider.spareRequestCurrentPageIndex + 1,
+            //   spareStatusQuery: provider.selectedSpareStatus,
+            //   regionQuery: provider.selectedCity,
+            //   queryText: provider.searchSpareRequestController.text,
+            //   routeQuery: provider.selectedRouteNoForReport != "Route"
+            //       ? provider.selectedRouteNoForReport
+            //       : null,
+            //   fromDate: adminController.fromEnquiryDate,
+            //   toDate: adminController.toEnquiryDate,
+            // );
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,
@@ -897,7 +843,6 @@ class PaginationSameCustomerDetailsWidget extends StatelessWidget {
   }
 }
 
-// Reusable row showing an icon and text with spacing
 class IconText extends StatelessWidget {
   final String iconPath;
   final String text;

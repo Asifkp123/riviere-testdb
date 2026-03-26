@@ -4299,39 +4299,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ],
                           );
                         }),
-                        // ── Pet bottle FOC summary (dynamic, from item.focCount) ──
-                        Consumer<SalesManProvider>(
-                          builder: (context, smPro, child) {
-                            final focItems = smPro.petBottlesWithTissueList
-                                .where((e) => e.focCount > 0)
-                                .toList();
-                            if (focItems.isEmpty) return const SizedBox();
-                            return Column(
-                              children: focItems.map((item) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 4),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text_Widget(
-                                          text:
-                                              '${item.productName} - FOC (${item.focCount})',
-                                          fontSize: font14,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: "0.00 AED",
-                                        fontSize: font14,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
-                            );
-                          },
-                        ),
+                        // Removed redundant Pet bottle FOC summary block (merged into getSelectedProductsItems below)
+
                         // ─────────────────────────────────────────────────
                         if (widget.customerData.approvedFocBottles > 0 &&
                             (int.tryParse(
@@ -4462,37 +4431,64 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   .isNotEmpty
                               ? Padding(
                                   padding: const EdgeInsets.only(top: 10),
-                                  child: ListView.builder(
-                                      itemCount: salesmanPro
-                                          .getSelectedProductsItems()
-                                          .length,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      shrinkWrap: true,
-                                      itemBuilder:
-                                          (BuildContext context5, int index) {
-                                        var item = salesmanPro
-                                            .getSelectedProductsItems()[index];
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Expanded(
-                                              child: Text_Widget(
-                                                text: item.focCount > 0
-                                                    ? '${item.productName}(${item.salesCount} + ${item.focCount} FOC)'
-                                                    : '${item.productName}(${item.salesCount})',
-                                                fontSize: font13,
-                                              ),
-                                            ),
-                                            Text_Widget(
-                                              text:
-                                                  '${item.price * item.salesCount} AED',
-                                              fontSize: font13,
-                                            )
-                                          ],
-                                        );
-                                      }),
+                                  // Removed redundant Pet Bottle FOC Section (already listed in products)
+                                   child: ListView.builder(
+                                       itemCount: salesmanPro
+                                           .getSelectedProductsItems()
+                                           .length,
+                                       physics:
+                                           const NeverScrollableScrollPhysics(),
+                                       shrinkWrap: true,
+                                       itemBuilder:
+                                           (BuildContext context5, int index) {
+                                         var item = salesmanPro
+                                             .getSelectedProductsItems()[index];
+                                         return Column(
+                                           children: [
+                                             if (item.salesCount > 0)
+                                               Padding(
+                                                 padding: const EdgeInsets.only(bottom: 3),
+                                                 child: Row(
+                                                   mainAxisAlignment:
+                                                       MainAxisAlignment.spaceBetween,
+                                                   children: [
+                                                     Expanded(
+                                                       child: Text_Widget(
+                                                         text: '${item.productName} (${item.salesCount})',
+                                                         fontSize: font13,
+                                                       ),
+                                                     ),
+                                                     Text_Widget(
+                                                       text:
+                                                           '${item.price * item.salesCount} AED',
+                                                       fontSize: font13,
+                                                     )
+                                                   ],
+                                                 ),
+                                               ),
+                                             if (item.focCount > 0)
+                                               Padding(
+                                                 padding: const EdgeInsets.only(bottom: 3),
+                                                 child: Row(
+                                                   mainAxisAlignment:
+                                                       MainAxisAlignment.spaceBetween,
+                                                   children: [
+                                                     Expanded(
+                                                       child: Text_Widget(
+                                                         text: '${item.productName} (${item.focCount}) Foc',
+                                                         fontSize: font13,
+                                                       ),
+                                                     ),
+                                                     Text_Widget(
+                                                       text: '0.00 AED',
+                                                       fontSize: font13,
+                                                     )
+                                                   ],
+                                                 ),
+                                               ),
+                                           ],
+                                         );
+                                       }),
                                 )
                               : emptySizedBox;
                         }),
@@ -5090,7 +5086,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         (context53, salesmanPro, child) {
                                       return Padding(
                                         padding: const EdgeInsets.only(top: 5),
-                                        child: ListView.builder(
+                                         child: ListView.builder(
                                             itemCount: salesmanPro
                                                 .cancelledAccessoriesList
                                                 .length,
