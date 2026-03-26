@@ -248,7 +248,7 @@ class CashierSettlementProvider with ChangeNotifier {
 
       // 1. Region Filter
       if (userRegionId != null && userRegionId.isNotEmpty) {
-        print("Search Query Filter Region Id  Working........");
+        print("Search Query Filter Region Id $userRegionId Working........");
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
 
@@ -299,7 +299,7 @@ class CashierSettlementProvider with ChangeNotifier {
             .orderBy('CASHIER')
             .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
             .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
-        print("Search Query ${query.count()} Working........");
+        print("Search Query ${query.snapshots().length} Working........");
       }
 
 // ✅ MONTH FILTER
@@ -312,7 +312,7 @@ class CashierSettlementProvider with ChangeNotifier {
         query = query
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
             .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
-            .orderBy('ADDED_DATE', descending: true);
+        .orderBy('ADDED_DATE', descending: true);
       }
 
 // ✅ DATE FILTER
@@ -345,10 +345,11 @@ class CashierSettlementProvider with ChangeNotifier {
       }
 
 
-
-      // 8. Pagination
-      query = query.limit(_pageSize);
-      if (_lastDocument != null && pageNumber == null) {
+if(!hasSearchQuery) {
+  // 8. Pagination
+  query = query.limit(_pageSize);
+}
+      if (_lastDocument != null && (pageNumber == null || pageNumber > _settlementPages.length)) {
         query = query.startAfterDocument(_lastDocument!);
       }
 
@@ -400,23 +401,33 @@ class CashierSettlementProvider with ChangeNotifier {
 
     try {
       Query query = _settlementReports;
-
-      if (_filterDate != null && _filterDate!.isNotEmpty) {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userRegionId = prefs.getString('regionId');
+          query=query.where('REGION_ID', isEqualTo: userRegionId);
+      if (startSettlementDate != null && endSettlementDate!=null) {
         try {
           List<String> dateParts = _filterDate!.split('/');
-          if (dateParts.length == 3) {
-            int day = int.parse(dateParts[0]);
-            int month = int.parse(dateParts[1]);
-            int year = int.parse(dateParts[2]);
-            DateTime startDate = DateTime(year, month, day);
-            DateTime endDate = DateTime(year, month, day, 23, 59, 59, 999);
+
+          DateTime startDate = DateTime(
+            startSettlementDate!.year,
+            startSettlementDate!.month,
+            startSettlementDate!.day,
+          );
+
+          DateTime endDate = DateTime(
+            endSettlementDate!.year,
+            endSettlementDate!.month,
+            endSettlementDate!.day,
+            23, 59, 59, 999,
+          );
             Timestamp startTimestamp = Timestamp.fromDate(startDate);
             Timestamp endTimestamp = Timestamp.fromDate(endDate);
-            query = query.orderBy('ADDED_DATE');
+
             query = query
                 .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp);
-          }
+                .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+                .orderBy('ADDED_DATE',descending: true);
+
         } catch (e) {
           print("Error parsing filterDate: $e");
         }
@@ -427,11 +438,12 @@ class CashierSettlementProvider with ChangeNotifier {
         query = query
             .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
             .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
-      } else if (_filterDate == null || _filterDate!.isEmpty) {
+      } else if (startSettlementDate == null || endSettlementDate==null) {
+        print("worked-------------------------");
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
-
-      query = query.startAfterDocument(_lastDocument!).limit(_pageSize);
+      query = query.limit(_pageSize);
+      query = query.startAfterDocument(_lastDocument!);
 
       final snapshot = await query.get();
 
@@ -698,8 +710,8 @@ class CashierSettlementProvider with ChangeNotifier {
   }
 
   final TextEditingController searchController = TextEditingController();
-  DateTime? startSettlementDate=DateTime.now();
-  DateTime? endSettlementDate=DateTime.now();
+  DateTime? startSettlementDate;
+  DateTime? endSettlementDate;
   void resetPendingFilters() {
 
     _searchQuery = '';

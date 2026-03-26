@@ -7340,11 +7340,18 @@ class CashierProvider with ChangeNotifier {
           selectedRouteNo.isEmpty ||
           routeNo == selectedRouteNo;
 
-      // Date filter
-      final matchesDate =
-          (filterStartDate == null || date.isAfter(filterStartDate!)) &&
-              (filterEndDate == null || date.isBefore(filterEndDate!));
+      DateTime dateOnly = DateTime(date.year, date.month, date.day);
 
+      DateTime? startDate = filterStartDate != null
+          ? DateTime(filterStartDate!.year, filterStartDate!.month, filterStartDate!.day)
+          : null;
+
+      DateTime? endDate = filterEndDate != null
+          ? DateTime(filterEndDate!.year, filterEndDate!.month, filterEndDate!.day)
+          : null;
+      final matchesDate =
+          (startDate == null || !dateOnly.isBefore(startDate)) &&
+              (endDate == null || !dateOnly.isAfter(endDate));
       return matchesName && matchesRoute && matchesDate;
     }).toList();
 

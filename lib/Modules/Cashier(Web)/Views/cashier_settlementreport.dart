@@ -246,8 +246,8 @@ class CashierSettlementReport extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                           ),
                           onPressed: () {
-                            value10.startSettlementDate=DateTime.now();
-                            value10.endSettlementDate=DateTime.now();
+                            value10.startSettlementDate=null;
+                            value10.endSettlementDate=null;
                             value10.resetAndFetchPendingTaskProvider();
                           },
                           child: Container(
@@ -1252,12 +1252,12 @@ class DatePickersettlement extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text("${DateFormat('dd MMM yyyy')
+            Text( dateProvider.startSettlementDate==null||dateProvider.endSettlementDate==null?"Filter by Date":"${DateFormat('dd MMM yyyy')
                   .format(dateProvider.startSettlementDate!)}-${dateProvider.endSettlementDate==null?"End Date":DateFormat('dd MMM yyyy')
                   .format(dateProvider.endSettlementDate!)}",
                 style: GoogleFonts.poppins(
                     fontSize: 13,
-                    color:black1111
+                    color: dateProvider.startSettlementDate==null||dateProvider.endSettlementDate==null?Colors.grey:black1111
 
                 ),
                 overflow: TextOverflow.ellipsis,

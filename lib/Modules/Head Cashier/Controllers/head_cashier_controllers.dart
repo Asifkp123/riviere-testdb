@@ -233,6 +233,8 @@ print(selectedSalesmanId);
   TextEditingController creditSearchController = TextEditingController();
   DateTime? filterStartDate;
   DateTime? filterEndDate;
+  DateTime? startCreditHeadDate;
+  DateTime? endCreditHeadDate;
   List<CreditSettlementModel> filteredSettlements = [];
 
   void filterSettlements() {

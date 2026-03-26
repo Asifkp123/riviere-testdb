@@ -2138,7 +2138,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                         Text_Widget(
                                                           // text: "${displayAmount.toStringAsFixed(2)} AED",
                                                           text:
-                                                              "${cashierProInner.totalCouponBookSaleAmount.toStringAsFixed(2)} AED",
+                                                              "${cashierProInner.totalCouponBookSaleAmount.toStringAsFixed(4)} AED",
                                                           fontSize: 24,
                                                           fontweight: wt600,
                                                           color: _amountColorAt(
@@ -2740,7 +2740,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           children: [
                                             Text_Widget(
                                               text:
-                                                  "${amount.toStringAsFixed(2)} AED",
+                                                  "${amount.toStringAsFixed(4)} AED",
                                               fontSize: 32,
                                               fontweight: wt800,
                                               color: index == 0
@@ -2834,7 +2834,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                               child:
                                                                   Text_Widget(
                                                                 text:
-                                                                    "${amount.toStringAsFixed(2)} AED",
+                                                                    "${amount.toStringAsFixed(4)} AED",
                                                                 fontSize: 24,
                                                                 fontweight:
                                                                     wt600,
@@ -2938,19 +2938,19 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                     const SizedBox(height: 16),
                                     _buildSettlementRow(
                                       'Total Receivable',
-                                      '${cashierPro.settlementReceivableAmount.toStringAsFixed(2)} AED',
+                                      '${cashierPro.settlementReceivableAmount.toStringAsFixed(4)} AED',
                                       Colors.blue[700]!,
                                     ),
                                     const Divider(height: 24),
                                     _buildSettlementRow(
                                       'Received',
-                                      '${cashierPro.settlementCashReceived.toStringAsFixed(2)} AED',
+                                      '${cashierPro.settlementCashReceived.toStringAsFixed(4)} AED',
                                       Colors.green[700]!,
                                     ),
                                     const Divider(height: 24),
                                     _buildSettlementRow(
                                       'Credit',
-                                      '${cashierPro.settlementCredit.toStringAsFixed(2)} AED',
+                                      '${cashierPro.settlementCredit.toStringAsFixed(4)} AED',
                                       Colors.orange[700]!,
                                     ),
                                   ],
@@ -2960,9 +2960,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                           },
                         )
                       : const SizedBox(),
-                  SizedBox(
-                    height: height / 40,
-                  ),
+                  SizedBox(height: height / 40,),
                   const Divider(
                     color: greyB2B2,
                   ),

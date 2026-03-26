@@ -212,7 +212,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                                 color: Colors.grey[600],
                                 size: 16,
                               ),
-                              suffixIcon: financePro.selectedToDate != null
+                              suffixIcon: financePro.startSettlementDate != null
                                   ? IconButton(
                                 icon: Icon(Icons.clear, size: 16),
                                 onPressed: () {

@@ -450,22 +450,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   )
                                 ],
                               ),
-                              // if(salesmanPro.orderedFiveGallonBottles!=0)
-                              // Padding(
-                              //   padding: const EdgeInsets.only(top: 5),
-                              //   child: Row(
-                              //     children: [
-                              //       Text_Widget(
-                              //         text: 'Five Gallon Bottle (${salesmanPro.orderedFiveGallonBottles}) ',
-                              //         fontSize: font14,
-                              //         fontweight: wt400,
-                              //         color: Colors.black,
-                              //       ),
-                              //
-                              //     ],
-                              //   ),
-                              // ),
-                              // Add some spacing
+
                               sizedBoxHT8,
                               ListView.builder(
                                 padding: EdgeInsets.zero,

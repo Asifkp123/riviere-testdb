@@ -924,17 +924,22 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 ),
                 Consumer<ServiceTechProvider>(
                   builder: (context, serTech, _) {
+                    final serviceReqPro =
+                        Provider.of<Servicerequestcontrollers>(context,
+                            listen: false);
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         InkWell(
                           onTap: serTech.selectedSpareParts.isNotEmpty ||
-                                  serTech.isSparePartsOpen
+                                  serTech.isSparePartsOpen ||
+                                  serviceReqPro.isSparePartsRequested
                               ? null
                               : () => serTech.toggleMarkDamage(),
                           child: Opacity(
                             opacity: serTech.selectedSpareParts.isNotEmpty ||
-                                    serTech.isSparePartsOpen
+                                    serTech.isSparePartsOpen ||
+                                    serviceReqPro.isSparePartsRequested
                                 ? 0.4
                                 : 1.0,
                             child: Container(
@@ -1017,6 +1022,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 sizedBoxHT10,
                 Consumer<ServiceTechProvider>(
                   builder: (context, serTech, _) {
+                    final serviceReqPro =
+                        Provider.of<Servicerequestcontrollers>(context,
+                            listen: false);
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1047,12 +1055,13 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    GestureDetector(
-                                      onTap: () =>
-                                          serTech.removeSparePart(part),
-                                      child: const Icon(Icons.close,
-                                          size: 14, color: whiteFFFF),
-                                    ),
+                                    if (!serviceReqPro.isSparePartsRequested)
+                                      GestureDetector(
+                                        onTap: () =>
+                                            serTech.removeSparePart(part),
+                                        child: const Icon(Icons.close,
+                                            size: 14, color: whiteFFFF),
+                                      ),
                                   ],
                                 ),
                               );
@@ -1062,7 +1071,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                         ],
 
                         InkWell(
-                          onTap: serTech.isDamageMarked
+                          onTap: serTech.isDamageMarked ||
+                                  serviceReqPro.isSparePartsRequested
                               ? null
                               : () {
                                   serTech.clearSparePartsSearch();
@@ -1078,7 +1088,10 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   );
                                 },
                           child: Opacity(
-                            opacity: serTech.isDamageMarked ? 0.4 : 1.0,
+                            opacity: serTech.isDamageMarked ||
+                                    serviceReqPro.isSparePartsRequested
+                                ? 0.4
+                                : 1.0,
                             child: Container(
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(
@@ -1294,6 +1307,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 ),
                 Consumer<ServiceTechProvider>(
                   builder: (context, serTechPro, _) {
+                   final serviceReqPro = Provider.of<Servicerequestcontrollers>(context);
                     return InkWell(
                       onTap: () async {
                         if (serTechPro.isDamageMarked) {
@@ -1310,17 +1324,14 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           }
 
                           serTechPro.setDamageSubmitting(true);
-
                           await provider.submitDamagedRequest(
                             request.serviceRequestId,
                             request.serialNumber,
                             damageReason,
                           );
-
                           serTechPro.damageReasonController.clear();
                           serTechPro.setDamageMarked(false);
                           serTechPro.setDamageSubmitting(false);
-
                           pushAndRemoveUntil(
                             ServiceTechnicianHomeScreen(
                               userName: userName,
@@ -1337,15 +1348,38 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           return;
                         }
 
-                        final sparePartsData =
-                            serTechPro.selectedSpareParts.map((entry) {
-                          return {
-                            'PRODUCT_ID': entry.key.productId,
-                            'PRODUCT_NAME': entry.key.productName,
-                            'QUANTITY': entry.value,
-                          };
-                        }).toList();
+                        // ── 2nd condition: Spare parts request flow ──
+                        if (serTechPro.selectedSpareParts.isNotEmpty &&
+                            !serviceReqPro.isSparePartsRequested) {
+                          await serviceReqPro.requestForSpareParts(
+                            request.serviceRequestId,
+                            DateTime.now(),
+                          );
+                          return;
+                        }
 
+                        // ── 3rd condition: Spare parts approved check ──
+                        if (serviceReqPro.isSparePartsRequested) {
+                          final doc = await FirebaseFirestore.instance
+                              .collection('SERVICE_REQUEST')
+                              .doc(request.serviceRequestId)
+                              .get();
+
+                          final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
+                          if (spareStatus != 'Approved') {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: Colors.orange,
+                                content: Text(
+                                  'Spare parts request is not yet approved. Please wait for approval.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                        }
+
+                        // ── 4th condition: Normal serviced flow ──
                         if (serTechPro.selectedSpareParts.isNotEmpty) {
                           final db = FirebaseFirestore.instance;
                           print(
@@ -1363,8 +1397,6 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             print("   quantity           : $qty");
                             print(
                                 "   serviceRequestId   : ${request.serviceRequestId}");
-                            print(
-                                "   Firestore Path     : SERVICE_REQUEST/${request.serviceRequestId}/SPARE_PARTS/${part.productId}");
 
                             final sparePartDoc = await db
                                 .collection("SERVICE_REQUEST")
@@ -1384,7 +1416,6 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               final spareSaleId = DateTime.now()
                                   .millisecondsSinceEpoch
                                   .toString();
-
                               final spareSaleData = {
                                 "PRODUCT_ID": part.productId,
                                 "PRODUCT_NAME": part.productName,
@@ -1393,8 +1424,6 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
 
                               print("   SPARE_SALE docId   : $spareSaleId");
                               print("   SPARE_SALE data    : $spareSaleData");
-                              print(
-                                  "   SPARE_SALE Path    : SERVICE_REQUEST/${request.serviceRequestId}/SPARE_PARTS/${part.productId}/SPARE_SALE/$spareSaleId");
 
                               await db
                                   .collection("SERVICE_REQUEST")
@@ -1440,8 +1469,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                         width: width / 2.25,
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(50),
-                            color: blue2C3F),
+                          borderRadius: BorderRadius.circular(50),
+                          color: blue2C3F,
+                        ),
                         child: Center(
                           child: serTechPro.isDamageSubmitting
                               ? const SizedBox(
@@ -1455,7 +1485,11 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               : Text_Widget(
                                   text: serTechPro.isDamageMarked
                                       ? 'Submit'
-                                      : 'Serviced',
+                                      : serTechPro.selectedSpareParts
+                                                  .isNotEmpty &&
+                                              !serviceReqPro.isSparePartsRequested
+                                          ? 'Request'
+                                          : 'Serviced',
                                   fontSize: font14,
                                   color: whiteFFFF,
                                   fontweight: wt600,
