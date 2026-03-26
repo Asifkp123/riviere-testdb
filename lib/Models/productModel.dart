@@ -90,7 +90,7 @@ class ProductModel {
   double? vatAmount;
   int focCount = 0;
   TextEditingController focController;
-
+  TextEditingController salesCountController;
   ProductModel(
     this.productId,
     this.productImage,
@@ -114,8 +114,8 @@ class ProductModel {
     this.facilityQty = 0,
   })  : editedPrice = price,
         priceController = TextEditingController(text: price.toString()),
-        focController = TextEditingController(text: '0');
-
+        focController = TextEditingController(text: '0'),
+        salesCountController = TextEditingController(text: '1');
   ProductModel copyWith({
     String? productId,
     String? productImage,
