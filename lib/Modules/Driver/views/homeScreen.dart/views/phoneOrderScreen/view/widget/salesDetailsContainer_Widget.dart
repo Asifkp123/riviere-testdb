@@ -2228,7 +2228,7 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
             bool isReplacementSelected = selectedComplaint == 'Replacement';
             bool isQualitySelected = selectedComplaint == 'Quality';
             bool isServiceSelected = selectedComplaint == 'Service Issue';
-            bool isEquipmentIssueSelected = selectedComplaint == 'Equipment Issue';
+            // bool isEquipmentIssueSelected = selectedComplaint == 'Equipment Issue';
             bool isSupportAgentSelected = selectedComplaint == 'Support Agent';
             bool isOtherSelected = selectedComplaint == 'Other';
             bool isWaterQualitySelected = selectedBottleType == 'Water Quality';
@@ -2262,7 +2262,7 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                       children: [
                         buildSelectableComplaintType('Quality'),
                         buildSelectableComplaintType('Service Issue'),
-                        buildSelectableComplaintType('Equipment Issue'),
+                        // buildSelectableComplaintType('Equipment Issue'),
                         buildSelectableComplaintType('Support Agent'),
                         buildSelectableComplaintType('Replacement'),
                         buildSelectableComplaintType('Other'),
@@ -2668,104 +2668,104 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                         sizedBoxHT10,
                       ],
                     ],
-                    if (isEquipmentIssueSelected) ...[
-                      sizedBoxHT10,
-                      const Text_Widget(text: 'Select Equipment Issue Type', fontSize: 11),
-                      sizedBoxHT10,
-                      InkWell(
-                        onTap: () {
-                          setState(() {
-                            selectedBottleType = 'Cooler Problems';
-                            selectedCoolerProblem = '';
-                          });
-                        },
-                        child: Container(
-                          width: width,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'Cooler Problems',
-                                fontSize: 14,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                width: 16,
-                                height: 16,
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: blue3F9D, width: 1),
-                                  shape: BoxShape.circle,
-                                  color: isCoolerProblemsSelected ? blue3F9D : Colors.transparent,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxHT10,
-                      InkWell(
-                        onTap: () {
-                          setState(() {
-                            selectedBottleType = 'Bottle Dispenser Issues';
-                            selectedBottleDispenserIssueStr = '';
-                          });
-                        },
-                        child: Container(
-                          width: width,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'Bottle Dispenser Issues',
-                                fontSize: 14,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                width: 16,
-                                height: 16,
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: blue3F9D, width: 1),
-                                  shape: BoxShape.circle,
-                                  color: isBottleDispenserSelected ? blue3F9D : Colors.transparent,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (isCoolerProblemsSelected) ...[
-                        sizedBoxHT10,
-                        const Text_Widget(text: 'Select Cooler Problem', fontSize: 11),
-                        sizedBoxHT10,
-                        buildCoolerProblemOption('not cooling'),
-                        sizedBoxHT10,
-                        buildCoolerProblemOption('leakage'),
-                      ],
-                      if (isBottleDispenserSelected) ...[
-                        sizedBoxHT10,
-                        const Text_Widget(text: 'Select Bottle Dispenser Issue', fontSize: 11),
-                        sizedBoxHT10,
-                        buildBottleDispenserOption('malfunctioning parts'),
-                        sizedBoxHT10,
-                        buildBottleDispenserOption('not dispensing water'),
-                      ],
-                    ],
+                    // if (isEquipmentIssueSelected) ...[
+                    //   sizedBoxHT10,
+                    //   const Text_Widget(text: 'Select Equipment Issue Type', fontSize: 11),
+                    //   sizedBoxHT10,
+                    //   InkWell(
+                    //     onTap: () {
+                    //       setState(() {
+                    //         selectedBottleType = 'Cooler Problems';
+                    //         selectedCoolerProblem = '';
+                    //       });
+                    //     },
+                    //     child: Container(
+                    //       width: width,
+                    //       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    //       decoration: BoxDecoration(
+                    //         borderRadius: BorderRadius.circular(14),
+                    //         color: whiteFFFF,
+                    //       ),
+                    //       child: Row(
+                    //         mainAxisSize: MainAxisSize.min,
+                    //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //         children: [
+                    //           Text_Widget(
+                    //             text: 'Cooler Problems',
+                    //             fontSize: 14,
+                    //             fontweight: wt400,
+                    //             color: black1111,
+                    //           ),
+                    //           const SizedBox(width: 8),
+                    //           Container(
+                    //             width: 16,
+                    //             height: 16,
+                    //             decoration: BoxDecoration(
+                    //               border: Border.all(color: blue3F9D, width: 1),
+                    //               shape: BoxShape.circle,
+                    //               color: isCoolerProblemsSelected ? blue3F9D : Colors.transparent,
+                    //             ),
+                    //           ),
+                    //         ],
+                    //       ),
+                    //     ),
+                    //   ),
+                    //   sizedBoxHT10,
+                    //   InkWell(
+                    //     onTap: () {
+                    //       setState(() {
+                    //         selectedBottleType = 'Bottle Dispenser Issues';
+                    //         selectedBottleDispenserIssueStr = '';
+                    //       });
+                    //     },
+                    //     child: Container(
+                    //       width: width,
+                    //       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    //       decoration: BoxDecoration(
+                    //         borderRadius: BorderRadius.circular(14),
+                    //         color: whiteFFFF,
+                    //       ),
+                    //       child: Row(
+                    //         mainAxisSize: MainAxisSize.min,
+                    //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //         children: [
+                    //           Text_Widget(
+                    //             text: 'Bottle Dispenser Issues',
+                    //             fontSize: 14,
+                    //             fontweight: wt400,
+                    //             color: black1111,
+                    //           ),
+                    //           const SizedBox(width: 8),
+                    //           Container(
+                    //             width: 16,
+                    //             height: 16,
+                    //             decoration: BoxDecoration(
+                    //               border: Border.all(color: blue3F9D, width: 1),
+                    //               shape: BoxShape.circle,
+                    //               color: isBottleDispenserSelected ? blue3F9D : Colors.transparent,
+                    //             ),
+                    //           ),
+                    //         ],
+                    //       ),
+                    //     ),
+                    //   ),
+                    //   if (isCoolerProblemsSelected) ...[
+                    //     sizedBoxHT10,
+                    //     const Text_Widget(text: 'Select Cooler Problem', fontSize: 11),
+                    //     sizedBoxHT10,
+                    //     buildCoolerProblemOption('not cooling'),
+                    //     sizedBoxHT10,
+                    //     buildCoolerProblemOption('leakage'),
+                    //   ],
+                    //   if (isBottleDispenserSelected) ...[
+                    //     sizedBoxHT10,
+                    //     const Text_Widget(text: 'Select Bottle Dispenser Issue', fontSize: 11),
+                    //     sizedBoxHT10,
+                    //     buildBottleDispenserOption('malfunctioning parts'),
+                    //     sizedBoxHT10,
+                    //     buildBottleDispenserOption('not dispensing water'),
+                    //   ],
+                    // ],
                     if (isSupportAgentSelected) ...[
                       sizedBoxHT10,
                       const Text_Widget(text: 'Select Support Agent Type', fontSize: 11),
@@ -3046,23 +3046,24 @@ void showRegisterComplaintDialog(BuildContext context, CustomerDetailsModel cust
                                           errorMessage = 'Please select one subscription issue';
                                         }
                                       }
-                                      if (isEquipmentIssueSelected) {
-                                        if (selectedBottleType == null || selectedBottleType!.isEmpty) {
-                                          isValid = false;
-                                          errorMessage = 'Please select an equipment issue type';
-                                        } else if (isCoolerProblemsSelected && selectedCoolerProblem.isEmpty) {
-                                          isValid = false;
-                                          errorMessage = 'Please select one cooler problem';
-                                        } else if (isBottleDispenserSelected && selectedBottleDispenserIssueStr.isEmpty) {
-                                          isValid = false;
-                                          errorMessage = 'Please select one bottle dispenser issue';
-                                        }
-                                      }
+                                      // if (isEquipmentIssueSelected) {
+                                      //   if (selectedBottleType == null || selectedBottleType!.isEmpty) {
+                                      //     isValid = false;
+                                      //     errorMessage = 'Please select an equipment issue type';
+                                      //   } else if (isCoolerProblemsSelected && selectedCoolerProblem.isEmpty) {
+                                      //     isValid = false;
+                                      //     errorMessage = 'Please select one cooler problem';
+                                      //   } else if (isBottleDispenserSelected && selectedBottleDispenserIssueStr.isEmpty) {
+                                      //     isValid = false;
+                                      //     errorMessage = 'Please select one bottle dispenser issue';
+                                      //   }
+                                      // }
                                       if (isSupportAgentSelected && (selectedBottleType == null || selectedBottleType!.isEmpty)) {
                                         isValid = false;
                                         errorMessage = 'Please select one support agent issue';
                                       }
                                       if (!isValid) {
+
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(
                                             content: Text(errorMessage),

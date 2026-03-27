@@ -2964,6 +2964,45 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  Future<void> loadLocationsForRouteTo(String route) async {
+    if (route.isEmpty) return;
+
+    try {
+      print("Loading locations for route To: $route");
+
+      var value = await db
+          .collection("LOCATIONS")
+          .where("LOCATION_ROUTE", isEqualTo: route)
+          .get();
+
+      locationDetailsListTo.clear();
+
+      for (var element in value.docs) {
+        Map<String, dynamic> loc = element.data();
+        DateTime? createdDate;
+        if (loc["ADDED_DATE"] is Timestamp) {
+          createdDate = (loc["ADDED_DATE"] as Timestamp).toDate();
+        } else if (loc["ADDED_DATE"] is String) {
+          createdDate = DateTime.tryParse(loc["ADDED_DATE"]);
+        }
+        locationDetailsListTo.add(LocationsModel(
+            element.id,
+            loc["LOCATION_NAME"].toString(),
+            loc["LOCATION_REGION"].toString(),
+            loc["LOCATION_REGION_ID"].toString(),
+            loc["LOCATION_ROUTE_ID"].toString(),
+            loc["LOCATION_ROUTE"].toString(),
+            createdDate));
+      }
+
+      print(
+          "LoadedTo ${locationDetailsListTo.length} locations for route $route");
+      notifyListeners();
+    } catch (e) {
+      print("Error loading locations for route To: $e");
+    }
+  }
+
   TextEditingController locationNameController = TextEditingController();
   bool isLoadingAddLocation = false;
   Future<void> addLocationsForAdmin(
@@ -11367,6 +11406,7 @@ class AdminProvider with ChangeNotifier {
 
   String get selectedEnquiryBy => _selectedEnquiryBy;
   bool isLoadingCustomers = false;
+  bool isUpdatingBulkChange = false;
   String _selectedCityForShowCustomer = 'All';
 
   String get selectedCityForShowCustomer => _selectedCityForShowCustomer;
@@ -15591,7 +15631,16 @@ class AdminProvider with ChangeNotifier {
     final result = await getbuildingList(region, route);
 
     // Safely cast the result to List<String>
-    buildingList = result.map((e) => e.toString()).toList();
+    buildingList = result.map((e) => e['name'].toString()).toList();
+
+    notifyListeners();
+  }
+
+  Future<void> fetchBuildingListTo(String region, String route) async {
+    final result = await getbuildingList(region, route);
+
+    // Safely cast the result to List<String>
+    buildingListTo = result.map((e) => e['name'].toString()).toList();
 
     notifyListeners();
   }
@@ -18229,6 +18278,7 @@ class AdminProvider with ChangeNotifier {
 
   ///bulk change section
   String _searchQuery = '';
+  String get searchQuery => _searchQuery;
   void selectRegion(String region) {
     _selectedRegion = region;
     notifyListeners();
@@ -18236,6 +18286,7 @@ class AdminProvider with ChangeNotifier {
 
   void updateSearch(String query) {
     _searchQuery = query.toLowerCase();
+    notifyListeners();
   }
 
   // void _applyFilters() {
@@ -18263,11 +18314,17 @@ class AdminProvider with ChangeNotifier {
   String selectedServiceDayFrom = 'Monday';
 
   String selectedRegionTo = '';
-  String selectedRouteTo = '107';
-  String selectedLocationTo = 'Airport Road';
-  String selectedSalesmanTo = 'Rashid';
-  String selectedBuildingTo = 'Royal';
-  String selectedServiceDayTo = 'Thursday';
+  String selectedRouteTo = '';
+  String selectedLocationTo = '';
+  Map<String, String>? selectedSalesExecutiveTo;
+  Map<String, String>? selectedSalesMansTo;
+  String selectedBuildingTo = '';
+  String selectedServiceDayTo = 'Monday';
+
+  List<LocationsModel> locationDetailsListTo = [];
+  List<String> buildingListTo = [];
+  List<Map<String, String>> salesExecutivesTo = [];
+  List<Map<String, String>> salesManTo = [];
 
   List<String> serviceDays = [
     'Monday',
@@ -18283,13 +18340,26 @@ class AdminProvider with ChangeNotifier {
     switch (field) {
       case 'regionFrom':
         selectedRegionForCustomerReport = value;
+        fetchAndAddSalesExecutiveNames();
+        fetchAndAddSalesManNames();
         break;
       case 'routeFrom':
         _selectedRouteNoForReport = value;
-        fetchBuildingList(
-            selectedRegionForCustomerReport, _selectedRouteNoForReport);
+        selectedLocationFrom = '';
+        selectedBuildingFrom = '';
+        selectedSalesExecutive = null;
+        selectedSalesMans = null;
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName == selectedRegionForCustomerReport)
+              .regionID;
+        } catch (_) {}
+        fetchBuildingList(regId, _selectedRouteNoForReport);
         loadLocationsForRoute(_selectedRouteNoForReport);
-
+        fetchAndAddSalesExecutiveNames();
+        fetchAndAddSalesManNames();
         break;
       case 'serviceDayFrom':
         selectedServiceDayFrom = value;
@@ -18303,14 +18373,102 @@ class AdminProvider with ChangeNotifier {
         break;
       case 'regionTo':
         selectedRegionTo = value;
+        selectedRouteTo = '';
+        selectedLocationTo = '';
+        selectedBuildingTo = '';
+        selectedSalesExecutiveTo = null;
+        selectedSalesMansTo = null;
+        fetchAndAddSalesExecutiveNamesTo();
+        fetchAndAddSalesManNamesTo();
         break;
       case 'routeTo':
         selectedRouteTo = value;
+        selectedLocationTo = '';
+        selectedBuildingTo = '';
+        selectedSalesExecutiveTo = null;
+        selectedSalesMansTo = null;
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere((e) => e.regionName == selectedRegionTo)
+              .regionID;
+        } catch (_) {}
+        fetchBuildingListTo(regId, selectedRouteTo);
+        loadLocationsForRouteTo(selectedRouteTo);
+        fetchAndAddSalesExecutiveNamesTo();
+        fetchAndAddSalesManNamesTo();
         break;
       case 'serviceDayTo':
         selectedServiceDayTo = value;
         break;
+      case 'locationTo':
+        selectedLocationTo = value;
+        break;
+      case 'buildingTo':
+        selectedBuildingTo = value;
+        break;
+      case 'salesExecutiveTo':
+        // Handle Map if value is passed as JSON string or handle via setSelectedSalesExecutiveTo
+        break;
+      case 'salesmanTo':
+        // Handle Map if value is passed as JSON string or handle via setSelectedSalesManTo
+        break;
     }
+    notifyListeners();
+  }
+
+  void refreshChangeScreenFilters() {
+    selectedRegionForCustomerReport = 'Region'; // default
+    _selectedRouteNoForReport = '';
+    selectedLocationFrom = '';
+    selectedSalesExecutive = null;
+    selectedSalesMans = null;
+    selectedBuildingFrom = '';
+    selectedServiceDayFrom = 'Monday';
+
+    buildingList.clear();
+    locationDetailsList.clear();
+
+    salesExecutives.clear();
+    salesMan.clear();
+
+    filterCustomersReportList.clear();
+    customersDocCount = 0;
+    customersCurrentPageIndex = 0;
+    notifyListeners();
+  }
+
+  void clearAllChangeScreenFilters() {
+    selectedRegionForCustomerReport = 'Region'; // default
+    _selectedRouteNoForReport = '';
+    selectedLocationFrom = '';
+    selectedSalesExecutive = null;
+    selectedSalesMans = null;
+    selectedBuildingFrom = '';
+    selectedServiceDayFrom = 'Monday';
+
+    selectedRegionTo = 'Region';
+    selectedRouteTo = '';
+    selectedLocationTo = '';
+    selectedSalesExecutiveTo = null;
+    selectedSalesMansTo = null;
+    selectedBuildingTo = '';
+    selectedServiceDayTo = 'Monday';
+
+    buildingList.clear();
+    locationDetailsList.clear();
+    salesExecutives.clear();
+    salesMan.clear();
+
+    buildingListTo.clear();
+    locationDetailsListTo.clear();
+    salesExecutivesTo.clear();
+    salesManTo.clear();
+
+    filterCustomersReportList.clear();
+    customersDocCount = 0;
+    customersCurrentPageIndex = 0;
+
     notifyListeners();
   }
 
@@ -18332,16 +18490,23 @@ class AdminProvider with ChangeNotifier {
     String? toSalesMan,
     required String addedByName,
     required String addedByPhone,
-  }) async {
+    required BuildContext context,
+  }  ) async {
     try {
+      isUpdatingBulkChange = true;
+      notifyListeners();
       if (filterCustomersReportList.isEmpty) {
         print("⚠️ No customers to change.");
         return;
       }
 
       //  Validation — if Region selected, Route is required
-      if ((toRegion != null && toRegion.isNotEmpty) &&
-          (toRoute == null || toRoute.isEmpty)) {
+      bool isRegionSelected =
+          toRegion != null && toRegion.isNotEmpty && toRegion != 'Region';
+      bool isRouteSelected =
+          toRoute != null && toRoute.isNotEmpty && toRoute != 'Route';
+
+      if (isRegionSelected && !isRouteSelected) {
         throw Exception("Please select Route along with Region.");
       }
 
@@ -18350,12 +18515,13 @@ class AdminProvider with ChangeNotifier {
 
       final batch = db.batch();
       final now = DateTime.now();
-      final bulkChangeId = db.collection('BULK_CHANGE').doc().id;
+      final bulkChangeId = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Prepare bulk change summary
       final Map<String, dynamic> bulkChangeSummary = {
         'BULK_CHANGE_ID': bulkChangeId,
         'ADDED_BY_NAME': addedByName,
+        'ADDED_BY_PHONE': addedByPhone,
         'ADDED_TIME': now.millisecondsSinceEpoch,
 
         // FROM
@@ -18364,11 +18530,9 @@ class AdminProvider with ChangeNotifier {
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
-          'DELIVERY_DAY': fromServiceDay != null && fromServiceDay.isNotEmpty
-              ? [fromServiceDay]
-              : [],
+          'DELIVERY_DAY': [fromServiceDay ?? ''],
           'SALES_EXECUTIVE': fromSalesExecutive ?? '',
-          'SALES_MAN': fromSalesExecutive ?? '',
+          'SALES_MAN': fromSalesMan ?? '',
         },
 
         // TO
@@ -18377,11 +18541,9 @@ class AdminProvider with ChangeNotifier {
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
-          'DELIVERY_DAY': toServiceDay != null && toServiceDay.isNotEmpty
-              ? [toServiceDay]
-              : [],
+          'DELIVERY_DAY': [toServiceDay ?? ''],
           'SALES_EXECUTIVE': toSalesExecutive ?? '',
-          'SALES_MAN': toSalesExecutive ?? '',
+          'SALES_MAN': toSalesMan ?? '',
         },
 
         'CHANGED_CUSTOMERS': filterCustomersReportList.length,
@@ -18392,23 +18554,45 @@ class AdminProvider with ChangeNotifier {
       for (var customer in filterCustomersReportList) {
         final docRef = db.collection('CUSTOMERS').doc(customer.customerId);
         final updateData = <String, dynamic>{};
-        if (toRegion?.isNotEmpty ?? false) updateData['REGION'] = toRegion;
-        if (toRoute?.isNotEmpty ?? false) updateData['ROUTE_NUMBER'] = toRoute;
-        if (toLocation?.isNotEmpty ?? false)
+
+        if (toRegion?.isNotEmpty ?? false) {
+          updateData['REGION'] = toRegion;
+          customer.region = toRegion!;
+        }
+        if (toRoute?.isNotEmpty ?? false) {
+          updateData['ROUTE_NUMBER'] = toRoute;
+          customer.route = toRoute!;
+        }
+        if (toLocation?.isNotEmpty ?? false) {
           updateData['LOCATION'] = toLocation;
-        if (toBuilding?.isNotEmpty ?? false)
+          customer.location = toLocation!;
+        }
+        if (toBuilding?.isNotEmpty ?? false) {
           updateData['BUILDING_NAME'] = toBuilding;
-        if (toServiceDay?.isNotEmpty ?? false)
+          customer.buildingName = toBuilding!;
+        }
+        if (toServiceDay?.isNotEmpty ?? false) {
           updateData['DELIVERY_DAY'] = [toServiceDay];
-        if (toSalesExecutive?.isNotEmpty ?? false)
+          customer.serviceDay = [toServiceDay!];
+        }
+        if (toSalesMan?.isNotEmpty ?? false) {
+          updateData['ADDED_BY_NAME'] = toSalesMan;
+          customer.salesman = toSalesMan!;
+          customer.salesexecutive = toSalesMan;
+        } else if (toSalesExecutive?.isNotEmpty ?? false) {
           updateData['ADDED_BY_NAME'] = toSalesExecutive;
-        if (toSalesExecutive?.isNotEmpty ?? false)
-          updateData['ADDED_BY_NAME'] = toSalesExecutive;
+          customer.salesexecutive = toSalesExecutive!;
+          customer.salesman = toSalesExecutive;
+        }
 
         if (updateData.isEmpty) continue;
         updateData['UPDATED_DATE'] = now.millisecondsSinceEpoch;
+
+        // 🔥 Database Update for Customer
+
         batch.set(docRef, updateData, SetOptions(merge: true));
 
+        // 🔥 Change History Record
         final subRef = docRef.collection('CHANGE_HISTORY').doc();
         batch.set(subRef, {
           'CHANGE_ID': subRef.id,
@@ -18416,38 +18600,49 @@ class AdminProvider with ChangeNotifier {
           'ADDED_BY_NAME': addedByName,
           'ADDED_TIME': now.millisecondsSinceEpoch,
           "FROM": "BULK_CHANGE",
-          // 'from': {
-          //   'REGION': fromRegion ?? '-',
-          //   'ROUTE': fromRoute ?? '-',
-          //   'LOCATION': fromLocation ?? '-',
-          //   'building': fromBuilding ??'-',
-          //   'serviceDay': fromServiceDay ??'-',
-          //   'salesExecutive': fromSalesExecutive ??'-',
-          // },
-          // 'to': {
-          //   'region': toRegion ?? '',
-          //   'route': toRoute ?? '',
-          //   'location': toLocation ?? '',
-          //   'building': toBuilding ?? '',
-          //   'serviceDay': toServiceDay ?? '',
-          //   'salesExecutive': toSalesExecutive ?? '',
-          // },
+          'from': {
+            'REGION': fromRegion ?? '',
+            'ROUTE': fromRoute ?? '',
+            'LOCATION': fromLocation ?? '',
+            'BUILDING': fromBuilding ?? '',
+            'DELIVERY_DAY': [fromServiceDay ?? ''],
+            'SALES_EXECUTIVE': fromSalesExecutive ?? '',
+            'SALES_MAN': fromSalesMan ?? '',
+          },
+          'to': {
+            'REGION': toRegion ?? '',
+            'ROUTE': toRoute ?? '',
+            'LOCATION': toLocation ?? '',
+            'BUILDING': toBuilding ?? '',
+            'DELIVERY_DAY': [toServiceDay ?? ''],
+            'SALES_EXECUTIVE': toSalesExecutive ?? '',
+            'SALES_MAN': toSalesMan ?? '',
+          },
         });
       }
 
       batch.set(
           db.collection('BULK_CHANGE').doc(bulkChangeId), bulkChangeSummary);
-
       await batch.commit();
+
+      // ✅ Local State Update for Bulk Change List
+      final newBulkChange = BulkChangeModel.fromMap(bulkChangeSummary);
+      bulkChangeList.insert(0, newBulkChange);
+
       print("✅ Bulk change completed & recorded successfully.");
 
-      await fetchInitialCustomersReport(
-          // regionQuery: toRegion,
-          // routeNumber: toRoute,
-          // serviceDayQuery: toServiceDay,
-          );
+      notifyListeners();
+      await fetchInitialCustomersReport();
+       clearAllChangeScreenFilters();
+      back(context);
+
+
+
     } catch (e, st) {
       print("❌ Error while changing customers: $e\n$st");
+    } finally {
+      isUpdatingBulkChange = false;
+      notifyListeners();
     }
   }
 
@@ -18560,7 +18755,7 @@ class AdminProvider with ChangeNotifier {
         building: building,
         location: location,
         salesManQuery: salesManQuery,
-        page: 0,
+        page: pageIndex,
       );
       assignChangeCustomerSerialNumbers(
         results,
@@ -18585,7 +18780,7 @@ class AdminProvider with ChangeNotifier {
 
       // ✅ Region filter — only if not "All"
       if (region != 'All') {
-        query = query.where('REGION', isEqualTo: region);
+        query = query.where('from.REGION', isEqualTo: region);
       }
 
       // Sort latest first
@@ -18608,9 +18803,13 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<BulkChangeModel> bulkChangeList = [];
+  bool isLoadingBulkChangeReport = false;
 
   Future<void> fetchBulkChangeReport(String selectedRegion) async {
+    isLoadingBulkChangeReport = true;
+    notifyListeners();
     bulkChangeList = await fetchBulkChanges(region: selectedRegion);
+    isLoadingBulkChangeReport = false;
     notifyListeners();
   }
 
@@ -19301,6 +19500,12 @@ class AdminProvider with ChangeNotifier {
 
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
+    _selectedRouteNoForReport = '';
+    selectedLocationFrom = '';
+    selectedBuildingFrom = '';
+    selectedSalesExecutive = null;
+    selectedSalesMans = null;
+
     fetchAndAddSalesExecutiveNames();
     fetchAndAddSalesManNames();
     notifyListeners(); // ✅ This tells all listeners to rebuild
@@ -19477,8 +19682,20 @@ class AdminProvider with ChangeNotifier {
 
       if (selectedRegionForCustomerReport != 'Region' &&
           selectedRegionForCustomerReport != 'All') {
-        query = query.where('STAFF_REGION',
-            isEqualTo: selectedRegionForCustomerReport);
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName == selectedRegionForCustomerReport)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
+      }
+
+      if (_selectedRouteNoForReport.isNotEmpty &&
+          _selectedRouteNoForReport != 'All') {
+        query = query.where('STAFF_ROUTE',
+            arrayContains: _selectedRouteNoForReport);
       }
 
       query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
@@ -19486,11 +19703,11 @@ class AdminProvider with ChangeNotifier {
       final querySnapshot = await query.get();
       salesExecutives = querySnapshot.docs
           .map((doc) {
-            final id = doc['STAFF_EMP_ID']?.toString() ?? '';
+            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
             final name = doc['STAFF_NAME']?.toString() ?? '';
             return {'id': id, 'name': name};
           })
-          .where((e) => e['id']!.isNotEmpty && e['name']!.isNotEmpty)
+          .where((e) => e['name']!.isNotEmpty)
           .toList();
       print(salesExecutives);
       print("salesExecutives");
@@ -19505,6 +19722,87 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching filtered sales executivesljnghorwh: $e');
       salesExecutiveNames = [];
+    }
+  }
+
+  void setSelectedSalesExecutiveTo(String id, String name) {
+    selectedSalesExecutiveTo = {'id': id, 'name': name};
+    notifyListeners();
+  }
+
+  Future<void> fetchAndAddSalesExecutiveNamesTo() async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
+
+      if (selectedRegionTo != 'Region' &&
+          selectedRegionTo != 'All' &&
+          selectedRegionTo.isNotEmpty) {
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere((e) => e.regionName == selectedRegionTo)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
+      }
+
+      if (selectedRouteTo.isNotEmpty && selectedRouteTo != 'All') {
+        query = query.where('STAFF_ROUTE', arrayContains: selectedRouteTo);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+
+      final querySnapshot = await query.get();
+      salesExecutivesTo = querySnapshot.docs
+          .map((doc) {
+            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
+            final name = doc['STAFF_NAME']?.toString() ?? '';
+            return {'id': id, 'name': name};
+          })
+          .where((e) => e['name']!.isNotEmpty)
+          .toList();
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching filtered sales executives To: $e');
+      salesExecutivesTo = [];
+    }
+  }
+
+  Future<void> fetchAndAddSalesManNamesTo() async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
+
+      if (selectedRegionTo != 'Region' &&
+          selectedRegionTo != 'All' &&
+          selectedRegionTo.isNotEmpty) {
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere((e) => e.regionName == selectedRegionTo)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
+      }
+
+      if (selectedRouteTo.isNotEmpty && selectedRouteTo != 'All') {
+        query = query.where('STAFF_ROUTE', arrayContains: selectedRouteTo);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
+
+      final querySnapshot = await query.get();
+      salesManTo = querySnapshot.docs
+          .map((doc) {
+            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
+            final name = doc['STAFF_NAME']?.toString() ?? '';
+            return {'id': id, 'name': name};
+          })
+          .where((e) => e['name']!.isNotEmpty)
+          .toList();
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching filtered sales Man To: $e');
+      salesManTo = [];
     }
   }
 
@@ -19544,17 +19842,34 @@ class AdminProvider with ChangeNotifier {
     print('Selected Sales Executive: ${value['name']} (${value['id']})');
   }
 
+  void setSelectedSalesManTo(Map<String, String> value) {
+    selectedSalesMansTo = value;
+    notifyListeners();
+  }
+
   Future<void> fetchAndAddSalesManNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
       if (selectedRegionForCustomerReport != 'Region' &&
           selectedRegionForCustomerReport != 'All') {
-        query = query.where('STAFF_REGION',
-            isEqualTo: selectedRegionForCustomerReport);
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName == selectedRegionForCustomerReport)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
       }
 
-      // query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
+      if (_selectedRouteNoForReport.isNotEmpty &&
+          _selectedRouteNoForReport != 'All') {
+        query = query.where('STAFF_ROUTE',
+            arrayContains: _selectedRouteNoForReport);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
 
       final querySnapshot = await query.get();
       salesMan = querySnapshot.docs
@@ -26003,6 +26318,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
 
 // Spare Service Request - dedicated variables
   bool isLoadingSpareRequests = false;

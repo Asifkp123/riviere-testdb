@@ -349,6 +349,19 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/bulkChangeImage.png",
+              label: 'Bulk Change',
+              selected: sidebarProvider.selectedIndex == 21,
+              onTap: () {
+
+            sidebarProvider.setSelectedIndex(21);
+            adminProvider.fetchAllRegions();
+            adminProvider.fetchBulkChangeReport('All');
+
+
+              },
+            ),
+            SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
@@ -607,6 +620,16 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 18,
               onTap: () {
                 sidebarProvider.setSelectedIndex(18);
+              },
+            ),
+            IconSidebarItemForAdmin(
+              // unselectedicon: "assets/adminImages/Manage.png",
+              unselectedicon: 'assets/adminImages/bulkChangeImage.png',
+              selected: sidebarProvider.selectedIndex == 21,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(21);
+                adminProvider.fetchAllRegions();
+
               },
             ),
           ],

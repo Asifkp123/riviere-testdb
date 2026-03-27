@@ -131,7 +131,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       // BannersScreen(),
 
       Dsrclearanceforadmin(),
-      // BulkChangeScreen(),
+      BulkChangeScreen(),
     ];
   }
 
@@ -235,6 +235,9 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         }
         return sections[9];
 
+
+      case 21:
+        return sections[21];
 
       default:
         final mappedIndex = sidebarProvider.selectedIndex >= 5
