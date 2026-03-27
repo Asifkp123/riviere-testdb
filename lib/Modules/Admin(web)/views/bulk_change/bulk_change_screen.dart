@@ -4,15 +4,21 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+
+import 'change_screen.dart';
 
 class BulkChangeScreen extends StatelessWidget {
   const BulkChangeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<AdminProvider>(context,listen: false);
-    final regions = ['All', 'Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Al Ain'];
+    final provider = Provider.of<AdminProvider>(context);
+    final regions = [
+      'All',
+      ...provider.allRegionsList.map((e) => e.regionName.toString()).toSet()
+    ];
 
     return Container(
       decoration: BoxDecoration(
@@ -39,14 +45,15 @@ class BulkChangeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildHeader(),
+              buildHeader(context),
               sizedBoxHT10,
-              buildFilterRow( regions),
+              buildFilterRow(regions),
               sizedBoxHT10,
-              Expanded(child: Container(
-                color: clFFFFFF,
-                padding: const EdgeInsets.all(8),
-                  child: buildList(provider))),
+              Expanded(
+                  child: Container(
+                      color: clFFFFFF,
+                      padding: const EdgeInsets.all(8),
+                      child: buildList(provider))),
             ],
           ),
         ),
@@ -54,9 +61,10 @@ class BulkChangeScreen extends StatelessWidget {
     );
   }
 
-  Widget buildHeader() {
+  Widget buildHeader(BuildContext context) {
+    final provider = Provider.of<AdminProvider>(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -69,8 +77,9 @@ class BulkChangeScreen extends StatelessWidget {
             ),
           ),
           ElevatedButton(
-            onPressed: (){
-
+            onPressed: () {
+              provider.clearAllChangeScreenFilters();
+              callNext(ChangeScreen(), context);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: blue3F9D,
@@ -78,8 +87,7 @@ class BulkChangeScreen extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(42),
               ),
-              padding:
-              const EdgeInsets.symmetric(horizontal: 29, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 29, vertical: 14),
             ),
             child: Text(
               "Change",
@@ -95,13 +103,11 @@ class BulkChangeScreen extends StatelessWidget {
     );
   }
 
-  Widget buildFilterRow( List<String> regions) {
-    return Consumer<AdminProvider>(
-      builder: (context,provider,child) {
-        return Container(
+  Widget buildFilterRow(List<String> regions) {
+    return Consumer<AdminProvider>(builder: (context, provider, child) {
+      return Container(
           alignment: Alignment.centerLeft,
-          padding:
-          const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             boxShadow: [
@@ -142,10 +148,10 @@ class BulkChangeScreen extends StatelessWidget {
                             color: clFFFFFF.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(18),
                           ),
-                          padding:
-                          const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 11, vertical: 1),
                           child: Text(
-                            "3",
+                            provider.bulkChangeList.length.toString(),
                             style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
@@ -158,9 +164,9 @@ class BulkChangeScreen extends StatelessWidget {
                   selected: isSelected,
                   onSelected: (_) async {
                     provider.selectRegion(region);
-                    if(region=="All"){
+                    if (region == "All") {
                       await provider.fetchBulkChangeReport('All');
-                    }else{
+                    } else {
                       await provider.fetchBulkChangeReport(region);
                     }
                   },
@@ -183,7 +189,8 @@ class BulkChangeScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: clFFFFFF,
                   borderRadius: BorderRadius.circular(30.0),
-                  border: Border.all(width: 0.86, color: const Color(0xff9b9b9b)),
+                  border:
+                      Border.all(width: 0.86, color: const Color(0xff9b9b9b)),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
@@ -200,6 +207,9 @@ class BulkChangeScreen extends StatelessWidget {
                   ],
                 ),
                 child: TextField(
+                  onChanged: (value) {
+                    provider.updateSearch(value);
+                  },
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
@@ -207,7 +217,7 @@ class BulkChangeScreen extends StatelessWidget {
                   ),
                   decoration: InputDecoration(
                     contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     hintText: "Search here",
                     hintStyle: GoogleFonts.poppins(
                       fontSize: 14,
@@ -226,15 +236,36 @@ class BulkChangeScreen extends StatelessWidget {
                 ),
               ),
             ],
-          )
-
+          ),
         );
-      }
+      },
     );
   }
 
   Widget buildList(AdminProvider provider) {
-    if (provider.bulkChangeList.isEmpty) {
+    if (provider.isLoadingBulkChangeReport) {
+      return const Center(
+        child: CircularProgressIndicator(color: blue0DED),
+      );
+    }
+    final filteredList = provider.bulkChangeList.where((item) {
+      if (provider.searchQuery.isEmpty) return true;
+      final query = provider.searchQuery.toLowerCase();
+      return item.fromRegion.toLowerCase().contains(query) ||
+          item.fromRoute.toLowerCase().contains(query) ||
+          item.fromLocation.toLowerCase().contains(query) ||
+          item.fromBuilding.toLowerCase().contains(query) ||
+          item.fromSalesExecutive.toLowerCase().contains(query) ||
+          item.fromSalesMan.toLowerCase().contains(query) ||
+          item.toRegion.toLowerCase().contains(query) ||
+          item.toRoute.toLowerCase().contains(query) ||
+          item.toLocation.toLowerCase().contains(query) ||
+          item.toBuilding.toLowerCase().contains(query) ||
+          item.toSalesExecutive.toLowerCase().contains(query) ||
+          item.toSalesMan.toLowerCase().contains(query);
+    }).toList();
+
+    if (filteredList.isEmpty) {
       return Center(
         child: Text(
           "No results found!",
@@ -244,27 +275,52 @@ class BulkChangeScreen extends StatelessWidget {
     }
 
     return ListView.separated(
-      itemCount: provider.bulkChangeList.length,
+      itemCount: filteredList.length,
       separatorBuilder: (_, __) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
-        final item = provider.bulkChangeList[index];
+        final item = filteredList[index];
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             color: clFFFFFF,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color:greyEBEB,width: 1),
+            border: Border.all(color: greyEBEB, width: 1),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: buildColumn("From", item.fromRegion, item.fromRoute,
-                  item.fromLocation, item.fromSalesExecutive, item.fromSalesMan, item.fromBuilding, item.fromServiceDay.join(', '))),
-              sizedBoxWT20,
-              Expanded(child: buildColumn("To", item.toRegion, item.toRoute,
-                  item.toLocation, item.toSalesExecutive, item.toSalesMan, item.toBuilding, item.toServiceDay.join(', '))),
               Text(
-               DateFormat("dd-MM-yyyy").format( item.addedTime!),
+                "${index + 1}.",
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: black1111,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: buildColumn(
+                      "From",
+                      item.fromRegion,
+                      item.fromRoute,
+                      item.fromLocation,
+                      item.fromSalesExecutive,
+                      item.fromSalesMan,
+                      item.fromBuilding,
+                      item.fromServiceDay.join(', '))),
+              sizedBoxWT20,
+              Expanded(
+                  child: buildColumn(
+                      "To",
+                      item.toRegion,
+                      item.toRoute,
+                      item.toLocation,
+                      item.toSalesExecutive,
+                      item.toSalesMan,
+                      item.toBuilding,
+                      item.toServiceDay.join(', '))),
+              Text(
+                DateFormat("dd-MM-yyyy").format(item.addedTime!),
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -279,22 +335,24 @@ class BulkChangeScreen extends StatelessWidget {
   }
 
   Widget buildColumn(
-      String title,
-      String region,
-      String route,
-      String location,
-      String salesExecutive,
-      String salesman,
-      String building,
-      String serviceDay,
-      ) {
+    String title,
+    String region,
+    String route,
+    String location,
+    String salesExecutive,
+    String salesman,
+    String building,
+    String serviceDay,
+  ) {
     TextStyle bold = GoogleFonts.poppins(fontWeight: FontWeight.w500);
     TextStyle normal = GoogleFonts.poppins(fontWeight: FontWeight.w400);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: bold.copyWith(fontSize: 16,fontWeight: FontWeight.w600,color: grey5454)),
+        Text(title,
+            style: bold.copyWith(
+                fontSize: 16, fontWeight: FontWeight.w600, color: grey5454)),
         const SizedBox(height: 10),
         infoRow("Region", region, bold, normal),
         infoRow("Route", route, bold, normal),
@@ -313,10 +371,12 @@ class BulkChangeScreen extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(label, style: normal.copyWith(color: grey5454,fontSize: 16)),
+            child: Text(label,
+                style: normal.copyWith(color: grey5454, fontSize: 16)),
           ),
           Expanded(
-            child: Text(value, style: bold.copyWith(color: black1111,fontSize: 16)),
+            child: Text(value,
+                style: bold.copyWith(color: black1111, fontSize: 16)),
           ),
         ],
       ),

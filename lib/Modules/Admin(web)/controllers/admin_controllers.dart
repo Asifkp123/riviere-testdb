@@ -55,6 +55,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import 'package:excel/excel.dart' as excelLib;
+
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
     log("AdminProvider initialized");
@@ -170,7 +171,8 @@ class AdminProvider with ChangeNotifier {
 
         // ---- Handle Five Gallon Bottle ----
         if (map["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
-          final bottleData = Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+          final bottleData =
+              Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
 
           final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
           final facility = (bottleData["FACILITY"] ?? 0).toDouble();
@@ -212,21 +214,31 @@ class AdminProvider with ChangeNotifier {
               final price = (productData["PRICE"] ?? 0).toDouble();
 
               // Include Accessories, Pet Bottles, Dispensers and other relevant categories
-              if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES" ||
-                   category == "Water Dispenser" || category == "Dispenser" || category == "Cooler") &&
-                   productName != "Tissue (5pcs)") {
+              if ((category == "Accessories" ||
+                      category == "Pet Bottles" ||
+                      category == "PET BOTTLES" ||
+                      category == "Water Dispenser" ||
+                      category == "Dispenser" ||
+                      category == "Cooler") &&
+                  productName != "Tissue (5pcs)") {
                 // Use product name as the unique key instead of productId to group same products
                 final uniqueKey = productName;
 
-                results['products'].putIfAbsent(uniqueKey, () => {
-                  'name': productName,
-                  'image': imageUrl,
-                  'price': price,
-                  'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
-                  'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
-                  'total': 0.0,
-                  'totalCount': 0.0
-                });
+                results['products'].putIfAbsent(
+                    uniqueKey,
+                    () => {
+                          'name': productName,
+                          'image': imageUrl,
+                          'price': price,
+                          'facility': {
+                            'issued': 0.0,
+                            'return': 0.0,
+                            'net': 0.0
+                          },
+                          'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                          'total': 0.0,
+                          'totalCount': 0.0
+                        });
 
                 final product = results['products'][uniqueKey];
 
@@ -242,7 +254,8 @@ class AdminProvider with ChangeNotifier {
                         ? product['facility']['issued'] += quantity
                         : (agreementType == "LOST")
                             ? product['facility']['issued'] -= quantity
-                            : (agreementType == "RETURN" || agreementType == "CANCEL")
+                            : (agreementType == "RETURN" ||
+                                    agreementType == "CANCEL")
                                 ? product['facility']['return'] += quantity
                                 : null;
                   } else if (planType == "Sale") {
@@ -250,7 +263,8 @@ class AdminProvider with ChangeNotifier {
                         ? product['sale']['issued'] += quantity
                         : (agreementType == "LOST")
                             ? product['sale']['issued'] -= quantity
-                            : (agreementType == "RETURN" || agreementType == "CANCEL")
+                            : (agreementType == "RETURN" ||
+                                    agreementType == "CANCEL")
                                 ? product['sale']['return'] += quantity
                                 : null;
                   }
@@ -287,19 +301,19 @@ class AdminProvider with ChangeNotifier {
       };
 
       results['fiveGallonBottle']['total'] =
-      results['fiveGallonBottle']['deposit']['total'];
+          results['fiveGallonBottle']['deposit']['total'];
       results['fiveGallonBottle']['totalFiveGallon'] = totalFiveGallon;
 
       double totalProductsAmount = 0.0;
       double totalProductsCount = 0.0;
 
       results['products'].forEach((_, product) {
-        product['facility']['net'] = (product['facility']['issued'] ?? 0.0) - (product['facility']['return'] ?? 0.0);
-        product['sale']['net'] =
-            (product['sale']['issued'] ?? 0.0) - (product['sale']['return'] ?? 0.0);
+        product['facility']['net'] = (product['facility']['issued'] ?? 0.0) -
+            (product['facility']['return'] ?? 0.0);
+        product['sale']['net'] = (product['sale']['issued'] ?? 0.0) -
+            (product['sale']['return'] ?? 0.0);
 
-        product['total'] =
-            product['sale']['net'] * (product['price'] ?? 0.0);
+        product['total'] = product['sale']['net'] * (product['price'] ?? 0.0);
         product['totalCount'] =
             product['sale']['net'] + product['facility']['net'];
 
@@ -311,7 +325,6 @@ class AdminProvider with ChangeNotifier {
       results['productsCount'] = totalProductsCount;
 
       inHandProductData = results;
-
     } catch (e) {
       print('Error fetching inHandProducts: $e');
       inHandProductData = {};
@@ -511,7 +524,8 @@ class AdminProvider with ChangeNotifier {
 
     if (picked != null) {
       // Set time to start of the selected day (00:00:00)
-      _fromDate = DateTime(picked.year, picked.month, picked.day, 0, 0, 0, 0, 0);
+      _fromDate =
+          DateTime(picked.year, picked.month, picked.day, 0, 0, 0, 0, 0);
       notifyListeners();
     }
   }
@@ -526,7 +540,8 @@ class AdminProvider with ChangeNotifier {
 
     if (picked != null) {
       // Set time to end of the selected day (23:59:59)
-      _toDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999, 999);
+      _toDate =
+          DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999, 999);
       notifyListeners();
     }
   }
@@ -579,7 +594,9 @@ class AdminProvider with ChangeNotifier {
   DateTime? selectedFromDateMA;
   DateTime? selectedToDateMA;
 
-  Future<void> selectFromDateMA(BuildContext context,) async {
+  Future<void> selectFromDateMA(
+    BuildContext context,
+  ) async {
     final dateProvider = Provider.of<AdminProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -592,7 +609,9 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> selectToDateMA(BuildContext context,) async {
+  Future<void> selectToDateMA(
+    BuildContext context,
+  ) async {
     final dateProvider = Provider.of<AdminProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -623,7 +642,7 @@ class AdminProvider with ChangeNotifier {
   int originalFiveGallonFacilityAd = 0;
   int currentFiveGallonDepositAd = 0;
   int currentFiveGallonFacilityAd = 0;
-  
+
   List<pm.ProductModel> currentProductsAd = [];
   double customerBottlePriceAd = 0;
   Map<String, int> originalProductsMapAd = {};
@@ -631,7 +650,7 @@ class AdminProvider with ChangeNotifier {
   Map<String, CouponModel> customerCouponsAd = {};
   Map<String, Map<String, int>> originalCouponsMapAd = {};
   bool isLoadingCouponsAd = false;
-  
+
   List<CouponModel> availableCouponsAd = [];
   bool isLoadingAvailableCouponsAd = false;
 
@@ -675,7 +694,8 @@ class AdminProvider with ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .get();
 
-      availableCouponsAd = query.docs.map((doc) => CouponModel.fromMap(doc.data())).toList();
+      availableCouponsAd =
+          query.docs.map((doc) => CouponModel.fromMap(doc.data())).toList();
     } catch (e) {
       debugPrint("Error fetching available coupons: $e");
     } finally {
@@ -704,7 +724,8 @@ class AdminProvider with ChangeNotifier {
         final original = originalCouponsMapAd[coupon.couponId];
         if (original != null) {
           // Existed before — add on top of ORIGINAL values
-          customerCouponsAd[coupon.couponId] = customerCouponsAd[coupon.couponId]!.copyWith(
+          customerCouponsAd[coupon.couponId] =
+              customerCouponsAd[coupon.couponId]!.copyWith(
             currentStock: original["STOCK"]!.toInt() + coupon.leafCount.toInt(),
             totalLeaf: original["LEAF"]!.toInt() + coupon.leafCount.toInt(),
           );
@@ -720,7 +741,8 @@ class AdminProvider with ChangeNotifier {
         final original = originalCouponsMapAd[coupon.couponId];
         if (original != null) {
           // Restore to original
-          customerCouponsAd[coupon.couponId] = customerCouponsAd[coupon.couponId]!.copyWith(
+          customerCouponsAd[coupon.couponId] =
+              customerCouponsAd[coupon.couponId]!.copyWith(
             currentStock: original["STOCK"]!.toInt(),
             totalLeaf: original["LEAF"]!.toInt(),
           );
@@ -733,6 +755,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void incrementCouponAd(String couponId) {
     if (customerCouponsAd.containsKey(couponId)) {
       final coupon = customerCouponsAd[couponId]!;
@@ -795,10 +818,11 @@ class AdminProvider with ChangeNotifier {
   //   await fetchAvailableCouponsAd(customerData.regionId);
   // }
 
-    Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
+  Future<void> initializeAgreementAd(CustomerDetailsModel customerData) async {
     originalFiveGallonDepositAd = customerData.fiveGallonBottle.deposit.toInt();
-    originalFiveGallonFacilityAd =
-        (customerData.fiveGallonBottle.facility + (customerData.approvedFocBottles ?? 0)).toInt();
+    originalFiveGallonFacilityAd = (customerData.fiveGallonBottle.facility +
+            (customerData.approvedFocBottles ?? 0))
+        .toInt();
     customerBottlePriceAd = customerData.customerPrice;
 
     currentFiveGallonDepositAd = originalFiveGallonDepositAd;
@@ -813,12 +837,12 @@ class AdminProvider with ChangeNotifier {
       final prod = p as ProductsModel;
 
       final isSale = prod.plans.isEmpty || prod.plans == 'Sale';
-      final saleQty    = isSale ? prod.quantity : 0;
+      final saleQty = isSale ? prod.quantity : 0;
       final facilityQty = isSale ? 0 : prod.quantity;
 
       if (mergedMap.containsKey(prod.productId)) {
         final existing = mergedMap[prod.productId]!;
-        existing.salesQty    += saleQty;
+        existing.salesQty += saleQty;
         existing.facilityQty += facilityQty;
 
         // Accumulate original qty
@@ -826,7 +850,8 @@ class AdminProvider with ChangeNotifier {
             (originalProductsMapAd[prod.productId] ?? 0) + prod.quantity;
       } else {
         originalProductsMapAd[prod.productId] = prod.quantity;
-        originalProductsPlanMapAd[prod.productId] = isSale ? 'Sale' : prod.plans;
+        originalProductsPlanMapAd[prod.productId] =
+            isSale ? 'Sale' : prod.plans;
 
         mergedMap[prod.productId] = pm.ProductModel(
           prod.productId,
@@ -844,8 +869,8 @@ class AdminProvider with ChangeNotifier {
           TextEditingController(),
           prod.price,
           prod.returnProductId,
-          prod.approvalStatus ??'',
-          prod.focApprovalStatus ??'',
+          prod.approvalStatus ?? '',
+          prod.focApprovalStatus ?? '',
           0.0,
           salesQty: saleQty,
           facilityQty: facilityQty,
@@ -928,7 +953,6 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
   void incrementAdProductSaleQty(pm.ProductModel item) {
     item.salesQty++;
     notifyListeners();
@@ -998,8 +1022,10 @@ class AdminProvider with ChangeNotifier {
   //   }
   //   notifyListeners();
   // }
-  void addExtraProductAd(ProductClass product, CustomerDetailsModel customerData) {
-    int index = currentProductsAd.indexWhere((element) => element.productId == product.productId);
+  void addExtraProductAd(
+      ProductClass product, CustomerDetailsModel customerData) {
+    int index = currentProductsAd
+        .indexWhere((element) => element.productId == product.productId);
     if (index != -1) {
       currentProductsAd[index].salesQty++;
     } else {
@@ -1034,9 +1060,10 @@ class AdminProvider with ChangeNotifier {
     double total = 0;
     // Extra Five Gallon Deposit
     if (currentFiveGallonDepositAd > originalFiveGallonDepositAd) {
-      total += (currentFiveGallonDepositAd - originalFiveGallonDepositAd) * customerBottlePriceAd;
+      total += (currentFiveGallonDepositAd - originalFiveGallonDepositAd) *
+          customerBottlePriceAd;
     }
-    
+
     for (var item in currentProductsAd) {
       int initialQty = originalProductsMapAd[item.productId] ?? 0;
       if (item.salesCount > initialQty) {
@@ -1046,7 +1073,6 @@ class AdminProvider with ChangeNotifier {
     }
     return total;
   }
-
 
   bool updateAgreementLoader = false;
 
@@ -1483,7 +1509,8 @@ class AdminProvider with ChangeNotifier {
 //     updateAgreementLoader = false;
 //     notifyListeners();
 //   }
-  Future<void> submitUnifiedAgreementAd(BuildContext context, {
+  Future<void> submitUnifiedAgreementAd(
+    BuildContext context, {
     required CustomerDetailsModel customerData,
     String? phoneOrderId,
   }) async {
@@ -1497,8 +1524,14 @@ class AdminProvider with ChangeNotifier {
 
       // 1. Identify Extra items
       Map<String, dynamic> extraProducts = {};
-      int extraDeposit = (currentFiveGallonDepositAd > originalFiveGallonDepositAd) ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd) : 0;
-      int extraFacility = (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd) ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd) : 0;
+      int extraDeposit =
+          (currentFiveGallonDepositAd > originalFiveGallonDepositAd)
+              ? (currentFiveGallonDepositAd - originalFiveGallonDepositAd)
+              : 0;
+      int extraFacility =
+          (currentFiveGallonFacilityAd > originalFiveGallonFacilityAd)
+              ? (currentFiveGallonFacilityAd - originalFiveGallonFacilityAd)
+              : 0;
       double extraAmount = 0;
 
       // Calculate extra amount for bottles (if applicable)
@@ -1546,8 +1579,14 @@ class AdminProvider with ChangeNotifier {
 
       // 2. Identify Cancel items
       Map<String, dynamic> cancelProducts = {};
-      int cancelDeposit = (currentFiveGallonDepositAd < originalFiveGallonDepositAd) ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd) : 0;
-      int cancelFacility = (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd) ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd) : 0;
+      int cancelDeposit =
+          (currentFiveGallonDepositAd < originalFiveGallonDepositAd)
+              ? (originalFiveGallonDepositAd - currentFiveGallonDepositAd)
+              : 0;
+      int cancelFacility =
+          (currentFiveGallonFacilityAd < originalFiveGallonFacilityAd)
+              ? (originalFiveGallonFacilityAd - currentFiveGallonFacilityAd)
+              : 0;
       int cancelBottlesTotal = cancelDeposit + cancelFacility;
       double cancelAmount = 0;
 
@@ -1567,9 +1606,15 @@ class AdminProvider with ChangeNotifier {
         }
       }
       final SharedPreferences pref = await SharedPreferences.getInstance();
-       String? adminPhone = pref.getString("adminPhone",);
-       String? adminName = pref.getString('adminName',);
-       String? adminId = pref.getString('adminId',);
+      String? adminPhone = pref.getString(
+        "adminPhone",
+      );
+      String? adminName = pref.getString(
+        'adminName',
+      );
+      String? adminId = pref.getString(
+        'adminId',
+      );
       // 3. Submit Extra Agreement if any
       if (extraDeposit > 0 || extraFacility > 0 || extraProducts.isNotEmpty) {
         String docId = timestamp;
@@ -1629,7 +1674,8 @@ class AdminProvider with ChangeNotifier {
       bool productsChanged = false;
       for (var item in currentProductsAd) {
         int initialQty = originalProductsMapAd[item.productId] ?? 0;
-        String initialPlan = originalProductsPlanMapAd[item.productId] ?? 'Sale';
+        String initialPlan =
+            originalProductsPlanMapAd[item.productId] ?? 'Sale';
         if (item.salesCount != initialQty || item.plans != initialPlan) {
           productsChanged = true;
           break;
@@ -1641,7 +1687,6 @@ class AdminProvider with ChangeNotifier {
           productsChanged ||
           couponsChanged ||
           availableCouponsAd.any((c) => c.isSelected ?? false)) {
-
         // 5. ALSO Update the CUSTOMERS document to keep it in sync
         // Map<String, dynamic> updatedProductsMap = {};
         // for (var p in currentProductsAd) {
@@ -1775,11 +1820,13 @@ class AdminProvider with ChangeNotifier {
           }
         }
         // 7. Purchase new coupons
-        final selectedNewCoupons = availableCouponsAd.where((c) => c.isSelected ?? false).toList();
+        final selectedNewCoupons =
+            availableCouponsAd.where((c) => c.isSelected ?? false).toList();
         if (selectedNewCoupons.isNotEmpty) {
           for (var coupon in selectedNewCoupons) {
             Map<String, dynamic> couponDataToStore = {
-              'BOTTLE_COUNT': coupon.leafCount, // Assuming 1 leaf = 1 bottle for these books
+              'BOTTLE_COUNT': coupon
+                  .leafCount, // Assuming 1 leaf = 1 bottle for these books
               'COUPON_ID': coupon.couponId,
               'IMAGE_URL': coupon.imageUrl,
               'COUPON_PRICE': coupon.price,
@@ -1832,7 +1879,10 @@ class AdminProvider with ChangeNotifier {
               "ADDED_TIME": FieldValue.serverTimestamp(),
               "STATUS": "COMPLETED",
             };
-            await db.collection("COUPON_PURCHASE_DETAILS").doc(purchaseId).set(purchaseMap);
+            await db
+                .collection("COUPON_PURCHASE_DETAILS")
+                .doc(purchaseId)
+                .set(purchaseMap);
           }
         }
 
@@ -1842,19 +1892,25 @@ class AdminProvider with ChangeNotifier {
         await fetchInHandProducts(customerData.customerId);
 
         await db.collection("CUSTOMERS").doc(customerData.customerId).update({
-          "DSR_BOTTLES": currentFiveGallonDepositAd + currentFiveGallonFacilityAd,
+          "DSR_BOTTLES":
+              currentFiveGallonDepositAd + currentFiveGallonFacilityAd,
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": currentFiveGallonDepositAd,
             "FACILITY": currentFiveGallonFacilityAd,
-            "TOTAL_PRICE": (currentFiveGallonDepositAd + currentFiveGallonFacilityAd) * customerBottlePriceAd,
-            "TOTAL_COUNT": (currentFiveGallonDepositAd + currentFiveGallonFacilityAd).toDouble(),
+            "TOTAL_PRICE":
+                (currentFiveGallonDepositAd + currentFiveGallonFacilityAd) *
+                    customerBottlePriceAd,
+            "TOTAL_COUNT":
+                (currentFiveGallonDepositAd + currentFiveGallonFacilityAd)
+                    .toDouble(),
             "DEPOSIT_PRICE": customerBottlePriceAd,
           },
           "PRODUCTS": updatedProductsMap,
           "inHandProducts": {
             ...inHandProductData,
             // "products": inHandProductsProducts,
-          },          "UPDATED_AT": FieldValue.serverTimestamp(),
+          },
+          "UPDATED_AT": FieldValue.serverTimestamp(),
         });
 
         // 8. Log the update to UPDATE_AGREEMENTS
@@ -1871,7 +1927,8 @@ class AdminProvider with ChangeNotifier {
           "BUILDING_NUMBER": customerData.buildingNumber,
           "DND_STATUS": customerData.dndStatus,
           "RECENTLY_ADDED": "NO",
-          "VACATION_STATUS": customerData.vacationRemarks.isNotEmpty ? "YES" : "NO",
+          "VACATION_STATUS":
+              customerData.vacationRemarks.isNotEmpty ? "YES" : "NO",
           "ENQUIRY_STATUS": "COMPLETED",
           "FOLLOWUP_STATUS": "COMPLETED",
           "ROOM_NUMBER": customerData.roomNumber,
@@ -1904,7 +1961,10 @@ class AdminProvider with ChangeNotifier {
           "COUPON_DATA": customerData.coupons,
           "UPDATED_AT": FieldValue.serverTimestamp(),
         };
-        await db.collection("UPDATE_AGREEMENTS").doc(updateDocId).set(updateHistoryMap);
+        await db
+            .collection("UPDATE_AGREEMENTS")
+            .doc(updateDocId)
+            .set(updateHistoryMap);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -1919,7 +1979,6 @@ class AdminProvider with ChangeNotifier {
               content: Text('No changes detected')),
         );
       }
-
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to update agreement: $e')),
@@ -1954,7 +2013,6 @@ class AdminProvider with ChangeNotifier {
       'section': section,
     };
   }
-
 
   ///increment / decrement count
 
@@ -2122,8 +2180,7 @@ class AdminProvider with ChangeNotifier {
   bool isAddingRegion = false;
 
   Future<void> addRegionsForAdmin(
-      BuildContext context, String from, String oldId)
-  async {
+      BuildContext context, String from, String oldId) async {
     try {
       isAddingRegion = true;
 
@@ -2394,8 +2451,7 @@ class AdminProvider with ChangeNotifier {
   /// Delete region
   bool isDeletingRegion = false;
   Future<void> deleteRegionForAdmin(
-      BuildContext context, String regionId)
-  async {
+      BuildContext context, String regionId) async {
     try {
       isDeletingRegion = true;
       notifyListeners();
@@ -2500,9 +2556,11 @@ class AdminProvider with ChangeNotifier {
   TextEditingController customerNameController = TextEditingController();
   bool isLoadingCustomer = false;
 
-  Future<void> addCustomerType(BuildContext context, String from, String oldId) async {
+  Future<void> addCustomerType(
+      BuildContext context, String from, String oldId) async {
     bool isNew = from == "NEW";
-    String id = isNew ? DateTime.now().microsecondsSinceEpoch.toString() : oldId;
+    String id =
+        isNew ? DateTime.now().microsecondsSinceEpoch.toString() : oldId;
 
     try {
       // Show loader
@@ -2520,7 +2578,10 @@ class AdminProvider with ChangeNotifier {
       };
 
       // Save or update Firestore document
-      await db.collection("CUSTOMER_TYPES").doc(id).set(custType, SetOptions(merge: true));
+      await db
+          .collection("CUSTOMER_TYPES")
+          .doc(id)
+          .set(custType, SetOptions(merge: true));
 
       // If editing, log the changes
       if (!isNew) {
@@ -2564,7 +2625,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   ///get customer types
   List<CustomerTypeModel> customerTypeList = [];
@@ -2634,7 +2694,6 @@ class AdminProvider with ChangeNotifier {
   void editCustomerType(CustomerTypeModel item) {
     customerNameController.text = item.custName;
     editingCustomerId = item.custId;
-
   }
 
   ///Supplier------------------------------------------------------------
@@ -2701,7 +2760,6 @@ class AdminProvider with ChangeNotifier {
       },
     );
   }
-
 
   ///clear suppliers
   void clearSupplierForAdmin() {
@@ -2905,11 +2963,49 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  Future<void> loadLocationsForRouteTo(String route) async {
+    if (route.isEmpty) return;
+
+    try {
+      print("Loading locations for route To: $route");
+
+      var value = await db
+          .collection("LOCATIONS")
+          .where("LOCATION_ROUTE", isEqualTo: route)
+          .get();
+
+      locationDetailsListTo.clear();
+
+      for (var element in value.docs) {
+        Map<String, dynamic> loc = element.data();
+        DateTime? createdDate;
+        if (loc["ADDED_DATE"] is Timestamp) {
+          createdDate = (loc["ADDED_DATE"] as Timestamp).toDate();
+        } else if (loc["ADDED_DATE"] is String) {
+          createdDate = DateTime.tryParse(loc["ADDED_DATE"]);
+        }
+        locationDetailsListTo.add(LocationsModel(
+            element.id,
+            loc["LOCATION_NAME"].toString(),
+            loc["LOCATION_REGION"].toString(),
+            loc["LOCATION_REGION_ID"].toString(),
+            loc["LOCATION_ROUTE_ID"].toString(),
+            loc["LOCATION_ROUTE"].toString(),
+            createdDate));
+      }
+
+      print(
+          "LoadedTo ${locationDetailsListTo.length} locations for route $route");
+      notifyListeners();
+    } catch (e) {
+      print("Error loading locations for route To: $e");
+    }
+  }
+
   TextEditingController locationNameController = TextEditingController();
   bool isLoadingAddLocation = false;
   Future<void> addLocationsForAdmin(
-      BuildContext context, String from, String oldId, String addedBy)
-  async {
+      BuildContext context, String from, String oldId, String addedBy) async {
     try {
       isLoadingAddLocation = true;
       notifyListeners();
@@ -3281,10 +3377,10 @@ class AdminProvider with ChangeNotifier {
   void setSelectedLocRegions(String region, BuildContext context) {
     _selectedRegions = region;
     filteredRoutes = getRouteNumbers(context, region);
-    _selectedRouteNoForReport="";    if (kDebugMode) {
+    _selectedRouteNoForReport = "";
+    if (kDebugMode) {
       print(_selectedRegions + "region name");
       print(filteredLocationsModelList.length.toString() + "countddd name");
-
     }
     notifyListeners();
   }
@@ -3450,6 +3546,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void editLocationForAdmin(String locId) async {
     final value = await db.collection("LOCATIONS").doc(locId).get();
 
@@ -4416,7 +4513,7 @@ class AdminProvider with ChangeNotifier {
         ),
       );
       // fetchAdminRoutes();
-      fetchStaffData(regionId,routeNo);
+      fetchStaffData(regionId, routeNo);
       finish(context);
 
       isStaffLoading = false;
@@ -4711,10 +4808,10 @@ class AdminProvider with ChangeNotifier {
       }
 
       final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
-      results[1] as QuerySnapshot<Map<String, dynamic>>;
+          results[1] as QuerySnapshot<Map<String, dynamic>>;
 
       final QuerySnapshot<Map<String, dynamic>> couponsSnapshot =
-      results[2] as QuerySnapshot<Map<String, dynamic>>;
+          results[2] as QuerySnapshot<Map<String, dynamic>>;
 
       // Bottle product IDs
       String filledBottleId = '';
@@ -4764,10 +4861,10 @@ class AdminProvider with ChangeNotifier {
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
           "STAFF_REGION_UPPERCASE":
-          _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+              _selectedRegion.toUpperCase().replaceAll(' ', '_'),
           "STAFF_ROUTE": _selectedRoutes,
           "STAFF_ROUTE_LOWERCASE":
-          _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
           "STAFF_ROUTE_ID": selectedRouteIds,
         });
       }
@@ -4841,7 +4938,8 @@ class AdminProvider with ChangeNotifier {
             currentOps = 0;
           }
 
-          final productDocRef = stockDocRef.collection('PRODUCTS').doc(productId);
+          final productDocRef =
+              stockDocRef.collection('PRODUCTS').doc(productId);
           currentBatch.set(
               productDocRef,
               {
@@ -4903,6 +5001,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   List<String> generateSearchKeywords(
     String name,
     String phone,
@@ -5252,7 +5351,8 @@ class AdminProvider with ChangeNotifier {
 
       String fileName = DateTime.now().millisecondsSinceEpoch.toString();
       SettableMetadata metadata = SettableMetadata(contentType: 'image/jpeg');
-      Reference ref = FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+      Reference ref =
+          FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(selectedStaffImage!, metadata);
       TaskSnapshot taskSnapshot = await uploadTask;
@@ -5264,7 +5364,6 @@ class AdminProvider with ChangeNotifier {
       return ""; // ✅ Return empty string if any issue (don’t throw)
     }
   }
-
 
   // Update Staff Image
   // Future<void> updateStaffImage(String staffId) async {
@@ -5750,8 +5849,7 @@ class AdminProvider with ChangeNotifier {
         staffRole: selectedStaffRole,
         regionId: selectedRegionId,
         status: selectedStatuss,
-        staffRoute: _selectedRouteNoForReport
-    );
+        staffRoute: _selectedRouteNoForReport);
     notifyListeners();
   }
 
@@ -5808,7 +5906,8 @@ class AdminProvider with ChangeNotifier {
       countQuery = _applyFilters(countQuery);
 
       // get total count for filtered results ✅
-      final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
       staffDocCount = snapshotCount.count!;
 
       // first page
@@ -5871,21 +5970,21 @@ class AdminProvider with ChangeNotifier {
     return query;
   }
 
-
   void staffClear() {
-    _selectedIndex=0;
+    _selectedIndex = 0;
     searchStaffController.clear();
     fetchStaffDetails();
     notifyListeners();
   }
+
   Future<void> downloadFilteredStaffReportAsExcel(
       List<StaffDetailsClass> staffListForExcel) async {
     final excel = Excel.createExcel();
     final sheet = excel['Sheet1'];
 
     // Title
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Staff Report';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Staff Report';
 
     // // Filters shown in excel
     // sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
@@ -5907,8 +6006,9 @@ class AdminProvider with ChangeNotifier {
     ];
 
     for (var i = 0; i < headers.length; i++) {
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value =
-      headers[i];
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
     }
 
     // Staff Data
@@ -5922,9 +6022,7 @@ class AdminProvider with ChangeNotifier {
 
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = staff.addedDate != null
-          ? staff.addedDate
-          : '';
+          .value = staff.addedDate != null ? staff.addedDate : '';
 
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
@@ -5962,8 +6060,9 @@ class AdminProvider with ChangeNotifier {
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([bytes],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         final url = html.Url.createObjectUrlFromBlob(blob);
         final anchor = html.AnchorElement(href: url)
           ..setAttribute("download", "staff_report.xlsx")
@@ -6116,11 +6215,12 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-
   /// Filter change handler
   void onFilterChanged(
-      {String? newRegionId, String? newStaffRole, String? newStatus,String?route}) {
+      {String? newRegionId,
+      String? newStaffRole,
+      String? newStatus,
+      String? route}) {
     if (newRegionId != null) selectedRegionId = newRegionId;
     if (newStaffRole != null) selectedStaffRole = newStaffRole;
     if (newStatus != null) selectedStatuss = newStatus;
@@ -6265,9 +6365,6 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
-
-
   Future<void> downloadFilteredStaffAsExcel() async {
     final excel = Excel.createExcel();
     final sheet = excel['Staff_Report'];
@@ -6410,9 +6507,6 @@ class AdminProvider with ChangeNotifier {
   //   }
   // }
 
-
-
-
   Future<void> _fetchAllFilterCounts() async {
     try {
       await _getAvailableFilters();
@@ -6497,7 +6591,7 @@ class AdminProvider with ChangeNotifier {
   String get selectedRegionName => _selectedRegionName;
 
   void setSelectedRegion(String? regionName) {
-    _selectedRouteNoForReport="";
+    _selectedRouteNoForReport = "";
     _selectedRegionName = regionName ?? "All";
     notifyListeners();
   }
@@ -6617,11 +6711,6 @@ class AdminProvider with ChangeNotifier {
   //   }
   // }
   ///
-
-
-
-
-
 
   // Employee Tab...........
   String? _selectedEmployee = "All"; // default
@@ -6750,7 +6839,9 @@ class AdminProvider with ChangeNotifier {
     selectedRegionForDSR = region;
     notifyListeners();
   }
+
   bool isDSRLoading = false;
+
   ///dsr clearence
 
   int dsrClearancePageSize = 10;
@@ -6767,9 +6858,10 @@ class AdminProvider with ChangeNotifier {
       List<DsrClearanceRequestsModelForAdmin> results) {
     dsrClearanceRequestsListAdmin = results;
     filterDsrClearanceRequestsListAdmin =
-    List<DsrClearanceRequestsModelForAdmin>.from(results);
+        List<DsrClearanceRequestsModelForAdmin>.from(results);
     notifyListeners();
   }
+
   bool hasActiveDsrClearanceFilters({
     String? queryText,
     String? regionQuery,
@@ -6785,6 +6877,7 @@ class AdminProvider with ChangeNotifier {
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+
   Future<void> fetchInitialDsrClearance({
     String? queryText,
     String? regionQuery,
@@ -6835,14 +6928,15 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> fetchDsrClearanceAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? statusQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingAlgoliaForDsrClearance) return;
 
     if (pageIndex < 0 || pageIndex >= dsrClearanceTotalPages) return;
@@ -6860,7 +6954,6 @@ class AdminProvider with ChangeNotifier {
         toDate: toDate,
       );
 
-
       dsrClearanceCurrentPageIndex = pageIndex;
 
       _processFetchedDataForDsrClearance(results);
@@ -6871,6 +6964,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   static final SearchClient _dsrClearanceClient = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: '3bcd351950942b0e9a651040b7cb2a11',
@@ -6888,8 +6982,9 @@ class AdminProvider with ChangeNotifier {
         // 'REGION_ID': (regionQuery == null || regionQuery == "Region")
         //     ? null
         //     : regionQuery,
-        'STATUS':
-        (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
+        'STATUS': (statusQuery == null || statusQuery == "Status")
+            ? null
+            : statusQuery,
       };
 
       List<String> filtersList = [];
@@ -6906,6 +7001,7 @@ class AdminProvider with ChangeNotifier {
           filtersList.add('REGION_ID:"$regionQuery"');
         }
       }
+
       /// Date Filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
@@ -6940,24 +7036,24 @@ class AdminProvider with ChangeNotifier {
 
       return hits
           .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
-          Map<String, dynamic>.from(hit as Map)))
+              Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e) {
       print("Algolia search error dsr clearance: $e");
       return [];
     }
   }
+
   void clearDsrClearanceFilters() {
     dsrClearanceSearchQuery.clear();
     selectedRegionForDSR = "All";
-    _toDate=null;
-    _fromDate=null;
+    _toDate = null;
+    _fromDate = null;
     selectedDsrStatus = "REQUESTED";
-
-
 
     notifyListeners();
   }
+
   Future<List<DsrClearanceRequestsModelForAdmin>> fetchAllDsrClearanceForExcel({
     String? queryText,
     String? regionQuery,
@@ -6965,14 +7061,12 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-
     List<DsrClearanceRequestsModelForAdmin> allData = [];
 
     int page = 0;
     bool hasMore = true;
 
     while (hasMore) {
-
       final results = await searchAllDsrClearance(
         queryText: queryText,
         regionQuery: regionQuery,
@@ -6995,6 +7089,7 @@ class AdminProvider with ChangeNotifier {
 
     return allData;
   }
+
   Future<void> exportAllDsrClearanceExcel({
     String? queryText,
     String? regionQuery,
@@ -7002,11 +7097,10 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-
     print("Fetching all data for Excel...");
 
     List<DsrClearanceRequestsModelForAdmin> allData =
-    await fetchAllDsrClearanceForExcel(
+        await fetchAllDsrClearanceForExcel(
       queryText: queryText,
       regionQuery: regionQuery,
       statusQuery: statusQuery,
@@ -7017,10 +7111,8 @@ class AdminProvider with ChangeNotifier {
     await generateDsrClearanceExcel(allData);
   }
 
-
   Future<void> generateDsrClearanceExcel(
       List<DsrClearanceRequestsModelForAdmin> list) async {
-
     var excel = excelLib.Excel.createExcel();
     excelLib.Sheet sheet = excel['Sheet1'];
 
@@ -7053,7 +7145,6 @@ class AdminProvider with ChangeNotifier {
 
     /// HEADER STYLE
     for (int i = 0; i < headers.length; i++) {
-
       var cell = sheet.cell(
         excelLib.CellIndex.indexByColumnRow(
           columnIndex: i,
@@ -7098,13 +7189,8 @@ class AdminProvider with ChangeNotifier {
     html.Url.revokeObjectUrl(url);
   }
 
-
-
-
-
   Future<void> generateDsrClearancePdf(
       List<DsrClearanceRequestsModelForAdmin> list) async {
-
     final pdf = pw.Document();
 
     /// HEADERS
@@ -7136,11 +7222,9 @@ class AdminProvider with ChangeNotifier {
 
     pdf.addPage(
       pw.MultiPage(
-
         pageFormat: PdfPageFormat.a3.landscape,
         build: (context) {
           return [
-
             pw.Text(
               "DSR Clearance Report",
               style: pw.TextStyle(
@@ -7148,9 +7232,7 @@ class AdminProvider with ChangeNotifier {
                 fontWeight: pw.FontWeight.bold,
               ),
             ),
-
             pw.SizedBox(height: 20),
-
             pw.Table.fromTextArray(
               headers: headers,
               data: rows,
@@ -7184,20 +7266,18 @@ class AdminProvider with ChangeNotifier {
 
     html.Url.revokeObjectUrl(url);
   }
+
   List<List<String>> convertCustomerReportToRows(
       List<DsrClearanceRequestsModelForAdmin> reports) {
-
     List<List<String>> rows = [];
 
-    int sl = 1;   // SERIAL NUMBER
+    int sl = 1; // SERIAL NUMBER
 
     for (var report in reports) {
-
       List<List<String>> productRows = [];
 
       /// FIVE GALLON BOTTLE
       if (report.fiveGallonBottle.isNotEmpty) {
-
         if ((report.fiveGallonBottle["FACILITY"] ?? 0) > 0) {
           productRows.add([
             "Five Gallon Bottle (Facility)",
@@ -7225,10 +7305,8 @@ class AdminProvider with ChangeNotifier {
 
       /// PRODUCTS
       report.products.forEach((key, value) {
-        productRows.add([
-          value["NAME"].toString(),
-          value["QUANTITY"].toString()
-        ]);
+        productRows
+            .add([value["NAME"].toString(), value["QUANTITY"].toString()]);
       });
 
       if (productRows.isEmpty) {
@@ -7238,11 +7316,9 @@ class AdminProvider with ChangeNotifier {
       String serviceDay = report.serviceDay.join(",");
 
       for (int i = 0; i < productRows.length; i++) {
-
         if (i == 0) {
-
           rows.add([
-            sl.toString(),   // SERIAL NUMBER HERE
+            sl.toString(), // SERIAL NUMBER HERE
             report.region,
             report.routeNumber,
             report.executiveName,
@@ -7264,12 +7340,27 @@ class AdminProvider with ChangeNotifier {
             productRows[i][1],
           ]);
 
-          sl++;   // increase only once per customer
-
+          sl++; // increase only once per customer
         } else {
-
           rows.add([
-            "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
             productRows[i][0],
             productRows[i][1],
           ]);
@@ -7279,42 +7370,43 @@ class AdminProvider with ChangeNotifier {
 
     return rows;
   }
-///
 
+  ///
 
   sendDsrClearanceRequestFromAdmin(
-      BuildContext context,
-      String docId,
-      String customerId,
-      ) async {
+    BuildContext context,
+    String docId,
+    String customerId,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('adminId') ?? 'Unknown';
     String forwardedByName = prefs.getString('adminName') ?? 'Unknown';
 
     /// 🔹 Get CUSTOMER DATA
     DocumentSnapshot customerDoc =
-    await db.collection("CUSTOMERS").doc(customerId).get();
+        await db.collection("CUSTOMERS").doc(customerId).get();
 
     Map<String, dynamic> updateData = {};
 
     if (customerDoc.exists) {
       Map<String, dynamic> customerData =
-      customerDoc.data() as Map<String, dynamic>;
+          customerDoc.data() as Map<String, dynamic>;
 
       /// FOC
       if (customerData.containsKey("APPROVED_FOC_BOTTLES")) {
-        updateData["APPROVED_FOC_BOTTLES"] = customerData["APPROVED_FOC_BOTTLES"];
+        updateData["APPROVED_FOC_BOTTLES"] =
+            customerData["APPROVED_FOC_BOTTLES"];
       }
 
       /// MFOC
       if (customerData.containsKey("APPROVED_MARKETING_FOC_BOTTLES")) {
-        updateData["APPROVED_MARKETING_FOC_BOTTLES"] = customerData["APPROVED_MARKETING_FOC_BOTTLES"];
+        updateData["APPROVED_MARKETING_FOC_BOTTLES"] =
+            customerData["APPROVED_MARKETING_FOC_BOTTLES"];
       }
 
       /// FIVE GALLON BOTTLE
       if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
-        updateData["FIVE_GALLON_BOTTLE"] =
-        customerData["FIVE_GALLON_BOTTLE"];
+        updateData["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"];
       }
 
       /// PRODUCTS FILTER
@@ -7353,7 +7445,7 @@ class AdminProvider with ChangeNotifier {
 
     /// UI UPDATE
     dsrClearanceRequestsListAdmin.removeWhere(
-          (element) => element.docId == docId,
+      (element) => element.docId == docId,
     );
 
     notifyListeners();
@@ -7575,7 +7667,8 @@ class AdminProvider with ChangeNotifier {
       if (selectedStaffImage != null) {
         finalImageUrl = await uploadStaffImageToFirebase();
       } else {
-        final staffDoc = await db.collection("STAFF_DETAILS").doc(staffId).get();
+        final staffDoc =
+            await db.collection("STAFF_DETAILS").doc(staffId).get();
         if (staffDoc.exists) {
           finalImageUrl = staffDoc["STAFF_IMAGE"];
         }
@@ -9148,11 +9241,11 @@ class AdminProvider with ChangeNotifier {
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
   List<String> allProductsList = [];
-bool productLoading=false;
+  bool productLoading = false;
   Future<void> getAllProducts() async {
     try {
-      if(productLoading)return;
-      productLoading=true;
+      if (productLoading) return;
+      productLoading = true;
       notifyListeners();
       // Clear existing lists
       fiveGallonList.clear();
@@ -9219,7 +9312,7 @@ bool productLoading=false;
             // Existing has image, new doesn't - keep existing
             shouldReplace = false;
           } else if (productTimestamps[productName] != null &&
-                     productTime.isAfter(productTimestamps[productName]!)) {
+              productTime.isAfter(productTimestamps[productName]!)) {
             // Both have images or both don't - keep most recent
             shouldReplace = true;
           }
@@ -9243,7 +9336,7 @@ bool productLoading=false;
           print('Pet Bottle products ${petBottlesList.length}');
         } else if (product.productCategoryName == "Accessories") {
           accessoriesList.add(product);
-        }  else if (product.productCategoryName == "Spare Parts") {
+        } else if (product.productCategoryName == "Spare Parts") {
           spareList.add(product);
         } else if (product.productCategoryName == "Others") {
           othersList.add(product);
@@ -9253,7 +9346,7 @@ bool productLoading=false;
       print('Error fetching products: $e');
       // print('Total products: ${querySnapshot.docs.length}');
     }
-    productLoading=false;
+    productLoading = false;
     notifyListeners();
   }
 
@@ -9269,11 +9362,15 @@ bool productLoading=false;
 
   Set<String> get selectedRegionIdsForProduct => _selectedRegionIdsForProduct;
 
-  bool get isRegionFilterExpandedForProduct => _isRegionFilterExpandedForProduct;
+  bool get isRegionFilterExpandedForProduct =>
+      _isRegionFilterExpandedForProduct;
 
-  List<RegionModel> get selectedRegionsForProduct => _selectedRegionIdsForProduct.isEmpty
-      ? _regionsList
-      : _regionsList.where((r) => _selectedRegionIdsForProduct.contains(r.regionId)).toList();
+  List<RegionModel> get selectedRegionsForProduct =>
+      _selectedRegionIdsForProduct.isEmpty
+          ? _regionsList
+          : _regionsList
+              .where((r) => _selectedRegionIdsForProduct.contains(r.regionId))
+              .toList();
 
   void toggleRegionForProduct(String regionId) {
     if (_selectedRegionIdsForProduct.contains(regionId)) {
@@ -9362,7 +9459,7 @@ bool productLoading=false;
     _regionalControllers.putIfAbsent(
         regionId,
         () => {
-          'waterPrice': TextEditingController(),
+              'waterPrice': TextEditingController(),
               'price': TextEditingController(),
               'discount': TextEditingController(),
               'offerPrice': TextEditingController(),
@@ -9374,30 +9471,30 @@ bool productLoading=false;
     _regionalControllers.putIfAbsent(
         regionId,
         () => {
-          'waterPrice': TextEditingController(),
-
-          'price': TextEditingController(),
+              'waterPrice': TextEditingController(),
+              'price': TextEditingController(),
               'discount': TextEditingController(),
               'offerPrice': TextEditingController(),
             });
     return _regionalControllers[regionId]!['offerPrice']!;
   }
+
   TextEditingController getWaterPriceController(String regionId) {
     // Ensure the map exists
     _regionalControllers.putIfAbsent(
         regionId,
         () => {
-          'waterPrice': TextEditingController(),
-          'price': TextEditingController(),
-          'discount': TextEditingController(),
-          'offerPrice': TextEditingController(),
-        });
-    
+              'waterPrice': TextEditingController(),
+              'price': TextEditingController(),
+              'discount': TextEditingController(),
+              'offerPrice': TextEditingController(),
+            });
+
     // Ensure 'waterPrice' key exists even if map was already created
     if (!_regionalControllers[regionId]!.containsKey('waterPrice')) {
       _regionalControllers[regionId]!['waterPrice'] = TextEditingController();
     }
-    
+
     return _regionalControllers[regionId]!['waterPrice']!;
   }
 
@@ -9413,7 +9510,8 @@ bool productLoading=false;
 
     try {
       final price = double.parse(priceText.replaceAll(RegExp(r'[^0-9.]'), ''));
-      final discount = double.parse(discountText.replaceAll(RegExp(r'[^0-9.]'), ''));
+      final discount =
+          double.parse(discountText.replaceAll(RegExp(r'[^0-9.]'), ''));
       final offerPrice = price - (price * discount / 100);
       getOfferPriceController(regionId).text = offerPrice.toStringAsFixed(2);
     } catch (e) {
@@ -9448,7 +9546,7 @@ bool productLoading=false;
 
   // edit products........
   Future<void> editProductDetails(
-      String productId, String docId,BuildContext context) async {
+      String productId, String docId, BuildContext context) async {
     if (_isUpdating) return; // Prevent multiple calls
     _isUpdating = true;
     notifyListeners();
@@ -9548,45 +9646,51 @@ bool productLoading=false;
         );
       }
       await batch.commit();
-      
+
       // Step 4: Update WATER_PRICE in FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
-      if (_selectedCategoryForProducts == "Five Gallon Bottle" && 
+      if (_selectedCategoryForProducts == "Five Gallon Bottle" &&
           productNameController.text == "Filled Five Gallon Bottle") {
         try {
           WriteBatch waterPriceBatch = db.batch();
           bool hasUpdates = false;
- 
+
           for (var region in _regionsList) {
             final regionName = region.regionName;
-            final waterPriceText = getWaterPriceController(region.regionId).text.trim();
-            
+            final waterPriceText =
+                getWaterPriceController(region.regionId).text.trim();
+
             // Skip if water price is empty
             if (waterPriceText.isEmpty) {
               print("⚠️ Skipping ${regionName}: Water price is empty");
               continue;
             }
-            
+
             double waterPrice = double.tryParse(waterPriceText) ?? 0.0;
-            
+
             if (waterPrice > 0) {
               // Update or create WATER_PRICE in FIVE_GALLON_BOTTLE collection
               // Using set() with merge: true to create document if it doesn't exist
-print(regionName);
-print(waterPrice);
-print("waterPrice124");
-              final regionDocRef = db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
-              waterPriceBatch.set(regionDocRef, {
-                "WATER_PRICE": waterPrice,
-                "REGION": regionName,
-              }, SetOptions(merge: true));
-              
+              print(regionName);
+              print(waterPrice);
+              print("waterPrice124");
+              final regionDocRef =
+                  db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
+              waterPriceBatch.set(
+                  regionDocRef,
+                  {
+                    "WATER_PRICE": waterPrice,
+                    "REGION": regionName,
+                  },
+                  SetOptions(merge: true));
+
               hasUpdates = true;
-              print("✅ Queued update for ${regionName}: WATER_PRICE = $waterPrice");
+              print(
+                  "✅ Queued update for ${regionName}: WATER_PRICE = $waterPrice");
             } else {
               print("⚠️ Skipping ${regionName}: Water price is 0 or invalid");
             }
           }
-          
+
           if (hasUpdates) {
             await waterPriceBatch.commit();
             print("✅ Water prices updated in FIVE_GALLON_BOTTLE collection");
@@ -9598,9 +9702,10 @@ print("waterPrice124");
           print("Stack trace: $stackTrace");
         }
       } else {
-        print("ℹ️ Skipping water price update - Category: ${_selectedCategoryForProducts}, Product: ${productNameController.text}");
+        print(
+            "ℹ️ Skipping water price update - Category: ${_selectedCategoryForProducts}, Product: ${productNameController.text}");
       }
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Product edited successfully!'),
@@ -9874,6 +9979,7 @@ print("waterPrice124");
     showAddProduct = true;
     notifyListeners();
   }
+
   bool showAddCustomer = false;
 
   void showAddCustomerScreen() {
@@ -9978,7 +10084,10 @@ print("waterPrice124");
       complaintCategoryList.insert(0, newComplaint);
       notifyListeners();
 
-      db.collection("COMPLAINT_CATEGORY").doc(id).set(complaintData,SetOptions(merge: true));
+      db
+          .collection("COMPLAINT_CATEGORY")
+          .doc(id)
+          .set(complaintData, SetOptions(merge: true));
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -9991,7 +10100,8 @@ print("waterPrice124");
         ),
       );
     } else {
-      final index = complaintCategoryList.indexWhere((c) => c.complaintId == oldId);
+      final index =
+          complaintCategoryList.indexWhere((c) => c.complaintId == oldId);
       if (index != -1) {
         complaintCategoryList[index] = ComplaintModel(
           complaintCategoryList[index].complaintId,
@@ -10002,14 +10112,22 @@ print("waterPrice124");
       }
 
       // ✅ Update in Firestore
-      db.collection("COMPLAINT_CATEGORY").doc(oldId).set(complaintData, SetOptions(merge: true));
+      db
+          .collection("COMPLAINT_CATEGORY")
+          .doc(oldId)
+          .set(complaintData, SetOptions(merge: true));
 
       // ✅ Log edit
       final log = {
         "EDITED_BY": addedBy,
         "EDITED_TIME": now,
       };
-      db.collection("COMPLAINT_CATEGORY").doc(oldId).collection("LOGS").doc(id).set(log);
+      db
+          .collection("COMPLAINT_CATEGORY")
+          .doc(oldId)
+          .collection("LOGS")
+          .doc(id)
+          .set(log);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -10023,10 +10141,6 @@ print("waterPrice124");
       );
     }
   }
-
-
-
-
 
   ///get complaint category
   List<ComplaintModel> complaintCategoryList = [];
@@ -10060,7 +10174,6 @@ print("waterPrice124");
     }
   }
 
-
   ///clear complaint category
   void clearComplaintCategory() {
     complaintNameController.clear();
@@ -10071,12 +10184,13 @@ print("waterPrice124");
   ///delete complaint category type
 
   Future<void> deleteComplaintCategory(
-      BuildContext context,
-      String complaintId,
-      String addedBy,
-      ) async {
+    BuildContext context,
+    String complaintId,
+    String addedBy,
+  ) async {
     try {
-      complaintCategoryList.removeWhere((item) => item.complaintId == complaintId);
+      complaintCategoryList
+          .removeWhere((item) => item.complaintId == complaintId);
 
       final docRef = db.collection("COMPLAINT_CATEGORY").doc(complaintId);
       final snapshot = await docRef.get();
@@ -10128,8 +10242,6 @@ print("waterPrice124");
     }
   }
 
-
-
   String? selectedComplaintId;
 
   void toggleComplaintSelection(String complaintId) {
@@ -10145,7 +10257,7 @@ print("waterPrice124");
   String? editingComplaintId;
   void editComplaintCategory(ComplaintModel item) {
     complaintNameController.text = item.complaintName;
-    editingComplaintId =item.complaintId;
+    editingComplaintId = item.complaintId;
     notifyListeners();
   }
 
@@ -10568,17 +10680,18 @@ print("waterPrice124");
     }
     notifyListeners();
   }
+
   void setAllJobRoles(List<String> roles) {
     _selectedJobRoleNotification = roles;
     notifyListeners();
   }
+
   void updateJobRoleNotification(String role) {
     if (_jobRoleEditableNotification) {
-
       if (_selectedJobRoleNotification.contains(role)) {
-        _selectedJobRoleNotification.remove(role);     // unselect
+        _selectedJobRoleNotification.remove(role); // unselect
       } else {
-        _selectedJobRoleNotification.add(role);        // select
+        _selectedJobRoleNotification.add(role); // select
       }
 
       _showAllStaffJobRoleNotification = false;
@@ -10588,7 +10701,6 @@ print("waterPrice124");
       notifyListeners();
     }
   }
-
 
   // Region Multiple..........
 
@@ -10808,13 +10920,15 @@ print("waterPrice124");
       for (var element in datas.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
-
-
-        List<String> routesNameForNotification = toStringList(map["NOTIFICATION_ROUTES"]);
-        List<String> routeIdsForNotification   = toStringList(map["NOTIFICATION_ROUTES_ID"]);
-        List<String> regionNameForNotification = toStringList(map["NOTIFICATION_REGION"]);
-        List<String> regionIdsForNotification  = toStringList(map["NOTIFICATION_REGION_ID"]);
-        List<String> jobRoles                  = toStringList(map["NOTIFICATION_JOB_ROLE"]);
+        List<String> routesNameForNotification =
+            toStringList(map["NOTIFICATION_ROUTES"]);
+        List<String> routeIdsForNotification =
+            toStringList(map["NOTIFICATION_ROUTES_ID"]);
+        List<String> regionNameForNotification =
+            toStringList(map["NOTIFICATION_REGION"]);
+        List<String> regionIdsForNotification =
+            toStringList(map["NOTIFICATION_REGION_ID"]);
+        List<String> jobRoles = toStringList(map["NOTIFICATION_JOB_ROLE"]);
 
         String formattedTime = "";
         if (map["NOTIFICATION_ADDED_TIME"] != null) {
@@ -10850,6 +10964,7 @@ print("waterPrice124");
       notifyListeners();
     }
   }
+
   List<String> toStringList(dynamic value) {
     if (value == null) return [];
 
@@ -11090,7 +11205,7 @@ print("waterPrice124");
 
     // Fetch notification data
     var notificationData =
-    await db.collection("NOTIFICATIONS").doc(notificationId).get();
+        await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
     if (notificationData.exists) {
       Map<String, dynamic> notificatios = notificationData.data()!;
@@ -11289,6 +11404,7 @@ print("waterPrice124");
 
   String get selectedEnquiryBy => _selectedEnquiryBy;
   bool isLoadingCustomers = false;
+  bool isUpdatingBulkChange = false;
   String _selectedCityForShowCustomer = 'All';
 
   String get selectedCityForShowCustomer => _selectedCityForShowCustomer;
@@ -11670,7 +11786,7 @@ print("waterPrice124");
     notifyListeners();
   }
 
-  void updateSupplier(String newSupplier,BuildContext context) {
+  void updateSupplier(String newSupplier, BuildContext context) {
     final adWebPro = Provider.of<AdminWebProvider>(context, listen: false);
     _selectedSupplier = newSupplier;
     adWebPro.currentSupplierController.text = newSupplier;
@@ -11687,8 +11803,8 @@ print("waterPrice124");
     notifyListeners();
   }
 
-  void updateCustomerType(String customerType,BuildContext context) {
-  final adWebPro = Provider.of<AdminWebProvider>(context, listen: false);
+  void updateCustomerType(String customerType, BuildContext context) {
+    final adWebPro = Provider.of<AdminWebProvider>(context, listen: false);
     _selectedCustomerType = customerType;
     adWebPro.customerTypeController.text = customerType;
     notifyListeners();
@@ -11882,7 +11998,11 @@ print("waterPrice124");
             customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
             status: data['CUSTOMER_STATUS']?.toString() ?? 'ACTIVE',
             addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
-            serviceDay: data['DELIVERY_DAY'] is List ? List<dynamic>.from(data['DELIVERY_DAY']) : (data['DELIVERY_DAY'] != null ? [data['DELIVERY_DAY'].toString()] : []),
+            serviceDay: data['DELIVERY_DAY'] is List
+                ? List<dynamic>.from(data['DELIVERY_DAY'])
+                : (data['DELIVERY_DAY'] != null
+                    ? [data['DELIVERY_DAY'].toString()]
+                    : []),
             mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
             dsrBottleCount: _toInt(data['DSR_BOTTLES']),
             followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
@@ -12003,11 +12123,11 @@ print("waterPrice124");
     mainProvider.isSameAsMobile = false;
 
     // Reset selected values
-    updateCustomerType('',context);
+    updateCustomerType('', context);
     updateRegionForAddRoute('');
     updateRouteForAddCustomer('');
     updateLocation('');
-    updateSupplier('',context);
+    updateSupplier('', context);
     notifyListeners();
   }
 
@@ -12676,44 +12796,46 @@ print("waterPrice124");
       String mainSubIssue,
       String complaintDetails,
       String fiveGallonId,
-      {Map<String, dynamic>? additionalData, CustomerDetailsModel? customerDataSalesMan})
-  async {
+      {Map<String, dynamic>? additionalData,
+      CustomerDetailsModel? customerDataSalesMan}) async {
     try {
       print("addCustomerComplaint");
       print("hrer1111111");
-    String complaintId =
-        'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
-    String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
-    print("complaintIdSale created: $complaintIdSale");
-    final prefs = await SharedPreferences.getInstance();
+      String complaintId =
+          'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+      String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
+      print("complaintIdSale created: $complaintIdSale");
+      final prefs = await SharedPreferences.getInstance();
 
-    String? userIdSalesMn = prefs.getString('userId');
-    String? region = prefs.getString('region');
-    String? regionId = prefs.getString('regionId');
-    String? jobRole = prefs.getString('job_role');
-    String? section = prefs.getString('section');
-      print("jobroleeeeeeeeeeeeeeeeee"+jobRole!);
+      String? userIdSalesMn = prefs.getString('userId');
+      String? region = prefs.getString('region');
+      String? regionId = prefs.getString('regionId');
+      String? jobRole = prefs.getString('job_role');
+      String? section = prefs.getString('section');
+      print("jobroleeeeeeeeeeeeeeeeee" + jobRole!);
 
-    // Convert selectedComplaints List to String (use first element for comparison)
-    String selectedComplaintsStr = selectedComplaints.isNotEmpty ? selectedComplaints.first : '';
+      // Convert selectedComplaints List to String (use first element for comparison)
+      String selectedComplaintsStr =
+          selectedComplaints.isNotEmpty ? selectedComplaints.first : '';
 
-    // Create the complaint data map
-    Map<String, dynamic> complaintData = {
-      "COMPLAINT_ID": complaintId,
-      "COMPLAINT_TYPES": selectedComplaints,
-      "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement'? bottleType:'',
-      "BOTTLE_COUNT": selectedComplaintsStr == 'Replacement'? bottleCount:'',
-      "MAIN_ISSUE": selectedComplaintsStr != 'Replacement'? bottleType:'',
-      "SUB_ISSUE": selectedComplaintsStr != 'Replacement'?mainSubIssue:'',
-      "COMPLAINT_DETAILS": complaintDetails,
-      "STATUS": "PENDING",
-      "CALL_TYPE_STATUS": "PENDING",
-      "CUSTOMER_ID": userId,
-      "CUSTOMER_NAME": userName,
-      "ADDED_DATE": DateTime.now(),
-      "ADDED_BY": userId,
-          'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
-    };
+      // Create the complaint data map
+      Map<String, dynamic> complaintData = {
+        "COMPLAINT_ID": complaintId,
+        "COMPLAINT_TYPES": selectedComplaints,
+        "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement' ? bottleType : '',
+        "BOTTLE_COUNT":
+            selectedComplaintsStr == 'Replacement' ? bottleCount : '',
+        "MAIN_ISSUE": selectedComplaintsStr != 'Replacement' ? bottleType : '',
+        "SUB_ISSUE": selectedComplaintsStr != 'Replacement' ? mainSubIssue : '',
+        "COMPLAINT_DETAILS": complaintDetails,
+        "STATUS": "PENDING",
+        "CALL_TYPE_STATUS": "PENDING",
+        "CUSTOMER_ID": userId,
+        "CUSTOMER_NAME": userName,
+        "ADDED_DATE": DateTime.now(),
+        "ADDED_BY": userId,
+        'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      };
 
       if (jobRole == "Sales Executive") {
         complaintData['ASSIGNED_EXECUTIVE_STAFF_ID'] = [userIdSalesMn];
@@ -12722,183 +12844,151 @@ print("waterPrice124");
       if (additionalData != null) {
         complaintData.addAll(additionalData);
       }
-    Map<String, dynamic> complaintDataSalesMan = {
-      "COMPLAINT_ID": complaintIdSale,
-      "DOC_ID": complaintIdSale,
-      "CALLED_STATUS":"Pending",
-      "ADDED_BY_ID": userIdSalesMn,
-      "ADDED_BY": jobRole,
-      "REGION_ID": regionId,
-      "CALL_TYPE": selectedComplaintsStr,
-      "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement'? bottleType:'',
-      "BOTTLE_COUNT": selectedComplaintsStr == 'Replacement'? bottleCount:'',
-      "MAIN_ISSUE": selectedComplaintsStr != 'Replacement'? bottleType:'',
-      "SUB_ISSUE": selectedComplaintsStr != 'Replacement'?mainSubIssue:'',
-      "COMPLAINT_DETAILS": complaintDetails,
-      "CALL_TYPE_STATUS": "PENDING",
-      "ADDED_DATE": DateTime.now(),
-      "CREATED_AT": DateTime.now(),
-      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      Map<String, dynamic> complaintDataSalesMan = {
+        "COMPLAINT_ID": complaintIdSale,
+        "DOC_ID": complaintIdSale,
+        "CALLED_STATUS": "Pending",
+        "ADDED_BY_ID": userIdSalesMn,
+        "ADDED_BY": jobRole,
+        "REGION_ID": regionId,
+        "CALL_TYPE": selectedComplaintsStr,
+        "BOTTLE_TYPE": selectedComplaintsStr == 'Replacement' ? bottleType : '',
+        "BOTTLE_COUNT":
+            selectedComplaintsStr == 'Replacement' ? bottleCount : '',
+        "MAIN_ISSUE": selectedComplaintsStr != 'Replacement' ? bottleType : '',
+        "SUB_ISSUE": selectedComplaintsStr != 'Replacement' ? mainSubIssue : '',
+        "COMPLAINT_DETAILS": complaintDetails,
+        "CALL_TYPE_STATUS": "PENDING",
+        "ADDED_DATE": DateTime.now(),
+        "CREATED_AT": DateTime.now(),
+        'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+        "ASSIGNED_ROUTE": customerDataSalesMan?.route ?? '',
+        if (customerDataSalesMan != null) ...{
+          'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
+          'CUSTOMER_NAME': customerDataSalesMan.customerName,
+          'CUSTOMER_ID': customerDataSalesMan.customerId,
+          // 'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers,
+          'BUILDING_NAME': customerDataSalesMan.buildingName,
+          'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
+          'LOCATION': customerDataSalesMan.location,
+          'REGION': customerDataSalesMan.region,
+          'ROUTE_NUMBER': customerDataSalesMan.route,
+          'ROOM_NUMBER': customerDataSalesMan.roomNumber,
+          'MAIN_ROAD': customerDataSalesMan.mainRoad,
+          'LAND_MARK': customerDataSalesMan.landMark,
 
-      "ASSIGNED_ROUTE":customerDataSalesMan?.route??'',
-
-
-      if (customerDataSalesMan != null) ...{
-        'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
-        'CUSTOMER_NAME': customerDataSalesMan.customerName,
-        'CUSTOMER_ID': customerDataSalesMan.customerId,
-        // 'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers,
-        'BUILDING_NAME': customerDataSalesMan.buildingName,
-        'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
-        'LOCATION': customerDataSalesMan.location,
-        'REGION': customerDataSalesMan.region,
-        'ROUTE_NUMBER': customerDataSalesMan.route,
-        'ROOM_NUMBER': customerDataSalesMan.roomNumber,
-        'MAIN_ROAD': customerDataSalesMan.mainRoad,
-        'LAND_MARK': customerDataSalesMan.landMark,
-
-
-        'EMAIL_ID': customerDataSalesMan.email,
-        'STREET_NAME': customerDataSalesMan.streetName,
-        'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber,
-        // 'CUSTOMER_WHATSAPP_NUMBERS': customerDataSalesMan.customerWhatsappNumbers ?? [],
-        'CUSTOMER_PRICE': customerDataSalesMan.customerPrice,
-        'CUSTOMER_STATUS': customerDataSalesMan.customerStatus,
-        'DND_STATUS': customerDataSalesMan.dndStatus,
-        // 'PAYMENT_MODE': customerDataSalesMan.paymentMode,
-        // 'PAYMENT_TYPE': customerDataSalesMan.paymentType,
-        'LATITUDE': customerDataSalesMan.latitude,
-        'LONGITUDE': customerDataSalesMan.longitude,
-        'SECTION': customerDataSalesMan.section,
-        'REMARKS': customerDataSalesMan.remarks,
-        'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
-        'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
-        'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
-        'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
-        'DSR_BOTTLES': customerDataSalesMan.dsrBottles,
-        'CUSTOMER_CATEGORY': customerDataSalesMan.classification,
-      },
-    };
+          'EMAIL_ID': customerDataSalesMan.email,
+          'STREET_NAME': customerDataSalesMan.streetName,
+          'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber,
+          // 'CUSTOMER_WHATSAPP_NUMBERS': customerDataSalesMan.customerWhatsappNumbers ?? [],
+          'CUSTOMER_PRICE': customerDataSalesMan.customerPrice,
+          'CUSTOMER_STATUS': customerDataSalesMan.customerStatus,
+          'DND_STATUS': customerDataSalesMan.dndStatus,
+          // 'PAYMENT_MODE': customerDataSalesMan.paymentMode,
+          // 'PAYMENT_TYPE': customerDataSalesMan.paymentType,
+          'LATITUDE': customerDataSalesMan.latitude,
+          'LONGITUDE': customerDataSalesMan.longitude,
+          'SECTION': customerDataSalesMan.section,
+          'REMARKS': customerDataSalesMan.remarks,
+          'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
+          'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
+          'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
+          'APPROVED_CREDIT_CUSTOMER':
+              customerDataSalesMan.approvedCreditCustomer,
+          'DSR_BOTTLES': customerDataSalesMan.dsrBottles,
+          'CUSTOMER_CATEGORY': customerDataSalesMan.classification,
+        },
+      };
 
       if (jobRole == "Sales Executive") {
         complaintDataSalesMan['ASSIGNED_EXECUTIVE_STAFF_ID'] = [userIdSalesMn];
       }
-    // For specific complaint types, include the appropriate issues lists
-    if (bottleType == 'Water Quality') {
-      complaintData['WATER_QUALITY_ISSUES'] =
-          additionalData?['waterQualityIssues'] ?? [];
-    } else if (bottleType == 'Bottle Quality') {
-      complaintData['BOTTLE_QUALITY_ISSUES'] =
-          additionalData?['bottleQualityIssues'] ?? [];
-    } else if (bottleType == 'Delivery Problems') {
-      complaintData['DELIVERY_PROBLEMS'] =
-          additionalData?['deliveryProblems'] ?? [];
-    } else if (bottleType == 'Salesman Behavior') {
-      complaintData['SALESMAN_BEHAVIOR_ISSUES'] =
-          additionalData?['salesmanBehavior'] ?? [];
-    } else if (bottleType == 'Subscription Issues') {
-      complaintData['SUBSCRIPTION_ISSUES'] =
-          additionalData?['subscriptionIssues'] ?? [];
-    } else if (bottleType == 'Cooler Problems') {
-      complaintData['COOLER_PROBLEMS'] =
-          additionalData?['coolerProblems'] ?? [];
-    } else if (bottleType == 'Bottle Dispenser Issues') {
-      complaintData['BOTTLE_DISPENSER_ISSUES'] =
-          additionalData?['bottleDispenserIssue'] ?? [];
-    }
-
-    // Try to get customer data from customerDataSalesMan first, otherwise fetch from Firestore
-    Map<String, dynamic> customerData;
-    
-    if (customerDataSalesMan != null) {
-      print("Using customerDataSalesMan for customer data");
-      customerData = {
-        'BUILDING_NAME': customerDataSalesMan.buildingName ?? '',
-        'BUILDING_NUMBER': customerDataSalesMan.buildingNumber ?? '',
-        'CUSTOMER_CATEGORY': customerDataSalesMan.classification ?? '',
-        'DELIVERY_DAY': customerDataSalesMan.serviceDay ?? [],
-        'FLOOR': customerDataSalesMan.floor ?? '',
-        'CUSTOMER_NAME': customerDataSalesMan.customerName ?? '',
-        'CUSTOMER_PHONE': customerDataSalesMan.customerPhone ?? '',
-        'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers ?? [],
-        'REGION': customerDataSalesMan.region ?? '',
-        'REGION_ID': customerDataSalesMan.regionId ?? '',
-        'ROOM_NUMBER': customerDataSalesMan.roomNumber ?? '',
-        'ROUTE_NUMBER': customerDataSalesMan.route ?? '',
-        'LOCATION': customerDataSalesMan.location ?? '',
-        'MAIN_ROAD': customerDataSalesMan.mainRoad ?? '',
-        'STREET_NAME': customerDataSalesMan.streetName ?? '',
-        'LAND_MARK': customerDataSalesMan.landMark ?? '',
-        'EMAIL_ID': customerDataSalesMan.email ?? '',
-        'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber ?? customerDataSalesMan.customerPhone ?? '',
-        'CUSTOMER_PRICE': customerDataSalesMan.customerPrice ?? 0.0,
-        'CUSTOMER_STATUS': customerDataSalesMan.customerStatus ?? '',
-        'DND_STATUS': customerDataSalesMan.dndStatus ?? '',
-        'LATITUDE': customerDataSalesMan.latitude ?? 0.0,
-        'LONGITUDE': customerDataSalesMan.longitude ?? 0.0,
-        'SECTION': customerDataSalesMan.section ?? '',
-        'REMARKS': customerDataSalesMan.remarks ?? '',
-        'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption ?? '',
-        'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor ?? '',
-        'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer ?? '',
-        'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer ?? '',
-        'DSR_BOTTLES': customerDataSalesMan.dsrBottles ?? 0,
-      };
-      print("Customer data prepared from customerDataSalesMan");
-    } else {
-      print("Fetching customer document for userId: $userId");
-      DocumentSnapshot? customerDoc;
-      try {
-        customerDoc = await db.collection("CUSTOMERS").doc(userId).get().timeout(
-          const Duration(seconds: 5),
-        );
-        print("Customer document fetched, exists: ${customerDoc.exists}");
-      } on TimeoutException {
-        print("Timeout: Failed to fetch customer document, using default values");
-        customerDoc = null;
-      } catch (e) {
-        print("Error fetching customer document: $e");
-        customerDoc = null;
+      // For specific complaint types, include the appropriate issues lists
+      if (bottleType == 'Water Quality') {
+        complaintData['WATER_QUALITY_ISSUES'] =
+            additionalData?['waterQualityIssues'] ?? [];
+      } else if (bottleType == 'Bottle Quality') {
+        complaintData['BOTTLE_QUALITY_ISSUES'] =
+            additionalData?['bottleQualityIssues'] ?? [];
+      } else if (bottleType == 'Delivery Problems') {
+        complaintData['DELIVERY_PROBLEMS'] =
+            additionalData?['deliveryProblems'] ?? [];
+      } else if (bottleType == 'Salesman Behavior') {
+        complaintData['SALESMAN_BEHAVIOR_ISSUES'] =
+            additionalData?['salesmanBehavior'] ?? [];
+      } else if (bottleType == 'Subscription Issues') {
+        complaintData['SUBSCRIPTION_ISSUES'] =
+            additionalData?['subscriptionIssues'] ?? [];
+      } else if (bottleType == 'Cooler Problems') {
+        complaintData['COOLER_PROBLEMS'] =
+            additionalData?['coolerProblems'] ?? [];
+      } else if (bottleType == 'Bottle Dispenser Issues') {
+        complaintData['BOTTLE_DISPENSER_ISSUES'] =
+            additionalData?['bottleDispenserIssue'] ?? [];
       }
 
-      if (customerDoc == null || !customerDoc.exists) {
-        print("Customer document not available, using default values");
+      // Try to get customer data from customerDataSalesMan first, otherwise fetch from Firestore
+      Map<String, dynamic> customerData;
+
+      if (customerDataSalesMan != null) {
+        print("Using customerDataSalesMan for customer data");
         customerData = {
-          'BUILDING_NAME': '',
-          'BUILDING_NUMBER': '',
-          'CUSTOMER_CATEGORY': '',
-          'DELIVERY_DAY': [],
-          'FLOOR': '',
-          'CUSTOMER_NAME': userName,
-          'CUSTOMER_PHONE': '',
-          'CUSTOMER_PHONE_NUMBERS': [],
-          'REGION': '',
-          'REGION_ID': '',
-          'ROOM_NUMBER': '',
-          'ROUTE_NUMBER': '',
-          'LOCATION': '',
-          'MAIN_ROAD': '',
-          'STREET_NAME': '',
-          'LAND_MARK': '',
-          'EMAIL_ID': '',
-          'CUSTOMER_WHATSAP': '',
-          'CUSTOMER_PRICE': 0.0,
-          'CUSTOMER_STATUS': '',
-          'DND_STATUS': '',
-          'LATITUDE': 0.0,
-          'LONGITUDE': 0.0,
-          'SECTION': '',
-          'REMARKS': '',
-          'WEEKLY_CONSUMPTION': '',
-          'CUSTOMER_BACHELOR': '',
-          'CREDIT_CUSTOMER': '',
-          'APPROVED_CREDIT_CUSTOMER': '',
-          'DSR_BOTTLES': 0,
+          'BUILDING_NAME': customerDataSalesMan.buildingName ?? '',
+          'BUILDING_NUMBER': customerDataSalesMan.buildingNumber ?? '',
+          'CUSTOMER_CATEGORY': customerDataSalesMan.classification ?? '',
+          'DELIVERY_DAY': customerDataSalesMan.serviceDay ?? [],
+          'FLOOR': customerDataSalesMan.floor ?? '',
+          'CUSTOMER_NAME': customerDataSalesMan.customerName ?? '',
+          'CUSTOMER_PHONE': customerDataSalesMan.customerPhone ?? '',
+          'CUSTOMER_PHONE_NUMBERS':
+              customerDataSalesMan.customerPhoneNumbers ?? [],
+          'REGION': customerDataSalesMan.region ?? '',
+          'REGION_ID': customerDataSalesMan.regionId ?? '',
+          'ROOM_NUMBER': customerDataSalesMan.roomNumber ?? '',
+          'ROUTE_NUMBER': customerDataSalesMan.route ?? '',
+          'LOCATION': customerDataSalesMan.location ?? '',
+          'MAIN_ROAD': customerDataSalesMan.mainRoad ?? '',
+          'STREET_NAME': customerDataSalesMan.streetName ?? '',
+          'LAND_MARK': customerDataSalesMan.landMark ?? '',
+          'EMAIL_ID': customerDataSalesMan.email ?? '',
+          'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber ??
+              customerDataSalesMan.customerPhone ??
+              '',
+          'CUSTOMER_PRICE': customerDataSalesMan.customerPrice ?? 0.0,
+          'CUSTOMER_STATUS': customerDataSalesMan.customerStatus ?? '',
+          'DND_STATUS': customerDataSalesMan.dndStatus ?? '',
+          'LATITUDE': customerDataSalesMan.latitude ?? 0.0,
+          'LONGITUDE': customerDataSalesMan.longitude ?? 0.0,
+          'SECTION': customerDataSalesMan.section ?? '',
+          'REMARKS': customerDataSalesMan.remarks ?? '',
+          'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption ?? '',
+          'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor ?? '',
+          'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer ?? '',
+          'APPROVED_CREDIT_CUSTOMER':
+              customerDataSalesMan.approvedCreditCustomer ?? '',
+          'DSR_BOTTLES': customerDataSalesMan.dsrBottles ?? 0,
         };
+        print("Customer data prepared from customerDataSalesMan");
       } else {
-        Map<String, dynamic>? customerDataMap = customerDoc.data() as Map<String, dynamic>?;
-        if (customerDataMap == null) {
-          print("Customer document data is null, using default values");
+        print("Fetching customer document for userId: $userId");
+        DocumentSnapshot? customerDoc;
+        try {
+          customerDoc =
+              await db.collection("CUSTOMERS").doc(userId).get().timeout(
+                    const Duration(seconds: 5),
+                  );
+          print("Customer document fetched, exists: ${customerDoc.exists}");
+        } on TimeoutException {
+          print(
+              "Timeout: Failed to fetch customer document, using default values");
+          customerDoc = null;
+        } catch (e) {
+          print("Error fetching customer document: $e");
+          customerDoc = null;
+        }
+
+        if (customerDoc == null || !customerDoc.exists) {
+          print("Customer document not available, using default values");
           customerData = {
             'BUILDING_NAME': '',
             'BUILDING_NUMBER': '',
@@ -12932,196 +13022,297 @@ print("waterPrice124");
             'DSR_BOTTLES': 0,
           };
         } else {
-          customerData = customerDataMap;
-          // Handle field name variations (LANDMARK vs LAND_MARK, MAIN_RODE vs MAIN_ROAD)
-          if (customerData['LAND_MARK'] == null && customerData['LANDMARK'] != null) {
-            customerData['LAND_MARK'] = customerData['LANDMARK'];
+          Map<String, dynamic>? customerDataMap =
+              customerDoc.data() as Map<String, dynamic>?;
+          if (customerDataMap == null) {
+            print("Customer document data is null, using default values");
+            customerData = {
+              'BUILDING_NAME': '',
+              'BUILDING_NUMBER': '',
+              'CUSTOMER_CATEGORY': '',
+              'DELIVERY_DAY': [],
+              'FLOOR': '',
+              'CUSTOMER_NAME': userName,
+              'CUSTOMER_PHONE': '',
+              'CUSTOMER_PHONE_NUMBERS': [],
+              'REGION': '',
+              'REGION_ID': '',
+              'ROOM_NUMBER': '',
+              'ROUTE_NUMBER': '',
+              'LOCATION': '',
+              'MAIN_ROAD': '',
+              'STREET_NAME': '',
+              'LAND_MARK': '',
+              'EMAIL_ID': '',
+              'CUSTOMER_WHATSAP': '',
+              'CUSTOMER_PRICE': 0.0,
+              'CUSTOMER_STATUS': '',
+              'DND_STATUS': '',
+              'LATITUDE': 0.0,
+              'LONGITUDE': 0.0,
+              'SECTION': '',
+              'REMARKS': '',
+              'WEEKLY_CONSUMPTION': '',
+              'CUSTOMER_BACHELOR': '',
+              'CREDIT_CUSTOMER': '',
+              'APPROVED_CREDIT_CUSTOMER': '',
+              'DSR_BOTTLES': 0,
+            };
+          } else {
+            customerData = customerDataMap;
+            // Handle field name variations (LANDMARK vs LAND_MARK, MAIN_RODE vs MAIN_ROAD)
+            if (customerData['LAND_MARK'] == null &&
+                customerData['LANDMARK'] != null) {
+              customerData['LAND_MARK'] = customerData['LANDMARK'];
+            }
+            if (customerData['MAIN_ROAD'] == null &&
+                customerData['MAIN_RODE'] != null) {
+              customerData['MAIN_ROAD'] = customerData['MAIN_RODE'];
+            }
+            if (customerData['ROUTE_NUMBER'] == null &&
+                customerData['ROUTE'] != null) {
+              customerData['ROUTE_NUMBER'] = customerData['ROUTE'];
+            }
+            if (customerData['CUSTOMER_WHATSAP'] == null &&
+                customerData['WHATSAPP_NUMBER'] != null) {
+              customerData['CUSTOMER_WHATSAP'] =
+                  customerData['WHATSAPP_NUMBER'] is List
+                      ? (customerData['WHATSAPP_NUMBER'] as List).isNotEmpty
+                          ? customerData['WHATSAPP_NUMBER'][0]
+                          : ''
+                      : customerData['WHATSAPP_NUMBER'];
+            }
+            if (customerData['EMAIL_ID'] == null &&
+                customerData['EMAIL'] != null) {
+              customerData['EMAIL_ID'] = customerData['EMAIL'];
+            }
+            print("Customer data fetched successfully from Firestore");
           }
-          if (customerData['MAIN_ROAD'] == null && customerData['MAIN_RODE'] != null) {
-            customerData['MAIN_ROAD'] = customerData['MAIN_RODE'];
-          }
-          if (customerData['ROUTE_NUMBER'] == null && customerData['ROUTE'] != null) {
-            customerData['ROUTE_NUMBER'] = customerData['ROUTE'];
-          }
-          if (customerData['CUSTOMER_WHATSAP'] == null && customerData['WHATSAPP_NUMBER'] != null) {
-            customerData['CUSTOMER_WHATSAP'] = customerData['WHATSAPP_NUMBER'] is List 
-                ? (customerData['WHATSAPP_NUMBER'] as List).isNotEmpty 
-                    ? customerData['WHATSAPP_NUMBER'][0] 
-                    : '' 
-                : customerData['WHATSAPP_NUMBER'];
-          }
-          if (customerData['EMAIL_ID'] == null && customerData['EMAIL'] != null) {
-            customerData['EMAIL_ID'] = customerData['EMAIL'];
-          }
-          print("Customer data fetched successfully from Firestore");
         }
       }
-    }
 
-    // If customerDataSalesMan was null, populate location fields in complaintDataSalesMan from fetched customerData
-    // Also ensure all fields are populated even if customerDataSalesMan was provided (in case some fields were missing)
-    if (customerDataSalesMan == null || 
-        complaintDataSalesMan['LOCATION'] == null || 
-        complaintDataSalesMan['LOCATION'] == '' ||
-        complaintDataSalesMan['MAIN_ROAD'] == null || 
-        complaintDataSalesMan['MAIN_ROAD'] == '' ||
-        complaintDataSalesMan['STREET_NAME'] == null || 
-        complaintDataSalesMan['STREET_NAME'] == '') {
-      
-      // Populate from customerData if not already set or if customerDataSalesMan was null
-      if (complaintDataSalesMan['CUSTOMER_PHONE'] == null || complaintDataSalesMan['CUSTOMER_PHONE'] == '') {
-        complaintDataSalesMan['CUSTOMER_PHONE'] = customerData['CUSTOMER_PHONE'] ?? '';
-      }
-      if (complaintDataSalesMan['CUSTOMER_NAME'] == null || complaintDataSalesMan['CUSTOMER_NAME'] == '') {
-        complaintDataSalesMan['CUSTOMER_NAME'] = customerData['CUSTOMER_NAME'] ?? userName;
-      }
-      if (complaintDataSalesMan['CUSTOMER_ID'] == null || complaintDataSalesMan['CUSTOMER_ID'] == '') {
-        complaintDataSalesMan['CUSTOMER_ID'] = userId;
-      }
-      if (complaintDataSalesMan['BUILDING_NAME'] == null || complaintDataSalesMan['BUILDING_NAME'] == '') {
-        complaintDataSalesMan['BUILDING_NAME'] = customerData['BUILDING_NAME'] ?? '';
-      }
-      if (complaintDataSalesMan['BUILDING_NUMBER'] == null || complaintDataSalesMan['BUILDING_NUMBER'] == '') {
-        complaintDataSalesMan['BUILDING_NUMBER'] = customerData['BUILDING_NUMBER'] ?? '';
-      }
-      if (complaintDataSalesMan['LOCATION'] == null || complaintDataSalesMan['LOCATION'] == '') {
-        complaintDataSalesMan['LOCATION'] = customerData['LOCATION'] ?? '';
-      }
-      if (complaintDataSalesMan['REGION'] == null || complaintDataSalesMan['REGION'] == '') {
-        complaintDataSalesMan['REGION'] = customerData['REGION'] ?? '';
-      }
-      if (complaintDataSalesMan['ROUTE_NUMBER'] == null || complaintDataSalesMan['ROUTE_NUMBER'] == '') {
-        complaintDataSalesMan['ROUTE_NUMBER'] = customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '';
-      }
-      if (complaintDataSalesMan['ROOM_NUMBER'] == null || complaintDataSalesMan['ROOM_NUMBER'] == '') {
-        complaintDataSalesMan['ROOM_NUMBER'] = customerData['ROOM_NUMBER'] ?? '';
-      }
-      if (complaintDataSalesMan['MAIN_ROAD'] == null || complaintDataSalesMan['MAIN_ROAD'] == '') {
-        complaintDataSalesMan['MAIN_ROAD'] = customerData['MAIN_ROAD'] ?? customerData['MAIN_RODE'] ?? '';
-      }
-      if (complaintDataSalesMan['LAND_MARK'] == null || complaintDataSalesMan['LAND_MARK'] == '') {
-        complaintDataSalesMan['LAND_MARK'] = customerData['LAND_MARK'] ?? customerData['LANDMARK'] ?? '';
-      }
-      if (complaintDataSalesMan['EMAIL_ID'] == null || complaintDataSalesMan['EMAIL_ID'] == '') {
-        complaintDataSalesMan['EMAIL_ID'] = customerData['EMAIL_ID'] ?? customerData['EMAIL'] ?? '';
-      }
-      if (complaintDataSalesMan['STREET_NAME'] == null || complaintDataSalesMan['STREET_NAME'] == '') {
-        complaintDataSalesMan['STREET_NAME'] = customerData['STREET_NAME'] ?? '';
-      }
-      if (complaintDataSalesMan['CUSTOMER_WHATSAP'] == null || complaintDataSalesMan['CUSTOMER_WHATSAP'] == '') {
-        var whatsapp = customerData['CUSTOMER_WHATSAP'] ?? customerData['WHATSAPP_NUMBER'];
-        if (whatsapp is List && whatsapp.isNotEmpty) {
-          whatsapp = whatsapp[0];
+      // If customerDataSalesMan was null, populate location fields in complaintDataSalesMan from fetched customerData
+      // Also ensure all fields are populated even if customerDataSalesMan was provided (in case some fields were missing)
+      if (customerDataSalesMan == null ||
+          complaintDataSalesMan['LOCATION'] == null ||
+          complaintDataSalesMan['LOCATION'] == '' ||
+          complaintDataSalesMan['MAIN_ROAD'] == null ||
+          complaintDataSalesMan['MAIN_ROAD'] == '' ||
+          complaintDataSalesMan['STREET_NAME'] == null ||
+          complaintDataSalesMan['STREET_NAME'] == '') {
+        // Populate from customerData if not already set or if customerDataSalesMan was null
+        if (complaintDataSalesMan['CUSTOMER_PHONE'] == null ||
+            complaintDataSalesMan['CUSTOMER_PHONE'] == '') {
+          complaintDataSalesMan['CUSTOMER_PHONE'] =
+              customerData['CUSTOMER_PHONE'] ?? '';
         }
-        complaintDataSalesMan['CUSTOMER_WHATSAP'] = whatsapp ?? customerData['CUSTOMER_PHONE'] ?? '';
+        if (complaintDataSalesMan['CUSTOMER_NAME'] == null ||
+            complaintDataSalesMan['CUSTOMER_NAME'] == '') {
+          complaintDataSalesMan['CUSTOMER_NAME'] =
+              customerData['CUSTOMER_NAME'] ?? userName;
+        }
+        if (complaintDataSalesMan['CUSTOMER_ID'] == null ||
+            complaintDataSalesMan['CUSTOMER_ID'] == '') {
+          complaintDataSalesMan['CUSTOMER_ID'] = userId;
+        }
+        if (complaintDataSalesMan['BUILDING_NAME'] == null ||
+            complaintDataSalesMan['BUILDING_NAME'] == '') {
+          complaintDataSalesMan['BUILDING_NAME'] =
+              customerData['BUILDING_NAME'] ?? '';
+        }
+        if (complaintDataSalesMan['BUILDING_NUMBER'] == null ||
+            complaintDataSalesMan['BUILDING_NUMBER'] == '') {
+          complaintDataSalesMan['BUILDING_NUMBER'] =
+              customerData['BUILDING_NUMBER'] ?? '';
+        }
+        if (complaintDataSalesMan['LOCATION'] == null ||
+            complaintDataSalesMan['LOCATION'] == '') {
+          complaintDataSalesMan['LOCATION'] = customerData['LOCATION'] ?? '';
+        }
+        if (complaintDataSalesMan['REGION'] == null ||
+            complaintDataSalesMan['REGION'] == '') {
+          complaintDataSalesMan['REGION'] = customerData['REGION'] ?? '';
+        }
+        if (complaintDataSalesMan['ROUTE_NUMBER'] == null ||
+            complaintDataSalesMan['ROUTE_NUMBER'] == '') {
+          complaintDataSalesMan['ROUTE_NUMBER'] =
+              customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '';
+        }
+        if (complaintDataSalesMan['ROOM_NUMBER'] == null ||
+            complaintDataSalesMan['ROOM_NUMBER'] == '') {
+          complaintDataSalesMan['ROOM_NUMBER'] =
+              customerData['ROOM_NUMBER'] ?? '';
+        }
+        if (complaintDataSalesMan['MAIN_ROAD'] == null ||
+            complaintDataSalesMan['MAIN_ROAD'] == '') {
+          complaintDataSalesMan['MAIN_ROAD'] =
+              customerData['MAIN_ROAD'] ?? customerData['MAIN_RODE'] ?? '';
+        }
+        if (complaintDataSalesMan['LAND_MARK'] == null ||
+            complaintDataSalesMan['LAND_MARK'] == '') {
+          complaintDataSalesMan['LAND_MARK'] =
+              customerData['LAND_MARK'] ?? customerData['LANDMARK'] ?? '';
+        }
+        if (complaintDataSalesMan['EMAIL_ID'] == null ||
+            complaintDataSalesMan['EMAIL_ID'] == '') {
+          complaintDataSalesMan['EMAIL_ID'] =
+              customerData['EMAIL_ID'] ?? customerData['EMAIL'] ?? '';
+        }
+        if (complaintDataSalesMan['STREET_NAME'] == null ||
+            complaintDataSalesMan['STREET_NAME'] == '') {
+          complaintDataSalesMan['STREET_NAME'] =
+              customerData['STREET_NAME'] ?? '';
+        }
+        if (complaintDataSalesMan['CUSTOMER_WHATSAP'] == null ||
+            complaintDataSalesMan['CUSTOMER_WHATSAP'] == '') {
+          var whatsapp = customerData['CUSTOMER_WHATSAP'] ??
+              customerData['WHATSAPP_NUMBER'];
+          if (whatsapp is List && whatsapp.isNotEmpty) {
+            whatsapp = whatsapp[0];
+          }
+          complaintDataSalesMan['CUSTOMER_WHATSAP'] =
+              whatsapp ?? customerData['CUSTOMER_PHONE'] ?? '';
+        }
+        if (complaintDataSalesMan['CUSTOMER_PRICE'] == null ||
+            complaintDataSalesMan['CUSTOMER_PRICE'] == 0.0) {
+          complaintDataSalesMan['CUSTOMER_PRICE'] =
+              customerData['CUSTOMER_PRICE'] ??
+                  customerData['BOTTLE_PRICE'] ??
+                  0.0;
+        }
+        if (complaintDataSalesMan['CUSTOMER_STATUS'] == null ||
+            complaintDataSalesMan['CUSTOMER_STATUS'] == '') {
+          complaintDataSalesMan['CUSTOMER_STATUS'] =
+              customerData['CUSTOMER_STATUS'] ?? '';
+        }
+        if (complaintDataSalesMan['DND_STATUS'] == null ||
+            complaintDataSalesMan['DND_STATUS'] == '') {
+          complaintDataSalesMan['DND_STATUS'] =
+              customerData['DND_STATUS'] ?? '';
+        }
+        if (complaintDataSalesMan['LATITUDE'] == null ||
+            complaintDataSalesMan['LATITUDE'] == 0.0) {
+          complaintDataSalesMan['LATITUDE'] = customerData['LATITUDE'] ?? 0.0;
+        }
+        if (complaintDataSalesMan['LONGITUDE'] == null ||
+            complaintDataSalesMan['LONGITUDE'] == 0.0) {
+          complaintDataSalesMan['LONGITUDE'] = customerData['LONGITUDE'] ?? 0.0;
+        }
+        if (complaintDataSalesMan['SECTION'] == null ||
+            complaintDataSalesMan['SECTION'] == '') {
+          complaintDataSalesMan['SECTION'] = customerData['SECTION'] ?? '';
+        }
+        if (complaintDataSalesMan['REMARKS'] == null ||
+            complaintDataSalesMan['REMARKS'] == '') {
+          complaintDataSalesMan['REMARKS'] = customerData['REMARKS'] ?? '';
+        }
+        if (complaintDataSalesMan['WEEKLY_CONSUMPTION'] == null ||
+            complaintDataSalesMan['WEEKLY_CONSUMPTION'] == '') {
+          complaintDataSalesMan['WEEKLY_CONSUMPTION'] =
+              customerData['WEEKLY_CONSUMPTION'] ??
+                  customerData['CURRENT_WEEKLY_CONSUMPTION'] ??
+                  '';
+        }
+        if (complaintDataSalesMan['CUSTOMER_BACHELOR'] == null ||
+            complaintDataSalesMan['CUSTOMER_BACHELOR'] == '') {
+          complaintDataSalesMan['CUSTOMER_BACHELOR'] =
+              customerData['CUSTOMER_BACHELOR'] ??
+                  customerData['BACHELOR'] ??
+                  '';
+        }
+        if (complaintDataSalesMan['CREDIT_CUSTOMER'] == null ||
+            complaintDataSalesMan['CREDIT_CUSTOMER'] == '') {
+          complaintDataSalesMan['CREDIT_CUSTOMER'] =
+              customerData['CREDIT_CUSTOMER'] ?? '';
+        }
+        if (complaintDataSalesMan['APPROVED_CREDIT_CUSTOMER'] == null ||
+            complaintDataSalesMan['APPROVED_CREDIT_CUSTOMER'] == '') {
+          complaintDataSalesMan['APPROVED_CREDIT_CUSTOMER'] =
+              customerData['APPROVED_CREDIT_CUSTOMER'] ?? '';
+        }
+        if (complaintDataSalesMan['DSR_BOTTLES'] == null ||
+            complaintDataSalesMan['DSR_BOTTLES'] == 0) {
+          complaintDataSalesMan['DSR_BOTTLES'] =
+              customerData['DSR_BOTTLES'] ?? 0;
+        }
+        if (complaintDataSalesMan['CUSTOMER_CATEGORY'] == null ||
+            complaintDataSalesMan['CUSTOMER_CATEGORY'] == '') {
+          complaintDataSalesMan['CUSTOMER_CATEGORY'] =
+              customerData['CUSTOMER_CATEGORY'] ?? '';
+        }
+        if (complaintDataSalesMan['ASSIGNED_ROUTE'] == null ||
+            complaintDataSalesMan['ASSIGNED_ROUTE'] == '') {
+          complaintDataSalesMan['ASSIGNED_ROUTE'] =
+              customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '';
+        }
       }
-      if (complaintDataSalesMan['CUSTOMER_PRICE'] == null || complaintDataSalesMan['CUSTOMER_PRICE'] == 0.0) {
-        complaintDataSalesMan['CUSTOMER_PRICE'] = customerData['CUSTOMER_PRICE'] ?? customerData['BOTTLE_PRICE'] ?? 0.0;
-      }
-      if (complaintDataSalesMan['CUSTOMER_STATUS'] == null || complaintDataSalesMan['CUSTOMER_STATUS'] == '') {
-        complaintDataSalesMan['CUSTOMER_STATUS'] = customerData['CUSTOMER_STATUS'] ?? '';
-      }
-      if (complaintDataSalesMan['DND_STATUS'] == null || complaintDataSalesMan['DND_STATUS'] == '') {
-        complaintDataSalesMan['DND_STATUS'] = customerData['DND_STATUS'] ?? '';
-      }
-      if (complaintDataSalesMan['LATITUDE'] == null || complaintDataSalesMan['LATITUDE'] == 0.0) {
-        complaintDataSalesMan['LATITUDE'] = customerData['LATITUDE'] ?? 0.0;
-      }
-      if (complaintDataSalesMan['LONGITUDE'] == null || complaintDataSalesMan['LONGITUDE'] == 0.0) {
-        complaintDataSalesMan['LONGITUDE'] = customerData['LONGITUDE'] ?? 0.0;
-      }
-      if (complaintDataSalesMan['SECTION'] == null || complaintDataSalesMan['SECTION'] == '') {
-        complaintDataSalesMan['SECTION'] = customerData['SECTION'] ?? '';
-      }
-      if (complaintDataSalesMan['REMARKS'] == null || complaintDataSalesMan['REMARKS'] == '') {
-        complaintDataSalesMan['REMARKS'] = customerData['REMARKS'] ?? '';
-      }
-      if (complaintDataSalesMan['WEEKLY_CONSUMPTION'] == null || complaintDataSalesMan['WEEKLY_CONSUMPTION'] == '') {
-        complaintDataSalesMan['WEEKLY_CONSUMPTION'] = customerData['WEEKLY_CONSUMPTION'] ?? customerData['CURRENT_WEEKLY_CONSUMPTION'] ?? '';
-      }
-      if (complaintDataSalesMan['CUSTOMER_BACHELOR'] == null || complaintDataSalesMan['CUSTOMER_BACHELOR'] == '') {
-        complaintDataSalesMan['CUSTOMER_BACHELOR'] = customerData['CUSTOMER_BACHELOR'] ?? customerData['BACHELOR'] ?? '';
-      }
-      if (complaintDataSalesMan['CREDIT_CUSTOMER'] == null || complaintDataSalesMan['CREDIT_CUSTOMER'] == '') {
-        complaintDataSalesMan['CREDIT_CUSTOMER'] = customerData['CREDIT_CUSTOMER'] ?? '';
-      }
-      if (complaintDataSalesMan['APPROVED_CREDIT_CUSTOMER'] == null || complaintDataSalesMan['APPROVED_CREDIT_CUSTOMER'] == '') {
-        complaintDataSalesMan['APPROVED_CREDIT_CUSTOMER'] = customerData['APPROVED_CREDIT_CUSTOMER'] ?? '';
-      }
-      if (complaintDataSalesMan['DSR_BOTTLES'] == null || complaintDataSalesMan['DSR_BOTTLES'] == 0) {
-        complaintDataSalesMan['DSR_BOTTLES'] = customerData['DSR_BOTTLES'] ?? 0;
-      }
-      if (complaintDataSalesMan['CUSTOMER_CATEGORY'] == null || complaintDataSalesMan['CUSTOMER_CATEGORY'] == '') {
-        complaintDataSalesMan['CUSTOMER_CATEGORY'] = customerData['CUSTOMER_CATEGORY'] ?? '';
-      }
-      if (complaintDataSalesMan['ASSIGNED_ROUTE'] == null || complaintDataSalesMan['ASSIGNED_ROUTE'] == '') {
-        complaintDataSalesMan['ASSIGNED_ROUTE'] = customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '';
-      }
-    }
 
-    // Retrieve forwarded user details from SharedPreferences
-    String forwardedById = prefs.getString('userId') ?? 'Unknown';
-    String forwardedByName = prefs.getString('userName') ?? 'Unknown';
-    String designationID = prefs.getString('job_role') ?? 'Unknown';
-    String? type = prefs.getString('job_role');
+      // Retrieve forwarded user details from SharedPreferences
+      String forwardedById = prefs.getString('userId') ?? 'Unknown';
+      String forwardedByName = prefs.getString('userName') ?? 'Unknown';
+      String designationID = prefs.getString('job_role') ?? 'Unknown';
+      String? type = prefs.getString('job_role');
 
-    final ticketData = {
-      'CUSTOMER_ID': userId,
-      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
-      'FLOOR': customerData['FLOOR'] ?? '',
-      'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
-      'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
-      'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
-      'REGION': customerData['REGION'] ?? '',
-      'REGION_ID': customerData['REGION_ID'] ?? '',
-      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-      'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-      'ADDED_BY_NAME': forwardedByName,
-      'SEARCHABLE_FIELD': [
-        customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-        customerData['CUSTOMER_PHONE'] ?? '',
-        userId.toLowerCase()
-      ],
-      'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-      'TIME': DateTime.now().toLocal().toString().split(' ')[1],
-      'FORWARDED_BY_ID': forwardedById,
-      'FORWARDED_BY_NAME': forwardedByName,
-      'MAIN_ISSUE': bottleType,
-      // 'SUB_ISSUE': additionalData,
-      'SUB_ISSUE': (additionalData != null && additionalData.values.isNotEmpty)
-          ? additionalData.values.first.toString()
-          : '',
-      // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
-      'ASSIGNED_EXECUTIVE_STAFF_ID':customerDataSalesMan?.addedById ?? '',
-      'CREATED_AT': FieldValue.serverTimestamp(),
-      'CALL_TYPE': "TICKET",
-      'CUSTOMER_STATUS': "PENDING",
-      'ADDED_ADMIN_TYPE': type,
-    };
-    String key = DateTime.now().microsecondsSinceEpoch.toString();
-    print("Writing to CUSTOMER_LOGS");
-    await db
-        .collection("CUSTOMER_LOGS")
-        .doc(key)
-        .set(ticketData, SetOptions(merge: true));
-    print("Writing to CUSTOMER_COMPLAINTS with complaintId: $complaintId");
-    await db
-        .collection("CUSTOMER_COMPLAINTS")
-        .doc(complaintId)
-        .set(complaintData, SetOptions(merge: true));
-    print("complaintIdSale: $complaintIdSale");
-    print("Writing to CUSTOMER_CARE_LOGS with complaintIdSale: $complaintIdSale");
-    print("complaintDataSalesMan keys: ${complaintDataSalesMan.keys.toList()}");
-    await db
-        .collection("CUSTOMER_CARE_LOGS")
-        .doc(complaintIdSale)
-        .set(complaintDataSalesMan, SetOptions(merge: true));
-    print("All data written successfully");
+      final ticketData = {
+        'CUSTOMER_ID': userId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? [],
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'REGION_ID': customerData['REGION_ID'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [
+          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
+          userId.toLowerCase()
+        ],
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'MAIN_ISSUE': bottleType,
+        // 'SUB_ISSUE': additionalData,
+        'SUB_ISSUE':
+            (additionalData != null && additionalData.values.isNotEmpty)
+                ? additionalData.values.first.toString()
+                : '',
+        // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
+        'ASSIGNED_EXECUTIVE_STAFF_ID': customerDataSalesMan?.addedById ?? '',
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "TICKET",
+        'CUSTOMER_STATUS': "PENDING",
+        'ADDED_ADMIN_TYPE': type,
+      };
+      String key = DateTime.now().microsecondsSinceEpoch.toString();
+      print("Writing to CUSTOMER_LOGS");
+      await db
+          .collection("CUSTOMER_LOGS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+      print("Writing to CUSTOMER_COMPLAINTS with complaintId: $complaintId");
+      await db
+          .collection("CUSTOMER_COMPLAINTS")
+          .doc(complaintId)
+          .set(complaintData, SetOptions(merge: true));
+      print("complaintIdSale: $complaintIdSale");
+      print(
+          "Writing to CUSTOMER_CARE_LOGS with complaintIdSale: $complaintIdSale");
+      print(
+          "complaintDataSalesMan keys: ${complaintDataSalesMan.keys.toList()}");
+      await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(complaintIdSale)
+          .set(complaintDataSalesMan, SetOptions(merge: true));
+      print("All data written successfully");
 
-    // getCustomerComplaints();
-    notifyListeners();
+      // getCustomerComplaints();
+      notifyListeners();
     } catch (e, stackTrace) {
       print("Error in addCustomerComplaint: $e");
       print("Stack trace: $stackTrace");
@@ -13643,11 +13834,10 @@ print("waterPrice124");
   }
 
   void refresh(BuildContext context) {
-
     setSelectedCityIndex(0, 'PENDING');
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
-    _selectedRouteNoForReport='Route';
+    _selectedRouteNoForReport = 'Route';
     routeNumberController.clear();
     roomNumberController.clear();
     selectedRegionNameForDSR = "All";
@@ -13658,15 +13848,15 @@ print("waterPrice124");
     searchPhoneOrderController.clear();
     regionController.clear();
     fetchAdminRoutes();
-   fetchInitialPhoneOrders(
+    fetchInitialPhoneOrders(
       toDate: toDate,
-      fromDate:fromDate,
+      fromDate: fromDate,
       regionQuery: selectedRegionForDSR,
       routeQuery: 'Route',
-      queryText:searchPhoneOrderController.text,
+      queryText: searchPhoneOrderController.text,
       statusQuery: selectedStatus,
     );
-      notifyListeners();
+    notifyListeners();
     // });
   }
 
@@ -14171,7 +14361,8 @@ print("waterPrice124");
   bool isLoadingPhoneOrders = false;
   List<List<DocumentSnapshot>> phoneOrderPages = [];
   DocumentSnapshot? phoneOrderLastDocument;
-///fetch phone orders functions
+
+  ///fetch phone orders functions
   Future<void> fetchInitialPhoneOrders({
     String? queryText,
     String? regionQuery,
@@ -14199,44 +14390,61 @@ print("waterPrice124");
           .limit(phoneOrderPageSize);
 
       // Apply filters
-      if (statusQuery != null && statusQuery.isNotEmpty && statusQuery != "All"&& statusQuery != "") {
-        if(statusQuery == "RESCHEDULED"){
+      if (statusQuery != null &&
+          statusQuery.isNotEmpty &&
+          statusQuery != "All" &&
+          statusQuery != "") {
+        if (statusQuery == "RESCHEDULED") {
           statusQuery = "Rescheduled";
         }
-        final normalizedStatus =  statusQuery != "Rescheduled"?statusQuery.toUpperCase():statusQuery;
+        final normalizedStatus = statusQuery != "Rescheduled"
+            ? statusQuery.toUpperCase()
+            : statusQuery;
 
-        countQuery = countQuery.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
+        countQuery =
+            countQuery.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
         query = query.where("PHONE_ORDER_STATUS", isEqualTo: normalizedStatus);
       }
 
-      if (regionQuery != null && regionQuery.isNotEmpty && regionQuery != "All") {
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "All") {
         countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
         query = query.where("REGION_ID", isEqualTo: regionQuery);
       }
 
-      if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != "Route" && routeQuery != "") {
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != "Route" &&
+          routeQuery != "") {
         countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
         query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
       }
 
       if (fromDate != null && toDate != null) {
         countQuery = countQuery
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-            .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+            .where("ADDED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+            .where("ADDED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(toDate));
 
         query = query
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-            .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+            .where("ADDED_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+            .where("ADDED_DATE",
+                isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
 
       if (queryText != null && queryText.trim().isNotEmpty) {
         final searchText = queryText.toLowerCase().trim();
-        countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
+        countQuery =
+            countQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
         query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
       }
 
       // Get total count
-      final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
       phoneOrderDocCount = snapshotCount.count ?? 0;
 
       // Fetch first page
@@ -14258,9 +14466,9 @@ print("waterPrice124");
     }
   }
 
-
   Future<void> fetchPhoneOrdersAtPage(int pageIndex) async {
-    if (pageIndex < 0 || pageIndex >= (phoneOrderDocCount / phoneOrderPageSize).ceil()) return;
+    if (pageIndex < 0 ||
+        pageIndex >= (phoneOrderDocCount / phoneOrderPageSize).ceil()) return;
 
     isLoadingPhoneOrders = true;
     notifyListeners();
@@ -14296,7 +14504,6 @@ print("waterPrice124");
     }
   }
 
-
   Future<void> fetchNextPhoneOrdersPage() async {
     if (phoneOrderLastDocument == null && phoneOrderPages.isNotEmpty) return;
 
@@ -14306,23 +14513,32 @@ print("waterPrice124");
         .limit(phoneOrderPageSize);
 
     // Apply filters
-    if (selectedStatus != null && selectedStatus!.isNotEmpty && selectedStatus != "All"&& selectedStatus != "") {
+    if (selectedStatus != null &&
+        selectedStatus!.isNotEmpty &&
+        selectedStatus != "All" &&
+        selectedStatus != "") {
       query = query.where("PHONE_ORDER_STATUS", isEqualTo: selectedStatus);
     }
-    if (selectedRegionForDSR != null && selectedRegionForDSR!.isNotEmpty && selectedRegionForDSR != "All") {
+    if (selectedRegionForDSR != null &&
+        selectedRegionForDSR!.isNotEmpty &&
+        selectedRegionForDSR != "All") {
       query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
     }
-    if (selectedRouteNoForReport != null && selectedRouteNoForReport!.isNotEmpty&& selectedRouteNoForReport!="Route" && selectedRouteNoForReport != "") {
+    if (selectedRouteNoForReport != null &&
+        selectedRouteNoForReport!.isNotEmpty &&
+        selectedRouteNoForReport != "Route" &&
+        selectedRouteNoForReport != "") {
       query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
     }
     if (fromDate != null && toDate != null) {
       query = query
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate!));
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!))
+          .where("ADDED_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(toDate!));
     }
     if (searchPhoneOrderController.text.trim().isNotEmpty) {
-      query = query.where(
-          "SEARCHABLE_FIELD",
+      query = query.where("SEARCHABLE_FIELD",
           arrayContains: searchPhoneOrderController.text.toLowerCase().trim());
     }
 
@@ -14341,8 +14557,8 @@ print("waterPrice124");
     }
   }
 
-
-  void _processFetchedPhoneOrders(List<DocumentSnapshot> docs, {int startSerial = 1}) {
+  void _processFetchedPhoneOrders(List<DocumentSnapshot> docs,
+      {int startSerial = 1}) {
     adminPhoneOrdersList.clear();
     filterAdminPhoneOrdersList.clear();
 
@@ -14358,7 +14574,6 @@ print("waterPrice124");
     filterAdminPhoneOrdersList = List.from(adminPhoneOrdersList);
     notifyListeners();
   }
-
 
   // void _processFetchedDataForPhoneOrders(List<PhoneOrderModelAdmin> results) {
   //   adminPhoneOrdersList = results;
@@ -14606,15 +14821,14 @@ print("waterPrice124");
   //   }
   // }
 
-
-
   int selectedPhoneOrderStatusIndex = 0;
   int selectedCityIndex = 0;
 
   String selectedStatusNew = "PENDING";
   String selectedCitys = "All";
 
-  Future<void> setSelectedPhoneOrderStatusIndex(int index, String status) async {
+  Future<void> setSelectedPhoneOrderStatusIndex(
+      int index, String status) async {
     selectedPhoneOrderStatusIndex = index;
     _selectedStatus = status.toUpperCase().trim(); // Use this consistently
 
@@ -15021,6 +15235,7 @@ print("waterPrice124");
     routeCurrentPageIndex = index;
     notifyListeners();
   }
+
   Future<void> fetchAdminRoutes() async {
     isLoadingRoutes = true;
     notifyListeners();
@@ -15031,13 +15246,15 @@ print("waterPrice124");
       routeCurrentPageIndex = 0;
       routeLastDocument = null;
 
-      Query baseQuery = db.collection("ROUTES").orderBy("ADDED_DATE", descending: true);
+      Query baseQuery =
+          db.collection("ROUTES").orderBy("ADDED_DATE", descending: true);
 
       baseQuery = _applyRouteFilters(baseQuery);
 
-      Query countSnap =  db.collection("ROUTES");
+      Query countSnap = db.collection("ROUTES");
       countSnap = _applyRouteFilters(countSnap);
-      final snapshotCount = await countSnap.count().get(source: AggregateSource.server);
+      final snapshotCount =
+          await countSnap.count().get(source: AggregateSource.server);
       _totalRouteDocCount = snapshotCount.count!;
       routeDocCount = _totalRouteDocCount;
 
@@ -15076,7 +15293,6 @@ print("waterPrice124");
 
       query = _applyRouteFilters(query);
 
-
       final snapshot = await query.get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -15094,7 +15310,9 @@ print("waterPrice124");
   }
 
   /// Navigate to specific page
-  Future<void> fetchRoutesAtPage(int pageIndex,) async {
+  Future<void> fetchRoutesAtPage(
+    int pageIndex,
+  ) async {
     if (pageIndex < 0 || pageIndex >= (routeDocCount / routePageSize).ceil()) {
       debugPrint("⚠️ Invalid route page index: $pageIndex");
       return;
@@ -15128,11 +15346,14 @@ print("waterPrice124");
       notifyListeners();
     }
   }
+
   Query _applyRouteFilters(Query query) {
     if (selectedRegions != 'All' && selectedRegions!.isNotEmpty) {
       query = query.where("REGION_NAME", isEqualTo: selectedRegions);
     }
-    if (selectedRouteNoForReport != 'All' &&selectedRouteNoForReport != 'Route' && selectedRouteNoForReport!.isNotEmpty) {
+    if (selectedRouteNoForReport != 'All' &&
+        selectedRouteNoForReport != 'Route' &&
+        selectedRouteNoForReport!.isNotEmpty) {
       query = query.where("ROUTE_NO", isEqualTo: selectedRouteNoForReport);
     }
 
@@ -15149,6 +15370,7 @@ print("waterPrice124");
 
     return query;
   }
+
   /// Process route documents
   Future<void> _processRouteDocs(List<DocumentSnapshot> docs) async {
     if (kDebugMode) {
@@ -15214,7 +15436,6 @@ print("waterPrice124");
     }
   }
 
-
   void searchRouteList(String query) {
     filteradminViewRoutesList = adminViewRoutesList
         .where((route) =>
@@ -15230,7 +15451,7 @@ print("waterPrice124");
   }
 
   void clearRoutePagination() {
-    _selectedRouteNoForReport="";
+    _selectedRouteNoForReport = "";
 
     routePages.clear();
     routeCurrentPageIndex = 0;
@@ -15331,19 +15552,20 @@ print("waterPrice124");
   List<dynamic> Salesman = [];
 
   Future<void> fetchStaffData(String regionId, String routeNo) async {
-    print("routeteeeeeeeeeeeeee"+routeNo);
-    print("regoinssssssssssss"+regionId);
+    print("routeteeeeeeeeeeeeee" + routeNo);
+    print("regoinssssssssssss" + regionId);
     drivers = await getStaffNamesByRole(regionId, "Driver", routeNo);
     SalesExecutive =
         await getStaffNamesByRole(regionId, "Sales Executive", routeNo);
     Salesman = await getStaffNamesByRole(regionId, "Salesman", routeNo);
     notifyListeners();
   }
+
   Future<List<dynamic>> getStaffNamesByRole(
-      String regionId,
-      String role,
-      String routeno,
-      ) async {
+    String regionId,
+    String role,
+    String routeno,
+  ) async {
     try {
       final staffSnapshot = await db
           .collection('STAFF_DETAILS')
@@ -15402,13 +15624,21 @@ print("waterPrice124");
     }
   }
 
-
   List<String> buildingList = [];
   Future<void> fetchBuildingList(String region, String route) async {
     final result = await getbuildingList(region, route);
 
     // Safely cast the result to List<String>
-    buildingList = result.map((e) => e.toString()).toList();
+    buildingList = result.map((e) => e['name'].toString()).toList();
+
+    notifyListeners();
+  }
+
+  Future<void> fetchBuildingListTo(String region, String route) async {
+    final result = await getbuildingList(region, route);
+
+    // Safely cast the result to List<String>
+    buildingListTo = result.map((e) => e['name'].toString()).toList();
 
     notifyListeners();
   }
@@ -15429,10 +15659,11 @@ print("waterPrice124");
       };
     }).toList();
   }
+
   Future<List<dynamic>> getCustomersList(
-      String regionId,
-      String routeno,
-      ) async {
+    String regionId,
+    String routeno,
+  ) async {
     try {
       if (regionId.isEmpty || routeno.isEmpty) {
         print(' Invalid input: regionId or routeNo is empty');
@@ -15466,13 +15697,12 @@ print("waterPrice124");
     }
   }
 
-
   List<CustomerModel> buildingNames = [];
   Map<String, List<CustomerModel>> floorsByBuilding = {};
   Future<List<CustomerModel>> getbuildingsnames(
-      String routeno,
-      String regionId,
-      ) async {
+    String routeno,
+    String regionId,
+  ) async {
     if (kDebugMode) {
       print('Fetching buildings for routeNo: $routeno, regionId: $regionId');
     }
@@ -15536,10 +15766,10 @@ print("waterPrice124");
         for (final customer in buildingNames) {
           if (kDebugMode) {
             print(
-            'Building ID: ${customer.buildingId ?? 'N/A'}, '
-                'Building Name: ${customer.buildingName ?? 'N/A'}, '
-                'Route: ${customer.routeNumber ?? 'N/A'}',
-          );
+              'Building ID: ${customer.buildingId ?? 'N/A'}, '
+              'Building Name: ${customer.buildingName ?? 'N/A'}, '
+              'Route: ${customer.routeNumber ?? 'N/A'}',
+            );
           }
         }
       }
@@ -15553,7 +15783,6 @@ print("waterPrice124");
       return [];
     }
   }
-
 
   List<FloorModel> getFloorsList(String buildingId) {
     List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
@@ -15760,7 +15989,11 @@ print("waterPrice124");
             products: products,
             isExpanded: false,
             totalPrice: map["TOTAL_PRICE"] ?? 0,
-            serviceDay: map["DELIVERY_DAY"] is List ? List<dynamic>.from(map["DELIVERY_DAY"]) : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
+            serviceDay: map["DELIVERY_DAY"] is List
+                ? List<dynamic>.from(map["DELIVERY_DAY"])
+                : (map["DELIVERY_DAY"] != null
+                    ? [map["DELIVERY_DAY"].toString()]
+                    : []),
             email: map["EMAIL_ID"] ?? '',
           ));
         }
@@ -15780,7 +16013,7 @@ print("waterPrice124");
     }
   }
 
-  void applyDateFilter(String regionId,String routeNo,String agreementType) {
+  void applyDateFilter(String regionId, String routeNo, String agreementType) {
     if (selectedFromDateMA != null && selectedToDateMA != null) {
       fetchServiceAgreementsForAdmin(
         regionId,
@@ -16411,7 +16644,10 @@ print("waterPrice124");
       dsrBottlesQuery,
       fromDate,
       toDate,
-      foc,mFoc,fromPetFoc,fromPetBottle,
+      foc,
+      mFoc,
+      fromPetFoc,
+      fromPetBottle,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -16426,8 +16662,10 @@ print("waterPrice124");
       list[i].serialNo = start + i;
     }
   }
+
   /// UPDATE CUSTOMER (Firestore + Local List)
   bool isUpdatingCustomer = false;
+
   /// ---------------- Controllers ----------------
   final TextEditingController nameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
@@ -16438,9 +16676,8 @@ print("waterPrice124");
   List<TextEditingController> customerPhoneControllers = [
     TextEditingController()
   ];
-  String taxCategory="INCLUDING";
+  String taxCategory = "INCLUDING";
   void loadCustomerPhones(CustomerReportModel customer) {
-
     phoneController.text = customer.customerPhone;
     whatsappController.text = customer.whatsappNumber;
 
@@ -16461,9 +16698,9 @@ print("waterPrice124");
 
     notifyListeners();
   }
+
   /// ---------------- INIT EDIT DATA ----------------
   void initCustomerEdit(CustomerReportModel customer) {
-
     nameController.text = customer.customerName;
     whatsappController.text = customer.whatsappNumber;
     phoneController.text = customer.customerPhone;
@@ -16496,6 +16733,7 @@ print("waterPrice124");
 
     notifyListeners();
   }
+
   void clearCustomerEdit() {
     nameController.clear();
     phoneController.clear();
@@ -16506,6 +16744,7 @@ print("waterPrice124");
     customerStatus = "ACTIVE";
     notifyListeners();
   }
+
   List<String> generateTrigrams(
       String? name,
       String? phone,
@@ -16544,13 +16783,13 @@ print("waterPrice124");
     print('keywords');
     return keywords;
   }
+
   String? customerStatus;
   String get effectiveCustomerStatus =>
       customerStatus == null || customerStatus!.isEmpty
           ? "ACTIVE"
           : customerStatus!;
   List<String> getAllPhones() {
-
     List<String> phones = [];
 
     /// primary phone
@@ -16567,15 +16806,20 @@ print("waterPrice124");
     phones = phones.toSet().toList();
 
     return phones;
-  }void removePhoneField(int index) {
+  }
+
+  void removePhoneField(int index) {
     customerPhoneControllers.removeAt(index);
     notifyListeners();
-  }void addNewPhoneField() {
+  }
+
+  void addNewPhoneField() {
     if (customerPhoneControllers.length < 3) {
       customerPhoneControllers.add(TextEditingController());
     }
     notifyListeners();
   }
+
   Future<void> updateCustomerDetails({
     required String customerId,
     required String customerName,
@@ -16586,26 +16830,20 @@ print("waterPrice124");
     required double? customerPrice,
     required String customerStatus,
   }) async {
-
     try {
-
       isUpdatingCustomer = true;
       notifyListeners();
 
       List<String> phones = getAllPhones();
 
       await db.collection("CUSTOMERS").doc(customerId).set({
-
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PHONE": phoneController.text,
         "WHATSAPP_NUMBER": whatsappController.text,
-
         "CUSTOMER_PHONE_NUMBERS": phones,
-
         "CUSTOMER_PRICE": customerPrice,
         "CUSTOMER_TAX_CATEGORY": taxCategory,
         "CUSTOMER_STATUS": customerStatus,
-
         "SEARCHABLE_FIELD": generateTrigrams(
           customerName,
           phoneController.text,
@@ -16618,23 +16856,15 @@ print("waterPrice124");
           "",
           "",
         ),
-
         "UPDATED_AT": FieldValue.serverTimestamp(),
-
       }, SetOptions(merge: true));
-
     } catch (e) {
-
       debugPrint("Update error $e");
-
     } finally {
-
       isUpdatingCustomer = false;
       notifyListeners();
-
     }
   }
-
 
   Future<void> fetchInitialCustomersReport({
     String? fromWhere,
@@ -16672,7 +16902,6 @@ print("waterPrice124");
         foc: foc,
         fromPetFoc: fromPetBottleFoc,
         fromPetBottle: fromPetBottle,
-
       );
 
       if (!hasFilters) {
@@ -16731,8 +16960,8 @@ print("waterPrice124");
     String? dsrBottlesQuery,
     DateTime? fromDate,
     DateTime? toDate,
-        String? foc,
-        String? mFoc,
+    String? foc,
+    String? mFoc,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -16758,32 +16987,32 @@ print("waterPrice124");
       //   _processFetchedDataForCustomers(results);
       // }
       // else {
-        // Normal Algolia pagination
-        final results = await searchAllCustomers(
-          page: pageIndex,
-          queryText: queryText,
-          fromWhere: fromWhere,
-          fromPetBottle: fromPetBottle,
-          fromPetBottleFoc: fromPetBottleFoc,
-          routeNumber: routeNumber,
-          regionQuery: regionQuery,
-          salesExecutiveQuery: salesExecutiveQuery,
-          customerTypeQuery: customerTypeQuery,
-          serviceDayQuery: serviceDayQuery,
-          statusQuery: statusQuery,
-          dsrBottlesQuery: dsrBottlesQuery!,
-          fromDate: fromDate,
-          toDate: toDate,
-          mFoc: mFoc,
-          foc: foc,
-        );
-        assignSerialNumbers(
-          results,
-          start: pageIndex * customersPageSize + 1,
-        );
-        customersCurrentPageIndex = pageIndex;
+      // Normal Algolia pagination
+      final results = await searchAllCustomers(
+        page: pageIndex,
+        queryText: queryText,
+        fromWhere: fromWhere,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        routeNumber: routeNumber,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        dsrBottlesQuery: dsrBottlesQuery!,
+        fromDate: fromDate,
+        toDate: toDate,
+        mFoc: mFoc,
+        foc: foc,
+      );
+      assignSerialNumbers(
+        results,
+        start: pageIndex * customersPageSize + 1,
+      );
+      customersCurrentPageIndex = pageIndex;
 
-        _processFetchedDataForCustomers(results);
+      _processFetchedDataForCustomers(results);
       // }
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
@@ -16810,7 +17039,6 @@ print("waterPrice124");
   );
 
   Future<List<CustomerReportModel>> searchAllCustomers({
-
     String? fromWhere,
     String? fromPetBottle,
     String? fromPetBottleFoc,
@@ -16836,8 +17064,12 @@ print("waterPrice124");
       print("queryText");
       // Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
+            ? null
+            : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
 
         // Sales Executive or Sales Man merged logic
         'ADDED_BY_NAME': (() {
@@ -16853,19 +17085,22 @@ print("waterPrice124");
           return null;
         })(),
 
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-            ? null
-            : customerTypeQuery,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
 
-        'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day")
-            ? null
-            : serviceDayQuery,
+        'DELIVERY_DAY':
+            (serviceDayQuery == null || serviceDayQuery == "Service Day")
+                ? null
+                : serviceDayQuery,
 
         'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status")
             ? null
             : statusQuery,
 
-        'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
+        'DSR_BOTTLES':
+            (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
       };
 
       List<String> filtersList = [];
@@ -16893,6 +17128,7 @@ print("waterPrice124");
           }
         }
       });
+
       /// ✅ FOC FILTER
       if (foc != null && foc != "FOC") {
         if (foc == "All") {
@@ -16914,7 +17150,7 @@ print("waterPrice124");
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-              'ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
@@ -16935,8 +17171,8 @@ print("waterPrice124");
         page: page,
         filters: filters,
       );
-print(searchParams);
-print("searchParams");
+      print(searchParams);
+      print("searchParams");
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
@@ -16952,15 +17188,13 @@ print("searchParams");
       // Step 7: Map results
       return hits
           .map((hit) => CustomerReportModel.fromMap(
-          Map<String, dynamic>.from(hit as Map)))
+              Map<String, dynamic>.from(hit as Map)))
           .toList();
-
     } catch (e, st) {
       print("Algolia search error: $e\n$st");
       return [];
     }
   }
-
 
   ///new enquiry report section
   TextEditingController enquirySearchController = TextEditingController();
@@ -17000,7 +17234,11 @@ print("searchParams");
       routeNumber,
       staffType,
       fromDate,
-      toDate,foc,mFoc,fromPetFoc,fromPetBottle
+      toDate,
+      foc,
+      mFoc,
+      fromPetFoc,
+      fromPetBottle
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -17069,7 +17307,7 @@ print("searchParams");
           salesExecutiveQuery: salesExecutiveQuery,
           customerTypeQuery: customerTypeQuery,
           routeNumber: routeNumber,
-          staffType:staffType ,
+          staffType: staffType,
           fromDate: fromDate,
           toDate: toDate,
           mFoc: mFoc,
@@ -17092,16 +17330,16 @@ print("searchParams");
     int pageIndex, {
     String? queryText,
     String? regionQuery,
-     String? fromPetBottle,
-     String? fromPetBottleFoc,
-        String? salesExecutiveQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? salesExecutiveQuery,
     String? customerTypeQuery,
     String? routeNumber,
     String? staffType,
     DateTime? fromDate,
     DateTime? toDate,
-        String? foc,
-        String? mFoc,
+    String? foc,
+    String? mFoc,
   }) async {
     if (!isUsingNewEnquiryAlgolia) return;
     if (pageIndex < 0 || pageIndex >= newEnquiryTotalPages) return;
@@ -17126,28 +17364,28 @@ print("searchParams");
       //   newEnquiryCurrentPageIndex = pageIndex;
       //   _processFetchedDataForNewEnquiry(results);
       // } else {
-        // Normal Algolia pagination
-        final results = await searchNewEnquiry(
-          fromPetBottle: fromPetBottle,
-          page: pageIndex,
-          queryText: queryText,
-          routeNumber: routeNumber,
-          regionQuery: regionQuery,
-          fromPetBottleFoc: fromPetBottleFoc,
-          salesExecutiveQuery: salesExecutiveQuery,
-          customerTypeQuery: customerTypeQuery,
-          staffType: staffType,
-          fromDate: fromDate,
-          toDate: toDate,
-          mFoc: mFoc,
-          foc: foc,
-        );
-        assignNewEnquirySerialNumbers(
-          results,
-          start: pageIndex * newEnquiryPageSize + 1,
-        );
-        newEnquiryCurrentPageIndex = pageIndex;
-        _processFetchedDataForNewEnquiry(results);
+      // Normal Algolia pagination
+      final results = await searchNewEnquiry(
+        fromPetBottle: fromPetBottle,
+        page: pageIndex,
+        queryText: queryText,
+        routeNumber: routeNumber,
+        regionQuery: regionQuery,
+        fromPetBottleFoc: fromPetBottleFoc,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        staffType: staffType,
+        fromDate: fromDate,
+        toDate: toDate,
+        mFoc: mFoc,
+        foc: foc,
+      );
+      assignNewEnquirySerialNumbers(
+        results,
+        start: pageIndex * newEnquiryPageSize + 1,
+      );
+      newEnquiryCurrentPageIndex = pageIndex;
+      _processFetchedDataForNewEnquiry(results);
       // }
     } catch (e) {
       print("Error fetching Enquiry Algolia page $pageIndex: $e");
@@ -17159,9 +17397,8 @@ print("searchParams");
 
 //enquiry search and filter function
   Future<List<NewEnquiryReportModel>> searchNewEnquiry({
-      String? fromPetBottle,
+    String? fromPetBottle,
     String? fromPetBottleFoc,
-
     String? queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
@@ -17177,10 +17414,18 @@ print("searchParams");
     try {
       //  Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name') ? null : salesExecutiveQuery,
-        'ADDED_ADMIN_TYPE': (staffType == null || staffType == 'Staff Type') ? null : staffType,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
+            ? null
+            : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'ADDED_BY_NAME':
+            (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
+                ? null
+                : salesExecutiveQuery,
+        'ADDED_ADMIN_TYPE':
+            (staffType == null || staffType == 'Staff Type') ? null : staffType,
         'CUSTOMER_CATEGORY':
             (customerTypeQuery == null || customerTypeQuery == "Customer Type")
                 ? null
@@ -17201,6 +17446,7 @@ print("searchParams");
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
       }
+
       /// ✅ FOC FILTER
       if (foc != null && foc != "FOC") {
         if (foc == "All") {
@@ -17288,20 +17534,21 @@ print("searchParams");
   }
 
   Future<void> downloadFilteredNewEnquiryAsExcelWeb(
-      List<NewEnquiryReportModel> enquiryList,
-      DateTime? fromEnquiryReportDate,
-      DateTime? toEnquiryReportDate,
-      ) async {
+    List<NewEnquiryReportModel> enquiryList,
+    DateTime? fromEnquiryReportDate,
+    DateTime? toEnquiryReportDate,
+  ) async {
     final csvBuffer = StringBuffer();
 
     // ---- TITLE ----
     csvBuffer.writeln('New Enquiries Report');
 
     // ---- DATE RANGE ----
-    final dateRange = (fromEnquiryReportDate != null && toEnquiryReportDate != null)
-        ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate!)} - '
-        '${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate!)}'
-        : '-';
+    final dateRange =
+        (fromEnquiryReportDate != null && toEnquiryReportDate != null)
+            ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate!)} - '
+                '${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate!)}'
+            : '-';
 
     csvBuffer.writeln('Date Range: $dateRange');
     csvBuffer.writeln();
@@ -17352,9 +17599,8 @@ print("searchParams");
       ];
 
       // Replace commas to avoid breaking CSV
-      csvBuffer.writeln(
-          row.map((e) => e.toString().replaceAll(',', ';')).join(',')
-      );
+      csvBuffer
+          .writeln(row.map((e) => e.toString().replaceAll(',', ';')).join(','));
     }
 
     // ---- DOWNLOAD CSV FOR WEB ----
@@ -17381,7 +17627,6 @@ print("searchParams");
       print('Error generating CSV: $e');
     }
   }
-
 
   ///shifted customers report
   TextEditingController shiftedCustomerSearchController =
@@ -17774,6 +18019,7 @@ print("searchParams");
     isUsingShiftedCustomerAlgolia = false;
     notifyListeners();
   }
+
   void refreshCouponRedemptionReport(ReportsProvider adminPro) {
     selectedRegionForCustomerReport = '';
     _selectedRouteNoForReport = '';
@@ -17789,13 +18035,14 @@ print("searchParams");
     adminPro.isUsingAlgoliaForCouponRedemptionReport = false;
     notifyListeners();
   }
+
   ///daily sales report
 
   Future<RegionDeliverySummary> fetchRegionDeliveriesCount(
-      String regionId,
-      String regionName,
-      DateTime selectedDate,
-      ) async {
+    String regionId,
+    String regionName,
+    DateTime selectedDate,
+  ) async {
     int totalPhoneOrders = 0;
     int completedBottles = 0;
     int cancelledBottles = 0;
@@ -17825,8 +18072,8 @@ print("searchParams");
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("REGION_ID", isEqualTo: regionId)
             .aggregate(
-          sum('FILLED_FIVE_GALLON_BOTTLE'),
-        )
+              sum('FILLED_FIVE_GALLON_BOTTLE'),
+            )
             .get(),
 
         /// FOC
@@ -17837,8 +18084,8 @@ print("searchParams");
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("REGION_ID", isEqualTo: regionId)
             .aggregate(
-          sum('FOC_BOTTLES'),
-        )
+              sum('FOC_BOTTLES'),
+            )
             .get(),
 
         /// CANCELLED
@@ -17849,8 +18096,8 @@ print("searchParams");
             .where("STATUS", isEqualTo: "CANCELLED")
             .where("REGION_ID", isEqualTo: regionId)
             .aggregate(
-          sum('DSR_BOTTLES'),
-        )
+              sum('DSR_BOTTLES'),
+            )
             .get(),
 
         ///  PHONE ORDERS
@@ -17870,10 +18117,9 @@ print("searchParams");
       final phoneAgg = results[3] as AggregateQuerySnapshot;
 
       final filled =
-      (filledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0) as num;
+          (filledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0) as num;
 
-      final foc =
-      (focAgg.getSum('FOC_BOTTLES') ?? 0) as num;
+      final foc = (focAgg.getSum('FOC_BOTTLES') ?? 0) as num;
 
       completedBottles = filled.toInt() + foc.toInt();
 
@@ -17884,10 +18130,10 @@ print("searchParams");
 
       print(
         "$regionName → "
-            "Completed=$completedBottles "
-            "(Filled=$filled, FOC=$foc), "
-            "Cancelled=$cancelledBottles, "
-            "PhoneOrders=$totalPhoneOrders",
+        "Completed=$completedBottles "
+        "(Filled=$filled, FOC=$foc), "
+        "Cancelled=$cancelledBottles, "
+        "PhoneOrders=$totalPhoneOrders",
       );
     } catch (e, st) {
       print("❌ Error fetching region deliveries for $regionName: $e");
@@ -17902,8 +18148,6 @@ print("searchParams");
       cancelledBottles: cancelledBottles,
     );
   }
-
-
 
   List<RegionDeliverySummary> allRegionDeliverySummaries = [];
   bool isLoadingRegionsDeliveries = false;
@@ -17953,15 +18197,12 @@ print("searchParams");
     }
   }
 
-
-
-
   bool isDownloadingDailySales = false;
 
   Future<void> downloadFilteredDailySalesReportAsExcel(
-      List<RegionDeliverySummary> enquiryList,
-      DateTime? selectedDate,
-      ) async {
+    List<RegionDeliverySummary> enquiryList,
+    DateTime? selectedDate,
+  ) async {
     if (isDownloadingDailySales) {
       print('⚠️ Download already in progress');
       return;
@@ -17993,7 +18234,8 @@ print("searchParams");
         final cancelledBottles = enquiry.cancelledBottles ?? 0;
         final phoneOrders = enquiry.totalPhoneOrders ?? 0;
 
-        csvBuffer.writeln('$region,$soldBottles,$cancelledBottles,$phoneOrders');
+        csvBuffer
+            .writeln('$region,$soldBottles,$cancelledBottles,$phoneOrders');
       }
 
       // ❌ Summary section removed completely ❌
@@ -18033,7 +18275,8 @@ print("searchParams");
   }
 
   ///bulk change section
-String _searchQuery='';
+  String _searchQuery = '';
+  String get searchQuery => _searchQuery;
   void selectRegion(String region) {
     _selectedRegion = region;
     notifyListeners();
@@ -18041,6 +18284,7 @@ String _searchQuery='';
 
   void updateSearch(String query) {
     _searchQuery = query.toLowerCase();
+    notifyListeners();
   }
 
   // void _applyFilters() {
@@ -18068,11 +18312,17 @@ String _searchQuery='';
   String selectedServiceDayFrom = 'Monday';
 
   String selectedRegionTo = '';
-  String selectedRouteTo = '107';
-  String selectedLocationTo = 'Airport Road';
-  String selectedSalesmanTo = 'Rashid';
-  String selectedBuildingTo = 'Royal';
-  String selectedServiceDayTo = 'Thursday';
+  String selectedRouteTo = '';
+  String selectedLocationTo = '';
+  Map<String, String>? selectedSalesExecutiveTo;
+  Map<String, String>? selectedSalesMansTo;
+  String selectedBuildingTo = '';
+  String selectedServiceDayTo = 'Monday';
+
+  List<LocationsModel> locationDetailsListTo = [];
+  List<String> buildingListTo = [];
+  List<Map<String, String>> salesExecutivesTo = [];
+  List<Map<String, String>> salesManTo = [];
 
   List<String> serviceDays = [
     'Monday',
@@ -18088,13 +18338,26 @@ String _searchQuery='';
     switch (field) {
       case 'regionFrom':
         selectedRegionForCustomerReport = value;
+        fetchAndAddSalesExecutiveNames();
+        fetchAndAddSalesManNames();
         break;
       case 'routeFrom':
         _selectedRouteNoForReport = value;
-        fetchBuildingList(
-            selectedRegionForCustomerReport, _selectedRouteNoForReport);
+        selectedLocationFrom = '';
+        selectedBuildingFrom = '';
+        selectedSalesExecutive = null;
+        selectedSalesMans = null;
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName == selectedRegionForCustomerReport)
+              .regionID;
+        } catch (_) {}
+        fetchBuildingList(regId, _selectedRouteNoForReport);
         loadLocationsForRoute(_selectedRouteNoForReport);
-
+        fetchAndAddSalesExecutiveNames();
+        fetchAndAddSalesManNames();
         break;
       case 'serviceDayFrom':
         selectedServiceDayFrom = value;
@@ -18108,14 +18371,102 @@ String _searchQuery='';
         break;
       case 'regionTo':
         selectedRegionTo = value;
+        selectedRouteTo = '';
+        selectedLocationTo = '';
+        selectedBuildingTo = '';
+        selectedSalesExecutiveTo = null;
+        selectedSalesMansTo = null;
+        fetchAndAddSalesExecutiveNamesTo();
+        fetchAndAddSalesManNamesTo();
         break;
       case 'routeTo':
         selectedRouteTo = value;
+        selectedLocationTo = '';
+        selectedBuildingTo = '';
+        selectedSalesExecutiveTo = null;
+        selectedSalesMansTo = null;
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere((e) => e.regionName == selectedRegionTo)
+              .regionID;
+        } catch (_) {}
+        fetchBuildingListTo(regId, selectedRouteTo);
+        loadLocationsForRouteTo(selectedRouteTo);
+        fetchAndAddSalesExecutiveNamesTo();
+        fetchAndAddSalesManNamesTo();
         break;
       case 'serviceDayTo':
         selectedServiceDayTo = value;
         break;
+      case 'locationTo':
+        selectedLocationTo = value;
+        break;
+      case 'buildingTo':
+        selectedBuildingTo = value;
+        break;
+      case 'salesExecutiveTo':
+        // Handle Map if value is passed as JSON string or handle via setSelectedSalesExecutiveTo
+        break;
+      case 'salesmanTo':
+        // Handle Map if value is passed as JSON string or handle via setSelectedSalesManTo
+        break;
     }
+    notifyListeners();
+  }
+
+  void refreshChangeScreenFilters() {
+    selectedRegionForCustomerReport = 'Region'; // default
+    _selectedRouteNoForReport = '';
+    selectedLocationFrom = '';
+    selectedSalesExecutive = null;
+    selectedSalesMans = null;
+    selectedBuildingFrom = '';
+    selectedServiceDayFrom = 'Monday';
+
+    buildingList.clear();
+    locationDetailsList.clear();
+
+    salesExecutives.clear();
+    salesMan.clear();
+
+    filterCustomersReportList.clear();
+    customersDocCount = 0;
+    customersCurrentPageIndex = 0;
+    notifyListeners();
+  }
+
+  void clearAllChangeScreenFilters() {
+    selectedRegionForCustomerReport = 'Region'; // default
+    _selectedRouteNoForReport = '';
+    selectedLocationFrom = '';
+    selectedSalesExecutive = null;
+    selectedSalesMans = null;
+    selectedBuildingFrom = '';
+    selectedServiceDayFrom = 'Monday';
+
+    selectedRegionTo = 'Region';
+    selectedRouteTo = '';
+    selectedLocationTo = '';
+    selectedSalesExecutiveTo = null;
+    selectedSalesMansTo = null;
+    selectedBuildingTo = '';
+    selectedServiceDayTo = 'Monday';
+
+    buildingList.clear();
+    locationDetailsList.clear();
+    salesExecutives.clear();
+    salesMan.clear();
+
+    buildingListTo.clear();
+    locationDetailsListTo.clear();
+    salesExecutivesTo.clear();
+    salesManTo.clear();
+
+    filterCustomersReportList.clear();
+    customersDocCount = 0;
+    customersCurrentPageIndex = 0;
+
     notifyListeners();
   }
 
@@ -18137,16 +18488,23 @@ String _searchQuery='';
     String? toSalesMan,
     required String addedByName,
     required String addedByPhone,
-  }) async {
+    required BuildContext context,
+  }  ) async {
     try {
+      isUpdatingBulkChange = true;
+      notifyListeners();
       if (filterCustomersReportList.isEmpty) {
         print("⚠️ No customers to change.");
         return;
       }
 
       //  Validation — if Region selected, Route is required
-      if ((toRegion != null && toRegion.isNotEmpty) &&
-          (toRoute == null || toRoute.isEmpty)) {
+      bool isRegionSelected =
+          toRegion != null && toRegion.isNotEmpty && toRegion != 'Region';
+      bool isRouteSelected =
+          toRoute != null && toRoute.isNotEmpty && toRoute != 'Route';
+
+      if (isRegionSelected && !isRouteSelected) {
         throw Exception("Please select Route along with Region.");
       }
 
@@ -18155,12 +18513,13 @@ String _searchQuery='';
 
       final batch = db.batch();
       final now = DateTime.now();
-      final bulkChangeId = db.collection('BULK_CHANGE').doc().id;
+      final bulkChangeId = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Prepare bulk change summary
       final Map<String, dynamic> bulkChangeSummary = {
         'BULK_CHANGE_ID': bulkChangeId,
         'ADDED_BY_NAME': addedByName,
+        'ADDED_BY_PHONE': addedByPhone,
         'ADDED_TIME': now.millisecondsSinceEpoch,
 
         // FROM
@@ -18169,9 +18528,9 @@ String _searchQuery='';
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
-          'DELIVERY_DAY': fromServiceDay != null && fromServiceDay.isNotEmpty ? [fromServiceDay] : [],
+          'DELIVERY_DAY': [fromServiceDay ?? ''],
           'SALES_EXECUTIVE': fromSalesExecutive ?? '',
-          'SALES_MAN': fromSalesExecutive ?? '',
+          'SALES_MAN': fromSalesMan ?? '',
         },
 
         // TO
@@ -18180,9 +18539,9 @@ String _searchQuery='';
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
-          'DELIVERY_DAY': toServiceDay != null && toServiceDay.isNotEmpty ? [toServiceDay] : [],
+          'DELIVERY_DAY': [toServiceDay ?? ''],
           'SALES_EXECUTIVE': toSalesExecutive ?? '',
-          'SALES_MAN': toSalesExecutive ?? '',
+          'SALES_MAN': toSalesMan ?? '',
         },
 
         'CHANGED_CUSTOMERS': filterCustomersReportList.length,
@@ -18193,23 +18552,45 @@ String _searchQuery='';
       for (var customer in filterCustomersReportList) {
         final docRef = db.collection('CUSTOMERS').doc(customer.customerId);
         final updateData = <String, dynamic>{};
-        if (toRegion?.isNotEmpty ?? false) updateData['REGION'] = toRegion;
-        if (toRoute?.isNotEmpty ?? false) updateData['ROUTE_NUMBER'] = toRoute;
-        if (toLocation?.isNotEmpty ?? false)
+
+        if (toRegion?.isNotEmpty ?? false) {
+          updateData['REGION'] = toRegion;
+          customer.region = toRegion!;
+        }
+        if (toRoute?.isNotEmpty ?? false) {
+          updateData['ROUTE_NUMBER'] = toRoute;
+          customer.route = toRoute!;
+        }
+        if (toLocation?.isNotEmpty ?? false) {
           updateData['LOCATION'] = toLocation;
-        if (toBuilding?.isNotEmpty ?? false)
+          customer.location = toLocation!;
+        }
+        if (toBuilding?.isNotEmpty ?? false) {
           updateData['BUILDING_NAME'] = toBuilding;
-        if (toServiceDay?.isNotEmpty ?? false)
+          customer.buildingName = toBuilding!;
+        }
+        if (toServiceDay?.isNotEmpty ?? false) {
           updateData['DELIVERY_DAY'] = [toServiceDay];
-        if (toSalesExecutive?.isNotEmpty ?? false)
+          customer.serviceDay = [toServiceDay!];
+        }
+        if (toSalesMan?.isNotEmpty ?? false) {
+          updateData['ADDED_BY_NAME'] = toSalesMan;
+          customer.salesman = toSalesMan!;
+          customer.salesexecutive = toSalesMan;
+        } else if (toSalesExecutive?.isNotEmpty ?? false) {
           updateData['ADDED_BY_NAME'] = toSalesExecutive;
-        if (toSalesExecutive?.isNotEmpty ?? false)
-          updateData['ADDED_BY_NAME'] = toSalesExecutive;
+          customer.salesexecutive = toSalesExecutive!;
+          customer.salesman = toSalesExecutive;
+        }
 
         if (updateData.isEmpty) continue;
         updateData['UPDATED_DATE'] = now.millisecondsSinceEpoch;
+
+        // 🔥 Database Update for Customer
+
         batch.set(docRef, updateData, SetOptions(merge: true));
 
+        // 🔥 Change History Record
         final subRef = docRef.collection('CHANGE_HISTORY').doc();
         batch.set(subRef, {
           'CHANGE_ID': subRef.id,
@@ -18217,38 +18598,49 @@ String _searchQuery='';
           'ADDED_BY_NAME': addedByName,
           'ADDED_TIME': now.millisecondsSinceEpoch,
           "FROM": "BULK_CHANGE",
-          // 'from': {
-          //   'REGION': fromRegion ?? '-',
-          //   'ROUTE': fromRoute ?? '-',
-          //   'LOCATION': fromLocation ?? '-',
-          //   'building': fromBuilding ??'-',
-          //   'serviceDay': fromServiceDay ??'-',
-          //   'salesExecutive': fromSalesExecutive ??'-',
-          // },
-          // 'to': {
-          //   'region': toRegion ?? '',
-          //   'route': toRoute ?? '',
-          //   'location': toLocation ?? '',
-          //   'building': toBuilding ?? '',
-          //   'serviceDay': toServiceDay ?? '',
-          //   'salesExecutive': toSalesExecutive ?? '',
-          // },
+          'from': {
+            'REGION': fromRegion ?? '',
+            'ROUTE': fromRoute ?? '',
+            'LOCATION': fromLocation ?? '',
+            'BUILDING': fromBuilding ?? '',
+            'DELIVERY_DAY': [fromServiceDay ?? ''],
+            'SALES_EXECUTIVE': fromSalesExecutive ?? '',
+            'SALES_MAN': fromSalesMan ?? '',
+          },
+          'to': {
+            'REGION': toRegion ?? '',
+            'ROUTE': toRoute ?? '',
+            'LOCATION': toLocation ?? '',
+            'BUILDING': toBuilding ?? '',
+            'DELIVERY_DAY': [toServiceDay ?? ''],
+            'SALES_EXECUTIVE': toSalesExecutive ?? '',
+            'SALES_MAN': toSalesMan ?? '',
+          },
         });
       }
 
       batch.set(
           db.collection('BULK_CHANGE').doc(bulkChangeId), bulkChangeSummary);
-
       await batch.commit();
+
+      // ✅ Local State Update for Bulk Change List
+      final newBulkChange = BulkChangeModel.fromMap(bulkChangeSummary);
+      bulkChangeList.insert(0, newBulkChange);
+
       print("✅ Bulk change completed & recorded successfully.");
 
-      await fetchInitialCustomersReport(
-          // regionQuery: toRegion,
-          // routeNumber: toRoute,
-          // serviceDayQuery: toServiceDay,
-          );
+      notifyListeners();
+      await fetchInitialCustomersReport();
+       clearAllChangeScreenFilters();
+      back(context);
+
+
+
     } catch (e, st) {
       print("❌ Error while changing customers: $e\n$st");
+    } finally {
+      isUpdatingBulkChange = false;
+      notifyListeners();
     }
   }
 
@@ -18361,7 +18753,7 @@ String _searchQuery='';
         building: building,
         location: location,
         salesManQuery: salesManQuery,
-        page: 0,
+        page: pageIndex,
       );
       assignChangeCustomerSerialNumbers(
         results,
@@ -18386,7 +18778,7 @@ String _searchQuery='';
 
       // ✅ Region filter — only if not "All"
       if (region != 'All') {
-        query = query.where('REGION', isEqualTo: region);
+        query = query.where('from.REGION', isEqualTo: region);
       }
 
       // Sort latest first
@@ -18409,9 +18801,13 @@ String _searchQuery='';
   }
 
   List<BulkChangeModel> bulkChangeList = [];
+  bool isLoadingBulkChangeReport = false;
 
   Future<void> fetchBulkChangeReport(String selectedRegion) async {
+    isLoadingBulkChangeReport = true;
+    notifyListeners();
     bulkChangeList = await fetchBulkChanges(region: selectedRegion);
+    isLoadingBulkChangeReport = false;
     notifyListeners();
   }
 
@@ -18478,15 +18874,14 @@ String _searchQuery='';
 
   Future<void> fetchCustomersDetailsAtPage(
     int pageIndex, {
-        String? fromPetBottle,
-
-        String? regionQuery,
+    String? fromPetBottle,
+    String? regionQuery,
     String? routeNumber,
     String? customerTypeQuery,
     String? queryText,
-        String? foc,
-        String? mFoc,
-        String? status,
+    String? foc,
+    String? mFoc,
+    String? status,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -18511,22 +18906,22 @@ String _searchQuery='';
       //   customersCurrentPageIndex = pageIndex;
       //   _processFetchedDataForCustomers(results);
       // } else {
-        // Normal Algolia pagination
-        final results = await searchAllCustomers(
-          fromPetBottle: fromPetBottle,
-          page: pageIndex,
-          regionQuery: regionQuery,
-          routeNumber: routeNumber,
-          customerTypeQuery: customerTypeQuery,
-          queryText: queryText,
-          mFoc: mFoc,
-          foc: foc,
-          statusQuery: status,
-        );
-        assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
-        customersCurrentPageIndex = pageIndex;
+      // Normal Algolia pagination
+      final results = await searchAllCustomers(
+        fromPetBottle: fromPetBottle,
+        page: pageIndex,
+        regionQuery: regionQuery,
+        routeNumber: routeNumber,
+        customerTypeQuery: customerTypeQuery,
+        queryText: queryText,
+        mFoc: mFoc,
+        foc: foc,
+        statusQuery: status,
+      );
+      assignSerialNumbers(results, start: pageIndex * customersPageSize + 1);
+      customersCurrentPageIndex = pageIndex;
 
-        _processFetchedDataForCustomers(results);
+      _processFetchedDataForCustomers(results);
       // }
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
@@ -18549,7 +18944,10 @@ String _searchQuery='';
       regionQuery,
       queryText,
       routeNumber,
-      customerTypeQuery,foc,mFoc,status
+      customerTypeQuery,
+      foc,
+      mFoc,
+      status
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -18559,7 +18957,7 @@ String _searchQuery='';
 
   bool isLoadingUpdatedCustomers = false;
   List<CustomerReportModel> updatedCustomersReportList = [];
-  
+
   // Pagination & Counts
   int updatedCustomersPageSize = 10;
   int updatedCustomersCurrentPageIndex = 0;
@@ -18576,7 +18974,8 @@ String _searchQuery='';
   String _selectedCustomerTypeForUpdate = 'Customer Type';
   String get selectedCustomerTypeForUpdate => _selectedCustomerTypeForUpdate;
 
-  TextEditingController searchUpdatedCustomerController = TextEditingController();
+  TextEditingController searchUpdatedCustomerController =
+      TextEditingController();
 
   void setSelectedCityForUpdate(String val) {
     _selectedCityForUpdate = val;
@@ -18602,7 +19001,7 @@ String _searchQuery='';
     _selectedRouteNoForUpdate = 'Route';
     _selectedCustomerTypeForUpdate = 'Customer Type';
     _lastUpdatedCustomerDoc = null;
-    
+
     await fetchInitialUpdatedCustomersReport();
   }
 
@@ -18618,7 +19017,7 @@ String _searchQuery='';
 
     try {
       updatedCustomersCurrentPageIndex = 0;
-      
+
       final results = await searchAllUpdatedCustomers(
         regionQuery: regionQuery,
         routeNumber: routeNumber,
@@ -18629,7 +19028,6 @@ String _searchQuery='';
       );
 
       updatedCustomersReportList = results;
-      
     } catch (e, st) {
       print("Error in fetchInitialUpdatedCustomersReport: $e\n$st");
     } finally {
@@ -18647,7 +19045,7 @@ String _searchQuery='';
     String? queryText,
   }) async {
     if (pageIndex < 0) return;
-    // For Firestore pagination without total count, we might not strictly check upper bound 
+    // For Firestore pagination without total count, we might not strictly check upper bound
     // unless we know total pages/docs. We update doc count during fetch.
 
     isLoadingUpdatedCustomers = true;
@@ -18665,7 +19063,6 @@ String _searchQuery='';
 
       updatedCustomersReportList = results;
       updatedCustomersCurrentPageIndex = pageIndex;
-
     } catch (e) {
       print("Error fetching Updated Customers page $pageIndex: $e");
     } finally {
@@ -18687,7 +19084,9 @@ String _searchQuery='';
       Query query = db.collection('UPDATE_AGREEMENTS');
 
       // 1. apply filters
-      if (regionQuery != null && regionQuery != "All" && regionQuery != "Region") {
+      if (regionQuery != null &&
+          regionQuery != "All" &&
+          regionQuery != "Region") {
         query = query.where('REGION', isEqualTo: regionQuery);
       }
       if (routeNumber != null && routeNumber != "Route") {
@@ -18700,11 +19099,11 @@ String _searchQuery='';
       // NOTE: Firestore doesn't support partial text search natively like SQL LIKE %query%.
       // We can do exact match or simple >= startAt <= endAt logic if indexed properly.
       // For now, if there is a text query, we might need client-side filtering if dataset is small,
-      // or rely on a specific field search if designed. 
-      // Assuming exact match or prefix for now if specific fields provided, 
+      // or rely on a specific field search if designed.
+      // Assuming exact match or prefix for now if specific fields provided,
       // OR ignoring queryText if it's broad until user confirms search strategy (Algolia vs Firestore).
       // Given the prompt "data from UPDATED _CUSTOMERS", likely Firestore.
-      
+
       if (queryText != null && queryText.isNotEmpty) {
         // Naive prefix search on CUSTOMER_NAME
         query = query
@@ -18713,31 +19112,32 @@ String _searchQuery='';
       }
 
       // 2. Get total count for pagination widget (Optionally)
-      // Getting total count in Firestore is expensive (reads all docs). 
-      // PaginationWidget expects totalDocCount. 
+      // Getting total count in Firestore is expensive (reads all docs).
+      // PaginationWidget expects totalDocCount.
       // We can use CountAggregateQuery if available or maintain a counter.
       // For now, let's try to get count if page == 0 to set it once.
       if (page == 0) {
         AggregateQuerySnapshot countSnapshot = await query.count().get();
         updatedCustomersDocCount = countSnapshot.count ?? 0;
-        updatedCustomersTotalPages = (updatedCustomersDocCount / pageSize).ceil();
+        updatedCustomersTotalPages =
+            (updatedCustomersDocCount / pageSize).ceil();
       }
 
       // 3. Pagination
       // Firestore pagination requires cursors (startAfterDocument).
       // Offset based pagination is not efficient but if page number is used, we might need it.
-      // However, the standard way is startAfter. 
-      // Since the UI passes page index, we might need to fetch all previous to get cursor 
+      // However, the standard way is startAfter.
+      // Since the UI passes page index, we might need to fetch all previous to get cursor
       // OR use 'limit' and skip (inefficient).
-      // For this implementation, I will simply use no-cursor (fetch all and skip) 
+      // For this implementation, I will simply use no-cursor (fetch all and skip)
       // OR ideally use a list of document snapshots to track pages.
       // NOTE: AdminProvider doesn't seem to store cursors for generic pagination.
-      // If the collection is large, this simple 'page' approach without cursor management 
-      // is tricky in Firestore. 
+      // If the collection is large, this simple 'page' approach without cursor management
+      // is tricky in Firestore.
       // I'll use a widely accepted workaround if `page` is small:
       // But standard limit/offset in Firestore is not supported.
       // 'updateAgreement' implies potentially fewer items than main customers.
-      
+
       // Let's attempt to use Sort by ADDED_DATE desc for consistent ordering
       query = query.orderBy('ADDED_DATE', descending: true); // Field must exist
 
@@ -18745,43 +19145,45 @@ String _searchQuery='';
       // Warning: This is expensive as it reads N docs.
       // For better performance, we should track lastDoc of previous page.
       // Given the constraint of fitting into existing provider structure quickly:
-      
+
       // We will fetch (page + 1) * pageSize and take the last 'pageSize' items.
       // This is not optimal for deep pagination but works for small pages.
-      
+
       // OPTIMIZATION: If we store the last document of the current page, we can use startAfterDocument.
       // But `fetchUpdatedCustomersDetailsAtPage` only receives an int `pageIndex`.
-      
+
       // Let's try to use search parameters to just fetch `limit`.
       // The `FirestorePaginationWidget` usually handles logic if we pass it right data?
       // Actually `FirestorePaginationWidget` just calculates page numbers.
-      
+
       if (page > 0) {
-        // Use a global or map to store cursors? 
+        // Use a global or map to store cursors?
         // Or naively:
         // This relies on the fact we might not have huge data.
         // Or we just fetch everything? No, users hate that.
-        
+
         // I will assume for now we use the `lastUpdatedCustomerDoc` if I add it.
         // But navigating to page 5 directly is impossible without visiting 4.
         // I will try to fetch with standard query.
       }
-      
+
       // To properly support jumping to page X without cursors in Firestore is hard.
       // I'll grab the docs with a simple limit if page 0.
-      
+
       if (page == 0) {
         query = query.limit(pageSize);
       } else {
-        // This is a placeholder for offset logic. 
+        // This is a placeholder for offset logic.
         // Realistically, for Firestore, we need "startAfter" the last doc of previous page.
         // I'll assume sequential navigation for now.
         if (_lastUpdatedCustomerDoc != null) {
-             query = query.startAfterDocument(_lastUpdatedCustomerDoc!).limit(pageSize);
+          query = query
+              .startAfterDocument(_lastUpdatedCustomerDoc!)
+              .limit(pageSize);
         } else {
-            // Fallback: reset to page 0 if cursor lost
-             updatedCustomersCurrentPageIndex = 0;
-             query = query.limit(pageSize);
+          // Fallback: reset to page 0 if cursor lost
+          updatedCustomersCurrentPageIndex = 0;
+          query = query.limit(pageSize);
         }
       }
 
@@ -18790,17 +19192,19 @@ String _searchQuery='';
       if (snapshot.docs.isNotEmpty) {
         _lastUpdatedCustomerDoc = snapshot.docs.last;
       } else {
-         // If empty and page > 0, maybe we went too far
+        // If empty and page > 0, maybe we went too far
       }
 
-      return snapshot.docs.map((doc) => CustomerReportModel.fromMap(doc.data() as Map<String, dynamic>)).toList();
-
+      return snapshot.docs
+          .map((doc) =>
+              CustomerReportModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
     } catch (e, st) {
       print("Firestore upd query error: $e\n$st");
       return [];
     }
   }
-  
+
   DocumentSnapshot? _lastUpdatedCustomerDoc;
 
   ///
@@ -18908,9 +19312,6 @@ String _searchQuery='';
   }
 
   TextEditingController dsrbottlecontroller = TextEditingController();
-
-
-
 
   Map<String, int> _calculateBillCounts(List<Map<String, dynamic>> bills) {
     int depositCount = 0;
@@ -19072,6 +19473,7 @@ String _searchQuery='';
 
     notifyListeners();
   }
+
   void onFocChanged(String value) {
     selectedFocForReport = value;
     notifyListeners();
@@ -19080,8 +19482,9 @@ String _searchQuery='';
   void onMFocChanged(String value) {
     selectedMFocForReport = value;
     notifyListeners();
-  }void onPdtChanged(String displayValue) {
+  }
 
+  void onPdtChanged(String displayValue) {
     switch (displayValue) {
       case "Five Gallon":
         selectedProductFilter = "FILLED_FIVE_GALLON_BOTTLE";
@@ -19092,8 +19495,15 @@ String _searchQuery='';
 
     notifyListeners();
   }
+
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
+    _selectedRouteNoForReport = '';
+    selectedLocationFrom = '';
+    selectedBuildingFrom = '';
+    selectedSalesExecutive = null;
+    selectedSalesMans = null;
+
     fetchAndAddSalesExecutiveNames();
     fetchAndAddSalesManNames();
     notifyListeners(); // ✅ This tells all listeners to rebuild
@@ -19119,18 +19529,13 @@ String _searchQuery='';
   String get selectedRouteNoForReport => _selectedRouteNoForReport;
 
   void setSelectedRouteForCustomerReport(String route) {
-
     routeNumberController.clear();
     _selectedRouteNoForReport = route;
-    onFilterChanged(
-      newRegionId: selectedRegionName,
-
-      route: route
-    );
+    onFilterChanged(newRegionId: selectedRegionName, route: route);
     notifyListeners();
   }
 
- void setSelectedRouteForRoutes(String route) {
+  void setSelectedRouteForRoutes(String route) {
     _selectedRouteNoForReport = route;
     fetchAdminRoutes();
     notifyListeners();
@@ -19224,8 +19629,6 @@ String _searchQuery='';
           .toSet()
           .toList();
 
-
-
       notifyListeners();
     } catch (e) {
       print("Error fetching staff types: $e");
@@ -19240,11 +19643,9 @@ String _searchQuery='';
     notifyListeners();
   }
 
-
-
   List<String> executiveList = [];
 
-  Future<void> fetchExecutivesByRegion(String region,String role) async {
+  Future<void> fetchExecutivesByRegion(String region, String role) async {
     var query = FirebaseFirestore.instance
         .collection('STAFF_DETAILS')
         .where('STAFF_JOB_ROLE', isEqualTo: role);
@@ -19254,7 +19655,8 @@ String _searchQuery='';
     }
 
     final snapshot = await query.get();
-    executiveList = snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
+    executiveList =
+        snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
     notifyListeners();
   }
 
@@ -19272,15 +19674,26 @@ String _searchQuery='';
     notifyListeners();
   }
 
-
   Future<void> fetchAndAddSalesExecutiveNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
       if (selectedRegionForCustomerReport != 'Region' &&
           selectedRegionForCustomerReport != 'All') {
-        query = query.where('STAFF_REGION',
-            isEqualTo: selectedRegionForCustomerReport);
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName == selectedRegionForCustomerReport)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
+      }
+
+      if (_selectedRouteNoForReport.isNotEmpty &&
+          _selectedRouteNoForReport != 'All') {
+        query = query.where('STAFF_ROUTE',
+            arrayContains: _selectedRouteNoForReport);
       }
 
       query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
@@ -19288,11 +19701,11 @@ String _searchQuery='';
       final querySnapshot = await query.get();
       salesExecutives = querySnapshot.docs
           .map((doc) {
-            final id = doc['STAFF_EMP_ID']?.toString() ?? '';
+            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
             final name = doc['STAFF_NAME']?.toString() ?? '';
             return {'id': id, 'name': name};
           })
-          .where((e) => e['id']!.isNotEmpty && e['name']!.isNotEmpty)
+          .where((e) => e['name']!.isNotEmpty)
           .toList();
       print(salesExecutives);
       print("salesExecutives");
@@ -19307,6 +19720,87 @@ String _searchQuery='';
     } catch (e) {
       print('Error fetching filtered sales executivesljnghorwh: $e');
       salesExecutiveNames = [];
+    }
+  }
+
+  void setSelectedSalesExecutiveTo(String id, String name) {
+    selectedSalesExecutiveTo = {'id': id, 'name': name};
+    notifyListeners();
+  }
+
+  Future<void> fetchAndAddSalesExecutiveNamesTo() async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
+
+      if (selectedRegionTo != 'Region' &&
+          selectedRegionTo != 'All' &&
+          selectedRegionTo.isNotEmpty) {
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere((e) => e.regionName == selectedRegionTo)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
+      }
+
+      if (selectedRouteTo.isNotEmpty && selectedRouteTo != 'All') {
+        query = query.where('STAFF_ROUTE', arrayContains: selectedRouteTo);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+
+      final querySnapshot = await query.get();
+      salesExecutivesTo = querySnapshot.docs
+          .map((doc) {
+            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
+            final name = doc['STAFF_NAME']?.toString() ?? '';
+            return {'id': id, 'name': name};
+          })
+          .where((e) => e['name']!.isNotEmpty)
+          .toList();
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching filtered sales executives To: $e');
+      salesExecutivesTo = [];
+    }
+  }
+
+  Future<void> fetchAndAddSalesManNamesTo() async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
+
+      if (selectedRegionTo != 'Region' &&
+          selectedRegionTo != 'All' &&
+          selectedRegionTo.isNotEmpty) {
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere((e) => e.regionName == selectedRegionTo)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
+      }
+
+      if (selectedRouteTo.isNotEmpty && selectedRouteTo != 'All') {
+        query = query.where('STAFF_ROUTE', arrayContains: selectedRouteTo);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
+
+      final querySnapshot = await query.get();
+      salesManTo = querySnapshot.docs
+          .map((doc) {
+            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
+            final name = doc['STAFF_NAME']?.toString() ?? '';
+            return {'id': id, 'name': name};
+          })
+          .where((e) => e['name']!.isNotEmpty)
+          .toList();
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching filtered sales Man To: $e');
+      salesManTo = [];
     }
   }
 
@@ -19346,17 +19840,34 @@ String _searchQuery='';
     print('Selected Sales Executive: ${value['name']} (${value['id']})');
   }
 
+  void setSelectedSalesManTo(Map<String, String> value) {
+    selectedSalesMansTo = value;
+    notifyListeners();
+  }
+
   Future<void> fetchAndAddSalesManNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
       if (selectedRegionForCustomerReport != 'Region' &&
           selectedRegionForCustomerReport != 'All') {
-        query = query.where('STAFF_REGION',
-            isEqualTo: selectedRegionForCustomerReport);
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName == selectedRegionForCustomerReport)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
       }
 
-      // query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
+      if (_selectedRouteNoForReport.isNotEmpty &&
+          _selectedRouteNoForReport != 'All') {
+        query = query.where('STAFF_ROUTE',
+            arrayContains: _selectedRouteNoForReport);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
 
       final querySnapshot = await query.get();
       salesMan = querySnapshot.docs
@@ -19492,7 +20003,9 @@ String _searchQuery='';
               dsrbottlecontroller.text.trim();
 
       final servicedaysatus = selectedServiceDayForReport == "Service Day" ||
-          (order.serviceDay.any((d) => d.toString().trim().toLowerCase() == selectedServiceDayForReport.trim().toLowerCase()));
+          (order.serviceDay.any((d) =>
+              d.toString().trim().toLowerCase() ==
+              selectedServiceDayForReport.trim().toLowerCase()));
 
       final routeMatch = _selectedRouteNoForReport == null ||
           _selectedRouteNoForReport.trim().isEmpty ||
@@ -19589,7 +20102,6 @@ String _searchQuery='';
     for (var settlement in filterCustomersReportList) {
       final row = [
         settlement.serialNo.toString() ?? '',
-
         settlement.followUpDate != null
             ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
             : '',
@@ -19613,9 +20125,8 @@ String _searchQuery='';
       ];
 
       // Replace commas to avoid CSV breaking
-      csvBuffer.writeln(
-          row.map((e) => e.toString().replaceAll(',', ';')).join(',')
-      );
+      csvBuffer
+          .writeln(row.map((e) => e.toString().replaceAll(',', ';')).join(','));
     }
 
     // ---- DOWNLOAD CSV FOR WEB ----
@@ -19641,7 +20152,6 @@ String _searchQuery='';
       print('Error generating CSV: $e');
     }
   }
-
 
   String salesReportFromDate = "";
   DateTime? salesReportFromDateTime = DateTime.now();
@@ -20224,8 +20734,8 @@ String _searchQuery='';
         "REGION_ID": regionId,
       }, SetOptions(merge: true));
 
-
-      buildingDetailsList.removeWhere((building) => building.buildingId == buidingId);
+      buildingDetailsList
+          .removeWhere((building) => building.buildingId == buidingId);
       changeRoute = false;
       getBuildingDetailsRoutes(selectedRouteNo);
       finish(context); // ✅ Close the alert/dialog
@@ -20238,8 +20748,6 @@ String _searchQuery='';
       print("Failed to update route: $e");
     }
   }
-
-
 
   double totalProductSalesAdmin = 0;
 
@@ -20815,7 +21323,8 @@ String _searchQuery='';
     editingCouponImageUrl = (coupon['COUPON_IMAGE'] ?? '').toString();
 
     productNameController.text = (coupon['NAME'] ?? '').toString();
-    productDescriptionController.text = (coupon['DESCRIPTION'] ?? '').toString();
+    productDescriptionController.text =
+        (coupon['DESCRIPTION'] ?? '').toString();
     couponSeriesController.text = (coupon['SERIAL_NUMBER'] ?? '').toString();
 
     clearSelectedRegionsForProduct();
@@ -20907,8 +21416,7 @@ String _searchQuery='';
           final leafCount =
               int.tryParse(getWaterPriceController(regionId).text) ?? 0;
 
-          final regionDocId =
-              "${couponId}_$regionId";
+          final regionDocId = "${couponId}_$regionId";
 
           final couponData = {
             "BOTTLE_COUNT": 0,
@@ -20936,7 +21444,7 @@ String _searchQuery='';
         }
       }
 
-        await fetchAdminCoupons();
+      await fetchAdminCoupons();
 
       clearCoupon();
     } catch (e) {
@@ -21995,9 +22503,8 @@ String _searchQuery='';
       productLines.add(
           "Five Gallon - Facility : ${model.fiveGallonBottle?['FACILITY']}");
     }
-    if (model.filledFiveGallonBottle> 0) {
-      productLines.add(
-          "Five Gallon - Sales : ${model.filledFiveGallonBottle}");
+    if (model.filledFiveGallonBottle > 0) {
+      productLines.add("Five Gallon - Sales : ${model.filledFiveGallonBottle}");
     }
 
     /// Other Products
@@ -22060,10 +22567,10 @@ String _searchQuery='';
     for (var settlement in filterServiceAgreementReportList) {
       final dateTimeStr = settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-        DateTime.fromMillisecondsSinceEpoch(
-          settlement.addedByDateMillis!,
-        ),
-      )
+              DateTime.fromMillisecondsSinceEpoch(
+                settlement.addedByDateMillis!,
+              ),
+            )
           : '';
 
       final row = [
@@ -22087,9 +22594,7 @@ String _searchQuery='';
       ];
 
       // Replace commas so CSV doesn't break
-      csvBuffer.writeln(
-          row.map((e) => e.replaceAll(',', ';')).join(',')
-      );
+      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';')).join(','));
     }
 
     // ---- DOWNLOAD CSV (WEB) ----
@@ -22115,7 +22620,6 @@ String _searchQuery='';
       print('Error generating CSV: $e');
     }
   }
-
 
   Future<void> downloadFilteredServiceAgreementReportAsExcelForExtra() async {
     final csvBuffer = StringBuffer();
@@ -22152,10 +22656,10 @@ String _searchQuery='';
     for (var settlement in filterServiceAgreementReportList) {
       final dateTimeStr = settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-        DateTime.fromMillisecondsSinceEpoch(
-          settlement.addedByDateMillis!,
-        ),
-      )
+              DateTime.fromMillisecondsSinceEpoch(
+                settlement.addedByDateMillis!,
+              ),
+            )
           : '';
 
       final row = [
@@ -22179,9 +22683,7 @@ String _searchQuery='';
         buildProductAndQuantityString(settlement) ?? '',
       ];
 
-      csvBuffer.writeln(
-          row.map((e) => e.replaceAll(',', ';')).join(',')
-      );
+      csvBuffer.writeln(row.map((e) => e.replaceAll(',', ';')).join(','));
     }
 
     // ---- DOWNLOAD CSV (WEB) ----
@@ -22207,7 +22709,6 @@ String _searchQuery='';
       print('Error generating CSV: $e');
     }
   }
-
 
   Future<void> downloadFilteredServiceAgreementReportAsExcelForReturn() async {
     final csvBuffer = StringBuffer();
@@ -22245,10 +22746,10 @@ String _searchQuery='';
     for (var settlement in filterServiceAgreementReportList) {
       final dateTimeStr = settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-        DateTime.fromMillisecondsSinceEpoch(
-          settlement.addedByDateMillis!,
-        ),
-      )
+              DateTime.fromMillisecondsSinceEpoch(
+                settlement.addedByDateMillis!,
+              ),
+            )
           : '';
 
       final row = [
@@ -22302,7 +22803,6 @@ String _searchQuery='';
       print('Error generating CSV: $e');
     }
   }
-
 
   // Future<void> downloadFilteredServiceAgreementReportAsExcelForLost() async {
   //   final excel = Excel.createExcel();
@@ -22469,10 +22969,10 @@ String _searchQuery='';
     for (var settlement in filterServiceAgreementReportList) {
       final dateTimeStr = settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-        DateTime.fromMillisecondsSinceEpoch(
-          settlement.addedByDateMillis!,
-        ),
-      )
+              DateTime.fromMillisecondsSinceEpoch(
+                settlement.addedByDateMillis!,
+              ),
+            )
           : '';
 
       final row = [
@@ -22527,7 +23027,8 @@ String _searchQuery='';
     }
   }
 
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
+  Future<void>
+      downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
     final csvBuffer = StringBuffer();
 
     // ---- TITLE ----
@@ -22563,10 +23064,10 @@ String _searchQuery='';
     for (var settlement in filterServiceAgreementReportList) {
       final dateTimeStr = settlement.addedByDateMillis != null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-        DateTime.fromMillisecondsSinceEpoch(
-          settlement.addedByDateMillis!,
-        ),
-      )
+              DateTime.fromMillisecondsSinceEpoch(
+                settlement.addedByDateMillis!,
+              ),
+            )
           : '';
 
       final row = [
@@ -23012,7 +23513,9 @@ String _searchQuery='';
           .orderBy("CREATED_AT", descending: true)
           .limit(serviceRequestPageSize);
 
-      Query<Map<String, dynamic>> countQuery = db.collection("SERVICE_REQUEST").orderBy("CREATED_AT", descending: true);
+      Query<Map<String, dynamic>> countQuery = db
+          .collection("SERVICE_REQUEST")
+          .orderBy("CREATED_AT", descending: true);
 
       if (selectedRegionForCustomerReport != null &&
           selectedRegionForCustomerReport != "Region") {
@@ -23082,7 +23585,6 @@ String _searchQuery='';
 
       final countSnapshot = await countQuery.count().get();
       serviceRequestDocCount = countSnapshot.count!;
-
     } catch (e) {
       debugPrint("Error fetching service requests: $e");
     } finally {
@@ -23679,7 +24181,6 @@ String _searchQuery='';
     }
   }
 
-
   // List<List<DocumentSnapshot>> customerConsumeReportPages = [];
   // int customerConsumeReportCurrentPageIndex = 0;
   // DocumentSnapshot? customerConsumeReportLastDocument;
@@ -23866,7 +24367,6 @@ String _searchQuery='';
   List<CustomerConsumptionReportModel> customerConsumptionReportList = [];
   List<CustomerConsumptionReportModel> filterCustomerConsumptionReportList = [];
 
-
   bool showConsumptionStatus = false;
   void setLowConsumptionButtonClicked() {
     showConsumptionStatus = !showConsumptionStatus;
@@ -23914,7 +24414,6 @@ String _searchQuery='';
     DateTime? toDate,
     bool? consumptionStatus,
   }) {
-
     return (queryText != null && queryText.trim().isNotEmpty) ||
         (fromPetFoc != null && fromPetFoc != "") ||
         (fromPetBottle != null && fromPetBottle != "") ||
@@ -23986,7 +24485,6 @@ String _searchQuery='';
           toDate: toDate,
           serviceDay: serviceDay,
           productCategory: productCategory,
-
           mFoc: mFoc,
           foc: foc,
           consumptionStatus: consumptionStatus,
@@ -24003,30 +24501,34 @@ String _searchQuery='';
       notifyListeners();
     }
   }
+
   /// pet bottle customer
-  bool isPetBottleFilterClicked=false;
-  void setPetBottle(){
+  bool isPetBottleFilterClicked = false;
+  void setPetBottle() {
     isPetBottleFilterClicked = !isPetBottleFilterClicked;
     notifyListeners();
   }
 
   /// pet bottle foc
 
-  bool isPetBottleFocFilterClicked=false;
-  void setPetBottleFoc(){
+  bool isPetBottleFocFilterClicked = false;
+  void setPetBottleFoc() {
     isPetBottleFocFilterClicked = !isPetBottleFocFilterClicked;
     notifyListeners();
   }
+
   Future<void> fetchCustomerConsumptionReportAtPage(
     int pageIndex, {
     String? queryText,
-        String? fromPetBottle,
-        String? fromPetBottleFoc,
-        String? regionQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
-        String?    productCategory,
-    String? serviceDay, String? foc, String? mFoc,
+    String? productCategory,
+    String? serviceDay,
+    String? foc,
+    String? mFoc,
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
@@ -24056,32 +24558,31 @@ String _searchQuery='';
       //   customerConsumptionReportCurrentPageIndex = pageIndex;
       //   _processFetchedDataForCustomerConsumptionReport(results);
       // } else {
-        // Normal Algolia pagination
-        final results = await searchAllCustomerConsumptionReport(
-          page: pageIndex,
-          queryText: queryText,
-          fromPetBottle: fromPetBottle,
-          fromPetBottleFoc: fromPetBottleFoc,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          serviceDay: serviceDay,
-          mFoc: mFoc,
-          foc: foc,
-          productCategory: productCategory,
+      // Normal Algolia pagination
+      final results = await searchAllCustomerConsumptionReport(
+        page: pageIndex,
+        queryText: queryText,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        serviceDay: serviceDay,
+        mFoc: mFoc,
+        foc: foc,
+        productCategory: productCategory,
+        customerTypeQuery: customerTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        consumptionStatus: consumptionStatus,
+      );
 
-          customerTypeQuery: customerTypeQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          consumptionStatus: consumptionStatus,
-        );
+      assignSerialNumbersCustomerConsumptionReport(
+        results,
+        start: pageIndex * customerConsumptionReportPageSize + 1,
+      );
 
-        assignSerialNumbersCustomerConsumptionReport(
-          results,
-          start: pageIndex * customerConsumptionReportPageSize + 1,
-        );
-
-        customerConsumptionReportCurrentPageIndex = pageIndex;
-        _processFetchedDataForCustomerConsumptionReport(results);
+      customerConsumptionReportCurrentPageIndex = pageIndex;
+      _processFetchedDataForCustomerConsumptionReport(results);
       // }
     } catch (e) {
       print("Error fetching CustomerConsumption report page $pageIndex: $e");
@@ -24097,7 +24598,7 @@ String _searchQuery='';
   );
 
   Future<List<CustomerConsumptionReportModel>>
-  searchAllCustomerConsumptionReport({
+      searchAllCustomerConsumptionReport({
     String? queryText,
     String? regionQuery,
     String? fromPetBottle,
@@ -24116,15 +24617,15 @@ String _searchQuery='';
     try {
       final filterableFields = {
         'ROUTE_NUMBER':
-        (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION':
-        (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
             ? null
-            : customerTypeQuery,
-        'DELIVERY_DAY':
-        (serviceDay == null || serviceDay == "Service Day")
+            : regionQuery,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
             ? null
             : serviceDay,
         'CONSUMPTION_STATUS': (consumptionStatus == true) ? 'LOW' : null,
@@ -24140,7 +24641,6 @@ String _searchQuery='';
       if (fromPetBottle == "Yes") {
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
-
 
       /// ✅ FOC FILTER
       if (foc != null && foc != "FOC") {
@@ -24164,9 +24664,9 @@ String _searchQuery='';
           filtersList.add('M_FOC_BOTTLES:"$mFoc"');
         }
       }
+
       /// ✅ PRODUCT CATEGORY FILTER
       if (productCategory != null && productCategory != "Product") {
-
         if (productCategory == "All") {
           filtersList.add('PRODUCT_COUNT > 0');
         } else {
@@ -24178,7 +24678,7 @@ String _searchQuery='';
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-              'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
@@ -24188,11 +24688,9 @@ String _searchQuery='';
         filtersList.insert(0, 'STATUS:"COMPLETED"');
       }
 
-      final filters =
-      filtersList.isEmpty ? null : filtersList.join(' AND ');
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null &&
-          (queryText == null || queryText.trim().isEmpty)) {
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("No filters and no queryText — skipping Algolia request.");
         return [];
       }
@@ -24207,21 +24705,16 @@ String _searchQuery='';
         filters: filters,
       );
 
-      SearchResponses response =
-      await _customerConsumptionReport.search(
-        searchMethodParams:
-        SearchMethodParams(requests: [searchParams]),
+      SearchResponses response = await _customerConsumptionReport.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
 
-      customerConsumptionReportDocCount =
-          result['nbHits'] ?? hits.length;
-      customerConsumptionReportTotalPages =
-          result['nbPages'] ?? 1;
-      customerConsumptionReportCurrentPageIndex =
-          result['page'] ?? 0;
+      customerConsumptionReportDocCount = result['nbHits'] ?? hits.length;
+      customerConsumptionReportTotalPages = result['nbPages'] ?? 1;
+      customerConsumptionReportCurrentPageIndex = result['page'] ?? 0;
       print("Requested Page Size: $customerConsumptionReportPageSize");
       print("Actual hits returned: ${hits.length}");
       print("nbHits: ${result['nbHits']}");
@@ -24236,13 +24729,13 @@ String _searchQuery='';
         });
         return CustomerConsumptionReportModel.fromMap(data);
       }).toList();
-
     } catch (e, st) {
       debugPrint(
           "Algolia search error for CustomerConsumptionReportModel: $e\n$st");
       return [];
     }
   }
+
   Future<void> updateProductCategoriesForAllBills() async {
     try {
       print("Starting PRODUCT_CATEGORIES update...");
@@ -24263,17 +24756,14 @@ String _searchQuery='';
         // ==============================
         if (data["PRODUCTS"] != null &&
             data["PRODUCTS"] is Map<String, dynamic>) {
-
           Map<String, dynamic> products =
-          Map<String, dynamic>.from(data["PRODUCTS"]);
+              Map<String, dynamic>.from(data["PRODUCTS"]);
 
           for (var product in products.values) {
             if (product is Map &&
                 product["CATEGORY"] != null &&
                 product["CATEGORY"].toString().trim().isNotEmpty) {
-
-              productCategories.add(
-                  product["CATEGORY"].toString());
+              productCategories.add(product["CATEGORY"].toString());
             }
           }
         }
@@ -24283,9 +24773,8 @@ String _searchQuery='';
         // ==============================
         if (data["COUPON_DATA"] != null &&
             data["COUPON_DATA"] is Map<String, dynamic>) {
-
           Map<String, dynamic> coupons =
-          Map<String, dynamic>.from(data["COUPON_DATA"]);
+              Map<String, dynamic>.from(data["COUPON_DATA"]);
 
           for (var couponKey in coupons.keys) {
             if (couponKey.toString().trim().isNotEmpty) {
@@ -24309,10 +24798,7 @@ String _searchQuery='';
           continue;
         }
 
-        await FirebaseFirestore.instance
-            .collection('BILLS')
-            .doc(doc.id)
-            .set({
+        await FirebaseFirestore.instance.collection('BILLS').doc(doc.id).set({
           "PRODUCT_CATEGORIES": productCategories,
           "PRODUCT_COUNT": productCategories.length,
         }, SetOptions(merge: true));
@@ -24325,13 +24811,14 @@ String _searchQuery='';
       print("Error updating PRODUCT_CATEGORIES: $e");
     }
   }
+
   void clearCustomerConsumptionReportModelReports() {
     isPetBottleFilterClicked = false;
     isPetBottleFocFilterClicked = false;
     selectedCustomerTypeForReport = "Customer Type";
-    selectedFocForReport="FOC";
-    selectedMFocForReport="MFOC";
-    selectedProductFilter="Product";
+    selectedFocForReport = "FOC";
+    selectedMFocForReport = "MFOC";
+    selectedProductFilter = "Product";
     customerConsumptionReportSearchQuery.clear();
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
@@ -24344,7 +24831,8 @@ String _searchQuery='';
     notifyListeners();
   }
 
-  Future<void> downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
+  Future<void>
+      downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
     final csvBuffer = StringBuffer();
 
     // Title
@@ -24375,19 +24863,16 @@ String _searchQuery='';
     csvBuffer.writeln(headers.map((e) => '"$e"').join(','));
 
     for (var settlement in filterCustomerConsumptionReportList) {
-
       List<String> productNames = [];
       List<String> quantities = [];
 
       /// ---------------- Five Gallon ----------------
-      final int fiveGallonCount =
-          settlement.fiveGallonBottle?.totalCount ?? 0;
+      final int fiveGallonCount = settlement.fiveGallonBottle?.totalCount ?? 0;
 
-      final int totalConsumption =
-          settlement.totalConsumption ?? 0;
+      final int totalConsumption = settlement.totalConsumption ?? 0;
 
       final int displayValue =
-      fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+          fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
 
       if (displayValue > 0) {
         productNames.add("Five Gallon(${settlement.agreementType ?? ''})");
@@ -24436,8 +24921,8 @@ String _searchQuery='';
         settlement.activeDate != null
             ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
             : '',
-        productNames.join('\n'),   // ✅ Each product new line
-        quantities.join('\n')      // ✅ Each quantity new line
+        productNames.join('\n'), // ✅ Each product new line
+        quantities.join('\n') // ✅ Each quantity new line
       ];
 
       // Wrap every cell with quotes to support newline & commas
@@ -24781,7 +25266,8 @@ String _searchQuery='';
       ];
 
       // Replace commas inside data to avoid breaking CSV
-      csvBuffer.writeln(row.map((e) => e.toString().replaceAll(',', ';')).join(','));
+      csvBuffer
+          .writeln(row.map((e) => e.toString().replaceAll(',', ';')).join(','));
     }
 
     try {
@@ -24807,15 +25293,13 @@ String _searchQuery='';
     }
   }
 
-
   void resetAllFilters(BuildContext context) async {
     // if((_selectedRegions!="All"&&_selectedRegions!="")&&_selectedRouteNoForReport!=''){
-      _selectedRegions="All";
-      _selectedRouteNoForReport="";
-      await fetchAdminRoutes();
-      notifyListeners();
+    _selectedRegions = "All";
+    _selectedRouteNoForReport = "";
+    await fetchAdminRoutes();
+    notifyListeners();
     // }
-
   }
 
   bool addBannerLoader = false;
@@ -24923,7 +25407,8 @@ String _searchQuery='';
     fetchBanners();
     notifyListeners();
   }
-///same customer section
+
+  ///same customer section
   int pendingCount = 0;
   int approvedCount = 0;
   int rejectedCount = 0;
@@ -24949,7 +25434,7 @@ String _searchQuery='';
     _selectedRouteNoForReport = 'Route';
     adminController.selectedEnquiryBy = '';
     adminController.selectedExecutive = '';
-    adminController.   selectedEnquiryBy = null;
+    adminController.selectedEnquiryBy = null;
     adminController.selectedExecutive = null;
 
     /// 🔹 Dates
@@ -24980,14 +25465,15 @@ String _searchQuery='';
 
     notifyListeners();
   }
+
   String normalizePhone(String phone) {
     return phone.replaceAll(RegExp(r'\D'), '');
   }
+
   List<String> getCustomerPhonesFromModel(CustomerModel customer) {
     final Set<String> phones = {};
 
-    String normalize(String v) =>
-        v.replaceAll(RegExp(r'\D'), '');
+    String normalize(String v) => v.replaceAll(RegExp(r'\D'), '');
 
     void add(String? v) {
       if (v == null || v.trim().isEmpty) return;
@@ -25009,12 +25495,11 @@ String _searchQuery='';
 
     return phones.toList();
   }
+
   DateTime? sameCustomerStartDate;
   DateTime? sameCustomerEndDate;
   String selectedSameCustomerRegion = "All";
-  TextEditingController searchSameCustomerController =
-  TextEditingController();
-
+  TextEditingController searchSameCustomerController = TextEditingController();
 
   ValueNotifier<String> isClassesScreen = ValueNotifier("SameCustomer");
 
@@ -25042,10 +25527,10 @@ String _searchQuery='';
 
     try {
       Query<Map<String, dynamic>> baseQuery =
-      FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+          FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
 
       Query<Map<String, dynamic>> countQuery =
-      FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+          FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
 
       /// 🔹 STATUS
       if (statusQuery != null && statusQuery.isNotEmpty) {
@@ -25069,7 +25554,9 @@ String _searchQuery='';
       }
 
       /// 🔹 ROUTE
-      if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'Route') {
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != 'Route') {
         debugPrint("🛣️ ROUTE filter → $routeQuery");
 
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
@@ -25080,10 +25567,10 @@ String _searchQuery='';
       if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
         debugPrint("👤 ENQUIRY BY → $enquiryByQuery");
 
-        baseQuery =
-            baseQuery.where("ADDED_ADMIN_TYPE", isEqualTo: enquiryByQuery.toLowerCase().trim());
-        countQuery =
-            countQuery.where("ADDED_ADMIN_TYPE", isEqualTo:  enquiryByQuery.toLowerCase().trim());
+        baseQuery = baseQuery.where("ADDED_ADMIN_TYPE",
+            isEqualTo: enquiryByQuery.toLowerCase().trim());
+        countQuery = countQuery.where("ADDED_ADMIN_TYPE",
+            isEqualTo: enquiryByQuery.toLowerCase().trim());
       }
 
       /// 🔹 EXECUTIVE
@@ -25091,7 +25578,8 @@ String _searchQuery='';
         debugPrint("🧑 EXECUTIVE → $executiveQuery");
 
         baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
-        countQuery = countQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
+        countQuery =
+            countQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
       }
 
       /// 🔹 DATE RANGE
@@ -25119,21 +25607,18 @@ String _searchQuery='';
         final text = queryText.trim().toLowerCase();
         debugPrint("🔍 SEARCH → '$text'");
 
-        baseQuery =
-            baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
-        countQuery =
-            countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+        countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
       }
 
       /// 🔹 ORDER
       debugPrint("⬇️ ORDER BY → ENQUIRY_DATE desc");
-      baseQuery =
-          baseQuery.orderBy("ENQUIRY_DATE", descending: true);
+      baseQuery = baseQuery.orderBy("ENQUIRY_DATE", descending: true);
 
       /// 🔹 COUNT
       debugPrint("📊 COUNT QUERY START");
       final countSnap =
-      await countQuery.count().get(source: AggregateSource.server);
+          await countQuery.count().get(source: AggregateSource.server);
 
       enquiryDocCount = countSnap.count ?? 0;
       debugPrint("📊 TOTAL COUNT → $enquiryDocCount");
@@ -25169,8 +25654,6 @@ String _searchQuery='';
       debugPrint("✅ fetchInitialSameCustomers END");
     }
   }
-
-
 
   Future<CustomerDetailsModel?> getCustomerDetailsByRoomAndPhone({
     required String room,
@@ -25232,10 +25715,6 @@ String _searchQuery='';
     return null;
   }
 
-
-
-
-
   Future<bool> checkPhoneExistsAnywhere(String phone) async {
     final firestore = FirebaseFirestore.instance;
     final normalizedPhone = normalizePhone(phone);
@@ -25264,9 +25743,9 @@ String _searchQuery='';
     final arrayQuery = await firestore
         .collection('CUSTOMERS')
         .where(
-      'CUSTOMER_PHONE_NUMBERS',
-      arrayContains: normalizedPhone,
-    )
+          'CUSTOMER_PHONE_NUMBERS',
+          arrayContains: normalizedPhone,
+        )
         .limit(1)
         .get();
 
@@ -25280,6 +25759,7 @@ String _searchQuery='';
   void setSameCustomerStatus(String status) {
     selectedSameCustomerStatus = status;
   }
+
   Query _buildSameCustomerQuery({
     required Query query,
     String? queryText,
@@ -25305,9 +25785,7 @@ String _searchQuery='';
       );
     }
 
-    if (routeQuery != null &&
-        routeQuery.isNotEmpty &&
-        routeQuery != 'Route') {
+    if (routeQuery != null && routeQuery.isNotEmpty && routeQuery != 'Route') {
       query = query.where(
         "ROUTE_NUMBER",
         isEqualTo: routeQuery,
@@ -25406,16 +25884,16 @@ String _searchQuery='';
   }
 
   Future<void> fetchEnquiriesAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        String? statusQuery,
-        String? enquiryByQuery,
-        String? executiveQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? enquiryByQuery,
+    String? executiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (pageIndex < 0 ||
         pageIndex >= (enquiryDocCount / enquiryPageSize).ceil()) return;
 
@@ -25463,8 +25941,7 @@ String _searchQuery='';
         final data = docs[i].data();
         if (data == null || data is! Map<String, dynamic>) continue;
 
-        final model = CustomerModel.fromJson(data)
-        ;
+        final model = CustomerModel.fromJson(data);
 
         enquiryList.add(model);
       } catch (e) {
@@ -25479,8 +25956,8 @@ String _searchQuery='';
   }
 
   Future<void> createExcelSameCustomersReport(
-      List<CustomerModel> sameCustomers,
-      ) async {
+    List<CustomerModel> sameCustomers,
+  ) async {
     if (sameCustomers.isEmpty) {
       debugPrint("❌ No data to export");
       return;
@@ -25523,8 +26000,7 @@ String _searchQuery='';
 
       final List<Object> row = [
         sl,
-        DateFormat('dd/MM/yyyy')
-            .format(customer.enquiryDate.toDate()),
+        DateFormat('dd/MM/yyyy').format(customer.enquiryDate.toDate()),
         customer.customerName,
         customer.customerPhone,
         customer.region,
@@ -25546,9 +26022,7 @@ String _searchQuery='';
     }
 
     /// 🔹 AUTO FIT
-    sheet
-        .getRangeByIndex(1, 1, rowIndex, headers.length)
-        .autoFitColumns();
+    sheet.getRangeByIndex(1, 1, rowIndex, headers.length).autoFitColumns();
 
     /// 🔹 EXTRA WIDTH FOR DATE
     sheet.getRangeByIndex(1, 2).columnWidth = 22;
@@ -25572,8 +26046,6 @@ String _searchQuery='';
     debugPrint("✅ Same Customers Excel downloaded");
   }
 
-
-
   Future<void> updateSameCustomerStatus({
     required BuildContext context,
     required String sameCustomerDocId,
@@ -25585,10 +26057,9 @@ String _searchQuery='';
       final now = Timestamp.now();
 
       final sameCustomerRef =
-      db.collection('SAME_CUSTOMERS').doc(sameCustomerDocId);
+          db.collection('SAME_CUSTOMERS').doc(sameCustomerDocId);
 
-      final enquiryRef =
-      db.collection('ENQUIRIES').doc(enquiryId);
+      final enquiryRef = db.collection('ENQUIRIES').doc(enquiryId);
 
       final batch = FirebaseFirestore.instance.batch();
 
@@ -25613,7 +26084,7 @@ String _searchQuery='';
       );
 
       await batch.commit();
-fetchInitialSameCustomers();
+      fetchInitialSameCustomers();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -25622,7 +26093,7 @@ fetchInitialSameCustomers();
                 : 'Customer rejected successfully',
           ),
           backgroundColor:
-          isApproved ? const Color(0xff34C759) : const Color(0xffFF3B30),
+              isApproved ? const Color(0xff34C759) : const Color(0xffFF3B30),
         ),
       );
     } catch (e) {
@@ -25636,9 +26107,7 @@ fetchInitialSameCustomers();
     }
   }
 
-
-
-///coupon issue report
+  ///coupon issue report
   int couponIssueReportPageSize = 30;
 
   int couponIssueReportCurrentPageIndex = 0;
@@ -25647,16 +26116,15 @@ fetchInitialSameCustomers();
 
   bool isLoadingCouponIssueReport = false;
 
-  TextEditingController couponIssueReportSearchQuery =
-  TextEditingController();
+  TextEditingController couponIssueReportSearchQuery = TextEditingController();
 
   List<CouponIssueReportModel> couponIssueReportList = [];
   List<CouponIssueReportModel> filterCouponIssueReportList = [];
 
   void assignSerialNumbersCouponIssueReport(
-      List<CouponIssueReportModel> list, {
-        int start = 1,
-      }) {
+    List<CouponIssueReportModel> list, {
+    int start = 1,
+  }) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNumber = start + i;
     }
@@ -25666,8 +26134,7 @@ fetchInitialSameCustomers();
       List<CouponIssueReportModel> results) {
     couponIssueReportList = results;
 
-    filterCouponIssueReportList =
-    List<CouponIssueReportModel>.from(results);
+    filterCouponIssueReportList = List<CouponIssueReportModel>.from(results);
 
     notifyListeners();
   }
@@ -25696,17 +26163,15 @@ fetchInitialSameCustomers();
 
       /// 🔹 Optional Filters
       final filterableFields = {
-        'REGION_NAME':
-        (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-
+        'REGION_NAME': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
         'TRANSFER_TO_STAFF_ROUTE':
-        (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
         'TRANSFER_TO_STAFF_NAME':
-        (staffQuery == null || staffQuery == "Staff") ? null : staffQuery,
-
+            (staffQuery == null || staffQuery == "Staff") ? null : staffQuery,
         'TRANSFER_TO_STAFF_TYPE':
-        (staffType == null || staffType == "Staff Type") ? null : staffType,
+            (staffType == null || staffType == "Staff Type") ? null : staffType,
       };
 
       filterableFields.forEach((key, value) {
@@ -25719,7 +26184,7 @@ fetchInitialSameCustomers();
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-              'ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
@@ -25737,8 +26202,7 @@ fetchInitialSameCustomers();
         filters: filters,
       );
 
-      SearchResponses response =
-      await _couponIssueClient.search(
+      SearchResponses response = await _couponIssueClient.search(
         searchMethodParams: SearchMethodParams(
           requests: [searchParams],
         ),
@@ -25811,15 +26275,15 @@ fetchInitialSameCustomers();
   }
 
   Future<void> fetchCouponIssueReportAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        String? staffQuery,
-        String? staffType,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? staffQuery,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (pageIndex < 0 || pageIndex >= couponIssueReportTotalPages) return;
 
     isLoadingCouponIssueReport = true;
@@ -25852,8 +26316,8 @@ fetchInitialSameCustomers();
       notifyListeners();
     }
   }
-  void refreshCouponIssueReport() {
 
+  void refreshCouponIssueReport() {
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
 
