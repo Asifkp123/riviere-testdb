@@ -1452,9 +1452,25 @@ class StoreManagerWebProvider with ChangeNotifier {
                       : DateTime.now(),
                   regionalPrices
               );
-
               sparePartsList.add(spareProduct);
-
+              break;
+            case 'Service':
+              ProductClass serviceProduct = ProductClass(
+                  productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
+                  productMap['PRODUCT_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                  productMap['PRODUCT_IMAGE'] ?? '',
+                  productMap['PRODUCT_DESCRIPTION'] ?? '',
+                  productMap['ADDED_BY'] ?? '',
+                  productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
+                  regionalPrices
+              );
+              unloadedList.add(unloadedProduct);
               break;
           }
         }
@@ -4549,7 +4565,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             final name = productEntry['NAME']?.toString() ?? '';
             final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
             final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
-
+            final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
             if (name.isEmpty || !productNames.contains(name)) continue;
 
             if (plan == "Sale") {
@@ -4557,11 +4573,25 @@ class StoreManagerWebProvider with ChangeNotifier {
                   (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
               routeDataMap[routeNumber]!['amount_$name'] =
                   (routeDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
+              routeDataMap[routeNumber]!['facility_$name'] =
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + foc;
             }
 
-            if (plan == "Facility") {
+            else  if (plan == "Facility") {
               routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + quantity;
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + (quantity + foc);
+            }
+            ///
+            else {
+              //  Any other plan → treat like normal + FOC to facility
+              routeDataMap[routeNumber]!['sales_$name'] =
+                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
+
+              routeDataMap[routeNumber]!['facility_$name'] =
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + foc;
+
+              routeDataMap[routeNumber]!['amount_$name'] =
+                  (routeDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
             }
           }
         }
@@ -10896,6 +10926,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Map<String, Map<String, dynamic>> othersData = {};
   Map<String, Map<String, dynamic>> couponsData = {};
   Map<String, Map<String, dynamic>> sparePartsData = {};
+  Map<String, Map<String, dynamic>> serviceData = {};
   StreamSubscription<QuerySnapshot>? warehouseStockSubscription;
   StreamSubscription<QuerySnapshot>? productsStockSubscription;
   Future<void> fetchCurrentStockStatus() async {
@@ -10971,6 +11002,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       othersData.clear();
       couponsData.clear();
       sparePartsData.clear();
+      serviceData.clear();
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
@@ -11012,6 +11044,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           couponsData[couponId] = productInfo;
         } else if (productCategory == "Spare Parts") {
           sparePartsData[productId] = productInfo;
+        }else if (productCategory == "Service") {
+          serviceData[productId] = productInfo;
         }
       }
 

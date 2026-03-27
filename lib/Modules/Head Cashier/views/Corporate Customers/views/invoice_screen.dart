@@ -482,54 +482,107 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
           try {
             String name = '';
             double price = 0;
-            int qty = 1;
+            int qty = 0;
+            int focQty = 0;
             String plan = '';
 
             if (val is Map<String, dynamic>) {
               name = val['NAME']?.toString() ?? val['name']?.toString() ?? '';
               plan = val['PLAN']?.toString() ?? val['plans']?.toString() ?? '';
               price = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
-              qty = (val['QUANTITY'] ?? val['quantity'] ?? 1).toInt();
+              qty = (val['QUANTITY'] ?? val['quantity'] ?? 0).toInt();
+              focQty = (val['FOC_QUANTITY'] ?? val['foc_quantity'] ?? 0).toInt();
             } else if (val is ProductsModel) {
               name = val.productName;
               price = val.price;
               qty = val.quantity;
               plan = val.plans;
+              focQty = val.focCount ?? 0; // Ensure your model has this field
             } else {
               try {
                 final map = val.toMap();
                 name = map['NAME']?.toString() ?? map['name']?.toString() ?? '';
                 price = (map['PRICE'] ?? map['price'] ?? 0).toDouble();
-                qty = (map['QUANTITY'] ?? map['quantity'] ?? 1).toInt();
+                qty = (map['QUANTITY'] ?? map['quantity'] ?? 0).toInt();
+                focQty = (map['FOC_QUANTITY'] ?? map['foc_quantity'] ?? 0).toInt();
                 plan = map['PLAN']?.toString() ?? map['plans']?.toString() ?? '';
               } catch (_) {
                 name = '';
                 price = 0;
-                qty = 1;
+                qty = 0;
+                focQty = 0;
                 plan = '';
               }
             }
 
-            final amount = qty * price;
+            // 1. ADD PAID PRODUCT ROW
+            if (qty > 0) {
+              final amount = qty * price;
+              tableItems.add(
+                SalesTableItem(
+                  slNo: firstItemInDocument ? "$serial" : "",
+                  itemName: name,
+                  saleType: 'Product',
+                  price: (data.agreementType != "LOST" && plan == "Facility") ? 0.0 : price,
+                  quantity: qty,
+                  amount: (data.agreementType != "LOST" && plan == "Facility") ? 0.0 : amount,
+                  deliveryDate: data.addedDate,
+                ),
+              );
+              if (firstItemInDocument) firstItemInDocument = false;
+            }
 
-            tableItems.add(
-              SalesTableItem(
-                slNo: firstItemInDocument ? "$serial" : "",
-                itemName: name,
-                saleType: 'Product',
-                price: (data.agreementType != "LOST" && plan == "Facility") ? 0.0 : price,
-                quantity: qty,
-                amount: (data.agreementType != "LOST" && plan == "Facility") ? 0.0 : amount,
-                deliveryDate: data.addedDate,
-              ),
-            );
-            if (firstItemInDocument) firstItemInDocument = false;
+            // 2. ADD FOC PRODUCT ROW (Separately)
+            if (focQty > 0) {
+              tableItems.add(
+                SalesTableItem(
+                  slNo: firstItemInDocument ? "$serial" : "",
+                  itemName: "$name (FOC)",
+                  saleType: 'FOC',
+                  price: 0.0,
+                  quantity: focQty,
+                  amount: 0.0,
+                  deliveryDate: data.addedDate,
+                ),
+              );
+              if (firstItemInDocument) firstItemInDocument = false;
+            }
           } catch (e) {
             debugPrint('Error processing product: $e');
           }
         });
       }
+// --- REGULAR FOC BOTTLES ---
+      if (data.focBottles != null && data.focBottles > 0) {
+        tableItems.add(
+          SalesTableItem(
+            slNo: firstItemInDocument ? "$serial" : '',
+            itemName: "Water (FOC)",
+            saleType: "FOC",
+            price: 0.0,
+            quantity: data.focBottles,
+            amount: 0.0,
+            deliveryDate: data.addedDate,
+          ),
+        );
+        firstItemInDocument = false;
+      }
 
+      // --- MARKETING FOC BOTTLES (MFOC) ---
+      if (data.mFocBottles != null && data.mFocBottles > 0) {
+        tableItems.add(
+          SalesTableItem(
+            slNo: firstItemInDocument ? "$serial" : '',
+            itemName: "Water (M-FOC)",
+            saleType: "MFOC",
+            price: 0.0,
+            quantity: data.mFocBottles,
+            amount: 0.0,
+            deliveryDate: data.addedDate,
+          ),
+        );
+        firstItemInDocument = false;
+      }
       // Coupons
       if (data.couponDataList.isNotEmpty) {
         data.couponDataList.forEach((key, val) {

@@ -86,12 +86,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
       await salesmanPro.fetchCouponsStaff(widget.addedById);
       salesmanPro.fetchPetBottlesAndTissue();
-      salesmanPro.initializeSelectedProductsFromCustomer(
-          widget.customerData.products,
-          clearFirst: true);
-      salesmanPro.initializeSelectedProductsFromCustomer(
-          widget.customerData.petBottleProducts,
-          clearFirst: false);
+      salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
+        salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.petBottleProducts, clearFirst: false);
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
 
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
@@ -729,6 +725,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                             salesManPro.dsrReturnCount = 0;
                                             salesManPro.dsrSaleCount = 0;
+                                            salesManPro.dsrSaleCount = salesManPro.extraFiveGallonFacilityQty +  salesManPro.extraFiveGallonDepositQty;
 
                                             // ✅ Keep FOC at minimum, never reset to 0 if minFoc > 0
                                             salesManPro.soldFocBottles = minFoc;
@@ -816,12 +813,15 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             for (int i = 0; i < diff; i++) {
                                               print(
                                                   "🟢 LOOP i=$i - dsrSaleCount=${salesManPro.dsrSaleCount}, soldFocBottles=${salesManPro.soldFocBottles}, dsrReturnCount=${salesManPro.dsrReturnCount}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
-                                              if (salesManPro.dsrSaleCount >=
+                                              int extraQuantity = salesManPro.extraFiveGallonFacilityQty +  salesManPro.extraFiveGallonDepositQty;
+                                             if(extraQuantity == 0){
+                                               if (salesManPro.dsrSaleCount >=
                                                   maxDsr) {
                                                 showWarningSnackBar(context,
                                                     '⚠️ You can return up to $maxDsr bottles only');
                                                 break;
                                               }
+                                               }
                                               if (salesManPro.dsrSaleCount +
                                                       salesManPro
                                                           .soldFocBottles >=
@@ -4299,39 +4299,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ],
                           );
                         }),
-                        // ── Pet bottle FOC summary (dynamic, from item.focCount) ──
-                        Consumer<SalesManProvider>(
-                          builder: (context, smPro, child) {
-                            final focItems = smPro.petBottlesWithTissueList
-                                .where((e) => e.focCount > 0)
-                                .toList();
-                            if (focItems.isEmpty) return const SizedBox();
-                            return Column(
-                              children: focItems.map((item) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 4),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text_Widget(
-                                          text:
-                                              '${item.productName} - FOC (${item.focCount})',
-                                          fontSize: font14,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: "0.00 AED",
-                                        fontSize: font14,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
-                            );
-                          },
-                        ),
+                        // Removed redundant Pet bottle FOC summary block (merged into getSelectedProductsItems below)
+
                         // ─────────────────────────────────────────────────
                         if (widget.customerData.approvedFocBottles > 0 &&
                             (int.tryParse(
@@ -4462,37 +4431,64 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   .isNotEmpty
                               ? Padding(
                                   padding: const EdgeInsets.only(top: 10),
-                                  child: ListView.builder(
-                                      itemCount: salesmanPro
-                                          .getSelectedProductsItems()
-                                          .length,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      shrinkWrap: true,
-                                      itemBuilder:
-                                          (BuildContext context5, int index) {
-                                        var item = salesmanPro
-                                            .getSelectedProductsItems()[index];
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Expanded(
-                                              child: Text_Widget(
-                                                text: item.focCount > 0
-                                                    ? '${item.productName}(${item.salesCount} + ${item.focCount} FOC)'
-                                                    : '${item.productName}(${item.salesCount})',
-                                                fontSize: font13,
-                                              ),
-                                            ),
-                                            Text_Widget(
-                                              text:
-                                                  '${item.price * item.salesCount} AED',
-                                              fontSize: font13,
-                                            )
-                                          ],
-                                        );
-                                      }),
+                                  // Removed redundant Pet Bottle FOC Section (already listed in products)
+                                   child: ListView.builder(
+                                       itemCount: salesmanPro
+                                           .getSelectedProductsItems()
+                                           .length,
+                                       physics:
+                                           const NeverScrollableScrollPhysics(),
+                                       shrinkWrap: true,
+                                       itemBuilder:
+                                           (BuildContext context5, int index) {
+                                         var item = salesmanPro
+                                             .getSelectedProductsItems()[index];
+                                         return Column(
+                                           children: [
+                                             if (item.salesCount > 0)
+                                               Padding(
+                                                 padding: const EdgeInsets.only(bottom: 3),
+                                                 child: Row(
+                                                   mainAxisAlignment:
+                                                       MainAxisAlignment.spaceBetween,
+                                                   children: [
+                                                     Expanded(
+                                                       child: Text_Widget(
+                                                         text: '${item.productName} (${item.salesCount})',
+                                                         fontSize: font13,
+                                                       ),
+                                                     ),
+                                                     Text_Widget(
+                                                       text:
+                                                           '${item.price * item.salesCount} AED',
+                                                       fontSize: font13,
+                                                     )
+                                                   ],
+                                                 ),
+                                               ),
+                                             if (item.focCount > 0)
+                                               Padding(
+                                                 padding: const EdgeInsets.only(bottom: 3),
+                                                 child: Row(
+                                                   mainAxisAlignment:
+                                                       MainAxisAlignment.spaceBetween,
+                                                   children: [
+                                                     Expanded(
+                                                       child: Text_Widget(
+                                                         text: '${item.productName} (${item.focCount}) Foc',
+                                                         fontSize: font13,
+                                                       ),
+                                                     ),
+                                                     Text_Widget(
+                                                       text: '0.00 AED',
+                                                       fontSize: font13,
+                                                     )
+                                                   ],
+                                                 ),
+                                               ),
+                                           ],
+                                         );
+                                       }),
                                 )
                               : emptySizedBox;
                         }),
@@ -5090,7 +5086,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         (context53, salesmanPro, child) {
                                       return Padding(
                                         padding: const EdgeInsets.only(top: 5),
-                                        child: ListView.builder(
+                                         child: ListView.builder(
                                             itemCount: salesmanPro
                                                 .cancelledAccessoriesList
                                                 .length,
@@ -5559,17 +5555,17 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     categoryProvider.selectCategory("Pending");
 
     // Force fetch pending customers to update the UI with the correct list
-    if (staffRouteId != null && staffRouteId.isNotEmpty) {
-      DateTime now = DateTime.now();
-      DateTime firstDate = DateTime(now.year, now.month, now.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-      String regionId = prefs.getString('regionId') ?? "";
-      String section = prefs.getString('section') ?? "";
-
-      await salesmanPro.fetchSaleBuildings('pending', firstDate, endDate,
-          staffRouteId.first, route ?? "", regionId, section);
-    }
+    // if (staffRouteId != null && staffRouteId.isNotEmpty) {
+    //   DateTime now = DateTime.now();
+    //   DateTime firstDate = DateTime(now.year, now.month, now.day);
+    //   DateTime endDate =
+    //       firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    //   String regionId = prefs.getString('regionId') ?? "";
+    //   String section = prefs.getString('section') ?? "";
+    // 
+    //   await salesmanPro.fetchSaleBuildings('pending', firstDate, endDate,
+    //       staffRouteId.first, route ?? "", regionId, section);
+    // }
 
     Future.delayed(const Duration(seconds: 4), () async {
       //
