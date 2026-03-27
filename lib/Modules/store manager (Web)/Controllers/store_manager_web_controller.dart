@@ -1452,9 +1452,25 @@ class StoreManagerWebProvider with ChangeNotifier {
                       : DateTime.now(),
                   regionalPrices
               );
-
               sparePartsList.add(spareProduct);
-
+              break;
+            case 'Service':
+              ProductClass serviceProduct = ProductClass(
+                  productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
+                  productMap['PRODUCT_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                  productMap['PRODUCT_IMAGE'] ?? '',
+                  productMap['PRODUCT_DESCRIPTION'] ?? '',
+                  productMap['ADDED_BY'] ?? '',
+                  productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
+                  regionalPrices
+              );
+              unloadedList.add(unloadedProduct);
               break;
           }
         }
@@ -10910,6 +10926,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Map<String, Map<String, dynamic>> othersData = {};
   Map<String, Map<String, dynamic>> couponsData = {};
   Map<String, Map<String, dynamic>> sparePartsData = {};
+  Map<String, Map<String, dynamic>> serviceData = {};
   StreamSubscription<QuerySnapshot>? warehouseStockSubscription;
   StreamSubscription<QuerySnapshot>? productsStockSubscription;
   Future<void> fetchCurrentStockStatus() async {
@@ -10985,6 +11002,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       othersData.clear();
       couponsData.clear();
       sparePartsData.clear();
+      serviceData.clear();
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
@@ -11026,6 +11044,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           couponsData[couponId] = productInfo;
         } else if (productCategory == "Spare Parts") {
           sparePartsData[productId] = productInfo;
+        }else if (productCategory == "Service") {
+          serviceData[productId] = productInfo;
         }
       }
 

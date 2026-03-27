@@ -245,6 +245,44 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            const SizedBox(
+                              height: 15,
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                  border: Border.all(color: greyEBEB)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(5),
+                                    child: Text_Widget(
+                                      text: 'Service Cooler',
+                                      color: black1111,
+                                      fontweight: FontWeight.w600,
+                                      fontSize: font14,
+                                    ),
+                                  ),
+                                  inventoryProvider.serviceData.isEmpty
+                                      ? const Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: Text('No Service Available'),
+                                  )
+                                      :
+                                  ListView.builder(
+                                    itemCount: inventoryProvider.serviceData.length,
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemBuilder: (BuildContext context, int index) {
+                                      String productId = inventoryProvider.serviceData.keys.elementAt(index);
+                                      Map<String, dynamic> petBottleItem = inventoryProvider.serviceData[productId]!;
+
+                                      return _buildItemContainer(width, height, petBottleItem,);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
                             const SizedBox(height: 15),
 
                             Container(
