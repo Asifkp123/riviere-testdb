@@ -141,10 +141,10 @@ class HeadCashierSettlementReport extends StatelessWidget {
                         builder: (context5,pro,child) {
                           return buildDropdownField(
                             'Staff Type',
-                            ['Salesman','Executive','Driver','Cashier'],
+                            ['Salesman','Sales Executive','Driver','Cashier'],
                             pro.selectedStaffType,
                                 (value) {
-                                  pro.filterSelectedStaffType = value;
+                                  pro.tempFilterSelectedStaffType = value;
                                   pro.getStaff(value!);
                             },
                             100,
@@ -298,6 +298,10 @@ class HeadCashierSettlementReport extends StatelessWidget {
                       builder: (context,provider,child) {
                         return InkWell(
                           onTap: () {
+                            provider.filterSelectedStaffType =provider.tempFilterSelectedStaffType;
+                            provider.selectedStaffId=provider.tempSelectedStaffId;
+                            provider.startSettlementDate=provider.tempStartSettlementDate;
+                            provider.endSettlementDate=provider.tempEndSettlementDate;
                             provider.fetchSettlements(isRefresh: true,from:'head');
                             provider.fetchTotalDocCount(from: 'head');
                           }, //extraProvider.searchAgreements(),
@@ -363,6 +367,8 @@ class HeadCashierSettlementReport extends StatelessWidget {
                             cashierPro.endCouponsDate=DateTime.now();
                             value10.startSettlementDate=null;
                             value10.endSettlementDate=null;
+                            value10.tempStartSettlementDate=null;
+                            value10.tempEndSettlementDate=null;
                             value10.setSelectedRouteNo(null);
                             value10.clearDropdownData();
                             value10.resetAndFetchPendingTaskProvider(from:"head");
@@ -1831,11 +1837,11 @@ class DatePickersettlement extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  provider.startSettlementDate == null
+                  provider.tempStartSettlementDate == null
                       ? 'Date Filter'
-                      : provider.endSettlementDate == null
-                      ? "${DateFormat('dd MMM yyyy').format(provider.startSettlementDate!)} - End Date"
-                      : "${DateFormat('dd MMM yyyy').format(provider.startSettlementDate!)} - ${DateFormat('dd MMM yyyy').format(provider.endSettlementDate!)}",
+                      : provider.tempEndSettlementDate == null
+                      ? "${DateFormat('dd MMM yyyy').format(provider.tempStartSettlementDate!)} - End Date"
+                      : "${DateFormat('dd MMM yyyy').format(provider.tempStartSettlementDate!)} - ${DateFormat('dd MMM yyyy').format(provider.tempEndSettlementDate!)}",
                   style: const TextStyle(fontSize: 14),
                 ),
                 const SizedBox(width: 25),
@@ -1864,11 +1870,24 @@ class DatePickersettlement extends StatelessWidget {
                 height: 350,
                 child: SfDateRangePicker(
                   selectionMode: DateRangePickerSelectionMode.range,
-                  initialSelectedRange: provider.startSettlementDate != null && provider.endSettlementDate != null
-                      ? PickerDateRange(provider.startSettlementDate!, provider.endSettlementDate!)
+                  initialSelectedRange: provider.tempStartSettlementDate != null && provider.tempEndSettlementDate != null
+                      ? PickerDateRange(provider.tempStartSettlementDate!, provider.tempEndSettlementDate!)
                       : null,
-                  minDate:DateTime(2020),
-                  maxDate: DateTime.now(),
+                  minDate: provider.selectedMonth != null
+                      ? DateTime(
+                    provider.selectedMonthDate!.year,
+                    provider.selectedMonthDate!.month,
+                    1,
+                  )
+                      : DateTime(2020),
+
+                  maxDate: provider.selectedMonth != null
+                      ? DateTime(
+                    provider.selectedMonthDate!.year,
+                    provider.selectedMonthDate!.month + 1,
+                    0, // last day of selected month
+                  )
+                      : DateTime.now(),
                   onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
                     setDialogState(() {
                       pickedRange = args.value;

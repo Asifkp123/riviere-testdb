@@ -8744,6 +8744,7 @@ class AdminProvider with ChangeNotifier {
     String addedById,
   ) async {
     try {
+      print("sadsdasdasdsdasdad");
       isAddProductLoading = true;
       notifyListeners();
 
