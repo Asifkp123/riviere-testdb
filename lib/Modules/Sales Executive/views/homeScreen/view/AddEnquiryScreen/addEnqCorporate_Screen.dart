@@ -1755,7 +1755,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                       userId,
                                                       userPhone,
                                                       isFromTask,
-                                                      context); // Continue save
+                                                      context);
                                                 },
                                                 child: Text("Yes",
                                                     style: GoogleFonts.poppins(
@@ -1831,6 +1831,26 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   customerId,
                                                   logId,
                                                   isFromTask);
+                                              if(value3.discountedPetBottleList.isNotEmpty) {
+                                                value3
+                                                    .addPetBottleDiscountRequest(
+                                                  context,
+                                                  callType,
+                                                  value3.selectedRoute,
+                                                  region,
+                                                  regionId,
+                                                  userName,
+                                                  userId,
+                                                  userPhone,
+                                                  key,
+                                                  'Save',
+                                                  fromWhere,
+                                                  customerId,
+                                                  logId,
+                                                  isFromTask,
+                                                );
+                                              }// Continue save
+
                                             } else {
                                               value3
                                                   .addEnquiryForExistingCustomer(
@@ -1879,6 +1899,26 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   logId,
                                                   isFromTask,
                                                 );
+                                                if(value3.discountedPetBottleList.isNotEmpty) {
+                                                  value3
+                                                      .addPetBottleDiscountRequest(
+                                                    context,
+                                                    callType,
+                                                    value3.selectedRoute,
+                                                    region,
+                                                    regionId,
+                                                    userName,
+                                                    userId,
+                                                    userPhone,
+                                                    key,
+                                                    'Save',
+                                                    fromWhere,
+                                                    customerId,
+                                                    logId,
+                                                    isFromTask,
+                                                  );
+                                                }// Continue save
+
                                               } else {
                                                 value3
                                                     .addEnquiryForExistingCustomer(
@@ -2055,6 +2095,25 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                 logId,
                                                 isFromTask,
                                               );
+                                              if(value3.discountedPetBottleList.isNotEmpty) {
+                                                value3
+                                                    .addPetBottleDiscountRequest(
+                                                  context,
+                                                  callType,
+                                                  value3.selectedRoute,
+                                                  region,
+                                                  regionId,
+                                                  userName,
+                                                  userId,
+                                                  userPhone,
+                                                  key,
+                                                  'Save',
+                                                  fromWhere,
+                                                  customerId,
+                                                  logId,
+                                                  isFromTask,
+                                                );
+                                              }// Continue save
                                             }
                                           } else {
                                             showSnackbar(context,
