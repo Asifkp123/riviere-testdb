@@ -19749,11 +19749,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<void> fetchComplaintTypes() async {
+  //   try {
+  //     QuerySnapshot snapshot = await db.collection('COMPLAINT_TYPES').get();
+  //     complaintTypes =
+  //         snapshot.docs.map((doc) => ComplaintType.fromFirestore(doc)).toList();
+  //   } catch (e) {
+  //     print('Error fetching complaint types: $e');
+  //   }
+  // }
   Future<void> fetchComplaintTypes() async {
     try {
       QuerySnapshot snapshot = await db.collection('COMPLAINT_TYPES').get();
-      complaintTypes =
-          snapshot.docs.map((doc) => ComplaintType.fromFirestore(doc)).toList();
+
+      complaintTypes = snapshot.docs
+          .map((doc) => ComplaintType.fromFirestore(doc))
+          .where((type) => type.name != "Equipment Issue") // remove here
+          .toList();
+
+      notifyListeners(); // if using Provider
     } catch (e) {
       print('Error fetching complaint types: $e');
     }
