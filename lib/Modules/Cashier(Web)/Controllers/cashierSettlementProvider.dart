@@ -54,7 +54,38 @@ class CashierSettlementProvider with ChangeNotifier {
     if (userRegionId != null && userRegionId.isNotEmpty) {
       query = query.where('REGION_ID', isEqualTo: userRegionId);
     }
-    if (startSettlementDate != null && endSettlementDate!=null) {
+    if (filterSelectedStaffType != null && filterSelectedStaffType!.isNotEmpty) {
+      if (filterSelectedStaffType == "Cashier") {
+        // For Cashier, filter by CASHIER_ID if selectedStaffId is provided
+        if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+          print("Applied Cashier ID filter: $selectedStaffId");
+          query = query.where('CASHIER_ID', isEqualTo: selectedStaffId);
+        }
+      } else {
+        // For other staff types, filter by STAFF_JOB_ROLE
+        print("Applied Staff Type filter: $filterSelectedStaffType");
+        query = query.where('STAFF_JOB_ROLE', isEqualTo: filterSelectedStaffType);
+
+        // 4. Staff ID Filter (from selected staff) - only for non-Cashier types
+        if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+          print("Applied Staff ID filter: $selectedStaffId");
+          query = query.where('STAFF_ID', isEqualTo: selectedStaffId);
+        }
+      }
+    }
+
+    if (_searchQuery.isNotEmpty) {
+      String searchQuery = _searchQuery.trim();
+
+      if (searchQuery.isNotEmpty) {
+        searchQuery =
+            searchQuery[0].toUpperCase() + searchQuery.substring(1);
+      }
+      query = query
+          .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
+          .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
+    }
+    else if (startSettlementDate != null && endSettlementDate!=null) {
       try {
 
         DateTime day = startSettlementDate??DateTime.now();
@@ -90,17 +121,7 @@ class CashierSettlementProvider with ChangeNotifier {
       }
     }
 
-    if (_searchQuery.isNotEmpty) {
-      String searchQuery = _searchQuery.trim();
 
-      if (searchQuery.isNotEmpty) {
-        searchQuery =
-            searchQuery[0].toUpperCase() + searchQuery.substring(1);
-      }
-      query = query
-          .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
-          .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
-    }
     if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
       query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
     }
@@ -309,22 +330,7 @@ class CashierSettlementProvider with ChangeNotifier {
             .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
             .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
         print("Search Query ${query.snapshots().length} Working........");
-      }
-
-// ✅ MONTH FILTER
-      else if (hasMonthFilter) {
-        print("Month Searching Working........");
-
-        DateTime startDate = DateTime(_selectedMonth!.year, _selectedMonth!.month, 1);
-        DateTime endDate = DateTime(_selectedMonth!.year, _selectedMonth!.month + 1, 0, 23, 59, 59, 999);
-
-        query = query
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
-        .orderBy('ADDED_DATE', descending: true);
-      }
-
-// ✅ DATE FILTER
+      }// ✅ DATE FILTER
       else if (hasDateFilter) {
         print("Date Search Working........");
 
@@ -343,12 +349,25 @@ class CashierSettlementProvider with ChangeNotifier {
 
         query = query
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
-            .orderBy('ADDED_DATE', descending: true);
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate));
       }
 
+// // ✅ MONTH FILTER
+//        if (hasMonthFilter) {
+//         print("Month Searching Working........");
+//
+//         DateTime startDate = DateTime(_selectedMonth!.year, _selectedMonth!.month, 1);
+//         DateTime endDate = DateTime(_selectedMonth!.year, _selectedMonth!.month + 1, 0, 23, 59, 59, 999);
+//
+//         query = query
+//             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+//             .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+//       }
+
+
+
 // ✅ DEFAULT
-      else {
+      if(!hasSearchQuery) {
         print("DEfault worked");
         query = query.orderBy('ADDED_DATE', descending: true);
       }
@@ -524,8 +543,8 @@ if(!hasSearchQuery) {
 
 
   void setHeadDateFilter(DateTime selectedStart,DateTime selectedEnd) {
-    startSettlementDate = selectedStart;
-   endSettlementDate = selectedEnd;
+    tempStartSettlementDate = selectedStart;
+    tempEndSettlementDate = selectedEnd;
    notifyListeners();
   }
 
@@ -722,6 +741,8 @@ if(!hasSearchQuery) {
   final TextEditingController searchController = TextEditingController();
   DateTime? startSettlementDate;
   DateTime? endSettlementDate;
+  DateTime? tempStartSettlementDate;
+  DateTime? tempEndSettlementDate;
   void resetPendingFilters() {
 
     _searchQuery = '';
@@ -781,6 +802,7 @@ if(!hasSearchQuery) {
 
   ValueNotifier<String?> selectedStaffType = ValueNotifier<String?>(null);
   String? filterSelectedStaffType ;
+  String? tempFilterSelectedStaffType ;
 
   TextEditingController staffName = TextEditingController();
   bool _hasSearched = false;
@@ -791,6 +813,8 @@ if(!hasSearchQuery) {
 
   String? _selectedStaffName;
   String? get selectedStaffName => _selectedStaffName;
+  String? _tempSelectedStaffName;
+  String? get tempSelectedStaffName => _tempSelectedStaffName;
 
   Future<void> getStaff(String from) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -799,6 +823,7 @@ if(!hasSearchQuery) {
     try {
       _staffList.clear();
       _selectedStaffName = null;
+      _tempSelectedStaffName = null;
       notifyListeners();
 
       String searchType;
@@ -846,9 +871,10 @@ if(!hasSearchQuery) {
   }
 
   String? selectedStaffId;
+  String? tempSelectedStaffId;
   void setSelectedStaff(String name, String id) {
     _selectedStaffName = name;
-    selectedStaffId = id;
+    tempSelectedStaffId = id;
     notifyListeners();
   }
 
@@ -856,7 +882,9 @@ if(!hasSearchQuery) {
     _hasSearched = false;
     _staffList = [];
     _selectedStaffName = null;
+    _tempSelectedStaffName = null;
     selectedStaffId = null;
+    tempSelectedStaffId = null;
     selectedStaffType=ValueNotifier<String?>(null);
     _selectedMonth = null;
     selectedMonth = '';
@@ -871,10 +899,11 @@ if(!hasSearchQuery) {
 
     // Clear staff type filter
     filterSelectedStaffType = null;
+    tempFilterSelectedStaffType = null;
 
     // Clear staff ID filter
     selectedStaffId = null;
-
+    tempSelectedStaffId = null;
     // Clear search query
     _searchQuery = '';
   }
@@ -891,6 +920,20 @@ if(!hasSearchQuery) {
 
     if (pickedDate != null) {
       _selectedMonth = pickedDate;
+      // ✅ Start of month
+      tempStartSettlementDate = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        1,
+      );
+
+      // ✅ End of month
+      tempEndSettlementDate = DateTime(
+        pickedDate.year,
+        pickedDate.month + 1,
+        0, // 0 gives last day of previous month
+      );
+
       selectedMonth = outputMonthFormat.format(pickedDate);
     notifyListeners();
     }
