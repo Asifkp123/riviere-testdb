@@ -945,7 +945,11 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
 
                       final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
 
+                      print(
+                          "🔍 Current Spare Status from Firestore: '$spareStatus'");
+
                       if (spareStatus != 'Approved') {
+                        print("⚠️ Status is NOT Approved. Blocking update.");
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             backgroundColor: Colors.orange,
@@ -955,10 +959,15 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           ),
                         );
                         return;
+                      } else {
+                        print("✅ Status is Approved. Proceeding to Update...");
                       }
                     }
 
-                    // ── 4th condition: Normal update flow ──
+// ── 4th condition: Normal update flow ──
+                    print(
+                        "🚀 Calling inProgressRequest for ID: ${request.serviceRequestId}");
+
                     serviceReqPro.inProgressRequest(
                       request.serviceRequestId,
                       request.serialNumber,

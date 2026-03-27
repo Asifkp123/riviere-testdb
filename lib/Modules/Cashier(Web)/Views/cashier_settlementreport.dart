@@ -25,8 +25,8 @@ class CashierSettlementReport extends StatelessWidget {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<CashierSettlementProvider>(context, listen: false);
-      provider.fetchSettlements(isRefresh: true);
-      provider.fetchTotalDocCount();
+      provider.fetchSettlements(isRefresh: true,from: 'cashier');
+      provider.fetchTotalDocCount(from: "cashier");
     });
 
     return WillPopScope(
@@ -248,7 +248,7 @@ class CashierSettlementReport extends StatelessWidget {
                           onPressed: () {
                             value10.startSettlementDate=null;
                             value10.endSettlementDate=null;
-                            value10.resetAndFetchPendingTaskProvider();
+                            value10.resetAndFetchPendingTaskProvider(from: "cashier");
                           },
                           child: Container(
                             width: width / 17,
@@ -1097,7 +1097,7 @@ class CashierSettlementReport extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const PaginationForSettlementWidget(),
+                      const PaginationForSettlementWidget(from: "cashier",),
                     ],
                   ),
                 ),
@@ -1222,7 +1222,7 @@ class DatePickersettlement extends StatelessWidget {
 
                         dateProvider.startSettlementDate = selectedStart;
                         dateProvider.endSettlementDate = selectedEnd;
-                        dateProvider.resetAndFetchPendingTaskProvider();
+                        dateProvider.resetAndFetchPendingTaskProvider(from: 'cashier');
                       }
                           : null,
                       child: const Text("OK"),
