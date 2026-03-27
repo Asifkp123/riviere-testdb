@@ -6154,6 +6154,7 @@ print("Adding stock transfer for staff type: $staffType");
                 int quantity = value['QUANTITY'] ?? 0;
                 String plan = value['PLAN']?.toString() ?? "";
                 double price = (value['PRICE'] ?? 0).toDouble();
+                final int petfoc = (value["FOC_QUANTITY"] ?? 0).toInt();
                 if (quantity > 0) {
                   productData.putIfAbsent(productName, () => {
                     'totalQuantity': 0,
@@ -6162,13 +6163,15 @@ print("Adding stock transfer for staff type: $staffType");
                     'totalAmount': 0.0,
                   });
                   // Total count
-                  productData[productName]!['totalQuantity'] += quantity;
+                  productData[productName]!['totalQuantity'] += (quantity + petfoc);
                   double itemTotal = 0.0;
                   if (plan == "Facility") {
-                    productData[productName]!['facilityQuantity'] += quantity;
+                    productData[productName]!['facilityQuantity'] += (quantity + petfoc);
                     itemTotal = 0.0;
                   } else {
                     productData[productName]!['normalQuantity'] += quantity;
+                    productData[productName]!['facilityQuantity'] += petfoc;
+
                     itemTotal = quantity * price;
                   }
 
