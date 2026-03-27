@@ -378,6 +378,10 @@ class BulkChangeScreen extends StatelessWidget {
             child: Text(value,
                 style: bold.copyWith(color: black1111, fontSize: 16)),
           ),
+
+
+
+
         ],
       ),
     );
