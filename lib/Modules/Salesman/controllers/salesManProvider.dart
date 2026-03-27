@@ -4914,15 +4914,19 @@ class SalesManProvider extends ChangeNotifier {
         for (var p in petBottlesWithTissueList) {
           if (p.productId == cp.productId) {
             log("value: is ProductsModel and productId matched: ${cp.productName}");
+            log("value: is ProductsModel and productId matched: ${cp.price}");
+            log("value: is ProductsModel and productId matched: ${cp.originalPrice}");
             p.isSelected = true;
             p.salesCount = cp.quantity;
             p.focCount = cp.focCount;
             p.focController.text = cp.focCount.toString();
-            // Only override price if the specific customer has a custom price (> 0)
-            if (cp.price > 0) {
-              p.price = cp.price;
-              p.priceController.text = cp.price.toString();
-            }
+            // IMPORTANT:
+            // Do NOT fallback to regional/master price for pet bottles.
+            // If PRICE is 0 and ORIGINAL_PRICE exists, show ORIGINAL_PRICE (so UI doesn't show 0).
+            final double effectivePrice =
+                (cp.price == 0 && cp.originalPrice > 0) ? cp.originalPrice : cp.price;
+            p.price = effectivePrice;
+            p.priceController.text = effectivePrice.toString();
             p.plans = cp.plans;
           }
         }
@@ -5764,8 +5768,15 @@ class SalesManProvider extends ChangeNotifier {
                 petBottlesWithTissueList[index].isSelected = true;
                 petBottlesWithTissueList[index].plans = product.plans;
                 petBottlesWithTissueList[index].salesCount = product.quantity;
-                petBottlesWithTissueList[index].price =
-                    product.price.toDouble();
+                // Keep customer-mapped pricing only (no regional fallback).
+                // If PRICE is 0 and ORIGINAL_PRICE exists, show ORIGINAL_PRICE.
+                final double effectivePrice =
+                    (product.price == 0 && product.originalPrice > 0)
+                        ? product.originalPrice
+                        : product.price;
+                petBottlesWithTissueList[index].price = effectivePrice;
+                petBottlesWithTissueList[index].priceController.text =
+                    effectivePrice.toString();
                 debugPrint(
                     "Weekly service is due - ${daysSinceLastService.toStringAsFixed(2)} days passed");
               }
@@ -5783,7 +5794,15 @@ class SalesManProvider extends ChangeNotifier {
               petBottlesWithTissueList[index].isSelected = true;
               petBottlesWithTissueList[index].plans = product.plans;
               petBottlesWithTissueList[index].salesCount = product.quantity;
-              petBottlesWithTissueList[index].price = product.price.toDouble();
+              // Keep customer-mapped pricing only (no regional fallback).
+              // If PRICE is 0 and ORIGINAL_PRICE exists, show ORIGINAL_PRICE.
+              final double effectivePrice =
+                  (product.price == 0 && product.originalPrice > 0)
+                      ? product.originalPrice
+                      : product.price;
+              petBottlesWithTissueList[index].price = effectivePrice;
+              petBottlesWithTissueList[index].priceController.text =
+                  effectivePrice.toString();
             }
             break;
           default:
@@ -6630,6 +6649,7 @@ class SalesManProvider extends ChangeNotifier {
       // Base sales data
 
       populateBaseSalesData(salesMap, userData, customerData, key);
+
       await processPetBottles(
           salesMap, customerData, key, fromWhere, phoneOrderId);
       await processExtraAgreement(context, salesMap, extraAgreementMap, customerData,
@@ -7667,8 +7687,8 @@ class SalesManProvider extends ChangeNotifier {
     int index = 0;
     int baseTime = DateTime.now().millisecondsSinceEpoch;
     for (var product in selectedPetBottles) {
-      String productKey = "${baseTime}_$index";
-      productsMap[productKey] = createProductMap(
+      // String productKey = "${baseTime}_$index";
+      productsMap[product.productName] = createProductMap(
         "NIL",
         product,
         customerData.route,
@@ -7679,8 +7699,7 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     // ── Add approved FOC items (price = 0) to the bill ─────────────────────
-    final focPetBottles =
-        petBottlesWithTissueList.where((e) => e.focCount > 0).toList();
+    final focPetBottles = petBottlesWithTissueList.where((e) => e.focCount > 0).toList();
     for (var product in focPetBottles) {
       print("jjjigyuhghjgjhbjhbjh");
       // String productKey = "${baseTime}_foc_$index";
@@ -8208,7 +8227,8 @@ class SalesManProvider extends ChangeNotifier {
       'PRODUCT_ID': item.productId,
       'NAME': item.productName,
       'IMAGE_URL': item.productImage,
-      'PRICE': isReturn ? 0 : item.price,
+        'PRICE': isReturn ? 0 : item.price,
+
 
       'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
           ? (isReturn ? 0 : item.price) * item.salesCount
@@ -12181,9 +12201,15 @@ class SalesManProvider extends ChangeNotifier {
       // final int totalMFocDeduction =
       //     totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
 
-      print('MFOC  FOC $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
+      print('MFOC  FOC ${(customerData?.extraRequestedMFOCCount??0)} $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
+
+      int mfocSelected = 0;
+      if((customerData?.extraRequestedMFOCCount??0)==0 && (int.tryParse(mFocSelectedCountCT.text.trim())??0)>0){
+        mfocSelected = int.parse(mFocSelectedCountCT.text);
+      }
+      print('$mfocSelected KFMKERMFERF ');
       final int updatedEmptyStock =
-          actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
+          mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');

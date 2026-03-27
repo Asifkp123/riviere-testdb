@@ -13208,6 +13208,16 @@ class SalesExecutiveProvider with ChangeNotifier {
   int get totalSelectedProductsCount => _selectedProductsForQR.length;
   int get remainingQRCount => _selectedProductsForQR.length - _currentQRIndex;
 
+  set isShowingQRDialog(bool val) {
+    _isShowingQRDialog = val;
+    notifyListeners();
+  }
+
+  set currentQRIndex(int val) {
+    _currentQRIndex = val;
+    notifyListeners();
+  }
+
   clearQrControllers() {
     serialNumberController.clear();
     localSerialNumbers.clear();

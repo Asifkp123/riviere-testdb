@@ -842,10 +842,13 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                             );
                                                           }
                                                         }
-
-                                                        double
-                                                            invoiceTotalAmount =
-                                                            tableItems.fold(
+                                                      tableItems = tableItems
+                                                          .where((item) =>
+                                                              item.quantity > 0)
+                                                          .toList();
+                                                      double
+                                                          invoiceTotalAmount =
+                                                          tableItems.fold(
                                                                 0.0,
                                                                 (price, item) =>
                                                                     price +
@@ -2077,6 +2080,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                             );
                                                           }
                                                         }
+                                                        tableItems = tableItems
+                                                            .where((item) =>
+                                                                item.quantity > 0)
+                                                            .toList();
                                                         double
                                                             invoiceTotalAmount =
                                                             tableItems.fold(
@@ -2675,8 +2682,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                             child: Consumer<SalesManProvider>(
                                                 builder: (context53,
                                                     salesManPro, child) {
-                                              List<SalesTableItem> tableItems =
-                                                  [];
+                                              List<SalesTableItem> tableItems =[];
                                               // Calculate water quantity excluding coupon payments
                                               int waterQuantityForInvoice =
                                                   salesManPro.dsrSaleCount;
@@ -2866,6 +2872,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   );
                                                 }
                                               }
+                                              tableItems = tableItems
+                                                  .where((item) =>
+                                                      item.quantity > 0)
+                                                  .toList();
 
                                               return Column(
                                                 children: [
@@ -4207,6 +4217,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   );
                                                 }
                                               }
+                                              tableItems = tableItems
+                                                  .where((item) =>
+                                                      item.quantity > 0)
+                                                  .toList();
                                               double invoiceTotalAmount =
                                                   tableItems.fold(
                                                       0.0,
@@ -4393,15 +4407,19 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                     )),
 
                     // salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
-                   (salesmanPro.isAgreementGenerated &&
-                        salesmanPro.shouldShowInvoice() &&
-                        !(salesmanPro.selectedPaymentTypes.length == 1 &&
-                            salesmanPro.selectedPaymentTypes.contains("Coupon")))
-                       ||((widget.customerData.extraRequestedCount??0)>0 ||
-                       (widget.customerData.extraRequestedMFOCCount??0)>0)||
-                       (salesmanPro.isAgreementGenerated && salesmanPro.lostFocQuantity > 0) ||
-                       salesmanPro.isCoolerAdded?
-                    Padding(
+                  (salesmanPro.isAgreementGenerated &&
+                              salesmanPro.shouldShowInvoice() &&
+                              !(salesmanPro.selectedPaymentTypes.length == 1 &&
+                                  salesmanPro.selectedPaymentTypes
+                                      .contains("Coupon"))) ||
+                          ((widget.customerData.extraRequestedCount ?? 0) > 0 ||
+                              (widget.customerData.extraRequestedMFOCCount ??
+                                      0) >
+                                  0) ||
+                          (salesmanPro.isAgreementGenerated &&
+                              salesmanPro.lostFocQuantity > 0) ||
+                          salesmanPro.isCoolerAdded
+                      ? Padding(
                       padding: const EdgeInsets.symmetric(vertical: 15.0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -4423,7 +4441,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                           ),
                         ],
                       ),
-                    ):const SizedBox.shrink()
+                    )
+                      : const SizedBox.shrink(),
                   ],
                 );
               }
@@ -5098,6 +5117,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                     );
                   }
                 }
+                tableItems =
+                    tableItems.where((item) => item.quantity > 0).toList();
                 if (tableItems.isEmpty) {
                   return const SizedBox.shrink();
                 }

@@ -519,6 +519,7 @@ class ServiceTechProvider with ChangeNotifier {
   Future<void> fetchSaleDate(String serialNumber) async {
     fetchedSaleDate = null;
     notifyListeners();
+
     try {
       print('════════════════════════════════');
       print('🔍 fetchSaleDate CALLED');
@@ -534,6 +535,10 @@ class ServiceTechProvider with ChangeNotifier {
 
       if (snap.docs.isEmpty) {
         print('❌ No document found for serialNumber: $serialNumber');
+
+        isSparePartsOpen = false;
+        selectedSpareParts.clear();
+        notifyListeners();
         print('════════════════════════════════');
         return;
       }
@@ -542,30 +547,27 @@ class ServiceTechProvider with ChangeNotifier {
       final data = doc.data();
 
       print('   Doc ID             : ${doc.id}');
-      print('   SERIAL_NUMBER      : ${data['SERIAL_NUMBER']}');
       print('   SALE_DATE (raw)    : ${data['SALE_DATE']}');
-      print('   SALE_DATE_MILLI    : ${data['SALE_DATE_MILLI']}');
-      print('   SALE_TYPE          : ${data['SALE_TYPE']}');
-      print('   STATUS             : ${data['STATUS']}');
       print('   PRODUCT_NAME       : ${data['PRODUCT_NAME']}');
-      print('   PRODUCT_ID         : ${data['PRODUCT_ID']}');
 
       final saleDateRaw = data['SALE_DATE'];
-      if (saleDateRaw == null) {
-        print('❌ SALE_DATE is null');
-        print('════════════════════════════════');
-        return;
+      if (saleDateRaw != null) {
+        fetchedSaleDate = DateTime.tryParse(saleDateRaw.toString());
+        print('   Parsed saleDate    : $fetchedSaleDate');
       }
 
-      fetchedSaleDate = DateTime.tryParse(saleDateRaw.toString());
-      print('   Parsed saleDate    : $fetchedSaleDate');
-      print('✅ fetchSaleDate SUCCESS');
+      isSparePartsOpen = false;
+      selectedSpareParts.clear();
+
+      print('✅ fetchSaleDate SUCCESS & State Reset Done');
       print('════════════════════════════════');
+
       notifyListeners();
     } catch (e) {
       print('❌ fetchSaleDate ERROR: $e');
       print('════════════════════════════════');
       fetchedSaleDate = null;
+      notifyListeners();
     }
   }
 
@@ -580,6 +582,15 @@ class ServiceTechProvider with ChangeNotifier {
             .toLowerCase()
             .contains(sparePartsSearchQuery.toLowerCase()))
         .toList();
+  }
+
+  bool isSparePartsRequested = false;
+
+  void setIsSpareRequested(bool value) {
+    isSparePartsRequested = value;
+
+    isSparePartsOpen = false;
+    notifyListeners();
   }
 
   void searchSpareParts(String query) {

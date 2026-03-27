@@ -1032,7 +1032,23 @@ class SalesIssueListScreen extends StatelessWidget {
               final servTech =
                   Provider.of<ServiceTechProvider>(context, listen: false);
 
+              // 1. Basic Info Print
+              print("---------- Service Request Navigation ----------");
+              print("Request ID: ${request.serviceRequestId}");
+              print("Spare Status from Firebase: '${request.spareStatus}'");
+
               servTech.fetchSaleDate(request.serialNumber);
+
+              // 2. Logic with Prints
+              if (request.spareStatus != null &&
+                  request.spareStatus!.isNotEmpty) {
+                print("✅ Status: Spare parts found. Disabling buttons.");
+                servTech.setIsSpareRequested(true);
+              } else {
+                print(
+                    "❌ Status: No spare parts requested yet. Buttons enabled.");
+                servTech.setIsSpareRequested(false);
+              }
 
               Navigator.push(
                 context,
@@ -1040,6 +1056,7 @@ class SalesIssueListScreen extends StatelessWidget {
                   builder: (context) => _getDestinationScreen(index, request),
                 ),
               ).then((_) {
+                print("🔄 Returned from details page. Resetting state...");
                 context.read<ServiceTechProvider>().resetSparePartsState();
               });
             },

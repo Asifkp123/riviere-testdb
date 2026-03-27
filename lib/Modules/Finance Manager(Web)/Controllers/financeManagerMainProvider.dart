@@ -7530,13 +7530,7 @@ print("starting the sectoin....................");
     final billsSnapshot = await db
         .collection('BILLS')
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("CUSTOMER_CATEGORY", whereIn: [
-      "Residence Customer",
-      "Watchman",
-      "Corporate Customer",
-      "Shop"
-    ]).get();
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
     final serviceSnapshot = await db
         .collection('SERVICE_AGREEMENTS')
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
@@ -8435,13 +8429,7 @@ print("starting the sectoin....................");
         .collection('BILLS')
         .where("REGION_ID", isEqualTo: regionId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("CUSTOMER_CATEGORY", whereIn: [
-      "Residence Customer",
-      "Watchman",
-      "Corporate Customer",
-      "Shop"
-    ]).get();
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
     final serviceSnapshot = await db
         .collection('SERVICE_AGREEMENTS')
         .where("REGION_ID", isEqualTo: regionId)
@@ -9341,13 +9329,7 @@ print("starting the sectoin....................");
         .collection('BILLS')
         .where("SETTLED_BY", isEqualTo: cashierID)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("CUSTOMER_CATEGORY", whereIn: [
-      "Residence Customer",
-      "Watchman",
-      "Corporate Customer",
-      "Shop"
-    ]).get();
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
     final serviceSnapshot = await db
         .collection('SERVICE_AGREEMENTS')
         .where("SETTLED_BY", isEqualTo: cashierID)
@@ -9785,7 +9767,6 @@ print("starting the sectoin....................");
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("CUSTOMER_CATEGORY", whereIn: ["Residence Customer", "Watchman", "Corporate Customer", "Shop"])
         .get();
 
     customersByCashReceivedList.clear();
