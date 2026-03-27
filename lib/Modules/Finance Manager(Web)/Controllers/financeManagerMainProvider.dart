@@ -1536,6 +1536,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     } else {
       notifyListeners();
     }
+    notifyListeners();
   }
 DateTime? startSettlementDate;
 DateTime? endSettlementDate;
@@ -1559,8 +1560,13 @@ DateTime? endSettlementDate;
                   initialSelectedRange: startSettlementDate != null && endSettlementDate != null
                       ? PickerDateRange(startSettlementDate!,endSettlementDate!)
                       : null,
-                  minDate: DateTime(2020),
-                  maxDate: DateTime.now(),
+                  minDate: selectedMonth == null
+                      ? DateTime(2020)
+                      : DateTime(selectedMonth!.year, selectedMonth!.month, 1),
+
+                  maxDate: selectedMonth == null
+                      ? DateTime.now()
+                      : DateTime(selectedMonth!.year, selectedMonth!.month + 1, 0),
                   onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
                     setDialogState(() {
                       pickedRange = args.value;
@@ -1598,7 +1604,7 @@ DateTime? endSettlementDate;
           toDateController.text = startSettlementDate==null||endSettlementDate==null?"Filter by Date":"${DateFormat('dd MMM yyyy')
               .format(startSettlementDate!)}-${endSettlementDate==null?"End Date":DateFormat('dd MMM yyyy')
               .format(endSettlementDate!)}";
-
+          notifyListeners();
           print("Total settlements: ${settlements.length}");
 
           if (settlements.isEmpty) {
@@ -1655,8 +1661,10 @@ DateTime? endSettlementDate;
 
 // Clear filter function
   Future<void> clearDateFilter() async {
-    selectedToDate = DateTime.now();
-    toDateController.text = "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}";
+    // selectedToDate = DateTime.now();
+    startSettlementDate=null;
+    endSettlementDate=null;
+    toDateController.text = "Filter by Date";
     notifyListeners();
   }
   var outputDateFormat = DateFormat('dd-MM-yyyy');
@@ -1871,7 +1879,17 @@ print("clikedroute,,,,,,,,,,,,,,,,");
   DateTime? selectedMonth;
 
   void setSelectedMonth(DateTime? val) {
-    selectedMonth = val;
+    selectedMonth=val;
+    if (val != null) {
+      // 🔹 First day of month
+      startSettlementDate = DateTime(val.year, val.month, 1);
+
+      // 🔹 Last day of month
+      endSettlementDate = DateTime(val.year, val.month + 1, 0);
+    } else {
+      startSettlementDate = null;
+      endSettlementDate = null;
+    }
     notifyListeners();
   }
 
@@ -1950,25 +1968,47 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         }
       });
 
-      if (singleDate != null && selectedMonth == null) {
-        final start = DateTime(singleDate.year, singleDate.month, singleDate.day, 0, 0, 0);
-        final end = DateTime(singleDate.year, singleDate.month, singleDate.day, 23, 59, 59);
+      // if (singleDate != null && selectedMonth == null) {
+      if (startSettlementDate!=null&&endSettlementDate!=null) {
+        final start = DateTime(startSettlementDate!.year, startSettlementDate!.month, startSettlementDate!.day, 0, 0, 0);
+        final end = DateTime(endSettlementDate!.year, endSettlementDate!.month, endSettlementDate!.day, 23, 59, 59);
 
         filtersList.add(
             'ADDED_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}'
         );
-      }
+      }else {
+        // 🔹 Default: last 6 months
+        final now = DateTime.now();
 
-      if (selectedMonth != null) {
-        final start = DateTime(selectedMonth.year, selectedMonth.month, 1, 0, 0, 0);
+        final sixMonthsAgo = DateTime(
+          now.year,
+          now.month - 6,
+          now.day,
+          0, 0, 0,
+        );
 
-        final end = DateTime(selectedMonth.year, selectedMonth.month + 1, 1)
-            .subtract(const Duration(milliseconds: 1));
+        final end = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          23, 59, 59,
+        );
 
         filtersList.add(
-            'ADDED_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}'
+          'ADDED_DATE:${sixMonthsAgo.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}',
         );
       }
+
+      // else if (selectedMonth != null) {
+      //   final start = DateTime(selectedMonth.year, selectedMonth.month, 1, 0, 0, 0);
+      //
+      //   final end = DateTime(selectedMonth.year, selectedMonth.month + 1, 1)
+      //       .subtract(const Duration(milliseconds: 1));
+      //
+      //   filtersList.add(
+      //       'ADDED_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}'
+      //   );
+      // }
 
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -2032,8 +2072,10 @@ print("clikedroute,,,,,,,,,,,,,,,,");
     routeController.clear();
     staffListByRole.clear();
     selectedCityRegion = 'All';
+    startSettlementDate=null;
+    endSettlementDate=null;
     selectedToDate = DateTime.now();
-    toDateController.text = "${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}";
+    toDateController.text = "Filter by Date";
     selectedMonth = null;
     notifyListeners();
   }
@@ -2071,28 +2113,48 @@ print("clikedroute,,,,,,,,,,,,,,,,");
         }
       });
 
-      if (singleDate != null && selectedMonth == null) {
-        final start = DateTime(
-            singleDate.year, singleDate.month, singleDate.day, 0, 0, 0);
+      // if (singleDate != null && selectedMonth == null) {
+      if (startSettlementDate!=null&&endSettlementDate!=null) {
+        final start = DateTime(startSettlementDate!.year, startSettlementDate!.month, startSettlementDate!.day, 0, 0, 0);
+        final end = DateTime(endSettlementDate!.year, endSettlementDate!.month, endSettlementDate!.day, 23, 59, 59);
+
+        filtersList.add(
+            'SETTLEMENT_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}'
+        );
+      }else {
+        // 🔹 Default: last 6 months
+        final now = DateTime.now();
+
+        final sixMonthsAgo = DateTime(
+          now.year,
+          now.month - 6,
+          now.day,
+          0, 0, 0,
+        );
+
         final end = DateTime(
-            singleDate.year, singleDate.month, singleDate.day, 23, 59, 59);
+          now.year,
+          now.month,
+          now.day,
+          23, 59, 59,
+        );
 
         filtersList.add(
-          'SETTLEMENT_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}',
+          'SETTLEMENT_DATE:${sixMonthsAgo.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}',
         );
       }
 
-      if (selectedMonth != null) {
-        final start =
-        DateTime(selectedMonth.year, selectedMonth.month, 1, 0, 0, 0);
-
-        final end = DateTime(selectedMonth.year, selectedMonth.month + 1, 1)
-            .subtract(const Duration(milliseconds: 1));
-
-        filtersList.add(
-          'SETTLEMENT_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}',
-        );
-      }
+      // if (selectedMonth != null) {
+      //   final start =
+      //   DateTime(selectedMonth.year, selectedMonth.month, 1, 0, 0, 0);
+      //
+      //   final end = DateTime(selectedMonth.year, selectedMonth.month + 1, 1)
+      //       .subtract(const Duration(milliseconds: 1));
+      //
+      //   filtersList.add(
+      //     'SETTLEMENT_DATE:${start.millisecondsSinceEpoch} TO ${end.millisecondsSinceEpoch}',
+      //   );
+      // }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
