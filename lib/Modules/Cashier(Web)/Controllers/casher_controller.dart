@@ -586,7 +586,6 @@ class CashierProvider with ChangeNotifier {
       'details': []
     });
 
-
     notifyListeners();
   }
 
@@ -1988,28 +1987,30 @@ class CashierProvider with ChangeNotifier {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
             final category = product["CATEGORY"] ?? "";
-
+            final int focCount = (product["FOC"] ?? 0) as int;
+            final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
             if (category == "Accessories" && plan == "Facility") {
               return;
             }
-            productsList.add({
-              'productName': product["NAME"] ?? "",
-              'category': product["CATEGORY"] ?? "",
-              'price': data["AGREEMENT_TYPE"] == "LOST"
-                  ? (product["PLAN"] == "Deposit"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble())
-                  : (product["PLAN"] == "Facility"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()),
-              'qty': (product["QUANTITY"] ?? 0).toDouble(),
-              'agreementType': product["AGREEMENT_TYPE"] ?? "",
-              'plan': plan,
-              'productId': product["PRODUCT_ID"] ?? "",
-              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-              'imageUrl': product["IMAGE_URL"] ?? "",
-            });
-            final int focCount = (product["FOC"] ?? 0) as int;
+            if (normalQty > 0) {
+              productsList.add({
+                'productName': product["NAME"] ?? "",
+                'category': product["CATEGORY"] ?? "",
+                'price': data["AGREEMENT_TYPE"] == "LOST"
+                    ? (product["PLAN"] == "Deposit"
+                    ? 0.0
+                    : (product["PRICE"] ?? 0).toDouble())
+                    : (product["PLAN"] == "Facility"
+                    ? 0.0
+                    : (product["PRICE"] ?? 0).toDouble()),
+                // 'qty': (product["QUANTITY"] ?? 0).toDouble(),
+                'qty': normalQty,
+                'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                'plan': plan,
+                'productId': product["PRODUCT_ID"] ?? "",
+                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': product["IMAGE_URL"] ?? "",
+              });}
             if (focCount > 0) {
               productsList.add({
                 'productName': "${product["NAME"] ?? ""}(FOC)",
@@ -2656,6 +2657,7 @@ class CashierProvider with ChangeNotifier {
           'products': productsList,
         });
       }
+
 
       notifyListeners();
     } catch (e, stack) {
