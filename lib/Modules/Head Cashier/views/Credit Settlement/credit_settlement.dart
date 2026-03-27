@@ -963,9 +963,11 @@ class DatePickersettlement extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    dateProvider.selectedsettlementdate.isEmpty
-                        ? 'Today'
-                        : dateProvider.selectedsettlementdate,
+                    dateProvider.startCreditHeadDate == null
+                        ? 'Date Filter'
+                        : dateProvider.endCreditHeadDate == null
+                        ? "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - End Date"
+                        : "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - ${DateFormat('dd MMM yyyy').format(dateProvider.endCreditHeadDate!)}",
                     style: const TextStyle(fontSize: 14),
                   ),
                   const SizedBox(width: 25),
@@ -996,11 +998,19 @@ class DatePickersettlement extends StatelessWidget {
                 height: 350,
                 child: SfDateRangePicker(
                   selectionMode: DateRangePickerSelectionMode.range,
-                  initialSelectedRange: provider.startCreditHeadDate != null && provider.endCreditHeadDate != null
-                      ? PickerDateRange(provider.startCreditHeadDate!, provider.endCreditHeadDate!)
-                      : null,
-                  minDate: DateTime(2020),
-                  maxDate: DateTime.now(),
+                  initialSelectedRange: provider.selectedMonthDate != null
+                      ? PickerDateRange(
+                    DateTime(provider.selectedMonthDate!.year, provider.selectedMonthDate!.month, 1), // start of month
+                    DateTime(provider.selectedMonthDate!.year, provider.selectedMonthDate!.month + 1, 0), // end of month
+                  )
+                      : (provider.startCreditHeadDate != null && provider.endCreditHeadDate != null
+                      ? PickerDateRange(
+                    provider.startCreditHeadDate!,
+                    provider.endCreditHeadDate!,
+                  )
+                      : null),
+                  minDate: provider.selectedMonthDate != null?DateTime(provider.selectedMonthDate!.year, provider.selectedMonthDate!.month, 1):DateTime(2020),
+                  maxDate:provider.selectedMonthDate != null?  DateTime(provider.selectedMonthDate!.year, provider.selectedMonthDate!.month + 1, 0): DateTime.now(),
                   onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
                     setDialogState(() {
                       pickedRange = args.value;
@@ -1023,10 +1033,9 @@ class DatePickersettlement extends StatelessWidget {
 
                     provider.startCreditHeadDate = selectedStart;
                     provider.endCreditHeadDate = selectedEnd;
-                    // provider.fetchCouponTransferReport(
-                    //   widget.cashierId,
-                    //   widget.regionId,
-                    // );
+                    provider.filterStartDate=selectedStart;
+                    provider.filterEndDate=selectedEnd;
+                    provider.getCreditSettlementReport(regionID);
                   }
                       : null,
                   child: const Text("OK"),

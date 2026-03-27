@@ -109,8 +109,8 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                             readOnly: !newProduct,
                                             key: ValueKey(
                                                 'field_petbottle_${item.productId}'),
-                                            initialValue:
-                                                item.salesCount.toString(),
+                                            // initialValue:item.salesCount.toString(),
+                                            controller: item.salesCountController,
                                             textAlign: TextAlign.center,
                                             keyboardType: TextInputType.number,
                                             inputFormatters: [
@@ -126,23 +126,27 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               border: InputBorder.none,
                                             ),
                                             onChanged: (value) async {
-                                                int? c = int.tryParse(value);
-                                                if (c != null) {
-                                                  final selectedId = await PrefsHelper.getSelectedId();
-                                                  int stock = await provider.checkPetBottleStock(item.productId, selectedId);
+                                              print("sasasa");
+                                              int? c = int.tryParse(value);
+                                              if (c != null) {
+                                                final selectedId = await PrefsHelper.getSelectedId();
+                                                int stock = await provider.checkPetBottleStock(item.productId, selectedId);
 
-                                                  if (c > stock) {
-                                                    showWarningSnackBar(context, '⚠️ Only $stock bottles available');
-                                                    return;
-                                                  }
+                                                int currentFoc = int.tryParse(item.focController.text) ?? 0;
+                                                int totalUsed = c + currentFoc;
 
-                                                  item.salesCount = c;
-                                                  provider
-                                                      .validateAndSetPetBottleSalesCount(
-                                                          context, item, c);
-                                                  // provider.calculateOrderTotalDebounced(
-                                                  //     context);
+                                                if (totalUsed > stock) {
+                                                  showWarningSnackBar(context, '⚠️ Only ${stock - currentFoc} bottles available');
+                                                  item.salesCountController.text = item.salesCount.toString();
+                                                  item.salesCountController.selection = TextSelection.collapsed(
+                                                      offset: item.salesCountController.text.length);
+                                                  return;
                                                 }
+
+
+                                                item.salesCount = c;
+                                                provider.validateAndSetPetBottleSalesCount(context, item, c);
+                                              }
                                             },
                                           ),
                                         ),
@@ -243,10 +247,14 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                         if (f != null) {
                                           final selectedId = await PrefsHelper.getSelectedId();
                                           int stock = await provider.checkPetBottleStock(item.productId, selectedId);
-                                          if (f > stock) {
-                                            showWarningSnackBar(context, '⚠️ Only $stock bottles available');
+
+                                          int totalUsed = item.salesCount + f;
+                                          if (totalUsed > stock) {
+                                            showWarningSnackBar(context, '⚠️ Only ${stock - item.salesCount} FOC available');
+                                            item.focController.text = '';
                                             return;
                                           }
+
                                           provider.validateAndSetPetBottleFoc(item, value);
                                         }
                                       },

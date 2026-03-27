@@ -36,11 +36,20 @@ class CashierSettlementProvider with ChangeNotifier {
   int get pageSize => _pageSize;
   int get totalDocs => _totalDocs;
 
-  Future<void> fetchTotalDocCount() async {
+  Future<void> fetchTotalDocCount({required String from}) async {
     Query query = _settlementReports;
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? userRegionId = prefs.getString('regionId');
-    print("region id............"+userRegionId!);
+    String? userRegionId;
+    if (from == "head") {
+      print("Search Query From Head  Working........");
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      userRegionId = prefs.getString('staffRegionId');
+    } else {
+      print("Search Query From Non Head  Working........");
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      userRegionId = prefs.getString('regionId');
+    }
+
+
 
     if (userRegionId != null && userRegionId.isNotEmpty) {
       query = query.where('REGION_ID', isEqualTo: userRegionId);
@@ -202,8 +211,8 @@ class CashierSettlementProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber, String? from}) async {
-    if (_isLoading && !isRefresh) return;
+  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber, required String from}) async {
+    if (_isLoading) return;
     print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
 
     _isLoading = true;
@@ -388,7 +397,7 @@ if(!hasSearchQuery) {
     _selectedMonth = null;
     selectedMonth = null;
     notifyListeners();
-    fetchSettlements(isRefresh: true);
+    fetchSettlements(isRefresh: true,from: 'head');
   }
 
   Future<void> fetchNextPage() async {
@@ -500,8 +509,8 @@ if(!hasSearchQuery) {
     }
 
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
-      fetchSettlements(isRefresh: true);
-      fetchTotalDocCount();
+      fetchSettlements(isRefresh: true,from: 'cashier');
+      fetchTotalDocCount(from: 'cashier');
     });
 
     notifyListeners();
@@ -509,22 +518,23 @@ if(!hasSearchQuery) {
 
   void setDateFilter(String? date) {
     _filterDate = date;
-    fetchSettlements(isRefresh: true);
-    fetchTotalDocCount();
+    fetchSettlements(isRefresh: true,from: 'cashier');
+    fetchTotalDocCount(from: 'cashier');
   }
 
-  void setCashierFilter(String? cashier) {
-    _filterCashier = cashier;
-    fetchSettlements(isRefresh: true);
-    fetchTotalDocCount();
+
+  void setHeadDateFilter(DateTime selectedStart,DateTime selectedEnd) {
+    startSettlementDate = selectedStart;
+   endSettlementDate = selectedEnd;
+   notifyListeners();
   }
 
   void clearFilters() {
     _searchQuery = '';
     _filterDate = null;
     _filterCashier = null;
-    fetchSettlements(isRefresh: true);
-    fetchTotalDocCount();
+    fetchSettlements(isRefresh: true,from: 'cashier');
+    fetchTotalDocCount(from: 'cashier');
   }
 
   Future<void> generateExcel() async {
@@ -703,10 +713,10 @@ if(!hasSearchQuery) {
       print("Error fetching all settlements for export: $e");
     }
   }
-  void resetAndFetchPendingTaskProvider() {
+  void resetAndFetchPendingTaskProvider({required String from}) {
     resetPendingFilters();
-    fetchSettlements(isRefresh: true,);
-    fetchTotalDocCount();
+    fetchSettlements(isRefresh: true,from: from);
+    fetchTotalDocCount(from: from);
   }
 
   final TextEditingController searchController = TextEditingController();
@@ -718,8 +728,7 @@ if(!hasSearchQuery) {
     _filterDate = null;
     _filterCashier = null;
     _lastDocument = null;
-    _hasMoreData = true;
-    _currentPageIndex = 1;
+    _hasMoreData = true;;
     searchController.clear();
     _settlements.clear();
     _settlementPages.clear();
@@ -848,6 +857,7 @@ if(!hasSearchQuery) {
     _staffList = [];
     _selectedStaffName = null;
     selectedStaffId = null;
+    selectedStaffType=ValueNotifier<String?>(null);
     _selectedMonth = null;
     selectedMonth = '';
     _selectedMonth = null;
@@ -867,16 +877,9 @@ if(!hasSearchQuery) {
 
     // Clear search query
     _searchQuery = '';
-
-    print("All filters cleared");
-
-    notifyListeners();
-
-    // Refresh data with no filters
-    fetchSettlements(isRefresh: true);
-    notifyListeners();
   }
   DateTime? _selectedMonth;
+  DateTime? get selectedMonthDate => _selectedMonth!;
   String? selectedMonth;
   Future<void> selectMonth(BuildContext context) async {
     DateTime? pickedDate = await showMonthPicker(
@@ -889,10 +892,7 @@ if(!hasSearchQuery) {
     if (pickedDate != null) {
       _selectedMonth = pickedDate;
       selectedMonth = outputMonthFormat.format(pickedDate);
-      notifyListeners();
-
-      // Call fetchSettlements with refresh to apply month filter
-      await fetchSettlements(isRefresh: true);
+    notifyListeners();
     }
   }
 

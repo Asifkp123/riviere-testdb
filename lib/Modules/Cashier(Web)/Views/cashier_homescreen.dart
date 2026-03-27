@@ -4755,18 +4755,38 @@ Widget _buildItemsTable(
         final item = entry.value;
         if (item is Map && item['NAME'] != null) {
           final itemName = item['NAME'].toString();
-          final double qty = (item['QUANTITY'] ?? 0).toDouble();
+          // final double qty = (item['QUANTITY'] ?? 0).toDouble();
+          final double productFoc = (item['FOC'] ?? 0).toDouble();
+          final double qty = ((item['QUANTITY'] ?? 0).toDouble()) - productFoc;
           final double price = (item['PRICE'] ?? 0).toDouble();
           final String plan = (item['PLAN'] ?? '').toString();
           final String? agreementType = item['AGREEMENT_TYPE']?.toString();
 
           bool isFacilityPlan = plan.toUpperCase() == 'FACILITY';
           bool isLostProduct = agreementType == 'LOST';
-
           if (isFacilityPlan && (hasReturnAgreement || hasLostAgreement))
             continue;
           if (isLostProduct) continue;
+          final String category = (item['CATEGORY'] ?? '').toString();
 
+          if (productFoc > 0 &&   (category.toLowerCase() == 'pet bottles' ||
+              category.toLowerCase() == 'others')) {
+            final focKey = '$itemName-FOC';
+            if (groupedData.containsKey(focKey)) {
+              groupedData[focKey]!['qty'] += productFoc;
+            } else {
+              groupedData[focKey] = {
+                'item': itemName,
+                'mode': 'FOC',
+                'qty': productFoc,
+                'price': 0,
+                'taxable': 0,
+                'vat': 0,
+                'net': 0,
+              };
+            }
+          }
+          if (qty <= 0) continue;
           String productModeOfSale = 'UNKNOWN';
           for (var payment in paymentList) {
             String mode = payment.toString().toUpperCase();
@@ -4817,26 +4837,7 @@ Widget _buildItemsTable(
                 'net': itemNet,
               };
             }
-            final double productFoc = (item['FOC'] ?? 0).toDouble();
-            final String category = (item['CATEGORY'] ?? '').toString();
 
-            if (productFoc > 0 &&   (category.toLowerCase() == 'pet bottles' ||
-                category.toLowerCase() == 'others')) {
-              final focKey = '$itemName-FOC';
-              if (groupedData.containsKey(focKey)) {
-                groupedData[focKey]!['qty'] += productFoc;
-              } else {
-                groupedData[focKey] = {
-                  'item': itemName,
-                  'mode': 'FOC',
-                  'qty': productFoc,
-                  'price': 0,
-                  'taxable': 0,
-                  'vat': 0,
-                  'net': 0,
-                };
-              }
-            }
           }
         }
       }

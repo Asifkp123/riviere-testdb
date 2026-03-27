@@ -292,7 +292,7 @@ print(selectedSalesmanId);
     try {
       isLoadingSettlements = true;
       notifyListeners();
-
+print("$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$endCreditHeadDate--$_selectedMonth--");
       Query query = db
           .collection('CREDIT_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
@@ -300,7 +300,16 @@ print(selectedSalesmanId);
 
       // Add route filter if route is selected
       if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
-        query = query.where('ROUTE_NO', isEqualTo: int.parse(_selectedRouteNo!));
+        print('Route ----- $_selectedRouteNo');
+
+        final routeInt = int.tryParse(_selectedRouteNo!);
+
+        query = query.where('ROUTE_NUMBER', whereIn: [
+          routeInt,                 // matches int
+          _selectedRouteNo,         // matches string
+          [_selectedRouteNo],       // matches list of string
+          routeInt != null ? [routeInt] : null, // matches list of int
+        ].whereType<Object>().toList());
       }
 
       // Add staff filter if staff is selected
@@ -310,20 +319,22 @@ print(selectedSalesmanId);
       }
 
       // Add date filter if date is selected (single day)
-      if (selectedFilterDate != null) {
+      if (startCreditHeadDate != null&&endCreditHeadDate!=null) {
+        print("month filter");
         // Set start of the selected day (00:00:00)
+
         DateTime startOfDay = DateTime(
-          selectedFilterDate!.year,
-          selectedFilterDate!.month,
-          selectedFilterDate!.day,
+          startCreditHeadDate!.year,
+          startCreditHeadDate!.month,
+          startCreditHeadDate!.day,
           0, 0, 0,
         );
 
         // Set end of the selected day (23:59:59)
         DateTime endOfDay = DateTime(
-          selectedFilterDate!.year,
-          selectedFilterDate!.month,
-          selectedFilterDate!.day,
+          endCreditHeadDate!.year,
+          endCreditHeadDate!.month,
+          endCreditHeadDate!.day,
           23, 59, 59,
         );
 
@@ -381,12 +392,21 @@ print(selectedSalesmanId);
           region: data['REGION'] ?? '',
           regionId: data['REGION_ID'] ?? '',
           salesmanName: data['STAFF_NAME'] ?? '',
-          salesmanRoute: data['STAFF_ROUTE'] ?? '',
+          salesmanRoute: data['ROUTE_NUMBER'] is List
+              ? (data['ROUTE_NUMBER'].isNotEmpty
+              ? data['ROUTE_NUMBER'][0].toString()
+              : '')
+              : data['ROUTE_NUMBER']?.toString() ?? '',
           staffType: data['STAFF_JOB_ROLE']??'',
         );
       }).toList();
 
       filteredSettlements = List.from(creditSettlements);
+      print( filteredSettlements.length);
+      for(CreditSettlementModel i in filteredSettlements){
+print(i.salesmanRoute);
+print("i.salesmanRoute");
+      }
       calculateTotals();
 
       notifyListeners();
@@ -722,6 +742,7 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
 
   DateTime? _selectedMonth;
   String? selectedMonth;
+  DateTime? get selectedMonthDate => _selectedMonth;
   var outputMonthFormat = DateFormat('MMMM yyyy');
 
   Future<void> selectMonth(BuildContext context,String regionID) async {
@@ -735,6 +756,8 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
     if (pickedDate != null) {
       _selectedMonth = pickedDate;
       selectedMonth = outputMonthFormat.format(pickedDate);
+      startCreditHeadDate = DateTime(pickedDate.year, pickedDate.month, 1);
+      endCreditHeadDate = DateTime(pickedDate.year, pickedDate.month + 1, 0);
       getCreditSettlementReport(regionID);
       notifyListeners();
 
@@ -745,12 +768,17 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
 
   Future<void> refreshSettlements(String regionId) async {
     // Clear all filters
+    startCreditHeadDate=null;
+    endCreditHeadDate=null;
     _selectedRouteNo = null;
     selectedStaffId = null;
+    _selectedStaffName = null;
     selectedFilterDate = null;
     selectedsettlementdate = '';
+    selectedStaffType=ValueNotifier<String?>(null);
     _selectedMonth = null;
     selectedMonth = null;
+    filterSelectedStaffType=null;
 
     notifyListeners();
 

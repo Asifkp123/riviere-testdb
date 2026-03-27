@@ -13,7 +13,8 @@ import '../../Admin(web)/models/adminModels.dart';
 
 class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
-
+  DateTime? startHeadSettlementDate;
+  DateTime? endHeadSettlementDate;
   int get selectedIndex => _selectedIndex;
   final FirebaseFirestore db = FirebaseFirestore.instance;
   void setSelectedIndex(int index) {
@@ -645,6 +646,7 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
 
   DateTime? _startDateForRegionSalesReport;
   DateTime? _endDateForRegionSalesReport;
+
 
   DateTime? get startDateForRegionSalesReport => _startDateForRegionSalesReport;
   DateTime? get endDateForRegionSalesReport => _endDateForRegionSalesReport;
