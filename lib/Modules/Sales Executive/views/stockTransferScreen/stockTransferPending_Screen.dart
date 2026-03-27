@@ -619,6 +619,7 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                       child: PrimaryButton_Widget(
                         text: "Ok",
                         onPressed: () async {
+                          if(exeProv.isApprovingDriverToExecutive) return;
                           // print("cliked......................");
                           if (item.addedByType == "Driver") {
                             await exeProv.stockTransferApprove(item.docId,item.transferToExecutiveId,item.routeId.first);
@@ -754,6 +755,7 @@ void confirmDeactivation(BuildContext context, StockTransferModel item, String r
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         onPressed:  () async {
+                          if(exeProv.isRejected) return;
                             await exeProv.rejectTransfer(item,context);
                         },
                         child: isOkLoading

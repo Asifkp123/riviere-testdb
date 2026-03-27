@@ -7827,7 +7827,7 @@ bool isDashLoading = false;
   Map<String, Map<String, dynamic>> accessoriesData = {};
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
-
+  Map<String, Map<String, dynamic>> serviceData = {};
   StreamSubscription<QuerySnapshot>? warehouseStockSubscription;
   StreamSubscription<QuerySnapshot>? productsStockSubscription;
   Future<void> fetchCurrentStockStatus() async {
@@ -7892,6 +7892,7 @@ bool isDashLoading = false;
       petBottlesData.clear();
       accessoriesData.clear();
       othersData.clear();
+      serviceData.clear();
 
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
@@ -7916,6 +7917,8 @@ bool isDashLoading = false;
           accessoriesData[productId] = productInfo;
         } else if (productCategory == "Others") {
           othersData[productId] = productInfo;
+        } else if (productCategory == "Service") {
+          serviceData[productId] = productInfo;
         }
       }
 

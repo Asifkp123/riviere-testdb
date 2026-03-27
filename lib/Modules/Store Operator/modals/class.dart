@@ -178,6 +178,7 @@ class DriverStock {
   final List<StockItem> accessories;
   final List<StockItem> others;
   final List<CouponItem> coupons;
+  final List<StockItem> serviceCoolers;
   final DateTime lastUpdated;
 
   DriverStock({
@@ -193,6 +194,7 @@ class DriverStock {
     required this.accessories,
     required this.others,
     required this.coupons,
+    required this.serviceCoolers,
     required this.lastUpdated,
   });
 

@@ -740,6 +740,71 @@ class CurrentStatusScreen extends StatelessWidget {
                               );
                             },
                           ),
+                          const SizedBox(
+                            height: 13,
+                          ),
+
+                          // Service Cooler Section
+                          Text_Widget(
+                            text: 'Service Cooler',
+                            fontSize: font14,
+                            fontweight: wt600,
+                          ),
+                          const SizedBox(height: 13),
+                          ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: driverPro.driverCurrentStatus!.serviceCoolers.length,
+                            shrinkWrap: true,
+                            itemBuilder: (BuildContext context, int index) {
+                              final serviceItem = driverPro.driverCurrentStatus!.serviceCoolers[index];
+                              return Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                width: width / 1.1,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  color: whiteFFFF,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      height: 40,
+                                      width: 40,
+                                      margin: const EdgeInsets.only(right: 10),
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Image.asset(
+                                        getProductAssetImage(serviceItem.name, 'service'),
+                                        fit: BoxFit.contain,
+                                        errorBuilder: (context, error, stackTrace) =>
+                                        const Icon(Icons.inventory_2, size: 24, color: Colors.grey),
+                                      ),
+                                    ),
+                                    Text_Widget(
+                                      text: serviceItem.name,
+                                      fontSize: font14,
+                                    ),
+                                    const Spacer(),
+                                    Text_Widget(
+                                      text: '${serviceItem.stock}',
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
 
                           SizedBox(height: 20),
                           Text_Widget(

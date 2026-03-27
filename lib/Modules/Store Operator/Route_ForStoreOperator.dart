@@ -1973,6 +1973,97 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                                 );
                               },
                             ),
+                            /// Service Cooler ..........
+                            sizedBoxHT10,
+                            Consumer<DbProviderForStoreOperator>(
+                              builder: (context, value, child) {
+                                return Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            "Service Cooler",
+                                            style: TextStyle(
+                                              fontSize: font17,
+                                              fontWeight: wt400,
+                                              color: black1111,
+                                            ),
+                                          ),
+                                          GestureDetector(
+                                            onTap: () {
+                                              value.toggleItemExpansion("service_cooler", sectionType: "unloaded");
+                                            },
+                                            child: Container(
+                                              height: 33,
+                                              padding: EdgeInsets.symmetric(horizontal: 14),
+                                              decoration: BoxDecoration(
+                                                color: whiteFFFF,
+                                                borderRadius: BorderRadius.circular(15),
+                                                border: Border.all(color: black1111),
+                                              ),
+                                              child: AnimatedSwitcher(
+                                                duration: const Duration(milliseconds: 300),
+                                                transitionBuilder: (child, animation) {
+                                                  return RotationTransition(
+                                                    turns: animation,
+                                                    child: child,
+                                                  );
+                                                },
+                                                child: Icon(
+                                                  value.isItemExpanded("service_cooler", sectionType: "unloaded")
+                                                      ? Icons.keyboard_arrow_up
+                                                      : Icons.keyboard_arrow_down,
+                                                  key: ValueKey(value.isItemExpanded("service_cooler", sectionType: "unloaded")),
+                                                  color: black1111,
+                                                  size: 20,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if (value.isItemExpanded("service_cooler", sectionType: "unloaded"))
+                                        Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                          child: ListView.builder(
+                                            shrinkWrap: true,
+                                            physics: NeverScrollableScrollPhysics(),
+                                            itemCount: value.unloadedList
+                                                .where((item) => item.subCategoryName == "Service Cooler")
+                                                .length,
+                                            itemBuilder: (context, index) {
+                                              final serviceCoolerList = value.unloadedList
+                                                  .where((item) => item.subCategoryName == "Service Cooler")
+                                                  .toList();
+                                              final item = serviceCoolerList[index];
+                                              return Padding(
+                                                padding: EdgeInsets.only(bottom: 10),
+                                                child: ProductsWidgetUnlo(
+                                                  controller: item.controller,
+                                                  iconData: Icons.arrow_downward_sharp,
+                                                  productColor: redD0CA,
+                                                  backgroundColor: Colors.white,
+                                                  quantityBoxColor: whiteF7F7,
+                                                  bottleText: item.productName,
+                                                  packageImagePath: 'assets/icons/package-received.png',
+                                                  productId: item.productId,
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
                           ],
                         ),
                       sizedBoxHT40,
@@ -4150,6 +4241,97 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                                                           .where((item) => item.productName == "Serviced Hot and Cool Dispenser")
                                                           .toList();
                                                       final item = servicedUnloadingList[index];
+                                                      return Padding(
+                                                        padding: EdgeInsets.only(bottom: 10),
+                                                        child: ProductsWidgetUnlo(
+                                                          controller: item.controller,
+                                                          iconData: Icons.arrow_downward_sharp,
+                                                          productColor: redD0CA,
+                                                          backgroundColor: Colors.white,
+                                                          quantityBoxColor: whiteF7F7,
+                                                          bottleText: item.productName,
+                                                          packageImagePath: 'assets/icons/package-received.png',
+                                                          productId: item.productId,
+                                                        ),
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    /// Service Cooler ..........
+                                    sizedBoxHT10,
+                                    Consumer<DbProviderForStoreOperator>(
+                                      builder: (context, value, child) {
+                                        return Container(
+                                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text(
+                                                    "Service Cooler",
+                                                    style: TextStyle(
+                                                      fontSize: font17,
+                                                      fontWeight: wt400,
+                                                      color: black1111,
+                                                    ),
+                                                  ),
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      value.toggleItemExpansion("service_cooler", sectionType: "unloaded");
+                                                    },
+                                                    child: Container(
+                                                      height: 33,
+                                                      padding: EdgeInsets.symmetric(horizontal: 14),
+                                                      decoration: BoxDecoration(
+                                                        color: whiteFFFF,
+                                                        borderRadius: BorderRadius.circular(15),
+                                                        border: Border.all(color: black1111),
+                                                      ),
+                                                      child: AnimatedSwitcher(
+                                                        duration: const Duration(milliseconds: 300),
+                                                        transitionBuilder: (child, animation) {
+                                                          return RotationTransition(
+                                                            turns: animation,
+                                                            child: child,
+                                                          );
+                                                        },
+                                                        child: Icon(
+                                                          value.isItemExpanded("service_cooler", sectionType: "unloaded")
+                                                              ? Icons.keyboard_arrow_up
+                                                              : Icons.keyboard_arrow_down,
+                                                          key: ValueKey(value.isItemExpanded("service_cooler", sectionType: "unloaded")),
+                                                          color: black1111,
+                                                          size: 20,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              if (value.isItemExpanded("service_cooler", sectionType: "unloaded"))
+                                                Padding(
+                                                  padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                                  child: ListView.builder(
+                                                    shrinkWrap: true,
+                                                    physics: NeverScrollableScrollPhysics(),
+                                                    itemCount: value.unloadedList
+                                                        .where((item) => item.subCategoryName == "Service Cooler")
+                                                        .length,
+                                                    itemBuilder: (context, index) {
+                                                      final serviceCoolerList = value.unloadedList
+                                                          .where((item) => item.subCategoryName == "Service Cooler")
+                                                          .toList();
+                                                      final item = serviceCoolerList[index];
                                                       return Padding(
                                                         padding: EdgeInsets.only(bottom: 10),
                                                         child: ProductsWidgetUnlo(

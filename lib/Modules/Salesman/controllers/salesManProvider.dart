@@ -8608,7 +8608,8 @@ class SalesManProvider extends ChangeNotifier {
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData}) async {
+      TicketModelSm? ticketData})
+  async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
@@ -9716,14 +9717,14 @@ class SalesManProvider extends ChangeNotifier {
       return;
     }
 
-    if (fiveGallonList.isEmpty) {
+    if (fiveGallonProductId == '') {
       showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
 
     final int stockCount = await getStockCount(
       staffRouteId.first,
-      fiveGallonList.first.productId,
+      fiveGallonProductId!,
     );
 
     // ✅ Check combined total usage
@@ -9776,16 +9777,15 @@ class SalesManProvider extends ChangeNotifier {
       return;
     }
 
-    if (fiveGallonList.isEmpty) {
+    if (fiveGallonProductId == '') {
       showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
 
     final int stockCount = await getStockCount(
       staffRouteId.first,
-      fiveGallonList.first.productId,
+      fiveGallonProductId!,
     );
-
     // ✅ Check combined total usage
     final int totalUsed =
         extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
@@ -14082,8 +14082,10 @@ class SalesManProvider extends ChangeNotifier {
       String taskId,
       String fromWhere,
       String agreementType,
-      ServiceProductModel products) async {
+      ServiceProductModel products)
+  async {
     print("customerDasdsdsdsdsdta ${customerData.customerName}");
+    print("FROMMMDMDMDMDMDMDMD ${fromWhere}");
     final userData = await getUserData();
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
@@ -14107,17 +14109,28 @@ class SalesManProvider extends ChangeNotifier {
     int baseTime = DateTime.now().millisecondsSinceEpoch;
     Map<String, dynamic> productMap = {};
     if (fromWhere == "SERVICE_REQUEST") {
+      // productMap = {
+      //   'AGREEMENT_TYPE': agreementType,
+      //   'BILL_ID': "${userData["route"] ?? ""}_$key",
+      //   'PRODUCT_ID': products.productId,
+      //   'NAME': products.productName,
+      //   // 'IMAGE_URL': products.productImage,
+      //   'PRICE': 0,
+      //   'QUANTITY': 1,
+      //   'PLAN': products.plans,
+      //   'CATEGORY': products.productCategory,
+      //   'RETURN_PRODUCT_ID': products.returnProductId,
+      // };
       productMap = {
         'AGREEMENT_TYPE': agreementType,
         'BILL_ID': "${userData["route"] ?? ""}_$key",
-        'PRODUCT_ID': products.productId,
-        'NAME': products.productName,
-        // 'IMAGE_URL': products.productImage,
+        'PRODUCT_ID': "1774590579153",
+        'NAME': "Service Cooler",
         'PRICE': 0,
         'QUANTITY': 1,
         'PLAN': products.plans,
-        'CATEGORY': products.productCategory,
-        'RETURN_PRODUCT_ID': products.returnProductId,
+        'CATEGORY': "Service",
+        'RETURN_PRODUCT_ID': "1774590579153",
       };
       String productKey = "${baseTime}_$index";
       returnProductsMap[productKey] = productMap;

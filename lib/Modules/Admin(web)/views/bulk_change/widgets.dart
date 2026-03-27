@@ -88,29 +88,36 @@ class _CustomPopupDropdownState extends State<CustomPopupDropdown> {
                         ),
                       ),
                     ),
-                    ...widget.items.map(
-                          (item) => InkWell(
-                        onTap: () {
-                          widget.onSelect(item);
-                          hidePopup();
-                        },
-                        child: Container(
-                          alignment: Alignment.centerLeft,
-                          width: widget.innerWidth  ,
-                          height: 50,
-                          margin: EdgeInsets.symmetric(vertical: 0),
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          color: item == widget.selectedValue
-                              ?whiteF5F5
-                              : Colors.white,
-                          child: Text(
-                            item,
-                            style: GoogleFonts.inter(
-                              color: black2129,
-                              fontSize: 16,
-                              fontWeight:  FontWeight.w400,
+                    SizedBox(
+                      height: 250,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: widget.items.map(
+                                (item) => InkWell(
+                              onTap: () {
+                                widget.onSelect(item);
+                                hidePopup();
+                              },
+                              child: Container(
+                                alignment: Alignment.centerLeft,
+                                width: widget.innerWidth  ,
+                                height: 50,
+                                margin: EdgeInsets.symmetric(vertical: 0),
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                color: item == widget.selectedValue
+                                    ?whiteF5F5
+                                    : Colors.white,
+                                child: Text(
+                                  item,
+                                  style: GoogleFonts.inter(
+                                    color: black2129,
+                                    fontSize: 16,
+                                    fontWeight:  FontWeight.w400,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                          ).toList(),
                         ),
                       ),
                     ),
@@ -151,8 +158,15 @@ class _CustomPopupDropdownState extends State<CustomPopupDropdown> {
           ],
         ),
         child: Text(
-          widget.selectedValue,
-          style: GoogleFonts.poppins(fontSize: 14),
+          widget.selectedValue.isEmpty || widget.selectedValue == 'Region' 
+              ? "Select ${widget.title}" 
+              : widget.selectedValue,
+          style: GoogleFonts.poppins(
+            fontSize: 14,
+            color: widget.selectedValue.isEmpty || widget.selectedValue == 'Region' 
+                ? Colors.black54 
+                : Colors.black,
+          ),
         ),
       ),
     );

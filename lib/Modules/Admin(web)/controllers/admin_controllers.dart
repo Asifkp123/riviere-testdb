@@ -2964,6 +2964,45 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  Future<void> loadLocationsForRouteTo(String route) async {
+    if (route.isEmpty) return;
+
+    try {
+      print("Loading locations for route To: $route");
+
+      var value = await db
+          .collection("LOCATIONS")
+          .where("LOCATION_ROUTE", isEqualTo: route)
+          .get();
+
+      locationDetailsListTo.clear();
+
+      for (var element in value.docs) {
+        Map<String, dynamic> loc = element.data();
+        DateTime? createdDate;
+        if (loc["ADDED_DATE"] is Timestamp) {
+          createdDate = (loc["ADDED_DATE"] as Timestamp).toDate();
+        } else if (loc["ADDED_DATE"] is String) {
+          createdDate = DateTime.tryParse(loc["ADDED_DATE"]);
+        }
+        locationDetailsListTo.add(LocationsModel(
+            element.id,
+            loc["LOCATION_NAME"].toString(),
+            loc["LOCATION_REGION"].toString(),
+            loc["LOCATION_REGION_ID"].toString(),
+            loc["LOCATION_ROUTE_ID"].toString(),
+            loc["LOCATION_ROUTE"].toString(),
+            createdDate));
+      }
+
+      print(
+          "LoadedTo ${locationDetailsListTo.length} locations for route $route");
+      notifyListeners();
+    } catch (e) {
+      print("Error loading locations for route To: $e");
+    }
+  }
+
   TextEditingController locationNameController = TextEditingController();
   bool isLoadingAddLocation = false;
   Future<void> addLocationsForAdmin(
@@ -8744,6 +8783,7 @@ class AdminProvider with ChangeNotifier {
     String addedById,
   ) async {
     try {
+      print("sadsdasdasdsdasdad");
       isAddProductLoading = true;
       notifyListeners();
 
@@ -11366,6 +11406,7 @@ class AdminProvider with ChangeNotifier {
 
   String get selectedEnquiryBy => _selectedEnquiryBy;
   bool isLoadingCustomers = false;
+  bool isUpdatingBulkChange = false;
   String _selectedCityForShowCustomer = 'All';
 
   String get selectedCityForShowCustomer => _selectedCityForShowCustomer;
@@ -15590,7 +15631,16 @@ class AdminProvider with ChangeNotifier {
     final result = await getbuildingList(region, route);
 
     // Safely cast the result to List<String>
-    buildingList = result.map((e) => e.toString()).toList();
+    buildingList = result.map((e) => e['name'].toString()).toList();
+
+    notifyListeners();
+  }
+
+  Future<void> fetchBuildingListTo(String region, String route) async {
+    final result = await getbuildingList(region, route);
+
+    // Safely cast the result to List<String>
+    buildingListTo = result.map((e) => e['name'].toString()).toList();
 
     notifyListeners();
   }
@@ -18228,6 +18278,7 @@ class AdminProvider with ChangeNotifier {
 
   ///bulk change section
   String _searchQuery = '';
+  String get searchQuery => _searchQuery;
   void selectRegion(String region) {
     _selectedRegion = region;
     notifyListeners();
@@ -18235,6 +18286,7 @@ class AdminProvider with ChangeNotifier {
 
   void updateSearch(String query) {
     _searchQuery = query.toLowerCase();
+    notifyListeners();
   }
 
   // void _applyFilters() {
@@ -18262,11 +18314,17 @@ class AdminProvider with ChangeNotifier {
   String selectedServiceDayFrom = 'Monday';
 
   String selectedRegionTo = '';
-  String selectedRouteTo = '107';
-  String selectedLocationTo = 'Airport Road';
-  String selectedSalesmanTo = 'Rashid';
-  String selectedBuildingTo = 'Royal';
-  String selectedServiceDayTo = 'Thursday';
+  String selectedRouteTo = '';
+  String selectedLocationTo = '';
+  Map<String, String>? selectedSalesExecutiveTo;
+  Map<String, String>? selectedSalesMansTo;
+  String selectedBuildingTo = '';
+  String selectedServiceDayTo = 'Monday';
+
+  List<LocationsModel> locationDetailsListTo = [];
+  List<String> buildingListTo = [];
+  List<Map<String, String>> salesExecutivesTo = [];
+  List<Map<String, String>> salesManTo = [];
 
   List<String> serviceDays = [
     'Monday',
@@ -18282,13 +18340,26 @@ class AdminProvider with ChangeNotifier {
     switch (field) {
       case 'regionFrom':
         selectedRegionForCustomerReport = value;
+        fetchAndAddSalesExecutiveNames();
+        fetchAndAddSalesManNames();
         break;
       case 'routeFrom':
         _selectedRouteNoForReport = value;
-        fetchBuildingList(
-            selectedRegionForCustomerReport, _selectedRouteNoForReport);
+        selectedLocationFrom = '';
+        selectedBuildingFrom = '';
+        selectedSalesExecutive = null;
+        selectedSalesMans = null;
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName == selectedRegionForCustomerReport)
+              .regionID;
+        } catch (_) {}
+        fetchBuildingList(regId, _selectedRouteNoForReport);
         loadLocationsForRoute(_selectedRouteNoForReport);
-
+        fetchAndAddSalesExecutiveNames();
+        fetchAndAddSalesManNames();
         break;
       case 'serviceDayFrom':
         selectedServiceDayFrom = value;
@@ -18302,14 +18373,102 @@ class AdminProvider with ChangeNotifier {
         break;
       case 'regionTo':
         selectedRegionTo = value;
+        selectedRouteTo = '';
+        selectedLocationTo = '';
+        selectedBuildingTo = '';
+        selectedSalesExecutiveTo = null;
+        selectedSalesMansTo = null;
+        fetchAndAddSalesExecutiveNamesTo();
+        fetchAndAddSalesManNamesTo();
         break;
       case 'routeTo':
         selectedRouteTo = value;
+        selectedLocationTo = '';
+        selectedBuildingTo = '';
+        selectedSalesExecutiveTo = null;
+        selectedSalesMansTo = null;
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere((e) => e.regionName == selectedRegionTo)
+              .regionID;
+        } catch (_) {}
+        fetchBuildingListTo(regId, selectedRouteTo);
+        loadLocationsForRouteTo(selectedRouteTo);
+        fetchAndAddSalesExecutiveNamesTo();
+        fetchAndAddSalesManNamesTo();
         break;
       case 'serviceDayTo':
         selectedServiceDayTo = value;
         break;
+      case 'locationTo':
+        selectedLocationTo = value;
+        break;
+      case 'buildingTo':
+        selectedBuildingTo = value;
+        break;
+      case 'salesExecutiveTo':
+        // Handle Map if value is passed as JSON string or handle via setSelectedSalesExecutiveTo
+        break;
+      case 'salesmanTo':
+        // Handle Map if value is passed as JSON string or handle via setSelectedSalesManTo
+        break;
     }
+    notifyListeners();
+  }
+
+  void refreshChangeScreenFilters() {
+    selectedRegionForCustomerReport = 'Region'; // default
+    _selectedRouteNoForReport = '';
+    selectedLocationFrom = '';
+    selectedSalesExecutive = null;
+    selectedSalesMans = null;
+    selectedBuildingFrom = '';
+    selectedServiceDayFrom = 'Monday';
+
+    buildingList.clear();
+    locationDetailsList.clear();
+
+    salesExecutives.clear();
+    salesMan.clear();
+
+    filterCustomersReportList.clear();
+    customersDocCount = 0;
+    customersCurrentPageIndex = 0;
+    notifyListeners();
+  }
+
+  void clearAllChangeScreenFilters() {
+    selectedRegionForCustomerReport = 'Region'; // default
+    _selectedRouteNoForReport = '';
+    selectedLocationFrom = '';
+    selectedSalesExecutive = null;
+    selectedSalesMans = null;
+    selectedBuildingFrom = '';
+    selectedServiceDayFrom = 'Monday';
+
+    selectedRegionTo = 'Region';
+    selectedRouteTo = '';
+    selectedLocationTo = '';
+    selectedSalesExecutiveTo = null;
+    selectedSalesMansTo = null;
+    selectedBuildingTo = '';
+    selectedServiceDayTo = 'Monday';
+
+    buildingList.clear();
+    locationDetailsList.clear();
+    salesExecutives.clear();
+    salesMan.clear();
+
+    buildingListTo.clear();
+    locationDetailsListTo.clear();
+    salesExecutivesTo.clear();
+    salesManTo.clear();
+
+    filterCustomersReportList.clear();
+    customersDocCount = 0;
+    customersCurrentPageIndex = 0;
+
     notifyListeners();
   }
 
@@ -18331,16 +18490,23 @@ class AdminProvider with ChangeNotifier {
     String? toSalesMan,
     required String addedByName,
     required String addedByPhone,
-  }) async {
+    required BuildContext context,
+  }  ) async {
     try {
+      isUpdatingBulkChange = true;
+      notifyListeners();
       if (filterCustomersReportList.isEmpty) {
         print("⚠️ No customers to change.");
         return;
       }
 
       //  Validation — if Region selected, Route is required
-      if ((toRegion != null && toRegion.isNotEmpty) &&
-          (toRoute == null || toRoute.isEmpty)) {
+      bool isRegionSelected =
+          toRegion != null && toRegion.isNotEmpty && toRegion != 'Region';
+      bool isRouteSelected =
+          toRoute != null && toRoute.isNotEmpty && toRoute != 'Route';
+
+      if (isRegionSelected && !isRouteSelected) {
         throw Exception("Please select Route along with Region.");
       }
 
@@ -18349,12 +18515,13 @@ class AdminProvider with ChangeNotifier {
 
       final batch = db.batch();
       final now = DateTime.now();
-      final bulkChangeId = db.collection('BULK_CHANGE').doc().id;
+      final bulkChangeId = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Prepare bulk change summary
       final Map<String, dynamic> bulkChangeSummary = {
         'BULK_CHANGE_ID': bulkChangeId,
         'ADDED_BY_NAME': addedByName,
+        'ADDED_BY_PHONE': addedByPhone,
         'ADDED_TIME': now.millisecondsSinceEpoch,
 
         // FROM
@@ -18363,11 +18530,9 @@ class AdminProvider with ChangeNotifier {
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
-          'DELIVERY_DAY': fromServiceDay != null && fromServiceDay.isNotEmpty
-              ? [fromServiceDay]
-              : [],
+          'DELIVERY_DAY': [fromServiceDay ?? ''],
           'SALES_EXECUTIVE': fromSalesExecutive ?? '',
-          'SALES_MAN': fromSalesExecutive ?? '',
+          'SALES_MAN': fromSalesMan ?? '',
         },
 
         // TO
@@ -18376,11 +18541,9 @@ class AdminProvider with ChangeNotifier {
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
-          'DELIVERY_DAY': toServiceDay != null && toServiceDay.isNotEmpty
-              ? [toServiceDay]
-              : [],
+          'DELIVERY_DAY': [toServiceDay ?? ''],
           'SALES_EXECUTIVE': toSalesExecutive ?? '',
-          'SALES_MAN': toSalesExecutive ?? '',
+          'SALES_MAN': toSalesMan ?? '',
         },
 
         'CHANGED_CUSTOMERS': filterCustomersReportList.length,
@@ -18391,23 +18554,45 @@ class AdminProvider with ChangeNotifier {
       for (var customer in filterCustomersReportList) {
         final docRef = db.collection('CUSTOMERS').doc(customer.customerId);
         final updateData = <String, dynamic>{};
-        if (toRegion?.isNotEmpty ?? false) updateData['REGION'] = toRegion;
-        if (toRoute?.isNotEmpty ?? false) updateData['ROUTE_NUMBER'] = toRoute;
-        if (toLocation?.isNotEmpty ?? false)
+
+        if (toRegion?.isNotEmpty ?? false) {
+          updateData['REGION'] = toRegion;
+          customer.region = toRegion!;
+        }
+        if (toRoute?.isNotEmpty ?? false) {
+          updateData['ROUTE_NUMBER'] = toRoute;
+          customer.route = toRoute!;
+        }
+        if (toLocation?.isNotEmpty ?? false) {
           updateData['LOCATION'] = toLocation;
-        if (toBuilding?.isNotEmpty ?? false)
+          customer.location = toLocation!;
+        }
+        if (toBuilding?.isNotEmpty ?? false) {
           updateData['BUILDING_NAME'] = toBuilding;
-        if (toServiceDay?.isNotEmpty ?? false)
+          customer.buildingName = toBuilding!;
+        }
+        if (toServiceDay?.isNotEmpty ?? false) {
           updateData['DELIVERY_DAY'] = [toServiceDay];
-        if (toSalesExecutive?.isNotEmpty ?? false)
+          customer.serviceDay = [toServiceDay!];
+        }
+        if (toSalesMan?.isNotEmpty ?? false) {
+          updateData['ADDED_BY_NAME'] = toSalesMan;
+          customer.salesman = toSalesMan!;
+          customer.salesexecutive = toSalesMan;
+        } else if (toSalesExecutive?.isNotEmpty ?? false) {
           updateData['ADDED_BY_NAME'] = toSalesExecutive;
-        if (toSalesExecutive?.isNotEmpty ?? false)
-          updateData['ADDED_BY_NAME'] = toSalesExecutive;
+          customer.salesexecutive = toSalesExecutive!;
+          customer.salesman = toSalesExecutive;
+        }
 
         if (updateData.isEmpty) continue;
         updateData['UPDATED_DATE'] = now.millisecondsSinceEpoch;
+
+        // 🔥 Database Update for Customer
+
         batch.set(docRef, updateData, SetOptions(merge: true));
 
+        // 🔥 Change History Record
         final subRef = docRef.collection('CHANGE_HISTORY').doc();
         batch.set(subRef, {
           'CHANGE_ID': subRef.id,
@@ -18415,38 +18600,49 @@ class AdminProvider with ChangeNotifier {
           'ADDED_BY_NAME': addedByName,
           'ADDED_TIME': now.millisecondsSinceEpoch,
           "FROM": "BULK_CHANGE",
-          // 'from': {
-          //   'REGION': fromRegion ?? '-',
-          //   'ROUTE': fromRoute ?? '-',
-          //   'LOCATION': fromLocation ?? '-',
-          //   'building': fromBuilding ??'-',
-          //   'serviceDay': fromServiceDay ??'-',
-          //   'salesExecutive': fromSalesExecutive ??'-',
-          // },
-          // 'to': {
-          //   'region': toRegion ?? '',
-          //   'route': toRoute ?? '',
-          //   'location': toLocation ?? '',
-          //   'building': toBuilding ?? '',
-          //   'serviceDay': toServiceDay ?? '',
-          //   'salesExecutive': toSalesExecutive ?? '',
-          // },
+          'from': {
+            'REGION': fromRegion ?? '',
+            'ROUTE': fromRoute ?? '',
+            'LOCATION': fromLocation ?? '',
+            'BUILDING': fromBuilding ?? '',
+            'DELIVERY_DAY': [fromServiceDay ?? ''],
+            'SALES_EXECUTIVE': fromSalesExecutive ?? '',
+            'SALES_MAN': fromSalesMan ?? '',
+          },
+          'to': {
+            'REGION': toRegion ?? '',
+            'ROUTE': toRoute ?? '',
+            'LOCATION': toLocation ?? '',
+            'BUILDING': toBuilding ?? '',
+            'DELIVERY_DAY': [toServiceDay ?? ''],
+            'SALES_EXECUTIVE': toSalesExecutive ?? '',
+            'SALES_MAN': toSalesMan ?? '',
+          },
         });
       }
 
       batch.set(
           db.collection('BULK_CHANGE').doc(bulkChangeId), bulkChangeSummary);
-
       await batch.commit();
+
+      // ✅ Local State Update for Bulk Change List
+      final newBulkChange = BulkChangeModel.fromMap(bulkChangeSummary);
+      bulkChangeList.insert(0, newBulkChange);
+
       print("✅ Bulk change completed & recorded successfully.");
 
-      await fetchInitialCustomersReport(
-          // regionQuery: toRegion,
-          // routeNumber: toRoute,
-          // serviceDayQuery: toServiceDay,
-          );
+      notifyListeners();
+      await fetchInitialCustomersReport();
+       clearAllChangeScreenFilters();
+      back(context);
+
+
+
     } catch (e, st) {
       print("❌ Error while changing customers: $e\n$st");
+    } finally {
+      isUpdatingBulkChange = false;
+      notifyListeners();
     }
   }
 
@@ -18559,7 +18755,7 @@ class AdminProvider with ChangeNotifier {
         building: building,
         location: location,
         salesManQuery: salesManQuery,
-        page: 0,
+        page: pageIndex,
       );
       assignChangeCustomerSerialNumbers(
         results,
@@ -18584,7 +18780,7 @@ class AdminProvider with ChangeNotifier {
 
       // ✅ Region filter — only if not "All"
       if (region != 'All') {
-        query = query.where('REGION', isEqualTo: region);
+        query = query.where('from.REGION', isEqualTo: region);
       }
 
       // Sort latest first
@@ -18607,9 +18803,13 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<BulkChangeModel> bulkChangeList = [];
+  bool isLoadingBulkChangeReport = false;
 
   Future<void> fetchBulkChangeReport(String selectedRegion) async {
+    isLoadingBulkChangeReport = true;
+    notifyListeners();
     bulkChangeList = await fetchBulkChanges(region: selectedRegion);
+    isLoadingBulkChangeReport = false;
     notifyListeners();
   }
 
@@ -19300,6 +19500,12 @@ class AdminProvider with ChangeNotifier {
 
   void onRegionChanged(String region) {
     selectedRegionForCustomerReport = region;
+    _selectedRouteNoForReport = '';
+    selectedLocationFrom = '';
+    selectedBuildingFrom = '';
+    selectedSalesExecutive = null;
+    selectedSalesMans = null;
+
     fetchAndAddSalesExecutiveNames();
     fetchAndAddSalesManNames();
     notifyListeners(); // ✅ This tells all listeners to rebuild
@@ -19476,8 +19682,20 @@ class AdminProvider with ChangeNotifier {
 
       if (selectedRegionForCustomerReport != 'Region' &&
           selectedRegionForCustomerReport != 'All') {
-        query = query.where('STAFF_REGION',
-            isEqualTo: selectedRegionForCustomerReport);
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName == selectedRegionForCustomerReport)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
+      }
+
+      if (_selectedRouteNoForReport.isNotEmpty &&
+          _selectedRouteNoForReport != 'All') {
+        query = query.where('STAFF_ROUTE',
+            arrayContains: _selectedRouteNoForReport);
       }
 
       query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
@@ -19485,11 +19703,11 @@ class AdminProvider with ChangeNotifier {
       final querySnapshot = await query.get();
       salesExecutives = querySnapshot.docs
           .map((doc) {
-            final id = doc['STAFF_EMP_ID']?.toString() ?? '';
+            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
             final name = doc['STAFF_NAME']?.toString() ?? '';
             return {'id': id, 'name': name};
           })
-          .where((e) => e['id']!.isNotEmpty && e['name']!.isNotEmpty)
+          .where((e) => e['name']!.isNotEmpty)
           .toList();
       print(salesExecutives);
       print("salesExecutives");
@@ -19504,6 +19722,87 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching filtered sales executivesljnghorwh: $e');
       salesExecutiveNames = [];
+    }
+  }
+
+  void setSelectedSalesExecutiveTo(String id, String name) {
+    selectedSalesExecutiveTo = {'id': id, 'name': name};
+    notifyListeners();
+  }
+
+  Future<void> fetchAndAddSalesExecutiveNamesTo() async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
+
+      if (selectedRegionTo != 'Region' &&
+          selectedRegionTo != 'All' &&
+          selectedRegionTo.isNotEmpty) {
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere((e) => e.regionName == selectedRegionTo)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
+      }
+
+      if (selectedRouteTo.isNotEmpty && selectedRouteTo != 'All') {
+        query = query.where('STAFF_ROUTE', arrayContains: selectedRouteTo);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+
+      final querySnapshot = await query.get();
+      salesExecutivesTo = querySnapshot.docs
+          .map((doc) {
+            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
+            final name = doc['STAFF_NAME']?.toString() ?? '';
+            return {'id': id, 'name': name};
+          })
+          .where((e) => e['name']!.isNotEmpty)
+          .toList();
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching filtered sales executives To: $e');
+      salesExecutivesTo = [];
+    }
+  }
+
+  Future<void> fetchAndAddSalesManNamesTo() async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
+
+      if (selectedRegionTo != 'Region' &&
+          selectedRegionTo != 'All' &&
+          selectedRegionTo.isNotEmpty) {
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere((e) => e.regionName == selectedRegionTo)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
+      }
+
+      if (selectedRouteTo.isNotEmpty && selectedRouteTo != 'All') {
+        query = query.where('STAFF_ROUTE', arrayContains: selectedRouteTo);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
+
+      final querySnapshot = await query.get();
+      salesManTo = querySnapshot.docs
+          .map((doc) {
+            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
+            final name = doc['STAFF_NAME']?.toString() ?? '';
+            return {'id': id, 'name': name};
+          })
+          .where((e) => e['name']!.isNotEmpty)
+          .toList();
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching filtered sales Man To: $e');
+      salesManTo = [];
     }
   }
 
@@ -19543,17 +19842,34 @@ class AdminProvider with ChangeNotifier {
     print('Selected Sales Executive: ${value['name']} (${value['id']})');
   }
 
+  void setSelectedSalesManTo(Map<String, String> value) {
+    selectedSalesMansTo = value;
+    notifyListeners();
+  }
+
   Future<void> fetchAndAddSalesManNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
       if (selectedRegionForCustomerReport != 'Region' &&
           selectedRegionForCustomerReport != 'All') {
-        query = query.where('STAFF_REGION',
-            isEqualTo: selectedRegionForCustomerReport);
+        String regId = '';
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName == selectedRegionForCustomerReport)
+              .regionID;
+        } catch (_) {}
+        query = query.where('STAFF_REGION_ID', isEqualTo: regId);
       }
 
-      // query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
+      if (_selectedRouteNoForReport.isNotEmpty &&
+          _selectedRouteNoForReport != 'All') {
+        query = query.where('STAFF_ROUTE',
+            arrayContains: _selectedRouteNoForReport);
+      }
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Salesman');
 
       final querySnapshot = await query.get();
       salesMan = querySnapshot.docs
@@ -26003,234 +26319,527 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-// Spare Service Request - dedicated variables
-  bool isLoadingSpareRequests = false;
-  int spareRequestDocCount = 0;
-  int spareRequestCurrentPageIndex = 0;
-  int spareRequestPageSize = 20;
-  List<List<QueryDocumentSnapshot>> spareRequestPages = [];
-  // List<dynamic> spareRequestList = [];
-  // List<dynamic> filterSpareRequestList = [];
-  DocumentSnapshot? spareRequestLastDocument;
 
-  String? selectedSpareStatus;
-  String? selectedSpareRegion;
-  String? selectedSpareRoute;
-  TextEditingController searchSpareRequestController = TextEditingController();
+// // Spare Service Request - dedicated variables
+//   bool isLoadingSpareRequests = false;
+//   int spareRequestDocCount = 0;
+//   int spareRequestCurrentPageIndex = 0;
+//   int spareRequestPageSize = 20;
+//   List<List<QueryDocumentSnapshot>> spareRequestPages = [];
+//   // List<dynamic> spareRequestList = [];
+//   // List<dynamic> filterSpareRequestList = [];
+//   DocumentSnapshot? spareRequestLastDocument;
+
+//   String? selectedSpareStatus;
+//   String? selectedSpareRegion;
+//   String? selectedSpareRoute;
+//   TextEditingController searchSpareRequestController = TextEditingController();
+// //   int sparePendingCount = 0;
+// // int spareApprovedCount = 0;
+// // int spareRejectedCount = 0;
+
+// // ─── Spare Request Status Variables ───
+// // String selectedSpareStatus = 'Pending';
 //   int sparePendingCount = 0;
-// int spareApprovedCount = 0;
-// int spareRejectedCount = 0;
+//   int spareApprovedCount = 0;
+//   int spareRejectedCount = 0;
+//   List<SpareServiceRequestModel> spareRequestList = [];
+//   List<SpareServiceRequestModel> filterSpareRequestList = [];
 
-// ─── Spare Request Status Variables ───
-// String selectedSpareStatus = 'Pending';
-  int sparePendingCount = 0;
-  int spareApprovedCount = 0;
-  int spareRejectedCount = 0;
-  List<SpareServiceRequestModel> spareRequestList = [];
-  List<SpareServiceRequestModel> filterSpareRequestList = [];
+// // ─── Setter ───
+//   void setSelectedSpareStatus(String status) {
+//     selectedSpareStatus = status;
+//     // fetchInitialSpareServiceRequests(spareStatusQuery: status);
+//     fetchInitialSpareServiceRequests();
+//     notifyListeners();
+//   }
 
-// ─── Setter ───
-  void setSelectedSpareStatus(String status) {
-    selectedSpareStatus = status;
-    // fetchInitialSpareServiceRequests(spareStatusQuery: status);
-    fetchInitialSpareServiceRequests();
+//   // Future<void> fetchInitialSpareServiceRequests({
+//   //   String? queryText,
+//   //   String? regionQuery,
+//   //   String? routeQuery,
+//   //   String? spareStatusQuery,
+//   //   DateTime? fromDate,
+//   //   DateTime? toDate,
+//   // }) async {
+//   //   isLoadingSpareRequests = true;
+//   //   notifyListeners();
+
+//   //   debugPrint("🚀 fetchInitialSpareServiceRequests START");
+
+//   //   try {
+//   //     /// 🔹 BASE QUERY (ONLY DOCS WITH VALID SPARE_STATUS)
+//   //     Query<Map<String, dynamic>> baseQuery = FirebaseFirestore.instance
+//   //         .collection("SERVICE_REQUEST")
+//   //         .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
+
+//   //     Query<Map<String, dynamic>> countQuery = FirebaseFirestore.instance
+//   //         .collection("SERVICE_REQUEST")
+//   //         .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
+
+//   //     /// 🔹 SPECIFIC SPARE STATUS FILTER
+//   //     if (spareStatusQuery != null && spareStatusQuery.isNotEmpty) {
+//   //       debugPrint("🔧 SPARE_STATUS filter → $spareStatusQuery");
+
+//   //       baseQuery =
+//   //           baseQuery.where("SPARE_STATUS", isEqualTo: spareStatusQuery);
+
+//   //       countQuery =
+//   //           countQuery.where("SPARE_STATUS", isEqualTo: spareStatusQuery);
+//   //     }
+
+//   //     /// 🔹 REGION
+//   //     if (regionQuery != null && regionQuery.trim().isNotEmpty) {
+//   //       debugPrint("🌍 REGION filter → '$regionQuery'");
+
+//   //       baseQuery = baseQuery.where("REGION", isEqualTo: regionQuery.trim());
+
+//   //       countQuery = countQuery.where("REGION", isEqualTo: regionQuery.trim());
+//   //     }
+
+//   //     /// 🔹 ROUTE
+//   //     if (routeQuery != null &&
+//   //         routeQuery.isNotEmpty &&
+//   //         routeQuery != 'Route') {
+//   //       debugPrint("🛣️ ROUTE filter → $routeQuery");
+
+//   //       baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+
+//   //       countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+//   //     }
+
+//   //     /// 🔹 DATE RANGE
+//   //     if (fromDate != null && toDate != null) {
+//   //       debugPrint(
+//   //           "📅 DATE RANGE → ${fromDate.toIso8601String()} to ${toDate.toIso8601String()}");
+
+//   //       final start = Timestamp.fromDate(fromDate);
+//   //       final end = Timestamp.fromDate(
+//   //         DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59),
+//   //       );
+
+//   //       baseQuery = baseQuery
+//   //           .where("STATUS_DATE", isGreaterThanOrEqualTo: start)
+//   //           .where("STATUS_DATE", isLessThanOrEqualTo: end);
+
+//   //       countQuery = countQuery
+//   //           .where("STATUS_DATE", isGreaterThanOrEqualTo: start)
+//   //           .where("STATUS_DATE", isLessThanOrEqualTo: end);
+//   //     }
+
+//   //     /// 🔹 SEARCH
+//   //     if (queryText != null && queryText.trim().isNotEmpty) {
+//   //       final text = queryText.trim().toLowerCase();
+//   //       debugPrint("🔍 SEARCH → '$text'");
+
+//   //       baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+
+//   //       countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+//   //     }
+
+//   //     /// 🔹 ORDER
+//   //     baseQuery = baseQuery.orderBy("STATUS_DATE", descending: true);
+
+//   //     /// 🔹 COUNT
+//   //     final countSnap =
+//   //         await countQuery.count().get(source: AggregateSource.server);
+
+//   //     spareRequestDocCount = countSnap.count ?? 0;
+//   //     debugPrint("📊 TOTAL COUNT → $spareRequestDocCount");
+
+//   //     /// 🔹 FETCH FIRST PAGE
+//   //     final snap = await baseQuery.limit(spareRequestPageSize).get();
+//   //     debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
+
+//   //     spareRequestPages.clear();
+//   //     spareRequestList.clear();
+//   //     filterSpareRequestList.clear();
+
+//   //     if (snap.docs.isNotEmpty) {
+//   //       spareRequestPages.add(snap.docs);
+//   //       spareRequestLastDocument = snap.docs.last;
+//   //       spareRequestCurrentPageIndex = 0;
+
+//   //       _processSpareRequests(snap.docs);
+//   //     } else {
+//   //       debugPrint("⚠️ NO DOCUMENTS FOUND");
+//   //     }
+//   //   } catch (e, s) {
+//   //     debugPrint("❌ ERROR → $e");
+//   //     debugPrintStack(stackTrace: s);
+//   //   } finally {
+//   //     isLoadingSpareRequests = false;
+//   //     notifyListeners();
+//   //     debugPrint("✅ fetchInitialSpareServiceRequests END");
+//   //   }
+//   // }
+
+//   Future<void> fetchInitialSpareServiceRequests() async {
+//     isLoadingSpareRequests = true;
+//     notifyListeners();
+
+//     try {
+//      /// 🔹 BASE QUERY (ONLY VALID SPARE_STATUS DOCS)
+//       Query<Map<String, dynamic>> baseQuery = FirebaseFirestore.instance
+//           .collection("SERVICE_REQUEST")
+//           .where("SPARE_STATUS", whereIn: [
+//         "Pending",
+//         "Approved",
+//         "Rejected"
+//       ]).orderBy("STATUS_DATE", descending: true);
+
+//       Query<Map<String, dynamic>> countQuery = FirebaseFirestore.instance
+//           .collection("SERVICE_REQUEST")
+//           .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
+
+//       /// 🔹 COUNT
+//       final countSnap =
+//           await countQuery.count().get(source: AggregateSource.server);
+
+//       spareRequestDocCount = countSnap.count ?? 0;
+//       debugPrint("📊 TOTAL COUNT → $spareRequestDocCount");
+
+//       /// 🔹 FETCH FIRST PAGE
+//       final snap = await baseQuery.limit(spareRequestPageSize).get();
+//       debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
+
+//       spareRequestPages.clear();
+//       spareRequestList.clear();
+//       filterSpareRequestList.clear();
+
+//       if (snap.docs.isNotEmpty) {
+//         spareRequestPages.add(snap.docs);
+//         spareRequestLastDocument = snap.docs.last;
+//         spareRequestCurrentPageIndex = 0;
+
+//         _processSpareRequests(snap.docs);
+//       } else {
+//         debugPrint("⚠️ NO DOCUMENTS FOUND");
+//       }
+//     } catch (e, s) {
+//       debugPrint("❌ ERROR → $e");
+//       debugPrintStack(stackTrace: s);
+//     } finally {
+//       isLoadingSpareRequests = false;
+//       notifyListeners();
+//       debugPrint("✅ fetchInitialSpareServiceRequests END");
+//     }
+//   }
+
+//   void _processSpareRequests(List<QueryDocumentSnapshot> docs) {
+//     sparePendingCount = 0;
+//     spareApprovedCount = 0;
+//     spareRejectedCount = 0;
+
+//     for (var doc in docs) {
+//       final data = doc.data() as Map<String, dynamic>;
+//       final model = SpareServiceRequestModel.fromMap(data, doc.id);
+
+//       spareRequestList.add(model);
+
+//       if (model.spareStatus == 'Pending')
+//         sparePendingCount++;
+//       else if (model.spareStatus == 'Approved')
+//         spareApprovedCount++;
+//       else if (model.spareStatus == 'Rejected') spareRejectedCount++;
+//     }
+
+//     filterSpareRequestList = List.from(spareRequestList);
+//     notifyListeners();
+//   }
+
+// ─────────────────────────────────────────────
+//  SERVICE REQUEST REPORT — Algolia-based fetch
+// ─────────────────────────────────────────────
+
+// ─── Page / Loading Variables ───
+  int serviceRequestReportPageSize = 30;
+  int serviceRequestReportCurrentPageIndex = 0;
+  int serviceRequestReportTotalPages = 0;
+  int serviceRequestReportDocCount = 0;
+  List<SpareServiceRequestModel> serviceRequestSpareReportList = [];
+
+  bool isLoadingServiceRequestReport = false;
+  bool isUsingAlgoliaForServiceRequestReport = false;
+
+  TextEditingController serviceRequestReportSearchQuery =
+      TextEditingController();
+  List<SpareServiceRequestModel> filterServiceRequestReportList = [];
+
+// ─── Filter Variables ───
+  String? selectedServiceRequestStatus;
+
+  String? selectedServiceRequestRegion;
+  String? selectedServiceRequestRoute;
+  String? selectedServiceRequestCategory;
+  String? selectedServiceRequestSaleType;
+
+  DateTime? fromServiceRequestDate;
+  DateTime? toServiceRequestDate;
+
+// ─── Setters ───
+  void setSelectedServiceRequestStatus(String value) {
+    selectedServiceRequestStatus = value;
+    _triggerInitialReportFetch();
+  }
+
+  void setSelectedServiceRequestRegion(String value) {
+    selectedServiceRequestRegion = value;
+
+    // ✅ Reset lists immediately so user sees a clean state/loader
+    serviceRequestSpareReportList = [];
+    filterServiceRequestReportList = [];
+
+    // Clear route since it changes per region
+    selectedServiceRequestRoute = null;
+
+    notifyListeners(); // Refresh UI to show loading/empty state
+    _triggerInitialReportFetch();
+  }
+
+  void setSelectedServiceRequestRoute(String value) {
+    selectedServiceRequestRoute = value;
+    _triggerInitialReportFetch();
+  }
+
+// Helper to trigger fetch with current state
+  void _triggerInitialReportFetch() {
+    fetchInitialServiceRequestReport(
+      queryText: serviceRequestReportSearchQuery.text,
+      statusQuery: selectedServiceRequestStatus,
+      regionQuery: selectedServiceRequestRegion,
+      routeQuery: selectedServiceRequestRoute,
+      customerTypeQuery: selectedServiceRequestCategory,
+      saleTypeQuery: selectedServiceRequestSaleType,
+      fromDate: fromServiceRequestDate,
+      toDate: toServiceRequestDate,
+    );
     notifyListeners();
   }
 
-  // Future<void> fetchInitialSpareServiceRequests({
-  //   String? queryText,
-  //   String? regionQuery,
-  //   String? routeQuery,
-  //   String? spareStatusQuery,
-  //   DateTime? fromDate,
-  //   DateTime? toDate,
-  // }) async {
-  //   isLoadingSpareRequests = true;
-  //   notifyListeners();
-
-  //   debugPrint("🚀 fetchInitialSpareServiceRequests START");
-
-  //   try {
-  //     /// 🔹 BASE QUERY (ONLY DOCS WITH VALID SPARE_STATUS)
-  //     Query<Map<String, dynamic>> baseQuery = FirebaseFirestore.instance
-  //         .collection("SERVICE_REQUEST")
-  //         .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
-
-  //     Query<Map<String, dynamic>> countQuery = FirebaseFirestore.instance
-  //         .collection("SERVICE_REQUEST")
-  //         .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
-
-  //     /// 🔹 SPECIFIC SPARE STATUS FILTER
-  //     if (spareStatusQuery != null && spareStatusQuery.isNotEmpty) {
-  //       debugPrint("🔧 SPARE_STATUS filter → $spareStatusQuery");
-
-  //       baseQuery =
-  //           baseQuery.where("SPARE_STATUS", isEqualTo: spareStatusQuery);
-
-  //       countQuery =
-  //           countQuery.where("SPARE_STATUS", isEqualTo: spareStatusQuery);
-  //     }
-
-  //     /// 🔹 REGION
-  //     if (regionQuery != null && regionQuery.trim().isNotEmpty) {
-  //       debugPrint("🌍 REGION filter → '$regionQuery'");
-
-  //       baseQuery = baseQuery.where("REGION", isEqualTo: regionQuery.trim());
-
-  //       countQuery = countQuery.where("REGION", isEqualTo: regionQuery.trim());
-  //     }
-
-  //     /// 🔹 ROUTE
-  //     if (routeQuery != null &&
-  //         routeQuery.isNotEmpty &&
-  //         routeQuery != 'Route') {
-  //       debugPrint("🛣️ ROUTE filter → $routeQuery");
-
-  //       baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-
-  //       countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-  //     }
-
-  //     /// 🔹 DATE RANGE
-  //     if (fromDate != null && toDate != null) {
-  //       debugPrint(
-  //           "📅 DATE RANGE → ${fromDate.toIso8601String()} to ${toDate.toIso8601String()}");
-
-  //       final start = Timestamp.fromDate(fromDate);
-  //       final end = Timestamp.fromDate(
-  //         DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59),
-  //       );
-
-  //       baseQuery = baseQuery
-  //           .where("STATUS_DATE", isGreaterThanOrEqualTo: start)
-  //           .where("STATUS_DATE", isLessThanOrEqualTo: end);
-
-  //       countQuery = countQuery
-  //           .where("STATUS_DATE", isGreaterThanOrEqualTo: start)
-  //           .where("STATUS_DATE", isLessThanOrEqualTo: end);
-  //     }
-
-  //     /// 🔹 SEARCH
-  //     if (queryText != null && queryText.trim().isNotEmpty) {
-  //       final text = queryText.trim().toLowerCase();
-  //       debugPrint("🔍 SEARCH → '$text'");
-
-  //       baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
-
-  //       countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
-  //     }
-
-  //     /// 🔹 ORDER
-  //     baseQuery = baseQuery.orderBy("STATUS_DATE", descending: true);
-
-  //     /// 🔹 COUNT
-  //     final countSnap =
-  //         await countQuery.count().get(source: AggregateSource.server);
-
-  //     spareRequestDocCount = countSnap.count ?? 0;
-  //     debugPrint("📊 TOTAL COUNT → $spareRequestDocCount");
-
-  //     /// 🔹 FETCH FIRST PAGE
-  //     final snap = await baseQuery.limit(spareRequestPageSize).get();
-  //     debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
-
-  //     spareRequestPages.clear();
-  //     spareRequestList.clear();
-  //     filterSpareRequestList.clear();
-
-  //     if (snap.docs.isNotEmpty) {
-  //       spareRequestPages.add(snap.docs);
-  //       spareRequestLastDocument = snap.docs.last;
-  //       spareRequestCurrentPageIndex = 0;
-
-  //       _processSpareRequests(snap.docs);
-  //     } else {
-  //       debugPrint("⚠️ NO DOCUMENTS FOUND");
-  //     }
-  //   } catch (e, s) {
-  //     debugPrint("❌ ERROR → $e");
-  //     debugPrintStack(stackTrace: s);
-  //   } finally {
-  //     isLoadingSpareRequests = false;
-  //     notifyListeners();
-  //     debugPrint("✅ fetchInitialSpareServiceRequests END");
-  //   }
-  // }
-
-  Future<void> fetchInitialSpareServiceRequests() async {
-    isLoadingSpareRequests = true;
+// ─── Process Fetched Data ───
+  void _processFetchedDataForServiceRequestReport(
+      List<SpareServiceRequestModel> results) {
+    // Ensure we create fresh strongly-typed lists to avoid "LegacyJavaScriptObject" errors
+    serviceRequestSpareReportList =
+        List<SpareServiceRequestModel>.from(results);
+    filterServiceRequestReportList =
+        List<SpareServiceRequestModel>.from(results);
     notifyListeners();
+  }
 
-
+// ─── Fetch Initial (Page 0) ───
+  Future<void> fetchInitialServiceRequestReport({
+    String? queryText,
+    String? statusQuery,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? saleTypeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingServiceRequestReport = true;
+    notifyListeners();
 
     try {
-     /// 🔹 BASE QUERY (ONLY VALID SPARE_STATUS DOCS)
-      Query<Map<String, dynamic>> baseQuery = FirebaseFirestore.instance
-          .collection("SERVICE_REQUEST")
-          .where("SPARE_STATUS", whereIn: [
-        "Pending",
-        "Approved",
-        "Rejected"
-      ]).orderBy("STATUS_DATE", descending: true);
+      isUsingAlgoliaForServiceRequestReport = true;
+      serviceRequestReportCurrentPageIndex = 0;
 
-      Query<Map<String, dynamic>> countQuery = FirebaseFirestore.instance
-          .collection("SERVICE_REQUEST")
-          .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
+      final results = await searchAllServiceRequestReport(
+        queryText: queryText,
+        statusQuery: statusQuery,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        saleTypeQuery: saleTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: 0,
+      );
 
-      /// 🔹 COUNT
-      final countSnap =
-          await countQuery.count().get(source: AggregateSource.server);
-
-      spareRequestDocCount = countSnap.count ?? 0;
-      debugPrint("📊 TOTAL COUNT → $spareRequestDocCount");
-
-      /// 🔹 FETCH FIRST PAGE
-      final snap = await baseQuery.limit(spareRequestPageSize).get();
-      debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
-
-      spareRequestPages.clear();
-      spareRequestList.clear();
-      filterSpareRequestList.clear();
-
-      if (snap.docs.isNotEmpty) {
-        spareRequestPages.add(snap.docs);
-        spareRequestLastDocument = snap.docs.last;
-        spareRequestCurrentPageIndex = 0;
-
-        _processSpareRequests(snap.docs);
-      } else {
-        debugPrint("⚠️ NO DOCUMENTS FOUND");
+      // Assign Serial Numbers
+      for (int i = 0; i < results.length; i++) {
+        results[i].serialNumber = (i + 1).toString();
       }
-    } catch (e, s) {
-      debugPrint("❌ ERROR → $e");
-      debugPrintStack(stackTrace: s);
+
+      _processFetchedDataForServiceRequestReport(results);
+    } catch (e) {
+      debugPrint('❌ [fetchInitialServiceRequestReport] Error: $e');
     } finally {
-      isLoadingSpareRequests = false;
+      isLoadingServiceRequestReport = false;
       notifyListeners();
-      debugPrint("✅ fetchInitialSpareServiceRequests END");
     }
   }
 
-  void _processSpareRequests(List<QueryDocumentSnapshot> docs) {
-    sparePendingCount = 0;
-    spareApprovedCount = 0;
-    spareRejectedCount = 0;
-
-    for (var doc in docs) {
-      final data = doc.data() as Map<String, dynamic>;
-      final model = SpareServiceRequestModel.fromMap(data, doc.id);
-
-      spareRequestList.add(model);
-
-      if (model.spareStatus == 'Pending')
-        sparePendingCount++;
-      else if (model.spareStatus == 'Approved')
-        spareApprovedCount++;
-      else if (model.spareStatus == 'Rejected') spareRejectedCount++;
+  Future<void> fetchServiceRequestReportAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        (serviceRequestReportTotalPages > 0 &&
+            pageIndex >= serviceRequestReportTotalPages)) {
+      return;
     }
 
-    filterSpareRequestList = List.from(spareRequestList);
+    isLoadingServiceRequestReport = true;
+    serviceRequestReportCurrentPageIndex = pageIndex;
     notifyListeners();
+
+    try {
+      final results = await searchAllServiceRequestReport(
+        queryText: serviceRequestReportSearchQuery.text,
+        statusQuery: selectedServiceRequestStatus,
+        regionQuery: selectedServiceRequestRegion,
+        routeQuery: selectedServiceRequestRoute,
+        customerTypeQuery: selectedServiceRequestCategory,
+        saleTypeQuery: selectedServiceRequestSaleType,
+        fromDate: fromServiceRequestDate,
+        toDate: toServiceRequestDate,
+        page: pageIndex, // ✅ Passing the requested page
+      );
+
+      // Assign Serial Numbers based on the page offset
+      // Example: Page 1, Item 1 should be serial 31 (if page size is 30)
+      int startSerial = (pageIndex * serviceRequestReportPageSize) + 1;
+      for (int i = 0; i < results.length; i++) {
+        results[i].serialNumber = (startSerial + i).toString();
+      }
+
+      _processFetchedDataForServiceRequestReport(results);
+    } catch (e) {
+      debugPrint('❌ [fetchAtPage] Error: $e');
+    } finally {
+      isLoadingServiceRequestReport = false;
+      notifyListeners();
+    }
+  }
+
+  SearchClient get _serviceRequestReport => SearchClient(
+        appId: 'Z1LKBOALVV',
+        apiKey: '3d7358ed57299cedff2a2771150d11ef',
+      );
+
+  Future<List<SpareServiceRequestModel>> searchAllServiceRequestReport({
+    String? queryText,
+    String? statusQuery,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? saleTypeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      List<String> filtersList = [];
+
+      bool isRealValue(String? val) {
+        if (val == null) return false;
+        String v = val.trim().toLowerCase();
+
+        // ✅ Only ignore the EXACT placeholder words, not strings CONTAINING them
+        if (v == "all" ||
+            v == "null" ||
+            v == "" ||
+            v == "region" ||
+            v == "status" ||
+            v == "route") {
+          return false;
+        }
+        return true;
+      }
+
+      // 1. SPARE STATUS (The "Only Spare" Filter)
+      if (isRealValue(statusQuery)) {
+        // If a specific status is picked (e.g., Pending)
+        filtersList.add('SPARE_STATUS:"${statusQuery!.trim()}"');
+      } else {
+        // ✅ FIX: When "All" is clicked, we ONLY fetch these 3 statuses.
+        // This ignores any other "trash" data in the collection.
+        filtersList.add(
+            '(SPARE_STATUS:"Pending" OR SPARE_STATUS:"Approved" OR SPARE_STATUS:"Rejected")');
+      }
+
+      if (isRealValue(regionQuery)) {
+        String r = regionQuery!.trim();
+        // Using quotes around the value is vital for multi-word regions like "spine test region"
+        filtersList.add('(REGION:"$r" OR CUSTOMER_REGION:"$r")');
+        debugPrint('🌍 Adding Region to Algolia: $r');
+      }
+      // 3. ROUTE_NUMBER
+      if (isRealValue(routeQuery)) {
+        filtersList.add('ROUTE_NUMBER:"${routeQuery!.trim()}"');
+      }
+
+      // 4. CUSTOMER_CATEGORY
+      if (isRealValue(customerTypeQuery)) {
+        filtersList.add('CUSTOMER_CATEGORY:"${customerTypeQuery!.trim()}"');
+      }
+
+      // 5. DATE RANGE
+      if (fromDate != null && toDate != null) {
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day)
+            .millisecondsSinceEpoch;
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59)
+            .millisecondsSinceEpoch;
+        filtersList.add(
+            'CREATED_DATE_MILLIS >= $start AND CREATED_DATE_MILLIS <= $end');
+      }
+
+      final String finalFilter = filtersList.join(' AND ');
+      debugPrint('📡 [Algolia Filter] $finalFilter');
+
+      final searchParams = SearchForHits(
+        indexName: 'service request',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: serviceRequestReportPageSize,
+        page: page,
+        filters: finalFilter,
+      );
+
+      SearchResponses response = await _serviceRequestReport.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final List hits = result['hits'] ?? [];
+
+      serviceRequestReportDocCount = result['nbHits'] ?? 0;
+      serviceRequestReportTotalPages = result['nbPages'] ?? 0;
+      serviceRequestReportCurrentPageIndex = result['page'] ?? 0;
+
+      return hits.map((hit) {
+        final data = Map<String, dynamic>.from(hit as Map);
+        return SpareServiceRequestModel.fromMap(data, data['objectID'] ?? '');
+      }).toList();
+    } catch (e) {
+      debugPrint('❌ Algolia Error: $e');
+      return [];
+    }
+  }
+
+  void clearServiceRequestFilters() {
+    // Reset selection variables
+    selectedServiceRequestStatus = null;
+    selectedServiceRequestRegion = null;
+    selectedServiceRequestRoute = null;
+    selectedServiceRequestCategory = null;
+    selectedServiceRequestSaleType = null;
+
+    // Reset dates
+    fromServiceRequestDate = null;
+    toServiceRequestDate = null;
+
+    // Reset search text
+    serviceRequestReportSearchQuery.clear();
+
+    // Reset pagination
+    serviceRequestReportCurrentPageIndex = 0;
+
+    notifyListeners();
+
+    // Trigger a fresh fetch with empty filters
+    _triggerInitialReportFetch();
+
+    debugPrint('🧹 [Filters] All filters cleared.');
   }
 
   void refreshCouponIssueReport() {
