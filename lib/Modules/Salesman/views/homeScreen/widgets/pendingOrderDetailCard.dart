@@ -173,6 +173,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                         customerId: customerDetailsModel.customerId);
                     salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
                     salesmanPro.setMFocDetails((customerDetailsModel.extraRequestedMFOCCount??0));
+                    salesmanPro.getFiveGallonProductId();
                     log("Start getCustomerCoupons 222222222222");
                     log(widget.from );
 

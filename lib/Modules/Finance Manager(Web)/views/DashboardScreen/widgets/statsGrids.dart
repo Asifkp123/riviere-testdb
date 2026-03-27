@@ -202,8 +202,10 @@ class StatsGrid extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () {
+                          print('$fromWhere KMRFKLRMFERLKFMER ');
                           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
                           if(fromWhere=="BM"){
                             provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
 

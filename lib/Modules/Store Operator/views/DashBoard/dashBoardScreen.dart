@@ -385,6 +385,45 @@ class dashBoardScreen extends StatelessWidget {
                                 return _buildItemContainer(width, height, accessoryItem,);
                               },
                             ),
+
+                            Container(
+                              decoration: BoxDecoration(
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(5),
+                                    child: Text_Widget(
+                                      text: 'Service Products',
+                                      color: black1111,
+                                      fontweight: FontWeight.w600,
+                                      fontSize: font14,
+                                    ),
+                                  ),
+                                  value1.serviceData.isEmpty
+                                      ? const Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: Text('No Service Products Available'),
+                                  )
+                                      :
+                                  ListView.builder(
+                                    itemCount: value1.serviceData.length,
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemBuilder: (BuildContext context, int index) {
+                                      String productId = value1.serviceData.keys.elementAt(index);
+                                      Map<String, dynamic> petBottleItem = value1.serviceData[productId]!;
+
+                                      return _buildItemContainer(width, height, petBottleItem,);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              height: 15,
+                            ),
                             Container(
                               decoration: BoxDecoration(
                                  ),
@@ -420,6 +459,7 @@ class dashBoardScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
+
                           ],
                         ),
                       ),
