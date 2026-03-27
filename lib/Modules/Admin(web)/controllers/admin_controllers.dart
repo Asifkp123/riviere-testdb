@@ -26003,234 +26003,526 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-// Spare Service Request - dedicated variables
-  bool isLoadingSpareRequests = false;
-  int spareRequestDocCount = 0;
-  int spareRequestCurrentPageIndex = 0;
-  int spareRequestPageSize = 20;
-  List<List<QueryDocumentSnapshot>> spareRequestPages = [];
-  // List<dynamic> spareRequestList = [];
-  // List<dynamic> filterSpareRequestList = [];
-  DocumentSnapshot? spareRequestLastDocument;
+// // Spare Service Request - dedicated variables
+//   bool isLoadingSpareRequests = false;
+//   int spareRequestDocCount = 0;
+//   int spareRequestCurrentPageIndex = 0;
+//   int spareRequestPageSize = 20;
+//   List<List<QueryDocumentSnapshot>> spareRequestPages = [];
+//   // List<dynamic> spareRequestList = [];
+//   // List<dynamic> filterSpareRequestList = [];
+//   DocumentSnapshot? spareRequestLastDocument;
 
-  String? selectedSpareStatus;
-  String? selectedSpareRegion;
-  String? selectedSpareRoute;
-  TextEditingController searchSpareRequestController = TextEditingController();
+//   String? selectedSpareStatus;
+//   String? selectedSpareRegion;
+//   String? selectedSpareRoute;
+//   TextEditingController searchSpareRequestController = TextEditingController();
+// //   int sparePendingCount = 0;
+// // int spareApprovedCount = 0;
+// // int spareRejectedCount = 0;
+
+// // ─── Spare Request Status Variables ───
+// // String selectedSpareStatus = 'Pending';
 //   int sparePendingCount = 0;
-// int spareApprovedCount = 0;
-// int spareRejectedCount = 0;
+//   int spareApprovedCount = 0;
+//   int spareRejectedCount = 0;
+//   List<SpareServiceRequestModel> spareRequestList = [];
+//   List<SpareServiceRequestModel> filterSpareRequestList = [];
 
-// ─── Spare Request Status Variables ───
-// String selectedSpareStatus = 'Pending';
-  int sparePendingCount = 0;
-  int spareApprovedCount = 0;
-  int spareRejectedCount = 0;
-  List<SpareServiceRequestModel> spareRequestList = [];
-  List<SpareServiceRequestModel> filterSpareRequestList = [];
+// // ─── Setter ───
+//   void setSelectedSpareStatus(String status) {
+//     selectedSpareStatus = status;
+//     // fetchInitialSpareServiceRequests(spareStatusQuery: status);
+//     fetchInitialSpareServiceRequests();
+//     notifyListeners();
+//   }
 
-// ─── Setter ───
-  void setSelectedSpareStatus(String status) {
-    selectedSpareStatus = status;
-    // fetchInitialSpareServiceRequests(spareStatusQuery: status);
-    fetchInitialSpareServiceRequests();
+//   // Future<void> fetchInitialSpareServiceRequests({
+//   //   String? queryText,
+//   //   String? regionQuery,
+//   //   String? routeQuery,
+//   //   String? spareStatusQuery,
+//   //   DateTime? fromDate,
+//   //   DateTime? toDate,
+//   // }) async {
+//   //   isLoadingSpareRequests = true;
+//   //   notifyListeners();
+
+//   //   debugPrint("🚀 fetchInitialSpareServiceRequests START");
+
+//   //   try {
+//   //     /// 🔹 BASE QUERY (ONLY DOCS WITH VALID SPARE_STATUS)
+//   //     Query<Map<String, dynamic>> baseQuery = FirebaseFirestore.instance
+//   //         .collection("SERVICE_REQUEST")
+//   //         .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
+
+//   //     Query<Map<String, dynamic>> countQuery = FirebaseFirestore.instance
+//   //         .collection("SERVICE_REQUEST")
+//   //         .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
+
+//   //     /// 🔹 SPECIFIC SPARE STATUS FILTER
+//   //     if (spareStatusQuery != null && spareStatusQuery.isNotEmpty) {
+//   //       debugPrint("🔧 SPARE_STATUS filter → $spareStatusQuery");
+
+//   //       baseQuery =
+//   //           baseQuery.where("SPARE_STATUS", isEqualTo: spareStatusQuery);
+
+//   //       countQuery =
+//   //           countQuery.where("SPARE_STATUS", isEqualTo: spareStatusQuery);
+//   //     }
+
+//   //     /// 🔹 REGION
+//   //     if (regionQuery != null && regionQuery.trim().isNotEmpty) {
+//   //       debugPrint("🌍 REGION filter → '$regionQuery'");
+
+//   //       baseQuery = baseQuery.where("REGION", isEqualTo: regionQuery.trim());
+
+//   //       countQuery = countQuery.where("REGION", isEqualTo: regionQuery.trim());
+//   //     }
+
+//   //     /// 🔹 ROUTE
+//   //     if (routeQuery != null &&
+//   //         routeQuery.isNotEmpty &&
+//   //         routeQuery != 'Route') {
+//   //       debugPrint("🛣️ ROUTE filter → $routeQuery");
+
+//   //       baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+
+//   //       countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+//   //     }
+
+//   //     /// 🔹 DATE RANGE
+//   //     if (fromDate != null && toDate != null) {
+//   //       debugPrint(
+//   //           "📅 DATE RANGE → ${fromDate.toIso8601String()} to ${toDate.toIso8601String()}");
+
+//   //       final start = Timestamp.fromDate(fromDate);
+//   //       final end = Timestamp.fromDate(
+//   //         DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59),
+//   //       );
+
+//   //       baseQuery = baseQuery
+//   //           .where("STATUS_DATE", isGreaterThanOrEqualTo: start)
+//   //           .where("STATUS_DATE", isLessThanOrEqualTo: end);
+
+//   //       countQuery = countQuery
+//   //           .where("STATUS_DATE", isGreaterThanOrEqualTo: start)
+//   //           .where("STATUS_DATE", isLessThanOrEqualTo: end);
+//   //     }
+
+//   //     /// 🔹 SEARCH
+//   //     if (queryText != null && queryText.trim().isNotEmpty) {
+//   //       final text = queryText.trim().toLowerCase();
+//   //       debugPrint("🔍 SEARCH → '$text'");
+
+//   //       baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+
+//   //       countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+//   //     }
+
+//   //     /// 🔹 ORDER
+//   //     baseQuery = baseQuery.orderBy("STATUS_DATE", descending: true);
+
+//   //     /// 🔹 COUNT
+//   //     final countSnap =
+//   //         await countQuery.count().get(source: AggregateSource.server);
+
+//   //     spareRequestDocCount = countSnap.count ?? 0;
+//   //     debugPrint("📊 TOTAL COUNT → $spareRequestDocCount");
+
+//   //     /// 🔹 FETCH FIRST PAGE
+//   //     final snap = await baseQuery.limit(spareRequestPageSize).get();
+//   //     debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
+
+//   //     spareRequestPages.clear();
+//   //     spareRequestList.clear();
+//   //     filterSpareRequestList.clear();
+
+//   //     if (snap.docs.isNotEmpty) {
+//   //       spareRequestPages.add(snap.docs);
+//   //       spareRequestLastDocument = snap.docs.last;
+//   //       spareRequestCurrentPageIndex = 0;
+
+//   //       _processSpareRequests(snap.docs);
+//   //     } else {
+//   //       debugPrint("⚠️ NO DOCUMENTS FOUND");
+//   //     }
+//   //   } catch (e, s) {
+//   //     debugPrint("❌ ERROR → $e");
+//   //     debugPrintStack(stackTrace: s);
+//   //   } finally {
+//   //     isLoadingSpareRequests = false;
+//   //     notifyListeners();
+//   //     debugPrint("✅ fetchInitialSpareServiceRequests END");
+//   //   }
+//   // }
+
+//   Future<void> fetchInitialSpareServiceRequests() async {
+//     isLoadingSpareRequests = true;
+//     notifyListeners();
+
+//     try {
+//      /// 🔹 BASE QUERY (ONLY VALID SPARE_STATUS DOCS)
+//       Query<Map<String, dynamic>> baseQuery = FirebaseFirestore.instance
+//           .collection("SERVICE_REQUEST")
+//           .where("SPARE_STATUS", whereIn: [
+//         "Pending",
+//         "Approved",
+//         "Rejected"
+//       ]).orderBy("STATUS_DATE", descending: true);
+
+//       Query<Map<String, dynamic>> countQuery = FirebaseFirestore.instance
+//           .collection("SERVICE_REQUEST")
+//           .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
+
+//       /// 🔹 COUNT
+//       final countSnap =
+//           await countQuery.count().get(source: AggregateSource.server);
+
+//       spareRequestDocCount = countSnap.count ?? 0;
+//       debugPrint("📊 TOTAL COUNT → $spareRequestDocCount");
+
+//       /// 🔹 FETCH FIRST PAGE
+//       final snap = await baseQuery.limit(spareRequestPageSize).get();
+//       debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
+
+//       spareRequestPages.clear();
+//       spareRequestList.clear();
+//       filterSpareRequestList.clear();
+
+//       if (snap.docs.isNotEmpty) {
+//         spareRequestPages.add(snap.docs);
+//         spareRequestLastDocument = snap.docs.last;
+//         spareRequestCurrentPageIndex = 0;
+
+//         _processSpareRequests(snap.docs);
+//       } else {
+//         debugPrint("⚠️ NO DOCUMENTS FOUND");
+//       }
+//     } catch (e, s) {
+//       debugPrint("❌ ERROR → $e");
+//       debugPrintStack(stackTrace: s);
+//     } finally {
+//       isLoadingSpareRequests = false;
+//       notifyListeners();
+//       debugPrint("✅ fetchInitialSpareServiceRequests END");
+//     }
+//   }
+
+//   void _processSpareRequests(List<QueryDocumentSnapshot> docs) {
+//     sparePendingCount = 0;
+//     spareApprovedCount = 0;
+//     spareRejectedCount = 0;
+
+//     for (var doc in docs) {
+//       final data = doc.data() as Map<String, dynamic>;
+//       final model = SpareServiceRequestModel.fromMap(data, doc.id);
+
+//       spareRequestList.add(model);
+
+//       if (model.spareStatus == 'Pending')
+//         sparePendingCount++;
+//       else if (model.spareStatus == 'Approved')
+//         spareApprovedCount++;
+//       else if (model.spareStatus == 'Rejected') spareRejectedCount++;
+//     }
+
+//     filterSpareRequestList = List.from(spareRequestList);
+//     notifyListeners();
+//   }
+
+// ─────────────────────────────────────────────
+//  SERVICE REQUEST REPORT — Algolia-based fetch
+// ─────────────────────────────────────────────
+
+// ─── Page / Loading Variables ───
+  int serviceRequestReportPageSize = 30;
+  int serviceRequestReportCurrentPageIndex = 0;
+  int serviceRequestReportTotalPages = 0;
+  int serviceRequestReportDocCount = 0;
+  List<SpareServiceRequestModel> serviceRequestSpareReportList = [];
+
+  bool isLoadingServiceRequestReport = false;
+  bool isUsingAlgoliaForServiceRequestReport = false;
+
+  TextEditingController serviceRequestReportSearchQuery =
+      TextEditingController();
+  List<SpareServiceRequestModel> filterServiceRequestReportList = [];
+
+// ─── Filter Variables ───
+  String? selectedServiceRequestStatus;
+
+  String? selectedServiceRequestRegion;
+  String? selectedServiceRequestRoute;
+  String? selectedServiceRequestCategory;
+  String? selectedServiceRequestSaleType;
+
+  DateTime? fromServiceRequestDate;
+  DateTime? toServiceRequestDate;
+
+// ─── Setters ───
+  void setSelectedServiceRequestStatus(String value) {
+    selectedServiceRequestStatus = value;
+    _triggerInitialReportFetch();
+  }
+
+  void setSelectedServiceRequestRegion(String value) {
+    selectedServiceRequestRegion = value;
+
+    // ✅ Reset lists immediately so user sees a clean state/loader
+    serviceRequestSpareReportList = [];
+    filterServiceRequestReportList = [];
+
+    // Clear route since it changes per region
+    selectedServiceRequestRoute = null;
+
+    notifyListeners(); // Refresh UI to show loading/empty state
+    _triggerInitialReportFetch();
+  }
+
+  void setSelectedServiceRequestRoute(String value) {
+    selectedServiceRequestRoute = value;
+    _triggerInitialReportFetch();
+  }
+
+// Helper to trigger fetch with current state
+  void _triggerInitialReportFetch() {
+    fetchInitialServiceRequestReport(
+      queryText: serviceRequestReportSearchQuery.text,
+      statusQuery: selectedServiceRequestStatus,
+      regionQuery: selectedServiceRequestRegion,
+      routeQuery: selectedServiceRequestRoute,
+      customerTypeQuery: selectedServiceRequestCategory,
+      saleTypeQuery: selectedServiceRequestSaleType,
+      fromDate: fromServiceRequestDate,
+      toDate: toServiceRequestDate,
+    );
     notifyListeners();
   }
 
-  // Future<void> fetchInitialSpareServiceRequests({
-  //   String? queryText,
-  //   String? regionQuery,
-  //   String? routeQuery,
-  //   String? spareStatusQuery,
-  //   DateTime? fromDate,
-  //   DateTime? toDate,
-  // }) async {
-  //   isLoadingSpareRequests = true;
-  //   notifyListeners();
-
-  //   debugPrint("🚀 fetchInitialSpareServiceRequests START");
-
-  //   try {
-  //     /// 🔹 BASE QUERY (ONLY DOCS WITH VALID SPARE_STATUS)
-  //     Query<Map<String, dynamic>> baseQuery = FirebaseFirestore.instance
-  //         .collection("SERVICE_REQUEST")
-  //         .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
-
-  //     Query<Map<String, dynamic>> countQuery = FirebaseFirestore.instance
-  //         .collection("SERVICE_REQUEST")
-  //         .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
-
-  //     /// 🔹 SPECIFIC SPARE STATUS FILTER
-  //     if (spareStatusQuery != null && spareStatusQuery.isNotEmpty) {
-  //       debugPrint("🔧 SPARE_STATUS filter → $spareStatusQuery");
-
-  //       baseQuery =
-  //           baseQuery.where("SPARE_STATUS", isEqualTo: spareStatusQuery);
-
-  //       countQuery =
-  //           countQuery.where("SPARE_STATUS", isEqualTo: spareStatusQuery);
-  //     }
-
-  //     /// 🔹 REGION
-  //     if (regionQuery != null && regionQuery.trim().isNotEmpty) {
-  //       debugPrint("🌍 REGION filter → '$regionQuery'");
-
-  //       baseQuery = baseQuery.where("REGION", isEqualTo: regionQuery.trim());
-
-  //       countQuery = countQuery.where("REGION", isEqualTo: regionQuery.trim());
-  //     }
-
-  //     /// 🔹 ROUTE
-  //     if (routeQuery != null &&
-  //         routeQuery.isNotEmpty &&
-  //         routeQuery != 'Route') {
-  //       debugPrint("🛣️ ROUTE filter → $routeQuery");
-
-  //       baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-
-  //       countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-  //     }
-
-  //     /// 🔹 DATE RANGE
-  //     if (fromDate != null && toDate != null) {
-  //       debugPrint(
-  //           "📅 DATE RANGE → ${fromDate.toIso8601String()} to ${toDate.toIso8601String()}");
-
-  //       final start = Timestamp.fromDate(fromDate);
-  //       final end = Timestamp.fromDate(
-  //         DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59),
-  //       );
-
-  //       baseQuery = baseQuery
-  //           .where("STATUS_DATE", isGreaterThanOrEqualTo: start)
-  //           .where("STATUS_DATE", isLessThanOrEqualTo: end);
-
-  //       countQuery = countQuery
-  //           .where("STATUS_DATE", isGreaterThanOrEqualTo: start)
-  //           .where("STATUS_DATE", isLessThanOrEqualTo: end);
-  //     }
-
-  //     /// 🔹 SEARCH
-  //     if (queryText != null && queryText.trim().isNotEmpty) {
-  //       final text = queryText.trim().toLowerCase();
-  //       debugPrint("🔍 SEARCH → '$text'");
-
-  //       baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
-
-  //       countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
-  //     }
-
-  //     /// 🔹 ORDER
-  //     baseQuery = baseQuery.orderBy("STATUS_DATE", descending: true);
-
-  //     /// 🔹 COUNT
-  //     final countSnap =
-  //         await countQuery.count().get(source: AggregateSource.server);
-
-  //     spareRequestDocCount = countSnap.count ?? 0;
-  //     debugPrint("📊 TOTAL COUNT → $spareRequestDocCount");
-
-  //     /// 🔹 FETCH FIRST PAGE
-  //     final snap = await baseQuery.limit(spareRequestPageSize).get();
-  //     debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
-
-  //     spareRequestPages.clear();
-  //     spareRequestList.clear();
-  //     filterSpareRequestList.clear();
-
-  //     if (snap.docs.isNotEmpty) {
-  //       spareRequestPages.add(snap.docs);
-  //       spareRequestLastDocument = snap.docs.last;
-  //       spareRequestCurrentPageIndex = 0;
-
-  //       _processSpareRequests(snap.docs);
-  //     } else {
-  //       debugPrint("⚠️ NO DOCUMENTS FOUND");
-  //     }
-  //   } catch (e, s) {
-  //     debugPrint("❌ ERROR → $e");
-  //     debugPrintStack(stackTrace: s);
-  //   } finally {
-  //     isLoadingSpareRequests = false;
-  //     notifyListeners();
-  //     debugPrint("✅ fetchInitialSpareServiceRequests END");
-  //   }
-  // }
-
-  Future<void> fetchInitialSpareServiceRequests() async {
-    isLoadingSpareRequests = true;
+// ─── Process Fetched Data ───
+  void _processFetchedDataForServiceRequestReport(
+      List<SpareServiceRequestModel> results) {
+    // Ensure we create fresh strongly-typed lists to avoid "LegacyJavaScriptObject" errors
+    serviceRequestSpareReportList =
+        List<SpareServiceRequestModel>.from(results);
+    filterServiceRequestReportList =
+        List<SpareServiceRequestModel>.from(results);
     notifyListeners();
+  }
 
-
+// ─── Fetch Initial (Page 0) ───
+  Future<void> fetchInitialServiceRequestReport({
+    String? queryText,
+    String? statusQuery,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? saleTypeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingServiceRequestReport = true;
+    notifyListeners();
 
     try {
-     /// 🔹 BASE QUERY (ONLY VALID SPARE_STATUS DOCS)
-      Query<Map<String, dynamic>> baseQuery = FirebaseFirestore.instance
-          .collection("SERVICE_REQUEST")
-          .where("SPARE_STATUS", whereIn: [
-        "Pending",
-        "Approved",
-        "Rejected"
-      ]).orderBy("STATUS_DATE", descending: true);
+      isUsingAlgoliaForServiceRequestReport = true;
+      serviceRequestReportCurrentPageIndex = 0;
 
-      Query<Map<String, dynamic>> countQuery = FirebaseFirestore.instance
-          .collection("SERVICE_REQUEST")
-          .where("SPARE_STATUS", whereIn: ["Pending", "Approved", "Rejected"]);
+      final results = await searchAllServiceRequestReport(
+        queryText: queryText,
+        statusQuery: statusQuery,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        saleTypeQuery: saleTypeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: 0,
+      );
 
-      /// 🔹 COUNT
-      final countSnap =
-          await countQuery.count().get(source: AggregateSource.server);
-
-      spareRequestDocCount = countSnap.count ?? 0;
-      debugPrint("📊 TOTAL COUNT → $spareRequestDocCount");
-
-      /// 🔹 FETCH FIRST PAGE
-      final snap = await baseQuery.limit(spareRequestPageSize).get();
-      debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
-
-      spareRequestPages.clear();
-      spareRequestList.clear();
-      filterSpareRequestList.clear();
-
-      if (snap.docs.isNotEmpty) {
-        spareRequestPages.add(snap.docs);
-        spareRequestLastDocument = snap.docs.last;
-        spareRequestCurrentPageIndex = 0;
-
-        _processSpareRequests(snap.docs);
-      } else {
-        debugPrint("⚠️ NO DOCUMENTS FOUND");
+      // Assign Serial Numbers
+      for (int i = 0; i < results.length; i++) {
+        results[i].serialNumber = (i + 1).toString();
       }
-    } catch (e, s) {
-      debugPrint("❌ ERROR → $e");
-      debugPrintStack(stackTrace: s);
+
+      _processFetchedDataForServiceRequestReport(results);
+    } catch (e) {
+      debugPrint('❌ [fetchInitialServiceRequestReport] Error: $e');
     } finally {
-      isLoadingSpareRequests = false;
+      isLoadingServiceRequestReport = false;
       notifyListeners();
-      debugPrint("✅ fetchInitialSpareServiceRequests END");
     }
   }
 
-  void _processSpareRequests(List<QueryDocumentSnapshot> docs) {
-    sparePendingCount = 0;
-    spareApprovedCount = 0;
-    spareRejectedCount = 0;
-
-    for (var doc in docs) {
-      final data = doc.data() as Map<String, dynamic>;
-      final model = SpareServiceRequestModel.fromMap(data, doc.id);
-
-      spareRequestList.add(model);
-
-      if (model.spareStatus == 'Pending')
-        sparePendingCount++;
-      else if (model.spareStatus == 'Approved')
-        spareApprovedCount++;
-      else if (model.spareStatus == 'Rejected') spareRejectedCount++;
+  Future<void> fetchServiceRequestReportAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        (serviceRequestReportTotalPages > 0 &&
+            pageIndex >= serviceRequestReportTotalPages)) {
+      return;
     }
 
-    filterSpareRequestList = List.from(spareRequestList);
+    isLoadingServiceRequestReport = true;
+    serviceRequestReportCurrentPageIndex = pageIndex;
     notifyListeners();
+
+    try {
+      final results = await searchAllServiceRequestReport(
+        queryText: serviceRequestReportSearchQuery.text,
+        statusQuery: selectedServiceRequestStatus,
+        regionQuery: selectedServiceRequestRegion,
+        routeQuery: selectedServiceRequestRoute,
+        customerTypeQuery: selectedServiceRequestCategory,
+        saleTypeQuery: selectedServiceRequestSaleType,
+        fromDate: fromServiceRequestDate,
+        toDate: toServiceRequestDate,
+        page: pageIndex, // ✅ Passing the requested page
+      );
+
+      // Assign Serial Numbers based on the page offset
+      // Example: Page 1, Item 1 should be serial 31 (if page size is 30)
+      int startSerial = (pageIndex * serviceRequestReportPageSize) + 1;
+      for (int i = 0; i < results.length; i++) {
+        results[i].serialNumber = (startSerial + i).toString();
+      }
+
+      _processFetchedDataForServiceRequestReport(results);
+    } catch (e) {
+      debugPrint('❌ [fetchAtPage] Error: $e');
+    } finally {
+      isLoadingServiceRequestReport = false;
+      notifyListeners();
+    }
+  }
+
+  SearchClient get _serviceRequestReport => SearchClient(
+        appId: 'Z1LKBOALVV',
+        apiKey: '3d7358ed57299cedff2a2771150d11ef',
+      );
+
+  Future<List<SpareServiceRequestModel>> searchAllServiceRequestReport({
+    String? queryText,
+    String? statusQuery,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? saleTypeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      List<String> filtersList = [];
+
+      bool isRealValue(String? val) {
+        if (val == null) return false;
+        String v = val.trim().toLowerCase();
+
+        // ✅ Only ignore the EXACT placeholder words, not strings CONTAINING them
+        if (v == "all" ||
+            v == "null" ||
+            v == "" ||
+            v == "region" ||
+            v == "status" ||
+            v == "route") {
+          return false;
+        }
+        return true;
+      }
+
+      // 1. SPARE STATUS (The "Only Spare" Filter)
+      if (isRealValue(statusQuery)) {
+        // If a specific status is picked (e.g., Pending)
+        filtersList.add('SPARE_STATUS:"${statusQuery!.trim()}"');
+      } else {
+        // ✅ FIX: When "All" is clicked, we ONLY fetch these 3 statuses.
+        // This ignores any other "trash" data in the collection.
+        filtersList.add(
+            '(SPARE_STATUS:"Pending" OR SPARE_STATUS:"Approved" OR SPARE_STATUS:"Rejected")');
+      }
+
+      if (isRealValue(regionQuery)) {
+        String r = regionQuery!.trim();
+        // Using quotes around the value is vital for multi-word regions like "spine test region"
+        filtersList.add('(REGION:"$r" OR CUSTOMER_REGION:"$r")');
+        debugPrint('🌍 Adding Region to Algolia: $r');
+      }
+      // 3. ROUTE_NUMBER
+      if (isRealValue(routeQuery)) {
+        filtersList.add('ROUTE_NUMBER:"${routeQuery!.trim()}"');
+      }
+
+      // 4. CUSTOMER_CATEGORY
+      if (isRealValue(customerTypeQuery)) {
+        filtersList.add('CUSTOMER_CATEGORY:"${customerTypeQuery!.trim()}"');
+      }
+
+      // 5. DATE RANGE
+      if (fromDate != null && toDate != null) {
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day)
+            .millisecondsSinceEpoch;
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59)
+            .millisecondsSinceEpoch;
+        filtersList.add(
+            'CREATED_DATE_MILLIS >= $start AND CREATED_DATE_MILLIS <= $end');
+      }
+
+      final String finalFilter = filtersList.join(' AND ');
+      debugPrint('📡 [Algolia Filter] $finalFilter');
+
+      final searchParams = SearchForHits(
+        indexName: 'service request',
+        query: queryText?.trim() ?? "",
+        hitsPerPage: serviceRequestReportPageSize,
+        page: page,
+        filters: finalFilter,
+      );
+
+      SearchResponses response = await _serviceRequestReport.search(
+        searchMethodParams: SearchMethodParams(requests: [searchParams]),
+      );
+
+      final result = response.results.first;
+      final List hits = result['hits'] ?? [];
+
+      serviceRequestReportDocCount = result['nbHits'] ?? 0;
+      serviceRequestReportTotalPages = result['nbPages'] ?? 0;
+      serviceRequestReportCurrentPageIndex = result['page'] ?? 0;
+
+      return hits.map((hit) {
+        final data = Map<String, dynamic>.from(hit as Map);
+        return SpareServiceRequestModel.fromMap(data, data['objectID'] ?? '');
+      }).toList();
+    } catch (e) {
+      debugPrint('❌ Algolia Error: $e');
+      return [];
+    }
+  }
+
+  void clearServiceRequestFilters() {
+    // Reset selection variables
+    selectedServiceRequestStatus = null;
+    selectedServiceRequestRegion = null;
+    selectedServiceRequestRoute = null;
+    selectedServiceRequestCategory = null;
+    selectedServiceRequestSaleType = null;
+
+    // Reset dates
+    fromServiceRequestDate = null;
+    toServiceRequestDate = null;
+
+    // Reset search text
+    serviceRequestReportSearchQuery.clear();
+
+    // Reset pagination
+    serviceRequestReportCurrentPageIndex = 0;
+
+    notifyListeners();
+
+    // Trigger a fresh fetch with empty filters
+    _triggerInitialReportFetch();
+
+    debugPrint('🧹 [Filters] All filters cleared.');
   }
 
   void refreshCouponIssueReport() {

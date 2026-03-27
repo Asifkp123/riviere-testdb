@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -43,7 +44,6 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-
 import '../../controllers/admin_web_controller.dart';
 import '../Banners/listBannersScreen.dart';
 import '../DSRclearanceForAdmin.dart';
@@ -63,7 +63,6 @@ import '../same_customers/same_customers_screen.dart';
 import '../service_request/service_request_screen.dart';
 
 const int _adminCouponTabIndex = 20;
-
 
 class HomeScreenForAdmin extends StatefulWidget {
   final String addedById, addedByName, addedByPhone;
@@ -89,8 +88,10 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       NewEnquiresForAdmin(),
       // ComingSoonScreen(),
       PhoneOrdersHomeForAdmin(),
-      SameCustomersScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
-      ServiceRequestScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
+      SameCustomersScreen(
+          adminName: widget.addedByName, adminPhone: widget.addedByPhone),
+      ServiceRequestScreen(
+          adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
       StaffListPage(),
       CouponsScreen(),
@@ -102,9 +103,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       ManageNotificationsScreen(),
       // OffersScreen(),
       // SubscriptionPrizeScreen(),
-      CustomerScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
+      CustomerScreen(
+          adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       ReportsDashboardScreen(),
-      ComplaintCategoryScreen(addedBy: widget.addedByName,), //11
+      ComplaintCategoryScreen(
+        addedBy: widget.addedByName,
+      ), //11
 
       // ComingSoonScreen(),
       // ComingSoonScreen(),
@@ -116,6 +120,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       AddRegionScreen(addedBy: widget.addedByName),
       AddLocationScreen(addedBy: widget.addedByName), //16
       AddBuildingScreen(),
+
       ///commented for future
 
       // ComingSoonScreen(),
@@ -124,8 +129,9 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       AddJobRollScreen(addedByName: widget.addedByName),
       // ComingSoonScreen(),
 
-       addSupplierScreen(),
-      UpdateAgreementScreen(adminName: widget.addedByName, adminPhone: widget.addedByPhone),
+      addSupplierScreen(),
+      UpdateAgreementScreen(
+          adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       // ComingSoonScreen(),
       // ComingSoonScreen(),
       // BannersScreen(),
@@ -136,9 +142,9 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   }
 
   Widget getMainContent(
-      DashboardScreenProviderForAdmin sidebarProvider,
-      AdminProvider adminProvider,
-      ) {
+    DashboardScreenProviderForAdmin sidebarProvider,
+    AdminProvider adminProvider,
+  ) {
     switch (sidebarProvider.selectedIndex) {
       case 0:
         if (sidebarProvider.showEnquiryDetail == true) {
@@ -170,7 +176,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           //   sidebarProvider.selectedRoute!.regionID,
           //   sidebarProvider.selectedRoute!.routeNo,
           // );
-          print(widget.addedByName+"dahbjafhjbhjads");
+          print(widget.addedByName + "dahbjafhjbhjads");
           // return RouteDetailScreenForAdmin(
           //   addedByName: widget.addedByName,
           //   addedById: widget.addedById,
@@ -180,18 +186,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           // );
 
           return RouteDetailScreenForBM(
-          routeNumber: sidebarProvider.selectedRoute?.routeNo??'',
-            regionName: sidebarProvider.selectedRoute?.regionName??'',
-            routeId: sidebarProvider.selectedRoute?.routID??'',
-            regionId: sidebarProvider.selectedRoute?.regionID??'',
-            region: sidebarProvider.selectedRoute?.regionName??'',
-          );
-        }
-        return sections[2];
-
-      case 3:
-        if (sidebarProvider.showRouteDetail == true) {
-          return RouteDetailScreenForBM(
             routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
             regionName: sidebarProvider.selectedRoute?.regionName ?? '',
             routeId: sidebarProvider.selectedRoute?.routID ?? '',
@@ -199,7 +193,35 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             region: sidebarProvider.selectedRoute?.regionName ?? '',
           );
         }
-        return sections[3];
+        return sections[2];
+      case 3:
+        return Builder(
+          builder: (ctx) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              final adminPro = Provider.of<AdminProvider>(
+                ctx,
+                listen: false,
+              );
+
+              if (adminPro.selectedServiceRequestStatus == null) {
+                adminPro.clearServiceRequestFilters();
+                adminPro.setSelectedServiceRequestStatus('Pending');
+              }
+            });
+
+            if (sidebarProvider.showRouteDetail == true) {
+              return RouteDetailScreenForBM(
+                routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
+                regionName: sidebarProvider.selectedRoute?.regionName ?? '',
+                routeId: sidebarProvider.selectedRoute?.routID ?? '',
+                regionId: sidebarProvider.selectedRoute?.regionID ?? '',
+                region: sidebarProvider.selectedRoute?.regionName ?? '',
+              );
+            }
+
+            return sections[3];
+          },
+        );
 
       case 4:
         return sections[4];
@@ -229,12 +251,11 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         //     adminPhone: widget.addedByPhone,
         //   );
         // }else
-          if(adminProvider.showAddCustomer==true){
-            print("333333333333333333333333333333333333333");
-            return ComingSoonScreen();
+        if (adminProvider.showAddCustomer == true) {
+          print("333333333333333333333333333333333333333");
+          return ComingSoonScreen();
         }
         return sections[9];
-
 
       default:
         final mappedIndex = sidebarProvider.selectedIndex >= 5
@@ -247,34 +268,28 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
-
-
-
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body: Consumer2<DashboardScreenProviderForAdmin,AdminProvider>(
-        builder: (context47,sidebarProvider,adminProvider,child) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                sidebarProvider.selectedIndex == 8
-                    ? IconSidebarForAdmin()
-                    : SidebarForAdmin(adminName: widget.addedByName),
-                sizedBoxWT10,
-                Expanded(
-                  child:
-                  getMainContent(sidebarProvider, adminProvider),
-                ),
-              ],
-            ),
-          );
-        }
-      ),
+      body: Consumer2<DashboardScreenProviderForAdmin, AdminProvider>(
+          builder: (context47, sidebarProvider, adminProvider, child) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              sidebarProvider.selectedIndex == 8
+                  ? IconSidebarForAdmin()
+                  : SidebarForAdmin(adminName: widget.addedByName),
+              sizedBoxWT10,
+              Expanded(
+                child: getMainContent(sidebarProvider, adminProvider),
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 }
