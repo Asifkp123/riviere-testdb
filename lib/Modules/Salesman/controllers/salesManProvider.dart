@@ -9716,14 +9716,14 @@ class SalesManProvider extends ChangeNotifier {
       return;
     }
 
-    if (fiveGallonList.isEmpty) {
+    if (fiveGallonProductId == '') {
       showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
 
     final int stockCount = await getStockCount(
       staffRouteId.first,
-      fiveGallonList.first.productId,
+      fiveGallonProductId!,
     );
 
     // ✅ Check combined total usage
@@ -9776,16 +9776,15 @@ class SalesManProvider extends ChangeNotifier {
       return;
     }
 
-    if (fiveGallonList.isEmpty) {
+    if (fiveGallonProductId == '') {
       showWarningSnackBar(context, '⚠️ No five gallon product found');
       return;
     }
 
     final int stockCount = await getStockCount(
       staffRouteId.first,
-      fiveGallonList.first.productId,
+      fiveGallonProductId!,
     );
-
     // ✅ Check combined total usage
     final int totalUsed =
         extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
