@@ -141,7 +141,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                         builder: (context5,pro,child) {
                           return buildDropdownField(
                             'Staff Type',
-                            ['Salesman','Executive','Driver','Cashier'],
+                            ['Salesman','Sales Executive','Driver','Cashier'],
                             pro.selectedStaffType,
                                 (value) {
                                   pro.tempFilterSelectedStaffType = value;
