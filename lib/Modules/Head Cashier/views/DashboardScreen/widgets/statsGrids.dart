@@ -54,6 +54,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
                   mainPro.depositReturnedAmount.abs();
           return InkWell(
             onTap: () async {
+              print(' IFIRJFIRFRF ');
               await cashierPro.fetchCustomersByCashReceivedForHC(
                   adminRegionId, context,
                   routeNumber: mainPro.selectedSalesReportRoute);
