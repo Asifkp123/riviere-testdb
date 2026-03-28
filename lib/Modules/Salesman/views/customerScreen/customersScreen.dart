@@ -141,32 +141,57 @@ class CustomersScreen extends StatelessWidget {
               return salesManPro.selectedCategory=="Enquiries"?
                 FloatingActionButton(
                 onPressed: () async {
-                  SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                  if(provider.selectedRoute.isEmpty){
-                    provider.selectedRoute=route;
+                  salesManPro.setAddEnquiryLoading(true);
+                  try {
+                    SalesExecutiveProvider provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                    if (provider.selectedRoute.isEmpty) {
+                      provider.selectedRoute = route;
+                    }
+                    salesManPro.checkStockAvailable(route);
+                    // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
+                    provider.clearAddEnquiryControllers();
+
+                    provider.fetchPetBottlesAndAccessories(region);
+                    await provider.fetchLocation(provider.selectedRoute, region);
+                    provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true);
+                    provider.fetchSuppliers();
+                    provider.setSalesManEnquiryRoute(route);
+                    provider.fetchWaterPriceByRegion();
+
+                    callNext(
+                        CustomerAddEnquiryScreen(
+                          userId: userId,
+                          userName: userName,
+                          userPhone: userPhone,
+                          region: region,
+                          regionId: regionId,
+                          fromWhere: 'NEW',
+                          enquiryId: '',
+                          route: route,
+                          taskId: '',
+                        ),
+                        context);
+                  } catch (e) {
+                    print(e);
+                  } finally {
+                    salesManPro.setAddEnquiryLoading(false);
                   }
-                  salesManPro.checkStockAvailable(route);
-                  // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
-                  provider.clearAddEnquiryControllers();
-
-                  provider.fetchPetBottlesAndAccessories(region);
-                 await provider.fetchLocation(provider.selectedRoute,region);
-                  provider.fetchBuildings(region,provider.selectedRoute,'',fromLoc: true);
-                  provider.fetchSuppliers();
-                  provider.setSalesManEnquiryRoute(route);
-                  provider.fetchWaterPriceByRegion();
-
-                  callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                    regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route, taskId: '',), context);
-
                 },
                 backgroundColor: blue3F9D,
                 shape: const CircleBorder(),
-                child: const Icon(
-                  Icons.add,
-                  color: whiteFFFF,
-                  size: 20,
-                ),
+                child: salesManPro.isAddEnquiryLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ))
+                    : const Icon(
+                        Icons.add,
+                        color: whiteFFFF,
+                        size: 20,
+                      ),
               ):const SizedBox.shrink();
             }
           ),

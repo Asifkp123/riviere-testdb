@@ -108,7 +108,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                     Spacer(),
             if (sidebarProvider.selectedIndex != 0 &&sidebarProvider.selectedIndex != 2 &&sidebarProvider.selectedIndex != 3) ...[
                     Container(
-                      width: 200,
+                      width: 300,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.all(
                           Radius.circular(30.0),
@@ -173,7 +173,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                     ),],
                     SizedBox(width: 10),
                     if (sidebarProvider.selectedIndex == 2) ...[
-                      Consumer<FinanaceManagerMainProvider>(
+                        Consumer<FinanaceManagerMainProvider>(
                           builder: (context,financePro,_) {
                             return Container(
                               width: 165,
@@ -214,7 +214,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                     color: Colors.grey[600],
                                     size: 16,
                                   ),
-                                  suffixIcon: financePro.selectedToDate != null
+                                  suffixIcon: financePro.startSettlementDate != null||financePro.endSettlementDate!=null
                                       ? IconButton(
                                     icon: Icon(Icons.clear, size: 16),
                                     onPressed: () {
