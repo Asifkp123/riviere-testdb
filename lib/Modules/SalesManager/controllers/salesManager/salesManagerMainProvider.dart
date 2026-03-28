@@ -13386,6 +13386,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         accessories: accessories,
         others: others,
         coupons: coupons,
+        serviceCoolers: others,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
@@ -13471,6 +13472,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         accessories: accessories,
         others: others,
         coupons: coupons,
+        serviceCoolers: others,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {

@@ -14871,6 +14871,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       List<StockItem> accessories = [];
       List<StockItem> others = [];
       List<CouponItem> coupons = [];
+      List<StockItem> serviceCoolers = [];
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData =
             productDoc.data() as Map<String, dynamic>;
@@ -14885,6 +14886,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             break;
           case "Others":
             others.add(item);
+            break;
+          case "Service":
+            serviceCoolers.add(item);
             break;
           default:
             // others.add(item);
@@ -14905,6 +14909,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         accessories: accessories,
         others: others,
         coupons: coupons,
+        serviceCoolers: serviceCoolers,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
