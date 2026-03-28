@@ -429,6 +429,11 @@ class SalesManProvider extends ChangeNotifier {
   BuildingsData? salesBuildingsData;
   BuildingsData? filterSalesBuildingsData;
   String selectedCategory = "Customers";
+  bool isAddEnquiryLoading = false;
+  setAddEnquiryLoading(bool value) {
+    isAddEnquiryLoading = value;
+    notifyListeners();
+  }
 
   categorySelection(String category) {
     selectedCategory = category;
@@ -3611,8 +3616,9 @@ class SalesManProvider extends ChangeNotifier {
     String addedById,
     String addedByName,
     String fromWhere,
-    String viewFrom,
-  ) async {
+    String viewFrom, {
+    VoidCallback? onBeforeNavigate,
+  }) async {
     clearAgreementLoadingStates();
     try {
       print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
@@ -3636,6 +3642,7 @@ class SalesManProvider extends ChangeNotifier {
       if (completedDetails.isNotEmpty) {
         clearLoadingStates();
         toggleDismiss();
+        onBeforeNavigate?.call();
         callNext(
           CompletedSalesDetailsScreen(
             addedByPhone: addedByPhone,
@@ -3693,8 +3700,9 @@ class SalesManProvider extends ChangeNotifier {
     String addedById,
     String addedByName,
     String loginJobRole,
-    String viewFrom,
-  ) async {
+    String viewFrom, {
+    VoidCallback? onBeforeNavigate,
+  }) async {
     try {
       DateTime firstDate = DateTime(salesManHomeDateTime.year,
           salesManHomeDateTime.month, salesManHomeDateTime.day);
@@ -3711,6 +3719,7 @@ class SalesManProvider extends ChangeNotifier {
       final cancelledDetails =
           await getCancelledDetails(customerId, firstDate, endDate);
       if (cancelledDetails != null) {
+        onBeforeNavigate?.call();
         callNext(
           CancelSalesDetailsScreenForBuilding(
             addedByPhone: addedByPhone,
