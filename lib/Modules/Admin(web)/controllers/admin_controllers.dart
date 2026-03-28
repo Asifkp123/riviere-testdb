@@ -6840,6 +6840,10 @@ class AdminProvider with ChangeNotifier {
     selectedRegionForDSR = region;
     notifyListeners();
   }
+  void setSelectedRegionNameForDSR(String name) {
+    selectedRegionNameForDSR=name;
+    notifyListeners();
+  }
 
   bool isDSRLoading = false;
 

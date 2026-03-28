@@ -14,6 +14,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Customer Care Manager(web)/views/widgets/customDropDouwnButton.dart';
 import '../../models/adminModels.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 import '../reportsScreen/serviceAgreementReportScreen.dart';
 import 'customer_edit_detail_screen.dart';
 
@@ -449,83 +450,130 @@ Widget buildCustomerFiltersRow(BuildContext context) {
         child: Wrap(
           spacing: 14,
           runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.start,
           children: [
-            ...regions.map((region) {
-              final isSelected = dbProvider.selectedCity == region.regionName;
-              return ChoiceChip(
-                showCheckmark: false,
-                padding: const EdgeInsets.all(11),
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      region.regionName,
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: isSelected
-                            ? clFFFFFF
-                            : (region.regionName == "All"
-                                ? black1111
-                                : grey5454),
-                      ),
-                    ),
-                    if (isSelected) const SizedBox(width: 5),
-                    // if (isSelected)
-                    //   Container(
-                    //     decoration: BoxDecoration(
-                    //       color: clFFFFFF.withValues(alpha: 0.15),
-                    //       borderRadius: BorderRadius.circular(18),
-                    //     ),
-                    //     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
-                    //     child: Text(
-                    //       dbProvider.customersCount.toString() ?? '0',
-                    //       style: GoogleFonts.poppins(
-                    //         fontSize: 14,
-                    //         fontWeight: FontWeight.w400,
-                    //         color: clFFFFFF,
-                    //       ),
-                    //     ),
-                    //   ),
-                  ],
-                ),
-                selected: isSelected,
-                onSelected: (_) async {
-                  dbProvider.setSelectedCity(region.regionName);
-                  await dbProvider.fetchInitialCustomersDetailsReport(
+            // ...regions.map((region) {
+            //   final isSelected = dbProvider.selectedCity == region.regionName;
+            //   return ChoiceChip(
+            //     showCheckmark: false,
+            //     padding: const EdgeInsets.all(11),
+            //     label: Row(
+            //       mainAxisSize: MainAxisSize.min,
+            //       children: [
+            //         Text(
+            //           region.regionName,
+            //           style: GoogleFonts.poppins(
+            //             fontSize: 14,
+            //             color: isSelected
+            //                 ? clFFFFFF
+            //                 : (region.regionName == "All"
+            //                     ? black1111
+            //                     : grey5454),
+            //           ),
+            //         ),
+            //         if (isSelected) const SizedBox(width: 5),
+            //         // if (isSelected)
+            //         //   Container(
+            //         //     decoration: BoxDecoration(
+            //         //       color: clFFFFFF.withValues(alpha: 0.15),
+            //         //       borderRadius: BorderRadius.circular(18),
+            //         //     ),
+            //         //     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
+            //         //     child: Text(
+            //         //       dbProvider.customersCount.toString() ?? '0',
+            //         //       style: GoogleFonts.poppins(
+            //         //         fontSize: 14,
+            //         //         fontWeight: FontWeight.w400,
+            //         //         color: clFFFFFF,
+            //         //       ),
+            //         //     ),
+            //         //   ),
+            //       ],
+            //     ),
+            //     selected: isSelected,
+            //     onSelected: (_) async {
+            //       dbProvider.setSelectedCity(region.regionName);
+            //       await dbProvider.fetchInitialCustomersDetailsReport(
+            //
+            //         status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+            //
+            //         fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+            //
+            //         foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
+            //         mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
+            //         regionQuery:
+            //             region.regionName == "All" ? null : region.regionName,
+            //         routeNumber: dbProvider.selectedRouteNoForReport != "Route"
+            //             ? dbProvider.selectedRouteNoForReport
+            //             : null,
+            //         queryText: dbProvider.searchCustomerController.text,
+            //         customerTypeQuery:
+            //             dbProvider.selectedCustomerTypeForReport !=
+            //                     "Customer Type"
+            //                 ? dbProvider.selectedCustomerTypeForReport
+            //                 : null,
+            //       );
+            //     },
+            //     selectedColor: const Color(0xff2C3F9D),
+            //     backgroundColor: clFFFFFF,
+            //     elevation: 4,
+            //     shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
+            //     shape: RoundedRectangleBorder(
+            //       borderRadius: BorderRadius.circular(30),
+            //       side: BorderSide(
+            //         width: 1,
+            //         color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
+            //       ),
+            //     ),
+            //   );
+            // }).toList(),
+            SizedBox(
+              width: 250,
+              height: 45,
+              child: CustomDropdownWidget(
+                title: '',
+                height: 45,
+                showTitle: false,
+                borderColor: grey9B9B,
+                borderRadius: 30,
+                width: 250,
+                label: 'Select Region',
+                textColor: grey5454,
+                fontSize: 16,
+                fontWeight: wt400,
+                selectedValue:
+                dbProvider.selectedCity,
+                onChanged: (val) async {
+                        dbProvider.setSelectedCity(val!);
+                        await dbProvider.fetchInitialCustomersDetailsReport(
 
-                    status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                          status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
 
-                    fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+                          fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
 
-                    foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
-                    mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
-                    regionQuery:
-                        region.regionName == "All" ? null : region.regionName,
-                    routeNumber: dbProvider.selectedRouteNoForReport != "Route"
-                        ? dbProvider.selectedRouteNoForReport
-                        : null,
-                    queryText: dbProvider.searchCustomerController.text,
-                    customerTypeQuery:
-                        dbProvider.selectedCustomerTypeForReport !=
-                                "Customer Type"
-                            ? dbProvider.selectedCustomerTypeForReport
-                            : null,
-                  );
+                          foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
+                          mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
+                          regionQuery:
+                              val == "All" ? null : val,
+                          routeNumber: dbProvider.selectedRouteNoForReport != "Route"
+                              ? dbProvider.selectedRouteNoForReport
+                              : null,
+                          queryText: dbProvider.searchCustomerController.text,
+                          customerTypeQuery:
+                              dbProvider.selectedCustomerTypeForReport !=
+                                      "Customer Type"
+                                  ? dbProvider.selectedCustomerTypeForReport
+                                  : null,
+                        );
+
                 },
-                selectedColor: const Color(0xff2C3F9D),
-                backgroundColor: clFFFFFF,
-                elevation: 4,
-                shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  side: BorderSide(
-                    width: 1,
-                    color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-                  ),
-                ),
-              );
-            }).toList(),
+                items:regions
+                    .map((e) => e.regionName ?? '')
+                    .toList(),
+                showShadow: true,
+              ),
+            ),
+
             CustomDropdownButton(
               height: 45,
               width: 185,
