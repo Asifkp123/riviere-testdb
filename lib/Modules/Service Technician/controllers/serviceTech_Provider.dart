@@ -571,6 +571,31 @@ class ServiceTechProvider with ChangeNotifier {
     }
   }
 
+  Future<DateTime?> fetchSaleDateAndReturn(String serialNumber) async {
+    try {
+      if (serialNumber.isEmpty) return null;
+
+      final snap = await FirebaseFirestore.instance
+          .collection('SERIAL_NUMBER')
+          .where('SERIAL_NUMBER', isEqualTo: serialNumber)
+          .limit(1)
+          .get();
+
+      if (snap.docs.isEmpty) return null;
+
+      final data = snap.docs.first.data();
+      final saleDateRaw = data['SALE_DATE'];
+
+      if (saleDateRaw != null) {
+        return DateTime.tryParse(saleDateRaw.toString());
+      }
+      return null;
+    } catch (e) {
+      print('Error fetching sale date: $e');
+      return null;
+    }
+  }
+
   final TextEditingController sparePartsSearchController =
       TextEditingController();
   String sparePartsSearchQuery = '';

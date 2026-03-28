@@ -50,7 +50,7 @@ import 'modals/class.dart';
       List<Map<String, dynamic>> loadedOthers = [];
       List<Map<String, dynamic>> unloadedOthers = [];
       List<Map<String, dynamic>> unloadedDamage = [];
-
+      List<Map<String, dynamic>> unloadedService = [];
       if (stockProvider.stockTransferData?.otherProducts != null) {
         Map<String, dynamic> otherProducts =
         stockProvider.stockTransferData!.otherProducts as Map<String, dynamic>;
@@ -94,6 +94,8 @@ import 'modals/class.dart';
               else if (category == 'Others') {
                 unloadedOthers.add(productMap);
                 print("Unloaded Others Product: ${productMap['productName']} - Quantity: ${productMap['quantity']}");
+              }else if (category == 'Service') {
+                unloadedService.add(productMap);
               }
             }
           }
@@ -112,6 +114,7 @@ import 'modals/class.dart';
           unloadedPetBottles.isNotEmpty ||
           unloadedAccessories.isNotEmpty ||
           unloadedOthers.isNotEmpty||
+          unloadedService.isNotEmpty||
       unloadedDamage.isNotEmpty;
 
       List<Map<String, dynamic>> petBottlesToShow = [];
@@ -547,7 +550,79 @@ import 'modals/class.dart';
                                       },
                                     )
                                   )),
-            
+                      // Service Products Section (Unloaded Only)
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                            child: unloadedService.isNotEmpty ? Text_Widget(
+                              text: 'Service Cooler',
+                              fontSize: font16,
+                              fontweight: wt600,
+                              color: black1111,
+                            ) : SizedBox(),
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                        child: ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: unloadedService.length,
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context, int index) {
+                            final item = unloadedService[index];
+                            return Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                              margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                              width: width / 1.1,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    height: 50,
+                                    width: 50,
+                                    margin: EdgeInsets.only(right: 10),
+                                    padding: EdgeInsets.all(3),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      boxShadow: const [BoxShadow(color: grey0D0D, blurRadius: 1, spreadRadius: 1)],
+                                      color: whiteFFFF,
+                                    ),
+                                    child: item['productImage'] != null &&
+                                        item['productImage'].isNotEmpty
+                                        ? Image.network(
+                                      item['productImage'],
+                                      scale: 3,
+                                      errorBuilder: (context, error, stackTrace) => Image.asset(
+                                        'assets/icons/package-received.png',
+                                        scale: 3,
+                                      ),
+                                    )
+                                        : Image.asset(
+                                      'assets/icons/package-received.png',
+                                      scale: 3,
+                                    ),
+                                  ),
+                                  Text_Widget(
+                                    text: item['productName'] ?? 'Unknown',
+                                    fontSize: font14,
+                                  ),
+                                  const Spacer(),
+                                  Text_Widget(
+                                    text: '${item['quantity'] ?? 0}',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                       Row(
                         children: [
                           Padding(

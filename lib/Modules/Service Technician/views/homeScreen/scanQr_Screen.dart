@@ -313,7 +313,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                 Provider.of<Servicerequestcontrollers>(context,
                                     listen: false);
                             serviceTechPro.clearEstimateDateTime();
-                            serviceTechPro.resetSparePartsState();
+                            // serviceTechPro.resetSparePartsState();
                             serviceReqPro.checkSparePartsStatus(
                                 widget.request.serviceRequestId);
                             serviceTechPro
