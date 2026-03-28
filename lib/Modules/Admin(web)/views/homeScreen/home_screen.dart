@@ -62,7 +62,7 @@ import '../routes/routeDetailScreen_for_admin.dart';
 import '../same_customers/same_customers_screen.dart';
 import '../service_request/service_request_screen.dart';
 
-const int _adminCouponTabIndex = 20;
+const int _adminCouponTabIndex = 6;
 
 
 class HomeScreenForAdmin extends StatefulWidget {
@@ -136,9 +136,9 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   }
 
   Widget getMainContent(
-      DashboardScreenProviderForAdmin sidebarProvider,
-      AdminProvider adminProvider,
-      ) {
+    DashboardScreenProviderForAdmin sidebarProvider,
+    AdminProvider adminProvider,
+  ) {
     switch (sidebarProvider.selectedIndex) {
       case 0:
         if (sidebarProvider.showEnquiryDetail == true) {
@@ -163,28 +163,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           return BuildingSettingsForAdmin();
         }
         if (sidebarProvider.showRouteDetail == true) {
-          print(' RFJIROFJROFRF ');
-          // adminProvider.getBuildingDetailsRoutes(
-          //     sidebarProvider.selectedRoute!.routeNo);
-          // adminProvider.fetchStaffData(
-          //   sidebarProvider.selectedRoute!.regionID,
-          //   sidebarProvider.selectedRoute!.routeNo,
-          // );
-          print(widget.addedByName+"dahbjafhjbhjads");
-          // return RouteDetailScreenForAdmin(
-          //   addedByName: widget.addedByName,
-          //   addedById: widget.addedById,
-          //   addedByPhone: widget.addedByPhone,
-          //   addedRegion: '',
-          //   route: sidebarProvider.selectedRoute!,
-          // );
-
           return RouteDetailScreenForBM(
-          routeNumber: sidebarProvider.selectedRoute?.routeNo??'',
-            regionName: sidebarProvider.selectedRoute?.regionName??'',
-            routeId: sidebarProvider.selectedRoute?.routID??'',
-            regionId: sidebarProvider.selectedRoute?.regionID??'',
-            region: sidebarProvider.selectedRoute?.regionName??'',
+            routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
+            regionName: sidebarProvider.selectedRoute?.regionName ?? '',
+            routeId: sidebarProvider.selectedRoute?.routID ?? '',
+            regionId: sidebarProvider.selectedRoute?.regionID ?? '',
+            region: sidebarProvider.selectedRoute?.regionName ?? '',
           );
         }
         return sections[2];
@@ -201,50 +185,34 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         }
         return sections[3];
 
-      case 4:
-        return sections[4];
-
-      case 5:
-        if (adminProvider.showAddProduct == true) {
-          return ProductScreen(
-            addedBy: widget.addedByName,
-            addedByid: widget.addedById,
-            addedBynum: widget.addedByPhone,
-          );
-        }
-        return sections[6];
-
-      case _adminCouponTabIndex:
+      case 6: // Coupons
         if (sidebarProvider.showAddCoupon == true) {
           return AddCouponScreen();
         }
-        return sections[5];
+        return sections[6];
 
-      case 9:
-        // if (sidebarProvider.showCustomerDetails == true) {
-        //   return CustomerDetailsForAdmin(
-        //     customer: adminProvider.filteredCustomers[
-        //     sidebarProvider.showCustomerIndex],
-        //     adminName: widget.addedByName,
-        //     adminPhone: widget.addedByPhone,
-        //   );
-        // }else
-          if(adminProvider.showAddCustomer==true){
-            print("333333333333333333333333333333333333333");
-            return ComingSoonScreen();
+      case 7: // Products
+        if (adminProvider.showAddProduct == true) {
+          return AddProductScreen(
+            addedBy: widget.addedByName,
+            addedById: widget.addedById,
+            addedbyNum: widget.addedByPhone,
+          );
+        }
+        return sections[7];
+
+      case 9: // Customers
+        if (adminProvider.showAddCustomer == true) {
+          return ComingSoonScreen();
         }
         return sections[9];
-
-
-      default:
-        final mappedIndex = sidebarProvider.selectedIndex >= 5
-            ? sidebarProvider.selectedIndex + 1
-            : sidebarProvider.selectedIndex;
-        if (mappedIndex < 0 || mappedIndex >= sections.length) {
-          return sections[0];
-        }
-        return sections[mappedIndex];
     }
+
+    if (sidebarProvider.selectedIndex >= 0 &&
+        sidebarProvider.selectedIndex < sections.length) {
+      return sections[sidebarProvider.selectedIndex];
+    }
+    return sections[0];
   }
 
 
@@ -262,7 +230,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                sidebarProvider.selectedIndex == 8
+                sidebarProvider.selectedIndex == 9
                     ? IconSidebarForAdmin()
                     : SidebarForAdmin(adminName: widget.addedByName),
                 sizedBoxWT10,

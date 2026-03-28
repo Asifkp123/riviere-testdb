@@ -20,7 +20,7 @@ import '../controllers/admin_controllers.dart';
 import '../controllers/admin_web_controller.dart';
 import '../views/LoginScreen/loginScreen.dart';
 
-const int _adminCouponTabIndex = 20;
+const int _adminCouponTabIndex = 6;
 
 class SidebarForAdmin extends StatelessWidget {
   String adminName;
@@ -158,138 +158,85 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.fetchStaffDetails();
               },
             ),
-            SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/coupon.png",
-              label: 'Coupons',
-              selected: sidebarProvider.selectedIndex == _adminCouponTabIndex,
-              onTap: () {
-                sidebarProvider.setSelectedIndex(_adminCouponTabIndex);
-                sidebarProvider.backToPreviousScreen();
-              },
-            ),
+
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/products.png",
               label: 'Products',
               selected: sidebarProvider.selectedIndex == 6,
               onTap: () {
                 adminProvider.getAllProducts();
-                sidebarProvider.setSelectedIndex(6);
-              },
-            ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/Company Adjustment.png",
-            //   label: 'Company Adjustments',
-            //   selected: sidebarProvider.selectedIndex == 6,
-            //   onTap: () => sidebarProvider.setSelectedIndex(6),
-            // ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/FOC Request.png",
-            //   label: 'FOC Request',
-            //   selected: sidebarProvider.selectedIndex == 7,
-            //   onTap: () => sidebarProvider.setSelectedIndex(7),
-            // ),
-            SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/Manage.png",
-              label: 'Manage Notifications',
-              selected: sidebarProvider.selectedIndex == 7,
-              onTap: () {
-                adminProvider.getNotification(isInitialLoad: true);
                 sidebarProvider.setSelectedIndex(7);
               },
             ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/ic_outline-local-offer.png",
-            //   label: 'Offers',
-            //   selected: sidebarProvider.selectedIndex == 7,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(7);
-            //     adminProvider.getAllOffers();
-            //   },
-            // ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/card_membership.png",
-            //   label: 'Subscription Price',
-            //   selected: sidebarProvider.selectedIndex == 8,
-            //   onTap: () => sidebarProvider.setSelectedIndex(8),
-            // ),
-
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/Manage.png",
+              label: 'Manage Notifications',
+              selected: sidebarProvider.selectedIndex == 8,
+              onTap: () {
+                adminProvider.getNotification(isInitialLoad: true);
+                sidebarProvider.setSelectedIndex(8);
+              },
+            ),
             SidebarItemForAdmin(
                 unselectedicon: "assets/adminImages/f7_person-2.png",
                 label: 'Customers',
-                selected: sidebarProvider.selectedIndex == 8,
+                selected: sidebarProvider.selectedIndex == 9,
                 onTap: () {
-                  sidebarProvider.setSelectedIndex(8);
+                  sidebarProvider.setSelectedIndex(9);
                   adminProvider.showAddCustomer = false;
                   adminProvider.refreshCustomerReport();
                 }),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",
               label: 'Reports',
-              selected: sidebarProvider.selectedIndex == 9,
+              selected: sidebarProvider.selectedIndex == 10,
               onTap: () {
-                sidebarProvider.setSelectedIndex(9);
+                sidebarProvider.setSelectedIndex(10);
                 adminProvider.refreshCustomerReport();
               },
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/category.png",
               label: 'Complaints Category',
-              selected: sidebarProvider.selectedIndex == 10,
+              selected: sidebarProvider.selectedIndex == 11,
               onTap: () {
-                sidebarProvider.setSelectedIndex(10);
+                sidebarProvider.setSelectedIndex(11);
                 adminProvider.getComplaintCategory();
                 adminProvider.clearComplaintCategory();
               },
             ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/article_shortcut.png",
-            //   label: 'Refferals',
-            //   selected: sidebarProvider.selectedIndex == 12,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(12);
-            //   },
-            // ),
-            // SidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/qr_code.png",
-            //   label: 'Dispenser QR Code',
-            //   selected: sidebarProvider.selectedIndex == 13,
-            //   onTap: () => sidebarProvider.setSelectedIndex(13),
-            // ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/addroute.png",
               label: 'Add Route',
-              selected: sidebarProvider.selectedIndex == 11,
-              onTap: () => sidebarProvider.setSelectedIndex(11),
+              selected: sidebarProvider.selectedIndex == 12,
+              onTap: () => sidebarProvider.setSelectedIndex(12),
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/addregion.png",
               label: 'Regions',
-              selected: sidebarProvider.selectedIndex == 12,
+              selected: sidebarProvider.selectedIndex == 13,
               onTap: () {
-                sidebarProvider.setSelectedIndex(12);
+                sidebarProvider.setSelectedIndex(13);
                 adminProvider.getRegionsForAdmin();
               },
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/locations.png",
               label: 'Locations',
-              selected: sidebarProvider.selectedIndex == 13,
+              selected: sidebarProvider.selectedIndex == 14,
               onTap: () {
-                sidebarProvider.setSelectedIndex(13);
+                sidebarProvider.setSelectedIndex(14);
                 adminProvider.getRegionsForAddRoute();
                 adminProvider.clearLocationScreen();
                 adminProvider.resetSelection();
-
-                // adminProvider.getLocationsForAdmin();
-                // adminProvider.fetchInitialLocations();
               },
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/building (3).png",
               label: 'Buildings',
-              selected: sidebarProvider.selectedIndex == 14,
+              selected: sidebarProvider.selectedIndex == 15,
               onTap: () {
-                sidebarProvider.setSelectedIndex(14);
+                sidebarProvider.setSelectedIndex(15);
                 adminProvider.clearBuildingScreen();
                 adminProvider.getBuildingDetails();
               },
@@ -297,45 +244,45 @@ class SidebarForAdmin extends StatelessWidget {
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/customer.png",
               label: 'Customer Type',
-              selected: sidebarProvider.selectedIndex == 15,
+              selected: sidebarProvider.selectedIndex == 16,
               onTap: () {
-                sidebarProvider.setSelectedIndex(15);
+                sidebarProvider.setSelectedIndex(16);
                 adminProvider.getCustomerType();
               },
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/staff.png",
               label: 'Add Job Role',
-              selected: sidebarProvider.selectedIndex == 16,
+              selected: sidebarProvider.selectedIndex == 17,
               onTap: () {
-                sidebarProvider.setSelectedIndex(16);
+                sidebarProvider.setSelectedIndex(17);
                 adminProvider.getJobRollForAdmin();
               },
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/currentsupplier.png",
               label: 'Current Suppliers ',
-              selected: sidebarProvider.selectedIndex == 17,
+              selected: sidebarProvider.selectedIndex == 18,
               onTap: () {
-                sidebarProvider.setSelectedIndex(17);
+                sidebarProvider.setSelectedIndex(18);
                 adminProvider.getSupplierForAdmin();
               },
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",
               label: 'Update Agreement',
-              selected: sidebarProvider.selectedIndex == 18,
+              selected: sidebarProvider.selectedIndex == 19,
               onTap: () {
-                sidebarProvider.setSelectedIndex(18);
+                sidebarProvider.setSelectedIndex(19);
                 adminProvider.refreshUpdatedCustomerReport();
               },
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",
               label: 'DSR Clearence',
-              selected: sidebarProvider.selectedIndex == 19,
+              selected: sidebarProvider.selectedIndex == 20,
               onTap: () {
-                sidebarProvider.setSelectedIndex(19);
+                sidebarProvider.setSelectedIndex(20);
                 adminProvider.clearDsrClearanceFilters();
                 adminProvider.fetchInitialDsrClearance(
                   queryText: adminProvider.dsrClearanceSearchQuery.text,
@@ -346,6 +293,15 @@ class SidebarForAdmin extends StatelessWidget {
                   fromDate: adminProvider.fromDate,
                   toDate: adminProvider.toDate,
                 );
+              },
+            ),
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/coupon.png",
+              label: 'Coupons',
+              selected: sidebarProvider.selectedIndex == _adminCouponTabIndex,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(_adminCouponTabIndex);
+                sidebarProvider.backToPreviousScreen();
               },
             ),
             SidebarItemForAdmin(
@@ -445,16 +401,22 @@ class IconSidebarForAdmin extends StatelessWidget {
                 sidebarProvider.setSelectedIndex(2);
                 adminProvider.sameCusRefresh(adminWebProvider);
                 adminProvider.changeClasses("SameCustomer");
-                // adminProvider.fetchInitialSameCustomers();
-                // adminProvider.fetchAllPhoneOrdersForAdmin();
-                // adminProvider.fetchInitialPhoneOrdersAlgolia();
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/same_customer.png",
+              selected: sidebarProvider.selectedIndex == 3,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(3);
+                adminProvider.sameCusRefresh(adminWebProvider);
+                adminProvider.changeClasses("SameCustomer");
               },
             ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/route.png",
-              selected: sidebarProvider.selectedIndex == 3,
+              selected: sidebarProvider.selectedIndex == 4,
               onTap: () {
-                sidebarProvider.setSelectedIndex(3);
+                sidebarProvider.setSelectedIndex(4);
                 adminProvider.fetchAllRegions();
                 adminProvider.fetchAdminRoutes();
               },
@@ -462,9 +424,9 @@ class IconSidebarForAdmin extends StatelessWidget {
 
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/staff.png",
-              selected: sidebarProvider.selectedIndex == 4,
+              selected: sidebarProvider.selectedIndex == 5,
               onTap: () {
-                sidebarProvider.setSelectedIndex(4);
+                sidebarProvider.setSelectedIndex(5);
                 adminProvider.setSelectedIndex(0);
                 adminProvider.fetchAllRegions();
                 adminProvider.fetchStaffDetails();
@@ -479,134 +441,100 @@ class IconSidebarForAdmin extends StatelessWidget {
             ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/products.png",
-              selected: sidebarProvider.selectedIndex == 5,
-              onTap: () => sidebarProvider.setSelectedIndex(5),
-            ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/Company Adjustment.png",
-            //   selected: sidebarProvider.selectedIndex == 6,
-            //   onTap: () => sidebarProvider.setSelectedIndex(6),
-            // ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/FOC Request.png",
-            //   selected: sidebarProvider.selectedIndex == 7,
-            //   onTap: () => sidebarProvider.setSelectedIndex(7),
-            // ),
-            IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/Manage.png",
-              selected: sidebarProvider.selectedIndex == 6,
-              onTap: () => sidebarProvider.setSelectedIndex(6),
-            ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/ic_outline-local-offer.png",
-            //   selected: sidebarProvider.selectedIndex == 7,
-            //   onTap: () {
-            //     sidebarProvider.setSelectedIndex(7);
-            //     adminProvider.getAllOffers();
-            //   },
-            // ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/card_membership.png",
-            //   selected: sidebarProvider.selectedIndex == 8,
-            //   onTap: () => sidebarProvider.setSelectedIndex(8),
-            // ),
-
-            IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/f7_person-2.png",
               selected: sidebarProvider.selectedIndex == 7,
               onTap: () => sidebarProvider.setSelectedIndex(7),
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/report.png",
+              unselectedicon: "assets/adminImages/Manage.png",
               selected: sidebarProvider.selectedIndex == 8,
               onTap: () => sidebarProvider.setSelectedIndex(8),
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/category.png",
+              unselectedicon: "assets/adminImages/f7_person-2.png",
               selected: sidebarProvider.selectedIndex == 9,
-              onTap: () {
-                sidebarProvider.setSelectedIndex(9);
-                adminProvider.getComplaintCategory();
-              },
+              onTap: () => sidebarProvider.setSelectedIndex(9),
             ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/article_shortcut.png",
-            //   selected: sidebarProvider.selectedIndex == 12,
-            //   onTap: () => sidebarProvider.setSelectedIndex(12),
-            // ),
-            // IconSidebarItemForAdmin(
-            //   unselectedicon: "assets/adminImages/qr_code.png",
-            //   selected: sidebarProvider.selectedIndex == 13,
-            //   onTap: () => sidebarProvider.setSelectedIndex(13),
-            // ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/addroute.png",
+              unselectedicon: "assets/adminImages/report.png",
               selected: sidebarProvider.selectedIndex == 10,
               onTap: () => sidebarProvider.setSelectedIndex(10),
             ),
             IconSidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/addregion.png",
+              unselectedicon: "assets/adminImages/category.png",
               selected: sidebarProvider.selectedIndex == 11,
               onTap: () {
                 sidebarProvider.setSelectedIndex(11);
+                adminProvider.getComplaintCategory();
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/addroute.png",
+              selected: sidebarProvider.selectedIndex == 12,
+              onTap: () => sidebarProvider.setSelectedIndex(12),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/addregion.png",
+              selected: sidebarProvider.selectedIndex == 13,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(13);
                 adminProvider.getRegionsForAdmin();
               },
             ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/locations.png",
-              selected: sidebarProvider.selectedIndex == 12,
+              selected: sidebarProvider.selectedIndex == 14,
               onTap: () {
-                sidebarProvider.setSelectedIndex(12);
+                sidebarProvider.setSelectedIndex(14);
                 adminProvider.getRegionsForAddRoute();
                 adminProvider.getLocationsForAdmin();
               },
             ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/building (3).png",
-              selected: sidebarProvider.selectedIndex == 13,
+              selected: sidebarProvider.selectedIndex == 15,
               onTap: () {
-                sidebarProvider.setSelectedIndex(13);
+                sidebarProvider.setSelectedIndex(15);
                 adminProvider.clearBuildingScreen();
                 adminProvider.getBuildingDetails();
               },
             ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/customer.png",
-              selected: sidebarProvider.selectedIndex == 14,
+              selected: sidebarProvider.selectedIndex == 16,
               onTap: () {
-                sidebarProvider.setSelectedIndex(14);
+                sidebarProvider.setSelectedIndex(16);
                 adminProvider.getCustomerType();
               },
             ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/staff.png",
-              selected: sidebarProvider.selectedIndex == 15,
+              selected: sidebarProvider.selectedIndex == 17,
               onTap: () {
-                sidebarProvider.setSelectedIndex(15);
+                sidebarProvider.setSelectedIndex(17);
                 adminProvider.getJobRollForAdmin();
               },
             ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/currentsupplier.png",
-              selected: sidebarProvider.selectedIndex == 16,
+              selected: sidebarProvider.selectedIndex == 18,
               onTap: () {
-                sidebarProvider.setSelectedIndex(16);
+                sidebarProvider.setSelectedIndex(18);
                 adminProvider.getSupplierForAdmin();
               },
             ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",
-              selected: sidebarProvider.selectedIndex == 17,
+              selected: sidebarProvider.selectedIndex == 19,
               onTap: () {
-                sidebarProvider.setSelectedIndex(17);
+                sidebarProvider.setSelectedIndex(19);
                 adminProvider.refreshUpdatedCustomerReport();
               },
             ),
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",
-              selected: sidebarProvider.selectedIndex == 18,
+              selected: sidebarProvider.selectedIndex == 20,
               onTap: () {
-                sidebarProvider.setSelectedIndex(18);
+                sidebarProvider.setSelectedIndex(20);
               },
             ),
           ],
