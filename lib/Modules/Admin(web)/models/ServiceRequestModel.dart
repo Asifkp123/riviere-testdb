@@ -20,11 +20,11 @@ class SpareServiceRequestModel {
   final String complaintDetails;
   final String mainIssue;
   final String requestStatus;
-  final String spareStatus; // ✅ Matches "SPARE_STATUS"
+  final String spareStatus; 
   final String spareRequestedBy;
   final String spareRequestedById;
   final String saleType;
-  String serialNumber;
+  final String serialNumber; // Changed back to final to maintain immutability pattern
   final String servicePhoto;
   final String serviceRequestId;
   final String image;
@@ -67,6 +67,47 @@ class SpareServiceRequestModel {
     required this.createdDateMillis,
   });
 
+  /// Logic to "update" the model by creating a new instance with changed values.
+  SpareServiceRequestModel copyWith({
+    String? spareStatus,
+    String? requestStatus,
+    String? serialNumber,
+  }) {
+    return SpareServiceRequestModel(
+      enquiryId: enquiryId,
+      customerName: customerName,
+      customerId: customerId,
+      customerPhone: customerPhone,
+      customerPhoneNumbers: customerPhoneNumbers,
+      customerCategory: customerCategory,
+      customerStatus: customerStatus,
+      buildingName: buildingName,
+      floor: floor,
+      roomNumber: roomNumber,
+      region: region,
+      regionId: regionId,
+      routeNumber: routeNumber,
+      route: route,
+      complaintTitle: complaintTitle,
+      complaintBrief: complaintBrief,
+      complaintDetails: complaintDetails,
+      mainIssue: mainIssue,
+      requestStatus: requestStatus ?? this.requestStatus,
+      spareStatus: spareStatus ?? this.spareStatus,
+      spareRequestedBy: spareRequestedBy,
+      spareRequestedById: spareRequestedById,
+      saleType: saleType,
+      serialNumber: serialNumber ?? this.serialNumber,
+      servicePhoto: servicePhoto,
+      serviceRequestId: serviceRequestId,
+      image: image,
+      createdAt: createdAt,
+      createdDate: createdDate,
+      spareRequestDate: spareRequestDate,
+      createdDateMillis: createdDateMillis,
+    );
+  }
+
   factory SpareServiceRequestModel.fromMap(Map<String, dynamic> map, String docId) {
     String toStr(dynamic val) => (val == null) ? '' : val.toString();
 
@@ -74,7 +115,6 @@ class SpareServiceRequestModel {
       if (val == null) return null;
       if (val is Timestamp) return val.toDate();
       if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
-      // Handles Algolia's internal date format if sent as a map
       if (val is Map && val.containsKey('_seconds')) {
         return DateTime.fromMillisecondsSinceEpoch(val['_seconds'] * 1000);
       }
@@ -103,7 +143,7 @@ class SpareServiceRequestModel {
       complaintDetails: toStr(map['COMPLAINT_DETAILS']),
       mainIssue: toStr(map['MAIN_ISSUE']),
       requestStatus: toStr(map['REQUEST_STATUS']),
-      spareStatus: toStr(map['SPARE_STATUS']), // ✅ Fixed
+      spareStatus: toStr(map['SPARE_STATUS']),
       spareRequestedBy: toStr(map['SPARE_REQUESTED_BY']),
       spareRequestedById: toStr(map['SPARE_REQUESTED_BY_ID']),
       saleType: toStr(map['SALE_TYPE']),
