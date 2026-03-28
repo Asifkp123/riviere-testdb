@@ -16510,25 +16510,14 @@ selectedReportStaff = 'All';
 
   Future<void> fetchCreditSheetData(
     String regionId,
-    DateTime fromDate,
-    DateTime toDate,
+    DateTime? fromDate,
+    DateTime? toDate,
   ) async {
     _isLoadingCreditSheet = true;
     notifyListeners();
 
     try {
       final List<CreditSheetModel> tempList = [];
-      DateTime firstDate =
-          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-      DateTime endDate =
-          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-
-      Timestamp startTimestamp = Timestamp.fromDate(firstDate);
-      Timestamp endTimestamp = Timestamp.fromDate(endDate);
-
-      // print('Fetching data from: $firstDate to $endDate');
-      // print('Start Timestamp: $startTimestamp');
-      // print('End Timestamp: $endTimestamp');
 
       final staffSnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
@@ -16551,12 +16540,24 @@ selectedReportStaff = 'All';
       for (int i = 0; i < staffIds.length; i += 10) {
         final chunk = staffIds.skip(i).take(10).toList();
 
-        final settlementSnapshot = await FirebaseFirestore.instance
+        Query settlementQuery = FirebaseFirestore.instance
             .collection('CASHIER_SETTLEMENT')
-            .where('STAFF_ID', whereIn: chunk)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startTimestamp)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endTimestamp)
-            .get();
+            .where('STAFF_ID', whereIn: chunk);
+
+        if (fromDate != null && toDate != null) {
+          DateTime firstDate =
+              DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          DateTime endDate =
+              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+
+          settlementQuery = settlementQuery
+              .where("ADDED_BY_DATE",
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
+              .where("ADDED_BY_DATE",
+                  isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+        }
+
+        final settlementSnapshot = await settlementQuery.get();
 
         // print('Found ${settlementSnapshot.docs.length} settlements for chunk $i');
 
@@ -18515,8 +18516,8 @@ selectedReportStaff = 'All';
 
   Future<void> downloadCreditSheetAsPDF(
     BuildContext context,
-    DateTime fromDate,
-    DateTime toDate,
+    DateTime? fromDate,
+    DateTime? toDate,
   ) async {
     // 🚫 Prevent multiple clicks
     if (_isDownloadingPdf) return;
@@ -18545,14 +18546,20 @@ selectedReportStaff = 'All';
                     pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.end,
                       children: [
-                        pw.Text(
-                          'From: ${DateFormat('dd/MM/yyyy').format(fromDate)}',
-                          style: pw.TextStyle(font: font, fontSize: 12),
-                        ),
-                        pw.Text(
-                          'To: ${DateFormat('dd/MM/yyyy').format(toDate)}',
-                          style: pw.TextStyle(font: font, fontSize: 12),
-                        ),
+                        fromDate != null
+                            ? pw.Text(
+                                'From: ${DateFormat('dd/MM/yyyy').format(fromDate)}',
+                                style: pw.TextStyle(font: font, fontSize: 12),
+                              )
+                            : pw.Text(
+                                'Filtered: Overall',
+                                style: pw.TextStyle(font: font, fontSize: 12),
+                              ),
+                        if (toDate != null)
+                          pw.Text(
+                            'To: ${DateFormat('dd/MM/yyyy').format(toDate)}',
+                            style: pw.TextStyle(font: font, fontSize: 12),
+                          ),
                       ],
                     ),
                   ],
@@ -18657,8 +18664,8 @@ selectedReportStaff = 'All';
 
   Future<void> downloadCreditSheetAsExcel(
     BuildContext context,
-    DateTime fromDate,
-    DateTime toDate,
+    DateTime? fromDate,
+    DateTime? toDate,
   ) async {
     // 🚫 Prevent multiple downloads
     if (isDownloadingExcel) return;
@@ -18679,13 +18686,17 @@ selectedReportStaff = 'All';
 
       sheetObject
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
-          .value = 'From: ${DateFormat('dd/MM/yyyy').format(fromDate)}';
+          .value = fromDate != null
+              ? 'From: ${DateFormat('dd/MM/yyyy').format(fromDate)}'
+              : 'Filtered: Overall';
       rowIndex++;
 
-      sheetObject
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
-          .value = 'To: ${DateFormat('dd/MM/yyyy').format(toDate)}';
-      rowIndex++;
+      if (toDate != null) {
+        sheetObject
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
+            .value = 'To: ${DateFormat('dd/MM/yyyy').format(toDate)}';
+        rowIndex++;
+      }
 
       rowIndex++;
 

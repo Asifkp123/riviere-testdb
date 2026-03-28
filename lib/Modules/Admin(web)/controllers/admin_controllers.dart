@@ -21496,6 +21496,15 @@ class AdminProvider with ChangeNotifier {
           "ADDED_TIME": map["ADDED_TIME"],
         };
       }).toList();
+
+      // Debug: Print regional coupon counts
+      final Map<String, int> regionalCounts = {};
+      for (var coupon in adminCouponsList) {
+        String r = coupon["REGION"] ?? "Unknown Region";
+        regionalCounts[r] = (regionalCounts[r] ?? 0) + 1;
+        print("Coupon Found: Name: ${coupon['NAME']}, Region: $r, DocID: ${coupon['DOC_ID']}");
+      }
+      print("Regional Coupon Summary: $regionalCounts");
     } catch (e) {
       print("Error fetching admin coupons: $e");
       adminCouponsList = [];
