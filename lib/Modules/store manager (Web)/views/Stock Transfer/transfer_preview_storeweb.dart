@@ -103,7 +103,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
       accessoriesToShow = [...loadedAccessories, ...loadedOthers];
     } else if (!hasLoadedItems && hasUnloadedItems) {
       petBottlesToShow = unloadedPetBottles;
-      accessoriesToShow = [...unloadedAccessories, ...unloadedOthers, ...damageToShow,...unloadedService];
+      accessoriesToShow = [...unloadedAccessories, ...unloadedOthers, ...damageToShow];
     } else if (hasLoadedItems && hasUnloadedItems) {
       Map<String, dynamic> remainingInventory =
           stockProvider.calculateRemainingInventory(
@@ -118,7 +118,10 @@ class TransferPreviewStoreweb extends StatelessWidget {
           );
 
       petBottlesToShow = remainingInventory['remainingPetBottles'];
-      accessoriesToShow = [...remainingInventory['remainingAccessories'], ...remainingInventory['remainingOthers'],...remainingInventory['remainingOthers']];
+      accessoriesToShow = [
+        ...remainingInventory['remainingAccessories'],
+        ...remainingInventory['remainingOthers']
+      ];
       damageToShow = remainingInventory['remainingDamage'] as List<Map<String, dynamic>>;
       //
       // print("Loaded Pet Bottles: $loadedPetBottles");
