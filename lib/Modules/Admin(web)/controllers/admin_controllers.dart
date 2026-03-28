@@ -18491,7 +18491,7 @@ class AdminProvider with ChangeNotifier {
     required String addedByName,
     required String addedByPhone,
     required BuildContext context,
-  }  ) async {
+  }) async {
     try {
       isUpdatingBulkChange = true;
       notifyListeners();
@@ -18633,11 +18633,8 @@ class AdminProvider with ChangeNotifier {
 
       notifyListeners();
       await fetchInitialCustomersReport();
-       clearAllChangeScreenFilters();
+      clearAllChangeScreenFilters();
       back(context);
-
-
-
     } catch (e, st) {
       print("❌ Error while changing customers: $e\n$st");
     } finally {
@@ -26319,7 +26316,6 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
 // // Spare Service Request - dedicated variables
 //   bool isLoadingSpareRequests = false;
 //   int spareRequestDocCount = 0;
@@ -26660,7 +26656,10 @@ class AdminProvider with ChangeNotifier {
 
       // Assign Serial Numbers
       for (int i = 0; i < results.length; i++) {
-        results[i].serialNumber = (i + 1).toString();
+        // Replace the object at index [i] with a copy that has the new serialNumber
+        results[i] = results[i].copyWith(
+          serialNumber: (i + 1).toString(),
+        );
       }
 
       _processFetchedDataForServiceRequestReport(results);
@@ -26695,12 +26694,12 @@ class AdminProvider with ChangeNotifier {
         toDate: toServiceRequestDate,
         page: pageIndex, // ✅ Passing the requested page
       );
-
-      // Assign Serial Numbers based on the page offset
-      // Example: Page 1, Item 1 should be serial 31 (if page size is 30)
       int startSerial = (pageIndex * serviceRequestReportPageSize) + 1;
+
       for (int i = 0; i < results.length; i++) {
-        results[i].serialNumber = (startSerial + i).toString();
+        results[i] = results[i].copyWith(
+          serialNumber: (startSerial + i).toString(),
+        );
       }
 
       _processFetchedDataForServiceRequestReport(results);
@@ -26752,8 +26751,7 @@ class AdminProvider with ChangeNotifier {
         // If a specific status is picked (e.g., Pending)
         filtersList.add('SPARE_STATUS:"${statusQuery!.trim()}"');
       } else {
-        // ✅ FIX: When "All" is clicked, we ONLY fetch these 3 statuses.
-        // This ignores any other "trash" data in the collection.
+      
         filtersList.add(
             '(SPARE_STATUS:"Pending" OR SPARE_STATUS:"Approved" OR SPARE_STATUS:"Rejected")');
       }
@@ -26840,6 +26838,115 @@ class AdminProvider with ChangeNotifier {
     _triggerInitialReportFetch();
 
     debugPrint('🧹 [Filters] All filters cleared.');
+  }
+
+  bool isUpdatingSpareStatus = false;
+
+  Future<void> approveSpareRequest({
+    required BuildContext context,
+    required String serviceRequestId,
+  }) async {
+    isUpdatingSpareStatus = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final adminName = prefs.getString('adminName') ?? '';
+      final adminId = prefs.getString('adminId') ?? '';
+
+      await db.collection("SERVICE_REQUEST").doc(serviceRequestId).update({
+        'SPARE_STATUS': 'Approved',
+        'SPARE_APPROVED_BY': adminName,
+        'SPARE_APPROVED_BY_ID': adminId,
+        'SPARE_APPROVED_DATE': FieldValue.serverTimestamp(),
+      });
+
+      // Update local list if using serviceRequestSpareReportList
+      final index = serviceRequestSpareReportList
+          .indexWhere((e) => e.serviceRequestId == serviceRequestId);
+      if (index != -1) {
+        serviceRequestSpareReportList[index] =
+            serviceRequestSpareReportList[index].copyWith(
+          spareStatus: 'Approved',
+        );
+        filterServiceRequestReportList =
+            List.from(serviceRequestSpareReportList);
+      }
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Spare request approved successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      isUpdatingSpareStatus = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> rejectSpareRequest({
+    required BuildContext context,
+    required String serviceRequestId,
+  }) async {
+    isUpdatingSpareStatus = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final adminName = prefs.getString('adminName') ?? '';
+      final adminId = prefs.getString('adminId') ?? '';
+
+      await db.collection("SERVICE_REQUEST").doc(serviceRequestId).update({
+        'SPARE_STATUS': 'Rejected',
+        'SPARE_REJECTED_BY': adminName,
+        'SPARE_REJECTED_BY_ID': adminId,
+        'SPARE_REJECTED_DATE': FieldValue.serverTimestamp(),
+      });
+
+      final index = serviceRequestSpareReportList
+          .indexWhere((e) => e.serviceRequestId == serviceRequestId);
+      if (index != -1) {
+        serviceRequestSpareReportList[index] =
+            serviceRequestSpareReportList[index].copyWith(
+          spareStatus: 'Rejected',
+        );
+        filterServiceRequestReportList =
+            List.from(serviceRequestSpareReportList);
+      }
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Spare request rejected'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      isUpdatingSpareStatus = false;
+      notifyListeners();
+    }
   }
 
   void refreshCouponIssueReport() {
