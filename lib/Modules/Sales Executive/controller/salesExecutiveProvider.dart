@@ -96,6 +96,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   Map<String, dynamic>? get billData => _billData;
   bool get isBillDataLoading => _isBillDataLoading;
 
+  bool isAddEnquiryLoading = false;
+  setAddEnquiryLoading(bool value) {
+    isAddEnquiryLoading = value;
+    notifyListeners();
+  }
+
   // Fetch bill details by billId
   Future<void> fetchBillDetails(String billId) async {
     if (billId.isEmpty) return;
