@@ -296,6 +296,19 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/bulkChangeImage.png",
+              label: 'Bulk Change',
+              selected: sidebarProvider.selectedIndex == 21,
+              onTap: () {
+
+            sidebarProvider.setSelectedIndex(21);
+            adminProvider.fetchAllRegions();
+            adminProvider.fetchBulkChangeReport('All');
+
+
+              },
+            ),
+            SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/coupon.png",
               label: 'Coupons',
               selected: sidebarProvider.selectedIndex == _adminCouponTabIndex,
@@ -535,6 +548,15 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 20,
               onTap: () {
                 sidebarProvider.setSelectedIndex(20);
+              },
+            ),
+            IconSidebarItemForAdmin(
+              // unselectedicon: "assets/adminImages/Manage.png",
+              unselectedicon: 'assets/adminImages/bulkChangeImage.png',
+              selected: sidebarProvider.selectedIndex == 21,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(21);
+                adminProvider.fetchAllRegions();
               },
             ),
           ],

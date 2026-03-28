@@ -734,8 +734,9 @@ class InvoicePdfNewExport {
         data.products.forEach((_, val) {
           try {
             String name = '';
-            double price = 0.0;
-            int qty = 1;
+            double price = 0;
+            int qty = 0;
+            int focQty = 0;
             String plan = '';
 
             if (val is Map<String, dynamic>) {
@@ -743,23 +744,30 @@ class InvoicePdfNewExport {
               plan = val['PLAN']?.toString() ?? val['plans']?.toString() ?? '';
               price = (val['PRICE'] ?? val['price'] ?? 0).toDouble();
               qty = (val['QUANTITY'] ?? val['quantity'] ?? 1).toInt();
+              focQty = (val['FOC_QUANTITY'] ?? val['foc_quantity'] ?? 0).toInt();
+
             } else if (val is ProductsModel) {
               name = val.productName;
               price = val.price;
               qty = val.quantity;
               plan = val.plans;
+              focQty = val.focCount ?? 0;
             } else {
               try {
                 final map = val.toMap();
                 name = map['NAME']?.toString() ?? map['name']?.toString() ?? '';
                 price = (map['PRICE'] ?? map['price'] ?? 0).toDouble();
                 qty = (map['QUANTITY'] ?? map['quantity'] ?? 1).toInt();
+                focQty = (map['FOC_QUANTITY'] ?? map['foc_quantity'] ?? 0).toInt();
+
                 plan =
                     map['PLAN']?.toString() ?? map['plans']?.toString() ?? '';
               } catch (_) {
                 name = '';
                 price = 0;
                 qty = 1;
+                focQty = 0;
+
                 plan = '';
               }
             }
@@ -790,12 +798,53 @@ class InvoicePdfNewExport {
               net.toStringAsFixed(2),
             ));
             if (firstItemInDocument) firstItemInDocument = false;
+            if (focQty > 0) {
+              rows.add(_PdfTableRow(
+                firstItemInDocument ? "$documentSerial" : "",
+                dateStr,
+                "$name (FOC)",
+                focQty.toString(),
+                "0.0",
+                "0.0",
+                isTaxable ? "5%" : "0%",
+                "0.0",
+                "0.0",
+              ));
+              if (firstItemInDocument) firstItemInDocument = false;
+            }
           } catch (e) {
             debugPrint('Error processing product: $e');
           }
         });
       }
-
+      if (data.focBottles != null && data.focBottles > 0) {
+        rows.add(_PdfTableRow(
+          firstItemInDocument ? "$documentSerial" : "",
+          dateStr,
+          "Water (FOC)",
+          data.focBottles.toStringAsFixed(0),
+          "0.0",
+          "0.0",
+          "5%",
+          "0.0",
+          "0.0",
+        ));
+        firstItemInDocument = false;
+      }
+      if (data.mFocBottles != null && data.mFocBottles > 0) {
+        rows.add(_PdfTableRow(
+          firstItemInDocument ? "$documentSerial" : "",
+          dateStr,
+          "Water (M-FOC)",
+          data.mFocBottles.toStringAsFixed(0),
+          "0.0",
+          "0.0",
+          "5%",
+          "0.0",
+          "0.0",
+        ));
+        firstItemInDocument = false;
+      }
       if (data.couponDataList.isNotEmpty) {
         data.couponDataList.forEach((key, val) {
           try {

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
@@ -26,7 +28,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
       final provider = Provider.of<CashierSettlementProvider>(context, listen: false);
 
       provider.fetchSettlements(isRefresh: true,from: 'head');
-      provider.fetchTotalDocCount();
+      provider.fetchTotalDocCount(from:'head');
     });
 
 
@@ -56,7 +58,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                           children: [
                             Container(
                               height: 40,
-                              width: MediaQuery.of(context).size.width / 6,
+                              width: MediaQuery.of(context).size.width / 10,
                               decoration: BoxDecoration(
                                 color: Colors.white, // whiteFFFF
                                 borderRadius: BorderRadius.circular(30),
@@ -92,8 +94,8 @@ class HeadCashierSettlementReport extends StatelessWidget {
                                       ? null
                                       : (value) {
                                     provider.setSelectedRouteNo(value);
-                                    provider.fetchSettlements(isRefresh: true);
-                                    provider.fetchTotalDocCount();
+                                    provider.fetchSettlements(isRefresh: true,from: 'head');
+                                    provider.fetchTotalDocCount(from: 'head');
                                   },
                                 ),
                               ),
@@ -103,8 +105,8 @@ class HeadCashierSettlementReport extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   provider.setSelectedRouteNo(null);
-                                  provider.fetchSettlements(isRefresh: true);
-                                  provider.fetchTotalDocCount();
+                                  provider.fetchSettlements(isRefresh: true,from: 'head');
+                                  provider.fetchTotalDocCount(from: "head");
                                 },
                                 child: Container(
                                   height: 40,
@@ -133,16 +135,16 @@ class HeadCashierSettlementReport extends StatelessWidget {
                         );
                       },
                     ),
-                    SizedBox(width: width / 80),
+                    SizedBox(width: width / 100),
                     Expanded(
                       child:  Consumer<CashierSettlementProvider>(
                         builder: (context5,pro,child) {
                           return buildDropdownField(
                             'Staff Type',
-                            ['Salesman','Executive','Driver','Cashier'],
+                            ['Salesman','Sales Executive','Driver','Cashier'],
                             pro.selectedStaffType,
                                 (value) {
-                                  pro.filterSelectedStaffType = value;
+                                  pro.tempFilterSelectedStaffType = value;
                                   pro.getStaff(value!);
                             },
                             100,
@@ -153,7 +155,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                         }
                       ),
                     ),
-                    SizedBox(width: width / 80),
+                    SizedBox(width: width / 100),
                     Expanded(
                       child: Theme(
                         data: Theme.of(context).copyWith(
@@ -287,38 +289,36 @@ class HeadCashierSettlementReport extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SizedBox(width: width / 80),
+                    SizedBox(width: width / 100),
                     const DatePickersettlement(),
-                    SizedBox(width: width / 80),
+                    SizedBox(width: width / 100),
                     MonthPicker(),
-                    SizedBox(width: width / 80),
+                    SizedBox(width: width / 100),
                     Consumer<CashierSettlementProvider>(
                       builder: (context,provider,child) {
                         return InkWell(
                           onTap: () {
-                            provider.fetchSettlements(isRefresh: true,);
+                            provider.filterSelectedStaffType =provider.tempFilterSelectedStaffType;
+                            provider.selectedStaffId=provider.tempSelectedStaffId;
+                            provider.startSettlementDate=provider.tempStartSettlementDate;
+                            provider.endSettlementDate=provider.tempEndSettlementDate;
+                            provider.fetchSettlements(isRefresh: true,from:'head');
+                            provider.fetchTotalDocCount(from: 'head');
                           }, //extraProvider.searchAgreements(),
                           child: Container(
                             height: 40,
-                            width: 150,
+                            width: 80,
                             // padding: EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                                 color: blue3F9D,
                                 borderRadius: BorderRadius.circular(27)),
                             alignment: Alignment.center,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-
-                                sizedBoxWT5,
-                                 Text_Widget(
-                                  text: 'Apply',
-                                  fontSize: 15,
-                                  fontweight: FontWeight.w500,
-                                  color: whiteF4F4,
-                                )
-                              ],
-                            ),
+                            child: Text_Widget(
+                             text: 'Apply',
+                             fontSize: 15,
+                             fontweight: FontWeight.w500,
+                             color: whiteF4F4,
+                                                            ),
                           ),
                         );
                       }
@@ -365,11 +365,14 @@ class HeadCashierSettlementReport extends StatelessWidget {
                             cashierPro.selectedsettlementdate="";
                             cashierPro.startCouponsDate=DateTime.now();
                             cashierPro.endCouponsDate=DateTime.now();
-                            value10.resetAndFetchPendingTaskProvider();
+                            value10.startSettlementDate=null;
+                            value10.endSettlementDate=null;
+                            value10.tempStartSettlementDate=null;
+                            value10.tempEndSettlementDate=null;
                             value10.setSelectedRouteNo(null);
-                            value10.fetchTotalDocCount();
                             value10.clearDropdownData();
-                            cashierPro.notifyListeners();
+                            value10.resetAndFetchPendingTaskProvider(from:"head");
+
                           },
                           child: Container(
                             width: width / 40,
@@ -1790,7 +1793,7 @@ class HeadCashierSettlementReport extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const PaginationForSettlementWidget(),
+                      const PaginationForSettlementWidget(from: 'head',),
                     ],
                   ),
                 ),
@@ -1809,11 +1812,11 @@ class DatePickersettlement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CashierProvider>(
-        builder: (context, dateProvider, _){
+    return Consumer<CashierSettlementProvider>(
+        builder: (context, provider, _){
         return InkWell(
           onTap: (){
-            _showDatePicker(context, dateProvider);
+            _showDatePicker(context,provider);
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1834,9 +1837,11 @@ class DatePickersettlement extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  dateProvider.selectedsettlementdate.isEmpty
-                      ? 'Today'
-                      : dateProvider.selectedsettlementdate,
+                  provider.tempStartSettlementDate == null
+                      ? 'Date Filter'
+                      : provider.tempEndSettlementDate == null
+                      ? "${DateFormat('dd MMM yyyy').format(provider.tempStartSettlementDate!)} - End Date"
+                      : "${DateFormat('dd MMM yyyy').format(provider.tempStartSettlementDate!)} - ${DateFormat('dd MMM yyyy').format(provider.tempEndSettlementDate!)}",
                   style: const TextStyle(fontSize: 14),
                 ),
                 const SizedBox(width: 25),
@@ -1850,21 +1855,70 @@ class DatePickersettlement extends StatelessWidget {
   }
 
   Future<void> _showDatePicker(
-      BuildContext context, CashierProvider dateProvider) async {
-    final DateTime? pickedDate = await showDatePicker(
+      BuildContext context, CashierSettlementProvider provider) async {
+    PickerDateRange? pickedRange;
+    await showDialog(
+      barrierDismissible: false,
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
-    );
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text("Select Date Range"),
+              content: SizedBox(
+                width: 300,
+                height: 350,
+                child: SfDateRangePicker(
+                  selectionMode: DateRangePickerSelectionMode.range,
+                  initialSelectedRange: provider.tempStartSettlementDate != null && provider.tempEndSettlementDate != null
+                      ? PickerDateRange(provider.tempStartSettlementDate!, provider.tempEndSettlementDate!)
+                      : null,
+                  minDate: provider.selectedMonth != null
+                      ? DateTime(
+                    provider.selectedMonthDate!.year,
+                    provider.selectedMonthDate!.month,
+                    1,
+                  )
+                      : DateTime(2020),
 
-    if (pickedDate != null) {
-      final formattedDate =
-          "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-      dateProvider.selectSettlementDate(formattedDate);
-      Provider.of<CashierSettlementProvider>(context, listen: false)
-          .setDateFilter(formattedDate);
-    }
+                  maxDate: provider.selectedMonth != null
+                      ? DateTime(
+                    provider.selectedMonthDate!.year,
+                    provider.selectedMonthDate!.month + 1,
+                    0, // last day of selected month
+                  )
+                      : DateTime.now(),
+                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                    setDialogState(() {
+                      pickedRange = args.value;
+                    });
+                  },
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text("Cancel"),
+                ),
+                ElevatedButton(
+                  onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                      ? () {
+                    final selectedStart = pickedRange!.startDate!;
+                    final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                    Navigator.pop(dialogContext);
+
+                   provider.setHeadDateFilter(selectedStart,selectedEnd);
+                  }
+                      : null,
+                  child: const Text("OK"),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 }
 
