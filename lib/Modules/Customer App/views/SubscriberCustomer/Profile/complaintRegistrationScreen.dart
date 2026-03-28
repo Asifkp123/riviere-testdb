@@ -214,7 +214,7 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
     bool isReplacementSelected = selectedComplaint == 'Replacement';
     bool isQualitySelected = selectedComplaint == 'Quality';
     bool isServiceSelected = selectedComplaint == 'Service Issue';
-    bool isEquipmentIssueSelected = selectedComplaint == 'Equipment Issue';
+    // bool isEquipmentIssueSelected = selectedComplaint == 'Equipment Issue';
     bool isSupportAgentSelected = selectedComplaint == 'Support Agent';
     bool isOtherSelected = selectedComplaint == 'Other';
 
@@ -402,7 +402,7 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
                 children: [
                   buildSelectableComplaintType('Quality'),
                   buildSelectableComplaintType('Service Issue'),
-                  buildSelectableComplaintType('Equipment Issue'),
+                  // buildSelectableComplaintType('Equipment Issue'),
                   buildSelectableComplaintType('Support Agent'),
                   buildSelectableComplaintType('Replacement'),
                   buildSelectableComplaintType('Other'),
@@ -600,30 +600,30 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
               ],
 
               // Equipment Issues
-              if (isEquipmentIssueSelected) ...[
-                sizedBoxHT10,
-                const Text_Widget(text: 'Select Equipment Issue Type', fontSize: 11),
-                sizedBoxHT10,
-                InkWell(onTap: () => setState(() => selectedBottleType = 'Cooler Problems'), child: typeOption('Cooler Problems', isCoolerProblemsSelected)),
-                sizedBoxHT10,
-                InkWell(onTap: () => setState(() => selectedBottleType = 'Bottle Dispenser Issues'), child: typeOption('Bottle Dispenser Issues', isBottleDispenserSelected)),
-                if (isCoolerProblemsSelected) ...[
-                  sizedBoxHT10,
-                  const Text_Widget(text: 'Select Cooler Problem', fontSize: 11),
-                  sizedBoxHT10,
-                  buildCoolerProblemOption('not cooling'),
-                  sizedBoxHT10,
-                  buildCoolerProblemOption('leakage'),
-                ],
-                if (isBottleDispenserSelected) ...[
-                  sizedBoxHT10,
-                  const Text_Widget(text: 'Select Bottle Dispenser Issue', fontSize: 11),
-                  sizedBoxHT10,
-                  buildBottleDispenserOption('malfunctioning parts'),
-                  sizedBoxHT10,
-                  buildBottleDispenserOption('not dispensing water'),
-                ],
-              ],
+              // if (isEquipmentIssueSelected) ...[
+              //   sizedBoxHT10,
+              //   const Text_Widget(text: 'Select Equipment Issue Type', fontSize: 11),
+              //   sizedBoxHT10,
+              //   InkWell(onTap: () => setState(() => selectedBottleType = 'Cooler Problems'), child: typeOption('Cooler Problems', isCoolerProblemsSelected)),
+              //   sizedBoxHT10,
+              //   InkWell(onTap: () => setState(() => selectedBottleType = 'Bottle Dispenser Issues'), child: typeOption('Bottle Dispenser Issues', isBottleDispenserSelected)),
+              //   if (isCoolerProblemsSelected) ...[
+              //     sizedBoxHT10,
+              //     const Text_Widget(text: 'Select Cooler Problem', fontSize: 11),
+              //     sizedBoxHT10,
+              //     buildCoolerProblemOption('not cooling'),
+              //     sizedBoxHT10,
+              //     buildCoolerProblemOption('leakage'),
+              //   ],
+              //   if (isBottleDispenserSelected) ...[
+              //     sizedBoxHT10,
+              //     const Text_Widget(text: 'Select Bottle Dispenser Issue', fontSize: 11),
+              //     sizedBoxHT10,
+              //     buildBottleDispenserOption('malfunctioning parts'),
+              //     sizedBoxHT10,
+              //     buildBottleDispenserOption('not dispensing water'),
+              //   ],
+              // ],
 
               // Support Agent Issues
               if (isSupportAgentSelected) ...[
@@ -723,18 +723,18 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
                                 errorMessage = 'Please select one subscription issue';
                               }
                             }
-                            if (isEquipmentIssueSelected) {
-                              if (selectedBottleType == null || selectedBottleType!.isEmpty) {
-                                isValid = false;
-                                errorMessage = 'Please select an equipment issue type';
-                              } else if (isCoolerProblemsSelected && selectedCoolerProblem.isEmpty) {
-                                isValid = false;
-                                errorMessage = 'Please select one cooler problem';
-                              } else if (isBottleDispenserSelected && selectedBottleDispenserIssueStr.isEmpty) {
-                                isValid = false;
-                                errorMessage = 'Please select one bottle dispenser issue';
-                              }
-                            }
+                            // if (isEquipmentIssueSelected) {
+                            //   if (selectedBottleType == null || selectedBottleType!.isEmpty) {
+                            //     isValid = false;
+                            //     errorMessage = 'Please select an equipment issue type';
+                            //   } else if (isCoolerProblemsSelected && selectedCoolerProblem.isEmpty) {
+                            //     isValid = false;
+                            //     errorMessage = 'Please select one cooler problem';
+                            //   } else if (isBottleDispenserSelected && selectedBottleDispenserIssueStr.isEmpty) {
+                            //     isValid = false;
+                            //     errorMessage = 'Please select one bottle dispenser issue';
+                            //   }
+                            // }
                             if (isSupportAgentSelected && (selectedBottleType == null || selectedBottleType!.isEmpty)) {
                               isValid = false;
                               errorMessage = 'Please select one support agent issue';

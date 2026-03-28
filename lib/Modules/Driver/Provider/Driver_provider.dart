@@ -7142,7 +7142,7 @@ class DriverProvider with ChangeNotifier {
       List<StockItem> accessories = [];
       List<StockItem> others = [];
       List<CouponItem> coupons = [];
-
+      List<StockItem> serviceCoolers = [];
       for (var productDoc in productsSnapshot.docs) {
         try {
           Map<String, dynamic> productData =
@@ -7157,6 +7157,9 @@ class DriverProvider with ChangeNotifier {
               break;
             case "Others":
               others.add(item);
+              break;
+            case "Service":
+              serviceCoolers.add(item);
               break;
             default:
               break;
@@ -7179,6 +7182,7 @@ class DriverProvider with ChangeNotifier {
         accessories: accessories,
         others: others,
         coupons: coupons,
+        serviceCoolers:serviceCoolers,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
@@ -7258,6 +7262,7 @@ class DriverProvider with ChangeNotifier {
       List<StockItem> accessories = [];
       List<StockItem> others = [];
       List<CouponItem> coupons = [];
+      List<StockItem> serviceCoolers = [];
 
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData =
@@ -7273,6 +7278,9 @@ class DriverProvider with ChangeNotifier {
             break;
           case "Others":
             others.add(item);
+            break;
+          case "Service":
+            serviceCoolers.add(item);
             break;
           default:
             break;
@@ -7292,6 +7300,7 @@ class DriverProvider with ChangeNotifier {
         accessories: accessories,
         others: others,
         coupons: coupons,
+        serviceCoolers: serviceCoolers,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
