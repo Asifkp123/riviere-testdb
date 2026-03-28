@@ -1486,16 +1486,20 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> checkSparePartsStatus(String requestId) async {
+  Future<String> checkSparePartsStatus(String requestId) async {
     try {
       final doc = await db.collection('SERVICE_REQUEST').doc(requestId).get();
 
+      // Get the status. If the field doesn't exist, it defaults to an empty string.
       final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
 
-      isSparePartsRequested = spareStatus == 'Pending';
+      isSparePartsRequested = (spareStatus == 'Pending');
       notifyListeners();
+
+      return spareStatus;
     } catch (e) {
       print("❌ Error checking spare parts status: $e");
+      return '';
     }
   }
 

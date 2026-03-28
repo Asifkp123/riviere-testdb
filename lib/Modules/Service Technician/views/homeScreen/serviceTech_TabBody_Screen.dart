@@ -153,6 +153,7 @@ class IssueListScreen extends StatelessWidget {
     'COMPLETED': 'assets/images/tick.png',
     'STAND_BY': 'assets/images/avg_pace.png',
     'RETURN_PRODUCT_STANDBY': 'assets/images/truck-return.png',
+    'DAMAGE': 'assets/images/pickupVan.png',
   };
 
   IssueListScreen({
@@ -309,11 +310,28 @@ class IssueListScreen extends StatelessWidget {
                           final customerDetailsPro =
                               Provider.of<CustomerDetailsProvider>(context,
                                   listen: false);
+
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
-                          serviceReqPro
+
+                          final spareStatus = await serviceReqPro
                               .checkSparePartsStatus(request.serviceRequestId);
+
+                          final isBlocked = spareStatus == 'Pending' ||
+                              spareStatus == 'Rejected';
+
+                          if (isBlocked) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    'Spare parts $spareStatus. Cannot proceed.'),
+                              ),
+                            );
+                            return;
+                          }
+
                           await servTech.fetchSaleDate(request.serialNumber);
+
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -321,10 +339,13 @@ class IssueListScreen extends StatelessWidget {
                                   _getDestinationScreen(request),
                             ),
                           ).then((_) {
-                            context
-                                .read<ServiceTechProvider>()
-                                .resetSparePartsState();
+                            if (context.mounted) {
+                              // context
+                              //     .read<ServiceTechProvider>()
+                              //     // .resetSparePartsState();
+                            }
                           });
+
                           await customerDetailsPro
                               .weeklyAverageConsumption(request.customerId);
                         },
@@ -414,7 +435,10 @@ class IssueCard extends StatelessWidget {
                                             : request.requestStatus ==
                                                     "RETURN_PRODUCT_STANDBY"
                                                 ? orange9501.withOpacity(0.06)
-                                                : greenFCE6,
+                                                : request.requestStatus ==
+                                                        "DAMAGE"
+                                                    ? red40000.withOpacity(0.06)
+                                                    : greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(
@@ -501,6 +525,26 @@ class IssueCard extends StatelessWidget {
                         formatDate(request.createdDate),
                         style:
                             const TextStyle(color: Colors.grey, fontSize: 12),
+                      ),
+                      const SizedBox(height: 4),
+                      FutureBuilder<DateTime?>(
+                        future: Provider.of<ServiceTechProvider>(context,
+                                listen: false)
+                            .fetchSaleDateAndReturn(request.serialNumber),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const SizedBox.shrink();
+                          }
+                          if (snapshot.hasData && snapshot.data != null) {
+                            return Text(
+                              'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
+                              style: const TextStyle(
+                                  color: Colors.grey, fontSize: 11),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
                       ),
                       // Visibility(
                       //   visible: request.finishServiceBy != null,
@@ -841,6 +885,7 @@ class IssueCard extends StatelessWidget {
     'POSTPONED': orange9501,
     'STAND_BY': orange9501,
     'RETURN_PRODUCT_STANDBY': orange9501,
+    'DAMAGE': red40000,
   };
 
   final statusOpposite = {
@@ -850,6 +895,7 @@ class IssueCard extends StatelessWidget {
     "POSTPONED": "Postponed",
     "SERVICED": "Serviced",
     "RETURNED_FROM_STORE": "Returned",
+    "DAMAGE": "Damage",
   };
 }
 
@@ -875,6 +921,7 @@ class SalesIssueListScreen extends StatelessWidget {
     'COMPLETED': 'assets/images/tick.png',
     'STAND_BY': 'assets/images/avg_pace.png',
     'RETURN_PRODUCT_STANDBY': 'assets/images/truck-return.png',
+    'DAMAGE': 'assets/images/pickupVan.png',
   };
   Widget _getDestinationScreen(int index, ServiceRequestSalesMan request) {
     switch (request.requestStatus) {
@@ -1028,37 +1075,53 @@ class SalesIssueListScreen extends StatelessWidget {
           // }
 
           return InkWell(
-            onTap: () {
+            onTap: () async {
               final servTech =
                   Provider.of<ServiceTechProvider>(context, listen: false);
+              final serviceReqPro = Provider.of<Servicerequestcontrollers>(
+                  context,
+                  listen: false);
 
-              // 1. Basic Info Print
+              // 1. Fetch the latest status from Firebase
+              final spareStatus = await serviceReqPro
+                  .checkSparePartsStatus(request.serviceRequestId);
+
               print("---------- Service Request Navigation ----------");
-              print("Request ID: ${request.serviceRequestId}");
-              print("Spare Status from Firebase: '${request.spareStatus}'");
+              print("Fetched Status: '$spareStatus'");
 
-              servTech.fetchSaleDate(request.serialNumber);
+              if (spareStatus == 'Pending' || spareStatus == 'Rejected') {
+                print("❌ Navigation Blocked: Status is $spareStatus");
 
-              // 2. Logic with Prints
-              if (request.spareStatus != null &&
-                  request.spareStatus!.isNotEmpty) {
-                print("✅ Status: Spare parts found. Disabling buttons.");
-                servTech.setIsSpareRequested(true);
-              } else {
-                print(
-                    "❌ Status: No spare parts requested yet. Buttons enabled.");
-                servTech.setIsSpareRequested(false);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content:
+                          Text('Spare parts $spareStatus. Cannot proceed.'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+                return; // Stop here, do not navigate
               }
 
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => _getDestinationScreen(index, request),
-                ),
-              ).then((_) {
-                print("🔄 Returned from details page. Resetting state...");
-                context.read<ServiceTechProvider>().resetSparePartsState();
-              });
+              print("✅ Navigation Allowed: Proceeding to destination.");
+
+              servTech.setIsSpareRequested(spareStatus.isNotEmpty);
+
+              await servTech.fetchSaleDate(request.serialNumber);
+
+              if (context.mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => _getDestinationScreen(index, request),
+                  ),
+                ).then((_) {
+                  if (context.mounted) {
+                    // context.read<ServiceTechProvider>().resetSparePartsState();
+                  }
+                });
+              }
             },
             child: SalesIssueCard(
               request: request,
@@ -1149,7 +1212,10 @@ class SalesIssueCard extends StatelessWidget {
                                             : request.requestStatus ==
                                                     "RETURN_PRODUCT_STANDBY"
                                                 ? orange9501.withOpacity(0.06)
-                                                : greenFCE6,
+                                                : request.requestStatus ==
+                                                        "DAMAGE"
+                                                    ? red40000.withOpacity(0.06)
+                                                    : greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(
@@ -1236,6 +1302,26 @@ class SalesIssueCard extends StatelessWidget {
                         formatDate(request.createdDate),
                         style:
                             const TextStyle(color: Colors.grey, fontSize: 12),
+                      ),
+                      const SizedBox(height: 4),
+                      FutureBuilder<DateTime?>(
+                        future: Provider.of<ServiceTechProvider>(context,
+                                listen: false)
+                            .fetchSaleDateAndReturn(request.serialNumber),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const SizedBox.shrink();
+                          }
+                          if (snapshot.hasData && snapshot.data != null) {
+                            return Text(
+                              'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
+                              style: const TextStyle(
+                                  color: Colors.grey, fontSize: 11),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
                       ),
                     ],
                   ),
@@ -1623,6 +1709,7 @@ class SalesIssueCard extends StatelessWidget {
     'POSTPONED': orange9501,
     'STAND_BY': orange9501,
     'RETURN_PRODUCT_STANDBY': orange9501,
+    'DAMAGE': red40000,
   };
 
   final statusOpposite = {
@@ -1632,6 +1719,7 @@ class SalesIssueCard extends StatelessWidget {
     "POSTPONED": "Postponed",
     "SERVICED": "Serviced",
     "RETURN": "Return",
+    "DAMAGE": "Damage",
   };
 }
 

@@ -699,7 +699,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                             ? null
                             : () {
                                 serTech.clearSparePartsSearch();
-                                serTech.resetSparePartsState();
+                                // serTech.resetSparePartsState();
                                 if (serTech.sparePartsList.isEmpty) {
                                   serTech.fetchSpareParts(context);
                                 }

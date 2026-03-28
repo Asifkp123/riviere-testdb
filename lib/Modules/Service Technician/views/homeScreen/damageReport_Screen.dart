@@ -37,6 +37,7 @@ class DamageReportScreenServiceTechnician extends StatelessWidget {
     'Serial Number',
     'Region',
     'Route',
+    'Type',
     'Customer Name',
     'Customer ID',
     'Complaint',
@@ -116,6 +117,10 @@ class DamageReportScreenServiceTechnician extends StatelessWidget {
                           color: black2129)),
                       DataCell(Text_Widget(
                           text: report.route,
+                          fontSize: font14,
+                          color: black2129)),
+                      DataCell(Text_Widget(
+                          text: report.productSaleType,
                           fontSize: font14,
                           color: black2129)),
                       DataCell(Text_Widget(
