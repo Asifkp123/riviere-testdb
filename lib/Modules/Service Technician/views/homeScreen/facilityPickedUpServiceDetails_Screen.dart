@@ -921,7 +921,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   ? null
                                   : () {
                                       serTech.clearSparePartsSearch();
-                                      serTech.resetSparePartsState();
+                                      // serTech.resetSparePartsState();
                                       if (serTech.sparePartsList.isEmpty) {
                                         serTech.fetchSpareParts(context);
                                       }
@@ -1292,7 +1292,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         return;
                       }
 
-                      if (serviceReqPro.isSparePartsRequested) {
+                      if (serviceReqPro.isSparePartsRequested) { 
                         final doc = await FirebaseFirestore.instance
                             .collection('SERVICE_REQUEST')
                             .doc(request.serviceRequestId)
