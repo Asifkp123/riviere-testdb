@@ -1984,7 +1984,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             data["ROUTE_NUMBER"] ?? "",
             data["BUILDING_LOCATION"] ?? "",
             data["LOCATION"] ?? "",
-            data["DELIVERY_DAY"] is List ? data["DELIVERY_DAY"] : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
+            data["DELIVERY_DAY"] is List
+                ? data["DELIVERY_DAY"]
+                : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
             latitude,
@@ -6866,138 +6868,139 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCus(
       String cusID) async {
     try {
-    errorMessage = '';
-    notifyListeners();
+      errorMessage = '';
+      notifyListeners();
 
-    // First, try to find the customer by CUSTOMER_ID
-    // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
+      // First, try to find the customer by CUSTOMER_ID
+      // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
 
-    // If no customer found by ID, try finding by phone number
-    // if (querySnapshot.docs.isEmpty) {
-    var querySnapshot = await db
-        .collection("CUSTOMERS")
-        .where("CUSTOMER_ID", isEqualTo: cusID)
-        .get();
-    // }
+      // If no customer found by ID, try finding by phone number
+      // if (querySnapshot.docs.isEmpty) {
+      var querySnapshot = await db
+          .collection("CUSTOMERS")
+          .where("CUSTOMER_ID", isEqualTo: cusID)
+          .get();
+      // }
 
-    if (querySnapshot.docs.isNotEmpty) {
-      Map<String, dynamic> data =
-          querySnapshot.docs.first.data() as Map<String, dynamic>;
-      customerDetailsForExistingCustomer = data;
+      if (querySnapshot.docs.isNotEmpty) {
+        Map<String, dynamic> data =
+            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        customerDetailsForExistingCustomer = data;
 
-      print(
-          "Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
+        print(
+            "Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
 
-      // Clear and fetch coupons from subcollection
-      couponData = {};
-      final customerId = data['CUSTOMER_ID']?.toString() ?? '';
-      couponData = await fetchCouponsForCustomer(customerId);
+        // Clear and fetch coupons from subcollection
+        couponData = {};
+        final customerId = data['CUSTOMER_ID']?.toString() ?? '';
+        couponData = await fetchCouponsForCustomer(customerId);
 
+        CustomerModel2 customer = CustomerModel2(
+          customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
+          customerName: data['CUSTOMER_NAME'] ?? '-',
+          bachelorStatus: data['BACHELOR'] ?? '-',
+          customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
 
-      CustomerModel2 customer = CustomerModel2(
-        customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
-        customerName: data['CUSTOMER_NAME'] ?? '-',
-        bachelorStatus: data['BACHELOR'] ?? '-',
-        customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
+          customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ??
+              data['CUSTOMER_WHATSAP']?.toString() ??
+              "",
 
-        customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ??
-            data['CUSTOMER_WHATSAP']?.toString() ??
-            "",
+          customerEmail: data['EMAIL'] ?? '-',
 
-        customerEmail: data['EMAIL'] ?? '-',
+          // 🔥 FIXED numeric conversions
+          customerLatitude: toDouble(data['LATITUDE']),
+          customerLongitude: toDouble(data['LONGITUDE']),
+          customerRequiredBottleCount: toNum(data['REQUIRED_BOTTLES']),
+          customerBottlePrice: toNum(data['BOTTLE_PRICE']),
+          addedByDateMillis: toNum(data['ADDED_BY_DATE_MILLIS']),
 
-        // 🔥 FIXED numeric conversions
-        customerLatitude: toDouble(data['LATITUDE']),
-        customerLongitude: toDouble(data['LONGITUDE']),
-        customerRequiredBottleCount: toNum(data['REQUIRED_BOTTLES']),
-        customerBottlePrice: toNum(data['BOTTLE_PRICE']),
-        addedByDateMillis: toNum(data['ADDED_BY_DATE_MILLIS']),
+          customerStreet: data['STREET_NAME'] ?? '-',
+          customerMainRoad: data['MAIN_ROAD'] ?? '-',
+          customerLandmark: data['LANDMARK'] ?? '-',
+          customerBuildingName: data['BUILDING_NAME'] ?? '-',
+          customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
+          customerRegion: data['REGION'] ?? '-',
+          customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
+          customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+          customerFloor: data['FLOOR']?.toString() ?? '-',
+          customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
+          customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
+          customerCurrentWeeklyConsumption:
+              data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? "0",
+          customerTypeOfDispenser:
+              data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
+          customerDndStatus: data['DND_STATUS'] ?? '-',
 
-        customerStreet: data['STREET_NAME'] ?? '-',
-        customerMainRoad: data['MAIN_ROAD'] ?? '-',
-        customerLandmark: data['LANDMARK'] ?? '-',
-        customerBuildingName: data['BUILDING_NAME'] ?? '-',
-        customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
-        customerRegion: data['REGION'] ?? '-',
-        customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
-        customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
-        customerFloor: data['FLOOR']?.toString() ?? '-',
-        customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
-        customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
-        customerCurrentWeeklyConsumption:
-            data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? "0",
-        customerTypeOfDispenser: data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
-        customerDndStatus: data['DND_STATUS'] ?? '-',
+          customerFollowupDate:
+              (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
+                  DateTime.now(),
 
-        customerFollowupDate:
-            (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          customerId: data['CUSTOMER_ID'],
+          customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
+          addedById: data['ADDED_BY_ID']?.toString() ?? '-',
+          addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
+          addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
+          addedByDate:
+              (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
+          customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
+        );
 
-        customerId: data['CUSTOMER_ID'],
-        customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
-        addedById: data['ADDED_BY_ID']?.toString() ?? '-',
-        addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
-        addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
-        addedByDate:
-            (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-        addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
-        customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
-      );
+        print(
+            "Customer found with IDadddddddd: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
 
-      print(
-          "Customer found with IDadddddddd: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
+        customerDataListForExistingCustomer.add(customer);
 
-      customerDataListForExistingCustomer.add(customer);
+        // ðŸ”½ Add to recentSearches
+        print("reached here1111");
 
-      // ðŸ”½ Add to recentSearches
-      print("reached here1111");
+        CustomerSearch search = CustomerSearch(
+            customer.customerId,
+            customer.customerName,
+            customer.customerMainNumber ?? "",
+            customer.customerRegion,
+            customer.customerMainRoad,
+            customer.customerBuildingName,
+            customer.customerBuildingNumber,
+            // Already a String
+            customer.customerRoute,
+            customer.customerFloor,
+            // Already a String
+            customer.customerRoomNo,
+            customer.customerDeliveryDay);
+        print("reached here");
 
-      CustomerSearch search = CustomerSearch(
-          customer.customerId,
-          customer.customerName,
-          customer.customerMainNumber ?? "",
-          customer.customerRegion,
-          customer.customerMainRoad,
-          customer.customerBuildingName,
-          customer.customerBuildingNumber,
-          // Already a String
-          customer.customerRoute,
-          customer.customerFloor,
-          // Already a String
-          customer.customerRoomNo,
-          customer.customerDeliveryDay);
-      print("reached here");
+        // Add to start of the list (most recent first)
+        recentSearches.insert(0, search);
 
-      // Add to start of the list (most recent first)
-      recentSearches.insert(0, search);
+        print(recentSearches.length.toString() +
+            "asdasdasdasaaaaaassdiuokjbuftydyd");
 
-      print(recentSearches.length.toString() +
-          "asdasdasdasaaaaaassdiuokjbuftydyd");
-
-      // Remove duplicates by CUSTOMER_ID (o  ptional)
+        // Remove duplicates by CUSTOMER_ID (o  ptional)
 // Remove duplicates by CUSTOMER_ID
-      final seen = <String>{};
-      recentSearches =
-          recentSearches.where((entry) => seen.add(entry.custId)).toList();
+        final seen = <String>{};
+        recentSearches =
+            recentSearches.where((entry) => seen.add(entry.custId)).toList();
 
-      // Keep only latest 3
-      if (recentSearches.length > 10) {
-        recentSearches = recentSearches.sublist(0, 10);
+        // Keep only latest 3
+        if (recentSearches.length > 10) {
+          recentSearches = recentSearches.sublist(0, 10);
+        }
+
+        // Save to shared prefs
+        await saveRecentSearches();
+
+        notifyListeners();
+      } else {
+        customerDetailsForExistingCustomer = null;
+        errorMessage = "Customer not found.";
+        notifyListeners();
+        return null;
       }
-
-      // Save to shared prefs
-      await saveRecentSearches();
-
-      notifyListeners();
-    } else {
-      customerDetailsForExistingCustomer = null;
-      errorMessage = "Customer not found.";
-      notifyListeners();
-      return null;
-    }
-    }
-    catch (e) {
+    } catch (e) {
       errorMessage = "Unable to fetch customer details: ${e.toString()}";
-      print("Unable to fetch the customerDetailssssssssssssssssssss: ${e.toString()}");
+      print(
+          "Unable to fetch the customerDetailssssssssssssssssssss: ${e.toString()}");
       notifyListeners();
       return null; // Return null on error
     }
@@ -10351,7 +10354,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           formattedTime,
           map["BUILDING_NAME"] ?? "-",
           map["CUSTOMER_CATEGORY"] ?? "-",
-          map["DELIVARY_DAY"] is List ? map["DELIVARY_DAY"] : (map["DELIVARY_DAY"] != null ? [map["DELIVARY_DAY"]] : []),
+          map["DELIVARY_DAY"] is List
+              ? map["DELIVARY_DAY"]
+              : (map["DELIVARY_DAY"] != null ? [map["DELIVARY_DAY"]] : []),
           map["FLOOR"] ?? "-",
           map["ROOM_NUMBER"] ?? "-",
           formattedVacationFromDate,
@@ -10361,7 +10366,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
           List<String>.from(map["DELIVERY_DAYS"] ?? []),
 
-          map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
+          map["DELIVERY_DAY"] is List
+              ? map["DELIVERY_DAY"]
+              : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
           map["DSR_IN_SHIFT"] ?? "-",
           map["LAND_MARK"] ?? "-",
           shiftedDate,
@@ -10448,7 +10455,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ?? "-",
           map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
           map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
-          map["ADDED_BY_SERVICE_DAY"] is List ? map["ADDED_BY_SERVICE_DAY"] : (map["ADDED_BY_SERVICE_DAY"] != null ? [map["ADDED_BY_SERVICE_DAY"]] : []),
+          map["ADDED_BY_SERVICE_DAY"] is List
+              ? map["ADDED_BY_SERVICE_DAY"]
+              : (map["ADDED_BY_SERVICE_DAY"] != null
+                  ? [map["ADDED_BY_SERVICE_DAY"]]
+                  : []),
           map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
           map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
@@ -13431,7 +13442,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
-        'ASSIGNED_ROUTE': selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
+        'ASSIGNED_ROUTE':
+            selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
 
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
@@ -13974,7 +13986,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
       };
 
-      // Handle image upload to Firebase Storage
+      // Handle image upload to Firebase Storage 
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
       }
@@ -13998,8 +14010,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .get();
 
       for (var doc in sparePartsSnapshot.docs) {
-        Map<String, dynamic> productData = Map.from(doc.data() as Map<String, dynamic>)
-          ..remove("PRODUCT_PRICE");
+        Map<String, dynamic> productData =
+            Map.from(doc.data() as Map<String, dynamic>)
+              ..remove("PRODUCT_PRICE");
 
         await db
             .collection("SERVICE_REQUEST")
@@ -14549,7 +14562,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             String jobRollTitle = data['JOBROLL_TITLE'].toString();
             // Filter for only "Customer Care"
             if (jobRollTitle == "Customer Care" ||
-                jobRollTitle == "Sales Manager" ) {
+                jobRollTitle == "Sales Manager") {
               JobRolls jobRoll = JobRolls(
                 isJobRollSelected: false,
                 jobRollID: data['JOBROLL_ID'].toString(),
@@ -14930,7 +14943,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerType: data['CUSTOMER_CATEGORY'] ?? '',
             status: data['CUSTOMER_STATUS'] ?? '',
             addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
-            serviceDay: data['DELIVERY_DAY'] is List ? data['DELIVERY_DAY'] : (data['DELIVERY_DAY'] != null ? [data['DELIVERY_DAY']] : []),
+            serviceDay: data['DELIVERY_DAY'] is List
+                ? data['DELIVERY_DAY']
+                : (data['DELIVERY_DAY'] != null ? [data['DELIVERY_DAY']] : []),
             mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
             dsrBottleCount: _toInt(data['DSR_BOTTLES']),
             followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
@@ -17513,9 +17528,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'FORWARDED_BY_NAME': forwardedByName,
       'ROLE': selectedRole,
       'ASSIGNED_TO': selectedRole,
-      'ASSIGNED_STAFF_ID': selectedRole == 'Route' ? [] : selectedAgents.map((a) => a.agentID).toList(),
-      "ASSIGNED_STAFF_NAME": selectedRole == 'Route' ? [] : selectedAgents.map((a) => a.agentName).toList(),
-      'ASSIGNED_ROUTE': selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
+      'ASSIGNED_STAFF_ID': selectedRole == 'Route'
+          ? []
+          : selectedAgents.map((a) => a.agentID).toList(),
+      "ASSIGNED_STAFF_NAME": selectedRole == 'Route'
+          ? []
+          : selectedAgents.map((a) => a.agentName).toList(),
+      'ASSIGNED_ROUTE':
+          selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
 
       // 'ASSIGNED_ROUTE': routeId,
       'CREATED_AT': FieldValue.serverTimestamp(),
@@ -17552,7 +17572,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     ticketData['ORDERED_PRODUCTS'] =
         convertProductsToMap(selectedProductsForCC);
-
 
     // Always save all shift details, even if empty (set to "" or 0)
     ticketData['SHIFTED_STREET_NAME'] =
@@ -17761,7 +17780,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // SHIFTED_ROUTE (always set, even if empty)
       // SHIFTED_ROUTE (always set, even if empty)
       updatedData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
-      updatedData['ASSIGNED_ROUTE'] = selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '';
+      updatedData['ASSIGNED_ROUTE'] =
+          selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '';
 
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);
@@ -20258,14 +20278,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String customerId, {
     DateTime? fromDate,
     DateTime? toDate,
-       bool  isInitial=false,
+    bool isInitial = false,
   }) async {
-
-    DateTime? initialDate=fromDate;
-    DateTime? endDate=toDate;
-    if(isInitial){
-      initialDate=DateTime.now().subtract(const Duration(days: 180));
-      endDate=DateTime.now();
+    DateTime? initialDate = fromDate;
+    DateTime? endDate = toDate;
+    if (isInitial) {
+      initialDate = DateTime.now().subtract(const Duration(days: 180));
+      endDate = DateTime.now();
     }
     print("entered fetchInitialConsumptionHistory");
     consumptionList.clear();
@@ -21734,7 +21753,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
       floorController.text = data["FLOOR"] ?? "";
       roomController.text = data["ROOM_NUMBER"] ?? "";
-      _selectedDeliveryDays = data["DELIVERY_DAY"] is List ? List<String>.from(data["DELIVERY_DAY"]) : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"].toString()] : []);
+      _selectedDeliveryDays = data["DELIVERY_DAY"] is List
+          ? List<String>.from(data["DELIVERY_DAY"])
+          : (data["DELIVERY_DAY"] != null
+              ? [data["DELIVERY_DAY"].toString()]
+              : []);
       customerDeliveryDayNameController.text = _selectedDeliveryDays.join(', ');
       landMarkController.text = data["LAND_MARK"] ?? "";
       currentSupplierController.text = data["CURRENT_SUPPLIER"] ?? "";
@@ -23441,13 +23464,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       "sunday": DateTime.sunday,
     };
 
-    List<String> days = serviceDayString.split(",")
+    List<String> days = serviceDayString
+        .split(",")
         .map((e) => e.trim().toLowerCase())
         .where((e) => e.isNotEmpty)
         .toList();
-        
+
     if (days.isEmpty) return "-";
-    
+
     DateTime now = DateTime.now();
     // Use reset time to compare only dates
     DateTime today = DateTime(now.year, now.month, now.day);

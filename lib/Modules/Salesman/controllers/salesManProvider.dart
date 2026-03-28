@@ -8608,7 +8608,8 @@ class SalesManProvider extends ChangeNotifier {
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData}) async {
+      TicketModelSm? ticketData})
+  async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
@@ -12751,6 +12752,25 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   List<CouponDetailsModel> couponsDataList = [];
+
+  Future<double> fetchCoolerPrice(String regionId) async {
+    try {
+      final productDoc =
+          await db.collection("PRODUCTS").doc("1774249286458").get();
+      if (productDoc.exists) {
+        final data = productDoc.data();
+        if (data != null &&
+            data["PRODUCT_PRICE"] != null &&
+            data["PRODUCT_PRICE"][regionId] != null) {
+          return (data["PRODUCT_PRICE"][regionId]["PRICE"] ?? 0).toDouble();
+        }
+      }
+    } catch (e) {
+      print("Error fetching cooler price: $e");
+    }
+    return 0.0;
+  }
+
   fetchCoupons(String regionId) async {
     print(regionId);
     print("regionId");
@@ -12766,17 +12786,23 @@ class SalesManProvider extends ChangeNotifier {
 
       for (var element in query.docs) {
         Map<dynamic, dynamic> map = element.data();
+        String couponName = map["NAME"] ?? "";
+        double couponPrice = (map["COUPON_PRICE"] ?? 0).toDouble();
+
+        if (couponName.toLowerCase().contains("cooler") && couponPrice == 0) {
+          couponPrice = await fetchCoolerPrice(regionId);
+        }
 
         couponsDataList.add(CouponDetailsModel(
           map["COUPON_ID"] ?? "",
           map["COUPON_IMAGE"] ?? "",
-          map["NAME"] ?? "",
+          couponName,
           map["SYMBOL"] ?? "",
           map["REGION"] ?? "",
           map["REGION_ID"] ?? "",
           map["DESCRIPTION"] ?? "",
           false,
-          map["COUPON_PRICE"] ?? 0,
+          couponPrice,
           map["COUPON_OFFER_PRICE"] ?? 0,
           map["BOTTLE_COUNT"] ?? 0,
           map["LEAF_COUNT"] ?? 0,
@@ -12858,16 +12884,31 @@ class SalesManProvider extends ChangeNotifier {
 
           if (map["COUPON_ID"] != null &&
               map["COUPON_ID"].toString().isNotEmpty) {
+            String couponName = map["NAME"] ?? "";
+            double couponPrice = (map["COUPON_PRICE"] ?? 0).toDouble();
+            String regionId = map["REGION_ID"] ?? "";
+
+            if (couponName.toLowerCase().contains("cooler") &&
+                couponPrice == 0) {
+              if (regionId.isEmpty) {
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                regionId = prefs.getString('regionId') ?? "";
+              }
+              if (regionId.isNotEmpty) {
+                couponPrice = await fetchCoolerPrice(regionId);
+              }
+            }
+
             couponsDataList.add(CouponDetailsModel(
               map["COUPON_ID"] ?? "",
               map["COUPON_IMAGE"] ?? "",
-              map["NAME"] ?? "",
+              couponName,
               map["SYMBOL"] ?? "",
               map["REGION"] ?? "",
               map["REGION_ID"] ?? "",
               map["DESCRIPTION"] ?? "",
               false,
-              map["COUPON_PRICE"] ?? 0,
+              couponPrice,
               map["COUPON_OFFER_PRICE"] ?? 0,
               map["BOTTLE_COUNT"] ?? 0,
               map["LEAF_COUNT"] ?? 0,
@@ -14081,8 +14122,10 @@ class SalesManProvider extends ChangeNotifier {
       String taskId,
       String fromWhere,
       String agreementType,
-      ServiceProductModel products) async {
+      ServiceProductModel products)
+  async {
     print("customerDasdsdsdsdsdta ${customerData.customerName}");
+    print("FROMMMDMDMDMDMDMDMD ${fromWhere}");
     final userData = await getUserData();
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
@@ -14106,17 +14149,28 @@ class SalesManProvider extends ChangeNotifier {
     int baseTime = DateTime.now().millisecondsSinceEpoch;
     Map<String, dynamic> productMap = {};
     if (fromWhere == "SERVICE_REQUEST") {
+      // productMap = {
+      //   'AGREEMENT_TYPE': agreementType,
+      //   'BILL_ID': "${userData["route"] ?? ""}_$key",
+      //   'PRODUCT_ID': products.productId,
+      //   'NAME': products.productName,
+      //   // 'IMAGE_URL': products.productImage,
+      //   'PRICE': 0,
+      //   'QUANTITY': 1,
+      //   'PLAN': products.plans,
+      //   'CATEGORY': products.productCategory,
+      //   'RETURN_PRODUCT_ID': products.returnProductId,
+      // };
       productMap = {
         'AGREEMENT_TYPE': agreementType,
         'BILL_ID': "${userData["route"] ?? ""}_$key",
-        'PRODUCT_ID': products.productId,
-        'NAME': products.productName,
-        // 'IMAGE_URL': products.productImage,
+        'PRODUCT_ID': "1774590579153",
+        'NAME': "Service Cooler",
         'PRICE': 0,
         'QUANTITY': 1,
         'PLAN': products.plans,
-        'CATEGORY': products.productCategory,
-        'RETURN_PRODUCT_ID': products.returnProductId,
+        'CATEGORY': "Service",
+        'RETURN_PRODUCT_ID': "1774590579153",
       };
       String productKey = "${baseTime}_$index";
       returnProductsMap[productKey] = productMap;

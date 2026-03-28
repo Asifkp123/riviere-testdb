@@ -260,7 +260,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final region = prefs.getString('region') ?? "Unknown";
       final regionId = prefs.getString('regionId') ?? "Unknown";
       Map<String, dynamic> serviceRequestMap = {
-        "image": serviceProductImage,
+        // "image": serviceProductImage,
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
