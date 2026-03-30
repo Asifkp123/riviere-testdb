@@ -12449,8 +12449,7 @@ class SalesManProvider extends ChangeNotifier {
           for (var entry in productsMap.entries) {
             final productData = entry.value as Map<String, dynamic>;
             final String productId = productData['PRODUCT_ID'] ?? '';
-            final String returnProductId =
-                productData['RETURN_PRODUCT_ID'] ?? '';
+            final String returnProductId = productData['RETURN_PRODUCT_ID'] ?? '';
             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
             final int quantity = ((productData['QUANTITY'] is int)
                 ? productData['QUANTITY']
