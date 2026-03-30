@@ -163,7 +163,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
 
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     await salesExecutivePro
-                        .fetchPetBottlesAndAccessories(customerDetailsModel.regionId);
+                        .fetchPetBottlesAndAccessories(customerDetailsModel.region);
                     salesmanPro.fetchPetBottlesAndTissue();
                     salesmanPro.clearProducts();
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -496,7 +496,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   log("Start showOtherProducts");
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   await salesExecutivePro
-                      .fetchPetBottlesAndAccessories(customerDetailsModel.regionId);
+                      .fetchPetBottlesAndAccessories(customerDetailsModel.region);
                   salesmanPro.fetchPetBottlesAndTissue();
                   log("Start getFiveGallonProductId 2");
                   await salesmanPro.getFiveGallonProductId();
@@ -728,7 +728,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesExecutivePro.clearCouponQRVariables();
             salesExecutivePro.clearQrControllers();
             await salesExecutivePro
-                .fetchPetBottlesAndAccessories(customerDetailsModel.regionId);
+                .fetchPetBottlesAndAccessories(customerDetailsModel.region);
             salesmanPro.fetchPetBottlesAndTissue();
             log("Start getFiveGallonProductId");
             await salesmanPro.getFiveGallonProductId();

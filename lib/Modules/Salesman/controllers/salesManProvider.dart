@@ -5503,9 +5503,11 @@ class SalesManProvider extends ChangeNotifier {
             (total, product) => total + (product.price * product.salesCount));
     log("5.1.16: productTotal = $productTotal");
 
-    double couponProductsTotal = couponsDataList
-        .where((e) => e.isSelected)
-        .fold(0.0, (total, product) => total + product.couponPrice);
+    double couponProductsTotal = 0.0;
+    for (var coupon in couponsDataList.where((e) => e.isSelected)) {
+      print("DEBUG GRAND TOTAL: Selected Coupon: ${coupon.couponName}, Price: ${coupon.couponPrice}");
+      couponProductsTotal += coupon.couponPrice;
+    }
     log("5.1.17: couponProductsTotal = $couponProductsTotal");
 
     // ---------------------------------------------
@@ -12753,20 +12755,42 @@ class SalesManProvider extends ChangeNotifier {
 
   List<CouponDetailsModel> couponsDataList = [];
 
-  Future<double> fetchCoolerPrice(String regionId) async {
+  Future<double> fetchCoolerPrice(String regionName) async {
+    print("DEBUG: fetchCoolerPrice called for regionName: $regionName");
     try {
       final productDoc =
           await db.collection("PRODUCTS").doc("1774249286458").get();
       if (productDoc.exists) {
         final data = productDoc.data();
-        if (data != null &&
-            data["PRODUCT_PRICE"] != null &&
-            data["PRODUCT_PRICE"][regionId] != null) {
-          return (data["PRODUCT_PRICE"][regionId]["PRICE"] ?? 0).toDouble();
+        print("DEBUG: Cooler Product Data found for ${productDoc.id}");
+        if (data != null && data["PRODUCT_PRICE"] != null) {
+          var priceMap = data["PRODUCT_PRICE"];
+
+          // Try direct match
+          if (priceMap[regionName] != null) {
+            double price = (priceMap[regionName]["PRICE"] ?? 0).toDouble();
+            print("DEBUG: Fetched price for region $regionName: $price");
+            return price;
+          }
+
+          // Fallback: search keys case-insensitively or with trim
+          String normRegion = regionName.toLowerCase().trim();
+          for (var key in priceMap.keys) {
+            if (key.toString().toLowerCase().trim() == normRegion) {
+              double price = (priceMap[key]["PRICE"] ?? 0).toDouble();
+              print("DEBUG: Fetched price for region $key (matched from $regionName): $price");
+              return price;
+            }
+          }
+          print("DEBUG: Price for region $regionName not found in product data. Available keys: ${priceMap.keys}");
+        } else {
+          print("DEBUG: PRODUCT_PRICE null or not found in product data");
         }
+      } else {
+        print("DEBUG: Cooler product document 1774249286458 does not exist");
       }
     } catch (e) {
-      print("Error fetching cooler price: $e");
+      print("DEBUG: Error fetching cooler price: $e");
     }
     return 0.0;
   }
@@ -12788,9 +12812,18 @@ class SalesManProvider extends ChangeNotifier {
         Map<dynamic, dynamic> map = element.data();
         String couponName = map["NAME"] ?? "";
         double couponPrice = (map["COUPON_PRICE"] ?? 0).toDouble();
+        String currentRegionName = map["REGION"]?.toString() ?? "";
+
+        if (currentRegionName.isEmpty) {
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          currentRegionName = prefs.getString('region') ?? "";
+        }
+
+        print("DEBUG: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $currentRegionName");
 
         if (couponName.toLowerCase().contains("cooler") && couponPrice == 0) {
-          couponPrice = await fetchCoolerPrice(regionId);
+          print("DEBUG: Cooler coupon detected with 0 price, fetching correct price for $currentRegionName...");
+          couponPrice = await fetchCoolerPrice(currentRegionName);
         }
 
         couponsDataList.add(CouponDetailsModel(
@@ -12886,18 +12919,27 @@ class SalesManProvider extends ChangeNotifier {
               map["COUPON_ID"].toString().isNotEmpty) {
             String couponName = map["NAME"] ?? "";
             double couponPrice = (map["COUPON_PRICE"] ?? 0).toDouble();
-            String regionId = map["REGION_ID"] ?? "";
+            String regionName = map["REGION"]?.toString() ?? "";
+
+            print("DEBUG STAFF: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $regionName");
 
             if (couponName.toLowerCase().contains("cooler") &&
                 couponPrice == 0) {
-              if (regionId.isEmpty) {
+              if (regionName.isEmpty ||
+                  RegExp(r'^[0-9]+$').hasMatch(regionName)) {
+                print("DEBUG STAFF: Region name is missing or is an ID ($regionName), fetching from prefs...");
                 SharedPreferences prefs = await SharedPreferences.getInstance();
-                regionId = prefs.getString('regionId') ?? "";
+                regionName = prefs.getString('region') ?? "";
+                print("DEBUG STAFF: Region from prefs: $regionName");
               }
-              if (regionId.isNotEmpty) {
-                couponPrice = await fetchCoolerPrice(regionId);
+              if (regionName.isNotEmpty) {
+                couponPrice = await fetchCoolerPrice(regionName);
+              } else {
+                print("DEBUG STAFF: Region name still empty, cannot fetch cooler price");
               }
             }
+            print(couponPrice);
+            print("couponPrice");
 
             couponsDataList.add(CouponDetailsModel(
               map["COUPON_ID"] ?? "",
