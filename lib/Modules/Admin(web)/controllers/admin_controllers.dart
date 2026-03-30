@@ -3224,7 +3224,11 @@ class AdminProvider with ChangeNotifier {
       return regionRoutes;
     }
   }
-
+  void setSelectedRegionReport(String value) {
+    _selectedRegions = value;
+    selectedBuildRoute = ''; // reset route
+    notifyListeners();
+  }
   Future<void> fetchInitialLocations({String? region, String? route}) async {
     isLoadingLocations = true;
     notifyListeners();
@@ -3238,14 +3242,14 @@ class AdminProvider with ChangeNotifier {
       // .limit(locationPageSize);
 
       // ✅ REGION FILTER
-      if (regionName.isNotEmpty && regionName != "All") {
+      if (regionName.isNotEmpty&& regionName != "All") {
         query = query.where("LOCATION_REGION", isEqualTo: regionName.trim());
         countQuery =
             countQuery.where("LOCATION_REGION", isEqualTo: regionName.trim());
       }
 
       // ✅ ROUTE FILTER (only apply if user actually selected one)
-      if (routeNo.isNotEmpty && routeNo != "All") {
+      if (routeNo.isNotEmpty&& routeNo != "All") {
         query = query.where("LOCATION_ROUTE", isEqualTo: routeNo.trim());
         countQuery =
             countQuery.where("LOCATION_ROUTE", isEqualTo: routeNo.trim());
@@ -3408,10 +3412,10 @@ class AdminProvider with ChangeNotifier {
   void resetSelection() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
-
-    searchLocations();
-    fetchInitialLocations(region: '', route: selectedBuildRoute);
     notifyListeners();
+    // searchLocations();
+    // fetchInitialLocations(region: '', route: selectedBuildRoute);
+
     // selectedRoute = ""; // Reset selected route to empty
     // filteredRoutes = [];
 
@@ -7052,6 +7056,7 @@ class AdminProvider with ChangeNotifier {
   void clearDsrClearanceFilters() {
     dsrClearanceSearchQuery.clear();
     selectedRegionForDSR = "All";
+    selectedRegionNameForDSR="All";
     _toDate = null;
     _fromDate = null;
     selectedDsrStatus = "REQUESTED";
