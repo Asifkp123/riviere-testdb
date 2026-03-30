@@ -113,7 +113,7 @@ class AddRoutesScreen extends StatelessWidget {
                                   padding: const EdgeInsets.all(10.0),
                                   child: Text(region.regionName,
                                       style: TextStyle(
-                                          fontSize: 14,fontWeight: wt400, color: Colors.black)),
+                                          fontSize: 12,fontWeight: wt400, color: Colors.black)),
                                 ),
                               );
                             }).toList(),

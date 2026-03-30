@@ -9,7 +9,9 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/updateAgreement/update_agreements_listing_screen.dart';
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../models/adminModels.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 
 class UpdateAgreementScreen extends StatelessWidget {
   final String adminName;
@@ -457,58 +459,96 @@ Widget buildFiltersRow(BuildContext context) {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ...regions.map((region) {
-              final isSelected = dbProvider.selectedCityForUpdate ==
-                  region.regionName;
-              return ChoiceChip(
-                showCheckmark: false,
-                padding: const EdgeInsets.all(11),
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      region.regionName,
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        color: isSelected
-                            ? clFFFFFF
-                            : (region.regionName == "All"
-                            ? black1111
-                            : grey5454),
-                      ),
-                    ),
-                  ],
-                ),
-                selected: isSelected,
-                onSelected: (_) async {
-                  dbProvider.setSelectedCityForUpdate(region.regionName);
-                  await dbProvider.fetchInitialUpdatedCustomersReport(
-                    regionQuery:
-                    region.regionName == "All" ? null : region.regionName,
-                    routeNumber:
-                    dbProvider.selectedRouteNoForUpdate != "Route"
-                        ? dbProvider.selectedRouteNoForUpdate
-                        : null,
-                    queryText: dbProvider.searchUpdatedCustomerController.text,
-                    customerTypeQuery:
-                    dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
-                        ? dbProvider.selectedCustomerTypeForUpdate
-                        : null,
-                  );
+            // ...regions.map((region) {
+            //   final isSelected = dbProvider.selectedCityForUpdate ==
+            //       region.regionName;
+            //   return ChoiceChip(
+            //     showCheckmark: false,
+            //     padding: const EdgeInsets.all(11),
+            //     label: Row(
+            //       mainAxisSize: MainAxisSize.min,
+            //       children: [
+            //         Text(
+            //           region.regionName,
+            //           style: GoogleFonts.poppins(
+            //             fontSize: 14,
+            //             color: isSelected
+            //                 ? clFFFFFF
+            //                 : (region.regionName == "All"
+            //                 ? black1111
+            //                 : grey5454),
+            //           ),
+            //         ),
+            //       ],
+            //     ),
+            //     selected: isSelected,
+            //     onSelected: (_) async {
+            //       dbProvider.setSelectedCityForUpdate(region.regionName);
+            //       await dbProvider.fetchInitialUpdatedCustomersReport(
+            //         regionQuery:
+            //         region.regionName == "All" ? null : region.regionName,
+            //         routeNumber:
+            //         dbProvider.selectedRouteNoForUpdate != "Route"
+            //             ? dbProvider.selectedRouteNoForUpdate
+            //             : null,
+            //         queryText: dbProvider.searchUpdatedCustomerController.text,
+            //         customerTypeQuery:
+            //         dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
+            //             ? dbProvider.selectedCustomerTypeForUpdate
+            //             : null,
+            //       );
+            //     },
+            //     selectedColor: const Color(0xff2C3F9D),
+            //     backgroundColor: clFFFFFF,
+            //     elevation: 4,
+            //     shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
+            //     shape: RoundedRectangleBorder(
+            //       borderRadius: BorderRadius.circular(30),
+            //       side: BorderSide(
+            //         width: 1,
+            //         color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
+            //       ),
+            //     ),
+            //   );
+            // }).toList(),
+            SizedBox(
+              width: 250,
+              height: 45,
+              child: CustomDropdownWidget(
+                title: '',
+                height: 45,
+                showTitle: false,
+                borderColor: grey9B9B,
+                borderRadius: 30,
+                width: 250,
+                label: 'Select Region',
+                textColor: grey5454,
+                fontSize: 12,
+                fontWeight: wt400,
+                selectedValue:
+                dbProvider.selectedCityForUpdate,
+                onChanged: (val) async {
+                  dbProvider.setSelectedCityForUpdate(val!);
+                        await dbProvider.fetchInitialUpdatedCustomersReport(
+                          regionQuery:
+                         val == "All" ? null : val,
+                          routeNumber:
+                          dbProvider.selectedRouteNoForUpdate != "Route"
+                              ? dbProvider.selectedRouteNoForUpdate
+                              : null,
+                          queryText: dbProvider.searchUpdatedCustomerController.text,
+                          customerTypeQuery:
+                          dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
+                              ? dbProvider.selectedCustomerTypeForUpdate
+                              : null,
+                        );
                 },
-                selectedColor: const Color(0xff2C3F9D),
-                backgroundColor: clFFFFFF,
-                elevation: 4,
-                shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  side: BorderSide(
-                    width: 1,
-                    color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-                  ),
-                ),
-              );
-            }).toList(),
+                items:regions
+                    .map((e) => e.regionName ?? '')
+                    .toList(),
+                showShadow: true,
+              ),
+            ),
             CustomDropdownButton(
               height: 45,
               width: 185,
