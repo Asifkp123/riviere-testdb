@@ -3552,38 +3552,25 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Map<String, int> _selectedSparePartsQty = {};
-  // Future<void> loadSavedSpareParts(String serviceRequestId) async {
-  //   try {
-  //     final doc = await FirebaseFirestore.instance
-  //         .collection('SERVICE_REQUEST')
-  //         .doc(serviceRequestId)
-  //         .get();
+// Add this field
+  bool _isSparePartsApproved = false;
+  bool get isSparePartsApproved => _isSparePartsApproved;
 
-  //     final sparePartsList = List<Map<String, dynamic>>.from(
-  //       doc.data()?['SPARE_PARTS_LIST'] ?? [],
-  //     );
+  void setSparePartsApproved(bool value) {
+    _isSparePartsApproved = value;
+    notifyListeners();
+  }
 
-  //     if (sparePartsList.isEmpty) return;
+  bool _isSparePartsRequested = false;
 
-  //     // sparePartsList → _selectedSparePartsQty populate
-  //     final Map<String, int> loadedQty = {};
-  //     for (final part in sparePartsList) {
-  //       final productId = part['PRODUCT_ID'] as String? ?? '';
-  //       final qty = part['REQUESTED_QUANTITY'] as int? ?? 0;
-  //       if (productId.isNotEmpty && qty > 0) {
-  //         loadedQty[productId] = qty;
-  //       }
-  //     }
-
-  //     _selectedSparePartsQty = loadedQty;
-  //     notifyListeners();
-  //     print("✅ Pre-loaded spare parts: ${loadedQty.length}");
-  //   } catch (e) {
-  //     print("❌ loadSavedSpareParts error: $e");
-  //   }
-  // }
+  void setIsSparePartsRequested(bool value) {
+    _isSparePartsRequested = value;
+    notifyListeners();
+  }
 }
+
+// bool _isSparePartsRequested = false;
+// bool get isSparePartsRequested => _isSparePartsRequested;
 
 // Add this extension at the top of your file if not already present
 extension StringExtension on String {
