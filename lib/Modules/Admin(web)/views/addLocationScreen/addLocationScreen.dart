@@ -135,18 +135,16 @@ class AddLocationScreen extends StatelessWidget {
                       width: 250,
                       label: 'Select Region',
                       textColor: grey5454,
-                      fontSize: 16,
+                      fontSize: 12,
                       fontWeight: wt400,
                       selectedValue:
                       values.selectedRegions,
                       onChanged: (val) async {
-
-                        if(values.selectedRegions=="All"){
-                          values.selectedRoute='';
+                        values.setSelectedRegionReport(val!);
+                        if(val=="All"){
                           values.fetchInitialLocations();
                         }else{
-                          values.selectedRoute='';
-                          values.fetchInitialLocations(region: val);
+                          values.fetchInitialLocations(region: val,route:values.selectedBuildRoute );
 
                         }
                       },
@@ -161,42 +159,39 @@ class AddLocationScreen extends StatelessWidget {
                   /// ROUTE DROPDOWN
                   SizedBox(
                     width:200,
-                    child: Consumer<AdminProvider>(
-                        builder: (context1, rValue, child) {
-                          return SizedBox(
+                    child: SizedBox(
+                      width: 200,
+                      child: Consumer<AdminProvider>(
+                        builder: (context1, adminProvider, child) {
+                          // final routes = rValue
+                          //     .getRouteNumbers(
+                          //         context1, rValue.selectedRegions)
+                          //     .toSet()
+                          //     .toList();
+                          return  CustomDropdownButton(
                             width: 200,
-                            child: Consumer<AdminProvider>(
-                              builder: (context1, adminProvider, child) {
-                                // final routes = rValue
-                                //     .getRouteNumbers(
-                                //         context1, rValue.selectedRegions)
-                                //     .toSet()
-                                //     .toList();
-                                return  CustomDropdownButton(
-                                  width: 200,
-                                  key: ValueKey(adminProvider
-                                      .selectedRegions),
-                                  initialValue: adminProvider.selectedBuildRoute,
-                                  onChanged: (v) => adminProvider
-                                      .setSelectedBuildRoute(
-                                      v ?? 'Route'),
-                                  hintText:"Select Routes",
-                                  options: adminProvider.getRouteNumbers(
-                                      context,
-                                      adminProvider
-                                          .selectedRegions),
-                                  onSelected: (String? selection) {
-                                    if (selection != null) {
-                                      adminProvider
-                                          .setSelectedLocationRoutes(
-                                          selection,adminProvider.selectedRegions);
-                                    }
-                                  },
-                                );
-                              },
-                            ),
+                            key: ValueKey(adminProvider
+                                .selectedRegions),
+                            initialValue: adminProvider.selectedBuildRoute,
+                            onChanged: (v) => adminProvider
+                                .setSelectedBuildRoute(
+                                v ?? 'Route'),
+                            hintText:"Select Routes",
+                            options: adminProvider.getRouteNumbers(
+                                context,
+                                adminProvider
+                                    .selectedRegions),
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                adminProvider
+                                    .setSelectedLocationRoutes(
+                                    selection,adminProvider.selectedRegions);
+                              }
+                            },
                           );
-                        }),
+                        },
+                      ),
+                    ),
                   ),
                   // SizedBox(
                   //   width: 200,
@@ -241,6 +236,8 @@ class AddLocationScreen extends StatelessWidget {
                     onTap: () {
                       print("Tapped on the reset button ");
                       values.resetSelection();
+                     values. searchLocations();
+                      values.fetchInitialLocations(region: '', route:values. selectedBuildRoute);
                     },
                     child: Container(
                       height: 45,
