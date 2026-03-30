@@ -13,6 +13,7 @@ import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
 import '../../../Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 
 class PhoneOrdersHomeForAdmin extends StatelessWidget {
   const PhoneOrdersHomeForAdmin({super.key});
@@ -157,86 +158,114 @@ class FiltersContainer extends StatelessWidget {
         children: [
           Row(
             children: [
+              // Expanded(
+              //   flex: 2,
+              //   child: RegionFilterBar(
+              //     width: width,
+              //     adminCtrl: adminCtrl,
+              //   ),
+              // ),
               Expanded(
-                flex: 2,
-                child: RegionFilterBar(
-                  width: width,
-                  adminCtrl: adminCtrl,
+                child: SizedBox(
+                  // width: 250,
+                  height: 44,
+                  child: CustomDropdownWidget(
+                    title: '',
+                    height: 44,
+                    showTitle: false,
+                    borderColor: grey9B9B,
+                    borderRadius: 30,
+                    // width: 250,
+                    label: 'Select Region',
+                    textColor: grey5454,
+                    fontSize: 16,
+                    fontWeight: wt400,
+                    selectedValue:
+                    adminCtrl.selectedRegionNameForDSR,
+                    onChanged: (val) async {
+                      final selectedRegion = adminCtrl.allRegionsList.firstWhere(
+                            (e) => e.regionName == val,
+                      );
+                      adminCtrl.setSelectedRegionForDSR(selectedRegion.regionID);
+                      adminCtrl.setSelectedRegionNameForDSR(selectedRegion.regionName);
+
+                    },
+                    items:adminCtrl.allRegionsList
+                        .map((e) => e.regionName ?? '')
+                        .toList(),
+                    showShadow: true,
+                  ),
                 ),
               ),
-              sizedBoxWT5,
+              sizedBoxWT10,
+              // Consumer<AdminProvider>(
+              //   builder: (context,adPro,_) {
+              //     return CustomDropdownButton(
+              //       width: 90,
+              //       height: 44,
+              //       key: ValueKey(adPro
+              //           .selectedRegionNameForDSR),
+              //       initialValue: adPro.selectedRouteNoForReport,
+              //       onChanged: (v) => adPro
+              //           .setSelectedRouteForCustomerReport(
+              //           v ?? 'Route'),
+              //       hintText: "Route",
+              //       options: adPro.getRoutesByRegion(
+              //           context,
+              //           adPro
+              //               .selectedRegionNameForDSR),
+              //       onSelected: (String? selection) {
+              //         if (selection != null) {
+              //           adPro
+              //               .setSelectedRouteForCustomerReport(
+              //               selection);
+              //         }
+              //       },
+              //     );
+              //   }
+              // ),
+
               Expanded(
-                child: Row(
-                  children: [
-                    // Consumer<AdminProvider>(
-                    //   builder: (context,adPro,_) {
-                    //     return CustomDropdownButton(
-                    //       width: 90,
-                    //       height: 44,
-                    //       key: ValueKey(adPro
-                    //           .selectedRegionNameForDSR),
-                    //       initialValue: adPro.selectedRouteNoForReport,
-                    //       onChanged: (v) => adPro
-                    //           .setSelectedRouteForCustomerReport(
-                    //           v ?? 'Route'),
-                    //       hintText: "Route",
-                    //       options: adPro.getRoutesByRegion(
-                    //           context,
-                    //           adPro
-                    //               .selectedRegionNameForDSR),
-                    //       onSelected: (String? selection) {
-                    //         if (selection != null) {
-                    //           adPro
-                    //               .setSelectedRouteForCustomerReport(
-                    //               selection);
-                    //         }
-                    //       },
-                    //     );
-                    //   }
-                    // ),
-
-                    Consumer<AdminProvider>(builder: (context1, adPro, _) {
-                      return SizedBox(
-                        width: 100,
-                        height: 44,
-                        child: CustomAutocompleteForRoute(
-                          width: 100,
-                          height: 44,
-                          controller: adPro.routeNumberController,
-                          key: ValueKey(adPro.selectedRegionNameForDSR),
-                          showTitle: false,
-                          title: "",
-                          hintText: "Routes",
-                          hintTextSize: 13,
-                          options: adPro.getRoutesByRegion(
-                              context, adPro.selectedRegionNameForDSR),
-                          onSelected: (String? selection) {
-                            if (selection != null) {
-                              adPro
-                                  .setSelectedRouteForCustomerReport(selection);
-                            }
-                          },
-                          onChanged: (value) {
-                            if (value.isEmpty) {
-                              adPro.setSelectedRouteForCustomerReport('');
-                              adPro.routeNumberController.clear();
-                            }
-                          },
-                          borderRadius: 30,
-                          borderColor: grey9B9B,
-                          showShadow: true,
-                        ),
-                      );
-                    }),
-
-                    sizedBoxWT5,
-                    Expanded(
-                      child: DateRangePickerRow(
-                        width: width,
-                        dateCtrl: dateCtrl,
-                      ),
+                child: Consumer<AdminProvider>(builder: (context1, adPro, _) {
+                  return SizedBox(
+                    // width: 100,
+                    height: 44,
+                    child: CustomAutocompleteForRoute(
+                      // width: 100,
+                      height: 44,
+                      controller: adPro.routeNumberController,
+                      key: ValueKey(adPro.selectedRegionNameForDSR),
+                      showTitle: false,
+                      title: "",
+                      hintText: "Routes",
+                      hintTextSize: 13,
+                      options: adPro.getRoutesByRegion(
+                          context, adPro.selectedRegionNameForDSR),
+                      onSelected: (String? selection) {
+                        if (selection != null) {
+                          adPro
+                              .setSelectedRouteForCustomerReport(selection);
+                        }
+                      },
+                      onChanged: (value) {
+                        if (value.isEmpty) {
+                          adPro.setSelectedRouteForCustomerReport('');
+                          adPro.routeNumberController.clear();
+                        }
+                      },
+                      borderRadius: 30,
+                      borderColor: grey9B9B,
+                      showShadow: true,
                     ),
-                  ],
+                  );
+                }),
+              ),
+
+              sizedBoxWT120,
+              Expanded(
+                child: DateRangePickerRow(
+                  width: width,
+                  dateCtrl: dateCtrl,
                 ),
               ),
             ],
