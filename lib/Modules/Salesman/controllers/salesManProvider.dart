@@ -429,6 +429,11 @@ class SalesManProvider extends ChangeNotifier {
   BuildingsData? salesBuildingsData;
   BuildingsData? filterSalesBuildingsData;
   String selectedCategory = "Customers";
+  bool isAddEnquiryLoading = false;
+  setAddEnquiryLoading(bool value) {
+    isAddEnquiryLoading = value;
+    notifyListeners();
+  }
 
   categorySelection(String category) {
     selectedCategory = category;
@@ -3611,8 +3616,9 @@ class SalesManProvider extends ChangeNotifier {
     String addedById,
     String addedByName,
     String fromWhere,
-    String viewFrom,
-  ) async {
+    String viewFrom, {
+    VoidCallback? onBeforeNavigate,
+  }) async {
     clearAgreementLoadingStates();
     try {
       print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
@@ -3636,6 +3642,7 @@ class SalesManProvider extends ChangeNotifier {
       if (completedDetails.isNotEmpty) {
         clearLoadingStates();
         toggleDismiss();
+        onBeforeNavigate?.call();
         callNext(
           CompletedSalesDetailsScreen(
             addedByPhone: addedByPhone,
@@ -3693,8 +3700,9 @@ class SalesManProvider extends ChangeNotifier {
     String addedById,
     String addedByName,
     String loginJobRole,
-    String viewFrom,
-  ) async {
+    String viewFrom, {
+    VoidCallback? onBeforeNavigate,
+  }) async {
     try {
       DateTime firstDate = DateTime(salesManHomeDateTime.year,
           salesManHomeDateTime.month, salesManHomeDateTime.day);
@@ -3711,6 +3719,7 @@ class SalesManProvider extends ChangeNotifier {
       final cancelledDetails =
           await getCancelledDetails(customerId, firstDate, endDate);
       if (cancelledDetails != null) {
+        onBeforeNavigate?.call();
         callNext(
           CancelSalesDetailsScreenForBuilding(
             addedByPhone: addedByPhone,
@@ -5079,6 +5088,216 @@ class SalesManProvider extends ChangeNotifier {
   List<CouponDetailsModel> getSelectedCouponItems() {
     return couponsDataList.where((e) => e.isSelected).toList();
   }
+
+  Future<bool> checkStockAvailability(BuildContext context) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final routeID = prefs.getStringList('routeId');
+
+      final stocksQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE_ID', isEqualTo: routeID?.first)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        log("No stock document found for routeID: ${routeID?.first}");
+        return true;
+      }
+
+      final stockDoc = stocksQuery.docs.first;
+
+      // Step 2: Get all PRODUCTS sub-collection docs
+      final productsSnapshot = await stockDoc.reference
+          .collection('PRODUCTS')
+          .get();
+
+      if (productsSnapshot.docs.isEmpty) {
+        log("No products found in STOCKS sub-collection");
+        return true;
+      }
+
+      // Build a map of PRODUCT_ID -> {STOCK, productName} for quick lookup
+      final Map<String, Map<String, dynamic>> stockMap = {};
+      for (var doc in productsSnapshot.docs) {
+        final data = doc.data();
+        final productId = data['PRODUCT_ID']?.toString();
+        if (productId != null) {
+          stockMap[productId] = {
+            'STOCK': (data['STOCK'] ?? 0) is int
+                ? (data['STOCK'] ?? 0)
+                : int.tryParse(data['STOCK'].toString()) ?? 0,
+            'productName': data['PRODUCT_NAME'] ?? productId,
+          };
+        }
+      }
+
+      // List to collect insufficient stock products
+      final List<Map<String, dynamic>> insufficientProducts = [];
+
+      // ── Check 1: dsrSaleCount vs fiveGallonProductId ──────────────────────
+      // final int dsrSaleCount = int.tryParse(
+      //     focSelectedCountCT.text) ?? 0; // adjust to your actual field
+      final int dsrTotalSaleCount =
+          (int.tryParse(focSelectedCountCT.text) ?? 0) +
+              (int.tryParse(mFocSelectedCountCT.text) ?? 0) +
+              dsrSaleCount;
+
+      if (dsrTotalSaleCount > 0) {
+        final fiveGallonStock = stockMap[fiveGallonProductId];
+        if (fiveGallonStock != null) {
+          final int availableStock = fiveGallonStock['STOCK'];
+          if (dsrTotalSaleCount > availableStock) {
+            insufficientProducts.add({
+              'productName': fiveGallonStock['productName'],
+              'stock': availableStock,
+            });
+          }
+        } else {
+          log("fiveGallonProductId $fiveGallonProductId not found in stock map");
+        }
+      }
+
+      // ── Check 2: getSelectedProductsItems → item.salesCount vs STOCK ──────
+      final selectedProducts = getSelectedProductsItems();
+      for (var item in selectedProducts) {
+        final int selectedProductCount = item.salesCount + item.focCount;
+        if (selectedProductCount > 0) {
+          final productStock = stockMap[item.productId];
+          if (productStock != null) {
+            final int availableStock = productStock['STOCK'];
+            if (selectedProductCount > availableStock) {
+              insufficientProducts.add({
+                'productName': item.productName,
+                'stock': availableStock,
+              });
+            }
+          } else {
+            log("Product ${item.productId} not found in stock map");
+          }
+        }
+      }
+
+      // ── Check 3: extraAgreementAccessoriesList → item.salesCount vs STOCK ─
+      final extraAgreementItems = getSelectedExtraAgreementItems();
+      for (var item in extraAgreementItems) {
+        if (item.salesCount > 0) {
+          final productStock = stockMap[item.productId];
+          if (productStock != null) {
+            final int availableStock = productStock['STOCK'];
+            if (item.salesCount > availableStock) {
+              insufficientProducts.add({
+                'productName': item.productName,
+                'stock': availableStock,
+              });
+            }
+          } else {
+            log("Extra agreement product ${item.productId} not found in stock map");
+          }
+        }
+      }
+
+      // ── Show popup if any insufficient ────────────────────────────────────
+      if (insufficientProducts.isNotEmpty) {
+        await _showInsufficientStockDialog(context, insufficientProducts);
+        return false;
+      }
+
+      return true;
+    } catch (e, stack) {
+      log("Error checking stock availability: $e\n$stack");
+      return true;
+    }
+  }
+
+  Future<void> _showInsufficientStockDialog(
+      BuildContext context,
+      List<Map<String, dynamic>> insufficientProducts,
+      ) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 26),
+            SizedBox(width: 8),
+            Text(
+              'Insufficient Stock',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'The following products do not have enough stock:',
+                style: TextStyle(fontSize: 13, color: Colors.black54),
+              ),
+              const SizedBox(height: 12),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: insufficientProducts.length,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (_, index) {
+                  final product = insufficientProducts[index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            product['productName'] ?? 'Unknown Product',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.red.shade200),
+                          ),
+                          child: Text(
+                            'Stock: ${product['stock']}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.red.shade700,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child:  Text(
+              'OK',
+              style: TextStyle(fontWeight: FontWeight.bold,color: cl000000),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 
   bool isLoadingSale = false;
   loadingSales(bool value) {

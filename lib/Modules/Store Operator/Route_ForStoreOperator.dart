@@ -2164,7 +2164,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                     // Check unloaded pet bottles and accessories
                     if (!hasAtLeastOneCount) {
                       for (var item in value.unloadedList) {
-                        if ((int.tryParse(item.controller.text) ?? 0) > 0) {
+                        if (item.subCategoryName == "Service Cooler" || (int.tryParse(item.controller.text) ?? 0) > 0) {
                           hasAtLeastOneCount = true;
                           break;
                         }
@@ -2262,6 +2262,18 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                         'productImage': item.productImage,
                       })
                           .toList();
+                      List<Map<String, dynamic>> unloadedServiceCoolerData = value.unloadedList
+                          .where((item) =>
+                      item.subCategoryName == "Service Cooler" &&
+                          (int.tryParse(item.controller.text) ?? 0) > 0)
+                          .map((item) => {
+                        'productName': item.productName,
+                        'quantity': int.tryParse(item.controller.text) ?? 0,
+                        'productCategory': 'Service',
+                        'productId': item.productId,
+                        'productImage': item.productImage,
+                      })
+                          .toList();
                       List<Map<String, dynamic>> unloadedDamageData = value.unloadedList
                           .where((item) =>
                       (item.productCategory == "Five Gallon Filled Damage Bottle" ||
@@ -2304,6 +2316,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                             product['productCategory']?.toString() != 'Pet Bottles' &&
                             product['productCategory']?.toString() != 'Accessories' &&
                             product['productCategory']?.toString() != 'Others' &&
+                            product['productCategory']?.toString() != 'Service' &&
                             product['productCategory']?.toString() !=
                                 'Five Gallon Filled Damage Bottle' &&
                             product['productCategory']?.toString() !=
@@ -2313,6 +2326,7 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                         ...unloadedAccessoriesData,
                         ...unloadedOthersData,
                         ...unloadedDamageData,
+                        ...unloadedServiceCoolerData,
                       ];
               
               
@@ -4455,7 +4469,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                       // Check unloaded pet bottles and accessories
                       if (!hasAtLeastOneCount) {
                         for (var item in value.unloadedList) {
-                          if ((int.tryParse(item.controller.text) ?? 0) > 0) {
+                          if (item.subCategoryName == "Service Cooler" && (int.tryParse(item.controller.text) ?? 0) > 0) {
                             hasAtLeastOneCount = true;
                             break;
                           }
@@ -4551,6 +4565,18 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                           'productImage': item.productImage,
                         })
                             .toList();
+                        List<Map<String, dynamic>> unloadedServiceCoolerData = value.unloadedList
+                            .where((item) =>
+                        item.subCategoryName == "Service Cooler" &&
+                            (int.tryParse(item.controller.text) ?? 0) > 0)
+                            .map((item) => {
+                          'productName': item.productName,
+                          'quantity': int.tryParse(item.controller.text) ?? 0,
+                          'productCategory': 'Service',
+                          'productId': item.productId,
+                          'productImage': item.productImage,
+                        })
+                            .toList();
                         List<Map<String, dynamic>> unloadedDamageData = value.unloadedList
                             .where((item) =>
                         (item.productCategory == "Five Gallon Filled Damage Bottle" ||
@@ -4597,6 +4623,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                               product['productCategory']?.toString() != 'Pet Bottles' &&
                               product['productCategory']?.toString() != 'Accessories' &&
                               product['productCategory']?.toString() != 'Others' &&
+                              product['productCategory']?.toString() != 'Service' &&
                               product['productCategory']?.toString() !=
                                   'Five Gallon Filled Damage Bottle' &&
                               product['productCategory']?.toString() !=
@@ -4606,6 +4633,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                           ...unloadedAccessoriesData,
                           ...unloadedOthersData,
                           ...unloadedDamageData,
+                          ...unloadedServiceCoolerData,
                         ];
                 
                         // Update the stock transfer data

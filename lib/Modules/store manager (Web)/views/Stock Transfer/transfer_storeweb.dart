@@ -2419,6 +2419,18 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'remark': item.additionalController!.text,
                                   })
                                       .toList();
+                                  List<Map<String, dynamic>> unloadedServiceCoolerData = provider.unloadedList
+                                      .where((item) =>
+                                  item.subCategoryName == "Service Cooler" &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': 'Service',
+                                    'productId': item.productId,
+                                    'productImage': item.productImage,
+                                  })
+                                      .toList();
                                   List<Map<String, dynamic>>
                                   loadedPetBottleData = value1.loadingList
                                       .where((item) =>
@@ -2538,6 +2550,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                         product['productCategory']?.toString() != 'Pet Bottles' &&
                                         product['productCategory']?.toString() != 'Accessories' &&
                                         product['productCategory']?.toString() != 'Others' &&
+                                        product['productCategory']?.toString() != 'Service' &&
                                         product['productCategory']?.toString() !=
                                             'Five Gallon Filled Damage Bottle' &&
                                         product['productCategory']?.toString() !=
@@ -2547,6 +2560,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     ...unloadedAccessoriesData,
                                     ...unloadedOthersData,
                                     ...unloadedDamageData,
+                                    ...unloadedServiceCoolerData,
                                   ];
 
 
@@ -2674,6 +2688,18 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productImage': item.productImage,
                                     })
                                         .toList();
+                                    List<Map<String, dynamic>> unloadedServiceCoolerData = provider.unloadedList
+                                        .where((item) =>
+                                    item.subCategoryName == "Service Cooler" &&
+                                        (int.tryParse(item.controller.text) ?? 0) > 0)
+                                        .map((item) => {
+                                      'productName': item.productName,
+                                      'quantity': int.tryParse(item.controller.text) ?? 0,
+                                      'productCategory': 'Service',
+                                      'productId': item.productId,
+                                      'productImage': item.productImage,
+                                    })
+                                        .toList();
                                     List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
                                         .where((item) =>
                                     (item.productCategory == "Five Gallon Filled Damage Bottle" ||
@@ -2761,6 +2787,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                           product['productCategory']?.toString() != 'Pet Bottles' &&
                                           product['productCategory']?.toString() != 'Accessories' &&
                                           product['productCategory']?.toString() != 'Others' &&
+                                          product['productCategory']?.toString() != 'Service' &&
                                           product['productCategory']?.toString() !=
                                               'Five Gallon Filled Damage Bottle' &&
                                           product['productCategory']?.toString() !=
@@ -2770,6 +2797,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       ...unloadedAccessoriesData,
                                       ...unloadedOthersData,
                                       ...unloadedDamageData,
+                                      ...unloadedServiceCoolerData,
                                     ];
 
                                     provider.updateStockTransferData(StockTransferClassForStoreManager(

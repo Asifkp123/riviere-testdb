@@ -662,15 +662,6 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                         selectedStatus: categoryToRequestStatus(
                             provider.selectedServiceTechCategory),
                       );
-
-                      //   getContentForSelectedCategoryForServiceTechnician(selectedCategory, context, widget.userId,
-                      //     widget.userName,
-                      //    widget.userPhone,
-                      //    widget.userRouteNumber,
-                      //    widget.userRegionId,
-                      //    widget.userRegion,
-                      //    widget.userDesignation,widget.userPhoto,
-                      // );
                     },
                   ),
                 ),
