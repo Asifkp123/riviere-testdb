@@ -1307,10 +1307,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 ),
                 Consumer<ServiceTechProvider>(
                   builder: (context, serTechPro, _) {
-                    // Accessing providers
                     final serviceReqPro =
                         Provider.of<Servicerequestcontrollers>(context);
-
                     return InkWell(
                       onTap: () async {
                         // ── 1st condition: Damage marked flow ──
@@ -1326,9 +1324,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             );
                             return;
                           }
-
                           serTechPro.setDamageSubmitting(true);
-                          await serviceReqPro.submitDamagedRequest(
+                          await provider.submitDamagedRequest(
                             request.serviceRequestId,
                             request.serialNumber,
                             damageReason,
@@ -1336,7 +1333,6 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           serTechPro.damageReasonController.clear();
                           serTechPro.setDamageMarked(false);
                           serTechPro.setDamageSubmitting(false);
-
                           pushAndRemoveUntil(
                             ServiceTechnicianHomeScreen(
                               userName: userName,
@@ -1353,23 +1349,28 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           return;
                         }
 
-                        // ── 2nd condition: Spare parts request flow ──
-                        if (serTechPro.selectedSparePartsQty.isNotEmpty) {
-                          // If never requested before
-                          if (!serviceReqPro.isSparePartsRequested) {
-                            callNextReplacement(
-                              ServiceTechnicianHomeScreen(
-                                userName: userName,
-                                userId: userId,
-                                userPhone: userPhone,
-                                userRouteNumber: userRouteNumber,
-                                userRegionId: userRegionId,
-                                userRegion: userRegion,
-                                userDesignation: userDesignation,
-                                userPhoto: userPhoto,
-                              ),
-                              context,
-                            );
+                        // ✅ Case 1: New spare parts request (not approved, not requested)
+                        if (serTechPro.selectedSparePartsQty.isNotEmpty &&
+                            !serviceReqPro.isSparePartsRequested &&
+                            !serviceReqPro.isSparePartsApproved) {
+                          await serviceReqPro.requestForSpareParts(
+                            request.serviceRequestId,
+                            DateTime.now(),
+                            serTechPro.selectedSpareParts,
+                          );
+                          return;
+                        }
+
+                        if (serviceReqPro.isSparePartsRequested) {
+                          final doc = await FirebaseFirestore.instance
+                              .collection('SERVICE_REQUEST')
+                              .doc(request.serviceRequestId)
+                              .get();
+                          final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
+
+                          // ✅ Case 2: Approved but parts changed → re-request
+                          if (spareStatus == 'Approved' &&
+                              serTechPro.hasSparePartsChanged) {
                             await serviceReqPro.requestForSpareParts(
                               request.serviceRequestId,
                               DateTime.now(),
@@ -1378,58 +1379,33 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             return;
                           }
 
-                          // If already requested, check status in Firestore
-                          final doc = await FirebaseFirestore.instance
-                              .collection('SERVICE_REQUEST')
-                              .doc(request.serviceRequestId)
-                              .get();
-                          final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
-
-                          if (spareStatus == 'Approved') {
-                            if (serTechPro.hasSparePartsChanged) {
-                              // Approved but user modified the list -> Re-request
-                              callNextReplacement(
-                                ServiceTechnicianHomeScreen(
-                                  userName: userName,
-                                  userId: userId,
-                                  userPhone: userPhone,
-                                  userRouteNumber: userRouteNumber,
-                                  userRegionId: userRegionId,
-                                  userRegion: userRegion,
-                                  userDesignation: userDesignation,
-                                  userPhoto: userPhoto,
-                                ),
-                                context,
-                              );
-                              await serviceReqPro.requestForSpareParts(
-                                request.serviceRequestId,
-                                DateTime.now(),
-                                serTechPro.selectedSpareParts,
-                              );
-                              return;
-                            } else {
-                              // ✅ Approved and NO changes -> Fall through to "Normal serviced flow"
-                              print(
-                                  "Spare parts approved. Proceeding to finalize service.");
-                            }
-                          } else {
-                            // Pending or Rejected -> Block
+                          // ✅ Case 3: Not yet approved → block
+                          if (spareStatus != 'Approved') {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 backgroundColor: Colors.orange,
                                 content: Text(
-                                    'Spare parts request is not yet approved. Please wait.'),
+                                  'Spare parts request is not yet approved. Please wait for approval.',
+                                ),
                               ),
                             );
                             return;
                           }
                         }
 
-                        // ── 4th condition: Normal serviced flow ──
-                        // (Runs if no spares are selected OR spares are Approved & Unchanged)
-                        final db = FirebaseFirestore.instance;
+                        // ✅ Case 4: Approved + changed → re-request
+                        if (serviceReqPro.isSparePartsApproved &&
+                            serTechPro.hasSparePartsChanged) {
+                          await serviceReqPro.requestForSpareParts(
+                            request.serviceRequestId,
+                            DateTime.now(),
+                            serTechPro.selectedSpareParts,
+                          );
+                          return;
+                        }
 
-                        // Fetch the map to ensure we record the sales
+                        // ── Normal serviced flow ──
+                        final db = FirebaseFirestore.instance;
                         final requestDoc = await db
                             .collection("SERVICE_REQUEST")
                             .doc(request.serviceRequestId)
@@ -1439,6 +1415,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             requestDoc.data()?['SPARE_PARTS_MAP']
                                     as Map<String, dynamic>? ??
                                 {};
+
+                        print(
+                            "🔍 Total spare parts in map: ${sparePartsMap.length}");
 
                         if (sparePartsMap.isNotEmpty) {
                           for (final entry in sparePartsMap.entries) {
@@ -1450,6 +1429,14 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             final qty =
                                 partData['REQUESTED_QUANTITY'] as int? ?? 0;
 
+                            print("──────────────────────────────");
+                            print("🛒 Processing Part:");
+                            print("   productId  : $productId");
+                            print("   productName: $productName");
+                            print("   quantity   : $qty");
+                            print(
+                                "   serviceRequestId: ${request.serviceRequestId}");
+
                             final sparePartDoc = await db
                                 .collection("SERVICE_REQUEST")
                                 .doc(request.serviceRequestId)
@@ -1457,10 +1444,25 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 .doc(productId)
                                 .get();
 
+                            print(
+                                "   sparePartDoc.exists: ${sparePartDoc.exists}");
+                            if (sparePartDoc.exists) {
+                              print(
+                                  "   sparePartDoc data  : ${sparePartDoc.data()}");
+                            }
+
                             if (sparePartDoc.exists) {
                               final spareSaleId = DateTime.now()
                                   .millisecondsSinceEpoch
                                   .toString();
+                              final spareSaleData = {
+                                "PRODUCT_ID": productId,
+                                "PRODUCT_NAME": productName,
+                                "QUANTITY": qty,
+                              };
+                              print("   SPARE_SALE docId: $spareSaleId");
+                              print("   SPARE_SALE data : $spareSaleData");
+
                               await db
                                   .collection("SERVICE_REQUEST")
                                   .doc(request.serviceRequestId)
@@ -1468,20 +1470,19 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   .doc(productId)
                                   .collection("SPARE_SALE")
                                   .doc(spareSaleId)
-                                  .set({
-                                "PRODUCT_ID": productId,
-                                "PRODUCT_NAME": productName,
-                                "QUANTITY": qty,
-                                "SOLD_AT": FieldValue.serverTimestamp(),
-                              });
+                                  .set(spareSaleData);
+
+                              print(
+                                  "✅ SPARE_SALE added for: $productName x$qty");
+                            } else {
+                              print("❌ SPARE_PARTS doc not found: $productId");
                             }
+                            print("──────────────────────────────");
                           }
                         }
 
-                        // Mark as serviced and show success
-                        await serviceReqPro.servicedRequest(
+                        provider.servicedRequest(
                             request.serviceRequestId, request.serialNumber);
-
                         showServicedSuccessDialog(
                           context: context,
                           onDismiss: () {
@@ -1514,7 +1515,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                   height: 18,
                                   width: 18,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Colors.white),
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
                                 )
                               : Text_Widget(
                                   text: () {
@@ -1522,13 +1525,14 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                       return 'Submit';
                                     if (serviceReqPro.isSparePartsApproved &&
                                         !serTechPro.hasSparePartsChanged)
-                                      return 'Update';
+                                      return 'Serviced';
                                     if (serviceReqPro.isSparePartsApproved &&
                                         serTechPro.hasSparePartsChanged)
                                       return 'Request';
                                     if (serTechPro
                                             .selectedSparePartsQty.isNotEmpty &&
-                                        !serviceReqPro.isSparePartsRequested)
+                                        !serviceReqPro.isSparePartsRequested &&
+                                        !serviceReqPro.isSparePartsApproved)
                                       return 'Request';
                                     return 'Serviced';
                                   }(),
