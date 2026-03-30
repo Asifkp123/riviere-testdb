@@ -5370,6 +5370,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   ServiceAgreementProviderForSE>(
                                               context,
                                               listen: false);
+                                      print(salesManProvider.dsrSaleCount);
+                                      print('bhjbhjbdajhbhjbash');
+                                      final bool stockOk = await salesManProvider.checkStockAvailability(context);
+                                      if (!stockOk) return;
 
                                       // Set selectedIndexforinvoice based on whether there's a NEW agreement
                                       // If selectedSaleAgreements.isEmpty AND no products selected → set to 1 (Tax Invoice only)

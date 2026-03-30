@@ -3386,6 +3386,8 @@ class _CustomerSalesDetailsScreenState
                                   text: 'Get OTP',
                                   width: width / 1.1,
                                   onPressed: () async {
+                                    final bool seStockOk = await provider.checkStockAvailabilityForSalesExecutive(context);
+                                    if (!seStockOk) return;
                                     print(
                                         '${provider.checkGrandAmountEqual} KKLLFKF ');
                                     bool hasValidationErrors = false;
