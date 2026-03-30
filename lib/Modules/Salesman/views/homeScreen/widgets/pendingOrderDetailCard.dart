@@ -55,7 +55,10 @@ class PendingOrderDetailCard extends StatefulWidget {
 }
 
 class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
+  bool _isShowingLoader = false;
   void showCustomLoader(BuildContext context) {
+    if (_isShowingLoader) return;
+    _isShowingLoader = true;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -88,12 +91,15 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
           ),
         ),
       ),
-    );
+    ).then((_) {
+      _isShowingLoader = false;
+    });
   }
 
   void hideCustomLoader(BuildContext context) {
-    if (Navigator.canPop(context)) {
+    if (_isShowingLoader) {
       Navigator.pop(context);
+      _isShowingLoader = false;
     }
   }
 
@@ -107,8 +113,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
         builder: (context12, salesmanPro, salesmanHomePro, child) {
       return InkWell(
         onTap: () => runOnce(() async {
-          print(
-              '**********in pending order detail carwwwwwwwwwwwwwwd **********');
+          print('**********in pending order detail carwwwwwwwwwwwwwwd **********');
           print(widget.addedById);
 
           if (salesmanPro.customerDetailsLoading) {
@@ -163,7 +168,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
 
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     await salesExecutivePro
-                        .fetchPetBottlesAndAccessories(customerDetailsModel.regionId);
+                        .fetchPetBottlesAndAccessories(customerDetailsModel.region);
                     salesmanPro.fetchPetBottlesAndTissue();
                     salesmanPro.clearProducts();
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -173,6 +178,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                         customerId: customerDetailsModel.customerId);
                     salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
                     salesmanPro.setMFocDetails((customerDetailsModel.extraRequestedMFOCCount??0));
+                    salesmanPro.getFiveGallonProductId();
                     log("Start getCustomerCoupons 222222222222");
                     log(widget.from );
 
@@ -209,8 +215,6 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 break;
 
               case "Completed":
-                hideCustomLoader(context);
-                await Future.delayed(const Duration(milliseconds: 200));
                 await salesmanPro.fetchSalesCompletedDetails(
                   savedContext,
                   widget.items.customerId,
@@ -219,12 +223,11 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                   widget.addedByName,
                   'SALE',
                   "",
+                  onBeforeNavigate: () => hideCustomLoader(context),
                 );
                 break;
 
               case "Cancelled":
-                hideCustomLoader(context);
-                await Future.delayed(const Duration(milliseconds: 200));
                 await salesmanPro.fetchCustomerAndCancelledDetails(
                   savedContext,
                   widget.items.customerId,
@@ -233,10 +236,15 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                   widget.addedByName,
                   widget.userJobRole,
                   "",
+                  onBeforeNavigate: () => hideCustomLoader(context),
                 );
                 break;
             }
+          } catch (e) {
+            hideCustomLoader(context);
+            print(e);
           } finally {
+            hideCustomLoader(context);
             salesmanPro.customerDetailsLoader(false);
           }
         }),
@@ -420,7 +428,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
   }
 }
 
-class PendingOrderDetailForDriver extends StatelessWidget {
+class PendingOrderDetailForDriver extends StatefulWidget {
   EnquiryModel items;
   final List<String>? ordersCount;
   final String? customerName;
@@ -443,6 +451,61 @@ class PendingOrderDetailForDriver extends StatelessWidget {
       required this.userDesignation});
 
   @override
+  State<PendingOrderDetailForDriver> createState() =>
+      _PendingOrderDetailForDriverState();
+}
+
+class _PendingOrderDetailForDriverState
+    extends State<PendingOrderDetailForDriver> {
+  bool _isShowingLoader = false;
+  void showCustomLoader(BuildContext context) {
+    if (_isShowingLoader) return;
+    _isShowingLoader = true;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (_) => WillPopScope(
+        onWillPop: () async => false,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(blue3F9D),
+                ),
+                SizedBox(height: 15),
+                Text(
+                  'Please wait...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ).then((_) {
+      _isShowingLoader = false;
+    });
+  }
+
+  void hideCustomLoader(BuildContext context) {
+    if (_isShowingLoader) {
+      Navigator.pop(context);
+      _isShowingLoader = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -450,15 +513,16 @@ class PendingOrderDetailForDriver extends StatelessWidget {
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     return Consumer<SalesManProvider>(builder: (context12, salesmanPro, child) {
       return InkWell(
-        onTap: () async {
+        onTap: () => runOnce(() async {
           SalesmenHomescreenProvider salesmanHomePro =
               Provider.of<SalesmenHomescreenProvider>(context, listen: false);
           DriverProvider driverPro =
               Provider.of<DriverProvider>(context, listen: false);
           if (salesmanPro.customerDetailsLoading) {
-            showCustomSnackBar(context);
+            showCustomLoader(context);
             return;
           }
+          showCustomLoader(context);
           salesmanPro.customerDetailsLoader(true);
           salesmanPro.toggleDismiss();
 
@@ -467,8 +531,8 @@ class PendingOrderDetailForDriver extends StatelessWidget {
               case "Pending":
                 final prefs = await SharedPreferences.getInstance();
                 final region = prefs.getString('regionId');
-                if (addedById.isNotEmpty) {
-                  salesmanPro.fetchCouponsStaff(addedById);
+                if (widget.addedById.isNotEmpty) {
+                  salesmanPro.fetchCouponsStaff(widget.addedById);
                 }
 
                 salesmanPro.toggleDismiss();
@@ -479,10 +543,11 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                 salesmanPro.clearCancelAgreement();
                 salesmanPro.notifyAgreementPdf(false);
 
-                var customerDetailsModel =
-                    await salesmanPro.getCustomerDetails(items.customerId);
+                var customerDetailsModel = await salesmanPro
+                    .getCustomerDetails(widget.items.customerId);
                 if (customerDetailsModel != null) {
-                  salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+                  salesmanPro
+                      .clearSaleDetailsControllers(customerDetailsModel!);
                 }
                 if (customerDetailsModel != null) {
                   salesmanPro.getCustomerCoupons(customerDetailsModel.region,
@@ -494,36 +559,43 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesExecutivePro.clearQrControllers();
                   log("Start showOtherProducts");
                   salesmanPro.showOtherProducts(customerDetailsModel);
-                  await salesExecutivePro
-                      .fetchPetBottlesAndAccessories(customerDetailsModel.regionId);
+                  await salesExecutivePro.fetchPetBottlesAndAccessories(
+                      customerDetailsModel.region);
                   salesmanPro.fetchPetBottlesAndTissue();
                   log("Start getFiveGallonProductId 2");
                   await salesmanPro.getFiveGallonProductId();
                   log("Start salesDetailsGrandTotalSum");
+
+
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   log("Start notifySalesShowCount");
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
-                  salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
-                  salesmanPro.setMFocDetails((customerDetailsModel.extraRequestedMFOCCount??0));
-
+                  salesmanPro.setApprovedFocCount(
+                      (customerDetailsModel.extraRequestedCount ?? 0));
+                  salesmanPro.setMFocDetails(
+                      (customerDetailsModel.extraRequestedMFOCCount ?? 0));
 
                   if (prefs.getString('job_role') != 'Sales Manager') {
                     print('**********in driver pending **********');
+                    hideCustomLoader(context);
                     callNext(
                       SalesDetailsScreen(
                         customerData: customerDetailsModel,
-                        addedByPhone: addedByPhone,
-                        addedById: addedById,
-                        addedByName: addedByName,
+                        addedByPhone: widget.addedByPhone,
+                        addedById: widget.addedById,
+                        addedByName: widget.addedByName,
                         fromWhere: 'DRIVER',
                         phoneOrderId: '',
-                        userDesignation: userDesignation,
+                        userDesignation: widget.userDesignation,
                         fromShiftLocation: '',
                       ),
                       context,
                     );
+                  } else {
+                    hideCustomLoader(context);
                   }
                 } else {
+                  hideCustomLoader(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Customer details not found')),
                   );
@@ -531,35 +603,42 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                 break;
               case "Completed":
                 await salesmanPro.fetchSalesCompletedDetails(
-                    context,
-                    items.customerId,
-                    addedByPhone,
-                    addedById,
-                    addedByName,
-                    'SALE',
-                    "");
+                  context,
+                  widget.items.customerId,
+                  widget.addedByPhone,
+                  widget.addedById,
+                  widget.addedByName,
+                  'SALE',
+                  "",
+                  onBeforeNavigate: () => hideCustomLoader(context),
+                );
                 break;
               case "Cancelled":
                 await salesmanPro.fetchCustomerAndCancelledDetails(
-                    context,
-                    items.customerId,
-                    addedByPhone,
-                    addedById,
-                    addedByName,
-                    userJobRole,
-                    "");
+                  context,
+                  widget.items.customerId,
+                  widget.addedByPhone,
+                  widget.addedById,
+                  widget.addedByName,
+                  widget.userJobRole,
+                  "",
+                  onBeforeNavigate: () => hideCustomLoader(context),
+                );
                 break;
               default:
+                hideCustomLoader(context);
                 break;
             }
           } catch (error) {
+            hideCustomLoader(context);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Error: ${error.toString()}')),
             );
           } finally {
+            hideCustomLoader(context);
             salesmanPro.customerDetailsLoader(false); // Ensure loader resets
           }
-        },
+        }),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
@@ -592,7 +671,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                           padding:
                               const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                           child: Text_Widget(
-                            text: items.customerCategory,
+                            text: widget.items.customerCategory,
                             fontSize: font11,
                             color: blue3F9D,
                           ),
@@ -606,19 +685,19 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        if (items.recentlyAdded == "YES")
+                        if (widget.items.recentlyAdded == "YES")
                           const Icon(
                             Icons.circle,
                             size: 13.5,
                             color: greenCF08,
                           ),
-                        if (items.dndStatus == "YES")
+                        if (widget.items.dndStatus == "YES")
                           const Icon(
                             Icons.remove_circle,
                             size: 13.5,
                             color: red30000,
                           ),
-                        if (items.vacationStatus == "YES")
+                        if (widget.items.vacationStatus == "YES")
                           CircleAvatar(
                             radius: 6,
                             backgroundColor: yellowD200,
@@ -651,7 +730,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                         child: SizedBox(
                           width: width * .76,
                           child: Text_Widget(
-                            text: items.buildingName,
+                            text: widget.items.buildingName,
                             fontSize: font14,
                             fontweight: wt500,
                           ),
@@ -662,7 +741,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                 ],
               ),
               CustomerCardWidget(
-                items: items,
+                items: widget.items,
               )
             ],
           ),
@@ -727,7 +806,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesExecutivePro.clearCouponQRVariables();
             salesExecutivePro.clearQrControllers();
             await salesExecutivePro
-                .fetchPetBottlesAndAccessories(customerDetailsModel.regionId);
+                .fetchPetBottlesAndAccessories(customerDetailsModel.region);
             salesmanPro.fetchPetBottlesAndTissue();
             log("Start getFiveGallonProductId");
             await salesmanPro.getFiveGallonProductId();

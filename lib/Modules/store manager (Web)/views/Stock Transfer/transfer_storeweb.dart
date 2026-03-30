@@ -1088,6 +1088,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                         );
                                       },
                                     ),
+
                                   ],
                                 ),
 
@@ -2209,6 +2210,91 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                         );
                                       },
                                     ),
+                                    /// Service Cooler Section
+                                    sizedBoxHT10,
+                                    Consumer<StoreManagerWebProvider>(
+                                      builder: (context, value, child) {
+                                        return Container(
+                                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text(
+                                                    "Service Cooler",
+                                                    style: TextStyle(
+                                                      fontSize: font17,
+                                                      fontWeight: wt400,
+                                                      color: black1111,
+                                                    ),
+                                                  ),
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      value.toggleItemExpansion("service_cooler", sectionType: "unloaded");
+                                                    },
+                                                    child: Container(
+                                                      height: 33,
+                                                      padding: EdgeInsets.symmetric(horizontal: 14),
+                                                      decoration: BoxDecoration(
+                                                        color: whiteFFFF,
+                                                        borderRadius: BorderRadius.circular(15),
+                                                        border: Border.all(color: black1111),
+                                                      ),
+                                                      child: Icon(
+                                                        value.isItemExpanded("service_cooler", sectionType: "unloaded")
+                                                            ? Icons.keyboard_arrow_up
+                                                            : Icons.keyboard_arrow_down,
+                                                        color: black1111,
+                                                        size: 20,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              if (value.isItemExpanded("service_cooler", sectionType: "unloaded"))
+                                                Padding(
+                                                  padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                                  child: ListView.builder(
+                                                    shrinkWrap: true,
+                                                    physics: NeverScrollableScrollPhysics(),
+                                                    itemCount: value.unloadedList
+                                                        .where((item) => item.subCategoryName == "Service Cooler")
+                                                        .length,
+                                                    itemBuilder: (context, index) {
+                                                      final serviceCoolerList = value.unloadedList
+                                                          .where((item) => item.subCategoryName == "Service Cooler")
+                                                          .toList();
+                                                      final item = serviceCoolerList[index];
+                                                      final focusIndex = value.getFocusIndexForSectionUnloading("Service Cooler", index);
+
+                                                      return Padding(
+                                                        padding: EdgeInsets.only(bottom: 10),
+                                                        child: ProductsWidget(
+                                                          controller: item.controller,
+                                                          iconData: Icons.arrow_downward_sharp,
+                                                          productColor: redD0CA,
+                                                          backgroundColor: Colors.white,
+                                                          quantityBoxColor: whiteF7F7,
+                                                          bottleText: item.productName,
+                                                          packageImagePath: 'assets/icons/package-received.png',
+                                                          focusNode: value.getFocusNodeUnloading(focusIndex),
+                                                          fieldIndex: focusIndex,
+                                                          onSubmitted: (_) => value.handleEnterKeyUnloading(fieldIndex: focusIndex),
+                                                        ),
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                    ),
                                   ],
 
                                 ),
@@ -2333,6 +2419,18 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'remark': item.additionalController!.text,
                                   })
                                       .toList();
+                                  List<Map<String, dynamic>> unloadedServiceCoolerData = provider.unloadedList
+                                      .where((item) =>
+                                  item.subCategoryName == "Service Cooler" &&
+                                      (int.tryParse(item.controller.text) ?? 0) > 0)
+                                      .map((item) => {
+                                    'productName': item.productName,
+                                    'quantity': int.tryParse(item.controller.text) ?? 0,
+                                    'productCategory': 'Service',
+                                    'productId': item.productId,
+                                    'productImage': item.productImage,
+                                  })
+                                      .toList();
                                   List<Map<String, dynamic>>
                                   loadedPetBottleData = value1.loadingList
                                       .where((item) =>
@@ -2452,6 +2550,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                         product['productCategory']?.toString() != 'Pet Bottles' &&
                                         product['productCategory']?.toString() != 'Accessories' &&
                                         product['productCategory']?.toString() != 'Others' &&
+                                        product['productCategory']?.toString() != 'Service' &&
                                         product['productCategory']?.toString() !=
                                             'Five Gallon Filled Damage Bottle' &&
                                         product['productCategory']?.toString() !=
@@ -2461,6 +2560,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     ...unloadedAccessoriesData,
                                     ...unloadedOthersData,
                                     ...unloadedDamageData,
+                                    ...unloadedServiceCoolerData,
                                   ];
 
 
@@ -2588,6 +2688,18 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productImage': item.productImage,
                                     })
                                         .toList();
+                                    List<Map<String, dynamic>> unloadedServiceCoolerData = provider.unloadedList
+                                        .where((item) =>
+                                    item.subCategoryName == "Service Cooler" &&
+                                        (int.tryParse(item.controller.text) ?? 0) > 0)
+                                        .map((item) => {
+                                      'productName': item.productName,
+                                      'quantity': int.tryParse(item.controller.text) ?? 0,
+                                      'productCategory': 'Service',
+                                      'productId': item.productId,
+                                      'productImage': item.productImage,
+                                    })
+                                        .toList();
                                     List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
                                         .where((item) =>
                                     (item.productCategory == "Five Gallon Filled Damage Bottle" ||
@@ -2675,6 +2787,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                           product['productCategory']?.toString() != 'Pet Bottles' &&
                                           product['productCategory']?.toString() != 'Accessories' &&
                                           product['productCategory']?.toString() != 'Others' &&
+                                          product['productCategory']?.toString() != 'Service' &&
                                           product['productCategory']?.toString() !=
                                               'Five Gallon Filled Damage Bottle' &&
                                           product['productCategory']?.toString() !=
@@ -2684,6 +2797,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       ...unloadedAccessoriesData,
                                       ...unloadedOthersData,
                                       ...unloadedDamageData,
+                                      ...unloadedServiceCoolerData,
                                     ];
 
                                     provider.updateStockTransferData(StockTransferClassForStoreManager(

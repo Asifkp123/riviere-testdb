@@ -260,7 +260,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final region = prefs.getString('region') ?? "Unknown";
       final regionId = prefs.getString('regionId') ?? "Unknown";
       Map<String, dynamic> serviceRequestMap = {
-        "image": serviceProductImage,
+        // "image": serviceProductImage,
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
@@ -1486,16 +1486,20 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> checkSparePartsStatus(String requestId) async {
+  Future<String> checkSparePartsStatus(String requestId) async {
     try {
       final doc = await db.collection('SERVICE_REQUEST').doc(requestId).get();
 
+      // Get the status. If the field doesn't exist, it defaults to an empty string.
       final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
 
-      isSparePartsRequested = spareStatus == 'Pending';
+      isSparePartsRequested = (spareStatus == 'Pending');
       notifyListeners();
+
+      return spareStatus;
     } catch (e) {
       print("❌ Error checking spare parts status: $e");
+      return '';
     }
   }
 

@@ -725,6 +725,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                             salesManPro.dsrReturnCount = 0;
                                             salesManPro.dsrSaleCount = 0;
+                                            salesManPro.dsrSaleCount = salesManPro.extraFiveGallonFacilityQty +  salesManPro.extraFiveGallonDepositQty;
 
                                             // ✅ Keep FOC at minimum, never reset to 0 if minFoc > 0
                                             salesManPro.soldFocBottles = minFoc;
@@ -812,12 +813,15 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             for (int i = 0; i < diff; i++) {
                                               print(
                                                   "🟢 LOOP i=$i - dsrSaleCount=${salesManPro.dsrSaleCount}, soldFocBottles=${salesManPro.soldFocBottles}, dsrReturnCount=${salesManPro.dsrReturnCount}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
-                                              if (salesManPro.dsrSaleCount >=
+                                              int extraQuantity = salesManPro.extraFiveGallonFacilityQty +  salesManPro.extraFiveGallonDepositQty;
+                                             if(extraQuantity == 0){
+                                               if (salesManPro.dsrSaleCount >=
                                                   maxDsr) {
                                                 showWarningSnackBar(context,
                                                     '⚠️ You can return up to $maxDsr bottles only');
                                                 break;
                                               }
+                                               }
                                               if (salesManPro.dsrSaleCount +
                                                       salesManPro
                                                           .soldFocBottles >=
@@ -5366,6 +5370,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   ServiceAgreementProviderForSE>(
                                               context,
                                               listen: false);
+                                      print(salesManProvider.dsrSaleCount);
+                                      print('bhjbhjbdajhbhjbash');
+                                      final bool stockOk = await salesManProvider.checkStockAvailability(context);
+                                      if (!stockOk) return;
 
                                       // Set selectedIndexforinvoice based on whether there's a NEW agreement
                                       // If selectedSaleAgreements.isEmpty AND no products selected → set to 1 (Tax Invoice only)

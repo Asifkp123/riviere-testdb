@@ -28,6 +28,7 @@ import '../serviceRequestScreen/serviceRequestListScreen.dart';
 class NavBarScreenForSaleMan extends StatefulWidget {
   String userId, userName, userPhone, region, regionId, route, routeId,userDesignation;
 
+  
   NavBarScreenForSaleMan({
     super.key,
     required this.userId,
