@@ -1043,17 +1043,17 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         firstProduct.returnProductId,
                       );
                     }
-                    if (customerDetailsModel != null) {
-                      final billId =
-                          DateTime.now().microsecondsSinceEpoch.toString();
-                      salesmanPro.productReturnAgreement(
-                          customerDetailsModel,
-                          billId,
-                          '',
-                          "SERVICE_REQUEST",
-                          "WITH_TECHNICIAN",
-                          productModel!);
-                    }
+                    // if (customerDetailsModel != null) {
+                    //   final billId =
+                    //       DateTime.now().microsecondsSinceEpoch.toString();
+                    //   salesmanPro.productReturnAgreement(
+                    //       customerDetailsModel,
+                    //       billId,
+                    //       '',
+                    //       "SERVICE_REQUEST",
+                    //       "WITH_TECHNICIAN",
+                    //       productModel!);
+                    // }
                     // serviceReqPro.fetchServicePendingRequests(userRegionId);
                     // mainPro.setServiceTechCategory("Pending");
                   },
@@ -1441,16 +1441,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           firstProduct.returnProductId,
                         );
                       }
-                      if (customerDetailsModel != null) {
-                        salesmanPro.productReturnAgreement(
-                          customerDetailsModel,
-                          DateTime.now().microsecondsSinceEpoch.toString(),
-                          '',
-                          "SERVICE_REQUEST",
-                          "WITH_TECHNICIAN",
-                          productModel!,
-                        );
-                      }
+                      // if (customerDetailsModel != null) {
+                      //   salesmanPro.productReturnAgreement(
+                      //     customerDetailsModel,
+                      //     DateTime.now().microsecondsSinceEpoch.toString(),
+                      //     '',
+                      //     "SERVICE_REQUEST",
+                      //     "WITH_TECHNICIAN",
+                      //     productModel!,
+                      //   );
+                      // }
                     },
 
                     // ── Button UI ──
