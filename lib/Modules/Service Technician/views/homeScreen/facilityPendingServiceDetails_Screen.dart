@@ -873,6 +873,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     await serviceReqPro.requestForSpareParts(
                       request.serviceRequestId,
                       eta,
+                      SerTechPro.selectedSpareParts,
                     );
                     return;
                   }
@@ -906,28 +907,40 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     eta,
                   );
 
-                  if (SerTechPro.selectedSpareParts.isNotEmpty) {
-                    final db = FirebaseFirestore.instance;
-                    print(
-                        "🔍 Total selected spare parts: ${SerTechPro.selectedSpareParts.length}");
+                  final db = FirebaseFirestore.instance;
 
-                    for (final entry in SerTechPro.selectedSpareParts) {
-                      final part = entry.key;
-                      final qty = entry.value;
+// ── SPARE_PARTS_MAP fetch ──
+                  final requestDoc = await db
+                      .collection("SERVICE_REQUEST")
+                      .doc(request.serviceRequestId)
+                      .get();
+
+                  final sparePartsMap = requestDoc.data()?['SPARE_PARTS_MAP']
+                          as Map<String, dynamic>? ??
+                      {};
+
+                  print("🔍 Total spare parts in map: ${sparePartsMap.length}");
+
+                  if (sparePartsMap.isNotEmpty) {
+                    for (final entry in sparePartsMap.entries) {
+                      final productId = entry.key;
+                      final partData = entry.value as Map<String, dynamic>;
+                      final productName =
+                          partData['PRODUCT_NAME'] as String? ?? '';
+                      final qty = partData['REQUESTED_QUANTITY'] as int? ?? 0;
 
                       print("──────────────────────────────");
                       print("🛒 Processing Part:");
-                      print("   product.productId  : ${part.productId}");
-                      print("   product.productName: ${part.productName}");
-                      print("   quantity           : $qty");
-                      print(
-                          "   serviceRequestId   : ${request.serviceRequestId}");
+                      print("   productId  : $productId");
+                      print("   productName: $productName");
+                      print("   quantity   : $qty");
+                      print("   serviceRequestId: ${request.serviceRequestId}");
 
                       final sparePartDoc = await db
                           .collection("SERVICE_REQUEST")
                           .doc(request.serviceRequestId)
                           .collection("SPARE_PARTS")
-                          .doc(part.productId)
+                          .doc(productId)
                           .get();
 
                       print("   sparePartDoc.exists: ${sparePartDoc.exists}");
@@ -939,31 +952,31 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                         final spareSaleId =
                             DateTime.now().millisecondsSinceEpoch.toString();
                         final spareSaleData = {
-                          "PRODUCT_ID": part.productId,
-                          "PRODUCT_NAME": part.productName,
+                          "PRODUCT_ID": productId,
+                          "PRODUCT_NAME": productName,
                           "QUANTITY": qty,
                         };
 
-                        print("   SPARE_SALE docId   : $spareSaleId");
-                        print("   SPARE_SALE data    : $spareSaleData");
+                        print("   SPARE_SALE docId: $spareSaleId");
+                        print("   SPARE_SALE data : $spareSaleData");
 
                         await db
                             .collection("SERVICE_REQUEST")
                             .doc(request.serviceRequestId)
                             .collection("SPARE_PARTS")
-                            .doc(part.productId)
+                            .doc(productId)
                             .collection("SPARE_SALE")
                             .doc(spareSaleId)
                             .set(spareSaleData);
 
-                        print(
-                            "✅ SPARE_SALE added for: ${part.productName} x$qty");
+                        print("✅ SPARE_SALE added for: $productName x$qty");
                       } else {
-                        print(
-                            "❌ Product not found in SPARE_PARTS: ${part.productId}");
+                        print("❌ SPARE_PARTS doc not found: $productId");
                       }
                       print("──────────────────────────────");
                     }
+                  } else {
+                    print("ℹ️ No spare parts in SPARE_PARTS_MAP — skipping");
                   }
 
                   finish(context);

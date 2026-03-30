@@ -1144,9 +1144,9 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             context,
                           );
                           serviceReqPro.requestForSpareParts(
-                            request.serviceRequestId,
-                            DateTime.now(),
-                          );
+                              request.serviceRequestId,
+                              DateTime.now(),
+                              serTech.selectedSpareParts);
                           return;
                         }
                         if (serviceReqPro.isSparePartsRequested) {
@@ -1288,11 +1288,12 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         serviceReqPro.requestForSpareParts(
                           request.serviceRequestId,
                           estimateDateTime,
+                          serTech.selectedSpareParts,
                         );
                         return;
                       }
 
-                      if (serviceReqPro.isSparePartsRequested) { 
+                      if (serviceReqPro.isSparePartsRequested) {
                         final doc = await FirebaseFirestore.instance
                             .collection('SERVICE_REQUEST')
                             .doc(request.serviceRequestId)
@@ -1334,15 +1335,30 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                       );
 
                       final db = FirebaseFirestore.instance;
-                      for (final entry in serTech.selectedSpareParts) {
-                        final part = entry.key;
-                        final qty = entry.value;
+
+// ── SPARE_PARTS_MAP fetch ──
+                      final requestDoc = await db
+                          .collection("SERVICE_REQUEST")
+                          .doc(request.serviceRequestId)
+                          .get();
+
+                      final sparePartsMap =
+                          requestDoc.data()?['SPARE_PARTS_MAP']
+                                  as Map<String, dynamic>? ??
+                              {};
+
+                      for (final entry in sparePartsMap.entries) {
+                        final productId = entry.key;
+                        final partData = entry.value as Map<String, dynamic>;
+                        final productName =
+                            partData['PRODUCT_NAME'] as String? ?? '';
+                        final qty = partData['REQUESTED_QUANTITY'] as int? ?? 0;
 
                         final sparePartDoc = await db
                             .collection("SERVICE_REQUEST")
                             .doc(request.serviceRequestId)
                             .collection("SPARE_PARTS")
-                            .doc(part.productId)
+                            .doc(productId)
                             .get();
 
                         if (sparePartDoc.exists) {
@@ -1352,19 +1368,17 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               .collection("SERVICE_REQUEST")
                               .doc(request.serviceRequestId)
                               .collection("SPARE_PARTS")
-                              .doc(part.productId)
+                              .doc(productId)
                               .collection("SPARE_SALE")
                               .doc(spareSaleId)
                               .set({
-                            "PRODUCT_ID": part.productId,
-                            "PRODUCT_NAME": part.productName,
+                            "PRODUCT_ID": productId,
+                            "PRODUCT_NAME": productName,
                             "QUANTITY": qty,
                           });
-                          print(
-                              "✅ SPARE_SALE added for: ${part.productName} x$qty");
+                          print("✅ SPARE_SALE added: $productName x$qty");
                         } else {
-                          print(
-                              "❌ Product not found in SPARE_PARTS: ${part.productId}");
+                          print("❌ SPARE_PARTS doc not found: $productId");
                         }
                       }
 

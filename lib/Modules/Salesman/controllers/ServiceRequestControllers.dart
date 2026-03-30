@@ -1506,16 +1506,29 @@ class Servicerequestcontrollers extends ChangeNotifier {
   Future<void> requestForSpareParts(
     String requestId,
     DateTime eta,
+    List<MapEntry<techProductModel, int>> selectedSpareParts,
   ) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? "Unknown";
     final userName = prefs.getString('userName') ?? "Unknown";
+
+    // Selected parts → list of maps
+    final sparePartsList = selectedSpareParts.map((entry) {
+      final part = entry.key;
+      final qty = entry.value;
+      return {
+        'PRODUCT_ID': part.productId,
+        'PRODUCT_NAME': part.productName,
+        'REQUESTED_QUANTITY': qty,
+      };
+    }).toList();
 
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'SPARE_STATUS': 'Pending',
       'SPARE_REQUESTED_BY': userName,
       'SPARE_REQUESTED_BY_ID': userId,
       'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
+      'SPARE_PARTS_LIST': sparePartsList,
     }, SetOptions(merge: true));
 
     isSparePartsRequested = true;
@@ -3538,6 +3551,38 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  // Map<String, int> _selectedSparePartsQty = {};
+  // Future<void> loadSavedSpareParts(String serviceRequestId) async {
+  //   try {
+  //     final doc = await FirebaseFirestore.instance
+  //         .collection('SERVICE_REQUEST')
+  //         .doc(serviceRequestId)
+  //         .get();
+
+  //     final sparePartsList = List<Map<String, dynamic>>.from(
+  //       doc.data()?['SPARE_PARTS_LIST'] ?? [],
+  //     );
+
+  //     if (sparePartsList.isEmpty) return;
+
+  //     // sparePartsList → _selectedSparePartsQty populate
+  //     final Map<String, int> loadedQty = {};
+  //     for (final part in sparePartsList) {
+  //       final productId = part['PRODUCT_ID'] as String? ?? '';
+  //       final qty = part['REQUESTED_QUANTITY'] as int? ?? 0;
+  //       if (productId.isNotEmpty && qty > 0) {
+  //         loadedQty[productId] = qty;
+  //       }
+  //     }
+
+  //     _selectedSparePartsQty = loadedQty;
+  //     notifyListeners();
+  //     print("✅ Pre-loaded spare parts: ${loadedQty.length}");
+  //   } catch (e) {
+  //     print("❌ loadSavedSpareParts error: $e");
+  //   }
+  // }
 }
 
 // Add this extension at the top of your file if not already present

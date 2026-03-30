@@ -629,6 +629,40 @@ class ServiceTechProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+
+    // Map<String, int> _selectedSparePartsQty = {};
+  Future<void> loadSavedSpareParts(String serviceRequestId) async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .doc(serviceRequestId)
+          .get();
+
+      final sparePartsList = List<Map<String, dynamic>>.from(
+        doc.data()?['SPARE_PARTS_LIST'] ?? [],
+      );
+
+      if (sparePartsList.isEmpty) return;
+
+      // sparePartsList → _selectedSparePartsQty populate
+      final Map<String, int> loadedQty = {};
+      for (final part in sparePartsList) {
+        final productId = part['PRODUCT_ID'] as String? ?? '';
+        final qty = part['REQUESTED_QUANTITY'] as int? ?? 0;
+        if (productId.isNotEmpty && qty > 0) {
+          loadedQty[productId] = qty;
+        }
+      }
+
+      _selectedSparePartsQty = loadedQty;
+      notifyListeners();
+      print("✅ Pre-loaded spare parts: ${loadedQty.length}");
+    } catch (e) {
+      print("❌ loadSavedSpareParts error: $e");
+    }
+  }
+
   void removeSparePart(techProductModel product) {
     _selectedSparePartsQty.remove(product.productId);
     notifyListeners();
