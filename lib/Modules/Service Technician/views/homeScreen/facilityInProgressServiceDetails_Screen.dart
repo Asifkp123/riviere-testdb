@@ -1076,7 +1076,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               ? null
                               : () {
                                   serTech.clearSparePartsSearch();
-                                  serTech.resetSparePartsState();
+                                  // serTech.resetSparePartsState();
                                   if (serTech.sparePartsList.isEmpty) {
                                     serTech.fetchSpareParts(context);
                                   }
@@ -1307,7 +1307,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                 ),
                 Consumer<ServiceTechProvider>(
                   builder: (context, serTechPro, _) {
-                   final serviceReqPro = Provider.of<Servicerequestcontrollers>(context);
+                    final serviceReqPro =
+                        Provider.of<Servicerequestcontrollers>(context);
                     return InkWell(
                       onTap: () async {
                         if (serTechPro.isDamageMarked) {
@@ -1487,7 +1488,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                       ? 'Submit'
                                       : serTechPro.selectedSpareParts
                                                   .isNotEmpty &&
-                                              !serviceReqPro.isSparePartsRequested
+                                              !serviceReqPro
+                                                  .isSparePartsRequested
                                           ? 'Request'
                                           : 'Serviced',
                                   fontSize: font14,

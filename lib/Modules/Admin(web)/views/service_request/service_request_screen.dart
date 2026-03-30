@@ -1464,8 +1464,6 @@ class ServiceRequestScreen extends StatelessWidget {
                                   "Reject",
                                   const Color(0xffFF3B30),
                                   onPressed: () {
-                                    debugPrint(
-                                        '❌ [Reject] "${customer.customerName}"');
                                     showConfirmationDialog(
                                       context: context,
                                       title: "Reject Request",
@@ -1474,9 +1472,20 @@ class ServiceRequestScreen extends StatelessWidget {
                                       confirmText: "Reject",
                                       confirmColor: const Color(0xffFF3B30),
                                       onConfirm: () async {
-                                        debugPrint(
-                                            '✅ Reject CONFIRMED: "${customer.customerName}"');
-                                        // TODO: implement updateSpareRequestStatus
+                                        await v.rejectSpareRequest(
+                                          context: context,
+                                          serviceRequestId: customer
+                                              .serviceRequestId, // your doc ID field
+                                        );
+                                        // Refresh the list after action
+                                        v.fetchInitialServiceRequestReport(
+                                          statusQuery:
+                                              v.selectedServiceRequestStatus,
+                                          regionQuery:
+                                              v.selectedServiceRequestRegion,
+                                          routeQuery:
+                                              v.selectedServiceRequestRoute,
+                                        );
                                       },
                                     );
                                   },
@@ -1486,8 +1495,6 @@ class ServiceRequestScreen extends StatelessWidget {
                                   "Approve",
                                   const Color(0xff34C759),
                                   onPressed: () {
-                                    debugPrint(
-                                        '✅ [Approve] "${customer.customerName}"');
                                     showConfirmationDialog(
                                       context: context,
                                       title: "Approve Request",
@@ -1496,9 +1503,20 @@ class ServiceRequestScreen extends StatelessWidget {
                                       confirmText: "Approve",
                                       confirmColor: const Color(0xff34C759),
                                       onConfirm: () async {
-                                        debugPrint(
-                                            '✅ Approve CONFIRMED: "${customer.customerName}"');
-                                        // TODO: implement updateSpareRequestStatus
+                                        await v.approveSpareRequest(
+                                          context: context,
+                                          serviceRequestId: customer
+                                              .serviceRequestId, // your doc ID field
+                                        );
+                                        // Refresh the list after action
+                                        v.fetchInitialServiceRequestReport(
+                                          statusQuery:
+                                              v.selectedServiceRequestStatus,
+                                          regionQuery:
+                                              v.selectedServiceRequestRegion,
+                                          routeQuery:
+                                              v.selectedServiceRequestRoute,
+                                        );
                                       },
                                     );
                                   },

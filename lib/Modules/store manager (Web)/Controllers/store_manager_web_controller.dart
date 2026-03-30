@@ -11795,9 +11795,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 }
 
                 if (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
-                    product['productCategory'] == 'Empty Gallon Damage Bottle') {
+                    product['productCategory'] == 'Empty Gallon Damage Bottle' ||
+                    product['productCategory'] == 'Service') {
 
-                  var damageProductData = {
+                  var serviceOrDamageData = {
                     'productName': product['productName'],
                     'productCategory': product['productCategory'],
                     'productId': productId,
@@ -11809,10 +11810,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                   if (product['productName'] == 'Others' &&
                       product['remark'] != null &&
                       product['remark'].toString().isNotEmpty) {
-                    damageProductData['remark'] = product['remark'].toString();
+                    serviceOrDamageData['remark'] = product['remark'].toString();
                   }
 
-                  unloadedProducts.add(damageProductData);
+                  unloadedProducts.add(serviceOrDamageData);
                 }
               }
             }

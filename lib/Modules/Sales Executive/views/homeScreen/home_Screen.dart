@@ -834,44 +834,59 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     shape: const CircleBorder(),
                     backgroundColor: blue3F9D,
                     onPressed: () => runOnce(() async {
-                      provider.clearCalenderController();
-                      provider.setHomeRouteForEnquiryRoute();
-                      provider.clearAddEnquiryControllers();
-                    await  provider.fetchCouponRegionWise(region);
-                      provider.fetchSuppliers();
+                      provider.setAddEnquiryLoading(true);
+                      try {
+                        provider.clearCalenderController();
+                        provider.setHomeRouteForEnquiryRoute();
+                        provider.clearAddEnquiryControllers();
+                        await provider.fetchCouponRegionWise(region);
+                        provider.fetchSuppliers();
 
-                      // provider.fetchPetBottlesAndAccessories(region);
-                      provider.fetchPetBottlesAndAccessories(region);
-                      await    provider.fetchLocation(provider.homeSelectedRoute, region);
-                      provider.updateIndex('Residence Customer');
-                      provider.setSelectedCategory('Residence Customer');
-                      provider.fetchWaterPriceByRegion();
-                       provider.fetchBuildings(region,provider.homeSelectedRoute,'',fromLoc: true);
+                        // provider.fetchPetBottlesAndAccessories(region);
+                        provider.fetchPetBottlesAndAccessories(region);
+                        await provider.fetchLocation(provider.homeSelectedRoute, region);
+                        provider.updateIndex('Residence Customer');
+                        provider.setSelectedCategory('Residence Customer');
+                        provider.fetchWaterPriceByRegion();
+                        provider.fetchBuildings(region, provider.homeSelectedRoute, '', fromLoc: true);
 
-                      print(provider.homeSelectedRoute);
-                      print("dddddddddd");
-                      callNext(
-                          EnquiryButtonTabScreen(
-                            userId: userId,
-                            userName: userName,
-                            userPhone: userPhone,
-                            region: region,
-                            regionId: regionId,
-                            fromWhere: 'NEW',
-                            enquiryId: '',
-                            userJobRole: 'Sales Executive',
-                            taskId: taskId,
-                            isFromTask: false,
-                            customerId: '',
-                            logId: '',
-                            callType: '',
-                          ),
-                          context);
+                        print(provider.homeSelectedRoute);
+                        print("dddddddddd");
+                        callNext(
+                            EnquiryButtonTabScreen(
+                              userId: userId,
+                              userName: userName,
+                              userPhone: userPhone,
+                              region: region,
+                              regionId: regionId,
+                              fromWhere: 'NEW',
+                              enquiryId: '',
+                              userJobRole: 'Sales Executive',
+                              taskId: taskId,
+                              isFromTask: false,
+                              customerId: '',
+                              logId: '',
+                              callType: '',
+                            ),
+                            context);
+                      } catch (e) {
+                        print(e);
+                      } finally {
+                        provider.setAddEnquiryLoading(false);
+                      }
                     }),
-                    child: const Icon(
-                      Icons.add,
-                      color: whiteFFFF,
-                    ),
+                    child: provider.isAddEnquiryLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ))
+                        : const Icon(
+                            Icons.add,
+                            color: whiteFFFF,
+                          ),
                   );
                 }),
               );
