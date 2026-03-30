@@ -3544,7 +3544,7 @@ class _CustomerSalesDetailsScreenState
                         return DropdownMenuItem(
                           value: coupon,
                           child:
-                              Text("${coupon.couponName} (₹${coupon.price})"),
+                              Text("${coupon.couponName} (${coupon.price} AED)"),
                         );
                       }).toList(),
                       onChanged: (value) {
@@ -3701,7 +3701,7 @@ class _CustomerSalesDetailsScreenState
                                       "${c.couponName} × ${c.redeemedCount}",
                                     ),
                                     subtitle: Text(
-                                      "Total: ₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
+                                      "Total: ${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}AED",
                                     ),
                                     trailing: IconButton(
                                       icon: const Icon(Icons.delete,
