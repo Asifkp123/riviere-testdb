@@ -14409,29 +14409,29 @@ class SalesManProvider extends ChangeNotifier {
     int baseTime = DateTime.now().millisecondsSinceEpoch;
     Map<String, dynamic> productMap = {};
     if (fromWhere == "SERVICE_REQUEST") {
-      productMap = {
-        'AGREEMENT_TYPE': agreementType,
-        'BILL_ID': "${userData["route"] ?? ""}_$key",
-        'PRODUCT_ID': products.productId,
-        'NAME': products.productName,
-        // 'IMAGE_URL': products.productImage,
-        'PRICE': 0,
-        'QUANTITY': 1,
-        'PLAN': products.plans,
-        'CATEGORY': products.productCategory,
-        'RETURN_PRODUCT_ID': products.returnProductId,
-      };
       // productMap = {
       //   'AGREEMENT_TYPE': agreementType,
       //   'BILL_ID': "${userData["route"] ?? ""}_$key",
-      //   'PRODUCT_ID': "1774590579153",
-      //   'NAME': "Service Cooler",
+      //   'PRODUCT_ID': products.productId,
+      //   'NAME': products.productName,
+      //   // 'IMAGE_URL': products.productImage,
       //   'PRICE': 0,
       //   'QUANTITY': 1,
       //   'PLAN': products.plans,
-      //   'CATEGORY': "Service",
-      //   'RETURN_PRODUCT_ID': "1774590579153",
+      //   'CATEGORY': products.productCategory,
+      //   'RETURN_PRODUCT_ID': products.returnProductId,
       // };
+      productMap = {
+        'AGREEMENT_TYPE': agreementType,
+        'BILL_ID': "${userData["route"] ?? ""}_$key",
+        'PRODUCT_ID': "1774590579153",
+        'NAME': "Service Cooler",
+        'PRICE': 0,
+        'QUANTITY': 1,
+        'PLAN': products.plans,
+        'CATEGORY': "Service",
+        'RETURN_PRODUCT_ID': "1774590579153",
+      };
       String productKey = "${baseTime}_$index";
       returnProductsMap[productKey] = productMap;
     } else {
