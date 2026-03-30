@@ -2541,8 +2541,9 @@ class DriverProvider with ChangeNotifier {
           print(
               "SERVICE_RETURN (loaded exists): $productId → ${finalStock[productId]}");
         } else {
-          finalStock[productId] = 0;
-          print("SERVICE_RETURN (not loaded): $productId → 0");
+          finalStock[productId] =
+              (finalStock[productId] ?? 0) + returnQuantity;
+          print("SERVICE_RETURN (not loaded): $productId → ${finalStock[productId]}");
         }
       }
 
@@ -2566,10 +2567,10 @@ class DriverProvider with ChangeNotifier {
           final productQuery = serviceReturnResults[i];
           final productId = serviceReturnProductIds[i];
 
-          final int stockValue = loadedStock.containsKey(productId)
-              ? (finalStock[productId] ?? 0)
-              : 0;
-
+          // final int stockValue = loadedStock.containsKey(productId)
+          //     ? (finalStock[productId] ?? 0)
+          //     : 0;
+          final int stockValue = finalStock[productId] ?? 0;
           print("SERVICE_RETURN stock update: $productId → $stockValue");
 
           if (productQuery.docs.isNotEmpty) {
