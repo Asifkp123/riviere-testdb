@@ -729,7 +729,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                             ? null
                                             : () {
                                                 serTech.clearSparePartsSearch();
-                                          
+
                                                 if (serTech
                                                     .sparePartsList.isEmpty) {
                                                   serTech
@@ -931,6 +931,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                       await serviceReqPro.requestForSpareParts(
                         request.serviceRequestId,
                         eta,
+                        SerTechPro.selectedSpareParts,
                       );
                       return;
                     }
