@@ -1988,7 +1988,7 @@ class CashierProvider with ChangeNotifier {
             final plan = product["PLAN"] ?? "";
             final category = product["CATEGORY"] ?? "";
             final int focCount = (product["FOC"] ?? 0) as int;
-            final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+            final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
             if (category == "Accessories" && plan == "Facility") {
               return;
             }
@@ -9729,7 +9729,7 @@ selectedReportStaff = 'All';
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
               productsList.add({
                 'productId': product["PRODUCT_ID"] ?? "",
@@ -9766,7 +9766,7 @@ selectedReportStaff = 'All';
             }
             else {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
               productsList.add({
                 'productName': product["NAME"] ?? "",
@@ -10395,7 +10395,7 @@ selectedReportStaff = 'All';
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productId': product["PRODUCT_ID"] ?? "",
@@ -10432,7 +10432,7 @@ selectedReportStaff = 'All';
             }
             else {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productName': product["NAME"] ?? "",
@@ -12902,7 +12902,8 @@ selectedReportStaff = 'All';
     regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
@@ -13037,6 +13038,20 @@ selectedReportStaff = 'All';
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
               });
+              final int focCount = (product["FOC"] ?? 0) as int;
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': plan,
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
             }
           });
         }
