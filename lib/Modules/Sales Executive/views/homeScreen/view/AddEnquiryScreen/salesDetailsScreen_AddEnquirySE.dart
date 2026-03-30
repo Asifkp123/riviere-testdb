@@ -3057,7 +3057,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                               ),
 
                                               // Text(
-                                              //   "₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
+                                              //   "${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}AED",
                                               //   style: const TextStyle(
                                               //       fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue),
                                               // ),
@@ -3899,7 +3899,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                               child: Padding(
                                 padding: const EdgeInsets.only(left: 8.0),
                                 child: Text(
-                                    "${coupon.couponName} (₹${coupon.price})"),
+                                    "${coupon.couponName} (${coupon.price} AED)"),
                               ),
                             ));
                           }
@@ -3923,7 +3923,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                               child: Padding(
                                 padding: const EdgeInsets.only(left: 8.0),
                                 child: Text(
-                                    "${coupon.couponName} (₹${coupon.price})"),
+                                    "${coupon.couponName} (${coupon.price} AED)"),
                               ),
                             ));
                           }
@@ -4107,7 +4107,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                       "${c.couponName} × ${c.redeemedCount}",
                                     ),
                                     subtitle: Text(
-                                      "Total: ₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
+                                      "Total: ${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}AED",
                                     ),
                                     trailing: IconButton(
                                       icon: const Icon(Icons.delete,
