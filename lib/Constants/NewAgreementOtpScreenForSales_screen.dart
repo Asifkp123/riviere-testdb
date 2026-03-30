@@ -324,14 +324,15 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
                             /// Pet Bottle FOC
                             for (var p in provider.petBottleList) {
-                              if (p.focCount > 0 && p.focApprovalStatus == 'APPROVED') {
-                                items.add({
-                                  'name': '${p.productName} - FOC',
-                                  'type': 'Facility',
+                              if (p.focCount > 0) {
+                                final focItem = {
+                                  'name': '${p.productName} (FOC)',
+                                  'type': 'FOC',
                                   'quantity': p.focCount,
                                   'rate': '0.0',
                                   'amount': '0.0',
-                                });
+                                };
+                                items.add(focItem);
                               }
                             }
 
