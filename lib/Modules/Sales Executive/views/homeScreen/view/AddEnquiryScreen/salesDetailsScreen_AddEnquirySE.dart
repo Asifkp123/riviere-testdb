@@ -3754,7 +3754,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                                     //    );
                                     // }
                                     // }
-
+                                    final bool seStockOk = await provider.checkStockAvailabilityForSalesExecutive(context);
+                                    if (!seStockOk) return;
                                     if (!hasValidationErrors) {
                                       if (authPro.fixedOtpList.contains("8590022047")) {
                                         print("ifsectoin,,");

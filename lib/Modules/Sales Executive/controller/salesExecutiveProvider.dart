@@ -96,6 +96,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   Map<String, dynamic>? get billData => _billData;
   bool get isBillDataLoading => _isBillDataLoading;
 
+  bool isAddEnquiryLoading = false;
+  setAddEnquiryLoading(bool value) {
+    isAddEnquiryLoading = value;
+    notifyListeners();
+  }
+
   // Fetch bill details by billId
   Future<void> fetchBillDetails(String billId) async {
     if (billId.isEmpty) return;
@@ -1636,6 +1642,237 @@ class SalesExecutiveProvider with ChangeNotifier {
       );
     }
     notifyListeners();
+  }
+
+  Future<bool> checkStockAvailabilityForSalesExecutive(BuildContext context) async {
+    try {
+      final selectedId = await PrefsHelper.getSelectedId();
+
+      if (selectedId == null) {
+        log("No selectedId found");
+        return true;
+      }
+
+      // Get STOCKS doc where TYPE_ID == selectedId
+      final stocksQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE_ID', isEqualTo: selectedId)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        log("No stock document found for selectedId: $selectedId");
+        return true;
+      }
+
+      final stockDoc = stocksQuery.docs.first;
+
+      // Get all PRODUCTS sub-collection docs
+      final productsSnapshot = await stockDoc.reference
+          .collection('PRODUCTS')
+          .get();
+
+      if (productsSnapshot.docs.isEmpty) {
+        log("No products found in STOCKS sub-collection");
+        return true;
+      }
+
+      // Build stockMap: PRODUCT_ID -> { STOCK, productName }
+      final Map<String, Map<String, dynamic>> stockMap = {};
+      for (var doc in productsSnapshot.docs) {
+        final data = doc.data();
+        final productId = data['PRODUCT_ID']?.toString();
+        if (productId != null) {
+          stockMap[productId] = {
+            'STOCK': (data['STOCK'] is int)
+                ? data['STOCK']
+                : int.tryParse(data['STOCK'].toString()) ?? 0,
+            'productName': data['PRODUCT_NAME'] ?? productId,
+          };
+        }
+      }
+
+      final List<Map<String, dynamic>> insufficientProducts = [];
+
+      // ── Check 1: Five Gallon ─────────────────────────────────────────────
+      // Sum of deposit + facility + approvedFocBottles + approvedMarketingFocBottles
+      final int depositCount = int.tryParse(depositCountCt.text) ?? 0;
+      final int facilityCount = int.tryParse(facilityCountCt.text) ?? 0;
+      final int fiveGallonTotal = depositCount +
+          facilityCount +
+          approvedFocBottles +
+          approvedMarketingFocBottles;
+
+      log("fiveGallonTotal: $fiveGallonTotal (deposit:$depositCount + facility:$facilityCount + foc:$approvedFocBottles + mfoc:$approvedMarketingFocBottles)");
+
+      if (fiveGallonTotal > 0) {
+        // Get fiveGallonProductId from SalesManProvider
+        final salesManProvider =
+        Provider.of<SalesManProvider>(context, listen: false);
+        final String? fiveGallonProductId = salesManProvider.fiveGallonProductId;
+
+        if (fiveGallonProductId != null) {
+          final fiveGallonStock = stockMap[fiveGallonProductId];
+          if (fiveGallonStock != null) {
+            final int availableStock = fiveGallonStock['STOCK'];
+            log("Five gallon available stock: $availableStock, required: $fiveGallonTotal");
+            if (fiveGallonTotal > availableStock) {
+              insufficientProducts.add({
+                'productName': fiveGallonStock['productName'],
+                'stock': availableStock,
+              });
+            }
+          } else {
+            log("fiveGallonProductId $fiveGallonProductId not found in stock map");
+          }
+        }
+      }
+
+      // ── Check 2: Pet Bottles (salesCount + focCount) ─────────────────────
+      final selectedPetBottles = petBottleList
+          .where((p) => p.isSelected || p.focCount > 0)
+          .toList();
+
+      for (var item in selectedPetBottles) {
+        final int totalRequired = item.salesCount + item.focCount;
+        if (totalRequired > 0) {
+          final productStock = stockMap[item.productId];
+          if (productStock != null) {
+            final int availableStock = productStock['STOCK'];
+            log("PetBottle ${item.productName}: required=$totalRequired, available=$availableStock");
+            if (totalRequired > availableStock) {
+              insufficientProducts.add({
+                'productName': item.productName,
+                'stock': availableStock,
+              });
+            }
+          } else {
+            log("PetBottle product ${item.productId} not found in stock map");
+          }
+        }
+      }
+
+      // ── Check 3: Accessories ─────────────────────────────────────────────
+      final selectedAccessories = accessoriesList
+          .where((a) => a.isSelected && a.salesCount > 0)
+          .toList();
+
+      for (var item in selectedAccessories) {
+        final productStock = stockMap[item.productId];
+        if (productStock != null) {
+          final int availableStock = productStock['STOCK'];
+          log("Accessory ${item.productName}: required=${item.salesCount}, available=$availableStock");
+          if (item.salesCount > availableStock) {
+            insufficientProducts.add({
+              'productName': item.productName,
+              'stock': availableStock,
+            });
+          }
+        } else {
+          log("Accessory product ${item.productId} not found in stock map");
+        }
+      }
+
+      // ── Show popup if any insufficient ────────────────────────────────────
+      if (insufficientProducts.isNotEmpty) {
+        log("🔴 Insufficient stock for ${insufficientProducts.length} product(s)");
+        await _showInsufficientStockDialog(context, insufficientProducts);
+        return false;
+      }
+
+      return true;
+    } catch (e, stack) {
+      log("Error checking stock availability (SE): $e\n$stack");
+      return true;
+    }
+  }
+
+  Future<void> _showInsufficientStockDialog(
+      BuildContext context,
+      List<Map<String, dynamic>> insufficientProducts,
+      ) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 26),
+            SizedBox(width: 8),
+            Text(
+              'Insufficient Stock',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'The following products do not have enough stock:',
+                style: TextStyle(fontSize: 13, color: Colors.black54),
+              ),
+              const SizedBox(height: 12),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: insufficientProducts.length,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (_, index) {
+                  final product = insufficientProducts[index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            product['productName'] ?? 'Unknown Product',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.red.shade200),
+                          ),
+                          child: Text(
+                            'Stock: ${product['stock']}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.red.shade700,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child:  Text(
+              'OK',
+              style: TextStyle(fontWeight: FontWeight.bold,color: cl000000),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   List<ProductModel> petBottleList = [];

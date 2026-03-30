@@ -14,6 +14,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 import 'editNotificationScreen.dart';
 
 class ManageNotificationsScreen extends StatefulWidget {
@@ -67,8 +68,8 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
             const SizedBox(height: 10),
             _buildJobRoleTabs(context),
             const SizedBox(height: 10),
-            _buildRegionTab(context),
-            const SizedBox(height: 10),
+            // _buildRegionTab(context),
+            // const SizedBox(height: 10),
             Expanded(child: _buildNotificationList(context)),
           ],
         ),
@@ -127,6 +128,38 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
               );
             },
           ),
+        ),
+        const SizedBox(width: 15),
+        Consumer<AdminProvider>(
+          builder: (context,value,child) {
+            return SizedBox(
+              width: 250,
+              height: 45,
+              child: CustomDropdownWidget(
+                title: '',
+                height: 45,
+                showTitle: false,
+                borderColor: grey9B9B,
+                borderRadius: 30,
+                width: 250,
+                label: 'Select Region',
+                textColor: grey5454,
+                fontSize: 16,
+                fontWeight: wt400,
+                selectedValue:
+                value.selectedNotificationRegion,
+                onChanged: (val) async {
+                  value. clearRegionSelectionNotification();
+                  value.filterForNotification(val!,context);
+
+                },
+                items:value.regionModelList
+                    .map((e) => e.regionName ?? '')
+                    .toList(),
+                showShadow: true,
+              ),
+            );
+          }
         ),
         const SizedBox(width: 15),
         PrimaryButton_Widget(

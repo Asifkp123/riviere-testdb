@@ -1058,6 +1058,17 @@ print("Adding stock transfer for staff type: $staffType");
               }
 
               unloadedProducts.add(productData);
+            }else if (product['productCategory'] == 'Service') {
+              var productData = {
+                'productName': product['productName'],
+                'productCategory': 'Service',
+                'productId': product['productId'] ?? '',
+                'quantity': product['quantity'],
+                'transferType': 'UNLOADED',
+                'transferId': '',
+              };
+
+              unloadedProducts.add(productData);
             }
             else if (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
                 product['productCategory'] == 'Empty Gallon Damage Bottle') {
@@ -6306,12 +6317,14 @@ print("Adding stock transfer for staff type: $staffType");
   List<ProductStock> petBottleStockList = [];
   List<ProductStock> accessoryStockList = [];
   List<ProductStock> otherStockList = [];
+  List<ProductStock> serviceStockList = [];
   int totalFilledCount = 0;
   int totalEmptyCountt = 0;
   Future<bool> fetchRouteStocks(String routeId,String routeNumber) async {
     petBottleStockList.clear();
     accessoryStockList.clear();
     otherStockList.clear();
+    serviceStockList.clear();
     totalFilledCount = 0;
     totalEmptyCountt = 0;
 print("kksksksksks");
@@ -6377,6 +6390,9 @@ print("kksksksksks");
               otherStockList.add(product);
               print("Others list add");
               break;
+            case "Service":
+              serviceStockList.add(product);
+              break;
             case "Five Gallon Bottle":
               if (productName.contains("Filled")) {
                 totalFilledCount += stock;
@@ -6404,6 +6420,7 @@ print("kksksksksks");
       petBottleStockList = petBottleStockList;
       accessoryStockList = accessoryStockList;
       otherStockList = otherStockList;
+      serviceStockList = serviceStockList;
       notifyListeners();
       return true;
 

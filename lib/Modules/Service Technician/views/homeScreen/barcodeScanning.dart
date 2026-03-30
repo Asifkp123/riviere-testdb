@@ -229,7 +229,7 @@ class _BarcodescanningState extends State<Barcodescanning> {
                         if (productData != null) {
                           serviceReqPro.checkSparePartsStatus(
                               productData.serviceRequestId);
-                          serviceTechPro.resetSparePartsState();
+                          // serviceTechPro.resetSparePartsState();
                           serviceTechPro
                               .fetchSaleDate(productData.serialNumber);
                           callNextReplacement(
