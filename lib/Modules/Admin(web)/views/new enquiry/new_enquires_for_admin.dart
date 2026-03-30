@@ -127,51 +127,98 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Consumer<AdminWebProvider>(
-                                  builder: (context1, adWebPro, _) {
-                                return Expanded(
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: FilterButtonsForAdmin(
-                                      unSelectedColor: whiteFFFF,
-                                      borderColor: grey9B9B,
-                                      unSelectedTextColor: grey5454,
-                                      items: [
-                                        // Add 'All' filter item first
-                                        FilterItem(
-                                          name: 'All',
-                                          count: adWebPro.enquiryDocCount,
-                                        ),
-                                        // Generate filter items from regionList with route counts
-                                        // ...dateProvider.regionList.map((region) {
-                                        //   final int count = adminController.adminenquiriesList
-                                        //       .where((enq) => enq.region?.trim() == region.regionName)
-                                        //       .length;
-                                        //
-                                        //   return FilterItem(
-                                        //     name: region.regionName,
-                                        //     count: count,
-                                        //   );
-                                        // }).toList(),
-                                        ...dateProvider.regionList
-                                            .map((region) {
-                                          return FilterItem(
-                                            name: region.regionName,
-                                            count: adWebPro.enquiryDocCount,
-                                          );
-                                        }).toList(),
-                                      ],
-                                      onItemSelected: (item) {
-                                        // if (_debounce?.isActive ?? false) _debounce?.cancel();
-                                        //
-                                        // _debounce = Timer(const Duration(milliseconds: 500), () {
-                                        adWebPro.setSelectedCity(item.name);
-                                        // });
-                                      },
+                              // Consumer<AdminWebProvider>(
+                              //     builder: (context1, adWebPro, _) {
+                              //   return Expanded(
+                              //     child: Align(
+                              //       alignment: Alignment.centerLeft,
+                              //       child: FilterButtonsForAdmin(
+                              //         unSelectedColor: whiteFFFF,
+                              //         borderColor: grey9B9B,
+                              //         unSelectedTextColor: grey5454,
+                              //         items: [
+                              //           // Add 'All' filter item first
+                              //           FilterItem(
+                              //             name: 'All',
+                              //             count: adWebPro.enquiryDocCount,
+                              //           ),
+                              //           // Generate filter items from regionList with route counts
+                              //           // ...dateProvider.regionList.map((region) {
+                              //           //   final int count = adminController.adminenquiriesList
+                              //           //       .where((enq) => enq.region?.trim() == region.regionName)
+                              //           //       .length;
+                              //           //
+                              //           //   return FilterItem(
+                              //           //     name: region.regionName,
+                              //           //     count: count,
+                              //           //   );
+                              //           // }).toList(),
+                              //           ...dateProvider.regionList
+                              //               .map((region) {
+                              //             return FilterItem(
+                              //               name: region.regionName,
+                              //               count: adWebPro.enquiryDocCount,
+                              //             );
+                              //           }).toList(),
+                              //         ],
+                              //         onItemSelected: (item) {
+                              //           // if (_debounce?.isActive ?? false) _debounce?.cancel();
+                              //           //
+                              //           // _debounce = Timer(const Duration(milliseconds: 500), () {
+                              //           adWebPro.setSelectedCity(item.name);
+                              //           // });
+                              //         },
+                              //       ),
+                              //     ),
+                              //   );
+                              // }),
+                              Container(
+                                width: 310,
+                                height: 50,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  border: Border.all(color: grey9B9B),
+                                  borderRadius:
+                                  BorderRadius.circular(30),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x1A000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
                                     ),
+                                    BoxShadow(
+                                      color: Color(0x33000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                  ],
+                                ),
+                                child: TextField(
+                                  controller:
+                                  adminController.searchController,
+                                  // onChanged: (value) {
+                                  //   adminController.searchEnquiries(value); // Call search function on text change
+                                  // },
+                                  // textAlign: TextAlign.start,
+                                  // textAlignVertical: TextAlignVertical.center,
+                                  decoration: InputDecoration(
+                                    contentPadding:
+                                    const EdgeInsets.symmetric(
+                                        vertical: 15),
+                                    hintText: "Search here",
+                                    hintStyle: TextStyle(
+                                        color: grey5454,
+                                        fontSize: 16,
+                                        fontWeight: wt400),
+                                    border: InputBorder.none,
+                                    prefixIcon: const Icon(Icons.search,
+                                        color: black1111),
                                   ),
-                                );
-                              }),
+                                ),
+                              ),
+                              Spacer(),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -309,53 +356,31 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   padding: const EdgeInsets.only(top: 5),
                                   child: Row(
                                     children: [
-                                      Container(
+                                      SizedBox(
                                         width: 210,
                                         height: 50,
-                                        decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          border: Border.all(color: grey9B9B),
-                                          borderRadius:
-                                              BorderRadius.circular(30),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Color(0x1A000000),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 10,
-                                              spreadRadius: -2,
-                                            ),
-                                            BoxShadow(
-                                              color: Color(0x33000000),
-                                              offset: Offset(0, 4),
-                                              blurRadius: 10,
-                                              spreadRadius: -2,
-                                            ),
-                                          ],
-                                        ),
-                                        child: TextField(
-                                          controller:
-                                              adminController.searchController,
-                                          // onChanged: (value) {
-                                          //   adminController.searchEnquiries(value); // Call search function on text change
-                                          // },
-                                          // textAlign: TextAlign.start,
-                                          // textAlignVertical: TextAlignVertical.center,
-                                          decoration: InputDecoration(
-                                            contentPadding:
-                                                const EdgeInsets.symmetric(
-                                                    vertical: 15),
-                                            hintText: "Search here",
-                                            hintStyle: TextStyle(
-                                                color: grey5454,
-                                                fontSize: 16,
-                                                fontWeight: wt400),
-                                            border: InputBorder.none,
-                                            prefixIcon: const Icon(Icons.search,
-                                                color: black1111),
-                                          ),
+                                        child: CustomDropdownWidget(
+                                          title: '',
+                                          showTitle: false,
+                                          borderColor: grey9B9B,
+                                          borderRadius: 30,
+                                          width: 250,
+                                          label: 'Select Region',
+                                          textColor: grey5454,
+                                          fontSize: 16,
+                                          fontWeight: wt400,
+                                          selectedValue:
+                                          adminController.selectedCityRegion,
+                                          onChanged: (val) async {
+                                            selectedCategory.setSelectedCity(val!);
+                                          },
+                                          items:dateProvider.regionsList
+                                              .map((e) => e.regionName ?? '')
+                                              .toList(),
+                                          showShadow: true,
                                         ),
                                       ),
-                                      const SizedBox(width: 10),
+                                      sizedBoxWT10,
                                       Consumer2<AdminWebProvider,AdminProvider>(
                                         builder: (context1,adWebPro,adPro,_) {
                                           return SizedBox(
@@ -430,6 +455,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           showShadow: true,
                                         ),
                                       ),
+
                                       const SizedBox(width: 10),
                                       SizedBox(
                                         width: 210,
