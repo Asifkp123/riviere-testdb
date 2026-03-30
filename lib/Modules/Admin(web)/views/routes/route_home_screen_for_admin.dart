@@ -320,7 +320,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                             width: 250,
                             label: 'Select Region',
                             textColor: grey5454,
-                            fontSize: 16,
+                            fontSize: 12,
                             fontWeight: wt400,
                             selectedValue:
                             adminProvider.selectedRegions,

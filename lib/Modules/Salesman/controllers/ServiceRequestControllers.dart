@@ -1506,16 +1506,29 @@ class Servicerequestcontrollers extends ChangeNotifier {
   Future<void> requestForSpareParts(
     String requestId,
     DateTime eta,
+    List<MapEntry<techProductModel, int>> selectedSpareParts,
   ) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? "Unknown";
     final userName = prefs.getString('userName') ?? "Unknown";
+
+    // Selected parts → list of maps
+    final sparePartsList = selectedSpareParts.map((entry) {
+      final part = entry.key;
+      final qty = entry.value;
+      return {
+        'PRODUCT_ID': part.productId,
+        'PRODUCT_NAME': part.productName,
+        'REQUESTED_QUANTITY': qty,
+      };
+    }).toList();
 
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'SPARE_STATUS': 'Pending',
       'SPARE_REQUESTED_BY': userName,
       'SPARE_REQUESTED_BY_ID': userId,
       'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
+      'SPARE_PARTS_LIST': sparePartsList,
     }, SetOptions(merge: true));
 
     isSparePartsRequested = true;
@@ -3538,7 +3551,26 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+// Add this field
+  bool _isSparePartsApproved = false;
+  bool get isSparePartsApproved => _isSparePartsApproved;
+
+  void setSparePartsApproved(bool value) {
+    _isSparePartsApproved = value;
+    notifyListeners();
+  }
+
+  bool _isSparePartsRequested = false;
+
+  void setIsSparePartsRequested(bool value) {
+    _isSparePartsRequested = value;
+    notifyListeners();
+  }
 }
+
+// bool _isSparePartsRequested = false;
+// bool get isSparePartsRequested => _isSparePartsRequested;
 
 // Add this extension at the top of your file if not already present
 extension StringExtension on String {

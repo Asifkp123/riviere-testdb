@@ -3224,7 +3224,11 @@ class AdminProvider with ChangeNotifier {
       return regionRoutes;
     }
   }
-
+  void setSelectedRegionReport(String value) {
+    _selectedRegions = value;
+    selectedBuildRoute = ''; // reset route
+    notifyListeners();
+  }
   Future<void> fetchInitialLocations({String? region, String? route}) async {
     isLoadingLocations = true;
     notifyListeners();
@@ -3238,14 +3242,14 @@ class AdminProvider with ChangeNotifier {
       // .limit(locationPageSize);
 
       // ✅ REGION FILTER
-      if (regionName.isNotEmpty && regionName != "All") {
+      if (regionName.isNotEmpty&& regionName != "All") {
         query = query.where("LOCATION_REGION", isEqualTo: regionName.trim());
         countQuery =
             countQuery.where("LOCATION_REGION", isEqualTo: regionName.trim());
       }
 
       // ✅ ROUTE FILTER (only apply if user actually selected one)
-      if (routeNo.isNotEmpty && routeNo != "All") {
+      if (routeNo.isNotEmpty&& routeNo != "All") {
         query = query.where("LOCATION_ROUTE", isEqualTo: routeNo.trim());
         countQuery =
             countQuery.where("LOCATION_ROUTE", isEqualTo: routeNo.trim());
@@ -3408,10 +3412,10 @@ class AdminProvider with ChangeNotifier {
   void resetSelection() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
-
-    searchLocations();
-    fetchInitialLocations(region: '', route: selectedBuildRoute);
     notifyListeners();
+    // searchLocations();
+    // fetchInitialLocations(region: '', route: selectedBuildRoute);
+
     // selectedRoute = ""; // Reset selected route to empty
     // filteredRoutes = [];
 
@@ -7052,6 +7056,7 @@ class AdminProvider with ChangeNotifier {
   void clearDsrClearanceFilters() {
     dsrClearanceSearchQuery.clear();
     selectedRegionForDSR = "All";
+    selectedRegionNameForDSR="All";
     _toDate = null;
     _fromDate = null;
     selectedDsrStatus = "REQUESTED";
@@ -21506,7 +21511,8 @@ class AdminProvider with ChangeNotifier {
       for (var coupon in adminCouponsList) {
         String r = coupon["REGION"] ?? "Unknown Region";
         regionalCounts[r] = (regionalCounts[r] ?? 0) + 1;
-        print("Coupon Found: Name: ${coupon['NAME']}, Region: $r, DocID: ${coupon['DOC_ID']}");
+        print(
+            "Coupon Found: Name: ${coupon['NAME']}, Region: $r, DocID: ${coupon['DOC_ID']}");
       }
       print("Regional Coupon Summary: $regionalCounts");
     } catch (e) {
@@ -26764,7 +26770,6 @@ class AdminProvider with ChangeNotifier {
         // If a specific status is picked (e.g., Pending)
         filtersList.add('SPARE_STATUS:"${statusQuery!.trim()}"');
       } else {
-      
         filtersList.add(
             '(SPARE_STATUS:"Pending" OR SPARE_STATUS:"Approved" OR SPARE_STATUS:"Rejected")');
       }
@@ -26874,17 +26879,11 @@ class AdminProvider with ChangeNotifier {
         'SPARE_APPROVED_DATE': FieldValue.serverTimestamp(),
       });
 
-      // Update local list if using serviceRequestSpareReportList
-      final index = serviceRequestSpareReportList
-          .indexWhere((e) => e.serviceRequestId == serviceRequestId);
-      if (index != -1) {
-        serviceRequestSpareReportList[index] =
-            serviceRequestSpareReportList[index].copyWith(
-          spareStatus: 'Approved',
-        );
-        filterServiceRequestReportList =
-            List.from(serviceRequestSpareReportList);
-      }
+      serviceRequestSpareReportList
+          .removeWhere((e) => e.serviceRequestId == serviceRequestId);
+      filterServiceRequestReportList = List.from(serviceRequestSpareReportList);
+
+      notifyListeners();
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -26897,10 +26896,7 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -26928,16 +26924,11 @@ class AdminProvider with ChangeNotifier {
         'SPARE_REJECTED_DATE': FieldValue.serverTimestamp(),
       });
 
-      final index = serviceRequestSpareReportList
-          .indexWhere((e) => e.serviceRequestId == serviceRequestId);
-      if (index != -1) {
-        serviceRequestSpareReportList[index] =
-            serviceRequestSpareReportList[index].copyWith(
-          spareStatus: 'Rejected',
-        );
-        filterServiceRequestReportList =
-            List.from(serviceRequestSpareReportList);
-      }
+      serviceRequestSpareReportList
+          .removeWhere((e) => e.serviceRequestId == serviceRequestId);
+      filterServiceRequestReportList = List.from(serviceRequestSpareReportList);
+
+      notifyListeners();
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -26950,10 +26941,7 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
         );
       }
     } finally {

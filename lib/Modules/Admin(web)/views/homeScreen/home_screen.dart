@@ -230,18 +230,15 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         return sections[9];
 
 
-
       case 21:
         return sections[21];
 
       default:
-        final mappedIndex = sidebarProvider.selectedIndex >= 5
-            ? sidebarProvider.selectedIndex + 1
-            : sidebarProvider.selectedIndex;
-        if (mappedIndex < 0 || mappedIndex >= sections.length) {
+        if (sidebarProvider.selectedIndex < 0 ||
+            sidebarProvider.selectedIndex >= sections.length) {
           return sections[0];
         }
-        return sections[mappedIndex];
+        return sections[sidebarProvider.selectedIndex];
     }
     if (sidebarProvider.selectedIndex >= 0 &&
         sidebarProvider.selectedIndex < sections.length) {

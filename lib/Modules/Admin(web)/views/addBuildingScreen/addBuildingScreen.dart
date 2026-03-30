@@ -12,6 +12,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/report_section_widgets.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 
 class AddBuildingScreen extends StatelessWidget {
@@ -89,71 +90,102 @@ class AddBuildingScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  // SizedBox(
+                  //   width: width/1.7,
+                  //   child: Align(
+                  //     alignment: Alignment.centerLeft,
+                  //     child: Consumer<AdminProvider>(
+                  //         builder: (context, value, child) {
+                  //       return FilterButtonsForAdminBuilding(
+                  //         unSelectedColor: whiteFFFF,
+                  //         borderColor: grey9B9B,
+                  //         unSelectedTextColor: grey5454,
+                  //         items: [
+                  //           ///  "All" Button: Displays Total Count
+                  //           // FilterItem(
+                  //           //     name: "All",
+                  //           //     count: value.filteredbuldingDetailsList.length),
+                  //
+                  //           FilterItem(
+                  //             name: "All",
+                  //             count: value.filteredBuildingDetailsList.length,
+                  //           ),
+                  //
+                  //
+                  //           ///  Region Buttons: Shows Actual Count per Region
+                  //           // ...value.buildingregionCounts.entries.map(
+                  //           //   (entry) {
+                  //           //     return FilterItem(
+                  //           //         name: entry.key, count: entry.value);
+                  //           //   },
+                  //           // ).toList(),
+                  //
+                  //           ...value.regionModelList.map((regionModel) {
+                  //             final regionName = regionModel.regionName ?? '';
+                  //             final regionCount = value.buildingRegionCounts[regionName] ?? 0;
+                  //             return FilterItem(name: regionName, count: regionCount);
+                  //           }).toList(),
+                  //
+                  //         ],
+                  //
+                  //         // items: [
+                  //         //   FilterItem(name: 'All',
+                  //         //       count: value.locationsModelList.length
+                  //         //           ),
+                  //         //   FilterItem(name: 'Abu Dhabi',
+                  //         //       count: value.locationsModelList.length),
+                  //         //   FilterItem(name: 'Dubai',
+                  //         //       count: value.locationsModelList.length),
+                  //         //   FilterItem(name: 'Ajman',
+                  //         //       count: value.locationsModelList.length),
+                  //         //   FilterItem(name: 'Al Ain',
+                  //         //       count: value.locationsModelList.length),
+                  //         // ],
+                  //         onItemSelected: (item) {
+                  //           print('Selected Region: ${item.name}');
+                  //           value.getRouteNumbers(context, item.name);
+                  //           values.updateBuildingregion(
+                  //             item.name,
+                  //           );
+                  //           values
+                  //               .searchBuilding(); // Re-filter after updating selected regions
+                  //         },
+                  //       );
+                  //     }),
+                  //   ),
+                  // ),
                   SizedBox(
-                    width: width/1.7,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Consumer<AdminProvider>(
-                          builder: (context, value, child) {
-                        return FilterButtonsForAdminBuilding(
-                          unSelectedColor: whiteFFFF,
-                          borderColor: grey9B9B,
-                          unSelectedTextColor: grey5454,
-                          items: [
-                            ///  "All" Button: Displays Total Count
-                            // FilterItem(
-                            //     name: "All",
-                            //     count: value.filteredbuldingDetailsList.length),
-
-                            FilterItem(
-                              name: "All",
-                              count: value.filteredBuildingDetailsList.length,
-                            ),
-
-
-                            ///  Region Buttons: Shows Actual Count per Region
-                            // ...value.buildingregionCounts.entries.map(
-                            //   (entry) {
-                            //     return FilterItem(
-                            //         name: entry.key, count: entry.value);
-                            //   },
-                            // ).toList(),
-
-                            ...value.regionModelList.map((regionModel) {
-                              final regionName = regionModel.regionName ?? '';
-                              final regionCount = value.buildingRegionCounts[regionName] ?? 0;
-                              return FilterItem(name: regionName, count: regionCount);
-                            }).toList(),
-
-                          ],
-
-                          // items: [
-                          //   FilterItem(name: 'All',
-                          //       count: value.locationsModelList.length
-                          //           ),
-                          //   FilterItem(name: 'Abu Dhabi',
-                          //       count: value.locationsModelList.length),
-                          //   FilterItem(name: 'Dubai',
-                          //       count: value.locationsModelList.length),
-                          //   FilterItem(name: 'Ajman',
-                          //       count: value.locationsModelList.length),
-                          //   FilterItem(name: 'Al Ain',
-                          //       count: value.locationsModelList.length),
-                          // ],
-                          onItemSelected: (item) {
-                            print('Selected Region: ${item.name}');
-                            value.getRouteNumbers(context, item.name);
-                            values.updateBuildingregion(
-                              item.name,
-                            );
-                            values
-                                .searchBuilding(); // Re-filter after updating selected regions
-                          },
-                        );
-                      }),
+                    width: 250,
+                    height: 45,
+                    child: CustomDropdownWidget(
+                      title: '',
+                      height: 45,
+                      showTitle: false,
+                      borderColor: grey9B9B,
+                      borderRadius: 30,
+                      width: 250,
+                      label: 'Select Region',
+                      textColor: grey5454,
+                      fontSize: 12,
+                      fontWeight: wt400,
+                      selectedValue:
+                      values.selectedRegions,
+                      onChanged: (val) async {
+                                  print('Selected Region: $val');
+                                  values.getRouteNumbers(context,val!);
+                                  values.updateBuildingregion(
+                                   val,
+                                  );
+                                  values
+                                      .searchBuilding(); // Re-filter after updating selected regions
+                      },
+                      items:values.regionModelList
+                          .map((e) => e.regionName ?? '')
+                          .toList(),
+                      showShadow: true,
                     ),
                   ),
-                  const Spacer(),
+                  sizedBoxWT10,
 
                   SizedBox(
                     width: width/7.5,
