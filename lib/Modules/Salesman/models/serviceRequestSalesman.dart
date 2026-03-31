@@ -475,8 +475,10 @@ class ServiceReport {
   final String customer;
   final String customerId;
   final String region;
+  final String regionId;
   final String route;
   final String salesman;
+  final String saleType;
   final DateTime initiationDate;
   final DateTime? servicedDate;
   final DateTime? returnedDate;
@@ -484,6 +486,13 @@ class ServiceReport {
   final String? complaintStatus;
   final String? technicianName;
   final DateTime? damageDate;
+
+  // ✅ PRODUCTS map fields
+  final String productName;
+  final String productCategory;
+  final String productId;
+  final String customerRegion;
+  final String productSaleType;
 
   ServiceReport({
     required this.sl,
@@ -493,8 +502,10 @@ class ServiceReport {
     required this.customer,
     required this.customerId,
     required this.region,
+    required this.regionId,
     required this.route,
     required this.salesman,
+    required this.saleType,
     required this.initiationDate,
     this.servicedDate,
     this.returnedDate,
@@ -502,9 +513,17 @@ class ServiceReport {
     this.complaintStatus,
     this.technicianName,
     this.damageDate,
+    this.productName = '',
+    this.productCategory = '',
+    this.productId = '',
+    this.customerRegion = '',
+    this.productSaleType = '',
   });
 
   factory ServiceReport.fromMap(Map<String, dynamic> data) {
+    // ✅ PRODUCTS map extract
+    final products = data['PRODUCTS'] as Map<String, dynamic>? ?? {};
+
     return ServiceReport(
       sl: '',
       serialNumber: data['SERIAL_NUMBER'] ?? "",
@@ -513,8 +532,10 @@ class ServiceReport {
       customer: data['CUSTOMER_NAME'] ?? "",
       customerId: data['CUSTOMER_ID'] ?? "",
       region: data['REGION'] ?? "",
+      regionId: data['REGION_ID'] ?? "",
       route: data['ROUTE_NUMBER'] ?? "",
-      salesman: '',
+      salesman: data['ADDED_ADMIN_NAME'] ?? "",
+      saleType: data['SALE_TYPE'] ?? "",
       initiationDate: (data['CREATED_AT'] is Timestamp)
           ? (data['CREATED_AT'] as Timestamp).toDate()
           : DateTime.now(),
@@ -530,6 +551,13 @@ class ServiceReport {
       damageDate: (data['DAMAGE_DATE'] is Timestamp)
           ? (data['DAMAGE_DATE'] as Timestamp).toDate()
           : null,
+
+      // ✅ PRODUCTS map-ൽ നിന്ന്
+      productName: products['PRODUCT_NAME'] ?? "",
+      productCategory: products['PRODUCT_CATEGORY_NAME'] ?? "",
+      productId: products['PRODUCT_ID'] ?? "",
+      customerRegion: products['CUSTOMER_REGION'] ?? "",
+      productSaleType: products['SALE_TYPE'] ?? "",
     );
   }
 }

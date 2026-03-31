@@ -4084,7 +4084,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                                       // TOTAL AMOUNT
                                                       Text(
-                                                        "₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
+                                                        "${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}AED",
                                                         style: const TextStyle(
                                                             fontWeight:
                                                                 FontWeight.bold,
@@ -5370,6 +5370,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   ServiceAgreementProviderForSE>(
                                               context,
                                               listen: false);
+                                      print(salesManProvider.dsrSaleCount);
+                                      print('bhjbhjbdajhbhjbash');
+                                      final bool stockOk = await salesManProvider.checkStockAvailability(context);
+                                      if (!stockOk) return;
 
                                       // Set selectedIndexforinvoice based on whether there's a NEW agreement
                                       // If selectedSaleAgreements.isEmpty AND no products selected → set to 1 (Tax Invoice only)
@@ -5868,7 +5872,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               child: Padding(
                                 padding: const EdgeInsets.only(left: 8.0),
                                 child: Text(
-                                    "${coupon.couponName} (₹${coupon.price})"),
+                                    "${coupon.couponName} (${coupon.price} AED)"),
                               ),
                             ));
                           }
@@ -5892,7 +5896,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               child: Padding(
                                 padding: const EdgeInsets.only(left: 8.0),
                                 child: Text(
-                                    "${coupon.couponName} (₹${coupon.price})"),
+                                    "${coupon.couponName} (${coupon.price} AED)"),
                               ),
                             ));
                           }
@@ -6068,7 +6072,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     title: Text(
                                         "${c.couponName} × ${c.redeemedCount}"),
                                     subtitle: Text(
-                                      "Total: ₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
+                                      "Total: ${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}AED",
                                     ),
                                     trailing: IconButton(
                                       icon: const Icon(Icons.delete,

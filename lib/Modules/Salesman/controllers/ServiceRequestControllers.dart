@@ -1486,32 +1486,49 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> checkSparePartsStatus(String requestId) async {
+  Future<String> checkSparePartsStatus(String requestId) async {
     try {
       final doc = await db.collection('SERVICE_REQUEST').doc(requestId).get();
 
+      // Get the status. If the field doesn't exist, it defaults to an empty string.
       final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
 
-      isSparePartsRequested = spareStatus == 'Pending';
+      isSparePartsRequested = (spareStatus == 'Pending');
       notifyListeners();
+
+      return spareStatus;
     } catch (e) {
       print("❌ Error checking spare parts status: $e");
+      return '';
     }
   }
 
   Future<void> requestForSpareParts(
     String requestId,
     DateTime eta,
+    List<MapEntry<techProductModel, int>> selectedSpareParts,
   ) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? "Unknown";
     final userName = prefs.getString('userName') ?? "Unknown";
+
+    // Selected parts → list of maps
+    final sparePartsList = selectedSpareParts.map((entry) {
+      final part = entry.key;
+      final qty = entry.value;
+      return {
+        'PRODUCT_ID': part.productId,
+        'PRODUCT_NAME': part.productName,
+        'REQUESTED_QUANTITY': qty,
+      };
+    }).toList();
 
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'SPARE_STATUS': 'Pending',
       'SPARE_REQUESTED_BY': userName,
       'SPARE_REQUESTED_BY_ID': userId,
       'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
+      'SPARE_PARTS_LIST': sparePartsList,
     }, SetOptions(merge: true));
 
     isSparePartsRequested = true;
@@ -1991,6 +2008,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final stockQuery = await db
           .collection('STOCKS')
           .where('REGION_ID', isEqualTo: regionId)
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
           .limit(1)
           .get();
 
@@ -3534,7 +3552,26 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+// Add this field
+  bool _isSparePartsApproved = false;
+  bool get isSparePartsApproved => _isSparePartsApproved;
+
+  void setSparePartsApproved(bool value) {
+    _isSparePartsApproved = value;
+    notifyListeners();
+  }
+
+  bool _isSparePartsRequested = false;
+
+  void setIsSparePartsRequested(bool value) {
+    _isSparePartsRequested = value;
+    notifyListeners();
+  }
 }
+
+// bool _isSparePartsRequested = false;
+// bool get isSparePartsRequested => _isSparePartsRequested;
 
 // Add this extension at the top of your file if not already present
 extension StringExtension on String {

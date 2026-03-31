@@ -588,13 +588,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                             tableItems = [];
 
                                                         // Calculate water quantity excluding coupon payments
-                                                        int waterQuantityForInvoice =
-                                                            salesManPro
-                                                                .dsrSaleCount;
+                                                        int waterQuantityForInvoice = salesManPro.dsrSaleCount;
 
-                                                        if (salesManPro
-                                                            .selectedPaymentTypes
-                                                            .contains(
+                                                        if (salesManPro.selectedPaymentTypes.contains(
                                                                 "Coupon")) {
                                                           // Calculate total coupon units from multi-coupon list
                                                           int totalCouponUnits =
@@ -705,14 +701,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                           );
                                                         }
 
-                                                        for (var item in salesManPro
-                                                            .couponsDataList
-                                                            .where((item) => item
-                                                                .isSelected)) {
+                                                        for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
                                                           tableItems.add(
                                                             SalesTableItem(
-                                                              itemName: item
-                                                                  .couponName,
+                                                              itemName: item.couponName,
                                                               saleType: "Sale",
                                                               price: item
                                                                   .couponPrice
@@ -725,17 +717,6 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                           );
                                                         }
 
-                                                        // if (salesManPro.fiveGallonLostFacility != 0) {
-                                                        //   tableItems.add(
-                                                        //     SalesTableItem(
-                                                        //       itemName: 'Five Gallon (Lost)',
-                                                        //       saleType: 'Facility',
-                                                        //       price: widget.customerData.fiveGallonBottle.depositPrice,
-                                                        //       quantity: salesManPro.fiveGallonLostFacility,
-                                                        //       amount: salesManPro.fiveGallonLostFacility * widget.customerData.fiveGallonBottle.depositPrice,
-                                                        //     ),
-                                                        //   );
-                                                        // }
 
                                                         if (salesManPro.fiveGallonLostFacility != 0 ||
                                                             salesManPro
@@ -2837,6 +2818,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   .couponsDataList
                                                   .where((item) =>
                                                       item.isSelected)) {
+                                                print("DEBUG UI: Adding Coupon to Table: ${item.couponName}, Price: ${item.couponPrice}");
                                                 tableItems.add(
                                                   SalesTableItem(
                                                     itemName: item.couponName,
@@ -2844,8 +2826,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     price: item.couponPrice
                                                         .toDouble(),
                                                     quantity: 1,
-                                                    amount: item.couponPrice
-                                                        .toDouble(),
+                                                    amount: item.couponPrice.toDouble(),
                                                   ),
                                                 );
                                               }
@@ -2853,6 +2834,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                               for (var item in salesManPro
                                                   .getSelectedExtraAgreementItemsForInvoice()) {
                                                 if (item.plans == "Sale") {
+                                                  print("this workds111ee");
                                                   tableItems.add(
                                                     SalesTableItem(
                                                       itemName:
@@ -5225,18 +5207,6 @@ class ServiceAgreementContainer extends StatelessWidget {
                                         maxLines: 1,
                                       ),
                                     ),
-                                    // DataCell(
-                                    //   Text(
-                                    //    '--',
-                                    //     textAlign: TextAlign.center,
-                                    //     style: GoogleFonts.inter(
-                                    //       fontSize: 7,
-                                    //       color: Colors.black,
-                                    //       fontWeight: FontWeight.w500,
-                                    //     ),
-                                    //     maxLines: 1,
-                                    //   ),
-                                    // ),
                                     DataCell(
                                       Text(
                                         item.saleType,

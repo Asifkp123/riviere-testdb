@@ -5089,6 +5089,216 @@ class SalesManProvider extends ChangeNotifier {
     return couponsDataList.where((e) => e.isSelected).toList();
   }
 
+  Future<bool> checkStockAvailability(BuildContext context) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final routeID = prefs.getStringList('routeId');
+
+      final stocksQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE_ID', isEqualTo: routeID?.first)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        log("No stock document found for routeID: ${routeID?.first}");
+        return true;
+      }
+
+      final stockDoc = stocksQuery.docs.first;
+
+      // Step 2: Get all PRODUCTS sub-collection docs
+      final productsSnapshot = await stockDoc.reference
+          .collection('PRODUCTS')
+          .get();
+
+      if (productsSnapshot.docs.isEmpty) {
+        log("No products found in STOCKS sub-collection");
+        return true;
+      }
+
+      // Build a map of PRODUCT_ID -> {STOCK, productName} for quick lookup
+      final Map<String, Map<String, dynamic>> stockMap = {};
+      for (var doc in productsSnapshot.docs) {
+        final data = doc.data();
+        final productId = data['PRODUCT_ID']?.toString();
+        if (productId != null) {
+          stockMap[productId] = {
+            'STOCK': (data['STOCK'] ?? 0) is int
+                ? (data['STOCK'] ?? 0)
+                : int.tryParse(data['STOCK'].toString()) ?? 0,
+            'productName': data['PRODUCT_NAME'] ?? productId,
+          };
+        }
+      }
+
+      // List to collect insufficient stock products
+      final List<Map<String, dynamic>> insufficientProducts = [];
+
+      // ── Check 1: dsrSaleCount vs fiveGallonProductId ──────────────────────
+      // final int dsrSaleCount = int.tryParse(
+      //     focSelectedCountCT.text) ?? 0; // adjust to your actual field
+      final int dsrTotalSaleCount =
+          (int.tryParse(focSelectedCountCT.text) ?? 0) +
+              (int.tryParse(mFocSelectedCountCT.text) ?? 0) +
+              dsrSaleCount;
+
+      if (dsrTotalSaleCount > 0) {
+        final fiveGallonStock = stockMap[fiveGallonProductId];
+        if (fiveGallonStock != null) {
+          final int availableStock = fiveGallonStock['STOCK'];
+          if (dsrTotalSaleCount > availableStock) {
+            insufficientProducts.add({
+              'productName': fiveGallonStock['productName'],
+              'stock': availableStock,
+            });
+          }
+        } else {
+          log("fiveGallonProductId $fiveGallonProductId not found in stock map");
+        }
+      }
+
+      // ── Check 2: getSelectedProductsItems → item.salesCount vs STOCK ──────
+      final selectedProducts = getSelectedProductsItems();
+      for (var item in selectedProducts) {
+        final int selectedProductCount = item.salesCount + item.focCount;
+        if (selectedProductCount > 0) {
+          final productStock = stockMap[item.productId];
+          if (productStock != null) {
+            final int availableStock = productStock['STOCK'];
+            if (selectedProductCount > availableStock) {
+              insufficientProducts.add({
+                'productName': item.productName,
+                'stock': availableStock,
+              });
+            }
+          } else {
+            log("Product ${item.productId} not found in stock map");
+          }
+        }
+      }
+
+      // ── Check 3: extraAgreementAccessoriesList → item.salesCount vs STOCK ─
+      final extraAgreementItems = getSelectedExtraAgreementItems();
+      for (var item in extraAgreementItems) {
+        if (item.salesCount > 0) {
+          final productStock = stockMap[item.productId];
+          if (productStock != null) {
+            final int availableStock = productStock['STOCK'];
+            if (item.salesCount > availableStock) {
+              insufficientProducts.add({
+                'productName': item.productName,
+                'stock': availableStock,
+              });
+            }
+          } else {
+            log("Extra agreement product ${item.productId} not found in stock map");
+          }
+        }
+      }
+
+      // ── Show popup if any insufficient ────────────────────────────────────
+      if (insufficientProducts.isNotEmpty) {
+        await _showInsufficientStockDialog(context, insufficientProducts);
+        return false;
+      }
+
+      return true;
+    } catch (e, stack) {
+      log("Error checking stock availability: $e\n$stack");
+      return true;
+    }
+  }
+
+  Future<void> _showInsufficientStockDialog(
+      BuildContext context,
+      List<Map<String, dynamic>> insufficientProducts,
+      ) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 26),
+            SizedBox(width: 8),
+            Text(
+              'Insufficient Stock',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'The following products do not have enough stock:',
+                style: TextStyle(fontSize: 13, color: Colors.black54),
+              ),
+              const SizedBox(height: 12),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: insufficientProducts.length,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (_, index) {
+                  final product = insufficientProducts[index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            product['productName'] ?? 'Unknown Product',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.red.shade200),
+                          ),
+                          child: Text(
+                            'Stock: ${product['stock']}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.red.shade700,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child:  Text(
+              'OK',
+              style: TextStyle(fontWeight: FontWeight.bold,color: cl000000),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
   bool isLoadingSale = false;
   loadingSales(bool value) {
     isLoadingSale = value;
@@ -5512,9 +5722,11 @@ class SalesManProvider extends ChangeNotifier {
             (total, product) => total + (product.price * product.salesCount));
     log("5.1.16: productTotal = $productTotal");
 
-    double couponProductsTotal = couponsDataList
-        .where((e) => e.isSelected)
-        .fold(0.0, (total, product) => total + product.couponPrice);
+    double couponProductsTotal = 0.0;
+    for (var coupon in couponsDataList.where((e) => e.isSelected)) {
+      print("DEBUG GRAND TOTAL: Selected Coupon: ${coupon.couponName}, Price: ${coupon.couponPrice}");
+      couponProductsTotal += coupon.couponPrice;
+    }
     log("5.1.17: couponProductsTotal = $couponProductsTotal");
 
     // ---------------------------------------------
@@ -12237,8 +12449,7 @@ class SalesManProvider extends ChangeNotifier {
           for (var entry in productsMap.entries) {
             final productData = entry.value as Map<String, dynamic>;
             final String productId = productData['PRODUCT_ID'] ?? '';
-            final String returnProductId =
-                productData['RETURN_PRODUCT_ID'] ?? '';
+            final String returnProductId = productData['RETURN_PRODUCT_ID'] ?? '';
             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
             final int quantity = ((productData['QUANTITY'] is int)
                 ? productData['QUANTITY']
@@ -12762,20 +12973,42 @@ class SalesManProvider extends ChangeNotifier {
 
   List<CouponDetailsModel> couponsDataList = [];
 
-  Future<double> fetchCoolerPrice(String regionId) async {
+  Future<double> fetchCoolerPrice(String regionName) async {
+    print("DEBUG: fetchCoolerPrice called for regionName: $regionName");
     try {
       final productDoc =
           await db.collection("PRODUCTS").doc("1774249286458").get();
       if (productDoc.exists) {
         final data = productDoc.data();
-        if (data != null &&
-            data["PRODUCT_PRICE"] != null &&
-            data["PRODUCT_PRICE"][regionId] != null) {
-          return (data["PRODUCT_PRICE"][regionId]["PRICE"] ?? 0).toDouble();
+        print("DEBUG: Cooler Product Data found for ${productDoc.id}");
+        if (data != null && data["PRODUCT_PRICE"] != null) {
+          var priceMap = data["PRODUCT_PRICE"];
+
+          // Try direct match
+          if (priceMap[regionName] != null) {
+            double price = (priceMap[regionName]["PRICE"] ?? 0).toDouble();
+            print("DEBUG: Fetched price for region $regionName: $price");
+            return price;
+          }
+
+          // Fallback: search keys case-insensitively or with trim
+          String normRegion = regionName.toLowerCase().trim();
+          for (var key in priceMap.keys) {
+            if (key.toString().toLowerCase().trim() == normRegion) {
+              double price = (priceMap[key]["PRICE"] ?? 0).toDouble();
+              print("DEBUG: Fetched price for region $key (matched from $regionName): $price");
+              return price;
+            }
+          }
+          print("DEBUG: Price for region $regionName not found in product data. Available keys: ${priceMap.keys}");
+        } else {
+          print("DEBUG: PRODUCT_PRICE null or not found in product data");
         }
+      } else {
+        print("DEBUG: Cooler product document 1774249286458 does not exist");
       }
     } catch (e) {
-      print("Error fetching cooler price: $e");
+      print("DEBUG: Error fetching cooler price: $e");
     }
     return 0.0;
   }
@@ -12797,9 +13030,18 @@ class SalesManProvider extends ChangeNotifier {
         Map<dynamic, dynamic> map = element.data();
         String couponName = map["NAME"] ?? "";
         double couponPrice = (map["COUPON_PRICE"] ?? 0).toDouble();
+        String currentRegionName = map["REGION"]?.toString() ?? "";
+
+        if (currentRegionName.isEmpty) {
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          currentRegionName = prefs.getString('region') ?? "";
+        }
+
+        print("DEBUG: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $currentRegionName");
 
         if (couponName.toLowerCase().contains("cooler") && couponPrice == 0) {
-          couponPrice = await fetchCoolerPrice(regionId);
+          print("DEBUG: Cooler coupon detected with 0 price, fetching correct price for $currentRegionName...");
+          couponPrice = await fetchCoolerPrice(currentRegionName);
         }
 
         couponsDataList.add(CouponDetailsModel(
@@ -12895,18 +13137,27 @@ class SalesManProvider extends ChangeNotifier {
               map["COUPON_ID"].toString().isNotEmpty) {
             String couponName = map["NAME"] ?? "";
             double couponPrice = (map["COUPON_PRICE"] ?? 0).toDouble();
-            String regionId = map["REGION_ID"] ?? "";
+            String regionName = map["REGION"]?.toString() ?? "";
+
+            print("DEBUG STAFF: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $regionName");
 
             if (couponName.toLowerCase().contains("cooler") &&
                 couponPrice == 0) {
-              if (regionId.isEmpty) {
+              if (regionName.isEmpty ||
+                  RegExp(r'^[0-9]+$').hasMatch(regionName)) {
+                print("DEBUG STAFF: Region name is missing or is an ID ($regionName), fetching from prefs...");
                 SharedPreferences prefs = await SharedPreferences.getInstance();
-                regionId = prefs.getString('regionId') ?? "";
+                regionName = prefs.getString('region') ?? "";
+                print("DEBUG STAFF: Region from prefs: $regionName");
               }
-              if (regionId.isNotEmpty) {
-                couponPrice = await fetchCoolerPrice(regionId);
+              if (regionName.isNotEmpty) {
+                couponPrice = await fetchCoolerPrice(regionName);
+              } else {
+                print("DEBUG STAFF: Region name still empty, cannot fetch cooler price");
               }
             }
+            print(couponPrice);
+            print("couponPrice");
 
             couponsDataList.add(CouponDetailsModel(
               map["COUPON_ID"] ?? "",

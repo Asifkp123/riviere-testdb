@@ -160,9 +160,19 @@ class SidebarForAdmin extends StatelessWidget {
             ),
 
             SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/coupon.png",
+              label: 'Coupons',
+              selected: sidebarProvider.selectedIndex == _adminCouponTabIndex,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(_adminCouponTabIndex);
+                sidebarProvider.backToPreviousScreen();
+              },
+            ),
+
+            SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/products.png",
               label: 'Products',
-              selected: sidebarProvider.selectedIndex == 6,
+              selected: sidebarProvider.selectedIndex == 7,
               onTap: () {
                 adminProvider.getAllProducts();
                 sidebarProvider.setSelectedIndex(7);
@@ -308,21 +318,13 @@ class SidebarForAdmin extends StatelessWidget {
 
               },
             ),
-            SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/coupon.png",
-              label: 'Coupons',
-              selected: sidebarProvider.selectedIndex == _adminCouponTabIndex,
-              onTap: () {
-                sidebarProvider.setSelectedIndex(_adminCouponTabIndex);
-                sidebarProvider.backToPreviousScreen();
-              },
-            ),
+
             SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
               selected:
-                  sidebarProvider.selectedIndex == 20, // Adjust index as needed
+                  false, // Adjust index as needed
               onTap: () {
                 authProvider.otpController.clear();
                 if (!_isTapped) {
@@ -401,10 +403,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 1,
               onTap: () {
                 sidebarProvider.setSelectedIndex(1);
-                adminProvider.fetchAllRegions();
-                // adminProvider.fetchAllPhoneOrdersForAdmin();
-                // adminProvider.fetchInitialPhoneOrdersAlgolia();
-                adminProvider.fetchAdminRoutes();
+                adminProvider.refresh(context);
               },
             ),
             IconSidebarItemForAdmin(
@@ -551,12 +550,26 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
-              // unselectedicon: "assets/adminImages/Manage.png",
-              unselectedicon: 'assets/adminImages/bulkChangeImage.png',
+              unselectedicon: "assets/adminImages/bulkChangeImage.png",
               selected: sidebarProvider.selectedIndex == 21,
               onTap: () {
                 sidebarProvider.setSelectedIndex(21);
                 adminProvider.fetchAllRegions();
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/log-out (1).png",
+              selected: false,
+              onTap: () {
+                final authProvider =
+                    Provider.of<AuthProviderForAdmin>(context, listen: false);
+                authProvider.otpController.clear();
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return LogoutConfirmationDialog(context);
+                  },
+                );
               },
             ),
           ],

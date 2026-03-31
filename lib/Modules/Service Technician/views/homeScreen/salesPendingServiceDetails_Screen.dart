@@ -729,8 +729,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                             ? null
                                             : () {
                                                 serTech.clearSparePartsSearch();
-                                                // ശ്രദ്ധിക്കുക: resetSparePartsState ഇവിടെ വിളിക്കരുത്,
-                                                // കാരണം അത് isSparePartsRequested വാല്യൂവിനെ false ആക്കിയേക്കാം.
+
                                                 if (serTech
                                                     .sparePartsList.isEmpty) {
                                                   serTech
@@ -932,6 +931,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                       await serviceReqPro.requestForSpareParts(
                         request.serviceRequestId,
                         eta,
+                        SerTechPro.selectedSpareParts,
                       );
                       return;
                     }

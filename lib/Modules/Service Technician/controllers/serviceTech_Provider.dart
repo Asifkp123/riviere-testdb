@@ -571,6 +571,31 @@ class ServiceTechProvider with ChangeNotifier {
     }
   }
 
+  Future<DateTime?> fetchSaleDateAndReturn(String serialNumber) async {
+    try {
+      if (serialNumber.isEmpty) return null;
+
+      final snap = await FirebaseFirestore.instance
+          .collection('SERIAL_NUMBER')
+          .where('SERIAL_NUMBER', isEqualTo: serialNumber)
+          .limit(1)
+          .get();
+
+      if (snap.docs.isEmpty) return null;
+
+      final data = snap.docs.first.data();
+      final saleDateRaw = data['SALE_DATE'];
+
+      if (saleDateRaw != null) {
+        return DateTime.tryParse(saleDateRaw.toString());
+      }
+      return null;
+    } catch (e) {
+      print('Error fetching sale date: $e');
+      return null;
+    }
+  }
+
   final TextEditingController sparePartsSearchController =
       TextEditingController();
   String sparePartsSearchQuery = '';
@@ -604,9 +629,82 @@ class ServiceTechProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Map<String, int> _selectedSparePartsQty = {};
+  Future<void> loadSavedSpareParts(String serviceRequestId) async {
+    try {
+      print(
+          "🔄 loadSavedSpareParts CALLED for: $serviceRequestId"); // ← add this
+      final doc = await FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .doc(serviceRequestId)
+          .get();
+
+      final sparePartsList = List<Map<String, dynamic>>.from(
+        doc.data()?['SPARE_PARTS_LIST'] ?? [],
+      );
+
+      print(
+          "📋 sparePartsList inside loadSavedSpareParts: $sparePartsList"); // ← add this
+
+      if (sparePartsList.isEmpty) {
+        print("⚠️ sparePartsList is empty — returning early"); // ← add this
+        return;
+      }
+
+      final Map<String, int> loadedQty = {};
+      for (final part in sparePartsList) {
+        final productId = part['PRODUCT_ID'] as String? ?? '';
+        final qty = part['REQUESTED_QUANTITY'] as int? ?? 0;
+        if (productId.isNotEmpty && qty > 0) {
+          loadedQty[productId] = qty;
+        }
+      }
+
+      _selectedSparePartsQty = loadedQty;
+      _savedSparePartsMap = Map.from(loadedQty);
+      notifyListeners();
+      print("✅ loadSavedSpareParts done — loaded: $loadedQty");
+    } catch (e) {
+      print("❌ loadSavedSpareParts error: $e");
+    }
+  }
+
+  // Store original saved spare parts map (productId → quantity)
+  Map<String, int> _savedSparePartsMap = {};
+
+  void setSavedSpareParts(Map<String, int> saved) {
+    _savedSparePartsMap = Map.from(saved);
+    notifyListeners();
+  }
+
+  bool get hasSparePartsChanged {
+    // _savedSparePartsMap empty aanel selectedQty nokkuka
+    if (_savedSparePartsMap.isEmpty) {
+      return _selectedSparePartsQty.isNotEmpty;
+    }
+
+    if (_selectedSparePartsQty.length != _savedSparePartsMap.length)
+      return true;
+
+    for (final entry in _selectedSparePartsQty.entries) {
+      final savedQty = _savedSparePartsMap[entry.key];
+      if (savedQty == null || savedQty != entry.value) return true;
+    }
+
+    return false;
+  }
+
+  void setSavedSparePartsOnly(Map<String, int> saved) {
+    _savedSparePartsMap = Map.from(saved);
+  }
+
   void removeSparePart(techProductModel product) {
     _selectedSparePartsQty.remove(product.productId);
     notifyListeners();
+  }
+
+  void updateSavedSparePartsSnapshot() {
+    _savedSparePartsMap = Map.from(_selectedSparePartsQty);
   }
 
   void clearSparePartsSelection() {

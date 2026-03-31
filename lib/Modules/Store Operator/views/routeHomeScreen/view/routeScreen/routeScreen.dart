@@ -450,6 +450,78 @@ class RoutePendingScreen extends StatelessWidget {
                       );
                     },
                   ),
+                  // Service Products Section
+                  value.serviceStockList.isEmpty
+                      ? const SizedBox()
+                      : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: 'Service Products',
+                        fontSize: font14,
+                        fontweight: wt600,
+                      ),
+                      const SizedBox(height: 5),
+                      ListView.builder(
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: value.serviceStockList.length,
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context, int index) {
+                          final service = value.serviceStockList[index];
+                          return Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                            margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                            width: width / 1.1,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              color: whiteFFFF,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  height: 50,
+                                  width: 50,
+                                  margin: const EdgeInsets.only(right: 10),
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: grey0D0D,
+                                        blurRadius: 1,
+                                        spreadRadius: 1,
+                                      ),
+                                    ],
+                                    color: whiteFFFF,
+                                  ),
+                                  child: service.productImage.isNotEmpty
+                                      ? Image.network(
+                                    service.productImage,
+                                    errorBuilder: (context, error, stackTrace) =>
+                                        Image.asset('assets/icons/package-received.png'),
+                                  )
+                                      : Image.asset('assets/icons/package-received.png'),
+                                ),
+                                Expanded(
+                                  child: Text_Widget(
+                                    text: service.name,
+                                    fontSize: font15,
+                                    fontweight: wt600,
+                                  ),
+                                ),
+                                Text_Widget(
+                                  text: '${service.stock}',
+                                  fontSize: font15,
+                                  fontweight: wt600,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ),
         
                   value.otherStockList.isEmpty?
                   Text_Widget(

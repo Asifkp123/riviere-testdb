@@ -2994,95 +2994,69 @@ class _CustomerSalesDetailsScreenState
                       //         );
                       //       }
                       //     );
-                      //   }
-                      // ),
+                      //
                       Consumer<SalesExecutiveProvider>(
-                        builder: (context3, provider, child) {
-                          return Column(
-                            children: [
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: provider.petBottleList
-                                    .where((product) => product.isSelected)
-                                    .toList()
-                                    .length,
-                                itemBuilder: (BuildContext context55, int index) {
-                                  final item = provider.petBottleList
-                                      .where((product) => product.isSelected)
-                                      .toList()[index];
-                                  final totalPrice = (item.price * item.salesCount)
-                                      .toStringAsFixed(2);
-
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 5),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Expanded(
-                                          child: Text_Widget(
+                          builder: (context3, provider, child) {
+                        final selectedPetBottles = provider.petBottleList
+                            .where((product) =>
+                                (product.salesCount > 0 || product.focCount > 0))
+                            .toList();
+                        return ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: selectedPetBottles.length,
+                            itemBuilder: (BuildContext context, int index) {
+                              final item = selectedPetBottles[index];
+                              return Column(
+                                children: [
+                                  if (item.salesCount > 0)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Expanded(
+                                            child: Text_Widget(
+                                              text:
+                                                  "${item.productName} (${item.salesCount})",
+                                              fontSize: font14,
+                                            ),
+                                          ),
+                                          Text_Widget(
                                             text:
-                                                "${item.productName} - Sale (${item.salesCount})",
+                                                "${(item.price * item.salesCount).toStringAsFixed(2)} AED",
                                             fontSize: font14,
                                           ),
-                                        ),
-                                        Text_Widget(
-                                          text: "$totalPrice AED",
-                                          fontSize: font14,
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  );
-                                },
-                              ),
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: provider.petBottleList
-                                    .where((product) => product.focCount > 0 && product.focApprovalStatus == 'APPROVED')
-                                    .toList()
-                                    .length,
-                                // provider.petBottleList
-                                //     .where((product) => product.focCount > 0)
-                                //     .toList()
-                                //     .length,
-                                itemBuilder: (BuildContext contextFoc, int index) {
-                                  // final item = provider.petBottleList
-                                  //     .where((product) => product.focCount > 0)
-                                  //     .toList()[index];
-                                  final item = provider.petBottleList
-                                      .where((product) => product.focCount > 0 && product.focApprovalStatus == 'APPROVED')
-                                      .toList()[index];
-
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 5),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Expanded(
-                                          child: Text_Widget(
-                                            text:
-                                                "${item.productName} - FOC (${item.focCount})",
-                                            fontSize: font14,
-                                            // color: greenCF08,
+                                  if (item.focCount > 0)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Expanded(
+                                            child: Text_Widget(
+                                              text:
+                                                  "${item.productName} (${item.focCount}) Foc",
+                                              fontSize: font14,
+                                            ),
                                           ),
-                                        ),
-                                         Text_Widget(
-                                          text: "0.00 AED",
-                                          fontSize: font14,
-                                          // color: greenCF08,
-                                        ),
-                                      ],
+                                          Text_Widget(
+                                            text: "0.00 AED",
+                                            fontSize: font14,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  );
-                                },
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                                  ],
+                                );
+                              },
+                            );
+                          }),
                       Consumer<SalesExecutiveProvider>(
                           builder: (context3, provider, child) {
                         return ListView.builder(
@@ -3386,6 +3360,8 @@ class _CustomerSalesDetailsScreenState
                                   text: 'Get OTP',
                                   width: width / 1.1,
                                   onPressed: () async {
+                                    final bool seStockOk = await provider.checkStockAvailabilityForSalesExecutive(context);
+                                    if (!seStockOk) return;
                                     print(
                                         '${provider.checkGrandAmountEqual} KKLLFKF ');
                                     bool hasValidationErrors = false;
@@ -3568,7 +3544,7 @@ class _CustomerSalesDetailsScreenState
                         return DropdownMenuItem(
                           value: coupon,
                           child:
-                              Text("${coupon.couponName} (₹${coupon.price})"),
+                              Text("${coupon.couponName} (${coupon.price} AED)"),
                         );
                       }).toList(),
                       onChanged: (value) {
@@ -3725,7 +3701,7 @@ class _CustomerSalesDetailsScreenState
                                       "${c.couponName} × ${c.redeemedCount}",
                                     ),
                                     subtitle: Text(
-                                      "Total: ₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
+                                      "Total: ${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}AED",
                                     ),
                                     trailing: IconButton(
                                       icon: const Icon(Icons.delete,
