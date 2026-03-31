@@ -154,7 +154,7 @@ class CustomersScreen extends StatelessWidget {
                   await  provider.clearAddEnquiryControllers();
 
                     await provider.fetchPetBottlesAndAccessories(region);
-                    await provider.fetchLocation(provider.selectedRoute, region);
+                    await provider.fetchLocation(provider.selectedRoute, regionId);
                     await provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true);
                     await provider.fetchSuppliers();
                     provider.setSalesManEnquiryRoute(route);

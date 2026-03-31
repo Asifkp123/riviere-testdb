@@ -6700,10 +6700,10 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// fetch location
   List<LocationModel> locationList = [];
   List<LocationModel> filteredLocationList = [];
-  Future<void> fetchLocation(String route, String region) async {
+  Future<void> fetchLocation(String route, String regionId) async {
     try {
-      if (route.isEmpty || region.isEmpty) {
-        debugPrint("Route or Region is empty");
+      if (route.isEmpty || regionId.isEmpty) {
+        debugPrint("Route or RegionId is empty");
         return;
       }
 
@@ -6713,12 +6713,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       filteredLocationList.clear();
       locationList.clear();
 
-      debugPrint("Fetching for Route: ${route.trim()} | Region: ${region.trim()}");
+      debugPrint("Fetching for Route: ${route.trim()} | RegionId: ${regionId.trim()}");
 
       final QuerySnapshot querySnapshot = await db
           .collection("LOCATIONS")
           .where("LOCATION_ROUTE", isEqualTo: route.trim())
-          .where("LOCATION_REGION", isEqualTo: region.trim())
+          .where("LOCATION_REGION_ID", isEqualTo: regionId.trim())
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
