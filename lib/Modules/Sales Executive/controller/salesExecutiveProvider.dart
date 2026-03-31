@@ -6700,29 +6700,79 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// fetch location
   List<LocationModel> locationList = [];
   List<LocationModel> filteredLocationList = [];
-  Future<void> fetchLocation(String route, String regionId) async {
+  // fetchLocation(String route, String region) async {
+  //   try {
+  //     if (route.isEmpty || region.isEmpty) {
+  //       debugPrint("Route or Region is empty");
+  //       return;
+  //     }
+  //     filteredLocationList.clear();
+  //     locationList.clear();
+  //     debugPrint("Fetching for Route: ${route.trim()} | Region: ${region.trim()}");
+  //     final QuerySnapshot querySnapshot = await db
+  //         .collection("LOCATIONS")
+  //         .where("LOCATION_ROUTE", isEqualTo: route.trim())
+  //         .where("LOCATION_REGION", isEqualTo: region.trim())
+  //         .get();
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       locationList = querySnapshot.docs.map((doc) {
+  //         final data = doc.data() as Map<String, dynamic>;
+  //         return LocationModel(
+  //           data["LOCATION_ID"]?.toString() ?? "",
+  //           data["LOCATION_NAME"]?.toString() ?? "",
+  //           data["LOCATION_REGION"]?.toString() ?? "",
+  //           data["LOCATION_ROUTE"]?.toString() ?? "",
+  //         );
+  //       }).toList();
+  //     } else {
+  //       locationList = [];
+  //       debugPrint("No locations found");
+  //     }
+  //     filteredLocationList = locationList;
+  //     notifyListeners();
+  //   } catch (error) {
+  //     debugPrint("Error fetching locations: $error");
+  //   }
+  // }
+  Future<void> fetchLocation(String route, String identifier) async {
     try {
-      if (route.isEmpty || regionId.isEmpty) {
-        debugPrint("Route or RegionId is empty");
+      if (route.isEmpty || identifier.isEmpty) {
+        debugPrint("Route or Identifier is empty");
         return;
       }
 
       isLocationLoading = true;
       notifyListeners();
-
       filteredLocationList.clear();
       locationList.clear();
 
-      debugPrint("Fetching for Route: ${route.trim()} | RegionId: ${regionId.trim()}");
+      // Parse piped identifier (handles both single value and piped ID|Name)
+      final parts = identifier.split('|');
+      final String targetId = parts[0].trim().toLowerCase();
+      final String targetName = (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
 
+      debugPrint("Fetching for Route: ${route.trim()} | ID: $targetId | Name: $targetName");
+
+      // Robust Query: Try both String and Integer for route number to handle type inconsistencies
+      final String routeStr = route.trim();
+      final int? routeInt = int.tryParse(routeStr);
+      
       final QuerySnapshot querySnapshot = await db
           .collection("LOCATIONS")
-          .where("LOCATION_ROUTE", isEqualTo: route.trim())
-          .where("LOCATION_REGION_ID", isEqualTo: regionId.trim())
+          .where("LOCATION_ROUTE", whereIn: [routeStr, if (routeInt != null) routeInt])
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        locationList = querySnapshot.docs.map((doc) {
+        locationList = querySnapshot.docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          String locRegion = data["LOCATION_REGION"]?.toString() ?? "";
+          String locRegionId = data["LOCATION_REGION_ID"]?.toString() ?? "";
+          
+          // Match against EITHER provided ID OR provided Name
+          return locRegion.trim().toLowerCase() == targetName || 
+                 locRegionId.trim().toLowerCase() == targetId ||
+                 locRegion.trim().toLowerCase() == targetId;
+        }).map((doc) {
           final data = doc.data() as Map<String, dynamic>;
           return LocationModel(
             data["LOCATION_ID"]?.toString() ?? "",
@@ -6731,13 +6781,15 @@ class SalesExecutiveProvider with ChangeNotifier {
             data["LOCATION_ROUTE"]?.toString() ?? "",
           );
         }).toList();
+
+        debugPrint("Raw route total: ${querySnapshot.docs.length} | Matches: ${locationList.length}");
       } else {
         locationList = [];
-        debugPrint("No locations found");
+        debugPrint("No locations found for route: $route");
       }
 
       // ✅ Print count
-      debugPrint("Location count: ${locationList.length}");
+      debugPrint("Final Location count: ${locationList.length}");
 
       filteredLocationList = locationList;
     } catch (error) {

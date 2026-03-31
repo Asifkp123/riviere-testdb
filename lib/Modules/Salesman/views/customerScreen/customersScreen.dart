@@ -151,10 +151,11 @@ class CustomersScreen extends StatelessWidget {
                     }
                     salesManPro.checkStockAvailable(route);
                     // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
-                  await  provider.clearAddEnquiryControllers();
+                    await provider.clearAddEnquiryControllers();
+                    provider.selectedRoute = route; // Always use current screen's route
 
                     await provider.fetchPetBottlesAndAccessories(region);
-                    await provider.fetchLocation(provider.selectedRoute, regionId);
+                    await provider.fetchLocation(provider.selectedRoute, "$regionId|$region");
                     await provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true);
                     await provider.fetchSuppliers();
                     provider.setSalesManEnquiryRoute(route);
