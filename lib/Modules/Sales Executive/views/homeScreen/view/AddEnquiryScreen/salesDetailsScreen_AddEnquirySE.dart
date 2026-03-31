@@ -1671,6 +1671,17 @@ class _SalesDetailsScreen_AddEnquirySEState
                                         ],
                                       ),
                                       sizedBoxHT15,
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: Text_Widget(
+                                          text:
+                                          "${item.price} AED",
+                                          fontSize: font16,
+                                          fontweight: wt500,
+                                          color: blue3F9D,
+                                        ),
+                                      ),
+                                      sizedBoxHT5,
                                       const Divider(
                                         color: grey9B9B,
                                         thickness: 1,
