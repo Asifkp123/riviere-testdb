@@ -13440,7 +13440,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (fetchedDays.isNotEmpty) {
           deliveryDayList =
               fetchedDays.map((e) => DeliveryModel(day: e.toString())).toList();
-          // print("Mapped Days: ${ .map((e) => e.day).toList()}");
+          // print("Mapped Days: ${deliveryDayList.map((e) => e.day).toList()}");
         } else {
           // print("No 'DELIVERY_DAYS' array found or it's empty.");
         }
