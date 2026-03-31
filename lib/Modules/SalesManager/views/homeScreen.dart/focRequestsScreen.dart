@@ -351,8 +351,10 @@ class FocRequestsScreen extends StatelessWidget {
         print("Still loading... ignoring duplicate click");
         // return;
       }
+      print("🔴 _fetchDataForCategory CALLED - type: ${salesManagerPro.selectedFocType}, category: $category");
       salesManagerPro.setLoading(true);
       salesManagerPro.clearFocData(); // Clear previous data
+      print("🔴 After clearFocData - originalList length: ????");
       salesManagerPro.errorMessage = ''; // Error message reset
 
       DateTime? fromDate = salesManagerPro.salesReportFromDateTime;
@@ -378,6 +380,7 @@ class FocRequestsScreen extends StatelessWidget {
           context
         );
       } else if (salesManagerPro.selectedFocType == 'PETBOTTLE_FOC') {
+        print("🔴 Calling fetchPetBottleFOCStatusWiseData");
         await salesManagerPro.fetchPetBottleFOCStatusWiseData(
           addedRegion,
           category.toUpperCase(),

@@ -168,8 +168,11 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     border: Border.all(color: grey.shade100),
                                     borderRadius: BorderRadius.circular(19),
                                     image: DecorationImage(
-                                      image: request.serviceProductImage != null
-                                          ? MemoryImage(
+                                      image: request.serviceProductImage !=
+                                                  null &&
+                                              request.serviceProductImage!
+                                                  .isNotEmpty
+                                          ? NetworkImage(
                                               request.serviceProductImage!)
                                           : const AssetImage(
                                                   'assets/images/cooler.jpg')
@@ -1075,109 +1078,298 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                   ),
                 );
               }),
-              Consumer<MainProvider>(builder: (context, mainPro, _) {
-                return InkWell(
-                  onTap: () async {
-                    // ── 1st condition: Damage marked flow ──
-                    if (SerTechPro.isDamageMarked) {
-                      final damageReason =
-                          SerTechPro.damageReasonController.text.trim();
-                      if (damageReason.isEmpty) {
+              Consumer2<MainProvider, ServiceTechProvider>(
+                builder: (context, mainPro, SerTechPro, _) {
+                  return InkWell(
+                    onTap: () async {
+                      final serviceReqPro =
+                          Provider.of<Servicerequestcontrollers>(context,
+                              listen: false);
+                      final salesmanPro =
+                          Provider.of<SalesManProvider>(context, listen: false);
+
+                      // ── 1st condition: Sales flow ──
+                      if (from == 'Sales') {
+                        if (SerTechPro.isDamageMarked) {
+                          final damageReason =
+                              SerTechPro.damageReasonController.text.trim();
+                          if (damageReason.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: Colors.red,
+                                content: Text('Please enter damage reason'),
+                              ),
+                            );
+                            return;
+                          }
+                          SerTechPro.setDamageSubmitting(true);
+                          callNextReplacement(
+                            ServiceTechnicianHomeScreen(
+                              userName: userName,
+                              userId: userId,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userPhoto: userPhoto,
+                            ),
+                            context,
+                          );
+                          await serviceReqPro.submitDamagedRequest(
+                            request.serviceRequestId,
+                            request.serialNumber,
+                            damageReason,
+                          );
+                          SerTechPro.damageReasonController.clear();
+                          SerTechPro.setDamageMarked(false);
+                          serviceReqPro.notifyListeners();
+                          SerTechPro.setDamageSubmitting(false);
+                          return;
+                        }
+
+                        // ✅ Sales: New spare parts request (not requested + not approved)
+                        if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
+                            !serviceReqPro.isSparePartsRequested &&
+                            !serviceReqPro.isSparePartsApproved) {
+                          callNextReplacement(
+                            ServiceTechnicianHomeScreen(
+                              userName: userName,
+                              userId: userId,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userPhoto: userPhoto,
+                            ),
+                            context,
+                          );
+                          serviceReqPro.requestForSpareParts(
+                            request.serviceRequestId,
+                            DateTime.now(),
+                            SerTechPro.selectedSpareParts,
+                          );
+                          return;
+                        }
+
+                        if (serviceReqPro.isSparePartsRequested) {
+                          final doc = await FirebaseFirestore.instance
+                              .collection('SERVICE_REQUEST')
+                              .doc(request.serviceRequestId)
+                              .get();
+                          final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
+
+                          // ✅ Sales: Approved but parts changed → re-request
+                          if (spareStatus == 'Approved' &&
+                              SerTechPro.hasSparePartsChanged) {
+                            callNextReplacement(
+                              ServiceTechnicianHomeScreen(
+                                userName: userName,
+                                userId: userId,
+                                userPhone: userPhone,
+                                userRouteNumber: userRouteNumber,
+                                userRegionId: userRegionId,
+                                userRegion: userRegion,
+                                userDesignation: userDesignation,
+                                userPhoto: userPhoto,
+                              ),
+                              context,
+                            );
+                            serviceReqPro.requestForSpareParts(
+                              request.serviceRequestId,
+                              DateTime.now(),
+                              SerTechPro.selectedSpareParts,
+                            );
+                            return;
+                          }
+
+                          // ✅ Sales: Approved + no changes → normal sales flow
+                          if (spareStatus == 'Approved' &&
+                              !SerTechPro.hasSparePartsChanged) {
+                            // fall through to normal sales flow below
+                          } else if (spareStatus != 'Approved') {
+                            // ✅ Sales: Not yet approved → block
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: Colors.orange,
+                                content: Text(
+                                  'Spare parts request is not yet approved. Please wait for approval.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                        }
+
+                        // ✅ Sales: Normal flow
+                        serviceReqPro
+                            .addServiceCharge(request.serviceRequestId);
+                        await serviceReqPro
+                            .awaitApprovalRequest(request.serviceRequestId);
+                        await serviceReqPro
+                            .fetchCustomerApprovalServiceRequests(
+                                userRouteNumber);
+                        mainPro.setServiceTechCategory("Awaiting Approval");
+                        callNextReplacement(
+                          ServiceTechnicianHomeScreen(
+                            selectedServiceCategory: "Awaiting Approval",
+                            userId: userId,
+                            userName: userName,
+                            userPhone: userPhone,
+                            userRouteNumber: userRouteNumber,
+                            userRegionId: userRegionId,
+                            userRegion: userRegion,
+                            userDesignation: userDesignation,
+                            userPhoto: userPhoto,
+                          ),
+                          context,
+                        );
+                        mainPro.setServiceTechCategory("Awaiting Approval");
+                        return;
+                      }
+
+                      // ── 2nd condition: Damage marked flow ──
+                      if (SerTechPro.isDamageMarked) {
+                        final damageReason =
+                            SerTechPro.damageReasonController.text.trim();
+                        if (damageReason.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.red,
+                              content: Text('Please enter damage reason'),
+                            ),
+                          );
+                          return;
+                        }
+                        SerTechPro.setDamageSubmitting(true);
+                        callNextReplacement(
+                          ServiceTechnicianHomeScreen(
+                            userName: userName,
+                            userId: userId,
+                            userPhone: userPhone,
+                            userRouteNumber: userRouteNumber,
+                            userRegionId: userRegionId,
+                            userRegion: userRegion,
+                            userDesignation: userDesignation,
+                            userPhoto: userPhoto,
+                          ),
+                          context,
+                        );
+                        await serviceReqPro.submitDamagedRequest(
+                          request.serviceRequestId,
+                          request.serialNumber,
+                          damageReason,
+                        );
+                        SerTechPro.damageReasonController.clear();
+                        SerTechPro.setDamageMarked(false);
+                        SerTechPro.setDamageSubmitting(false);
+                        serviceReqPro.notifyListeners();
+                        return;
+                      }
+
+                      // ── Date & time validation ──
+                      final dateStr =
+                          SerTechPro.selectedDateController.text.trim();
+                      final timeStr =
+                          SerTechPro.selectedTimeController.text.trim();
+                      if (dateStr.isEmpty || timeStr.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             backgroundColor: Colors.red,
-                            content: Text('Please enter damage reason'),
+                            content: Text('Please select date and time'),
                           ),
                         );
                         return;
                       }
-                      SerTechPro.setDamageSubmitting(true);
-                      callNextReplacement(
-                        ServiceTechnicianHomeScreen(
-                          userName: userName,
-                          userId: userId,
-                          userPhone: userPhone,
-                          userRouteNumber: userRouteNumber,
-                          userRegionId: userRegionId,
-                          userRegion: userRegion,
-                          userDesignation: userDesignation,
-                          userPhoto: userPhoto,
-                        ),
-                        context,
-                      );
-                      await serviceReqPro.submitDamagedRequest(
-                        request.serviceRequestId,
-                        request.serialNumber,
-                        damageReason,
-                      );
-                      SerTechPro.damageReasonController.clear();
-                      SerTechPro.setDamageMarked(false);
-                      SerTechPro.setDamageSubmitting(false);
-                      serviceReqPro.notifyListeners();
-                      return;
-                    }
 
-                    // ── Date & time validation ──
-                    final dateStr =
-                        SerTechPro.selectedDateController.text.trim();
-                    final timeStr =
-                        SerTechPro.selectedTimeController.text.trim();
-                    if (dateStr.isEmpty || timeStr.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          backgroundColor: Colors.red,
-                          content: Text('Please select date and time'),
-                        ),
-                      );
-                      return;
-                    }
-                    DateTime eta;
-                    try {
-                      eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
-                        "${SerTechPro.selectedDateController.text} ${SerTechPro.selectedTimeController.text}",
-                      );
-                    } on FormatException {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('Invalid date/time format')),
-                      );
-                      return;
-                    }
+                      DateTime eta;
+                      try {
+                        eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                          "${SerTechPro.selectedDateController.text} ${SerTechPro.selectedTimeController.text}",
+                        );
+                      } on FormatException {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Invalid date/time format')),
+                        );
+                        return;
+                      }
 
-                    // ✅ Case 1: New spare parts request (not approved, not requested)
-                    if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
-                        !serviceReqPro.isSparePartsRequested &&
-                        !serviceReqPro.isSparePartsApproved) {
-                      callNextReplacement(
-                        ServiceTechnicianHomeScreen(
-                          userName: userName,
-                          userId: userId,
-                          userPhone: userPhone,
-                          userRouteNumber: userRouteNumber,
-                          userRegionId: userRegionId,
-                          userRegion: userRegion,
-                          userDesignation: userDesignation,
-                          userPhoto: userPhoto,
-                        ),
-                        context,
-                      );
-                      await serviceReqPro.requestForSpareParts(
-                        request.serviceRequestId,
-                        eta,
-                        SerTechPro.selectedSpareParts,
-                      );
-                      return;
-                    }
+                      // ✅ Case 1: New spare parts request (not approved, not requested)
+                      if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
+                          !serviceReqPro.isSparePartsRequested &&
+                          !serviceReqPro.isSparePartsApproved) {
+                        callNextReplacement(
+                          ServiceTechnicianHomeScreen(
+                            userName: userName,
+                            userId: userId,
+                            userPhone: userPhone,
+                            userRouteNumber: userRouteNumber,
+                            userRegionId: userRegionId,
+                            userRegion: userRegion,
+                            userDesignation: userDesignation,
+                            userPhoto: userPhoto,
+                          ),
+                          context,
+                        );
+                        await serviceReqPro.requestForSpareParts(
+                          request.serviceRequestId,
+                          eta,
+                          SerTechPro.selectedSpareParts,
+                        );
+                        return;
+                      }
 
-                    if (serviceReqPro.isSparePartsRequested) {
-                      final doc = await FirebaseFirestore.instance
-                          .collection('SERVICE_REQUEST')
-                          .doc(request.serviceRequestId)
-                          .get();
-                      final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
+                      if (serviceReqPro.isSparePartsRequested) {
+                        final doc = await FirebaseFirestore.instance
+                            .collection('SERVICE_REQUEST')
+                            .doc(request.serviceRequestId)
+                            .get();
+                        final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
 
-                      // ✅ Case 2: Approved but parts changed → re-request
-                      if (spareStatus == 'Approved' &&
+                        // ✅ Case 2: Approved but parts changed → re-request
+                        if (spareStatus == 'Approved' &&
+                            SerTechPro.hasSparePartsChanged) {
+                          callNextReplacement(
+                            ServiceTechnicianHomeScreen(
+                              userName: userName,
+                              userId: userId,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userPhoto: userPhoto,
+                            ),
+                            context,
+                          );
+                          await serviceReqPro.requestForSpareParts(
+                            request.serviceRequestId,
+                            eta,
+                            SerTechPro.selectedSpareParts,
+                          );
+                          return;
+                        }
+
+                        // ✅ Case 3: Not yet approved → block
+                        if (spareStatus != 'Approved') {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.orange,
+                              content: Text(
+                                'Spare parts request is not yet approved. Please wait for approval.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+
+                        // ✅ Case: Approved + no changes → fall through to normal update
+                      }
+
+                      // ✅ Case 4: Approved + hasChanged → re-request
+                      if (serviceReqPro.isSparePartsApproved &&
                           SerTechPro.hasSparePartsChanged) {
                         callNextReplacement(
                           ServiceTechnicianHomeScreen(
@@ -1200,23 +1392,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         return;
                       }
 
-                      // ✅ Case 3: Not yet approved → block
-                      if (spareStatus != 'Approved') {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            backgroundColor: Colors.orange,
-                            content: Text(
-                              'Spare parts request is not yet approved. Please wait for approval.',
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                    }
-
-                    // ✅ Case 4: Approved + hasChanged → re-request
-                    if (serviceReqPro.isSparePartsApproved &&
-                        SerTechPro.hasSparePartsChanged) {
+                      // ── Normal update flow (approved, nothing changed) ──
                       callNextReplacement(
                         ServiceTechnicianHomeScreen(
                           userName: userName,
@@ -1230,119 +1406,131 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         ),
                         context,
                       );
-                      await serviceReqPro.requestForSpareParts(
+
+                      await serviceReqPro.inProgressRequest(
                         request.serviceRequestId,
+                        request.serialNumber,
                         eta,
-                        SerTechPro.selectedSpareParts,
                       );
-                      return;
-                    }
 
-                    // ── Normal update flow (approved, nothing changed) ──
-                    serviceReqPro.inProgressRequest(
-                      request.serviceRequestId,
-                      request.serialNumber,
-                      eta,
-                    );
+                      final db = FirebaseFirestore.instance;
+                      final requestDoc = await db
+                          .collection("SERVICE_REQUEST")
+                          .doc(request.serviceRequestId)
+                          .get();
 
-                    final db = FirebaseFirestore.instance;
-                    final requestDoc = await db
-                        .collection("SERVICE_REQUEST")
-                        .doc(request.serviceRequestId)
-                        .get();
+                      final sparePartsMap =
+                          requestDoc.data()?['SPARE_PARTS_MAP']
+                                  as Map<String, dynamic>? ??
+                              {};
 
-                    final sparePartsMap = requestDoc.data()?['SPARE_PARTS_MAP']
-                            as Map<String, dynamic>? ??
-                        {};
+                      print(
+                          "🔍 Total spare parts in map: ${sparePartsMap.length}");
 
-                    print(
-                        "🔍 Total spare parts in map: ${sparePartsMap.length}");
+                      if (sparePartsMap.isNotEmpty) {
+                        for (final entry in sparePartsMap.entries) {
+                          final productId = entry.key;
+                          final partData = entry.value as Map<String, dynamic>;
+                          final productName =
+                              partData['PRODUCT_NAME'] as String? ?? '';
+                          final qty =
+                              partData['REQUESTED_QUANTITY'] as int? ?? 0;
 
-                    if (sparePartsMap.isNotEmpty) {
-                      for (final entry in sparePartsMap.entries) {
-                        final productId = entry.key;
-                        final partData = entry.value as Map<String, dynamic>;
-                        final productName =
-                            partData['PRODUCT_NAME'] as String? ?? '';
-                        final qty = partData['REQUESTED_QUANTITY'] as int? ?? 0;
-
-                        final sparePartDoc = await db
-                            .collection("SERVICE_REQUEST")
-                            .doc(request.serviceRequestId)
-                            .collection("SPARE_PARTS")
-                            .doc(productId)
-                            .get();
-
-                        if (sparePartDoc.exists) {
-                          final spareSaleId =
-                              DateTime.now().millisecondsSinceEpoch.toString();
-                          await db
+                          final sparePartDoc = await db
                               .collection("SERVICE_REQUEST")
                               .doc(request.serviceRequestId)
                               .collection("SPARE_PARTS")
                               .doc(productId)
-                              .collection("SPARE_SALE")
-                              .doc(spareSaleId)
-                              .set({
-                            "PRODUCT_ID": productId,
-                            "PRODUCT_NAME": productName,
-                            "QUANTITY": qty,
-                          });
-                          print("✅ SPARE_SALE added: $productName x$qty");
-                        } else {
-                          print("❌ SPARE_PARTS doc not found: $productId");
+                              .get();
+
+                          if (sparePartDoc.exists) {
+                            final spareSaleId = DateTime.now()
+                                .millisecondsSinceEpoch
+                                .toString();
+                            await db
+                                .collection("SERVICE_REQUEST")
+                                .doc(request.serviceRequestId)
+                                .collection("SPARE_PARTS")
+                                .doc(productId)
+                                .collection("SPARE_SALE")
+                                .doc(spareSaleId)
+                                .set({
+                              "PRODUCT_ID": productId,
+                              "PRODUCT_NAME": productName,
+                              "QUANTITY": qty,
+                            });
+                            print("✅ SPARE_SALE added: $productName x$qty");
+                          } else {
+                            print("❌ SPARE_PARTS doc not found: $productId");
+                          }
                         }
+                      } else {
+                        print(
+                            "ℹ️ No spare parts in SPARE_PARTS_MAP — skipping");
                       }
-                    } else {
-                      print("ℹ️ No spare parts in SPARE_PARTS_MAP — skipping");
-                    }
+                    },
 
-                    finish(context);
-                  },
-                  child: Container(
-                    width: width / 2.25,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(50),
-                      color: blue2C3F,
-                    ),
-                    child: Center(
-                      child: SerTechPro.isDamageSubmitting
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
+                    // ── Button UI ──
+                    child: Container(
+                      width: width / 2.25,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(50),
+                        color: blue2C3F,
+                      ),
+                      child: Center(
+                        child: SerTechPro.isDamageSubmitting
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text_Widget(
+                                text: () {
+                                  final isApproved =
+                                      serviceReqPro.isSparePartsApproved;
+                                  final isRequested =
+                                      serviceReqPro.isSparePartsRequested;
+                                  final hasChanged =
+                                      SerTechPro.hasSparePartsChanged;
+                                  final qtyNotEmpty = SerTechPro
+                                      .selectedSparePartsQty.isNotEmpty;
+                                  final isDamage = SerTechPro.isDamageMarked;
+
+                                  if (isDamage) return 'Submit';
+
+                                  if (from == 'Sales') {
+                                    if (isApproved && !hasChanged)
+                                      return 'Send Request';
+                                    if (isApproved && hasChanged)
+                                      return 'Request';
+                                    if (qtyNotEmpty &&
+                                        !isRequested &&
+                                        !isApproved) return 'Request';
+                                    return 'Send Request';
+                                  } else {
+                                    if (isApproved && !hasChanged)
+                                      return 'Update';
+                                    if (isApproved && hasChanged)
+                                      return 'Request';
+                                    if (qtyNotEmpty &&
+                                        !isRequested &&
+                                        !isApproved) return 'Request';
+                                    return 'Update';
+                                  }
+                                }(),
+                                fontSize: font14,
+                                color: whiteFFFF,
+                                fontweight: wt600,
                               ),
-                            )
-                          : Text_Widget(
-                              text: () {
-                                final isApproved =
-                                    serviceReqPro.isSparePartsApproved;
-                                final isRequested =
-                                    serviceReqPro.isSparePartsRequested;
-                                final hasChanged =
-                                    SerTechPro.hasSparePartsChanged;
-                                final qtyNotEmpty =
-                                    SerTechPro.selectedSparePartsQty.isNotEmpty;
-                                final isDamage = SerTechPro.isDamageMarked;
-
-                                if (isDamage) return 'Submit';
-                                if (isApproved && !hasChanged) return 'Update';
-                                if (isApproved && hasChanged) return 'Request';
-                                if (qtyNotEmpty && !isRequested && !isApproved)
-                                  return 'Request';
-                                return 'Update';
-                              }(),
-                              fontSize: font14,
-                              color: whiteFFFF,
-                              fontweight: wt600,
-                            ),
+                      ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                },
+              ),
             ],
           ),
         ));
