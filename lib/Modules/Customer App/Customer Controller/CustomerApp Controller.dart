@@ -2437,6 +2437,15 @@ class CustomerProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> openWhatsApp(String phoneNumber) async {
+    final Uri uri = Uri.parse("https://wa.me/$phoneNumber");
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      debugPrint('Could not launch WhatsApp for $phoneNumber');
+    }
+  }
+
   Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
     debugPrint('Customer enquiry $customerId');
 

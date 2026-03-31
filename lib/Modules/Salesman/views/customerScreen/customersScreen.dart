@@ -141,6 +141,8 @@ class CustomersScreen extends StatelessWidget {
               return salesManPro.selectedCategory=="Enquiries"?
                 FloatingActionButton(
                 onPressed: () async {
+                  if (salesManPro.isAddEnquiryLoading) return; // ⛔ prevent multiple clicks
+
                   salesManPro.setAddEnquiryLoading(true);
                   try {
                     SalesExecutiveProvider provider = Provider.of<SalesExecutiveProvider>(context, listen: false);

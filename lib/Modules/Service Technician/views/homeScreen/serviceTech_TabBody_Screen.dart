@@ -1107,7 +1107,7 @@ class SalesIssueListScreen extends StatelessWidget {
               print("✅ Navigation Allowed: Proceeding to destination.");
 
               servTech.setIsSpareRequested(spareStatus.isNotEmpty);
-
+              servTech.loadSavedSpareParts(request.serviceRequestId);
               await servTech.fetchSaleDate(request.serialNumber);
 
               if (context.mounted) {
