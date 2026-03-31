@@ -178,13 +178,13 @@ class IssueCard extends StatelessWidget {
                             width: 100,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(19),
-                              image: DecorationImage(
-                                image:request.serviceProductImage!=null
-                                    ? MemoryImage(request.serviceProductImage!)
-                                    : const AssetImage('assets/images/water.png') as ImageProvider,
-                                fit: BoxFit.cover,
-                                onError: (exception, stackTrace) => const AssetImage('assets/images/water.png'),
-                              ),
+                             image: DecorationImage(
+  image: request.serviceProductImage != null &&
+          request.serviceProductImage!.isNotEmpty
+      ? NetworkImage(request.serviceProductImage!)
+      : const AssetImage('assets/images/cooler.jpg') as ImageProvider,
+  fit: BoxFit.cover,
+),
                             ),
                           ),
                           SizedBox(width: 8),

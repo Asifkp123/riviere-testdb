@@ -749,13 +749,13 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                               width: 100,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
-                                image: DecorationImage(
-                                  image: request.serviceProductImage!=null
-                                      ? MemoryImage(request.serviceProductImage!)
-                                      : const AssetImage('assets/images/cooler.jpg')
-                                  as ImageProvider,
-                                  fit: BoxFit.cover,
-                                ),
+                               image: DecorationImage(
+  image: request.serviceProductImage != null &&
+          request.serviceProductImage!.isNotEmpty
+      ? NetworkImage(request.serviceProductImage!)
+      : const AssetImage('assets/images/cooler.jpg') as ImageProvider,
+  fit: BoxFit.cover,
+),
                               ),
                             ),
                             const SizedBox(width: 8),
