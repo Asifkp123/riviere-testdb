@@ -2698,20 +2698,38 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         'ADDED_BY_DATE',
       ).count().get().then((r) => r.count ?? 0);
 
+      final petBottleDiscountPrice = applyDateRange(
+        db
+            .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
+            .where('REGION_ID', isEqualTo: regionId),
+        'ADDED_BY_DATE',
+      ).get().then((snapshot) {
+        int count = 0;
+        for (var doc in snapshot.docs) {
+          final productsMap =
+              Map<String, dynamic>.from(doc.data()['PRODUCTS'] ?? {});
+          bool hasPending = false;
+          for (var productEntry in productsMap.values) {
+            final productData = Map<String, dynamic>.from(productEntry);
+            final String status =
+                (productData['APPROVAL_STATUS'] as String? ?? 'PENDING')
+                    .toUpperCase();
+            if (status == 'PENDING') {
+              hasPending = true;
+              break;
+            }
+          }
+          if (hasPending) {
+            count++;
+          }
+        }
+        return count;
+      });
+
       // ------------------------------------------------------------------
       // Fire all in parallel and destructure the record
       // ------------------------------------------------------------------
-      final (
-        cancelled,
-        shortage,
-        foc,
-        markFoc,
-        petBottleFoc,
-        enquiry,
-        dsr,
-        sa,
-        dp,
-      ) = await (
+      final tabResults = await Future.wait([
         cancelledFuture,
         shortageFuture,
         focFuture,
@@ -2720,8 +2738,21 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         enquiryFuture,
         dsrFuture,
         saFuture,
-        discountPrice
-      ).wait; // Dart 3 syntax; same as Future.wait([...])
+        discountPrice,
+        petBottleDiscountPrice,
+      ]);
+
+      final cancelled = tabResults[0];
+      final shortage = tabResults[1];
+      final foc = tabResults[2];
+      final markFoc = tabResults[3];
+      final petBottleFoc = tabResults[4];
+      final enquiry = tabResults[5];
+      final dsr = tabResults[6];
+
+      final sa = tabResults[7];
+      final dp = tabResults[8];
+      final pbdp = tabResults[9];
 
       taskCount = mergedTaskCount;
       cancelledDRSCount = cancelled;
@@ -2730,7 +2761,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       newEnquiryCount = enquiry;
       dSRClearenceRequestCount = dsr;
       serviceAgreementCount = sa;
-      discountPriceCount = dp;
+      discountPriceCount = dp + pbdp;
 
       notifyListeners();
     } catch (e, st) {

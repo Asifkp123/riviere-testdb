@@ -723,6 +723,14 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                           // routeProvider.resetIncrementValue(index);
                           focProvider.clearApprovalStatus(id);
 
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Request rejected successfully'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
                           // back(context);
                         },
                         child: Consumer<SalesManagerHomeScreenProvider>(
@@ -817,6 +825,14 @@ class MarketingFOCRequestedPendingDetailCard extends StatelessWidget {
                           // routeProvider.resetIncrementValue(index);
                           focProvider.clearApprovalStatus(id);
 
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Request approved successfully'),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          }
                           // back(context);
                         },
                         child: Consumer<SalesManagerHomeScreenProvider>(
