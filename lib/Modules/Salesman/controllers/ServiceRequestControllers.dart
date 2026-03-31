@@ -166,6 +166,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
+  String firebaseStorageImageUrl = '';
+
   Future<void> addServiceRequestSalesman(
       BuildContext context,
       String customerId,
@@ -232,16 +234,43 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .get();
 
       print("Spare parts fetched: ${sparePartsSnapshot.docs.length}");
+      // if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
+      //   try {
+      //     await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
+      //     final blobImage =
+      //         await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
+      //     if (blobImage != null) {
+      //       serviceProductImage = blobImage;
+      //     }
+
+      //     photoUrl = photoUrlController.text.trim();
+      //   } catch (e) {
+      //     print("Error uploading photo: $e");
+      //     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      //       backgroundColor: Colors.red,
+      //       content: Text("Failed to upload photo"),
+      //       duration: Duration(seconds: 3),
+      //     ));
+      //     setServiceRequestLoad(false);
+      //     return;
+      //   }
+      // }
+
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
-          await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
-          final blobImage =
-              await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
-          if (blobImage != null) {
-            serviceProductImage = blobImage;
-          }
+          // Upload to Firebase Storage
+          final storageRef = firebase_storage.FirebaseStorage.instance
+              .ref()
+              .child('service_requests/$key/image.jpg');
 
-          photoUrl = photoUrlController.text.trim();
+          final uploadTask =
+              await storageRef.putFile(_serviceRequestPhotoFile!);
+          firebaseStorageImageUrl = await uploadTask.ref.getDownloadURL();
+
+          photoUrl = firebaseStorageImageUrl;
+          photoUrlController.text = firebaseStorageImageUrl;
+
+          print("Image uploaded to Firebase Storage: $firebaseStorageImageUrl");
         } catch (e) {
           print("Error uploading photo: $e");
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -260,7 +289,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final region = prefs.getString('region') ?? "Unknown";
       final regionId = prefs.getString('regionId') ?? "Unknown";
       Map<String, dynamic> serviceRequestMap = {
-        // "image": serviceProductImage,
+        "image": firebaseStorageImageUrl,
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
@@ -361,7 +390,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         // fiveGallonBottle: null,
         // products: null,
         // customerPhoneNumbers: null,
-        serviceProductImage: serviceProductImage!.bytes,
+        // serviceProductImage: serviceProductImage!.bytes,
+        serviceProductImage: null,
         postponedReason: customerData['POSTPONED_REASON'] ?? "",
         statusDate: Timestamp.now(),
         trn: customerData['TRN_NUMBER'] ?? '',
@@ -579,7 +609,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         // fiveGallonBottle: null,
         // products: null,
         // customerPhoneNumbers: null,
-        serviceProductImage: serviceProductImage!.bytes,
+        serviceProductImage:
+            firebaseStorageImageUrl.isNotEmpty ? firebaseStorageImageUrl : null,
         postponedReason: customerData['POSTPONED_REASON'] ?? "",
         statusDate: Timestamp.now(),
         trn: customerData['TRN_NUMBER'] ?? '',

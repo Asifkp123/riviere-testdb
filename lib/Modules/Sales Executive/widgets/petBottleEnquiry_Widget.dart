@@ -39,8 +39,6 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                       var item = selectedProducts[index];
                       bool newProduct = item.approvalStatus != "APPROVED" &&
                           item.approvalStatus != "REJECTED";
-                      print(item.focApprovalStatus);
-                      print('item.focApprovalStatus');
                       return Padding(
                         key: ValueKey('pet_item_${item.productId}'),
                         padding: const EdgeInsets.only(bottom: 16.0),
@@ -183,6 +181,9 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                             style: GoogleFonts.poppins(
                                                 color: newProduct ? cl000000 : grey9F9F
                                             ),
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                                            ],
                                             keyboardType: const TextInputType
                                                 .numberWithOptions(
                                                 decimal: true),

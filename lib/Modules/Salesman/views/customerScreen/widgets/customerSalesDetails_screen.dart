@@ -1071,25 +1071,6 @@ class _CustomerSalesDetailsScreenState
                                 .length,
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context59, int index) {
-                              // var item = provider.petBottleList
-                              //     .where((product) =>
-                              //         product.isSelected ||
-                              //         (provider.petBottleFocRequestStatus ==
-                              //                 "APPROVED" &&
-                              //             provider.petBottleFocProducts?.values
-                              //                     .any((focItem) =>
-                              //                         focItem['PRODUCT_ID']
-                              //                             .toString() ==
-                              //                         product.productId) ==
-                              //                 true))
-                              //     .toList()[index];
-                              //
-                              // final focEntry = (provider.petBottleFocRequestStatus == "APPROVED" && provider.petBottleFocProducts != null)
-                              //     ? provider.petBottleFocProducts!.values.firstWhere(
-                              //         (f) => f['PRODUCT_ID'].toString() == item.productId,
-                              //         orElse: () => null)
-                              //     : null;
-                              // final int maxApproved = focEntry != null ? (focEntry['FOC_QUANTITY'] as num).toInt() : 0;
 
                               var item = provider.petBottleList
                                   .where((product) =>
@@ -1109,7 +1090,15 @@ class _CustomerSalesDetailsScreenState
 
                               final int maxApproved =
                               focEntry != null ? (focEntry['FOC_QUANTITY'] as num).toInt() : 0;
+                              print("🟡 maxApproved: $maxApproved");
+                              print("🟡 item.focCount before: ${item.focCount}");
 
+                              if (maxApproved > 0 && item.focCount > maxApproved) {
+                                item.focController.text = maxApproved.toString();
+                                item.focCount = maxApproved;
+                              }
+
+                              print("🟡 item.focCount after: ${item.focCount}");
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 16.0),
                                 child: Container(
@@ -1476,6 +1465,17 @@ class _CustomerSalesDetailsScreenState
                                           ),
                                         ),
                                       sizedBoxHT15,
+                                      Align(
+                                        alignment:Alignment.centerRight,
+                                        child: Text_Widget(
+                                          text:
+                                          "${item.price} AED",
+                                          fontSize: font16,
+                                          fontweight: wt500,
+                                          color: blue3F9D,
+                                        ),
+                                      ),
+                                      sizedBoxHT5,
                                       const Divider(
                                         color: grey9B9B,
                                         thickness: 1,

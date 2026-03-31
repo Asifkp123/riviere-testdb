@@ -507,8 +507,9 @@ class IssueCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.serviceProductImage != null
-                          ? MemoryImage(request.serviceProductImage!)
+                      image: request.serviceProductImage != null &&
+                              request.serviceProductImage!.isNotEmpty
+                          ? NetworkImage(request.serviceProductImage!)
                           : const AssetImage('assets/images/cooler.jpg')
                               as ImageProvider,
                       fit: BoxFit.cover,
@@ -1292,8 +1293,9 @@ class SalesIssueCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.serviceProductImage != null
-                          ? MemoryImage(request.serviceProductImage!)
+                      image: request.serviceProductImage != null &&
+                              request.serviceProductImage!.isNotEmpty
+                          ? NetworkImage(request.serviceProductImage!)
                           : const AssetImage('assets/images/cooler.jpg')
                               as ImageProvider,
                       fit: BoxFit.cover,

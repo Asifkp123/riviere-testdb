@@ -126,7 +126,15 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                   Expanded(
                     child:Consumer<SalesExecutiveProvider>(
                         builder: (context125,provider,child) {
-                        return  provider.filteredLocationList.isNotEmpty?
+                        return provider.isLocationLoading
+                            ? Center(
+                                child: CircleAvatar(
+                                  backgroundColor: Colors.transparent,
+                                  radius: 20,
+                                  child: Image.asset('assets/loading.gif'),
+                                ),
+                              )
+                            : provider.filteredLocationList.isNotEmpty?
                           ListView.separated(
                           itemCount: provider.filteredLocationList.length,
                             padding: const EdgeInsets.only(bottom: 15),

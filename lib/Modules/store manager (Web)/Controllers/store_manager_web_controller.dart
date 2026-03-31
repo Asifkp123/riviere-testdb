@@ -4385,7 +4385,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4411,7 +4411,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4496,7 +4496,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -4529,7 +4529,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -4721,7 +4721,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4743,7 +4743,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4829,7 +4829,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -4858,7 +4858,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -6250,7 +6250,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -6284,7 +6284,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 

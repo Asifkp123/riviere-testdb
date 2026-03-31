@@ -1583,7 +1583,16 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                     text: 'Continue',
                     width: width / 1.1,
                     onPressed: () async {
+                      print("🔴 isFetchingInitialData: ${provider.isFetchingInitialData}");
+                      print("🔴 petBottleList length: ${provider.petBottleList.length}");
                       // if(!provider.isNotFollowUp){
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (context) => Center(
+                          child: Image.asset('assets/loading.gif', scale: 5),
+                        ),
+                      );
                         provider.clearAddEnquiryControllers();
                         provider.setCustomerWaterPrice(widget.customerData.customerPrice);
                         provider.continueEnquiryOff();
@@ -1592,12 +1601,20 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                           element.isSelected=false;
                         }
                         // provider.fetchPetBottlesAndAccessories(widget.region);
+                      if(provider.petBottleList.isEmpty){
+                        await provider.fetchPetBottlesAndAccessories(widget.region);
+                      }
+                      await provider.fetchPetBottleFocStatus(widget.customerData.customerId);
+                      await provider.fetchPetBottleDiscountByCustomerId(widget.customerData.customerId);
+
+                      print("🔴 products length: ${widget.customerData.products.length}");
                         if (widget.customerData.products.isNotEmpty) {
-                          provider.preloadProductsSelectionsWithOriginalPrice(
+                          await  provider.preloadProductsSelectionsWithOriginalPrice(
                               widget.customerData.products);
                         }
                         // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
                         ///ASIF COMMENTED FOR WEB
+                      if(context.mounted) Navigator.pop(context);
                         callNext(CustomerSalesDetailsScreen(docId: widget.customerData.enquiryId,userId: widget.userId, userName: widget.userName, userPhone: widget.userPhone,
                           region: widget.region, regionId: widget.regionId,route:widget.customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive',
                           customerId: widget.customerData.customerId, fromAddedEnquiry: '',
