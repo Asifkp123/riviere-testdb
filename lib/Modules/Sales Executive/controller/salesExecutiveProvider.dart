@@ -1378,7 +1378,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String productName,
     String productId,
     int maxApproved,
-  ) async {
+  )
+  async {
     int index = petBottleList
         .indexWhere((element) => element.productName == productName);
 
@@ -1413,12 +1414,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> decrementPetBottleFoc(
-    BuildContext context,
-    String productName,
-    String productId,
-  ) async {
+      BuildContext context,
+      String productName,
+      String productId,
+      )
+  async {
+    print("dasdasdasdsa");
     int index = petBottleList.indexWhere(
-      (element) => element.productName == productName,
+          (element) => element.productName == productName,
     );
 
     if (index == -1) {
@@ -1896,7 +1899,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
+  bool isFetchingInitialData = false;
   Future<void> fetchPetBottlesAndAccessories(String region) async {
     debugPrint("Fetching products for region: $region");
     try {
@@ -4353,16 +4356,19 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void preloadProductsSelectionsWithOriginalPrice(Map<String, dynamic> products) {
+  Future<void> preloadProductsSelectionsWithOriginalPrice(Map<String, dynamic> products) async {
+    print("🟠 preload called - products count: ${products.length}");
     products.forEach((key, value) {
+      print("🟠 value runtimeType: ${value.runtimeType}");
       if (value is ProductsModel) {
         // Check Pet Bottles
-        int petIndex =
-            petBottleList.indexWhere((p) => p.productName == value.productName);
+        int petIndex = petBottleList.indexWhere((p) => p.productName == value.productName);
+        print("🟠 productName: ${value.productName}, petIndex: $petIndex, focCount: ${value.focCount}");
         if (petIndex != -1) {
           petBottleList[petIndex].isSelected = true;
           petBottleList[petIndex].salesCount = value.quantity;
           petBottleList[petIndex].focCount = value.focCount;
+          print("🟠 set focCount: ${value.focCount} to petIndex: $petIndex");
           petBottleList[petIndex].focController.text =
               value.focCount?.toString() ?? "";
           petBottleList[petIndex].approvalStatus = value.approvalStatus;

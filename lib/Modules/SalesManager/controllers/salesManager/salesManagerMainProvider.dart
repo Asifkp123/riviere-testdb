@@ -9799,7 +9799,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       String status,
       DateTime startDate,
       DateTime endDate,
-      BuildContext context) async {
+      BuildContext context)
+  async {
     _isLoadingForFoc = true;
     notifyListeners();
     try {
@@ -9817,7 +9818,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       final QuerySnapshot focSnapshot = await db
           .collection('PETBOTTLE_FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
-          // .where('STATUS', isEqualTo: status)
+          .where('STATUS', isEqualTo: status)
           .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
           .where(dateField, isLessThanOrEqualTo: endTimestamp)
           .orderBy(dateField, descending: true)
