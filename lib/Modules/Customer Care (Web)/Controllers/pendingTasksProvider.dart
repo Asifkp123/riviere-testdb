@@ -82,7 +82,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=10 ;
+  int pendingTaskPageSize=50 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=0;
@@ -455,43 +455,26 @@ class PendingTasksProvider with ChangeNotifier {
     // Set some initial filter values
 print("hrer reachedddddd calltype= $type");
 // Convert display names to internal call types
-if(type=="Phone Orders"|| type=="Phone Order" ){
-  type="PHONEORDER";
-}
-else if( type=="Tickets Raised"){
-  type="TICKET";
-}
-else if( type=="Location Shifted"){
-  type="SHIFT_LOCATION";
-}
-else if( type=="Return Product"){
-  type="PRODUCT RETURN";
-}
-else if( type=="Service Request"){
-  type="SERVICE_REQUEST";
-}
-else if( type=="New Customer"){
-  type="NEW CUSTOMER";
-}
-else if( type=="New Connection"){
-  type="NEW_CONNECTION";
-}
-else if( type=="Other"){
-  type="OTHERCALL";
-}
-else if( type=="On Vacation"){
-  type="MARK VACATION";
-}
-else if( type=="Cancelled Orders"){
-  type="Cancelled";
-}
-else if( type=="Rescheduled Orders"){
-  type="Rescheduled";
-}else if( type=="Call Back"){
-  type="CALL_BACK";
-}
+    const Map<String, String> typeMap = {
+      "Phone Orders": "PHONEORDER",
+      "Phone Order": "PHONEORDER",
+      "Tickets Raised": "TICKET",
+      "Location Shifted": "SHIFT_LOCATION",
+      "Return Product": "PRODUCT RETURN",
+      "Service Request": "SERVICE_REQUEST",
+      "New Customer": "NEW CUSTOMER",
+      "New Connection": "NEW_CONNECTION",
+      "Other": "OTHERCALL",
+      "On Vacation": "MARK VACATION",
+      "Cancelled Orders": "Cancelled",
+      "Rescheduled Orders": "Rescheduled",
+      "Call Back": "CALL_BACK",
+    };
+
+    // ✅ Convert type (fast)
+    final mappedType = typeMap[type] ?? type;
     // Apply the filter and fetch data
-    await   applyInitialPendingFilter(type,context);
+    await   applyInitialPendingFilter(mappedType,context);
   }
 
 
@@ -4570,9 +4553,9 @@ finish(context);
       },
     );
   }
-  void resetAndFetchPendingTaskProvider(String callType, BuildContext context) {
+  Future<void> resetAndFetchPendingTaskProvider(String callType, BuildContext context)async {
     resetPendingFilters(context);
-    fetchInitalPendingTasks(callType,context);
+   await fetchInitalPendingTasks(callType,context);
   }
 
 
@@ -4625,7 +4608,7 @@ finish(context);
     print("All activity filters have been reset");
 
     // Notify listeners to update UI
-    notifyListeners();
+    // notifyListeners();
     print("======= RESET COMPLETE =======");
   }
 
