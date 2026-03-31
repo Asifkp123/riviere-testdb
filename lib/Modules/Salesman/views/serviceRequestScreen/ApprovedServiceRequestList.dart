@@ -60,10 +60,10 @@ class IssueListScreen extends StatelessWidget {
     required this.addedRoute,
   });
 
-
   @override
   Widget build(BuildContext context) {
-    SalesExecutiveProvider salesExe= Provider.of<SalesExecutiveProvider>(context, listen: false);
+    SalesExecutiveProvider salesExe =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
     return Consumer<Servicerequestcontrollers>(
       builder: (context, controller, child) {
         if (controller.isLoading) {
@@ -71,7 +71,8 @@ class IssueListScreen extends StatelessWidget {
         }
 
         if (salesExe.hasNoApprovedServiceRequests(controller)) {
-          return const Center(child: Padding(
+          return const Center(
+              child: Padding(
             padding: EdgeInsets.only(top: 20),
             child: Text('No Approved Service Requests'),
           ));
@@ -86,16 +87,18 @@ class IssueListScreen extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: InkWell(
-                onTap: () {
-
-                },
+                onTap: () {},
                 child: IssueCard(
                   request: request,
-                  onMapTap: Provider.of<SalesmenHomescreenProvider>(context, listen: false)
+                  onMapTap: Provider.of<SalesmenHomescreenProvider>(context,
+                          listen: false)
                       .launchGoogleMaps,
-                  onWhatsAppTap: Provider.of<SalesmenHomescreenProvider>(context, listen: false)
+                  onWhatsAppTap: Provider.of<SalesmenHomescreenProvider>(
+                          context,
+                          listen: false)
                       .launchWhatsApp,
-                  onCallTap: Provider.of<SalesmenHomescreenProvider>(context, listen: false)
+                  onCallTap: Provider.of<SalesmenHomescreenProvider>(context,
+                          listen: false)
                       .launchPhoneDialer,
                 ),
               ),
@@ -170,23 +173,26 @@ class IssueCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                   decoration: BoxDecoration(
                     color: greenFCE6,
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text_Widget(
-                        text:"Returned",
+                        text: "Returned",
                         fontSize: 12,
                         fontweight: FontWeight.w400,
                         color: greenA140,
                       ),
                       sizedBoxWT3,
-                      Image.asset('assets/images/truck-return.png',
+                      Image.asset(
+                        'assets/images/truck-return.png',
                         scale: 3.5,
-                        color:greenA140,
+                        color: greenA140,
                       )
                     ],
                   ),
@@ -205,11 +211,14 @@ class IssueCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
                     image: DecorationImage(
-                      image: request.serviceProductImage!=null
-                          ? MemoryImage(request.serviceProductImage!)
-                          : const AssetImage('assets/images/cooler.jpg') as ImageProvider,
+                      image: request.serviceProductImage != null &&
+                              request.serviceProductImage!.isNotEmpty
+                          ? NetworkImage(request.serviceProductImage!)
+                          : const AssetImage('assets/images/cooler.jpg')
+                              as ImageProvider,
                       fit: BoxFit.cover,
-                      onError: (exception, stackTrace) => const AssetImage('assets/images/cooler.jpg'),
+                      onError: (exception, stackTrace) =>
+                          const AssetImage('assets/images/cooler.jpg'),
                     ),
                   ),
                 ),
@@ -236,9 +245,9 @@ class IssueCard extends StatelessWidget {
                         children: [
                           Text(
                             formatDate((request.createdDate)),
-                            style: const TextStyle(color: Colors.grey, fontSize: 12),
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 12),
                           ),
-
                         ],
                       ),
                     ],
@@ -286,37 +295,39 @@ class IssueCard extends StatelessWidget {
                       ),
                       Consumer<SalesmenHomescreenProvider>(
                           builder: (context1, value1, child) {
-                          return Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    whatsappLaunch(number: request.customerPhone, message: '');
-                                    print('whatsapp Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 2.9,
-                                  ),
+                        return Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              sizedBoxWT10,
+                              InkWell(
+                                onTap: () {
+                                  whatsappLaunch(
+                                      number: request.customerPhone,
+                                      message: '');
+                                  print('whatsapp Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/whatsAppButton.png',
+                                  scale: 2.9,
                                 ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    launchUrl(Uri.parse("tel://${request.customerPhone}"));
-                                    print('call Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 2.67,
-                                  ),
+                              ),
+                              sizedBoxWT10,
+                              InkWell(
+                                onTap: () {
+                                  launchUrl(Uri.parse(
+                                      "tel://${request.customerPhone}"));
+                                  print('call Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/callButton.png',
+                                  scale: 2.67,
                                 ),
-                              ],
-                            ),
-                          );
-                        }
-                      ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
                     ],
                   ),
                 ],
@@ -406,5 +417,4 @@ class IssueCard extends StatelessWidget {
     final date = timestamp.toDate();
     return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
   }
-
 }

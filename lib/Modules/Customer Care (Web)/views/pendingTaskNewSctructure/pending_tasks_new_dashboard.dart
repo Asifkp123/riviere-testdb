@@ -290,17 +290,29 @@ class LeftSidebar extends StatelessWidget {
                     ),
                     const Divider(height: 2),
 
-                    Consumer<PendingTasksProvider>(
-                      builder: (context, pendingTasksProvider, child) {
-                        return _buildMenuItem(
-                          icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
-                          title: 'Phone Orders',
-                          count: pendingTasksProvider.getCountForCallType('PHONEORDER'),
-                          isSelected: provider.selectedCategory == 'Phone Orders',
-                          onTap: () async => await provider.selectCategory('Phone Orders', context),
-                        );
-                      }
-                    ),
+        Selector2<PendingTasksProvider, PendingTaskProviderNew, Map<String, dynamic>>(
+              selector: (_, p1, p2) => {
+              "count": p1.getCountForCallType('PHONEORDER'),
+              "selected": p2.selectedCategory,
+             },
+                builder: (context, data, child) {
+
+                    final p2 = Provider.of<PendingTaskProviderNew>(
+                    context,
+                    listen: false,
+                      );
+
+                return _buildMenuItem(
+                  icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
+                  title: 'Phone Orders',
+                  count: data["count"],
+                  isSelected: data["selected"] == 'Phone Orders',
+                  onTap: () {
+                        p2.selectCategory('Phone Orders', context);
+                  },
+               );
+              },
+        ),
 
 
                     Consumer<PendingTasksProvider>(

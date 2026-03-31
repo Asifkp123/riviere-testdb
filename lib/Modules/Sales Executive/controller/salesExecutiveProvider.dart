@@ -6700,6 +6700,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// fetch location
   List<LocationModel> locationList = [];
   List<LocationModel> filteredLocationList = [];
+  /// old location fucntion
+  ///
   // fetchLocation(String route, String region) async {
   //   try {
   //     if (route.isEmpty || region.isEmpty) {

@@ -168,8 +168,11 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     border: Border.all(color: grey.shade100),
                                     borderRadius: BorderRadius.circular(19),
                                     image: DecorationImage(
-                                      image: request.serviceProductImage != null
-                                          ? MemoryImage(
+                                      image: request.serviceProductImage !=
+                                                  null &&
+                                              request.serviceProductImage!
+                                                  .isNotEmpty
+                                          ? NetworkImage(
                                               request.serviceProductImage!)
                                           : const AssetImage(
                                                   'assets/images/cooler.jpg')
