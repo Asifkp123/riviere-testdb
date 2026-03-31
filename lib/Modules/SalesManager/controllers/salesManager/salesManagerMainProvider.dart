@@ -10100,14 +10100,18 @@ class SalesManagerMainProvider with ChangeNotifier {
             SetOptions(merge: true),
           );
 
-      await db.collection("CUSTOMERS").doc(customerId).update(customerUpdateDataPetBottle);
+      if (customerUpdateDataPetBottle.isNotEmpty) {
+        await db.collection("CUSTOMERS").doc(customerId).update(customerUpdateDataPetBottle);
+      }
 
     } else {
       await db.collection("ENQUIRIES").doc(enquiryId).set(
             customerUpdateData,
             SetOptions(merge: true),
           );
-      await db.collection("ENQUIRIES").doc(enquiryId).set(customerUpdateDataPetBottle,  SetOptions(merge: true),);
+      if (customerUpdateDataPetBottle.isNotEmpty) {
+        await db.collection("ENQUIRIES").doc(enquiryId).set(customerUpdateDataPetBottle,  SetOptions(merge: true),);
+      }
     }
 
     notifyListeners();
@@ -10156,7 +10160,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           'FOC_STATUS': 'REJECTED',
           'PET_BOTTLE_PRODUCTS': updatedPetBottleProducts,
         }, SetOptions(merge: true));
-        await db.collection("ENQUIRIES").doc(enquiryId).update(customerUpdateData);
+        if (customerUpdateData.isNotEmpty) {
+          await db.collection("ENQUIRIES").doc(enquiryId).update(customerUpdateData);
+        }
       }
 
     }

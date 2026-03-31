@@ -167,12 +167,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
     thisPage.value = 'listing';
     _selectedCategory = category;
     _currentPage = 1;
-
+notifyListeners();
     // Execute fetch action for the selected category
-    await executeFetchAction(category, context);
+
     pendingTaskPro.resetAndFetchPendingTaskProvider(_selectedCategory,context);
+    executeFetchAction(category, context);
     // Only notify listeners for ChangeNotifier properties, not ValueNotifier
-    notifyListeners();
   }
 
   void setCurrentPage(int page) {
@@ -219,8 +219,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
         print('Processing All category - fetching all tasks');
         pendingPro.selectedCallTypeNotifier.value = 'ALL';
         print('Set selectedCallTypeNotifier to: ${pendingPro.selectedCallTypeNotifier.value}');
-        await Future.wait([
-          pendingPro.fetchInitalPendingTasks("ALL", context),
+         Future.wait([
+          // pendingPro.fetchInitalPendingTasks("ALL", context),
           pendingPro.fetchAllStatusCounts(),
         ]);
         print('Fetch action executed for All categories');
@@ -229,8 +229,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
       if (category == 'Call Back') {
         pendingPro.selectedCallTypeNotifier.value = 'CALL_BACK';
-        await Future.wait([
-          pendingPro.fetchInitalPendingTasks("CALL_BACK", context),
+         Future.wait([
+          // pendingPro.fetchInitalPendingTasks("CALL_BACK", context),
           pendingPro.fetchAllPendingCallBackCount(),
         ]);
         print('Fetch action executed for Call Back');
@@ -239,8 +239,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
       if (category == 'Cancelled Orders') {
         pendingPro.selectedCallTypeNotifier.value = 'Cancelled';
-        await Future.wait([
-          pendingPro.fetchInitalPendingTasks("Cancelled", context),
+         Future.wait([
+          // pendingPro.fetchInitalPendingTasks("Cancelled", context),
           pendingPro.fetchCancelledOrdersStatusCounts(),
         ]);
         print('Fetch action executed for Cancelled Orders');
@@ -249,8 +249,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
 
       if (category == 'Rescheduled Orders') {
         pendingPro.selectedCallTypeNotifier.value = 'Rescheduled';
-        await Future.wait([
-          pendingPro.fetchInitalPendingTasks("Rescheduled", context),
+         Future.wait([
+          // pendingPro.fetchInitalPendingTasks("Rescheduled", context),
           pendingPro.fetchRescheduledOrdersStatusCounts(),
         ]);
         print('Fetch action executed for Rescheduled Orders');

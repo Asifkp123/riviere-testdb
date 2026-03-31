@@ -43,7 +43,8 @@ class ServiceRequestSalesManOld {
   final FiveGallonBottleModelServiceRequest? fiveGallonBottle; // Made nullable
   final Map<String, ProductsModelServiceRequest>? products;
   final List<String>? customerPhoneNumbers; // Made nullable and typed
-  Uint8List? serviceProductImage;
+  // Uint8List? serviceProductImage;
+  String? serviceProductImage;
 
   ServiceRequestSalesManOld({
     required this.serviceRequestId,
@@ -105,15 +106,20 @@ class ServiceRequestSalesManOld {
           .toList();
     }
 
-    Uint8List? serviceProductImage;
-    if (data["image"] != null) {
-      try {
-        if (data["image"] is Blob) {
-          serviceProductImage = (data["image"] as Blob).bytes;
-        }
-      } catch (e) {
-        print("Error handling image data: $e");
-      }
+    // Uint8List? serviceProductImage;
+    // if (data["image"] != null) {
+    //   try {
+    //     if (data["image"] is Blob) {
+    //       serviceProductImage = (data["image"] as Blob).bytes;
+    //     }
+    //   } catch (e) {
+    //     print("Error handling image data: $e");
+    //   }
+    // }
+
+    String? imageUrl;
+    if (data["image"] != null && data["image"] is String) {
+      imageUrl = data["image"] as String;
     }
     return ServiceRequestSalesManOld(
         serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
@@ -170,7 +176,7 @@ class ServiceRequestSalesManOld {
         customerPhoneNumbers: customerPhoneNumbersList.isNotEmpty
             ? customerPhoneNumbersList
             : null,
-        serviceProductImage: serviceProductImage);
+       serviceProductImage: imageUrl);
   }
 
   // Convert ServiceRequest to Map (optional, for saving back to Firestore)
@@ -212,7 +218,8 @@ class ServiceRequestSalesManOld {
       'charges': charges,
       'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers ?? [],
       'DELIVERY_DAY': deliveryDay,
-      'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
+      // 'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
+      'image': serviceProductImage ?? '',
     };
   }
 }
@@ -259,7 +266,8 @@ class ServiceRequestSalesMan {
   // final FiveGallonBottleModelServiceRequest? fiveGallonBottle; // Made nullable
   final Map<String, ProductsModelServiceRequest>? products;
   final List<String>? customerPhoneNumbers; // Made nullable and typed
-  Uint8List? serviceProductImage;
+  // Uint8List? serviceProductImage;
+  String? serviceProductImage;
   final String postponedReason;
   Timestamp statusDate;
   final String trn;
@@ -332,16 +340,21 @@ class ServiceRequestSalesMan {
           .toList();
     }
 
-    Uint8List? serviceProductImage;
-    if (data["image"] != null) {
-      try {
-        if (data["image"] is Blob) {
-          serviceProductImage = (data["image"] as Blob).bytes;
-        }
-      } catch (e) {
-        print("Error handling image data: $e");
-      }
-    }
+    // Uint8List? serviceProductImage;
+    // if (data["image"] != null) {
+    //   try {
+    //     if (data["image"] is Blob) {
+    //       serviceProductImage = (data["image"] as Blob).bytes;
+    //     }
+    //   } catch (e) {
+    //     print("Error handling image data: $e");
+    //   }
+    // }
+
+    String? serviceProductImage;
+if (data["image"] != null && data["image"] is String) {
+  serviceProductImage = data["image"] as String;
+}
 
     final Map<String, dynamic>? productRaw =
         data['PRODUCTS'] as Map<String, dynamic>?;
@@ -458,7 +471,8 @@ class ServiceRequestSalesMan {
       'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers ?? [],
       'DELIVERY_DAY': deliveryDay,
       'SERIAL_NUMBER': serialNumber,
-      'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
+      // 'image': serviceProductImage != null ? Blob(serviceProductImage!) : null,
+      'image': serviceProductImage ?? '',
       'POSTPONED_REASON': postponedReason,
       'STATUS_DATE': statusDate,
       'FINISH_SERVICE_BY': finishServiceBy,

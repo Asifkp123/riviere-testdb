@@ -44,7 +44,10 @@ class Pendingservicerequestlist extends StatelessWidget {
     return IssueListScreen(
       addedById: addedById,
       addedByName: addedByName,
-      addedByPhone: addedByPhone, region: region, regionId: regionId,routeId: routeId,
+      addedByPhone: addedByPhone,
+      region: region,
+      regionId: regionId,
+      routeId: routeId,
     );
   }
 }
@@ -93,44 +96,53 @@ class IssueListScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) =>
-                              ServiceScreenForPhoneOrders(
+                          builder: (context) => ServiceScreenForPhoneOrders(
                                 addedByPhone: addedByPhone,
-                                addedById: addedById,addedByName: addedByName,
-                                request:request, region: region, regionId: regionId ,)),
+                                addedById: addedById,
+                                addedByName: addedByName,
+                                request: request,
+                                region: region,
+                                regionId: regionId,
+                              )),
                     );
-
-                  }
-                  else if (request.requestStatus  == 'SERVICED') {
+                  } else if (request.requestStatus == 'SERVICED') {
                     print("skkkkkkkkkkkkk ${request.serviceRequestId}");
                     final prefs = await SharedPreferences.getInstance();
                     controller.clearSerialNumber();
-                    String route =  prefs.getString('route')??"";
-                    String jobRole = prefs.getString('job_role')??"";
-                    callNext(ScanQrScreen(
-                      userId: addedById,
-                      userName: addedByName,
-                      userPhone: addedByPhone,
-                      userRouteNumber: route,
-                      userRegionId: regionId,
-                      userRegion: region,
-                      userDesignation: jobRole,
-                      userPhoto: '',request: request,from:'Sales', fromWhere: 'SERVICED',routeId: routeId,
-
-                    ),context);
+                    String route = prefs.getString('route') ?? "";
+                    String jobRole = prefs.getString('job_role') ?? "";
+                    callNext(
+                        ScanQrScreen(
+                          userId: addedById,
+                          userName: addedByName,
+                          userPhone: addedByPhone,
+                          userRouteNumber: route,
+                          userRegionId: regionId,
+                          userRegion: region,
+                          userDesignation: jobRole,
+                          userPhoto: '',
+                          request: request,
+                          from: 'Sales',
+                          fromWhere: 'SERVICED',
+                          routeId: routeId,
+                        ),
+                        context);
 
                     // Navigator.push(
                     //   context,
                     //   MaterialPageRoute(
                     //       builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,request:request, regionId: regionId,)),
                     // );
-                  }
-                  else if (request.requestStatus == 'RETURNED FROM STORE') {
+                  } else if (request.requestStatus == 'RETURNED FROM STORE') {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (context) =>
-                              ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId)),
+                              ServiceAgreementForStandBySecond(
+                                  addedByPhone: addedByPhone,
+                                  addedById: addedById,
+                                  addedByName: addedByName,
+                                  requestId: request.serviceRequestId)),
                     );
                   }
                 },
@@ -145,8 +157,6 @@ class IssueListScreen extends StatelessWidget {
     );
   }
 }
-
-
 
 class IssueCard extends StatelessWidget {
   final ServiceRequestSalesMan request;
@@ -212,9 +222,12 @@ class IssueCard extends StatelessWidget {
                     ),
                     Container(
                       constraints: const BoxConstraints(maxWidth: 180),
-                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 13, vertical: 6),
                       decoration: BoxDecoration(
-                        color: request.requestStatus == "PENDING" ? redDE6E6 : greenFCE6,
+                        color: request.requestStatus == "PENDING"
+                            ? redDE6E6
+                            : greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(
@@ -224,7 +237,10 @@ class IssueCard extends StatelessWidget {
                           Flexible(
                             child: Text_Widget(
                               text: request.requestStatus,
-                              fontSize: request.requestStatus == "RETURNED FROM STORE" ? width / 40 : width / 36.25,
+                              fontSize:
+                                  request.requestStatus == "RETURNED FROM STORE"
+                                      ? width / 40
+                                      : width / 36.25,
                               fontweight: FontWeight.w400,
                               color: request.requestStatus == 'PENDING'
                                   ? orange8000
@@ -237,8 +253,8 @@ class IssueCard extends StatelessWidget {
                             request.requestStatus == 'PENDING'
                                 ? 'assets/images/avg_pace.png'
                                 : request.requestStatus == 'SERVICED'
-                                ? "assets/images/power-service.png"
-                                : "assets/images/truck-return.png",
+                                    ? "assets/images/power-service.png"
+                                    : "assets/images/truck-return.png",
                             scale: 4,
                             width: 16,
                             height: 16,
@@ -246,7 +262,6 @@ class IssueCard extends StatelessWidget {
                         ],
                       ),
                     ),
-
                   ],
                 ),
               ),
@@ -261,11 +276,14 @@ class IssueCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(19),
                         image: DecorationImage(
-                          image: request.serviceProductImage!=null
-                              ? MemoryImage(request.serviceProductImage!)
-                              : const AssetImage('assets/images/cooler.jpg') as ImageProvider,
+                          image: request.serviceProductImage != null &&
+                                  request.serviceProductImage!.isNotEmpty
+                              ? NetworkImage(request.serviceProductImage!)
+                              : const AssetImage('assets/images/cooler.jpg')
+                                  as ImageProvider,
                           fit: BoxFit.cover,
-                          onError: (exception, stackTrace) => const AssetImage('assets/images/water.png'),
+                          onError: (exception, stackTrace) =>
+                              const AssetImage('assets/images/cooler.jpg'),
                         ),
                       ),
                     ),
@@ -298,10 +316,14 @@ class IssueCard extends StatelessWidget {
                             children: [
                               Text(
                                 formatDate(request.createdDate),
-                                style: TextStyle(color: Colors.grey, fontSize: 12),
+                                style:
+                                    TextStyle(color: Colors.grey, fontSize: 12),
                               ),
                               Text_Widget(
-                                text: request.requestStatus == 'RETURNED FROM STORE' ? "4 AED" : "",
+                                text: request.requestStatus ==
+                                        'RETURNED FROM STORE'
+                                    ? "4 AED"
+                                    : "",
                                 fontSize: 15,
                                 fontweight: wt600,
                                 color: blue3F9D,
@@ -315,7 +337,6 @@ class IssueCard extends StatelessWidget {
                               fontweight: wt600,
                               color: blue3F9D,
                             ),
-
                         ],
                       ),
                     ),
@@ -323,13 +344,15 @@ class IssueCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     color: const Color.fromARGB(125, 244, 244, 245),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -361,42 +384,45 @@ class IssueCard extends StatelessWidget {
                           ),
                           Expanded(
                             child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  value1.launchGoogleMaps();
-                                  print('map Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 2.9,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchGoogleMaps();
+                                    print('map Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/mapButton.png',
+                                    scale: 2.9,
+                                  ),
                                 ),
-                              ),
-                              sizedBoxWT10,
-                              InkWell(
-                                onTap: () {
-                                  whatsappLaunch(number: request.customerPhone, message: '');
-                                  print('whatsapp Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/whatsAppButton.png',
-                                  scale: 2.9,
+                                sizedBoxWT10,
+                                InkWell(
+                                  onTap: () {
+                                    whatsappLaunch(
+                                        number: request.customerPhone,
+                                        message: '');
+                                    print('whatsapp Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 2.9,
+                                  ),
                                 ),
-                              ),
-                              sizedBoxWT10,
-                              InkWell(
-                                onTap: () {
-                                  launchUrl(Uri.parse("tel://${request.customerPhone}"));
-                                  print('call Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/callButton.png',
-                                  scale: 2.67,
+                                sizedBoxWT10,
+                                InkWell(
+                                  onTap: () {
+                                    launchUrl(Uri.parse(
+                                        "tel://${request.customerPhone}"));
+                                    print('call Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.67,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -409,7 +435,8 @@ class IssueCard extends StatelessWidget {
                 children: [
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 6),
-                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(42),
                       color: greyF4F5,
@@ -431,7 +458,8 @@ class IssueCard extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(42),
                       color: greyF4F5,
@@ -454,7 +482,8 @@ class IssueCard extends StatelessWidget {
                   ),
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 6),
-                    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(42),
                       color: greyF4F5,

@@ -102,6 +102,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isLocationLoading = false;
+
   // Fetch bill details by billId
   Future<void> fetchBillDetails(String billId) async {
     if (billId.isEmpty) return;
@@ -4448,7 +4450,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
-  clearAddEnquiryControllers() {
+  Future<void> clearAddEnquiryControllers() async {
     salesPaymentControllers.clear();
     isCheckingRoom = false;
     roomErrorMessage = null;
@@ -6698,22 +6700,81 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// fetch location
   List<LocationModel> locationList = [];
   List<LocationModel> filteredLocationList = [];
-  fetchLocation(String route, String region) async {
+  /// old location fucntion
+  ///
+  // fetchLocation(String route, String region) async {
+  //   try {
+  //     if (route.isEmpty || region.isEmpty) {
+  //       debugPrint("Route or Region is empty");
+  //       return;
+  //     }
+  //     filteredLocationList.clear();
+  //     locationList.clear();
+  //     debugPrint("Fetching for Route: ${route.trim()} | Region: ${region.trim()}");
+  //     final QuerySnapshot querySnapshot = await db
+  //         .collection("LOCATIONS")
+  //         .where("LOCATION_ROUTE", isEqualTo: route.trim())
+  //         .where("LOCATION_REGION", isEqualTo: region.trim())
+  //         .get();
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       locationList = querySnapshot.docs.map((doc) {
+  //         final data = doc.data() as Map<String, dynamic>;
+  //         return LocationModel(
+  //           data["LOCATION_ID"]?.toString() ?? "",
+  //           data["LOCATION_NAME"]?.toString() ?? "",
+  //           data["LOCATION_REGION"]?.toString() ?? "",
+  //           data["LOCATION_ROUTE"]?.toString() ?? "",
+  //         );
+  //       }).toList();
+  //     } else {
+  //       locationList = [];
+  //       debugPrint("No locations found");
+  //     }
+  //     filteredLocationList = locationList;
+  //     notifyListeners();
+  //   } catch (error) {
+  //     debugPrint("Error fetching locations: $error");
+  //   }
+  // }
+  Future<void> fetchLocation(String route, String identifier) async {
     try {
-      if (route.isEmpty || region.isEmpty) {
-        debugPrint("Route or Region is empty");
+      if (route.isEmpty || identifier.isEmpty) {
+        debugPrint("Route or Identifier is empty");
         return;
       }
+
+      isLocationLoading = true;
+      notifyListeners();
       filteredLocationList.clear();
       locationList.clear();
-      debugPrint("Fetching for Route: ${route.trim()} | Region: ${region.trim()}");
+
+      // Parse piped identifier (handles both single value and piped ID|Name)
+      final parts = identifier.split('|');
+      final String targetId = parts[0].trim().toLowerCase();
+      final String targetName = (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
+
+      debugPrint("Fetching for Route: ${route.trim()} | ID: $targetId | Name: $targetName");
+
+      // Robust Query: Try both String and Integer for route number to handle type inconsistencies
+      final String routeStr = route.trim();
+      final int? routeInt = int.tryParse(routeStr);
+      
       final QuerySnapshot querySnapshot = await db
           .collection("LOCATIONS")
-          .where("LOCATION_ROUTE", isEqualTo: route.trim())
-          .where("LOCATION_REGION", isEqualTo: region.trim())
+          .where("LOCATION_ROUTE", whereIn: [routeStr, if (routeInt != null) routeInt])
           .get();
+
       if (querySnapshot.docs.isNotEmpty) {
-        locationList = querySnapshot.docs.map((doc) {
+        locationList = querySnapshot.docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          String locRegion = data["LOCATION_REGION"]?.toString() ?? "";
+          String locRegionId = data["LOCATION_REGION_ID"]?.toString() ?? "";
+          
+          // Match against EITHER provided ID OR provided Name
+          return locRegion.trim().toLowerCase() == targetName || 
+                 locRegionId.trim().toLowerCase() == targetId ||
+                 locRegion.trim().toLowerCase() == targetId;
+        }).map((doc) {
           final data = doc.data() as Map<String, dynamic>;
           return LocationModel(
             data["LOCATION_ID"]?.toString() ?? "",
@@ -6722,14 +6783,22 @@ class SalesExecutiveProvider with ChangeNotifier {
             data["LOCATION_ROUTE"]?.toString() ?? "",
           );
         }).toList();
+
+        debugPrint("Raw route total: ${querySnapshot.docs.length} | Matches: ${locationList.length}");
       } else {
         locationList = [];
-        debugPrint("No locations found");
+        debugPrint("No locations found for route: $route");
       }
+
+      // ✅ Print count
+      debugPrint("Final Location count: ${locationList.length}");
+
       filteredLocationList = locationList;
-      notifyListeners();
     } catch (error) {
       debugPrint("Error fetching locations: $error");
+    } finally {
+      isLocationLoading = false;
+      notifyListeners();
     }
   }
   List<BuildingModel> buildingsList = [];
@@ -7295,14 +7364,14 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         if (p > fetched) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            item.priceController.text = fetched.toStringAsFixed(1);
+            item.priceController.text = fetched.toStringAsFixed(2);
             item.priceController.selection = TextSelection.fromPosition(
               TextPosition(offset: item.priceController.text.length),
             );
           });
         } else {
           item.price = p;
-          item.priceController.text = p.toStringAsFixed(1);
+          item.priceController.text = p.toStringAsFixed(2);
           _syncDiscountList(item);
           calculateOrderTotalDebounced(context);
           notifyListeners();
