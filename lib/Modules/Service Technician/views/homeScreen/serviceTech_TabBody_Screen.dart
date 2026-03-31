@@ -314,8 +314,28 @@ class IssueListScreen extends StatelessWidget {
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
 
-                          final spareStatus = await serviceReqPro
-                              .checkSparePartsStatus(request.serviceRequestId);
+                          // ✅ Load saved quantities
+                          await servTech
+                              .loadSavedSpareParts(request.serviceRequestId);
+
+                          print(
+                              "📦 selectedSparePartsQty: ${servTech.selectedSparePartsQty}");
+
+                          // ✅ SPARE_STATUS fetch
+                          final spareStatus = await FirebaseFirestore.instance
+                              .collection('SERVICE_REQUEST')
+                              .doc(request.serviceRequestId)
+                              .get()
+                              .then((doc) => doc.data()?['SPARE_STATUS'] ?? '');
+
+                          print("🔖 SPARE_STATUS: $spareStatus");
+
+                          if (spareStatus == 'Approved' ||
+                              spareStatus == 'Pending') {
+                            serviceReqPro.setIsSparePartsRequested(true);
+                          }
+                          serviceReqPro
+                              .setSparePartsApproved(spareStatus == 'Approved');
 
                           final isBlocked = spareStatus == 'Pending' ||
                               spareStatus == 'Rejected';
@@ -340,9 +360,7 @@ class IssueListScreen extends StatelessWidget {
                             ),
                           ).then((_) {
                             if (context.mounted) {
-                              // context
-                              //     .read<ServiceTechProvider>()
-                              //     // .resetSparePartsState();
+                              // context.read<ServiceTechProvider>().resetSparePartsState();
                             }
                           });
 
@@ -1101,13 +1119,21 @@ class SalesIssueListScreen extends StatelessWidget {
                     ),
                   );
                 }
-                return; // Stop here, do not navigate
+                return;
               }
 
               print("✅ Navigation Allowed: Proceeding to destination.");
 
-              servTech.setIsSpareRequested(spareStatus.isNotEmpty);
-              servTech.loadSavedSpareParts(request.serviceRequestId);
+              // ✅ Set spare parts requested & approved status
+              if (spareStatus == 'Approved' || spareStatus == 'Pending') {
+                serviceReqPro.setIsSparePartsRequested(true);
+              } else {
+                serviceReqPro.setIsSparePartsRequested(false);
+              }
+              serviceReqPro.setSparePartsApproved(spareStatus == 'Approved');
+
+              // ✅ Load saved spare parts & fetch sale date
+              await servTech.loadSavedSpareParts(request.serviceRequestId);
               await servTech.fetchSaleDate(request.serialNumber);
 
               if (context.mounted) {
