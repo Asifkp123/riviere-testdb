@@ -4932,8 +4932,9 @@ class SalesManProvider extends ChangeNotifier {
             // IMPORTANT:
             // Do NOT fallback to regional/master price for pet bottles.
             // If PRICE is 0 and ORIGINAL_PRICE exists, show ORIGINAL_PRICE (so UI doesn't show 0).
-            final double effectivePrice =
-                (cp.price == 0 && cp.originalPrice > 0) ? cp.originalPrice : cp.price;
+            final double effectivePrice = cp.price;
+            print(effectivePrice);
+            print("effectivePrice");
             p.price = effectivePrice;
             p.priceController.text = effectivePrice.toString();
             p.plans = cp.plans;
