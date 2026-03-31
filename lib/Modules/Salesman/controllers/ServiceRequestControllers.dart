@@ -2008,6 +2008,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final stockQuery = await db
           .collection('STOCKS')
           .where('REGION_ID', isEqualTo: regionId)
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
           .limit(1)
           .get();
 
