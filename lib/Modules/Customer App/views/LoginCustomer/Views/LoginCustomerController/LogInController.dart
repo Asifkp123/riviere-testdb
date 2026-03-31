@@ -1083,6 +1083,7 @@ LoginProvider(){
               custPro.fetchPetBottlesAndAccessories();
               custPro.fetchWaterPriceByRegion();
               custPro.fetchAllCartProducts();
+              custPro.fetchFiveGallon();
               custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
               Navigator.pushAndRemoveUntil(
                 context,

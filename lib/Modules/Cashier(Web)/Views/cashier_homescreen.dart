@@ -4757,7 +4757,7 @@ Widget _buildItemsTable(
           final itemName = item['NAME'].toString();
           // final double qty = (item['QUANTITY'] ?? 0).toDouble();
           final double productFoc = (item['FOC'] ?? 0).toDouble();
-          final double qty = ((item['QUANTITY'] ?? 0).toDouble()) - productFoc;
+          final double qty = (item['QUANTITY'] ?? 0).toDouble();
           final double price = (item['PRICE'] ?? 0).toDouble();
           final String plan = (item['PLAN'] ?? '').toString();
           final String? agreementType = item['AGREEMENT_TYPE']?.toString();

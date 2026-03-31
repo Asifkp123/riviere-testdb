@@ -47,137 +47,141 @@ List<Widget> page = [
 
 Widget LastList() {
   return Consumer<CustomerProvider>(
-    builder: (context,custPro,_) {
+    builder: (context, custPro, _) {
       return LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
-          final height = constraints.maxWidth;
-          return Container(
-            height: width * 0.7,
+          return SizedBox(
+            height: width * 0.85,
             child: ListView.builder(
               itemCount: custPro.productPetBottlesAndAccessoriesList.length,
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.all(width * 0.02),
+              padding: EdgeInsets.symmetric(horizontal: width * 0.02, vertical: width * 0.01),
               itemBuilder: (context, index) {
                 var item = custPro.productPetBottlesAndAccessoriesList[index];
-                return InkWell(
-                  onTap: () async {
-                    SharedPreferences prefs = await SharedPreferences.getInstance();
-                    String? region = prefs.getString("region");
-                    custPro.fetchCartProducts();
-                    if(item.productCategory == "Pet Bottles"){
-                    if(custPro.productPetBottlesLoader){
-                      return;
-                    }
-                    custPro.fetchPetBottles();
-                    callNext(SmallBottleScreen(), context);
-                  }
-                  else{
-                    if(custPro.productAccessoriesLoader){
-                      return;
-                    }
-                    custPro.fetchAccessories();
-                    callNext(AccessoriesPage(), context);
-                  }
-                  },
-                  child: Container(
-                    width: width * 0.5,
-                    margin: EdgeInsets.only(right: width * 0.02),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(width * 0.03),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Product Image
-                        Stack(
-                          children: [
-                            Center(
-                              child: Container(
-                                height: width * 0.37,
-                                margin: EdgeInsets.symmetric(
-                                  vertical: width * 0.05,
-                                  horizontal: width * 0.02,
-                                ),
-                                child: Image.network(
-                                 item.productImage,
-                                  scale: 4,
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              left: width/89.56,
-                              bottom: height / 3.80,
-                              child: Image.asset(
-                                "assets/gif/offer.gif",
-                                width: 80,
-                                height: 80,
-                              ),
-                            ),
-                          ],
-                        ),
-                        // Product Details
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: width * 0.02),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Product Name
-                              Text(
-                                item.productName,
-                                style: GoogleFonts.poppins(
-                                  fontSize: width/28.34,
-                                  fontWeight: wt400,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              SizedBox(height: width * 0.01),
-                              // Original Price and Offer Row
-                              Row(
-                                children: [
-                                  // Current Price
-                                  Text(
-                                    item.offerPrice.toStringAsFixed(2),
-                                    style: GoogleFonts.poppins(
-                                      fontSize: width * 0.038,
-                                      fontWeight: wt600,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  SizedBox(width: width * 0.02),
-                                  Text(
-                                    item.price.toStringAsFixed(2),
-                                    style: GoogleFonts.poppins(
-                                      fontSize: width * 0.035,
-                                      color: Colors.grey,
-                                      decoration: TextDecoration.lineThrough,
-                                    ),
-                                  ),
-                                  SizedBox(width: width * 0.02),
-                                  Text(
-                                    "${item.offerPercentage.toStringAsFixed(2)}% off",
-                                    style: GoogleFonts.poppins(
-                                      fontSize: width * 0.035,
-                                      color: Color(0xffD64700),
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                return Container(
+                  width: width * 0.48,
+                  margin: EdgeInsets.only(right: width * 0.03),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    // borderRadius: BorderRadius.circular(width * 0.03),
+                    // boxShadow: [
+                    //   BoxShadow(
+                    //     color: Colors.black.withOpacity(0.07),
+                    //     blurRadius: 10,
+                    //     offset: Offset(0, 2),
+                    //   ),
+                    // ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Cart Icon top-right
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: EdgeInsets.all(width * 0.02),
+                          child: Icon(
+                            Icons.shopping_cart_outlined,
+                            size: width * 0.05,
+                            color: Colors.black87,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      // Product Image
+                      Expanded(
+                        child: Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: width * 0.04),
+                            child: Image.network(
+                              item.productImage,
+                              fit: BoxFit.contain,
+                              errorBuilder: (c, e, s) => Image.asset(
+                                "assets/galonBottle For Grid.png",
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Product Details
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: width * 0.03),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Product Name
+                            Text(
+                              item.productName,
+                              style: GoogleFonts.poppins(
+                                fontSize: width / 28.34,
+                                fontWeight: wt400,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            SizedBox(height: width * 0.01),
+                            // Price Row with dirham icon
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/CustomerApp/dirhamIcon.png',
+                                  scale: 4.8,
+                                  color: Color(0xff2C3F9D),
+                                ),
+                                SizedBox(width: 2),
+                                Text(
+                                  item.offerPrice.toStringAsFixed(2),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width * 0.038,
+                                    fontWeight: wt600,
+                                    color: Color(0xff2C3F9D),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: width * 0.02),
+                            // Buy Now Button
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton(
+                                onPressed: () async {
+                                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                                  String? region = prefs.getString("region");
+                                  custPro.fetchCartProducts();
+                                  if (item.productCategory == "Pet Bottles") {
+                                    if (custPro.productPetBottlesLoader) return;
+                                    custPro.fetchPetBottles();
+                                    callNext(SmallBottleScreen(), context);
+                                  } else {
+                                    if (custPro.productAccessoriesLoader) return;
+                                    custPro.fetchAccessories();
+                                    callNext(AccessoriesPage(), context);
+                                  }
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(color: Colors.grey.withOpacity(0.2), width: 1),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(width * 0.02),
+                                  ),
+                                  padding: EdgeInsets.symmetric(vertical: width * 0.02),
+                                ),
+                                child: Text(
+                                  "Buy Now",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width * 0.033,
+                                    fontWeight: wt600,
+                                    color: Color(0xff2C3F9D),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: width * 0.02),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 );
               },
@@ -185,6 +189,6 @@ Widget LastList() {
           );
         },
       );
-    }
+    },
   );
 }

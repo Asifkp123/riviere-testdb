@@ -1318,11 +1318,10 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                 // Note: ഇവിടെ serTech.isSparePartsRequested ഉപയോഗിക്കുന്നു
                                 if (serTech.selectedSpareParts.isNotEmpty &&
                                     !serTech.isSparePartsRequested) {
-                                  // API call (DateTime ആവശ്യമുണ്ടെങ്കിൽ നിലവിലെ സമയം അയക്കാം അല്ലെങ്കിൽ null അയക്കാം)
                                   await serviceReqPro.requestForSpareParts(
                                     request.serviceRequestId,
-                                    DateTime
-                                        .now(), // Date selection ഒഴിവാക്കിയതുകൊണ്ട് current time എടുക്കുന്നു
+                                    DateTime.now(),
+                                    serTech.selectedSpareParts,
                                   );
 
                                   callNextReplacement(

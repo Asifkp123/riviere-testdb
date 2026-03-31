@@ -1988,7 +1988,7 @@ class CashierProvider with ChangeNotifier {
             final plan = product["PLAN"] ?? "";
             final category = product["CATEGORY"] ?? "";
             final int focCount = (product["FOC"] ?? 0) as int;
-            final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+            final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
             if (category == "Accessories" && plan == "Facility") {
               return;
             }
@@ -9729,7 +9729,7 @@ selectedReportStaff = 'All';
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
               productsList.add({
                 'productId': product["PRODUCT_ID"] ?? "",
@@ -9766,7 +9766,7 @@ selectedReportStaff = 'All';
             }
             else {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
               productsList.add({
                 'productName': product["NAME"] ?? "",
@@ -10395,7 +10395,7 @@ selectedReportStaff = 'All';
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productId': product["PRODUCT_ID"] ?? "",
@@ -10432,7 +10432,7 @@ selectedReportStaff = 'All';
             }
             else {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productName': product["NAME"] ?? "",
@@ -10892,6 +10892,7 @@ selectedReportStaff = 'All';
       customersByCashReceivedList.clear();
 
 
+
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
         if (data["CREDIT_CUSTOMER"] == "YES") {
@@ -11101,14 +11102,13 @@ selectedReportStaff = 'All';
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
+            print("PRODUCT: ${product['NAME']} QTY: ${product['QUANTITY']} FOC: ${product['FOC']}");
             final plan = product["PLAN"] ?? "";
             final category = product["CATEGORY"] ?? "";
-            final int focCount = (product["FOC"] ?? 0) as int;
-            final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+
             if (category == "Accessories" && plan == "Facility") {
               return;
             }
-            if (normalQty > 0) {
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -11119,14 +11119,14 @@ selectedReportStaff = 'All';
                   : (product["PLAN"] == "Facility"
                   ? 0.0
                   : (product["PRICE"] ?? 0).toDouble()),
-              // 'qty': (product["QUANTITY"] ?? 0).toDouble(),
-              'qty': normalQty,
+              'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
               'productId': product["PRODUCT_ID"] ?? "",
               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
               'imageUrl': product["IMAGE_URL"] ?? "",
-            });}
+            });
+            final int focCount = (product["FOC"] ?? 0) as int;
             if (focCount > 0) {
               productsList.add({
                 'productName': "${product["NAME"] ?? ""}(FOC)",
@@ -11214,6 +11214,7 @@ selectedReportStaff = 'All';
           'products': productsList,
         });
       }
+
       // ================================================================
       // SERVICE AGREEMENTS
       // ================================================================
@@ -11235,7 +11236,7 @@ selectedReportStaff = 'All';
           Map<String, dynamic>? existingCustomer;
           try {
             existingCustomer = customersByCashReceivedList.firstWhere(
-              (item) => item['customer id'] == customerId,
+                  (item) => item['customer id'] == customerId,
             );
           } catch (e) {
             existingCustomer = null;
@@ -11243,7 +11244,7 @@ selectedReportStaff = 'All';
 
           if (existingCustomer != null) {
             List<Map<String, dynamic>> existingProducts =
-                existingCustomer['products'];
+            existingCustomer['products'];
 
             if (data.containsKey("FIVE_GALLON_BOTTLE")) {
               final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
@@ -11281,9 +11282,9 @@ selectedReportStaff = 'All';
             }
 
             final productsMap =
-                (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                    ? Map<String, dynamic>.from(data["PRODUCTS"])
-                    : {};
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
             productsMap.forEach((key, value) {
               if (value is Map) {
@@ -11341,9 +11342,9 @@ selectedReportStaff = 'All';
           }
 
           final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -11423,9 +11424,9 @@ selectedReportStaff = 'All';
           }
 
           final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -11504,9 +11505,9 @@ selectedReportStaff = 'All';
           }
 
           final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -11665,9 +11666,9 @@ selectedReportStaff = 'All';
         }
 
         final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -11684,8 +11685,8 @@ selectedReportStaff = 'All';
             final displayName = agreementType == "CANCEL"
                 ? "$productName(cancel)"
                 : agreementType == "LOST"
-                    ? "$productName(Lost)"
-                    : productName;
+                ? "$productName(Lost)"
+                : productName;
 
             final qty = (product["QUANTITY"] ?? 0).toDouble();
             if (agreementType == "CANCEL" && qty <= 0) return;
@@ -11695,11 +11696,11 @@ selectedReportStaff = 'All';
               'category': product["CATEGORY"] ?? "",
               'price': agreementType == "LOST"
                   ? (plan == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble())
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble())
                   : (plan == "Facility"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()),
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble()),
               'qty': qty,
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -11716,7 +11717,7 @@ selectedReportStaff = 'All';
 
         if (data["COUPON_DETAILS"] != null && data["COUPON_DETAILS"] is List) {
           final List<dynamic> couponList =
-              List<dynamic>.from(data["COUPON_DETAILS"]);
+          List<dynamic>.from(data["COUPON_DETAILS"]);
 
           for (var entry in couponList) {
             if (entry is! Map) continue;
@@ -11724,7 +11725,7 @@ selectedReportStaff = 'All';
             final coupon = Map<String, dynamic>.from(entry);
 
             final String couponName =
-                (coupon["coupon_name"] ?? "").toString().trim();
+            (coupon["coupon_name"] ?? "").toString().trim();
 
             final int redeemedCount = (coupon["redeemed_count"] ?? 0) as int;
 
@@ -12018,6 +12019,7 @@ selectedReportStaff = 'All';
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
+            print("PRODUCT: ${product['NAME']} QTY: ${product['QUANTITY']} FOC: ${product['FOC']}");
             final plan = product["PLAN"] ?? "";
             final category = product["CATEGORY"] ?? "";
 
@@ -12768,27 +12770,23 @@ selectedReportStaff = 'All';
             });
           }
         }
-        // ✅ After the FILLED_FIVE_GALLON_BOTTLE block, add:
+        if (data.containsKey("FOC_BOTTLES")) {
+          final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
 
-        if (data['FOC_BOTTLES'] != null) {
-          int focCount = (data['FOC_BOTTLES'] is int)
-              ? data['FOC_BOTTLES']
-              : int.tryParse(data['FOC_BOTTLES'].toString()) ?? 0;
-          if (focCount > 0) {
+          if (foc > 0) {
             productsList.add({
-              'productName': 'FOC Bottle',
-              'category': 'FOC',
+              'productName': "FOC Bottle",
+              'category': "FOC Bottle",
               'price': 0.0,
-              'qty': focCount.toDouble(),
+              'qty': foc,
               'agreementType': '',
-              'plan': '',
-              'productId': '',
-              'returnProductId': '',
-              'imageUrl': '',
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
             });
           }
         }
-
         if (data['M_FOC_BOTTLES'] != null) {
           int mfocCount = (data['M_FOC_BOTTLES'] is int)
               ? data['M_FOC_BOTTLES']
@@ -12807,16 +12805,16 @@ selectedReportStaff = 'All';
             });
           }
         }
+
         if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
           final Map<String, dynamic> productsMap =
-              (data["PRODUCTS"] is Map<String, dynamic>)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] is Map<String, dynamic>)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
-
               double productPrice = (product["PRICE"] ?? 0).toDouble();
               final plan = product["PLAN"] ?? "";
               final category = product["CATEGORY"] ?? "";
@@ -12827,14 +12825,12 @@ selectedReportStaff = 'All';
                   (agreementType == "NEW" || agreementType == "EXTRA")) {
                 return;
               }
-
               if (plan.toLowerCase() == "facility") {
                 productPrice = 0.0;
               }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
-                // 'price': (product["PRICE"] ?? 0).toDouble(),
                 'price': productPrice,
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
@@ -12843,6 +12839,20 @@ selectedReportStaff = 'All';
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
               });
+              final int focCount = (product["FOC"] ?? 0) as int;
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': plan,
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
             }
           });
         }
@@ -12900,7 +12910,8 @@ selectedReportStaff = 'All';
     regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
@@ -13035,6 +13046,20 @@ selectedReportStaff = 'All';
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
               });
+              final int focCount = (product["FOC"] ?? 0) as int;
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': plan,
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
             }
           });
         }

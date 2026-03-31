@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -75,8 +76,48 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                                 color: whiteF4F4,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: addValue.selectedProductImage == null
-                                  ? Column(
+                               child: addValue.selectedProductImage != null
+                                  ? GestureDetector(
+                                onTap: () {
+                                  showRemoveProductImageDialog(
+                                    context,
+                                    sub: "Remove Image?",
+                                    cancelText: "No",
+                                    okText: "Yes",
+                                    onOkPressed: () {
+                                      addValue.removeProductImage();
+                                      back(context);
+                                    },
+                                  );
+                                },
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.memory(
+                                    addValue.selectedProductImage!,
+                                    height: 250,
+                                    width: 250,
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              )
+                                  : (addValue.isCouponEditMode && addValue.editingCouponImageUrl.isNotEmpty)
+                                  ? GestureDetector(
+                                onTap: () async {
+                                  await addValue.pickProductImage(context);
+                                },
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: CachedNetworkImage(
+                                    imageUrl: "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${addValue.editingCouponImageUrl}",
+                                    height: 250,
+                                    width: 250,
+                                    fit: BoxFit.contain,
+                                    placeholder: (context, url) => Center(child: CircularProgressIndicator()),
+                                    errorWidget: (context, url, error) => Icon(Icons.error),
+                                  ),
+                                ),
+                              )
+                                  : Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   SizedBox(height: 20),
@@ -119,29 +160,6 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                                   ),
                                   SizedBox(height: 10),
                                 ],
-                              )
-                                  : GestureDetector(
-                                onTap: () {
-                                  showRemoveProductImageDialog(
-                                    context,
-                                    sub: "Remove Image?",
-                                    cancelText: "No",
-                                    okText: "Yes",
-                                    onOkPressed: () {
-                                      addValue.removeProductImage();
-                                      back(context);
-                                    },
-                                  );
-                                },
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Image.memory(
-                                    addValue.selectedProductImage!,
-                                    height: 250,
-                                    width: 250,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
                               ),
                             ),
 
@@ -347,14 +365,8 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                         Expanded(
                           child: PrimaryButton_Widget(
                               text: functionProvider.isCouponEditMode ? 'Update' : 'Add',
-                              child: functionProvider.isAddProductLoading
-                                  ? const SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                                  : null,
-                              onPressed: functionProvider.isAddProductLoading
+                              showLoader: addValue.isLoadingAddCoupon,
+                              onPressed: addValue.isLoadingAddCoupon
                                   ? null
                                   : () async {
                                 if (_formKey.currentState!.validate()) {
