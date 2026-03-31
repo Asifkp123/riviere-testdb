@@ -1041,7 +1041,7 @@ class _CompletedSalesDetailsScreenState
                                 Row(
                                   children: [
                                     Text_Widget(
-                                      text: 'Order Summary',
+                                      text: 'Order Summarys',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),
