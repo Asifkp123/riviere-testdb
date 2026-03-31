@@ -102,6 +102,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isLocationLoading = false;
+
   // Fetch bill details by billId
   Future<void> fetchBillDetails(String billId) async {
     if (billId.isEmpty) return;
@@ -4442,7 +4444,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
-  clearAddEnquiryControllers() {
+  Future<void> clearAddEnquiryControllers() async {
     salesPaymentControllers.clear();
     isCheckingRoom = false;
     roomErrorMessage = null;
@@ -6692,20 +6694,27 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// fetch location
   List<LocationModel> locationList = [];
   List<LocationModel> filteredLocationList = [];
-  fetchLocation(String route, String region) async {
+  Future<void> fetchLocation(String route, String region) async {
     try {
       if (route.isEmpty || region.isEmpty) {
         debugPrint("Route or Region is empty");
         return;
       }
+
+      isLocationLoading = true;
+      notifyListeners();
+
       filteredLocationList.clear();
       locationList.clear();
+
       debugPrint("Fetching for Route: ${route.trim()} | Region: ${region.trim()}");
+
       final QuerySnapshot querySnapshot = await db
           .collection("LOCATIONS")
           .where("LOCATION_ROUTE", isEqualTo: route.trim())
           .where("LOCATION_REGION", isEqualTo: region.trim())
           .get();
+
       if (querySnapshot.docs.isNotEmpty) {
         locationList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -6720,10 +6729,16 @@ class SalesExecutiveProvider with ChangeNotifier {
         locationList = [];
         debugPrint("No locations found");
       }
+
+      // ✅ Print count
+      debugPrint("Location count: ${locationList.length}");
+
       filteredLocationList = locationList;
-      notifyListeners();
     } catch (error) {
       debugPrint("Error fetching locations: $error");
+    } finally {
+      isLocationLoading = false;
+      notifyListeners();
     }
   }
   List<BuildingModel> buildingsList = [];
