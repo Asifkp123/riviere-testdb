@@ -7289,14 +7289,14 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         if (p > fetched) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            item.priceController.text = fetched.toStringAsFixed(1);
+            item.priceController.text = fetched.toStringAsFixed(2);
             item.priceController.selection = TextSelection.fromPosition(
               TextPosition(offset: item.priceController.text.length),
             );
           });
         } else {
           item.price = p;
-          item.priceController.text = p.toStringAsFixed(1);
+          item.priceController.text = p.toStringAsFixed(2);
           _syncDiscountList(item);
           calculateOrderTotalDebounced(context);
           notifyListeners();
