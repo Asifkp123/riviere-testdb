@@ -238,6 +238,8 @@ class SparePartsPage extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
+                        // // ✅ Current selected qty snapshot edukuka — ith new baseline aakum
+                        // serTech.updateSavedSparePartsSnapshot();
                         serTech.clearSparePartsSearch();
                         Navigator.pop(context);
                       },

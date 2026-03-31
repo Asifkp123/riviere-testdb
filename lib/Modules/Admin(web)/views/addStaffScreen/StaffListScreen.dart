@@ -125,6 +125,7 @@ class StaffListPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  sizedBoxWT10,
                   SearchButton(
                     onTap: () {
                       adminValue.    fetchStaffDetails(
@@ -135,6 +136,7 @@ class StaffListPage extends StatelessWidget {
                       );
 
                   },),
+                  sizedBoxWT10,
                   RefreshButton(onTap: () {
 
                     adminValue.staffClear();
