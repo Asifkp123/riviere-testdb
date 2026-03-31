@@ -102,6 +102,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isLocationLoading = false;
+
   // Fetch bill details by billId
   Future<void> fetchBillDetails(String billId) async {
     if (billId.isEmpty) return;
@@ -1378,7 +1380,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String productName,
     String productId,
     int maxApproved,
-  ) async {
+  )
+  async {
     int index = petBottleList
         .indexWhere((element) => element.productName == productName);
 
@@ -1413,12 +1416,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> decrementPetBottleFoc(
-    BuildContext context,
-    String productName,
-    String productId,
-  ) async {
+      BuildContext context,
+      String productName,
+      String productId,
+      )
+  async {
+    print("dasdasdasdsa");
     int index = petBottleList.indexWhere(
-      (element) => element.productName == productName,
+          (element) => element.productName == productName,
     );
 
     if (index == -1) {
@@ -1896,7 +1901,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
+  bool isFetchingInitialData = false;
   Future<void> fetchPetBottlesAndAccessories(String region) async {
     debugPrint("Fetching products for region: $region");
     try {
@@ -4353,16 +4358,19 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void preloadProductsSelectionsWithOriginalPrice(Map<String, dynamic> products) {
+  Future<void> preloadProductsSelectionsWithOriginalPrice(Map<String, dynamic> products) async {
+    print("🟠 preload called - products count: ${products.length}");
     products.forEach((key, value) {
+      print("🟠 value runtimeType: ${value.runtimeType}");
       if (value is ProductsModel) {
         // Check Pet Bottles
-        int petIndex =
-            petBottleList.indexWhere((p) => p.productName == value.productName);
+        int petIndex = petBottleList.indexWhere((p) => p.productName == value.productName);
+        print("🟠 productName: ${value.productName}, petIndex: $petIndex, focCount: ${value.focCount}");
         if (petIndex != -1) {
           petBottleList[petIndex].isSelected = true;
           petBottleList[petIndex].salesCount = value.quantity;
           petBottleList[petIndex].focCount = value.focCount;
+          print("🟠 set focCount: ${value.focCount} to petIndex: $petIndex");
           petBottleList[petIndex].focController.text =
               value.focCount?.toString() ?? "";
           petBottleList[petIndex].approvalStatus = value.approvalStatus;
@@ -4442,7 +4450,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
-  clearAddEnquiryControllers() {
+  Future<void> clearAddEnquiryControllers() async {
     salesPaymentControllers.clear();
     isCheckingRoom = false;
     roomErrorMessage = null;
@@ -6692,20 +6700,27 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// fetch location
   List<LocationModel> locationList = [];
   List<LocationModel> filteredLocationList = [];
-  fetchLocation(String route, String region) async {
+  Future<void> fetchLocation(String route, String region) async {
     try {
       if (route.isEmpty || region.isEmpty) {
         debugPrint("Route or Region is empty");
         return;
       }
+
+      isLocationLoading = true;
+      notifyListeners();
+
       filteredLocationList.clear();
       locationList.clear();
+
       debugPrint("Fetching for Route: ${route.trim()} | Region: ${region.trim()}");
+
       final QuerySnapshot querySnapshot = await db
           .collection("LOCATIONS")
           .where("LOCATION_ROUTE", isEqualTo: route.trim())
           .where("LOCATION_REGION", isEqualTo: region.trim())
           .get();
+
       if (querySnapshot.docs.isNotEmpty) {
         locationList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -6720,10 +6735,16 @@ class SalesExecutiveProvider with ChangeNotifier {
         locationList = [];
         debugPrint("No locations found");
       }
+
+      // ✅ Print count
+      debugPrint("Location count: ${locationList.length}");
+
       filteredLocationList = locationList;
-      notifyListeners();
     } catch (error) {
       debugPrint("Error fetching locations: $error");
+    } finally {
+      isLocationLoading = false;
+      notifyListeners();
     }
   }
   List<BuildingModel> buildingsList = [];

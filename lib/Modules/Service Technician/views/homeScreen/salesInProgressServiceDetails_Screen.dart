@@ -1261,7 +1261,6 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                         ),
                         Consumer2<MainProvider, ServiceTechProvider>(
                           builder: (context, mainPro, serTech, _) {
-                            // Controller listen true ആക്കി വെക്കുന്നു (UI Text അപ്‌ഡേറ്റ് ലഭിക്കാൻ)
                             final serviceReqPro =
                                 Provider.of<Servicerequestcontrollers>(context);
 
@@ -1285,19 +1284,16 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
 
                                   serTech.setDamageSubmitting(true);
 
-                                  // API Call
                                   await serviceReqPro.submitDamagedRequest(
                                     request.serviceRequestId,
                                     request.serialNumber,
                                     damageReason,
                                   );
 
-                                  // Reset States
                                   serTech.damageReasonController.clear();
                                   serTech.setDamageMarked(false);
                                   serTech.setDamageSubmitting(false);
 
-                                  // Success Navigation
                                   callNextReplacement(
                                     ServiceTechnicianHomeScreen(
                                       userName: userName,
@@ -1314,10 +1310,10 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                // 2. SPARE PARTS REQUEST FLOW (No Date/Time Validation)
-                                // Note: ഇവിടെ serTech.isSparePartsRequested ഉപയോഗിക്കുന്നു
+                                // 2. NEW SPARE PARTS REQUEST (not requested, not approved)
                                 if (serTech.selectedSpareParts.isNotEmpty &&
-                                    !serTech.isSparePartsRequested) {
+                                    !serviceReqPro.isSparePartsRequested &&
+                                    !serviceReqPro.isSparePartsApproved) {
                                   await serviceReqPro.requestForSpareParts(
                                     request.serviceRequestId,
                                     DateTime.now(),
@@ -1341,7 +1337,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                 }
 
                                 // 3. SPARE APPROVAL CHECK
-                                if (serTech.isSparePartsRequested) {
+                                if (serviceReqPro.isSparePartsRequested) {
                                   final doc = await FirebaseFirestore.instance
                                       .collection('SERVICE_REQUEST')
                                       .doc(request.serviceRequestId)
@@ -1350,19 +1346,73 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   final spareStatus =
                                       doc.data()?['SPARE_STATUS'] ?? '';
 
-                                  if (spareStatus != 'Approved') {
+                                  // ✅ Approved but parts changed → re-request
+                                  if (spareStatus == 'Approved' &&
+                                      serTech.hasSparePartsChanged) {
+                                    await serviceReqPro.requestForSpareParts(
+                                      request.serviceRequestId,
+                                      DateTime.now(),
+                                      serTech.selectedSpareParts,
+                                    );
+                                    callNextReplacement(
+                                      ServiceTechnicianHomeScreen(
+                                        userName: userName,
+                                        userId: userId,
+                                        userPhone: userPhone,
+                                        userRouteNumber: userRouteNumber,
+                                        userRegionId: userRegionId,
+                                        userRegion: userRegion,
+                                        userDesignation: userDesignation,
+                                        userPhoto: userPhoto,
+                                      ),
+                                      context,
+                                    );
+                                    return;
+                                  }
+
+                                  // ✅ Approved + no changes → fall through to normal flow
+                                  if (spareStatus == 'Approved' &&
+                                      !serTech.hasSparePartsChanged) {
+                                    // continue to normal flow below
+                                  } else if (spareStatus != 'Approved') {
+                                    // ✅ Not yet approved → block
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         backgroundColor: Colors.orange,
                                         content: Text(
-                                            'Spare parts request is not yet approved. Please wait for approval.'),
+                                          'Spare parts request is not yet approved. Please wait for approval.',
+                                        ),
                                       ),
                                     );
                                     return;
                                   }
                                 }
 
-                                // 4. NORMAL SERVICED FLOW (If no damage and no pending spare request)
+                                // ✅ Approved + hasChanged (via isSparePartsApproved) → re-request
+                                if (serviceReqPro.isSparePartsApproved &&
+                                    serTech.hasSparePartsChanged) {
+                                  await serviceReqPro.requestForSpareParts(
+                                    request.serviceRequestId,
+                                    DateTime.now(),
+                                    serTech.selectedSpareParts,
+                                  );
+                                  callNextReplacement(
+                                    ServiceTechnicianHomeScreen(
+                                      userName: userName,
+                                      userId: userId,
+                                      userPhone: userPhone,
+                                      userRouteNumber: userRouteNumber,
+                                      userRegionId: userRegionId,
+                                      userRegion: userRegion,
+                                      userDesignation: userDesignation,
+                                      userPhoto: userPhoto,
+                                    ),
+                                    context,
+                                  );
+                                  return;
+                                }
+
+                                // 4. NORMAL SERVICED FLOW
                                 servicedSuccessAlertDialogForSales(
                                   context,
                                   userId,
@@ -1394,17 +1444,31 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                           ),
                                         )
                                       : Text_Widget(
-                                          text: serTech.isDamageMarked
-                                              ? 'Submit'
-                                              : (serTech.selectedSpareParts
-                                                          .isNotEmpty &&
-                                                      !serTech
-                                                          .isSparePartsRequested)
-                                                  ? 'Request'
-                                                  : 'Serviced',
-                                          fontSize: 14, // font14
+                                          text: () {
+                                            final isApproved = serviceReqPro
+                                                .isSparePartsApproved;
+                                            final isRequested = serviceReqPro
+                                                .isSparePartsRequested;
+                                            final hasChanged =
+                                                serTech.hasSparePartsChanged;
+                                            final qtyNotEmpty = serTech
+                                                .selectedSpareParts.isNotEmpty;
+                                            final isDamage =
+                                                serTech.isDamageMarked;
+
+                                            if (isDamage) return 'Submit';
+                                            if (isApproved && !hasChanged)
+                                              return 'Serviced';
+                                            if (isApproved && hasChanged)
+                                              return 'Request';
+                                            if (qtyNotEmpty &&
+                                                !isRequested &&
+                                                !isApproved) return 'Request';
+                                            return 'Serviced';
+                                          }(),
+                                          fontSize: 14,
                                           color: whiteFFFF,
-                                          fontweight: FontWeight.w600, // wt600
+                                          fontweight: FontWeight.w600,
                                         ),
                                 ),
                               ),

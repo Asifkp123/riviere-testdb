@@ -8189,6 +8189,7 @@ class AdminProvider with ChangeNotifier {
 
   // Add Products...........
   bool isAddProductLoading = false;
+  bool isLoadingAddCoupon = false;
 
   // void addProduct(BuildContext context) async {
   //   isAddProductLoading = true;
@@ -21329,6 +21330,7 @@ class AdminProvider with ChangeNotifier {
     editingCouponRegionId = (coupon['REGION_ID'] ?? '').toString();
     editingCouponRegionName = (coupon['REGION'] ?? '').toString();
     editingCouponImageUrl = (coupon['COUPON_IMAGE'] ?? '').toString();
+    isLoadingAddCoupon = false;
 
     productNameController.text = (coupon['NAME'] ?? '').toString();
     productDescriptionController.text =
@@ -21369,6 +21371,9 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+
+
   Future<void> addCoupon(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? 'Unknown';
@@ -21376,19 +21381,58 @@ class AdminProvider with ChangeNotifier {
     final jobRole = prefs.getString('job_role') ?? 'Unknown';
 
     try {
-      isAddProductLoading = true;
+      isLoadingAddCoupon = true;
       notifyListeners();
 
+      /// ================= IMAGE =================
       String productImageUrl = editingCouponImageUrl;
       if (selectedProductImage != null) {
         productImageUrl = await uploadProductImageToFirebase();
       }
 
+      /// ================= STOCK UPDATE FUNCTION =================
+      Future<void> updateStock({
+        required String regionId,
+        required String regionName,
+        required String couponId,
+        required Map<String, dynamic> couponData,
+      }) async {
+        try {
+          /// 🔥 GET ALL STOCKS OF THIS REGION
+          QuerySnapshot stockSnapshot = await db
+              .collection("STOCKS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .get();
+
+          if (stockSnapshot.docs.isEmpty) {
+            print("No STOCK found for region: $regionId");
+            return;
+          }
+
+          /// 🔁 LOOP ALL STOCK DOCS
+          for (var stockDoc in stockSnapshot.docs) {
+            await stockDoc.reference
+                .collection("PRODUCTS")
+                .doc(couponId)
+                .set({
+              ...couponData, // FULL COPY
+              "TYPE": "COUPON",
+              "UPDATED_AT": DateTime.now(),
+            }, SetOptions(merge: true));
+          }
+        } catch (e) {
+          print("Stock update error: $e");
+        }
+      }
+
+      /// ================= EDIT MODE =================
       if (isCouponEditMode) {
         final regionId = editingCouponRegionId;
         final regionName = editingCouponRegionName;
+
         final couponPrice =
             double.tryParse(getPriceController(regionId).text) ?? 0.0;
+
         final leafCount =
             int.tryParse(getWaterPriceController(regionId).text) ?? 0;
 
@@ -21408,19 +21452,33 @@ class AdminProvider with ChangeNotifier {
           "UPDATED_TIME": DateTime.now(),
         };
 
+        /// UPDATE COUPON
         await db
             .collection("COUPONS")
             .doc(editingCouponDocId)
             .set(couponData, SetOptions(merge: true));
-      } else {
+
+        /// UPDATE STOCK
+        await updateStock(
+          regionId: regionId,
+          regionName: regionName,
+          couponId: editingCouponId,
+          couponData: couponData,
+        );
+      }
+
+      /// ================= ADD MODE =================
+      else {
         final couponId = DateTime.now().millisecondsSinceEpoch.toString();
         final selectedRegions = selectedRegionsForProduct;
 
         for (var region in selectedRegions) {
           final regionId = region.regionId;
           final regionName = region.regionName;
+
           final couponPrice =
               double.tryParse(getPriceController(regionId).text) ?? 0.0;
+
           final leafCount =
               int.tryParse(getWaterPriceController(regionId).text) ?? 0;
 
@@ -21445,21 +21503,31 @@ class AdminProvider with ChangeNotifier {
             "ADDED_TIME": DateTime.now(),
           };
 
+          /// ADD COUPON
           await db
               .collection("COUPONS")
               .doc(regionDocId)
               .set(couponData, SetOptions(merge: true));
+
+          /// UPDATE STOCK (ALL STOCK DOCS IN REGION)
+          await updateStock(
+            regionId: regionId,
+            regionName: regionName,
+            couponId: couponId,
+            couponData: couponData,
+          );
         }
       }
 
-      await fetchAdminCoupons();
-
+      /// ================= REFRESH =================
+      await fetchAdminCoupons(showLoader: false);
       clearCoupon();
+
     } catch (e) {
       print("Error adding coupon: $e");
       rethrow;
     } finally {
-      isAddProductLoading = false;
+      isLoadingAddCoupon = false;
       notifyListeners();
     }
   }
@@ -21475,15 +21543,19 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchAdminCoupons() async {
+  Future<void> fetchAdminCoupons({bool showLoader = true}) async {
     try {
-      isLoadingAdminCoupons = true;
-      notifyListeners();
+      if (showLoader) {
+        isLoadingAdminCoupons = true;
+        notifyListeners();
+      }
 
       final snapshot = await db
           .collection("COUPONS")
           // .orderBy("ADDED_TIME", descending: true)
+
           .get();
+
 
       adminCouponsList = snapshot.docs.map((doc) {
         final map = doc.data();
@@ -21529,6 +21601,7 @@ class AdminProvider with ChangeNotifier {
     productDescriptionController.clear();
     couponSeriesController.clear();
     selectedProductImage = null;
+    isLoadingAddCoupon = false;
 
     for (var region in _regionsList) {
       getWaterPriceController(region.regionId).clear();
@@ -21543,10 +21616,70 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> deleteCouponByDocId(String docId) async {
-    await db.collection("COUPONS").doc(docId).delete();
-    await fetchAdminCoupons();
-  }
+    try {
+      /// ================= FIND COUPON =================
+      final couponIndex =
+      adminCouponsList.indexWhere((c) => c["DOC_ID"] == docId);
 
+      String baseCouponId = docId;
+      String regionId = "";
+
+      if (couponIndex != -1) {
+        baseCouponId = (adminCouponsList[couponIndex]["COUPON_ID"] ?? "")
+            .toString()
+            .trim();
+
+        regionId = (adminCouponsList[couponIndex]["REGION_ID"] ?? "")
+            .toString()
+            .trim();
+      }
+
+      print("🗑 Coupon ID: $baseCouponId");
+      print("📍 Region ID: $regionId");
+
+      /// ================= REMOVE FROM UI =================
+      adminCouponsList.removeWhere(
+            (coupon) => (coupon["DOC_ID"] ?? "").toString() == docId,
+      );
+      adminCouponsList = List.from(adminCouponsList);
+      notifyListeners();
+
+      /// ================= DELETE FROM COUPONS =================
+      await db.collection("COUPONS").doc(docId).delete();
+
+      /// ================= FILTER STOCKS BY REGION =================
+      QuerySnapshot stockSnapshot = await db
+          .collection("STOCKS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+
+      /// ================= DELETE FROM MATCHED STOCKS =================
+      await Future.wait(stockSnapshot.docs.map((stockDoc) async {
+        try {
+          final productRef = stockDoc.reference
+              .collection("PRODUCTS")
+              .doc(baseCouponId);
+
+          final docSnap = await productRef.get();
+
+          if (docSnap.exists) {
+            await productRef.delete();
+            print("✅ Deleted from STOCK: ${stockDoc.id}");
+          } else {
+            print("❌ Not found in STOCK: ${stockDoc.id}");
+          }
+        } catch (e) {
+          print("🔥 Error in stock ${stockDoc.id}: $e");
+        }
+      }));
+
+      print("🎉 Completed deletion");
+
+    } catch (e) {
+      print("❌ Error: $e");
+      await fetchAdminCoupons(); // fallback
+    }
+  }
   Future<void> updateCouponByDocId({
     required String docId,
     required String name,

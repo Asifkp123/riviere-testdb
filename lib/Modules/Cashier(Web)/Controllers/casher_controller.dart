@@ -1988,7 +1988,7 @@ class CashierProvider with ChangeNotifier {
             final plan = product["PLAN"] ?? "";
             final category = product["CATEGORY"] ?? "";
             final int focCount = (product["FOC"] ?? 0) as int;
-            final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+            final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
             if (category == "Accessories" && plan == "Facility") {
               return;
             }
@@ -9729,7 +9729,7 @@ selectedReportStaff = 'All';
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
               productsList.add({
                 'productId': product["PRODUCT_ID"] ?? "",
@@ -9766,7 +9766,7 @@ selectedReportStaff = 'All';
             }
             else {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
               productsList.add({
                 'productName': product["NAME"] ?? "",
@@ -10395,7 +10395,7 @@ selectedReportStaff = 'All';
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productId': product["PRODUCT_ID"] ?? "",
@@ -10432,7 +10432,7 @@ selectedReportStaff = 'All';
             }
             else {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productName': product["NAME"] ?? "",
@@ -12770,27 +12770,23 @@ selectedReportStaff = 'All';
             });
           }
         }
-        // ✅ After the FILLED_FIVE_GALLON_BOTTLE block, add:
+        if (data.containsKey("FOC_BOTTLES")) {
+          final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
 
-        if (data['FOC_BOTTLES'] != null) {
-          int focCount = (data['FOC_BOTTLES'] is int)
-              ? data['FOC_BOTTLES']
-              : int.tryParse(data['FOC_BOTTLES'].toString()) ?? 0;
-          if (focCount > 0) {
+          if (foc > 0) {
             productsList.add({
-              'productName': 'FOC Bottle',
-              'category': 'FOC',
+              'productName': "FOC Bottle",
+              'category': "FOC Bottle",
               'price': 0.0,
-              'qty': focCount.toDouble(),
+              'qty': foc,
               'agreementType': '',
-              'plan': '',
-              'productId': '',
-              'returnProductId': '',
-              'imageUrl': '',
+              'plan': "",
+              'productId': "",
+              'returnProductId': "",
+              'imageUrl': "",
             });
           }
         }
-
         if (data['M_FOC_BOTTLES'] != null) {
           int mfocCount = (data['M_FOC_BOTTLES'] is int)
               ? data['M_FOC_BOTTLES']
@@ -12809,16 +12805,16 @@ selectedReportStaff = 'All';
             });
           }
         }
+
         if (data.containsKey("PRODUCTS") && data["PRODUCTS"] != null) {
           final Map<String, dynamic> productsMap =
-              (data["PRODUCTS"] is Map<String, dynamic>)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] is Map<String, dynamic>)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
               final product = Map<String, dynamic>.from(value);
-
               double productPrice = (product["PRICE"] ?? 0).toDouble();
               final plan = product["PLAN"] ?? "";
               final category = product["CATEGORY"] ?? "";
@@ -12829,14 +12825,12 @@ selectedReportStaff = 'All';
                   (agreementType == "NEW" || agreementType == "EXTRA")) {
                 return;
               }
-
               if (plan.toLowerCase() == "facility") {
                 productPrice = 0.0;
               }
               productsList.add({
                 'productName': product["NAME"] ?? "",
                 'category': product["CATEGORY"] ?? "",
-                // 'price': (product["PRICE"] ?? 0).toDouble(),
                 'price': productPrice,
                 'qty': (product["QUANTITY"] ?? 0).toDouble(),
                 'agreementType': product["AGREEMENT_TYPE"] ?? "",
@@ -12845,6 +12839,20 @@ selectedReportStaff = 'All';
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
               });
+              final int focCount = (product["FOC"] ?? 0) as int;
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': plan,
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
             }
           });
         }
@@ -12902,7 +12910,8 @@ selectedReportStaff = 'All';
     regionId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
@@ -13037,6 +13046,20 @@ selectedReportStaff = 'All';
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
               });
+              final int focCount = (product["FOC"] ?? 0) as int;
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': plan,
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
             }
           });
         }

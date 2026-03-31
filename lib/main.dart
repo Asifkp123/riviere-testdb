@@ -532,6 +532,7 @@ class _MyAppState extends State<MyApp> {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (context, child) {
+
           return MaterialApp(
             navigatorKey: navigatorKey,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
@@ -570,6 +571,7 @@ class _MyAppState extends State<MyApp> {
             // customer care agent
             // home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
+
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
             // home:SplashScreenForBranchManager(),
