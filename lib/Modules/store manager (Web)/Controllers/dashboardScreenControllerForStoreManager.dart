@@ -1069,9 +1069,14 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         final int foc = (data["FOC_BOTTLES"] ?? 0).toInt();
         final int mfoc = (data["M_FOC_BOTTLES"] ?? 0).toInt();
         final double waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final String taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+        final double fiveGallonVat =
+        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
 
         final int netFilled = filled - coupon;
-        double waterLineAmount = netFilled * waterPrice;
+        double waterLineAmount = (taxCategory == "EXCLUDING" && fiveGallonVat > 0)
+            ? fiveGallonVat
+            : netFilled * waterPrice;
 
 // Total = paid + foc + mfoc all under one entry
         final int totalWaterQty = netFilled + foc + mfoc;
@@ -1138,8 +1143,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         }
 
 // // ❌ REMOVE the old duplicate FOC block below — delete this entirely:
-// // if (data['FOC_BOTTLES'] != null) {
-// //   productQuantities["Filled Five Gallon Bottle"] += focCount;  // was double counting
+// if (data['FOC_BOTTLES'] != null) {
+//   productQuantities["Filled Five Gallon Bottle"] += focCount;  // was double counting
 // // }
 //         // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
 //         //   int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
@@ -1181,6 +1186,10 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                   productData[productName]!['totalQuantity'] += (quantity + petfoc);
 
                   double itemTotal = 0.0;
+                  final double vatAmount =
+                  (value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                  final String taxCategory =
+                  (data["TAX_CATEGORY"] ?? "").toString();
 
                   if (plan == "Facility") {
                     // ✅ Add FOC to facility
@@ -1189,8 +1198,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                   } else {
                     productData[productName]!['normalQuantity'] += quantity;
                     productData[productName]!['facilityQuantity'] += petfoc;
-                    itemTotal = quantity * price;
-                  }
+                    itemTotal = (taxCategory == "EXCLUDING" && vatAmount > 0)
+                        ? vatAmount
+                        : quantity * price;                  }
 
                   productData[productName]!['totalAmount'] += itemTotal;
                 }
@@ -1680,9 +1690,15 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         final int foc = (data["FOC_BOTTLES"] ?? 0).toInt();
         final int mfoc = (data["M_FOC_BOTTLES"] ?? 0).toInt();
         final double waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final String taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+        final double fiveGallonVat =
+        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
 
         final int netFilled = filled - coupon;
-        double waterLineAmount = netFilled * waterPrice;
+        double waterLineAmount =
+        (taxCategory == "EXCLUDING" && fiveGallonVat > 0)
+            ? fiveGallonVat
+            : netFilled * waterPrice;
 
 // Total = paid + foc + mfoc all under one entry
         final int totalWaterQty = netFilled + foc + mfoc;
@@ -1789,6 +1805,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                   // Total count
                   productData[productName]!['totalQuantity'] += (quantity + petfoc);
                   double itemTotal = 0.0;
+                  final double vatAmount =
+                  (value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                  final String taxCategory =
+                  (data["TAX_CATEGORY"] ?? "").toString();
+
                   if (plan == "Facility") {
                     productData[productName]!['facilityQuantity'] += (quantity + petfoc);
                     itemTotal = 0.0;
@@ -1796,8 +1817,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                     productData[productName]!['normalQuantity'] += quantity;
                     productData[productName]!['facilityQuantity'] += petfoc;
 
-                    itemTotal = quantity * price;
-                  }
+                    itemTotal = (taxCategory == "EXCLUDING" && vatAmount > 0)
+                        ? vatAmount
+                        : quantity * price;                       }
 
                   productData[productName]!['totalAmount'] += itemTotal;
 
