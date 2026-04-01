@@ -4939,6 +4939,7 @@ class SalesManProvider extends ChangeNotifier {
                 ? cp.price
                 : (cp.originalPrice > 0 ? cp.originalPrice : p.price);
             p.price = effectivePrice;
+            p.editedPrice = effectivePrice; // Synchronize editedPrice (reset baseline)
             p.priceController.text = effectivePrice.toString();
             p.plans = cp.plans;
           }
@@ -6003,6 +6004,8 @@ class SalesManProvider extends ChangeNotifier {
                         ? product.originalPrice
                         : petBottlesWithTissueList[index].price);
                 petBottlesWithTissueList[index].price = effectivePrice;
+                petBottlesWithTissueList[index].editedPrice =
+                    effectivePrice; // Synchronize editedPrice (reset baseline)
                 petBottlesWithTissueList[index].priceController.text =
                     effectivePrice.toString();
                 debugPrint(
@@ -6032,6 +6035,8 @@ class SalesManProvider extends ChangeNotifier {
                       ? product.originalPrice
                       : petBottlesWithTissueList[index].price);
               petBottlesWithTissueList[index].price = effectivePrice;
+              petBottlesWithTissueList[index].editedPrice =
+                  effectivePrice; // Synchronize editedPrice (reset baseline)
               petBottlesWithTissueList[index].priceController.text =
                   effectivePrice.toString();
             }
