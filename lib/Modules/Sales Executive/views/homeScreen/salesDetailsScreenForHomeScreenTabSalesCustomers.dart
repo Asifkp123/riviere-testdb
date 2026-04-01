@@ -1382,13 +1382,28 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                           });
                                                         }
 
-                                                        double totalAmount = items.fold(
-                                                            0.0,
-                                                            (price, element) =>
-                                                                (price +
-                                                                    double.parse(
-                                                                        element[
-                                                                            'amount'])));
+                                                        // double totalAmount = items.fold(
+                                                        //     0.0,
+                                                        //     (price, element) =>
+                                                        //         (price +
+                                                        //             double.parse(
+                                                        //                 element[
+                                                        //                     'amount'])));
+                                                        final taxCat = widget.customerData.customerTaxCategory ?? '';
+                                                        double totalAmount = items
+                                                            .where((item) =>
+                                                        !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                            (item['type'] ?? '').toString().toLowerCase() == 'deposit'))
+                                                            .fold(0.0, (price, item) {
+                                                          double qty = (item['quantity'] is num)
+                                                              ? item['quantity'].toDouble()
+                                                              : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                          double rate = double.tryParse(item['rate'].toString()) ?? 0;
+                                                          double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                                                          double gross = qty * unitPrice;
+                                                          double vat = gross * 0.05;
+                                                          return price + gross + vat;
+                                                        });
                                                         final pdfBytes =
                                                             await InvoicePDFGenerator
                                                                 .generateInvoicePDF(
@@ -1691,15 +1706,29 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                       });
                                                     }
 
-                                                    double totalAmount =
-                                                        items.fold(
-                                                      0.0,
-                                                      (price, element) =>
-                                                          price +
-                                                          double.parse(element[
-                                                              'amount']),
-                                                    );
-
+                                                    // double totalAmount =
+                                                    //     items.fold(
+                                                    //   0.0,
+                                                    //   (price, element) =>
+                                                    //       price +
+                                                    //       double.parse(element[
+                                                    //           'amount']),
+                                                    // );
+                                                    final taxCat = widget.customerData.customerTaxCategory ?? '';
+                                                    double totalAmount = items
+                                                        .where((item) =>
+                                                    !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                        (item['type'] ?? '').toString().toLowerCase() == 'deposit'))
+                                                        .fold(0.0, (price, item) {
+                                                      double qty = (item['quantity'] is num)
+                                                          ? item['quantity'].toDouble()
+                                                          : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                      double rate = double.tryParse(item['rate'].toString()) ?? 0;
+                                                      double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                                                      double gross = qty * unitPrice;
+                                                      double vat = gross * 0.05;
+                                                      return price + gross + vat;
+                                                    });
                                                     final pdfBytes =
                                                         await InvoicePDFGenerator
                                                             .generateInvoicePDF(
@@ -2744,3 +2773,4 @@ int totalFacilityBottles=0;
     }
   }
 }
+
