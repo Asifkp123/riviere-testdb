@@ -9535,7 +9535,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       ]);
 
       // Process results
-      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
+      // totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;
@@ -9552,9 +9552,32 @@ class SalesExecutiveProvider with ChangeNotifier {
       totalCouponBookSaleAmount = results[13].getSum('COUPON_AMOUNT') ?? 0;
       totalCouponBookSaleCount = results[14].count ?? 0;
 
+      double saleByCouponAmount = 0;
+
+      final couponSaleBills = await billsBaseQuery
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .get();
+
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        if (data["COUPON_DETAILS"] is List) {
+          for (var coupon in data["COUPON_DETAILS"]) {
+            final redeemed = (coupon["redeemed_count"] ?? 0).toDouble();
+            final leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
+            if (redeemed > 0) {
+              saleByCouponAmount += redeemed * leafPrice;
+            }
+          }
+        }
+      }
+
+      final totalBillAmount = (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
+      totalSalesAmount = totalBillAmount - saleByCouponAmount;
+
       print(totalCouponBookSaleAmount.toString());
       print(totalCouponBookSaleCount.toString());
       print("totalCouponBookSaleCount.toString()");
+      print("totalSalesByCouponAmount.toString() $totalSalesByCouponAmount");
 
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();

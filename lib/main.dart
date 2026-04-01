@@ -533,7 +533,6 @@ class _MyAppState extends State<MyApp> {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (context, child) {
-
           return MaterialApp(
             navigatorKey: navigatorKey,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
@@ -566,7 +565,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
-            home: const SplashScreenForRiviere(),
+            // home: const SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
 
@@ -586,7 +585,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
