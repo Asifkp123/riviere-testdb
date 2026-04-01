@@ -2975,14 +2975,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                             keyboardType:
                                                                 TextInputType
                                                                     .number,
-                                                            onChanged:
-                                                                (val) async {
-                                                              final int? q =
-                                                                  int.tryParse(
-                                                                      val);
+                                                            onChanged: (val) async {
+                                                              if (val.isEmpty) {
+                                                                val = '0';
+                                                              }
+                                                              final int? q = int.tryParse(val);
                                                               if (q != null) {
-                                                                await smPro
-                                                                    .setProductFocQuantity(
+                                                                await smPro.setProductFocQuantity(
                                                                   context,
                                                                   q,
                                                                   item.productId,

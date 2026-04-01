@@ -12754,6 +12754,24 @@ selectedReportStaff = 'All';
 
         // ✅ Parse product list
         List<Map<String, dynamic>> productsList = [];
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+
+          if (depositCount > 0) {
+            productsList.add({
+              'productName': "Five Gallon Deposit",
+              'category': "Five Gallon Deposit",
+              'price': 20.0,
+              'qty': depositCount.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
           int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
           if (fiveGallon > 0) {
@@ -12961,6 +12979,25 @@ selectedReportStaff = 'All';
 
         // ✅ Parse product list
         List<Map<String, dynamic>> productsList = [];
+        // Five Gallon Deposit
+        if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+          final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+
+          if (depositCount > 0) {
+            productsList.add({
+              'productName': "Five Gallon Deposit",
+              'category': "Five Gallon Deposit",
+              'price': 20.0,
+              'qty': depositCount.toDouble(),
+              'agreementType': '',
+              'plan': '',
+              'productId': '',
+              'returnProductId': '',
+              'imageUrl': '',
+            });
+          }
+        }
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
           int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
           if (fiveGallon > 0) {

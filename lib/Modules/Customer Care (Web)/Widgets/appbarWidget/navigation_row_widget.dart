@@ -105,20 +105,22 @@ class NavigationRowWidget extends StatelessWidget {
                       icon:"assets/customer_care/activites_icon.png" ,
                       isSelected: selectedPage == "Activities",
                       from: from ?? 'home',
-                      onTap: () async {
-                        carePro.fetchActivityRegions();
-                        carePro.fetchAllActivitiesPhoneOrderCount();
-
+                      onTap: ()  {
+                        // carePro.fetchActivityRegions();
                         carePro.selectCategoryListing();
+                        callNext(const ActivitiesNewStructure(), context);
                         // carePro.fetchInitalActivities("TICKET");
                         carePro.fetchInitalActivities("PHONEORDER");
-                        carePro.fetchTicketCounts();
-                        carePro.fetchAllActivitiesTicketRaisedCount();
                         // carePro.fetchAgentsData("",context);
                         // carePro. selectedTabIndex = 0;
                         // carePro.isActivityFilterActive = false;
                         // callNext(const ActivitiesCustomTabCareWeb(), context);
-                        callNext(const ActivitiesNewStructure(), context);
+
+                        Future.microtask(() {
+                          carePro.fetchAllActivitiesPhoneOrderCount();
+                          carePro.fetchTicketCounts();
+                          carePro.fetchAllActivitiesTicketRaisedCount();
+                        });
                       },
                     ),
 
