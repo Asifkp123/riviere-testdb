@@ -225,7 +225,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.focCount = 0;
       element.focController.text = '0';
     }
-    if (regionWaterPrice > 0) {
+    if ((regionWaterPrice > 0) && (double.parse(enquiryCustomerWaterPriceCt.text) <= regionWaterPrice)) {
       enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
     }
     notifyListeners();
