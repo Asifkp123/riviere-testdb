@@ -236,7 +236,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                                       child: TextField(
                                         controller: controller,
                                         inputFormatters: [
-                                          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                                          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                                         ],
                                         style: GoogleFonts.poppins(fontSize: 12),
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),

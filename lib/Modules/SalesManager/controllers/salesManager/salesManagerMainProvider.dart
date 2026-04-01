@@ -4038,7 +4038,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         if (productPriceMap != null &&
             productPriceMap.containsKey(regionName)) {
           final regionPriceData =
-              productPriceMap[regionName] as Map<String, dynamic>?;
+          productPriceMap[regionName] as Map<String, dynamic>?;
           if (regionPriceData != null) {
             regionPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
@@ -4076,12 +4076,12 @@ class SalesManagerMainProvider with ChangeNotifier {
       if (fiveGallonBottleSnapshot.docs.isNotEmpty) {
         final fiveGallonDoc = fiveGallonBottleSnapshot.docs.first;
         final fiveGallonPriceMap =
-            fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+        fiveGallonDoc['PRODUCT_PRICE'] as Map<String, dynamic>?;
 
         if (fiveGallonPriceMap != null &&
             fiveGallonPriceMap.containsKey(regionName)) {
           final regionPriceData =
-              fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
+          fiveGallonPriceMap[regionName] as Map<String, dynamic>?;
           if (regionPriceData != null) {
             fiveGallonPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
@@ -4145,7 +4145,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       if (selectedNewEnquiryRouteForProductWiseSalesReport.isNotEmpty) {
         billQuery = billQuery
             .where("ROUTE_NUMBER",
-                isEqualTo: selectedNewEnquiryRouteForProductWiseSalesReport)
+            isEqualTo: selectedNewEnquiryRouteForProductWiseSalesReport)
             .where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
       } else if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport
           .isNotEmpty) {
@@ -4154,7 +4154,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       }
 
       final billSnapshot =
-          await billQuery.orderBy("ADDED_BY_DATE", descending: true).get();
+      await billQuery.orderBy("ADDED_BY_DATE", descending: true).get();
 
       // print("Found ${billSnapshot.docs.length} bills");
 
@@ -4190,13 +4190,13 @@ class SalesManagerMainProvider with ChangeNotifier {
               double.tryParse(billData["CUSTOMER_PRICE"]?.toString() ?? '0') ??
                   0;
           final fiveGallonVatTotal = double.tryParse(
-                  billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ??
-                      '0') ??
+              billData["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"]?.toString() ??
+                  '0') ??
               0;
           // totalPriceAmount += customerPrice * bottleCount;
           // totalPriceAmount +=fiveGallonVatTotal;
           final couponLeafSoldTotal = double.tryParse(
-                  billData["COUPON_LEAF_ALL_SOLD_TOTAL"]?.toString() ?? '0') ??
+              billData["COUPON_LEAF_ALL_SOLD_TOTAL"]?.toString() ?? '0') ??
               0;
 
           totalPriceAmount += fiveGallonVatTotal + couponLeafSoldTotal;
@@ -4217,17 +4217,25 @@ class SalesManagerMainProvider with ChangeNotifier {
                   continue;
                 }
                 final quantity = _safeIntConversion(productInfo['QUANTITY']);
+
+                // ── NEW: read FOC_QUANTITY from each product ──
+                final focQuantity = _safeIntConversion(productInfo['FOC_QUANTITY']);
+                final totalQuantity = quantity + focQuantity;
+
+                print("Product: $productName | QUANTITY: $quantity | FOC_QUANTITY: $focQuantity | Total: $totalQuantity");
+
                 final plan = productInfo['PLAN'] ?? '';
                 final category = productInfo['CATEGORY'] ?? '';
                 final productId = productInfo['PRODUCT_ID'] ?? '';
 
-                if (quantity > 0) {
+                // ── CHANGED: allow entry if totalQuantity > 0 (covers FOC-only items) ──
+                if (totalQuantity > 0) {
                   double productAmount = 0.0;
 
                   if (productInfo['PRODUCT_VAT_AMOUNT_TOTAL'] != null) {
                     productAmount = double.tryParse(
-                            productInfo['PRODUCT_VAT_AMOUNT_TOTAL']
-                                .toString()) ??
+                        productInfo['PRODUCT_VAT_AMOUNT_TOTAL']
+                            .toString()) ??
                         0.0;
 
                     final planType = productInfo['PLAN']?.toString() ?? '';
@@ -4236,24 +4244,26 @@ class SalesManagerMainProvider with ChangeNotifier {
                     }
                   } else {
                     final price = double.tryParse(
-                            productInfo['PRICE']?.toString() ?? '0') ??
+                        productInfo['PRICE']?.toString() ?? '0') ??
                         0.0;
                     productAmount = price * quantity;
                   }
 
                   print(
-                      "Processing: $productName | Qty: $quantity | Amount: $productAmount");
+                      "Processing: $productName | Qty: $quantity | FOC Qty: $focQuantity | Total Qty: $totalQuantity | Amount: $productAmount");
 
                   if (category == 'Pet Bottles' &&
                       petBottlesMap.containsKey(productId)) {
                     final existing = petBottlesMap[productId]!;
                     petBottlesMap[productId] = existing.copyWith(
-                      count: existing.count + quantity,
+                      // ── CHANGED: count now includes FOC ──
+                      count: existing.count + totalQuantity,
                       productTotal: existing.productTotal + productAmount,
                     );
                   } else if (category == 'Accessories' &&
                       accessoriesMap.containsKey(productId)) {
-                    int finalQuantity = quantity;
+                    // ── CHANGED: start finalQuantity from totalQuantity (sold + FOC) ──
+                    int finalQuantity = totalQuantity;
 
                     const String targetProductId = "1747819277742";
                     if (productId == targetProductId) {
@@ -4266,7 +4276,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                             if (couponName.contains('J Coupon- 28+Cooler') ||
                                 couponName.contains('U Coupon Cooler - 11')) {
                               final int couponQuantity =
-                                  _safeIntConversion(couponInfo['QUANTITY']);
+                              _safeIntConversion(couponInfo['QUANTITY']);
                               finalQuantity += couponQuantity;
                               print(
                                   "Coupon applied: +$couponQuantity for cooler (Product ID: $productId)");
@@ -4285,7 +4295,8 @@ class SalesManagerMainProvider with ChangeNotifier {
                       othersMap.containsKey(productId)) {
                     final existing = othersMap[productId]!;
                     othersMap[productId] = existing.copyWith(
-                      count: existing.count + quantity,
+                      // ── CHANGED: count now includes FOC ──
+                      count: existing.count + totalQuantity,
                       productTotal: existing.productTotal + productAmount,
                     );
                   }
@@ -4307,7 +4318,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                 final image = couponInfo['IMAGE_URL']?.toString() ?? '';
 
                 final couponVatAmountTotal =
-                    _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
+                _safeDouble(couponInfo['COUPON_VAT_AMOUNT_TOTAL']);
 
                 if (quantity > 0) {
                   if (couponDataMap.containsKey(couponId)) {
@@ -4317,7 +4328,7 @@ class SalesManagerMainProvider with ChangeNotifier {
                     couponDataMap[couponId] = existing.copyWith(
                       count: newCount,
                       productTotal:
-                          existing.productTotal + couponVatAmountTotal,
+                      existing.productTotal + couponVatAmountTotal,
                     );
                   } else {
                     couponDataMap[couponId] = CouponDetailsModelNew(
@@ -9799,7 +9810,8 @@ class SalesManagerMainProvider with ChangeNotifier {
       String status,
       DateTime startDate,
       DateTime endDate,
-      BuildContext context) async {
+      BuildContext context)
+  async {
     _isLoadingForFoc = true;
     notifyListeners();
     try {
@@ -9817,7 +9829,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       final QuerySnapshot focSnapshot = await db
           .collection('PETBOTTLE_FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
-          // .where('STATUS', isEqualTo: status)
+          .where('STATUS', isEqualTo: status)
           .where(dateField, isGreaterThanOrEqualTo: startTimestamp)
           .where(dateField, isLessThanOrEqualTo: endTimestamp)
           .orderBy(dateField, descending: true)
@@ -10088,14 +10100,18 @@ class SalesManagerMainProvider with ChangeNotifier {
             SetOptions(merge: true),
           );
 
-      await db.collection("CUSTOMERS").doc(customerId).update(customerUpdateDataPetBottle);
+      if (customerUpdateDataPetBottle.isNotEmpty) {
+        await db.collection("CUSTOMERS").doc(customerId).update(customerUpdateDataPetBottle);
+      }
 
     } else {
       await db.collection("ENQUIRIES").doc(enquiryId).set(
             customerUpdateData,
             SetOptions(merge: true),
           );
-      await db.collection("ENQUIRIES").doc(enquiryId).set(customerUpdateDataPetBottle,  SetOptions(merge: true),);
+      if (customerUpdateDataPetBottle.isNotEmpty) {
+        await db.collection("ENQUIRIES").doc(enquiryId).set(customerUpdateDataPetBottle,  SetOptions(merge: true),);
+      }
     }
 
     notifyListeners();
@@ -10144,7 +10160,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           'FOC_STATUS': 'REJECTED',
           'PET_BOTTLE_PRODUCTS': updatedPetBottleProducts,
         }, SetOptions(merge: true));
-        await db.collection("ENQUIRIES").doc(enquiryId).update(customerUpdateData);
+        if (customerUpdateData.isNotEmpty) {
+          await db.collection("ENQUIRIES").doc(enquiryId).update(customerUpdateData);
+        }
       }
 
     }
