@@ -4920,8 +4920,10 @@ class SalesManProvider extends ChangeNotifier {
     customerProducts.forEach((key, value) {
       if (value is ProductsModel) {
         final cp = value;
+        print("🔴 productName: ${cp.productName}, price: ${cp.price}, originalPrice: ${cp.originalPrice}");
         for (var p in petBottlesWithTissueList) {
           if (p.productId == cp.productId) {
+            print("🟢 petBottleList price: ${p.price}");
             log("value: is ProductsModel and productId matched: ${cp.productName}");
             log("value: is ProductsModel and productId matched: ${cp.price}");
             log("value: is ProductsModel and productId matched: ${cp.originalPrice}");
@@ -4932,8 +4934,7 @@ class SalesManProvider extends ChangeNotifier {
             // IMPORTANT:
             // Do NOT fallback to regional/master price for pet bottles.
             // If PRICE is 0 and ORIGINAL_PRICE exists, show ORIGINAL_PRICE (so UI doesn't show 0).
-            final double effectivePrice =
-                (cp.price == 0 && cp.originalPrice > 0) ? cp.originalPrice : cp.price;
+            final double effectivePrice = (cp.price == 0 && cp.originalPrice > 0) ? cp.originalPrice : cp.price;
             p.price = effectivePrice;
             p.priceController.text = effectivePrice.toString();
             p.plans = cp.plans;
