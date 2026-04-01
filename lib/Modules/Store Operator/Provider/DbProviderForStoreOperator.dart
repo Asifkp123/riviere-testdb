@@ -6083,9 +6083,16 @@ print("Adding stock transfer for staff type: $staffType");
         final int foc = (data["FOC_BOTTLES"] ?? 0).toInt();
         final int mfoc = (data["M_FOC_BOTTLES"] ?? 0).toInt();
         final double waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final String taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+        final double fiveGallonVat =
+        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+
 
         final int netFilled = filled - coupon;
-        double waterLineAmount = netFilled * waterPrice;
+        // double waterLineAmount = netFilled * waterPrice;
+        double waterLineAmount = (taxCategory == "EXCLUDING" && fiveGallonVat > 0)
+            ? fiveGallonVat
+            : netFilled * waterPrice;
 
 // Total = paid + foc + mfoc all under one entry
         final int totalWaterQty = netFilled + foc + mfoc;
@@ -6160,6 +6167,10 @@ print("Adding stock transfer for staff type: $staffType");
           products.forEach((key, value) {
             if (value is Map<String, dynamic>) {
               String? type = value['AGREEMENT_TYPE']?.toString();
+              final double vatAmount =
+              (value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+              final String taxCategory =
+              (data["TAX_CATEGORY"] ?? "").toString();
               if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
                 String productName = value['NAME']?.toString().trim() ?? key;
                 int quantity = value['QUANTITY'] ?? 0;
@@ -6183,7 +6194,10 @@ print("Adding stock transfer for staff type: $staffType");
                     productData[productName]!['normalQuantity'] += quantity;
                     productData[productName]!['facilityQuantity'] += petfoc;
 
-                    itemTotal = quantity * price;
+                    // itemTotal = quantity * price;
+                    itemTotal = (taxCategory == "EXCLUDING" && vatAmount > 0)
+                        ? vatAmount
+                        : quantity * price;
                   }
 
                   productData[productName]!['totalAmount'] += itemTotal;

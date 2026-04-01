@@ -4920,8 +4920,10 @@ class SalesManProvider extends ChangeNotifier {
     customerProducts.forEach((key, value) {
       if (value is ProductsModel) {
         final cp = value;
+        print("🔴 productName: ${cp.productName}, price: ${cp.price}, originalPrice: ${cp.originalPrice}");
         for (var p in petBottlesWithTissueList) {
           if (p.productId == cp.productId) {
+            print("🟢 petBottleList price: ${p.price}");
             log("value: is ProductsModel and productId matched: ${cp.productName}");
             log("value: is ProductsModel and productId matched: ${cp.price}");
             log("value: is ProductsModel and productId matched: ${cp.originalPrice}");
@@ -4929,12 +4931,15 @@ class SalesManProvider extends ChangeNotifier {
             p.salesCount = cp.quantity;
             p.focCount = cp.focCount;
             p.focController.text = cp.focCount.toString();
-            // IMPORTANT:
-            // Do NOT fallback to regional/master price for pet bottles.
-            // If PRICE is 0 and ORIGINAL_PRICE exists, show ORIGINAL_PRICE (so UI doesn't show 0).
-            final double effectivePrice =
-                (cp.price == 0 && cp.originalPrice > 0) ? cp.originalPrice : cp.price;
+            // Robust price fetching:
+            // 1. Try customer-specific price (from agreement).
+            // 2. Fallback to originalPrice from agreement.
+            // 3. Final fallback to master regional price (p.price).
+            final double effectivePrice = (cp.price > 0)
+                ? cp.price
+                : (cp.originalPrice > 0 ? cp.originalPrice : p.price);
             p.price = effectivePrice;
+            p.editedPrice = effectivePrice; // Synchronize editedPrice (reset baseline)
             p.priceController.text = effectivePrice.toString();
             p.plans = cp.plans;
           }
@@ -5989,13 +5994,18 @@ class SalesManProvider extends ChangeNotifier {
                 petBottlesWithTissueList[index].isSelected = true;
                 petBottlesWithTissueList[index].plans = product.plans;
                 petBottlesWithTissueList[index].salesCount = product.quantity;
-                // Keep customer-mapped pricing only (no regional fallback).
-                // If PRICE is 0 and ORIGINAL_PRICE exists, show ORIGINAL_PRICE.
-                final double effectivePrice =
-                    (product.price == 0 && product.originalPrice > 0)
+                // Robust price fetching:
+                // 1. Try customer-specific price (from agreement).
+                // 2. Fallback to originalPrice from agreement.
+                // 3. Final fallback to master regional price (currently in list).
+                final double effectivePrice = (product.price > 0)
+                    ? product.price
+                    : (product.originalPrice > 0
                         ? product.originalPrice
-                        : product.price;
+                        : petBottlesWithTissueList[index].price);
                 petBottlesWithTissueList[index].price = effectivePrice;
+                petBottlesWithTissueList[index].editedPrice =
+                    effectivePrice; // Synchronize editedPrice (reset baseline)
                 petBottlesWithTissueList[index].priceController.text =
                     effectivePrice.toString();
                 debugPrint(
@@ -6015,13 +6025,18 @@ class SalesManProvider extends ChangeNotifier {
               petBottlesWithTissueList[index].isSelected = true;
               petBottlesWithTissueList[index].plans = product.plans;
               petBottlesWithTissueList[index].salesCount = product.quantity;
-              // Keep customer-mapped pricing only (no regional fallback).
-              // If PRICE is 0 and ORIGINAL_PRICE exists, show ORIGINAL_PRICE.
-              final double effectivePrice =
-                  (product.price == 0 && product.originalPrice > 0)
+              // Robust price fetching:
+              // 1. Try customer-specific price (from agreement).
+              // 2. Fallback to originalPrice from agreement.
+              // 3. Final fallback to master regional price (currently in list).
+              final double effectivePrice = (product.price > 0)
+                  ? product.price
+                  : (product.originalPrice > 0
                       ? product.originalPrice
-                      : product.price;
+                      : petBottlesWithTissueList[index].price);
               petBottlesWithTissueList[index].price = effectivePrice;
+              petBottlesWithTissueList[index].editedPrice =
+                  effectivePrice; // Synchronize editedPrice (reset baseline)
               petBottlesWithTissueList[index].priceController.text =
                   effectivePrice.toString();
             }

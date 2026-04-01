@@ -878,13 +878,13 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                       value5.enquiryCustomerWaterPriceCt,
                                   showMandatoryIcon: true,
                                   title: "Bottle Price (AED)",
-                                  onChanged: (value) {
-                                    Future.delayed(Duration(milliseconds: 50),
-                                        () {
-                                      value5.checkAndResetPrice(context, value);
-                                    });
-                                    value5.notifyListeners();
-                                  },
+                                  // onChanged: (value) {
+                                  //   Future.delayed(Duration(milliseconds: 50),
+                                  //       () {
+                                  //     value5.checkAndResetPrice(context, value);
+                                  //   });
+                                  //   value5.notifyListeners();
+                                  // },
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Please enter Bottle Price';

@@ -225,7 +225,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       element.focCount = 0;
       element.focController.text = '0';
     }
-    if (regionWaterPrice > 0) {
+    if ((regionWaterPrice > 0) && (double.parse(enquiryCustomerWaterPriceCt.text) <= regionWaterPrice)) {
       enquiryCustomerWaterPriceCt.text = regionWaterPrice.toString();
     }
     notifyListeners();
@@ -409,6 +409,10 @@ class SalesExecutiveProvider with ChangeNotifier {
           'NAME': product.productName,
           'FOC_QUANTITY': product.focCount,
           'FOC_APPROVAL_STATUS': product.focApprovalStatus,
+          'PRICE': product.price,
+          'ORIGINAL_PRICE': product.editedPrice, // Save reference price
+          'CATEGORY': product.productCategory,
+          'PLAN': product.plans,
         };
       }
     }
@@ -4707,14 +4711,16 @@ class SalesExecutiveProvider with ChangeNotifier {
           fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
     };
 
+    Map<String, dynamic> petBottlesFocMap = {};
     for (var petBottle in petBottleList
-        .where((product) => product.isSelected)
+        .where((product) => product.isSelected || (product.focCount > 0))
         .toSet()
         .toList()) {
-      productsMap[petBottle.productName] = {
+      final data = {
         'PRODUCT_ID': petBottle.productId,
         'NAME': petBottle.productName,
         'PRICE': petBottle.price,
+        'ORIGINAL_PRICE': petBottle.editedPrice, // Save reference price
         'QUANTITY': petBottle.salesCount,
         'FOC': petBottle.focCount,
         'FOC_QUANTITY': petBottle.focCount,
@@ -4722,6 +4728,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PLAN': petBottle.plans,
         'CATEGORY': petBottle.productCategory,
       };
+      productsMap[petBottle.productName] = data;
+
+      // Also add to PET_BOTTLE_PRODUCTS map for specialized tracking
+      petBottlesFocMap[petBottle.productName] = data;
     }
 
     for (var accessories in accessoriesList
@@ -4779,6 +4789,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["COUPON_COUNT"] = salesmanPro.getSelectedCouponItems().length;
     // enquiryMap["COUPONS"] = couponMap;
     enquiryMap["PRODUCTS"] = productsMap;
+    enquiryMap["PET_BOTTLE_PRODUCTS"] = petBottlesFocMap;
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
 
@@ -5015,20 +5026,21 @@ class SalesExecutiveProvider with ChangeNotifier {
     salesMap["VAT_AMOUNT"] = vatValue;
     salesMap["DEPOSIT_TOTAL"] = depositTotal;
     salesMap["TAXABLE_TOTAL"] = taxableTotal;
-    // Add pet bottle products
+    Map<String, dynamic> petBottlesFocMap = {};
     for (var petBottle
         in petBottleList.where((product) => product.isSelected || product.focCount > 0).toList()) {
-      productsMap[petBottle.productName] = {
+      final data = {
         'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': petBottle.productId,
         'NAME': petBottle.productName,
-        'PRICE': petBottle.isSelected ? petBottle.price : 0.0,
+        'PRICE': petBottle.isSelected ? petBottle.price : (petBottle.price > 0 ? petBottle.price : petBottle.editedPrice),
+        'ORIGINAL_PRICE': petBottle.editedPrice,
         'IMAGE_URL': petBottle.productImage,
         'QUANTITY': petBottle.isSelected ? petBottle.salesCount : 0,
         'FOC': petBottle.focCount,
         'FOC_QUANTITY': petBottle.focCount,
         'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus,
-        'PLAN': petBottle.isSelected ? petBottle.plans : 'Facility',
+        'PLAN': (petBottle.isSelected && petBottle.plans.isNotEmpty) ? petBottle.plans : 'One Time',
         'CATEGORY': petBottle.productCategory,
         'RETURN_PRODUCT_ID': petBottle.returnProductId,
         'PRODUCT_VAT_AMOUNT_TOTAL':
@@ -5036,6 +5048,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                 ? (petBottle.isSelected ? petBottle.price * petBottle.salesCount : 0.0)
                 : (petBottle.isSelected ? petBottle.price * petBottle.salesCount * 1.05 : 0.0),
       };
+      productsMap[petBottle.productName] = data;
+      petBottlesFocMap[petBottle.productName] = data;
     }
 
     // Add accessories products
@@ -5088,6 +5102,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     // Add product and payment defaults
     salesMap["PRODUCTS"] = productsMap;
+    salesMap["PET_BOTTLE_PRODUCTS"] = petBottlesFocMap;
     salesMap["COUPON_DATA"] = couponMap;
     salesMap["PET_BOTTLE_CUSTOMER"] = customerData.isPetBottleCustomer;
 
@@ -9535,7 +9550,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       ]);
 
       // Process results
-      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
+      // totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
       totalSalesByCashAmount = results[3].getSum('CASH') ?? 0;
@@ -9552,9 +9567,32 @@ class SalesExecutiveProvider with ChangeNotifier {
       totalCouponBookSaleAmount = results[13].getSum('COUPON_AMOUNT') ?? 0;
       totalCouponBookSaleCount = results[14].count ?? 0;
 
+      double saleByCouponAmount = 0;
+
+      final couponSaleBills = await billsBaseQuery
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .get();
+
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        if (data["COUPON_DETAILS"] is List) {
+          for (var coupon in data["COUPON_DETAILS"]) {
+            final redeemed = (coupon["redeemed_count"] ?? 0).toDouble();
+            final leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
+            if (redeemed > 0) {
+              saleByCouponAmount += redeemed * leafPrice;
+            }
+          }
+        }
+      }
+
+      final totalBillAmount = (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
+      totalSalesAmount = totalBillAmount - saleByCouponAmount;
+
       print(totalCouponBookSaleAmount.toString());
       print(totalCouponBookSaleCount.toString());
       print("totalCouponBookSaleCount.toString()");
+      print("totalSalesByCouponAmount.toString() $totalSalesByCouponAmount");
 
       // totalCouponBookSaleAmount = results[5].getSum('COUPON_AMOUNT') ?? 0;
       // totalCouponBookSaleCount = (results[6].getSum('COUPON_COUNT') ?? 0).toInt();
