@@ -548,6 +548,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 saleDateMilli: DateTime.now().millisecondsSinceEpoch,
                               );
                             }
+                            print("agremenettffffff");
                             callNextReplacement(
                               AgreementReceiptScreenSE(
                                 customerData: customerDetailsModel,
