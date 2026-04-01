@@ -533,7 +533,6 @@ class _MyAppState extends State<MyApp> {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (context, child) {
-
           return MaterialApp(
             navigatorKey: navigatorKey,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
