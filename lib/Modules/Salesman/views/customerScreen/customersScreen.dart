@@ -154,12 +154,12 @@ class CustomersScreen extends StatelessWidget {
                     await provider.clearAddEnquiryControllers();
                     provider.selectedRoute = route; // Always use current screen's route
 
-                    await provider.fetchPetBottlesAndAccessories(region);
-                    await provider.fetchLocation(provider.selectedRoute, "$regionId|$region");
-                    await provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true);
-                    await provider.fetchSuppliers();
+                    // await provider.fetchPetBottlesAndAccessories(region);
+                    // await provider.fetchLocation(provider.selectedRoute, "$regionId|$region");
+                    // await provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true);
+                    // await provider.fetchSuppliers();
                     provider.setSalesManEnquiryRoute(route);
-                    await provider.fetchWaterPriceByRegion();
+                    // await provider.fetchWaterPriceByRegion();
 
                     callNext(
                         CustomerAddEnquiryScreen(
@@ -182,15 +182,17 @@ class CustomersScreen extends StatelessWidget {
                 },
                 backgroundColor: blue3F9D,
                 shape: const CircleBorder(),
-                child: salesManPro.isAddEnquiryLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ))
-                    : const Icon(
+                child:
+                // salesManPro.isAddEnquiryLoading
+                //     ? const SizedBox(
+                //         height: 20,
+                //         width: 20,
+                //         child: CircularProgressIndicator(
+                //           color: Colors.white,
+                //           strokeWidth: 2,
+                //         ))
+                //     :
+                const Icon(
                         Icons.add,
                         color: whiteFFFF,
                         size: 20,
