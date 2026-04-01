@@ -221,12 +221,13 @@ for(var element in filterSalesByCardList){
           }
         }
       }
+      print('$saleByCouponAmount KFRFMKRFMRF ');
 
       /// ✅ ASSIGN VALUES (SAFE CASTING)
       final totalBillAmount =
       (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
 
-      totalSalesAmount = totalBillAmount ;
+      totalSalesAmount = totalBillAmount - saleByCouponAmount ;
 
       totalSalesByCardAmount =
           (results[1].getSum('CARD') ?? 0).toDouble();
@@ -239,6 +240,8 @@ for(var element in filterSalesByCardList){
 
       totalSalesCoupon =
           (results[4].getSum('COUPON') ?? 0).toDouble();
+
+      print('$totalSalesCoupon ORKFMRKOMFR ');
 
       totalCountByCard = results[5].count ?? 0;
       totalSalesByCorporateCustomersCount = results[6].count ?? 0;
