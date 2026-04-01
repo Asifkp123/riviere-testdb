@@ -481,7 +481,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/ticketRaiseBlackColor.png',
       'tab': 'TICKET',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchTicketCounts();
         carePro.fetchInitalActivities("TICKET");
         carePro.fetchAllActivitiesTicketRaisedCount();
@@ -492,7 +492,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
       'tab': 'PHONEORDER',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesPhoneOrderCount();
         carePro.fetchInitalActivities("PHONEORDER");
       },
@@ -502,7 +502,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/locationShiftedBlbColor.jpg',
       'tab': 'SHIFT_LOCATION',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesLocationShiftedCount();
         carePro.fetchInitalActivities("SHIFT_LOCATION");
       },
@@ -513,7 +513,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'MARK VACATION',
       'action': (CustomerCareWebMainProvider carePro) {
         print("ithabeeeeee");
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("MARK VACATION");
       },
     },
@@ -531,7 +531,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/return_product_img.png',
       'tab': 'PRODUCT RETURN',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesReturnProductCount();
 
         carePro.fetchInitalActivities("PRODUCT RETURN");
@@ -542,7 +542,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesOtherCount();
         carePro.fetchInitalActivities("OTHERCALL");
       },
@@ -552,7 +552,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/newCustomerBlkColor.png',
       'tab': 'NEW_CONNECTION',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchAllNewConnectionCount();
 
         carePro.fetchInitalActivities("NEW_CONNECTION");
@@ -563,7 +563,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/serviceBlKcOLORIcons.jpg',
       'tab': 'SERVICE_REQUEST',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesServiceRequestCount();
         carePro.fetchInitalActivities("SERVICE_REQUEST");
       },
@@ -573,7 +573,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'NEW CUSTOMER',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesNewCustomerCount();
         carePro.fetchInitalActivities("NEW CUSTOMER");
       },
@@ -583,7 +583,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Image': 'assets/icons/personBlkColor.jpg',
       'tab': 'EXISTING CUSTOMER',
       'action': (CustomerCareWebMainProvider carePro) {
-        carePro.fetchActivityRegions();
+        // carePro.fetchActivityRegions();
         carePro.fetchInitalActivities("EXISTING CUSTOMER");
       },
     },
@@ -8410,7 +8410,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void fetchActivityRegions() {
+  Future <void> fetchActivityRegions() async{
     print("asdasd");
     db.collection("REGIONS").get().then((snapshot) {
       if (snapshot.docs.isNotEmpty) {
@@ -8427,35 +8427,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     });
   }
-
+  String? _lastFetchedRegion;
   /// Fetch routes based on the selected region
   Future<void> fetchRoutesByRegion(String regionName) async {
     if (regionName.isEmpty) {
       print("No region selected, no routes to display");
       return;
     }
+    if (_lastFetchedRegion == regionName && routeList.isNotEmpty) return;
     try {
+
       final querySnapshot = await db
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: regionName)
           .get();
-
-      routeList.clear();
-      for (var doc in querySnapshot.docs) {
-        String routeNo = doc.data()["ROUTE_NO"];
-        routeList.add(routeNo);
-      }
+      final List<String> tempRoutes = querySnapshot.docs
+          .map((doc) => doc.data()["ROUTE_NO"] as String)
+          .toList();
+      routeList = tempRoutes;
 
       print("Routes for region $regionName: $routeList");
       // Reset the selected route to avoid inconsistencies
-      selectedActivityRoute.value = null;
+      if (selectedActivityRoute.value != null) {
+        selectedActivityRoute.value = null;
+      }
+      _lastFetchedRegion = regionName;
       notifyListeners(); // Update the UI
     } catch (e) {
       print("Error fetching routes for region $regionName: $e");
     }
   }
 
-  int activityPageSize = 10;
+  int activityPageSize = 50;
   DocumentSnapshot? activityLastDocument;
   List<List<DocumentSnapshot>> activityPages = [];
   int activityCurrentPageIndex = -1;
@@ -8510,93 +8513,101 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
+
     activityPages.clear();
     activityList.clear();
     filterActivityList.clear();
     activityCurrentPageIndex = 0;
+
     isLoadingFetchActivity = true;
-    notifyListeners();
+    notifyListeners(); // 🔄 show loader
+
+    final baseCollection = db.collection("CUSTOMER_CARE_LOGS");
 
     try {
+      // 🔹 Build collectionRef (for count)
       dynamic collectionRef;
-
       if (callType == "Pending" || callType == "") {
-        collectionRef = db.collection("CUSTOMER_CARE_LOGS");
+        collectionRef = baseCollection;
       } else if (callType == "MARK VACATION") {
-        print("Fetching MARK VACATION activities");
-        collectionRef = db
-            .collection("CUSTOMER_CARE_LOGS")
+        collectionRef = baseCollection
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
       } else {
-        collectionRef = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: callType);
+        collectionRef =
+            baseCollection.where("CALL_TYPE", isEqualTo: callType);
       }
 
-      final countQuery = collectionRef.count();
-      final snapshot = await countQuery.get();
-      activityDocCount = snapshot.count!;
-      print(activityDocCount);
-      print("activityDocCount");
-      notifyListeners();
-
-      // Modify query to avoid duplicate "where" condition
-// Fetch query
+      // 🔹 Build main query
       dynamic query;
       if (callType == "Pending" || callType == "") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
+        query = baseCollection
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
       } else if (callType == "MARK VACATION") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
+        query = baseCollection
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
-      } else if (callType == "PRODUCT RETURN") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityPageSize);
-      } else if (callType == "TICKET") {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "TICKET")
-            .orderBy("CREATED_AT", descending: true)
-            .limit(
-                activityPageSize); // ðŸ‘ˆ set a small limit for testing pagination
       } else {
-        query = db
-            .collection("CUSTOMER_CARE_LOGS")
+        query = baseCollection
             .where("CALL_TYPE", isEqualTo: callType)
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
       }
-      final value1 = await query.get();
 
-      if (value1.docs.isNotEmpty) {
-        activityPages.clear();
-        activityList.clear();
-        filterActivityList.clear();
-        activityPages = [value1.docs];
+      // 🚀 Fetch MAIN DATA FIRST (blocking)
+      final value = await query.get();
+
+      if (value.docs.isNotEmpty) {
+        activityPages = [value.docs];
         activityCurrentPageIndex = 0;
-        activityLastDocument = value1.docs.last;
-        processFetchedActivities(value1.docs);
-        print("Fetched ${value1.docs.length} documentssssssssssssssssss");
+        activityLastDocument = value.docs.last;
+
+        processFetchedActivities(value.docs);
+
+        print("Fetched ${value.docs.length} documents");
       } else {
         activityList.clear();
         filterActivityList.clear();
         print("No documents found for CALL_TYPE: $callType");
       }
+
     } catch (e) {
       print("Unable to fetch the activities: $e");
     } finally {
+      // ✅ STOP LOADING IMMEDIATELY AFTER DATA FETCH
       isLoadingFetchActivity = false;
       notifyListeners();
+    }
+
+    // 🟢 RUN COUNT AFTER LOADER STOPS (true background)
+    _fetchActivityCountInBackground(callType, baseCollection);
+  }
+  void _fetchActivityCountInBackground(
+      String callType, CollectionReference baseCollection) async {
+
+    try {
+      dynamic collectionRef;
+
+      if (callType == "Pending" || callType == "") {
+        collectionRef = baseCollection;
+      } else if (callType == "MARK VACATION") {
+        collectionRef = baseCollection
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+      } else {
+        collectionRef =
+            baseCollection.where("CALL_TYPE", isEqualTo: callType);
+      }
+
+      final snapshot = await collectionRef.count().get();
+      activityDocCount = snapshot.count ?? 0;
+
+      notifyListeners(); // 🔄 update only count UI
+    } catch (e) {
+      print("Count error: $e");
     }
   }
 
@@ -10022,8 +10033,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             if (fiveGallonData is Map && fiveGallonData.containsKey("COUNT")) {
               var count = fiveGallonData["COUNT"];
               fiveGallonCount = count?.toString() ?? "0";
-              print(
-                  "Five Gallon Bottle Quantity from direct map: $fiveGallonCount");
             }
           } catch (e) {
             print("Error processing direct Five Gallon data: $e");
@@ -10059,8 +10068,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 // Only update if we found something
                 if (qty != "0") {
                   fiveGallonCount = qty;
-                  print(
-                      "Five Gallon Bottle Quantity from products: $fiveGallonCount (Product: $key)");
                 }
               }
             });
@@ -10083,8 +10090,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           for (String fieldName in possibleFieldNames) {
             if (map.containsKey(fieldName) && map[fieldName] != null) {
               fiveGallonCount = map[fieldName].toString();
-              print(
-                  "Five Gallon Bottle Quantity from direct field $fieldName: $fiveGallonCount");
               break;
             }
           }
@@ -10095,8 +10100,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map.containsKey("REQUIRED_BOTTLES") &&
             map["REQUIRED_BOTTLES"] != null) {
           fiveGallonCount = map["REQUIRED_BOTTLES"].toString();
-          print(
-              "Five Gallon Bottle Quantity from REQUIRED_BOTTLES: $fiveGallonCount");
         }
 
         // Method 5: Look for WEEKLY_CONSUMPTION as a fallback
@@ -10106,8 +10109,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           String weeklyConsumption = map["WEEKLY_CONSUMPTION"].toString();
           if (weeklyConsumption != "-" && weeklyConsumption.isNotEmpty) {
             fiveGallonCount = weeklyConsumption;
-            print(
-                "Five Gallon Bottle Quantity from WEEKLY_CONSUMPTION: $fiveGallonCount");
           }
         }
 
@@ -23716,58 +23717,81 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _currentActivitiesPage = 1;
     switch (category) {
       case 'Tickets Raised':
-        fetchActivityRegions();
-        fetchTicketCounts();
+        // fetchActivityRegions();
         fetchInitalActivities("TICKET");
-        fetchAllActivitiesTicketRaisedCount();
+        Future.microtask(() {
+          fetchTicketCounts();
+          fetchAllActivitiesTicketRaisedCount();
+        });
         break;
       case 'Phone Orders':
-        fetchActivityRegions();
-        fetchAllActivitiesPhoneOrderCount();
+        // fetchActivityRegions();
+
         fetchInitalActivities("PHONEORDER");
+        Future.microtask(() {
+          fetchAllActivitiesPhoneOrderCount();
+        });
         break;
       case 'Location Shifted':
-        fetchActivityRegions();
-        fetchAllActivitiesLocationShiftedCount();
+        // fetchActivityRegions();
         fetchInitalActivities("SHIFT_LOCATION");
+        Future.microtask(() {
+          fetchAllActivitiesLocationShiftedCount();
+        });
         break;
       case 'On Vacation':
-        fetchActivityRegions();
-        fetchAllVacationCount();
-
+        // fetchActivityRegions();
         fetchInitalActivities("MARK VACATION");
+        Future.microtask(() {
+          fetchAllVacationCount();
+        });
         break;
       case 'Return Product':
-        fetchActivityRegions();
-        fetchAllActivitiesReturnProductCount();
+        // fetchActivityRegions();
+
         fetchInitalActivities("PRODUCT RETURN");
+        Future.microtask(() {
+          fetchAllActivitiesReturnProductCount();
+        });
         break;
       case 'Other':
-        fetchActivityRegions();
-        fetchAllActivitiesOtherCount();
+        // fetchActivityRegions();
+
         fetchInitalActivities("OTHERCALL");
+        Future.microtask(() {
+          fetchAllActivitiesOtherCount();
+        });
         break;
       case 'New Connection':
-        fetchActivityRegions();
-        fetchAllNewConnectionCount();
+        // fetchActivityRegions();
+
         fetchInitalActivities("NEW_CONNECTION");
+        Future.microtask(() {
+          fetchAllNewConnectionCount();
+        });
         break;
       case 'Service Request':
-        fetchActivityRegions();
-        fetchAllActivitiesServiceRequestCount();
+        // fetchActivityRegions();
+
         fetchInitalActivities("SERVICE_REQUEST");
+        Future.microtask(() {
+          fetchAllActivitiesServiceRequestCount();
+        });
         break;
       case 'New Customer':
-        fetchActivityRegions();
-        fetchAllActivitiesNewCustomerCount();
+        // fetchActivityRegions();
+
         fetchInitalActivities("NEW CUSTOMER");
+        Future.microtask(() {
+          fetchAllActivitiesNewCustomerCount();
+        });
         break;
       case 'Existing Customer':
-        fetchActivityRegions();
+        // fetchActivityRegions();
         fetchInitalActivities("EXISTING CUSTOMER");
         break;
       default:
-        fetchActivityRegions();
+        // fetchActivityRegions();
         // fetchAllActivitiesCount();
         fetchInitalActivities("");
         break;
