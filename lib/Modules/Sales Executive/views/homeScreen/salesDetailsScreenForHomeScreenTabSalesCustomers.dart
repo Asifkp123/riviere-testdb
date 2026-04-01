@@ -69,6 +69,17 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
     final String viewLabel =
         showDeliveryNote ? "View Delivery Note" : "View Invoice";
 
+    // Create a combined list of products and pet bottle products for the summary
+    Map<String, dynamic> combinedDisplayMap = {};
+    combinedDisplayMap.addAll(widget.customerData.products);
+    print(widget.customerData.products);
+    widget.customerData.petBottleProducts.forEach((key, value) {
+      if (!combinedDisplayMap.containsKey(key)) {
+        combinedDisplayMap[key] = value;
+      }
+    });
+    var summaryProductsList = combinedDisplayMap.values.toList();
+
     // Check if payment type is ONLY "Coupon" (case-insensitive check)
     final List<dynamic> paymentTypes = widget.customerData.paymentType;
     final bool isOnlyCouponPayment = paymentTypes.length == 1 &&
@@ -1299,59 +1310,61 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                           });
                                                         }
 
-                                                        if (widget
-                                                            .customerData
-                                                            .products
-                                                            .isNotEmpty) {
-                                                          widget.customerData
-                                                              .products
-                                                              .forEach(
-                                                                  (key, value) {
-                                                            final planType = (value
-                                                                            .plans ==
-                                                                        'Sale' ||
-                                                                    value.plans ==
-                                                                        'Facility')
-                                                                ? value.plans ??
-                                                                    ''
-                                                                : 'Sale';
-                                                            final amount = value
-                                                                        .plans ==
-                                                                    'Facility'
-                                                                ? 0.0
-                                                                : value.price *
-                                                                    value
-                                                                        .quantity;
-                                                            final rate = value
-                                                                        .plans ==
-                                                                    'Facility'
-                                                                ? '0.0'
-                                                                : value.price
-                                                                    ?.toString();
+                                                        // Combine PRODUCTS and PET_BOTTLE_PRODUCTS for PDF
+                                                        Map<String, dynamic> combinedProducts = {};
+                                                        if (widget.customerData.products.isNotEmpty) {
+                                                          combinedProducts.addAll(widget.customerData.products);
+                                                        }
+                                                        if (widget.customerData.petBottleProducts.isNotEmpty) {
+                                                          widget.customerData.petBottleProducts.forEach((key, value) {
+                                                            if (!combinedProducts.containsKey(key)) {
+                                                              combinedProducts[key] = value;
+                                                            }
+                                                          });
+                                                        }
 
-                                                            if (value.quantity >
-                                                                0) {
+                                                        // Also include the live FOC request products from provider
+                                                        if (provider.petBottleFocProducts != null) {
+                                                          provider.petBottleFocProducts!.forEach((key, value) {
+                                                            var liveFoc = ProductsModel.fromMap(value as Map<String, dynamic>);
+                                                            if (!combinedProducts.containsKey(key)) {
+                                                              combinedProducts[key] = liveFoc;
+                                                            } else {
+                                                              if (liveFoc.focCount > 0) {
+                                                                combinedProducts[key]!.focCount = liveFoc.focCount;
+                                                                combinedProducts[key]!.focApprovalStatus = liveFoc.focApprovalStatus;
+                                                              }
+                                                            }
+                                                          });
+                                                        }
+
+                                                        if (combinedProducts.isNotEmpty) {
+                                                          combinedProducts.forEach((key, value) {
+                                                            final planType = (value.plans == 'Sale' || value.plans == 'Facility')
+                                                                ? value.plans ?? ''
+                                                                : 'Sale';
+                                                            final amount = value.plans == 'Facility'
+                                                                ? 0.0
+                                                                : (value.price ?? 0.0) * (value.quantity ?? 0);
+                                                            final rate = value.plans == 'Facility'
+                                                                ? '0.0'
+                                                                : (value.price ?? 0.0).toString();
+
+                                                            if ((value.quantity ?? 0) > 0) {
                                                               items.add({
-                                                                'name': value
-                                                                    .productName,
-                                                                'type':
-                                                                    planType,
-                                                                'quantity': value
-                                                                    .quantity,
+                                                                'name': value.productName,
+                                                                'type': planType,
+                                                                'quantity': value.quantity,
                                                                 'rate': rate,
-                                                                'amount': amount
-                                                                    .toString(),
+                                                                'amount': amount.toString(),
                                                               });
                                                             }
 
-                                                            if (value.focCount >
-                                                                0 && value.focApprovalStatus == 'APPROVED') {
+                                                            if ((value.focCount ?? 0) > 0 && (value.focApprovalStatus == 'APPROVED' || value.focApprovalStatus == 'PENDING')) {
                                                               items.add({
-                                                                'name': value
-                                                                    .productName,
+                                                                'name': value.productName,
                                                                 'type': 'FOC',
-                                                                'quantity': value
-                                                                    .focCount,
+                                                                'quantity': value.focCount,
                                                                 'rate': '0.0',
                                                                 'amount': '0.0',
                                                               });
@@ -1632,54 +1645,61 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                       });
                                                     }
 
-                                                    if (widget.customerData
-                                                        .products.isNotEmpty) {
-                                                      widget
-                                                          .customerData.products
-                                                          .forEach(
-                                                              (key, value) {
-                                                        final planType = (value
-                                                                        .plans ==
-                                                                    'Sale' ||
-                                                                value.plans ==
-                                                                    'Facility')
+                                                    // Combine PRODUCTS and PET_BOTTLE_PRODUCTS for PDF
+                                                    Map<String, dynamic> combinedProducts = {};
+                                                    if (widget.customerData.products.isNotEmpty) {
+                                                      combinedProducts.addAll(widget.customerData.products);
+                                                    }
+                                                    if (widget.customerData.petBottleProducts.isNotEmpty) {
+                                                      widget.customerData.petBottleProducts.forEach((key, value) {
+                                                        if (!combinedProducts.containsKey(key)) {
+                                                          combinedProducts[key] = value;
+                                                        }
+                                                      });
+                                                    }
+
+                                                    // NEW: Also include the live FOC request products from provider
+                                                    if (provider.petBottleFocProducts != null) {
+                                                      provider.petBottleFocProducts!.forEach((key, value) {
+                                                        var liveFoc = ProductsModel.fromMap(value as Map<String, dynamic>);
+                                                        if (!combinedProducts.containsKey(key)) {
+                                                          combinedProducts[key] = liveFoc;
+                                                        } else {
+                                                          if (liveFoc.focCount > 0) {
+                                                              combinedProducts[key]!.focCount = liveFoc.focCount;
+                                                              combinedProducts[key]!.focApprovalStatus = liveFoc.focApprovalStatus;
+                                                          }
+                                                        }
+                                                      });
+                                                    }
+
+                                                    if (combinedProducts.isNotEmpty) {
+                                                      combinedProducts.forEach((key, value) {
+                                                        final planType = (value.plans == 'Sale' || value.plans == 'Facility')
                                                             ? value.plans ?? ''
                                                             : 'Sale';
-                                                        final amount = value
-                                                                    .plans ==
-                                                                'Facility'
+                                                        final amount = value.plans == 'Facility'
                                                             ? 0.0
-                                                            : value.price *
-                                                                value.quantity;
-                                                        final rate = value
-                                                                    .plans ==
-                                                                'Facility'
+                                                            : (value.price ?? 0.0) * (value.quantity ?? 0);
+                                                        final rate = value.plans == 'Facility'
                                                             ? '0.0'
-                                                            : value.price
-                                                                ?.toString();
+                                                            : (value.price ?? 0.0).toString();
 
-                                                        if (value.quantity >
-                                                            0) {
+                                                        if ((value.quantity ?? 0) > 0) {
                                                           items.add({
-                                                            'name': value
-                                                                .productName,
+                                                            'name': value.productName,
                                                             'type': planType,
-                                                            'quantity':
-                                                                value.quantity,
+                                                            'quantity': value.quantity,
                                                             'rate': rate,
-                                                            'amount': amount
-                                                                .toString(),
+                                                            'amount': amount.toString(),
                                                           });
                                                         }
 
-                                                        if (value.focCount >
-                                                            0 && value.focApprovalStatus == 'APPROVED') {
+                                                        if ((value.focCount ?? 0) > 0) {
                                                           items.add({
-                                                            'name': value
-                                                                .productName,
+                                                            'name': value.productName,
                                                             'type': 'FOC',
-                                                            'quantity':
-                                                                value.focCount,
+                                                            'quantity': value.focCount,
                                                             'rate': '0.0',
                                                             'amount': '0.0',
                                                           });
@@ -2018,91 +2038,115 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                     ),
                                   ),
                                 sizedBoxHT5,
-                                widget.customerData.products.isNotEmpty
-                                    ? Row(
-                                        children: [
-                                          Container(
-                                            decoration: BoxDecoration(
-                                                color: blueF3FF,
-                                                borderRadius:
-                                                    BorderRadius.circular(26)),
-                                            child: Text_Widget(
-                                              text: 'Other Items',
-                                              fontSize: font10,
-                                              color: blue3F9D,
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    : const SizedBox.shrink(),
+                                 Consumer<SalesExecutiveProvider>(
+                                   builder: (context, salesExPro, child) {
+                                     return (widget.customerData.products.isNotEmpty ||
+                                             widget.customerData.petBottleProducts.isNotEmpty ||
+                                             (salesExPro.petBottleFocProducts != null && salesExPro.petBottleFocProducts!.isNotEmpty))
+                                         ? Row(
+                                             children: [
+                                               Container(
+                                                 decoration: BoxDecoration(
+                                                     color: blueF3FF,
+                                                     borderRadius:
+                                                         BorderRadius.circular(26)),
+                                                 child: Text_Widget(
+                                                   text: 'Other Items',
+                                                   fontSize: font10,
+                                                   color: blue3F9D,
+                                                 ),
+                                               ),
+                                             ],
+                                           )
+                                         : const SizedBox.shrink();
+                                   },
+                                 ),
 
                                 sizedBoxHT5,
-                                ListView.builder(
-                                    shrinkWrap: true,
-                                    itemCount:
-                                        widget.customerData.products.length,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemBuilder:
-                                        (BuildContext context55, int index) {
-                                      var productsList = widget
-                                          .customerData.products.values
-                                          .toList();
-                                      var item = productsList[index];
-                                      return Column(
-                                        children: [
-                                          if (item.quantity > 0)
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets.only(top: 5),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Expanded(
-                                                    child: Text_Widget(
-                                                      text:
-                                                          "${item.productName}-${item.plans}(${item.quantity})",
-                                                      fontSize: font14,
-                                                    ),
+                                Consumer<SalesExecutiveProvider>(
+                                  builder: (context,value1,child) {
+                                    Map<String, dynamic> combined = {};
+                                    combined.addAll(widget.customerData.products);
+                                    widget.customerData.petBottleProducts.forEach((k, v) {
+                                      if (!combined.containsKey(k)) combined[k] = v;
+                                    });
+                                    if (value1.petBottleFocProducts != null) {
+                                      value1.petBottleFocProducts!.forEach((k, v) {
+                                        var liveFoc = ProductsModel.fromMap(v as Map<String, dynamic>);
+                                        if (!combined.containsKey(k)) {
+                                          combined[k] = liveFoc;
+                                        } else {
+                                          if (liveFoc.focCount > 0) {
+                                            combined[k].focCount = liveFoc.focCount;
+                                            combined[k].focApprovalStatus = liveFoc.focApprovalStatus;
+                                          }
+                                        }
+                                      });
+                                    }
+                                    var list = combined.values.toList();
+
+                                    return ListView.builder(
+                                        shrinkWrap: true,
+                                        itemCount: list.length,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        itemBuilder: (BuildContext context55, int index) {
+                                          var item = list[index];
+                                          return Column(
+                                            children: [
+                                              if (item.quantity > 0)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(top: 5),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text_Widget(
+                                                          text:
+                                                              "${item.productName}-${item.plans}(${item.quantity})",
+                                                          fontSize: font14,
+                                                        ),
+                                                      ),
+                                                      Text_Widget(
+                                                        text: item.plans ==
+                                                                'Facility'
+                                                            ? '0.0 AED'
+                                                            : "${(item.price * item.quantity).toStringAsFixed(2)} AED",
+                                                        fontSize: font14,
+                                                      ),
+                                                    ],
                                                   ),
-                                                  Text_Widget(
-                                                    text: item.plans ==
-                                                            'Facility'
-                                                        ? '0.0 AED'
-                                                        : "${(item.price * item.quantity).toStringAsFixed(2)} AED",
-                                                    fontSize: font14,
+                                                ),
+                                              if (item.focCount > 0 && item.focApprovalStatus == 'APPROVED')
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(top: 5),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text_Widget(
+                                                          text:
+                                                              "${item.productName} - FOC(${item.focCount})",
+                                                          fontSize: font14,
+                                                        ),
+                                                      ),
+                                                      Text_Widget(
+                                                        text: "0.0 AED",
+                                                        fontSize: font14,
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
-                                              ),
-                                            ),
-                                          if (item.focCount > 0 && item.focApprovalStatus == 'APPROVED')
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets.only(top: 5),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Expanded(
-                                                    child: Text_Widget(
-                                                      text:
-                                                          "${item.productName} - FOC(${item.focCount})",
-                                                      fontSize: font14,
-                                                    ),
-                                                  ),
-                                                  Text_Widget(
-                                                    text: "0.0 AED",
-                                                    fontSize: font14,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                        ],
-                                      );
-                                    }),
+                                                ),
+                                            ],
+                                          );
+                                        });
+                                  }
+                                ),
                                 // if(widget.customerData.approvedFocBottles>0)
                                 //   Padding(
                                 //     padding: const EdgeInsets.only(bottom: 4),
