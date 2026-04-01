@@ -698,7 +698,37 @@ class DetailCardForPb extends StatelessWidget {
                       children: [
                         Expanded(
                           child: InkWell(
-                            onTap: () {
+                            onTap: () async {
+                              final bool? shouldProceed = await showDialog<bool>(
+                                context: context,
+                                builder: (_) => AlertDialog(
+                                  backgroundColor: Colors.white,
+                                  content: Text(
+                                    "Are you sure you want to reject this pet bottle discount request?",
+                                    style: GoogleFonts.poppins(
+                                        fontSize: 16, fontWeight: FontWeight.w500),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: Text('No',
+                                          style: GoogleFonts.poppins(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w500)),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context, true),
+                                      child: Text('Yes',
+                                          style: GoogleFonts.poppins(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w500)),
+                                    ),
+                                  ],
+                                ),
+                              );
+
+                              if (shouldProceed != true) return;
                               smHPro.updatePetBottleDiscountApprovalStatus(
                                 context,
                                 customerType,
@@ -724,7 +754,37 @@ class DetailCardForPb extends StatelessWidget {
                         sizedBoxWT5,
                         Expanded(
                           child: InkWell(
-                            onTap: () {
+                            onTap: () async {
+                              final bool? shouldProceed = await showDialog<bool>(
+                                context: context,
+                                builder: (_) => AlertDialog(
+                                  backgroundColor: Colors.white,
+                                  content: Text(
+                                    "Are you sure you want to approve this pet bottle discount request?",
+                                    style: GoogleFonts.poppins(
+                                        fontSize: 16, fontWeight: FontWeight.w500),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: Text('No',
+                                          style: GoogleFonts.poppins(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w500)),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context, true),
+                                      child: Text('Yes',
+                                          style: GoogleFonts.poppins(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w500)),
+                                    ),
+                                  ],
+                                ),
+                              );
+
+                              if (shouldProceed != true) return;
                               smHPro.updatePetBottleDiscountApprovalStatus(
                                 context,
                                 customerType,

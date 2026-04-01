@@ -186,100 +186,120 @@ class FocRequestsScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              salesManagerPro.setSelectedFocType('FOC');
-                              salesManagerPro.selectRouteNumber("All",
-                                  displayName: 'All', type: 'route');
-                              _fetchDataForCategory(
-                                  context, selectedCategory, salesManagerPro);
-                              salesManagerPro
-                                  .fetchFOCRequestOverView(addedRegion);
-                            },
-                            child: Container(
-                              // height: height/20,
-                              width: width / 3.5,
-                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
-                              decoration: BoxDecoration(
-                                color: salesManagerPro.selectedFocType == 'FOC'
-                                    ? blue3F9D
-                                    : whiteFFFF,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: blue3F9D),
-                              ),
-                              child: Text(
-                                'Standard FOC',
-                                style: TextStyle(
-                                  color:
-                                      salesManagerPro.selectedFocType == 'FOC'
-                                          ? whiteFFFF
-                                          : blue3F9D,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 10
+                          Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                salesManagerPro.setSelectedFocType('FOC');
+                                salesManagerPro.selectRouteNumber("All",
+                                    displayName: 'All', type: 'route');
+                                _fetchDataForCategory(
+                                    context, selectedCategory, salesManagerPro);
+                                salesManagerPro
+                                    .fetchFOCRequestOverView(addedRegion);
+                              },
+                              child: Container(
+                                // height: height/20,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 4),
+                                decoration: BoxDecoration(
+                                  color: salesManagerPro.selectedFocType == 'FOC'
+                                      ? blue3F9D
+                                      : whiteFFFF,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: blue3F9D),
                                 ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-
-                          InkWell(
-                            onTap: () {
-                              salesManagerPro.resetFocDate();
-                              salesManagerPro
-                                  .setSelectedFocType('MARKETING_FOC');
-                              salesManagerPro.selectRouteNumber("All",
-                                  displayName: 'All', type: 'route');
-                              _fetchDataForCategory(
-                                  context, selectedCategory, salesManagerPro);
-                              salesManagerPro
-                                  .fetchFOCRequestOverView(addedRegion);
-                            },
-                            child: Container(
-                              width: width / 3.5,
-                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
-                              decoration: BoxDecoration(
-                                color: salesManagerPro.selectedFocType ==
-                                        'MARKETING_FOC'
-                                    ? blue3F9D
-                                    : whiteFFFF,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: blue3F9D),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Marketing FOC',
-                                  style: TextStyle(
-                                    color: salesManagerPro.selectedFocType == 'MARKETING_FOC' ? whiteFFFF : blue3F9D,
-                                    fontWeight: FontWeight.w600,
-                                      fontSize: 10
+                                child: Center(
+                                  child: FittedBox(
+                                    child: Text(
+                                      'Standard FOC',
+                                      style: TextStyle(
+                                          color: salesManagerPro.selectedFocType == 'FOC'
+                                              ? whiteFFFF
+                                              : blue3F9D,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 10),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                           const SizedBox(width: 5),
-                          InkWell(
-                            onTap: () {
-                              salesManagerPro.setSelectedFocType('PETBOTTLE_FOC');
-                              salesManagerPro
-                                  .fetchFOCRequestOverView(addedRegion);
-                              _fetchDataForCategory(context, selectedCategory, salesManagerPro);
-                            },
-                            child: Container(
-                              width: width / 3.5,
-                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
-                              decoration: BoxDecoration(
-                                color: salesManagerPro.selectedFocType == 'PETBOTTLE_FOC' ? blue3F9D : whiteFFFF,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: blue3F9D),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                salesManagerPro.resetFocDate();
+                                salesManagerPro
+                                    .setSelectedFocType('MARKETING_FOC');
+                                salesManagerPro.selectRouteNumber("All",
+                                    displayName: 'All', type: 'route');
+                                _fetchDataForCategory(
+                                    context, selectedCategory, salesManagerPro);
+                                salesManagerPro
+                                    .fetchFOCRequestOverView(addedRegion);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 4),
+                                decoration: BoxDecoration(
+                                  color: salesManagerPro.selectedFocType ==
+                                          'MARKETING_FOC'
+                                      ? blue3F9D
+                                      : whiteFFFF,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: blue3F9D),
+                                ),
+                                child: Center(
+                                  child: FittedBox(
+                                    child: Text(
+                                      'Marketing FOC',
+                                      style: TextStyle(
+                                          color: salesManagerPro.selectedFocType ==
+                                                  'MARKETING_FOC'
+                                              ? whiteFFFF
+                                              : blue3F9D,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 10),
+                                    ),
+                                  ),
+                                ),
                               ),
-                              child: Center(
-                                child: Text(
-                                  'Pet Bottle FOC',
-                                  style: TextStyle(
-                                    color: salesManagerPro.selectedFocType == 'PETBOTTLE_FOC' ? whiteFFFF : blue3F9D,
-                                    fontWeight: FontWeight.w600,
-                                      fontSize: 10
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                salesManagerPro
+                                    .setSelectedFocType('PETBOTTLE_FOC');
+                                salesManagerPro
+                                    .fetchFOCRequestOverView(addedRegion);
+                                _fetchDataForCategory(
+                                    context, selectedCategory, salesManagerPro);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 4),
+                                decoration: BoxDecoration(
+                                  color: salesManagerPro.selectedFocType ==
+                                          'PETBOTTLE_FOC'
+                                      ? blue3F9D
+                                      : whiteFFFF,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: blue3F9D),
+                                ),
+                                child: Center(
+                                  child: FittedBox(
+                                    child: Text(
+                                      'Pet Bottle FOC',
+                                      style: TextStyle(
+                                          color: salesManagerPro.selectedFocType ==
+                                                  'PETBOTTLE_FOC'
+                                              ? whiteFFFF
+                                              : blue3F9D,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 10),
+                                    ),
                                   ),
                                 ),
                               ),
