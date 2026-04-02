@@ -11000,11 +11000,12 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<StockTransferModel> approveStockTransferList = [];
   List<StockTransferModel> approveFilterStockTransferList = [];
   Future<void> fetchApproveStockTransfer(
-      String inputUserId, DateTime startDate, DateTime endDate) async {
+      String inputUserId, DateTime startDate, DateTime endDate)
+  async {
     final prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
     String? regionId = prefs.getString('regionId');
-
+    print("Debug: UserID: $userId, RegionID: $regionId");
     if (userId == null || regionId == null) {
       print("User ID or Region ID is missing.");
       return;
@@ -11046,6 +11047,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Helper function to process documents
     void processDocuments(QuerySnapshot snapshot) {
       for (var element in snapshot.docs) {
+        print("Processing document ID: ${element.id}");
         if (processedIds.contains(element.id)) continue;
         processedIds.add(element.id);
 
@@ -11596,6 +11598,12 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   void selectStaffType(String value) {
     _staffType = value;
+    selectedRoute = '';
+    selectedRouteId = '';
+
+
+    selectedExecutiveForSt = '';
+    selectedExecutiveId = '';
     notifyListeners();
   }
 
