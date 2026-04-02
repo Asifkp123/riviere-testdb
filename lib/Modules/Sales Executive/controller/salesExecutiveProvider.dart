@@ -11598,6 +11598,12 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   void selectStaffType(String value) {
     _staffType = value;
+    selectedRoute = '';
+    selectedRouteId = '';
+
+
+    selectedExecutiveForSt = '';
+    selectedExecutiveId = '';
     notifyListeners();
   }
 
