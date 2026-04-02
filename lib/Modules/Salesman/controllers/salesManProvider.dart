@@ -12472,7 +12472,9 @@ class SalesManProvider extends ChangeNotifier {
             ((productData['FOC'] is int)
                 ? productData['FOC']
                 : (productData['FOC'] as num?)?.toInt() ?? 0);
-
+print(quantity);
+print(productData['QUANTITY']);
+print("this are counts");
             // if (productId.isNotEmpty && agreementType.isNotEmpty) {
             //   allBillProducts[productId] = agreementType;
 
@@ -12499,6 +12501,8 @@ class SalesManProvider extends ChangeNotifier {
                   }
                   break;
                 case "EXTRA":
+                case "FOC":
+
                 case "NIL":
                 case "NEW":
                   productSalesMap[targetProductId] = currentSales + quantity;
