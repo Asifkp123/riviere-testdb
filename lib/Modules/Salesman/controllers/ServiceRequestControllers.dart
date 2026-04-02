@@ -1543,14 +1543,31 @@ class Servicerequestcontrollers extends ChangeNotifier {
     final userId = prefs.getString('userId') ?? "Unknown";
     final userName = prefs.getString('userName') ?? "Unknown";
 
-    // Selected parts → list of maps
+    final existingDoc =
+        await db.collection('SERVICE_REQUEST').doc(requestId).get();
+    final existingList =
+        existingDoc.data()?['SPARE_PARTS_LIST'] as List<dynamic>? ?? [];
+
+    final approvedIds = <String>{};
+    for (final item in existingList) {
+      final map = item as Map<String, dynamic>;
+      if (map['SPARE_STATUS'] == 'Approved') {
+        approvedIds.add(map['PRODUCT_ID'] as String? ?? '');
+      }
+    }
+
     final sparePartsList = selectedSpareParts.map((entry) {
       final part = entry.key;
       final qty = entry.value;
+
+      final status =
+          approvedIds.contains(part.productId) ? 'Approved' : 'Pending';
+
       return {
         'PRODUCT_ID': part.productId,
         'PRODUCT_NAME': part.productName,
         'REQUESTED_QUANTITY': qty,
+        'SPARE_STATUS': status,
       };
     }).toList();
 
@@ -1616,7 +1633,39 @@ class Servicerequestcontrollers extends ChangeNotifier {
       }
       print("🔍 outTotals: $outTotals");
 
-      // ── Step 3: Update STOCKS WAREHOUSE ──
+      // ── Step 3: SPARE_SALE total per product (all SERVICE_REQUEST) ──
+      // ✅ Current request-ലെ SPARE_SALE deduct ചെയ്യുക
+      final Map<String, int> spareSaleTotals = {};
+
+      for (final sparePart in spareParts) {
+        final pid = sparePart['PRODUCT_ID'] as String;
+
+        // ── All SERVICE_REQUEST-ൽ നിന്ന് ഈ product-ന്റെ total SPARE_SALE qty ──
+        final serviceRequestSnapshot = await db
+            .collection('SERVICE_REQUEST')
+            .where('REQUEST_STATUS', isEqualTo: 'IN_PROGRESS')
+            .get();
+
+        int totalSpareSaleQty = 0;
+        for (final serviceDoc in serviceRequestSnapshot.docs) {
+          final spareSaleSnapshot = await db
+              .collection('SERVICE_REQUEST')
+              .doc(serviceDoc.id)
+              .collection('SPARE_PARTS')
+              .doc(pid)
+              .collection('SPARE_SALE')
+              .get();
+
+          for (final saleDoc in spareSaleSnapshot.docs) {
+            totalSpareSaleQty += (saleDoc.data()['QUANTITY'] ?? 0) as int;
+          }
+        }
+
+        spareSaleTotals[pid] = totalSpareSaleQty;
+        print("🔍 spareSaleTotals[$pid]: $totalSpareSaleQty");
+      }
+
+      // ── Step 4: Update STOCKS WAREHOUSE ──
       final stockSnapshot = await db
           .collection('STOCKS')
           .where('TYPE', isEqualTo: 'WAREHOUSE')
@@ -1637,19 +1686,21 @@ class Servicerequestcontrollers extends ChangeNotifier {
         final pid = sparePart['PRODUCT_ID'] as String;
         final selectedQty = sparePart['QUANTITY'] as int;
 
-        // ── Calculate actual remaining stock ──
-        final actualRemaining =
-            (inTotals[pid] ?? 0) - (outTotals[pid] ?? 0) - selectedQty;
+        // ✅ IN - OUT(STOCK_TRANSFER) - SPARE_SALE(all requests)
+        final actualRemaining = (inTotals[pid] ?? 0) -
+            (outTotals[pid] ?? 0) -
+            (spareSaleTotals[pid] ?? 0);
 
         final newStock = actualRemaining.clamp(0, 999999);
 
         print("──────────────────────────────────────");
-        print("🔸 Product    : ${sparePart['PRODUCT_NAME']}");
-        print("   PRODUCT_ID : $pid");
-        print("   IN         : ${inTotals[pid] ?? 0}");
-        print("   OUT        : ${outTotals[pid] ?? 0}");
-        print("   This Req   : $selectedQty");
-        print("   New Stock  : $newStock");
+        print("🔸 Product      : ${sparePart['PRODUCT_NAME']}");
+        print("   PRODUCT_ID   : $pid");
+        print("   IN           : ${inTotals[pid] ?? 0}");
+        print("   OUT(transfer): ${outTotals[pid] ?? 0}");
+        print("   OUT(sale)    : ${spareSaleTotals[pid] ?? 0}");
+        print("   This Req     : $selectedQty");
+        print("   New Stock    : $newStock");
         print("──────────────────────────────────────");
 
         final productSnapshot = await db
@@ -3599,6 +3650,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _isSparePartsRequested = value;
     notifyListeners();
   }
+
+
+  // ── Spare Parts Rejected ──
+bool _spareStatusRejected = false;
+
+bool get isSparePartsFullyRejected => _spareStatusRejected;
+
+void setSparePartsRejected(bool value) {
+  _spareStatusRejected = value;
+  notifyListeners();
+}
 }
 
 // bool _isSparePartsRequested = false;

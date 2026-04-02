@@ -632,8 +632,7 @@ class ServiceTechProvider with ChangeNotifier {
   // Map<String, int> _selectedSparePartsQty = {};
   Future<void> loadSavedSpareParts(String serviceRequestId) async {
     try {
-      print(
-          "🔄 loadSavedSpareParts CALLED for: $serviceRequestId"); // ← add this
+      print("🔄 loadSavedSpareParts CALLED for: $serviceRequestId");
       final doc = await FirebaseFirestore.instance
           .collection('SERVICE_REQUEST')
           .doc(serviceRequestId)
@@ -643,11 +642,10 @@ class ServiceTechProvider with ChangeNotifier {
         doc.data()?['SPARE_PARTS_LIST'] ?? [],
       );
 
-      print(
-          "📋 sparePartsList inside loadSavedSpareParts: $sparePartsList"); // ← add this
+      print("📋 sparePartsList inside loadSavedSpareParts: $sparePartsList");
 
       if (sparePartsList.isEmpty) {
-        print("⚠️ sparePartsList is empty — returning early"); // ← add this
+        print("⚠️ sparePartsList is empty — returning early");
         return;
       }
 
@@ -655,6 +653,13 @@ class ServiceTechProvider with ChangeNotifier {
       for (final part in sparePartsList) {
         final productId = part['PRODUCT_ID'] as String? ?? '';
         final qty = part['REQUESTED_QUANTITY'] as int? ?? 0;
+        final status = part['SPARE_STATUS'] as String? ?? '';
+
+        if (status != 'Approved') {
+          print("⛔ Skipping ($status) spare: $productId");
+          continue;
+        }
+
         if (productId.isNotEmpty && qty > 0) {
           loadedQty[productId] = qty;
         }

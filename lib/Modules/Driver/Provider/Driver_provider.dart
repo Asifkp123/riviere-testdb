@@ -431,6 +431,11 @@ class DriverProvider with ChangeNotifier {
 
   void selectStaffType(String value) {
     _staffType = value;
+    _selectedRoute = '';
+    _selectedRouteId = '';
+    _selectedExecutive = '';
+    _selectedExecutiveDetails = null;
+
     notifyListeners();
   }
 
@@ -7090,6 +7095,8 @@ class DriverProvider with ChangeNotifier {
   DriverStock? driverCurrentStatus;
   bool istockLoading = false;
   fetchDriverStatus(String routeId) async {
+    print(routeId);
+    print("routeId123");
     istockLoading = true;
     notifyListeners();
 
@@ -7152,6 +7159,7 @@ class DriverProvider with ChangeNotifier {
           switch (item.categoryName) {
             case "Pet Bottles":
               petBottles.add(item);
+              print(petBottles.map((e) => e.name,));
               break;
             case "Accessories":
               accessories.add(item);
@@ -7195,6 +7203,7 @@ class DriverProvider with ChangeNotifier {
 
   List<CouponItem> staffCoupons = [];
   Future<void> getStaffCoupons(String staffId) async {
+    print("tjis called 1234");
     try {
       QuerySnapshot productsSnapshot = await db
           .collection("STOCKS")

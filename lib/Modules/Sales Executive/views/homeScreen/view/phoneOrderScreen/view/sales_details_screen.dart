@@ -763,10 +763,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                           // 🔹 DSR-only max (Return field only tracks DSR returns)
                                           // final int maxDsr = widget.customerData.dsrBottles;
-                                          final int maxDsr =
-                                              widget.customerData.dsrBottles +
-                                                  widget.customerData
-                                                      .approvedFocBottles;
+                                          // final int maxDsr =
+                                          //     widget.customerData.dsrBottles +
+                                          //         widget.customerData
+                                          //             .approvedFocBottles;
+                                          final int maxDsr = widget.customerData.dsrBottles +
+                                              widget.customerData.approvedFocBottles +
+                                              salesManPro.extraFiveGallonDepositQty +
+                                              salesManPro.extraFiveGallonFacilityQty;
                                           if (newCount > maxDsr) {
                                             showWarningSnackBar(context,
                                                 '⚠️ You can return up to $maxDsr bottles only');
@@ -804,66 +808,32 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                           final int diff = newCount - prevCount;
 
-                                          print(
-                                              "🟢 TEXT_FIELD - newCount=$newCount, prevCount=$prevCount, diff=$diff, dsrReturnCount=${salesManPro.dsrReturnCount}, soldFocBottles=${salesManPro.soldFocBottles}, fiveGallonReturnFoc=${salesManPro.fiveGallonReturnFoc}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
                                           if (diff > 0) {
-                                            // ─────────────────────────────────────────
-                                            // ➕ INCREMENT
-                                            // ─────────────────────────────────────────
-                                            for (int i = 0; i < diff; i++) {
-                                              print(
-                                                  "🟢 LOOP i=$i - dsrSaleCount=${salesManPro.dsrSaleCount}, soldFocBottles=${salesManPro.soldFocBottles}, dsrReturnCount=${salesManPro.dsrReturnCount}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
-                                              int extraQuantity = salesManPro.extraFiveGallonFacilityQty +  salesManPro.extraFiveGallonDepositQty;
-                                             if(extraQuantity == 0){
-                                               if (salesManPro.dsrSaleCount >=
-                                                  maxDsr) {
-                                                showWarningSnackBar(context,
-                                                    '⚠️ You can return up to $maxDsr bottles only');
-                                                break;
-                                              }
-                                               }
-                                              if (salesManPro.dsrSaleCount +
-                                                      salesManPro
-                                                          .soldFocBottles >=
-                                                  stockCount) {
-                                                showWarningSnackBar(context,
-                                                    '⚠️ Only $stockCount items available in stock');
-                                                break;
-                                              }
-                                              await salesManPro.incrementSale(
-                                                widget.customerData.dsrBottles,
-                                                widget.customerData
-                                                    .approvedFocBottles,
-                                                stockId,
-                                                productId,
-                                                salesManPro
-                                                    .selectedSaleAgreements,
-                                                widget.customerData,
-                                                context,
-                                              );
-                                            }
+                                            // ✅ One call, handles all increments internally
+                                            await salesManPro.bulkIncrementSale(
+                                              diff,
+                                              widget.customerData.dsrBottles,
+                                              widget.customerData.approvedFocBottles,
+                                              stockId,
+                                              productId,
+                                              salesManPro.selectedSaleAgreements,
+                                              widget.customerData,
+                                              context,
+                                            );
                                           } else {
-                                            // ─────────────────────────────────────────
-                                            // ➖ DECREMENT (newCount > 0 here, partial decrement only)
-                                            // ─────────────────────────────────────────
-                                            for (int i = 0;
-                                                i < diff.abs();
-                                                i++) {
-                                              if (salesManPro.dsrReturnCount <=
-                                                  0) break;
-                                              await salesManPro.decrementSale(
-                                                widget.customerData.dsrBottles,
-                                                widget.customerData
-                                                    .approvedFocBottles,
-                                                salesManPro
-                                                    .selectedSaleAgreements,
-                                                stockId,
-                                                productId,
-                                                widget.customerData,
-                                                context,
-                                              );
-                                            }
+                                            // ✅ One call, handles all decrements internally
+                                            await salesManPro.bulkDecrementSale(
+                                              diff.abs(),
+                                              widget.customerData.dsrBottles,
+                                              widget.customerData.approvedFocBottles,
+                                              salesManPro.selectedSaleAgreements,
+                                              stockId,
+                                              productId,
+                                              widget.customerData,
+                                              context,
+                                            );
                                           }
+
 
                                           // ✅ Always restore field to dsrReturnCount only
                                           // Never use soldFocBottles here — FOC has its own separate field
@@ -961,10 +931,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           );
 
                                           // 🔹 Calculate max return possible (DSR + FOC in parallel)
-                                          final int maxPossible =
-                                              widget.customerData.dsrBottles +
-                                                  widget.customerData
-                                                      .approvedFocBottles;
+                                          // final int maxPossible = widget.customerData.dsrBottles + widget.customerData.approvedFocBottles;
+                                          final int maxPossible = widget.customerData.dsrBottles +
+                                              widget.customerData.approvedFocBottles +
+                                              salesManPro.extraFiveGallonDepositQty +
+                                              salesManPro.extraFiveGallonFacilityQty;
                                           print(maxPossible);
 
                                           // 🔹 Re-check current count AFTER async operations (SECOND CHECK - prevents race condition)
@@ -2727,6 +2698,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                           availableStock) {
                                                         item.salesCount =
                                                             newCount;
+                                                        if(item.salesCount >0) {
+                                                          item.isSelected = true;
+                                                        }
                                                         salesmanPro
                                                             .salesDetailsGrandTotalSum(
                                                                 widget
@@ -3119,7 +3093,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         ),
                                         Text_Widget(
                                           text:
-                                              "${item.price * item.salesCount} AED",
+                                              "${(item.price * item.salesCount).toStringAsFixed(2)} AED",
                                           fontSize: font16,
                                           fontweight: wt600,
                                           color: blue3F9D,
@@ -3785,8 +3759,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     Consumer<SalesManProvider>(
                       builder: (context56, salesmanPro, child) {
                         // print("creditCustomer Value: ${customerData.approvedCreditCustomer} ${salesmanPro.salesDetailsGrandTotal}");
-                        return salesmanPro.salesDetailsGrandTotal > 0
-                            ?
+                        return
+                          // salesmanPro.salesDetailsGrandTotal > 0
+                          //   ?
                             // customerData.isCreditCustomer!="YES"?
                             // salesmanPro.salesDetailsGrandTotal >0 || count>0 ?
                             Container(
@@ -4223,8 +4198,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     ],
                                   ),
                                 ),
-                              )
-                            : const SizedBox();
+                              );
+                            // : const SizedBox();
                         // :emptySizedBox;
                       },
                     ),
@@ -4459,7 +4434,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                      ),
                                                      Text_Widget(
                                                        text:
-                                                           '${item.price * item.salesCount} AED',
+                                                           '${(item.price * item.salesCount).toStringAsFixed(2)} AED',
                                                        fontSize: font13,
                                                      )
                                                    ],
