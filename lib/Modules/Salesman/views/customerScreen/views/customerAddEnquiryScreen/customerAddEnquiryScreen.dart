@@ -23,25 +23,45 @@ import '../../../../controllers/customerDetailScreenController.dart';
 import '../../../../controllers/salesManProvider.dart';
 import '../../../../widgets/AddEnquiry Lists.dart';
 
-class CustomerAddEnquiryScreen extends StatelessWidget {
+class CustomerAddEnquiryScreen extends StatefulWidget {
   String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,route,taskId;
   CustomerAddEnquiryScreen({super.key,required this.userId,required this.userName,required this.userPhone,
     required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.route,required this.taskId});
 
+  @override
+  State<CustomerAddEnquiryScreen> createState() => _CustomerAddEnquiryScreenState();
+}
+
+class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
   final formKey = GlobalKey<FormState>();
+
   final List<String> customerCategoryList = [
     "Residence Customer",
     "Watchman",
     "Corporate Customer",
     "Shop",
   ];
+
   final List<String> demoImage = [
     'assets/icons/person.png',
     'assets/icons/watchman.png',
     'assets/icons/corporate.png',
     'assets/icons/shop.png',
   ];
+  @override
+  void initState() {
+    super.initState();
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = context.read<SalesExecutiveProvider>();
+
+      provider.fetchPetBottlesAndAccessories(widget.region);
+      provider.fetchLocation(provider.selectedRoute, "${widget.regionId}|${widget.region}");
+      provider.fetchBuildings(widget.region, provider.selectedRoute, '', fromLoc: true);
+      provider.fetchSuppliers();
+      provider.fetchWaterPriceByRegion();
+    });
+  }
   @override
   Widget build(BuildContext context,
   ) {
@@ -196,22 +216,22 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                     },
                   ),
                 ),
-        
-        
+
+
                 // Add this inside your Column widget, perhaps after the customer details section
-        
+
                 Consumer<SalesExecutiveProvider>(
                   builder: (context89, value, child) {
                     return value.currentIndexName == "Residence Customer"
-                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,from: fromWhere, taskId: taskId, isFromTask: false, customerId: '', logId: '', callType: '',)
+                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN', route: widget.route,from: widget.fromWhere, taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',)
                         : value.currentIndexName == "Watchman"
-                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '', logId: '', callType: '',)
+                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',)
                         : value.currentIndexName == "Corporate Customer"
-                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '', logId: '', callType: '',)
-                        : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route,from: fromWhere,taskId: taskId, isFromTask: false, customerId: '', logId: '', callType: '',);
+                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',)
+                        : AddEnquiryShop_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',);
                   },
                 ),
-        
+
               ],
             ),
           ),
