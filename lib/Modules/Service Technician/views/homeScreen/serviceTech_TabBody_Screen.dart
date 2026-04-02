@@ -314,12 +314,10 @@ class IssueListScreen extends StatelessWidget {
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
 
-                          // ✅ State reset ആദ്യം
                           serviceReqPro.setIsSparePartsRequested(false);
                           serviceReqPro.setSparePartsApproved(false);
                           serviceReqPro.setSparePartsRejected(false);
 
-                          // ✅ Load saved quantities
                           await servTech
                               .loadSavedSpareParts(request.serviceRequestId);
                           print(
@@ -343,6 +341,7 @@ class IssueListScreen extends StatelessWidget {
                           serviceReqPro
                               .setSparePartsRejected(spareStatus == 'Rejected');
 
+                          // ✅ Pending → block navigation
                           if (spareStatus == 'Pending') {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -352,6 +351,14 @@ class IssueListScreen extends StatelessWidget {
                               ),
                             );
                             return;
+                          }
+
+                          // ✅ Rejected → navigate, spare parts disabled, only damage allowed
+                          if (spareStatus == 'Rejected') {
+                            serviceReqPro.setIsSparePartsRequested(
+                                true); // ✅ spare parts disabled
+                            // servTech
+                            //     .clearSelectedSpareParts(); // ✅ clear old parts
                           }
 
                           await servTech.fetchSaleDate(request.serialNumber);
@@ -364,7 +371,6 @@ class IssueListScreen extends StatelessWidget {
                             ),
                           ).then((_) {
                             if (context.mounted) {
-                              // reset when coming back
                               serviceReqPro.setIsSparePartsRequested(false);
                               serviceReqPro.setSparePartsApproved(false);
                               serviceReqPro.setSparePartsRejected(false);
@@ -1107,55 +1113,72 @@ class SalesIssueListScreen extends StatelessWidget {
               final serviceReqPro = Provider.of<Servicerequestcontrollers>(
                   context,
                   listen: false);
+              final customerDetailsPro =
+                  Provider.of<CustomerDetailsProvider>(context, listen: false);
 
-              // 1. Fetch the latest status from Firebase
-              final spareStatus = await serviceReqPro
-                  .checkSparePartsStatus(request.serviceRequestId);
+              controller.clearSerialNumber();
+              servTech.clearEstimateDateTime();
 
-              print("---------- Service Request Navigation ----------");
-              print("Fetched Status: '$spareStatus'");
+              // Reset all flags first
+              serviceReqPro.setIsSparePartsRequested(false);
+              serviceReqPro.setSparePartsApproved(false);
+              serviceReqPro.setSparePartsRejected(false);
 
-              if (spareStatus == 'Pending' || spareStatus == 'Rejected') {
-                print("❌ Navigation Blocked: Status is $spareStatus");
+              await servTech.loadSavedSpareParts(request.serviceRequestId);
+              print(
+                  "📦 selectedSparePartsQty: ${servTech.selectedSparePartsQty}");
 
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content:
-                          Text('Spare parts $spareStatus. Cannot proceed.'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
+              final spareStatus = await FirebaseFirestore.instance
+                  .collection('SERVICE_REQUEST')
+                  .doc(request.serviceRequestId)
+                  .get()
+                  .then((doc) => doc.data()?['SPARE_STATUS'] ?? '');
+
+              print("🔖 SPARE_STATUS: $spareStatus");
+
+              if (spareStatus == 'Pending') {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    backgroundColor: Colors.orange,
+                    content: Text('Spare parts request is pending approval.'),
+                  ),
+                );
                 return;
               }
 
-              print("✅ Navigation Allowed: Proceeding to destination.");
-
-              // ✅ Set spare parts requested & approved status
-              if (spareStatus == 'Approved' || spareStatus == 'Pending') {
-                serviceReqPro.setIsSparePartsRequested(true);
-              } else {
-                serviceReqPro.setIsSparePartsRequested(false);
-              }
-              serviceReqPro.setSparePartsApproved(spareStatus == 'Approved');
-
-              // ✅ Load saved spare parts & fetch sale date
-              await servTech.loadSavedSpareParts(request.serviceRequestId);
               await servTech.fetchSaleDate(request.serialNumber);
 
-              if (context.mounted) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => _getDestinationScreen(index, request),
-                  ),
-                ).then((_) {
-                  if (context.mounted) {
-                    // context.read<ServiceTechProvider>().resetSparePartsState();
-                  }
-                });
+              // ✅ Set flags RIGHT HERE - after fetchSaleDate, right before navigation
+              serviceReqPro.setSparePartsApproved(spareStatus == 'Approved');
+              serviceReqPro.setSparePartsRejected(spareStatus == 'Rejected');
+              if (spareStatus == 'Approved' ||
+                  spareStatus == 'Pending' ||
+                  spareStatus == 'Rejected') {
+                serviceReqPro.setIsSparePartsRequested(true);
               }
+
+              print(
+                  "🔴 isSparePartsRequested: ${serviceReqPro.isSparePartsRequested}");
+              print(
+                  "🔴 isSparePartsFullyRejected: ${serviceReqPro.isSparePartsFullyRejected}");
+              print(
+                  "🔴 isSparePartsApproved: ${serviceReqPro.isSparePartsApproved}");
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => _getDestinationScreen(index, request),
+                ),
+              ).then((_) {
+                if (context.mounted) {
+                  serviceReqPro.setIsSparePartsRequested(false);
+                  serviceReqPro.setSparePartsApproved(false);
+                  serviceReqPro.setSparePartsRejected(false);
+                }
+              });
+
+              await customerDetailsPro
+                  .weeklyAverageConsumption(request.customerId);
             },
             child: SalesIssueCard(
               request: request,
