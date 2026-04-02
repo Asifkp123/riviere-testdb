@@ -5874,6 +5874,7 @@ class AdminProvider with ChangeNotifier {
   static const _countCacheDuration = Duration(minutes: 5);
   void clearStaff() {
     selectedRegionId = "All";
+    _selectedRegions = "All";
     selectedStatuss = "Active";
     selectedStaffRole = "All";
     notifyListeners();

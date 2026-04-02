@@ -714,10 +714,11 @@ class TopHeader extends StatelessWidget {
                                 carePro.activityRegionList.map((e) => e.regionName).toList(),
                                 carePro.selectedActivityRegion,
                                     (value) {
+                                      if (value == null) return;
                                   carePro.selectedActivityRegionn = value;
-                                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                                    carePro.fetchRoutesByRegion(value!);
-                                  });
+
+                                    carePro.fetchRoutesByRegion(value);
+
                                   print("Selected status: $value");
                                 },
                                 width / 9.3,
@@ -732,9 +733,6 @@ class TopHeader extends StatelessWidget {
                                 carePro.selectedActivityRoute,
                                     (value) {
                                   carePro.selectedActivityRoutee = value;
-
-
-
                                 },
                                 100,
                                 height / 17,
