@@ -527,8 +527,23 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                              agreementPro.updateIndex(1);
                              agreementPro.notifyAgreementPdf(true);
 
-                            double totalAmount = items.fold(
-                                0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
+                            // double totalAmount = items.fold(
+                            //     0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
+                            final String taxCat = customerDetailsModel.customerTaxCategory ?? "EXCLUDING";
+                            double totalAmount = items
+                                .where((item) =>
+                            !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                (item['type'] ?? '').toString().toLowerCase() == 'deposit'))
+                                .fold(0.0, (price, item) {
+                              double qty = (item['quantity'] is num)
+                                  ? item['quantity'].toDouble()
+                                  : double.tryParse(item['quantity'].toString()) ?? 0;
+                              double rate = double.tryParse(item['rate'].toString()) ?? 0;
+                              double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                              double gross = qty * unitPrice;
+                              double vat = gross * 0.05;
+                              return price + gross + vat;
+                            });
                             final prefs = await SharedPreferences.getInstance();
                             String? staffPhone = prefs.getString("phoneNumber");
 

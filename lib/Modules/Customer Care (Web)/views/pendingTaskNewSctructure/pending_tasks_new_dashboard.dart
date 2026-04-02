@@ -867,7 +867,7 @@ class TopHeader extends StatelessWidget {
 
                                 Row (
                                   children: [
-
+                                    const SizedBox(width: 5),
                                     // sizedBoxWT5,
                                     Consumer<PendingTasksProvider>(
                                       builder: (context, value100, child) {

@@ -59,6 +59,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
               var item=provider.filterEnquiriesList[index];
               return InkWell(
                 onTap: () => runOnce(() async {
+                  print("dsadsdasdasda");
                   showDialog(
                     context: context,
                     barrierDismissible: false,
@@ -152,6 +153,9 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                         provider.weeklyAverageConsumption(customerDetailsModel.customerId);
                         provider.isViewAgreement(false);
                         provider.isViewInvoice(false);
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                        }
 
                         callNext(
                           Salesdetailsscreenforhomescreentabsalescustomers(
