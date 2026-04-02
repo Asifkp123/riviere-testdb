@@ -1658,65 +1658,77 @@ print("hrer reachedddddd calltype= $type");
       notifyListeners();
     }
   }
+  Future<void> _fetchPagesUntil(int targetPage, String callType) async {
+    for (int i = pendingTaskPages.length; i <= targetPage; i++) {
+      await fetchNextActivity(callType);
+
+      if (pendingTaskPages.length <= i ||
+          pendingTaskPages[i].isEmpty) {
+        print("Stopping fetch at page $i");
+        break;
+      }
+    }
+  }
+  bool _isValidPage(int index) {
+    return index < pendingTaskPages.length &&
+        pendingTaskPages[index].isNotEmpty;
+  }
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
     print("Requested pageIndex: $pageIndex");
-    print("Current page count: ${pendingTaskPages.length}");
-    final totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
 
-    // Validate page index
+    final totalPages =
+    (pendingTaskDocCount / pendingTaskPageSize).ceil();
+
+    // ✅ Validate page index (early return instead of throw)
     if (pageIndex < 0 || pageIndex >= totalPages) {
-      print("Invalid page index: $pageIndex, total pages: $totalPages");
+      print("Invalid page index: $pageIndex / $totalPages");
       isLoadingFetchpendingTask = false;
       notifyListeners();
-      throw Exception("Invalid page index: $pageIndex. Total pages: $totalPages");
+      return;
     }
 
-    isLoadingFetchpendingTask = true;
-    notifyListeners();
+    // ✅ Avoid multiple rebuilds
+    if (!isLoadingFetchpendingTask) {
+      isLoadingFetchpendingTask = true;
+      notifyListeners();
+    }
 
     try {
-      // Use cached page if available and not empty
-      if (pageIndex < pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
-        print("Using cached page. Setting current index to $pageIndex");
+      /// ✅ 1. USE CACHE (FAST PATH)
+      if (_isValidPage(pageIndex)) {
+        print("Using cached page: $pageIndex");
+
         pendingTaskCurrentPageIndex = pageIndex;
         processFetchedActivities(pendingTaskPages[pageIndex]);
-        isLoadingFetchpendingTask = false;
-        notifyListeners();
         return;
-      } else if (pageIndex < pendingTaskPages.length) {
-        // Clear only the requested page if it’s empty or invalid
-        print("Clearing invalid or empty page at index $pageIndex");
-        pendingTaskPages[pageIndex] = [];
       }
 
-      // Reset pagination only if fetching from the start
+      /// ✅ 2. RESET ONLY IF FIRST PAGE
       if (pageIndex == 0) {
-        print("Resetting for fetch from start");
+        print("Reset pagination");
+
         pendingTaskPages.clear();
         pendingTaskLastDocument = null;
       }
 
-      // Fetch missing pages up to the requested index
-      for (int i = pendingTaskPages.length; i <= pageIndex; i++) {
-        await fetchNextActivity(callType);
-        if (pendingTaskPages.length <= i || pendingTaskPages[i].isEmpty) {
-          print("Failed to fetch page $i or page is empty");
-          break;
-        }
-      }
+      /// ✅ 3. FETCH ONLY REQUIRED PAGES
+      await _fetchPagesUntil(pageIndex, callType);
 
-      // Check if the requested page is available
-      if (pageIndex < pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
-        print("After fetching, setting current index to $pageIndex");
+      /// ✅ 4. FINAL CHECK
+      if (_isValidPage(pageIndex)) {
+        print("Page ready after fetch: $pageIndex");
+
         pendingTaskCurrentPageIndex = pageIndex;
         processFetchedActivities(pendingTaskPages[pageIndex]);
       } else {
-        print("Page $pageIndex not available or empty. Current page count: ${pendingTaskPages.length}");
+        print("Page not available: $pageIndex");
+
         pendingTaskList.clear();
         filterpendingTaskList.clear();
       }
     } catch (e) {
       print("Error in fetchActivityAtPage: $e");
+
       pendingTaskList.clear();
       filterpendingTaskList.clear();
     } finally {

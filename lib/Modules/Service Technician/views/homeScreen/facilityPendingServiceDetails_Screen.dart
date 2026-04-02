@@ -559,19 +559,24 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Consumer<ServiceTechProvider>(
                 builder: (context, serTech, _) {
+                  final isFullyRejected =
+                      serviceReqPro.isSparePartsFullyRejected;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // ── Mark Damage button ──
                       InkWell(
                         onTap: serTech.selectedSpareParts.isNotEmpty ||
                                 serTech.isSparePartsOpen ||
-                                serviceReqPro.isSparePartsRequested
+                                (serviceReqPro.isSparePartsRequested &&
+                                    !isFullyRejected)
                             ? null
                             : () => serTech.toggleMarkDamage(),
                         child: Opacity(
                           opacity: serTech.selectedSpareParts.isNotEmpty ||
                                   serTech.isSparePartsOpen ||
-                                  serviceReqPro.isSparePartsRequested
+                                  (serviceReqPro.isSparePartsRequested &&
+                                      !isFullyRejected)
                               ? 0.4
                               : 1.0,
                           child: Container(
@@ -581,10 +586,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               color: whiteFAFA,
-                              border: Border.all(
-                                color: black0000,
-                                width: 1,
-                              ),
+                              border: Border.all(color: black0000, width: 1),
                             ),
                             child: const Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -651,10 +653,12 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
               sizedBoxHT10,
               Consumer<ServiceTechProvider>(
                 builder: (context, serTech, _) {
+                  final isFullyRejected =
+                      serviceReqPro.isSparePartsFullyRejected;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // ── Selected chips with qty ──
+                      // ── Selected chips ──
                       if (serTech.selectedSpareParts.isNotEmpty) ...[
                         Wrap(
                           spacing: 6,
@@ -696,13 +700,14 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                       ],
 
+                      // ── Spare Parts button ──
                       InkWell(
                         onTap: serTech.isDamageMarked ||
-                                serviceReqPro.isSparePartsRequested
+                                serviceReqPro.isSparePartsRequested ||
+                                isFullyRejected // ✅ Rejected → disable
                             ? null
                             : () {
                                 serTech.clearSparePartsSearch();
-                                // serTech.resetSparePartsState();
                                 if (serTech.sparePartsList.isEmpty) {
                                   serTech.fetchSpareParts(context);
                                 }
@@ -715,7 +720,8 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                               },
                         child: Opacity(
                           opacity: serTech.isDamageMarked ||
-                                  serviceReqPro.isSparePartsRequested
+                                  serviceReqPro.isSparePartsRequested ||
+                                  isFullyRejected // ✅ Rejected → 0.4
                               ? 0.4
                               : 1.0,
                           child: Container(
@@ -803,7 +809,6 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                       );
                       return;
                     }
-
                     SerTechPro.setDamageSubmitting(true);
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(
@@ -854,129 +859,123 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     return;
                   }
 
-                  // 3. Spare parts logic
-                  if (SerTechPro.selectedSparePartsQty.isNotEmpty) {
-                    // First time requesting
-                    if (!serviceReqPro.isSparePartsRequested) {
-                      callNextReplacement(
-                        ServiceTechnicianHomeScreen(
-                          userName: userName,
-                          userId: userId,
-                          userPhone: userPhone,
-                          userRouteNumber: userRouteNumber,
-                          userRegionId: userRegionId,
-                          userRegion: userRegion,
-                          userDesignation: userDesignation,
-                          userPhoto: userPhoto,
-                        ),
-                        context,
-                      );
-                      await serviceReqPro.requestForSpareParts(
-                        request.serviceRequestId,
-                        eta,
-                        SerTechPro.selectedSpareParts,
-                      );
-                      return;
-                    }
-
-                    // Already requested, check status
-                    final doc = await FirebaseFirestore.instance
-                        .collection('SERVICE_REQUEST')
-                        .doc(request.serviceRequestId)
-                        .get();
-                    final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
-
-                    if (spareStatus == 'Approved') {
-                      if (SerTechPro.hasSparePartsChanged) {
-                        // Case: Approved but user edited something -> Re-request
-                        callNextReplacement(
-                          ServiceTechnicianHomeScreen(
-                            userName: userName,
-                            userId: userId,
-                            userPhone: userPhone,
-                            userRouteNumber: userRouteNumber,
-                            userRegionId: userRegionId,
-                            userRegion: userRegion,
-                            userDesignation: userDesignation,
-                            userPhoto: userPhoto,
-                          ),
-                          context,
-                        );
-                        await serviceReqPro.requestForSpareParts(
-                          request.serviceRequestId,
-                          eta,
-                          SerTechPro.selectedSpareParts,
-                        );
-                        return;
-                      } else {
-                        // ✅ Case: Approved & No changes -> Proceed to Normal Flow (Don't return!)
-                        print(
-                            "Status: Approved. No changes. Moving to In-Progress.");
-                      }
-                    } else {
-                      // Case: Pending or Rejected -> Block
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          backgroundColor: Colors.orange,
-                          content: Text(
-                              'Spare parts request is not yet approved. Please wait.'),
-                        ),
-                      );
-                      return;
-                    }
+                  // 3. Spare parts — first time requesting
+                  if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
+                      !serviceReqPro.isSparePartsRequested) {
+                    callNextReplacement(
+                      ServiceTechnicianHomeScreen(
+                        userName: userName,
+                        userId: userId,
+                        userPhone: userPhone,
+                        userRouteNumber: userRouteNumber,
+                        userRegionId: userRegionId,
+                        userRegion: userRegion,
+                        userDesignation: userDesignation,
+                        userPhoto: userPhoto,
+                      ),
+                      context,
+                    );
+                    await serviceReqPro.requestForSpareParts(
+                      request.serviceRequestId,
+                      eta,
+                      SerTechPro.selectedSpareParts,
+                    );
+                    return;
                   }
-
-                  // 4. Normal update flow (Triggered if no spares OR Spares are Approved & Unchanged)
-                  await serviceReqPro.inProgressRequest(
-                    request.serviceRequestId,
-                    request.serialNumber,
-                    eta,
-                  );
 
                   final db = FirebaseFirestore.instance;
                   final requestDoc = await db
                       .collection("SERVICE_REQUEST")
                       .doc(request.serviceRequestId)
                       .get();
-                  final sparePartsMap = requestDoc.data()?['SPARE_PARTS_MAP']
-                          as Map<String, dynamic>? ??
-                      {};
 
-                  if (sparePartsMap.isNotEmpty) {
-                    for (final entry in sparePartsMap.entries) {
-                      final productId = entry.key;
-                      final partData = entry.value as Map<String, dynamic>;
+                  final sparePartsList = requestDoc.data()?['SPARE_PARTS_LIST']
+                          as List<dynamic>? ??
+                      [];
+
+                  print(
+                      "🔍 Total spare parts in list: ${sparePartsList.length}");
+
+                  if (sparePartsList.isNotEmpty) {
+                    final updatedList = <Map<String, dynamic>>[];
+
+                    for (final item in sparePartsList) {
+                      final partData = Map<String, dynamic>.from(item as Map);
+                      final productId = partData['PRODUCT_ID'] as String? ?? '';
                       final productName =
                           partData['PRODUCT_NAME'] as String? ?? '';
                       final qty = partData['REQUESTED_QUANTITY'] as int? ?? 0;
+                      final status = partData['SPARE_STATUS'] as String? ?? '';
 
-                      final sparePartDoc = await db
-                          .collection("SERVICE_REQUEST")
-                          .doc(request.serviceRequestId)
-                          .collection("SPARE_PARTS")
-                          .doc(productId)
-                          .get();
-
-                      if (sparePartDoc.exists) {
-                        final spareSaleId =
-                            DateTime.now().millisecondsSinceEpoch.toString();
-                        await db
+                      if (status == 'Approved' &&
+                          productId.isNotEmpty &&
+                          qty > 0) {
+                        final sparePartDoc = await db
                             .collection("SERVICE_REQUEST")
                             .doc(request.serviceRequestId)
                             .collection("SPARE_PARTS")
                             .doc(productId)
-                            .collection("SPARE_SALE")
-                            .doc(spareSaleId)
-                            .set({
-                          "PRODUCT_ID": productId,
-                          "PRODUCT_NAME": productName,
-                          "QUANTITY": qty,
-                          "TIMESTAMP": FieldValue.serverTimestamp(),
-                        });
+                            .get();
+
+                        if (sparePartDoc.exists) {
+                          final spareSaleId =
+                              DateTime.now().millisecondsSinceEpoch.toString();
+                          await db
+                              .collection("SERVICE_REQUEST")
+                              .doc(request.serviceRequestId)
+                              .collection("SPARE_PARTS")
+                              .doc(productId)
+                              .collection("SPARE_SALE")
+                              .doc(spareSaleId) // ✅ auto ID
+                              .set({
+                            "PRODUCT_ID": productId,
+                            "PRODUCT_NAME": productName,
+                            "QUANTITY": qty,
+                            "CREATED_AT": FieldValue.serverTimestamp(),
+                          });
+                          print("✅ SPARE_SALE added: $productName x$qty");
+                          partData['SPARE_STATUS'] = 'Used';
+                        } else {
+                          print("❌ SPARE_PARTS doc not found: $productId");
+                        }
+                      } else {
+                        print("⏭️ Skipping ($status): $productId");
                       }
+
+                      updatedList.add(partData);
                     }
+
+                    await db
+                        .collection("SERVICE_REQUEST")
+                        .doc(request.serviceRequestId)
+                        .update({'SPARE_PARTS_LIST': updatedList});
+
+                    print("✅ SPARE_PARTS_LIST updated");
+                  } else {
+                    print("ℹ️ No spare parts — skipping");
                   }
 
+                  await serviceReqPro.inProgressRequest(
+                    request.serviceRequestId,
+                    request.serialNumber,
+                    eta,
+                  );
+
+                  if (context.mounted) {
+                    callNextReplacement(
+                      ServiceTechnicianHomeScreen(
+                        userName: userName,
+                        userId: userId,
+                        userPhone: userPhone,
+                        userRouteNumber: userRouteNumber,
+                        userRegionId: userRegionId,
+                        userRegion: userRegion,
+                        userDesignation: userDesignation,
+                        userPhoto: userPhoto,
+                      ),
+                      context,
+                    );
+                  }
                   finish(context);
                 },
                 child: Container(
