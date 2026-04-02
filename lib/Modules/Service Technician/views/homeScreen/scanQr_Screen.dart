@@ -322,7 +322,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                             // ✅ 1. First fetch spare parts product list
                             await serviceTechPro.fetchSpareParts(context);
 
-                            // ✅ 2. Then load saved quantities — now filteredSparePartsList ready aanu
+                            // ✅ 2. Then load saved quantities
                             await serviceTechPro.loadSavedSpareParts(
                                 widget.request.serviceRequestId);
 
@@ -330,7 +330,6 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                 "📦 selectedSparePartsQty: ${serviceTechPro.selectedSparePartsQty}");
 
                             // ✅ SPARE_STATUS fetch
-
                             final spareStatus = await FirebaseFirestore.instance
                                 .collection('SERVICE_REQUEST')
                                 .doc(widget.request.serviceRequestId)
@@ -346,6 +345,19 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                             }
                             serviceReqPro.setSparePartsApproved(
                                 spareStatus == 'Approved');
+                            serviceReqPro.setSparePartsRejected(
+                                spareStatus == 'Rejected'); // ✅
+
+                            if (spareStatus == 'Pending') {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  backgroundColor: Colors.orange,
+                                  content: Text(
+                                      'Spare parts request is pending approval.'),
+                                ),
+                              );
+                              return;
+                            }
 
                             bool serialNumber =
                                 serviceReqPro.isProductSerialNumberEqual(

@@ -314,10 +314,14 @@ class IssueListScreen extends StatelessWidget {
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
 
+                          // ✅ State reset ആദ്യം
+                          serviceReqPro.setIsSparePartsRequested(false);
+                          serviceReqPro.setSparePartsApproved(false);
+                          serviceReqPro.setSparePartsRejected(false);
+
                           // ✅ Load saved quantities
                           await servTech
                               .loadSavedSpareParts(request.serviceRequestId);
-
                           print(
                               "📦 selectedSparePartsQty: ${servTech.selectedSparePartsQty}");
 
@@ -336,15 +340,15 @@ class IssueListScreen extends StatelessWidget {
                           }
                           serviceReqPro
                               .setSparePartsApproved(spareStatus == 'Approved');
+                          serviceReqPro
+                              .setSparePartsRejected(spareStatus == 'Rejected');
 
-                          final isBlocked = spareStatus == 'Pending' ||
-                              spareStatus == 'Rejected';
-
-                          if (isBlocked) {
+                          if (spareStatus == 'Pending') {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
+                              const SnackBar(
+                                backgroundColor: Colors.orange,
                                 content: Text(
-                                    'Spare parts $spareStatus. Cannot proceed.'),
+                                    'Spare parts request is pending approval.'),
                               ),
                             );
                             return;
@@ -360,7 +364,10 @@ class IssueListScreen extends StatelessWidget {
                             ),
                           ).then((_) {
                             if (context.mounted) {
-                              // context.read<ServiceTechProvider>().resetSparePartsState();
+                              // reset when coming back
+                              serviceReqPro.setIsSparePartsRequested(false);
+                              serviceReqPro.setSparePartsApproved(false);
+                              serviceReqPro.setSparePartsRejected(false);
                             }
                           });
 
