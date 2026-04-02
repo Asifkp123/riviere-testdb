@@ -2727,6 +2727,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                           availableStock) {
                                                         item.salesCount =
                                                             newCount;
+                                                        if(item.salesCount >0) {
+                                                          item.isSelected = true;
+                                                        }
                                                         salesmanPro
                                                             .salesDetailsGrandTotalSum(
                                                                 widget

@@ -135,7 +135,7 @@ class CalendarDateTextFieldWidget extends StatelessWidget {
           decoration: InputDecoration(
             constraints: const BoxConstraints(
               minHeight: 30,
-              maxHeight: 43,
+              maxHeight: 46,
             ),
             fillColor: whiteFFFF,
             filled: true,
