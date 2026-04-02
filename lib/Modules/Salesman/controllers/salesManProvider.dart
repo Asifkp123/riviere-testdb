@@ -8097,6 +8097,8 @@ class SalesManProvider extends ChangeNotifier {
       String fromWhere,
       String phoneOrderId)
   async {
+    print(salesMap as  Map<String, dynamic>);
+    print("salesMap as  Map<String, dynamic>");
     Map<String, dynamic> productsMap = {};
     var selectedPetBottles = petBottlesWithTissueList
         .where((e) => e.salesCount > 0)
@@ -8131,7 +8133,7 @@ class SalesManProvider extends ChangeNotifier {
         'PRICE': 0,
         'FOC': product.focCount,
         'FOC_QUANTITY': product.focCount,
-        'QUANTITY': product.focCount,
+        'QUANTITY': product.salesCount,
         'PLAN': product.plans,
         'CATEGORY': product.productCategory,
         'PRODUCT_VAT_AMOUNT_TOTAL': 0,
