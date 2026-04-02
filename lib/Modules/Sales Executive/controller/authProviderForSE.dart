@@ -639,7 +639,7 @@ userAuthorizedForSE(phoneNumber, context);
                        authProviderForSalesMan.fixedOtpChecking();
                        salesManProvider.getAllProducts();
       salesExecutiveProvider.  checkTodayClosingData();
-    // getAllProducts(),
+    salesExecutiveProvider.getAllProducts();
     salesExecutiveProvider. fetchSuppliers();
     salesExecutiveProvider.  fetchAllProductForFilter();
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);

@@ -148,7 +148,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
         ),
         Consumer<SalesExecutiveProvider>(
           builder: (context12, saleExPro, child) {
-            return saleExPro.approveFilterStockTransferList.isNotEmpty&&saleExPro.executiveCouponApprovedList.isNotEmpty?
+            return (saleExPro.approveFilterStockTransferList.isNotEmpty || saleExPro.executiveCouponApprovedList.isNotEmpty) ?
               ListView.builder(
               shrinkWrap: true,
               physics: const ScrollPhysics(),

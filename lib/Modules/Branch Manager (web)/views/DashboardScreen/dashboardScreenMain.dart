@@ -256,17 +256,15 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
-       await branchProvider.setSettlementFromDate(formatted);
+        branchProvider.resetAndFetchPendingTaskProvider();
         hcDash.fetchSettlementCountForDateForCash(firstDate, endDate, widget.regionId,'');
-
-        branchProvider.fetchInitialSettlementsReport(
-            regionId: userRegion,
-            cashierQuery: branchProvider.searchController.text,
-            fromDate:branchProvider.settlementFromDate,
-            toDate:branchProvider.settlementToDate,
-            routeNumber: ''
-        );
+        // branchProvider.fetchInitialSettlementsReport(
+        //     regionId: userRegion,
+        //     cashierQuery: branchProvider.searchController.text,
+        //     fromDate:branchProvider.settlementFromDate,
+        //     toDate:branchProvider.settlementToDate,
+        //     routeNumber: ''
+        // );
         break;
       case 23:
         DateTime day = DateTime.now();

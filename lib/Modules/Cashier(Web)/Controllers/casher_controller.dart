@@ -8004,18 +8004,27 @@ selectedReportStaff = 'All';
     int penaltyCount,
     double receivedAmount,
     DateTime now,
-  ) async {
+  )
+  async {
     try {
       notifyLoader(true);
       print("Adding daily settlement for staff ID: $searchStaffId");
-      final currentDate = DateFormat('dd/MM/yyyy').format(now);
-      final currentTime = DateFormat('hh:mm a').format(now);
-      final millisEpoch = now.millisecondsSinceEpoch.toString();
+      final DateTime actualNow = DateTime.now();
 
-      DateTime day = now;
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+      final DateTime settlementDateTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        actualNow.hour,
+        actualNow.minute,
+        actualNow.second,
+      );
+      DateTime firstDate = DateTime(settlementDateTime.year, settlementDateTime.month, settlementDateTime.day);
+      DateTime endDate = DateTime(settlementDateTime.year, settlementDateTime.month, settlementDateTime.day, 23, 59, 59, 999);
+
+      final currentDate = DateFormat('dd/MM/yyyy').format(settlementDateTime);
+      final currentTime = DateFormat('hh:mm a').format(settlementDateTime);
+      final millisEpoch = settlementDateTime.millisecondsSinceEpoch.toString();
 
       final prefs = await SharedPreferences.getInstance();
       final cashierName = prefs.getString('userName') ?? "Unknown";
@@ -8033,8 +8042,8 @@ selectedReportStaff = 'All';
         'REGION': item.region,
         'REGION_ID': item.regionId,
         'SEARCH_TYPE': item.searchType,
-        'ADDED_DATE': now,
-        'ADDED_BY_DATE': now,
+        'ADDED_DATE': settlementDateTime,
+        'ADDED_BY_DATE': settlementDateTime,
         'DATE': currentDate,
         'ADDED_TIME': currentTime,
         'CASHIER': cashierName,
@@ -8068,7 +8077,7 @@ selectedReportStaff = 'All';
         'SALES_BY_CARD': salesByCard,
         'SALES_BY_CARD_COUNT': salesByCardCount,
         'TOTAL_SALES_AMOUNT': totalSalesAmount,
-        'CREATED_AT': now,
+        'CREATED_AT': settlementDateTime,
         'STATUS': 'Closed',
         'CREDIT_CUSTOMER_COUNT': totalCreditCustomerCount,
         'CREDIT_CUSTOMER_AMOUNT': totalCreditCustomerAmount,
@@ -8097,7 +8106,7 @@ selectedReportStaff = 'All';
             searchStaffId);
       }
 
-      final docId = searchStaffId;
+      final docId =  DateTime.now().millisecondsSinceEpoch.toString();
       await db.collection('CASHIER_SETTLEMENT').doc(docId).set(baseData);
 
       if (salesPendingAmount > 0) {
@@ -8116,9 +8125,9 @@ selectedReportStaff = 'All';
         staffId: searchStaffId,
         cashierId: cashierId,
         cashierName: cashierName,
-        settlementDate: now,
+        settlementDate: settlementDateTime,
       );
-      await fetchSettlementDetails(searchStaffId, now);
+      await fetchSettlementDetails(searchStaffId, settlementDateTime);
       checkSettlementStatus(searchStaffId, firstDate, endDate);
       receiveAmountCt.clear();
 
