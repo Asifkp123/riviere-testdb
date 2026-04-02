@@ -2400,6 +2400,7 @@ class SalesManProvider extends ChangeNotifier {
           "⚡ INCREMENT SALE - maxSale will be: activeDsr=$activeDsr + focBottles=$focBottles - returnQty=${fiveGallonReturnQuantity}");
       print(
           "🔴 LOST CHECK - lostFocQuantity=$lostFocQuantity, fiveGallonLostFacility=$fiveGallonLostFacility, lostDepositQuantity=$lostDepositQuantity, activeDsr=$activeDsr, focBottles=$focBottles, effectiveMax=${activeDsr + focBottles - lostFocQuantity}, agreements=$agreements");
+      print("🟢 INCREMENT VARS - extraQty=$extraQty, maxSale=$maxSale, totalSold=$totalSold, stockCount=$stockCount, enteredDsrQty=$enteredDsrQty");
       // -------------------------------
       // 🚀 MAIN LOGIC
       // -------------------------------
@@ -2472,7 +2473,7 @@ class SalesManProvider extends ChangeNotifier {
         incremented = true;
       } else if (agreements.isEmpty) {
         // Try DSR first
-        if (dsrSaleCount < activeDsr && totalSold < stockCount) {
+        if (dsrSaleCount < activeDsr + extraQty && totalSold < stockCount) {
           dsrSaleCount++;
           dsrReturnCount++;
           incremented = true;
@@ -2862,7 +2863,8 @@ class SalesManProvider extends ChangeNotifier {
     String productID,
     CustomerDetailsModel customerData,
     BuildContext context,
-  ) async {
+  )
+  async {
     // 🔒 Prevent multiple calls while loading
     if (isDecrementSaleLoading) return;
 
@@ -2906,7 +2908,7 @@ class SalesManProvider extends ChangeNotifier {
         if (dsrReturnCount > 0) {
           dsrReturnCount--;
         }
-
+        print("🔴 DECREMENT DONE - dsrSaleCount=$dsrSaleCount, dsrReturnCount=$dsrReturnCount, soldFocBottles=$soldFocBottles, extraQty=$extraQty, agreements=$agreements");
         // 🔥 Clear coupons whenever bottle count changes
         if (selectedCoupons.isNotEmpty) {
           selectedCoupons.clear(); // Remove all selected coupons
