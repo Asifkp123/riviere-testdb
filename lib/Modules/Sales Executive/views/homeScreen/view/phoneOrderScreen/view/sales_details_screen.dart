@@ -3119,7 +3119,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         ),
                                         Text_Widget(
                                           text:
-                                              "${item.price * item.salesCount} AED",
+                                              "${(item.price * item.salesCount).toStringAsFixed(2)} AED",
                                           fontSize: font16,
                                           fontweight: wt600,
                                           color: blue3F9D,
@@ -4459,7 +4459,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                      ),
                                                      Text_Widget(
                                                        text:
-                                                           '${item.price * item.salesCount} AED',
+                                                           '${(item.price * item.salesCount).toStringAsFixed(2)} AED',
                                                        fontSize: font13,
                                                      )
                                                    ],
