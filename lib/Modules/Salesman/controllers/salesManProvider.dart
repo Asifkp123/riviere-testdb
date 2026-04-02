@@ -2358,7 +2358,8 @@ class SalesManProvider extends ChangeNotifier {
     dynamic agreementInput,
     CustomerDetailsModel customerData,
     BuildContext context,
-  ) async {
+  )
+  async {
     if (isIncrementSaleLoading) return;
     isIncrementSaleLoading = true;
 
