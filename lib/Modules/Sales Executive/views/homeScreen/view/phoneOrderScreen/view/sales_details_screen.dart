@@ -808,66 +808,32 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                           final int diff = newCount - prevCount;
 
-                                          print(
-                                              "🟢 TEXT_FIELD - newCount=$newCount, prevCount=$prevCount, diff=$diff, dsrReturnCount=${salesManPro.dsrReturnCount}, soldFocBottles=${salesManPro.soldFocBottles}, fiveGallonReturnFoc=${salesManPro.fiveGallonReturnFoc}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
                                           if (diff > 0) {
-                                            // ─────────────────────────────────────────
-                                            // ➕ INCREMENT
-                                            // ─────────────────────────────────────────
-                                            for (int i = 0; i < diff; i++) {
-                                              print(
-                                                  "🟢 LOOP i=$i - dsrSaleCount=${salesManPro.dsrSaleCount}, soldFocBottles=${salesManPro.soldFocBottles}, dsrReturnCount=${salesManPro.dsrReturnCount}, fiveGallonReturnQuantity=${salesManPro.fiveGallonReturnQuantity}, fiveGallonReturnFacility=${salesManPro.fiveGallonReturnFacility}");
-                                              int extraQuantity = salesManPro.extraFiveGallonFacilityQty +  salesManPro.extraFiveGallonDepositQty;
-                                             if(extraQuantity == 0){
-                                               if (salesManPro.dsrSaleCount >=
-                                                  maxDsr) {
-                                                showWarningSnackBar(context,
-                                                    '⚠️ You can return up to $maxDsr bottles only');
-                                                break;
-                                              }
-                                               }
-                                              if (salesManPro.dsrSaleCount +
-                                                      salesManPro
-                                                          .soldFocBottles >=
-                                                  stockCount) {
-                                                showWarningSnackBar(context,
-                                                    '⚠️ Only $stockCount items available in stock');
-                                                break;
-                                              }
-                                              await salesManPro.incrementSale(
-                                                widget.customerData.dsrBottles,
-                                                widget.customerData
-                                                    .approvedFocBottles,
-                                                stockId,
-                                                productId,
-                                                salesManPro
-                                                    .selectedSaleAgreements,
-                                                widget.customerData,
-                                                context,
-                                              );
-                                            }
+                                            // ✅ One call, handles all increments internally
+                                            await salesManPro.bulkIncrementSale(
+                                              diff,
+                                              widget.customerData.dsrBottles,
+                                              widget.customerData.approvedFocBottles,
+                                              stockId,
+                                              productId,
+                                              salesManPro.selectedSaleAgreements,
+                                              widget.customerData,
+                                              context,
+                                            );
                                           } else {
-                                            // ─────────────────────────────────────────
-                                            // ➖ DECREMENT (newCount > 0 here, partial decrement only)
-                                            // ─────────────────────────────────────────
-                                            for (int i = 0;
-                                                i < diff.abs();
-                                                i++) {
-                                              if (salesManPro.dsrReturnCount <=
-                                                  0) break;
-                                              await salesManPro.decrementSale(
-                                                widget.customerData.dsrBottles,
-                                                widget.customerData
-                                                    .approvedFocBottles,
-                                                salesManPro
-                                                    .selectedSaleAgreements,
-                                                stockId,
-                                                productId,
-                                                widget.customerData,
-                                                context,
-                                              );
-                                            }
+                                            // ✅ One call, handles all decrements internally
+                                            await salesManPro.bulkDecrementSale(
+                                              diff.abs(),
+                                              widget.customerData.dsrBottles,
+                                              widget.customerData.approvedFocBottles,
+                                              salesManPro.selectedSaleAgreements,
+                                              stockId,
+                                              productId,
+                                              widget.customerData,
+                                              context,
+                                            );
                                           }
+
 
                                           // ✅ Always restore field to dsrReturnCount only
                                           // Never use soldFocBottles here — FOC has its own separate field
@@ -3124,7 +3090,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         ),
                                         Text_Widget(
                                           text:
-                                              "${item.price * item.salesCount} AED",
+                                              "${(item.price * item.salesCount).toStringAsFixed(2)} AED",
                                           fontSize: font16,
                                           fontweight: wt600,
                                           color: blue3F9D,
@@ -4465,7 +4431,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                      ),
                                                      Text_Widget(
                                                        text:
-                                                           '${item.price * item.salesCount} AED',
+                                                           '${(item.price * item.salesCount).toStringAsFixed(2)} AED',
                                                        fontSize: font13,
                                                      )
                                                    ],

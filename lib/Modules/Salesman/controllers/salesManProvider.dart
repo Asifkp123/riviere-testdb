@@ -2534,6 +2534,185 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> bulkIncrementSale(
+      int count,
+      int activeDsr,
+      int focBottles,
+      String routeID,
+      String productID,
+      dynamic agreementInput,
+      CustomerDetailsModel customerData,
+      BuildContext context,
+      ) async {
+    if (isIncrementSaleLoading) return;
+    isIncrementSaleLoading = true;
+
+    try {
+      final int stockCount = await getStockCount(routeID, productID);
+      if (stockCount <= 0) {
+        showWarningSnackBar(context, '❌ Stock not available');
+        return;
+      }
+
+      final List<AgreementType> agreements = agreementInput is AgreementType
+          ? [agreementInput]
+          : List<AgreementType>.from(agreementInput);
+
+      for (int i = 0; i < count; i++) {
+        // ── same logic as incrementSale but NO notifyListeners / NO loading flag ──
+
+        numberOfCoupons = 0;
+
+        int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+        int lostQty = lostDepositQuantity;
+        int returnQty = fiveGallonReturnQuantity - fiveGallonReturnFoc;
+        if (returnQty < 0) returnQty = 0;
+        int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
+        int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
+        if (maxSale < 0) maxSale = 0;
+        int totalSold = dsrSaleCount + soldFocBottles;
+
+        if (totalSold >= stockCount) {
+          showWarningSnackBar(context, '⚠️ Only $stockCount items in stock');
+          break;
+        }
+
+        bool incremented = false;
+
+        if (agreements.contains(AgreementType.extra)) {
+          if (enteredDsrQty < maxSale - extraQty) {
+            if (enteredDsrQty >= activeDsr) {
+              setSoldFocCount(customerData);
+            } else {
+              dsrSaleCount++;
+            }
+            if (enteredDsrQty < activeDsr + focBottles) dsrReturnCount++;
+            incremented = true;
+          }
+        } else if (agreements.contains(AgreementType.lost)) {
+          final int totalLost = fiveGallonLostFacility + lostFocQuantity;
+          final int effectiveMaxLost = activeDsr + focBottles - totalLost;
+          if (effectiveMaxLost <= 0) {
+            showWarningSnackBar(context, '⚠️ All bottles marked as lost.');
+            break;
+          }
+          if (totalSold >= effectiveMaxLost) {
+            showWarningSnackBar(context, '⚠️ Cannot increment — bottles marked as lost.');
+            break;
+          }
+          final int effectiveDsr = activeDsr - fiveGallonLostFacility;
+          if (dsrReturnCount < effectiveDsr) {
+            dsrSaleCount++;
+            dsrReturnCount++;
+          } else if (soldFocBottles < focBottles - lostFocQuantity) {
+            soldFocBottles++;
+            focSelectedCountCT.text = soldFocBottles.toString();
+          }
+          incremented = true;
+        } else if (agreements.contains(AgreementType.returnAgreement)) {
+          final int currentTotal = dsrReturnCount + soldFocBottles;
+          final int totalReturnMax = activeDsr + focBottles;
+          if (currentTotal < totalReturnMax) {
+            if (dsrReturnCount < activeDsr + fiveGallonReturnFoc) {
+              dsrReturnCount++;
+              if (dsrSaleCount < activeDsr) dsrSaleCount++;
+            } else if (soldFocBottles < focBottles - fiveGallonReturnFoc) {
+              soldFocBottles++;
+              focSelectedCountCT.text = soldFocBottles.toString();
+            }
+          }
+          incremented = true;
+        } else if (agreements.isEmpty) {
+          if (dsrSaleCount < activeDsr && totalSold < stockCount) {
+            dsrSaleCount++;
+            dsrReturnCount++;
+            incremented = true;
+          } else if (dsrSaleCount >= activeDsr &&
+              soldFocBottles < focBottles &&
+              totalSold < stockCount) {
+            soldFocBottles++;
+            focSelectedCountCT.text = soldFocBottles.toString();
+            incremented = true;
+          } else {
+            showWarningSnackBar(context, '⚠️ Cannot increment — check limits');
+            break;
+          }
+        }
+
+        if (!incremented) break;
+      }
+
+      // ✅ Coupon reset once after all increments
+      if (selectedCoupons.isNotEmpty) {
+        selectedCoupons.clear();
+        paymentControllers["Coupon"]?.clear();
+        errorText3 = null;
+        showWarningSnackBar(context, "Coupons cleared because bottle count increased");
+      }
+
+      // ✅ Single UI update after all iterations complete
+      returnDsrCt.text = dsrReturnCount.toString();
+      updateReturnDsrAndFocController(customerData);
+      selectedPaymentTypes.clear();
+      salesDetailsGrandTotalSum(customerData);
+
+    } finally {
+      isIncrementSaleLoading = false;
+      notifyListeners(); // ✅ Called ONCE at the very end
+    }
+  }
+
+
+  Future<void> bulkDecrementSale(
+      int count,
+      int activeDsr,
+      int focBottles,
+      dynamic agreementInput,
+      String routeID,
+      String productID,
+      CustomerDetailsModel customerData,
+      BuildContext context,
+      ) async {
+    if (isDecrementSaleLoading) return;
+    isDecrementSaleLoading = true;
+
+    try {
+      numberOfCoupons = 0;
+
+      for (int i = 0; i < count; i++) {
+        if (dsrSaleCount == 0 && soldFocBottles == 0) break;
+
+        if (dsrSaleCount > 0) {
+          dsrSaleCount--;
+          if (dsrReturnCount > 0) dsrReturnCount--;
+        } else if (dsrReturnCount > 0) {
+          dsrReturnCount--;
+        } else {
+          break;
+        }
+      }
+
+      // ✅ Coupon reset once
+      if (selectedCoupons.isNotEmpty) {
+        selectedCoupons.clear();
+        paymentControllers["Coupon"]?.clear();
+        numberOfCoupons = 0;
+        showWarningSnackBar(context, "🚫 Coupons cleared because bottle count changed");
+      }
+
+      // ✅ Single UI update
+      returnDsrCt.text = dsrReturnCount.toString();
+      updateReturnDsrAndFocController(customerData);
+      selectedPaymentTypes.clear();
+      salesDetailsGrandTotalSum(customerData);
+
+    } finally {
+      isDecrementSaleLoading = false;
+      notifyListeners(); // ✅ Called ONCE
+    }
+  }
+
+
   void setSoldFocCount(CustomerDetailsModel customerData) {
     final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
     soldFocBottles = foc;
@@ -12475,7 +12654,9 @@ class SalesManProvider extends ChangeNotifier {
             ((productData['FOC'] is int)
                 ? productData['FOC']
                 : (productData['FOC'] as num?)?.toInt() ?? 0);
-
+print(quantity);
+print(productData['QUANTITY']);
+print("this are counts");
             // if (productId.isNotEmpty && agreementType.isNotEmpty) {
             //   allBillProducts[productId] = agreementType;
 
@@ -12502,6 +12683,8 @@ class SalesManProvider extends ChangeNotifier {
                   }
                   break;
                 case "EXTRA":
+                case "FOC":
+
                 case "NIL":
                 case "NEW":
                   productSalesMap[targetProductId] = currentSales + quantity;
