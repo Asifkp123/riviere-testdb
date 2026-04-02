@@ -763,10 +763,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                           // 🔹 DSR-only max (Return field only tracks DSR returns)
                                           // final int maxDsr = widget.customerData.dsrBottles;
-                                          final int maxDsr =
-                                              widget.customerData.dsrBottles +
-                                                  widget.customerData
-                                                      .approvedFocBottles;
+                                          // final int maxDsr =
+                                          //     widget.customerData.dsrBottles +
+                                          //         widget.customerData
+                                          //             .approvedFocBottles;
+                                          final int maxDsr = widget.customerData.dsrBottles +
+                                              widget.customerData.approvedFocBottles +
+                                              salesManPro.extraFiveGallonDepositQty +
+                                              salesManPro.extraFiveGallonFacilityQty;
                                           if (newCount > maxDsr) {
                                             showWarningSnackBar(context,
                                                 '⚠️ You can return up to $maxDsr bottles only');
@@ -927,10 +931,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           );
 
                                           // 🔹 Calculate max return possible (DSR + FOC in parallel)
-                                          final int maxPossible =
-                                              widget.customerData.dsrBottles +
-                                                  widget.customerData
-                                                      .approvedFocBottles;
+                                          // final int maxPossible = widget.customerData.dsrBottles + widget.customerData.approvedFocBottles;
+                                          final int maxPossible = widget.customerData.dsrBottles +
+                                              widget.customerData.approvedFocBottles +
+                                              salesManPro.extraFiveGallonDepositQty +
+                                              salesManPro.extraFiveGallonFacilityQty;
                                           print(maxPossible);
 
                                           // 🔹 Re-check current count AFTER async operations (SECOND CHECK - prevents race condition)
@@ -3751,8 +3756,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     Consumer<SalesManProvider>(
                       builder: (context56, salesmanPro, child) {
                         // print("creditCustomer Value: ${customerData.approvedCreditCustomer} ${salesmanPro.salesDetailsGrandTotal}");
-                        return salesmanPro.salesDetailsGrandTotal > 0
-                            ?
+                        return
+                          // salesmanPro.salesDetailsGrandTotal > 0
+                          //   ?
                             // customerData.isCreditCustomer!="YES"?
                             // salesmanPro.salesDetailsGrandTotal >0 || count>0 ?
                             Container(
@@ -4189,8 +4195,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     ],
                                   ),
                                 ),
-                              )
-                            : const SizedBox();
+                              );
+                            // : const SizedBox();
                         // :emptySizedBox;
                       },
                     ),
