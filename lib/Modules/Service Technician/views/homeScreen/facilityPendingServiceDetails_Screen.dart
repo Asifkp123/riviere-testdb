@@ -1020,6 +1020,31 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                   }
 
                   // 3. Spare parts — first time requesting
+
+                  final amountText =
+                      serviceReqPro.serviceAmountController.text.trim();
+                  final descText =
+                      serviceReqPro.serviceDescriptionController.text.trim();
+
+                  if (amountText.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        backgroundColor: Colors.red,
+                        content: Text('Please enter service amount'),
+                      ),
+                    );
+                    return;
+                  }
+                  if (descText.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        backgroundColor: Colors.red,
+                        content: Text('Please enter service description'),
+                      ),
+                    );
+                    return;
+                  }
+
                   if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
                       !serviceReqPro.isSparePartsRequested) {
                     callNextReplacement(
@@ -1108,14 +1133,21 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     print("ℹ️ No spare parts — skipping");
                   }
 
-                  final amountText =
-                      serviceReqPro.serviceAmountController.text.trim();
                   if (amountText.isEmpty &&
                       !serviceReqPro.isSparePartsFullyRejected) {
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                       backgroundColor: Colors.red,
                       content: Text('Please enter service amount'),
                     ));
+                    return;
+                  }
+                  if (descText.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        backgroundColor: Colors.red,
+                        content: Text('Please enter service description'),
+                      ),
+                    );
                     return;
                   }
 

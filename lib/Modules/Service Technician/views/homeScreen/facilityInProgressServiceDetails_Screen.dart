@@ -1636,6 +1636,35 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                         }
 
                         // Case 1: New spare parts request
+                        final amountText =
+                            serviceReqPro.serviceAmountController.text.trim();
+                        final descText = serviceReqPro
+                            .serviceDescriptionController.text
+                            .trim();
+
+                        if (amountText.isEmpty &&
+                            !serviceReqPro.isSparePartsFullyRejected) {
+                          serTechPro
+                              .setSendRequestLoading(false); // ✅ loader OFF
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(const SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text('Please enter service amount'),
+                          ));
+                          return;
+                        }
+
+                        if (descText.isEmpty &&
+                            !serviceReqPro.isSparePartsFullyRejected) {
+                          serTechPro
+                              .setSendRequestLoading(false); // ✅ loader OFF
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(const SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text('Please enter service description'),
+                          ));
+                          return;
+                        }
                         if (serTechPro.selectedSparePartsQty.isNotEmpty &&
                             !serviceReqPro.isSparePartsRequested &&
                             !serviceReqPro.isSparePartsApproved) {
@@ -1766,13 +1795,10 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                         final description =
                             provider.serviceDescriptionController.text.trim();
 
-// ✅ Validate amount
-                        final amountText =
-                            serviceReqPro.serviceAmountController.text.trim();
-
-// ✅ Only validate amount if spare parts NOT rejected
                         if (amountText.isEmpty &&
                             !serviceReqPro.isSparePartsFullyRejected) {
+                          serTechPro
+                              .setSendRequestLoading(false); // ✅ loader OFF
                           ScaffoldMessenger.of(context)
                               .showSnackBar(const SnackBar(
                             backgroundColor: Colors.red,
@@ -1781,6 +1807,17 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           return;
                         }
 
+                        if (descText.isEmpty &&
+                            !serviceReqPro.isSparePartsFullyRejected) {
+                          serTechPro
+                              .setSendRequestLoading(false); // ✅ loader OFF
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(const SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text('Please enter service description'),
+                          ));
+                          return;
+                        }
                         provider.servicedRequest(
                           request.serviceRequestId,
                           request.serialNumber,

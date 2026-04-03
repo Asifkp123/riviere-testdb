@@ -3440,7 +3440,30 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   content: Text('Invalid date/time format')));
                           return;
                         }
+                        final amountText =
+                            serviceReqPro.serviceAmountController.text.trim();
+                        final descText = serviceReqPro
+                            .serviceDescriptionController.text
+                            .trim();
 
+                        if (amountText.isEmpty &&
+                            !serviceReqPro.isSparePartsFullyRejected) {
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(const SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text('Please enter service amount'),
+                          ));
+                          return;
+                        }
+                        if (descText.isEmpty &&
+                            !serviceReqPro.isSparePartsFullyRejected) {
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(const SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text('Please enter service description'),
+                          ));
+                          return;
+                        }
                         if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
                             !serviceReqPro.isSparePartsRequested &&
                             !serviceReqPro.isSparePartsApproved) {
@@ -3524,27 +3547,26 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         }
 
                         SerTechPro.setSendRequestLoading(true);
-                        await processSpareSales();
-
-                        final amountText =
-                            serviceReqPro.serviceAmountController.text.trim();
-
-// ✅ Only validate amount if spare parts NOT rejected
-                        if (amountText.isEmpty &&
-                            !serviceReqPro.isSparePartsFullyRejected) {
-                          SerTechPro.setSendRequestLoading(false);
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(const SnackBar(
-                            backgroundColor: Colors.red,
-                            content: Text('Please enter service amount'),
-                          ));
-                          return;
-                        }
-                        await serviceReqPro.inProgressRequest(
+                        try {
+                          await processSpareSales();
+                          await serviceReqPro.inProgressRequest(
                             request.serviceRequestId,
                             request.serialNumber,
-                            eta);
-                        SerTechPro.setSendRequestLoading(false);
+                            eta,
+                          );
+                          serviceReqPro.serviceAmountController.clear();
+                          serviceReqPro.serviceDescriptionController.clear();
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              backgroundColor: Colors.red,
+                              content: Text('Something went wrong. Try again.'),
+                            ));
+                          }
+                        } finally {
+                          SerTechPro.setSendRequestLoading(
+                              false); // ✅ Always OFF
+                        }
                         serviceReqPro.serviceAmountController.clear();
                         serviceReqPro.serviceDescriptionController.clear();
 
