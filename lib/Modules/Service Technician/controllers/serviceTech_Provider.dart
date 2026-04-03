@@ -633,6 +633,13 @@ class ServiceTechProvider with ChangeNotifier {
   Future<void> loadSavedSpareParts(String serviceRequestId) async {
     try {
       print("🔄 loadSavedSpareParts CALLED for: $serviceRequestId");
+
+      // ✅ Always clear first
+      _selectedSparePartsQty = {};
+      _savedSparePartsMap = {};
+      // _selectedSpareParts.clear();
+      notifyListeners();
+
       final doc = await FirebaseFirestore.instance
           .collection('SERVICE_REQUEST')
           .doc(serviceRequestId)
@@ -645,7 +652,7 @@ class ServiceTechProvider with ChangeNotifier {
       print("📋 sparePartsList inside loadSavedSpareParts: $sparePartsList");
 
       if (sparePartsList.isEmpty) {
-        print("⚠️ sparePartsList is empty — returning early");
+        print("⚠️ sparePartsList is empty — cleared and returning");
         return;
       }
 
@@ -712,13 +719,17 @@ class ServiceTechProvider with ChangeNotifier {
     _savedSparePartsMap = Map.from(_selectedSparePartsQty);
   }
 
-
   bool _isSendRequestLoading = false;
-bool get isSendRequestLoading => _isSendRequestLoading;
-void setSendRequestLoading(bool val) {
-  _isSendRequestLoading = val;
-  notifyListeners();
-}
+  bool get isSendRequestLoading => _isSendRequestLoading;
+  void setSendRequestLoading(bool val) {
+    _isSendRequestLoading = val;
+    notifyListeners();
+  }
+
+  void resetSparePartsChanged() {
+    _savedSparePartsMap = Map.from(_selectedSparePartsQty);
+    notifyListeners();
+  }
 
   void clearSparePartsSelection() {
     _selectedSparePartsQty.clear();

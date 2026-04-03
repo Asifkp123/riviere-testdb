@@ -1412,8 +1412,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'INPROGRESS_TIMESTAMP': FieldValue.serverTimestamp(),
       'ESTIMATED_SERVICE_DATE_TIME': Timestamp.fromDate(eta),
       'STATUS_DATE': Timestamp.fromDate(eta),
+      'SERVICE_AMOUNT': serviceAmountController.text.trim(),
+      'AMOUNT_DESCRIPTION': serviceDescriptionController.text.trim(),
     }, SetOptions(merge: true));
-
     print("✅ SERVICE_REQUEST updated to IN_PROGRESS: $requestId");
 
     // ── Update SERIAL_NUMBER collection ──
@@ -1570,40 +1571,47 @@ class Servicerequestcontrollers extends ChangeNotifier {
     final existingList =
         existingDoc.data()?['SPARE_PARTS_LIST'] as List<dynamic>? ?? [];
 
-    final approvedIds = <String>{};
-    for (final item in existingList) {
-      final map = item as Map<String, dynamic>;
-      if (map['SPARE_STATUS'] == 'Approved') {
-        approvedIds.add(map['PRODUCT_ID'] as String? ?? '');
-      }
-    }
+    // Preserve Used + Approved items
+    final preservedItems = existingList
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .where((item) =>
+            item['SPARE_STATUS'] == 'Used' ||
+            item['SPARE_STATUS'] == 'Approved')
+        .toList();
 
-    final sparePartsList = selectedSpareParts.map((entry) {
+    final preservedIds =
+        preservedItems.map((e) => e['PRODUCT_ID'] as String? ?? '').toSet();
+
+    // New selected parts — skip already Used/Approved ones
+    final newSparePartsList = selectedSpareParts
+        .where((entry) => !preservedIds.contains(entry.key.productId))
+        .map((entry) {
       final part = entry.key;
       final qty = entry.value;
-
-      final status =
-          approvedIds.contains(part.productId) ? 'Approved' : 'Pending';
-
       return {
         'PRODUCT_ID': part.productId,
         'PRODUCT_NAME': part.productName,
         'REQUESTED_QUANTITY': qty,
-        'SPARE_STATUS': status,
+        'SPARE_STATUS': 'Pending',
       };
     }).toList();
+
+    // Merge: Preserved (Used + Approved) + New Pending
+    final finalList = [...preservedItems, ...newSparePartsList];
 
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'SPARE_STATUS': 'Pending',
       'SPARE_REQUESTED_BY': userName,
       'SPARE_REQUESTED_BY_ID': userId,
       'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
-      'SPARE_PARTS_LIST': sparePartsList,
+      'SPARE_PARTS_LIST': finalList,
     }, SetOptions(merge: true));
 
     _isSparePartsRequested = true;
     notifyListeners();
     print("✅ Spare parts request submitted: $requestId");
+    print("   Preserved (Used + Approved): ${preservedItems.length}");
+    print("   New Pending: ${newSparePartsList.length}");
   }
 
   Future<void> _deductSparePartsStock({
@@ -1872,7 +1880,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> servicedRequest(String requestId, String serialNo) async {
+  Future<void> servicedRequest(
+    String requestId,
+    String serialNo,
+    String amount, // ✅
+    String description,
+  ) async {
     final index =
         allServiceRequests.indexWhere((e) => e.serviceRequestId == requestId);
     if (index != -1) {
@@ -1894,8 +1907,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'SERVICED_USER_PHONE': userPhone,
       'SERVICE_TIME': FieldValue.serverTimestamp(),
       'STATUS_DATE': FieldValue.serverTimestamp(),
+      'SERVICE_AMOUNT': amount, // ✅
+      'AMOUNT_DESCRIPTION': description, // ✅
     });
-
     final querySnapshot = await db
         .collection("SERIAL_NUMBER")
         .where("SERIAL_NUMBER", isEqualTo: serialNo)
@@ -3731,6 +3745,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ── Current Service Request ID ──
+  String _currentServiceRequestId = '';
+
+  String get currentServiceRequestId => _currentServiceRequestId;
+
+  void setCurrentServiceRequestId(String id) {
+    _currentServiceRequestId = id;
+    notifyListeners();
+  }
+
   // ── Spare Parts Rejected ──
   bool _spareStatusRejected = false;
 
@@ -3740,6 +3764,25 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _spareStatusRejected = value;
     notifyListeners();
   }
+
+  void setSparePartsRequested(bool val) {
+    _isSparePartsRequested = val;
+    notifyListeners();
+  }
+
+// void setSparePartsApproved(bool val) {
+//   _isSparePartsApproved = val;
+//   notifyListeners();
+// }
+
+  void setSparePartsFullyRejected(bool val) {
+    _spareStatusRejected = val;
+    notifyListeners();
+  }
+
+  // final TextEditingController serviceAmountController = TextEditingController();
+  final TextEditingController serviceDescriptionController =
+      TextEditingController();
 }
 
 // bool _isSparePartsRequested = false;
