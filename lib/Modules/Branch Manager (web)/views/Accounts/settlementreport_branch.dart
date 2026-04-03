@@ -196,13 +196,14 @@ class SettlementreportBranch extends StatelessWidget {
                             builder: (context, value10, child) {
                               return SearchButton(
                                 onTap: (){
-                                    value10.fetchInitialSettlementsReport(
-                                      regionId: regionId,
-                                      cashierQuery: value10.searchController.text,
-                                        fromDate:value10.settlementFromDate,
-                                      toDate:value10.settlementToDate,
-                                        routeNumber: value10.selectedRouteNo
-                                      );
+                                  value10.fetchSettlements(isRefresh: true);
+                                    // value10.fetchInitialSettlementsReport(
+                                    //   regionId: regionId,
+                                    //   cashierQuery: value10.searchController.text,
+                                    //     fromDate:value10.settlementFromDate,
+                                    //   toDate:value10.settlementToDate,
+                                    //     routeNumber: value10.selectedRouteNo
+                                    //   );
                                 },
                               );
                             },
@@ -310,6 +311,9 @@ class SettlementreportBranch extends StatelessWidget {
                                     fontSize: 14,
                                   ),
                                 ),
+                                  onChanged: (val){
+                                  value10.setSearchQuery(val);
+                                  },
 
                               ),
                             );
@@ -612,11 +616,14 @@ class SettlementreportBranch extends StatelessWidget {
                                   scrollDirection: Axis.vertical,
                                   child: Consumer<BranchManagerProvider>(
                                     builder: (context, provider, child) {
-                                      if (provider.isLoading && provider.filterSettlementReportList.isEmpty) {
-                                        return const Center(child: CircularProgressIndicator());
+                                      if (provider.isLoading && provider.settlements.isEmpty) {
+                                        return Container( height: height / 2,
+                                            width: width,
+                                            alignment: Alignment.center,
+                                            child: const Center(child: CircularProgressIndicator()));
                                       }
 
-                                      if (provider.filterSettlementReportList.isEmpty) {
+                                      if (provider.settlements.isEmpty) {
                                         return Container(
                                           height: height / 2,
                                           width: width,
@@ -670,9 +677,9 @@ class SettlementreportBranch extends StatelessWidget {
 
                                               // 12: FixedColumnWidth(width / 5.5),
                                             },
-                                            children: List.generate(provider.filterSettlementReportList.length, (index) {
+                                            children: List.generate(provider.settlements.length, (index) {
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                              final settlement = provider.filterSettlementReportList[index];
+                                              final settlement = provider.settlements[index];
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
@@ -1818,7 +1825,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
                 onTap: () {
                   if (currentPage > 1 && !provider.isLoading) {
                     provider.loadingArrowDirection = 'previous';
-                    provider.fetchPreviousPage();
+                    provider.fetchSettlements(pageNumber: currentPage-1);
                   }
                 },
                 child: Icon(
@@ -1847,7 +1854,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
                 onTap: () {
                   if (currentPage < totalPages && !provider.isLoading) {
                     provider.loadingArrowDirection = 'next';
-                    provider.fetchNextPage();
+                    provider.fetchSettlements(pageNumber: currentPage+1,);
                   }
                 },
                 child: Icon(
@@ -1895,12 +1902,19 @@ class PaginationForSettlementWidget extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (pageNum != currentPage && !provider.isLoading) {
-            if (pageNum == currentPage - 1) {
-              provider.fetchPreviousPage();
-            } else if (pageNum == currentPage + 1) {
-              provider.fetchNextPage();
-            } else {
-              provider.fetchSettlements(isRefresh: true, pageNumber: pageNum);
+            // if (pageNum == currentPage - 1) {
+            //   provider.fetchPreviousPage();
+            // } else if (pageNum == currentPage + 1) {
+            //   provider.fetchNextPage();
+            // } else {
+            //   provider.fetchSettlements(isRefresh: true, pageNumber: pageNum);
+            // }
+
+            if(pageNum>currentPage) {
+              for(int i =currentPage+1;i<=pageNum;i++,)
+              provider.fetchSettlements(pageNumber: i);
+            }else{
+              provider.fetchSettlements(pageNumber:pageNum);
             }
           }
         },
@@ -2141,6 +2155,7 @@ class SettlementDateRangePicker extends StatelessWidget {
     if (picked != null) {
       final formatted =
           "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
+      pro.setFilterFromDate(picked);
       pro.setSettlementFromDate(formatted);
     }
   }
@@ -2156,6 +2171,7 @@ class SettlementDateRangePicker extends StatelessWidget {
     if (picked != null) {
       final formatted =
           "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
+      pro.setFilterToDate(picked);
       pro.setSettlementToDate(formatted);
     }
   }

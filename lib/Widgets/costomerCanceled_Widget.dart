@@ -145,6 +145,8 @@ class CustomerCanceledWidget extends StatelessWidget {
 
           _buildRadioRow(context, 'Next Week', height),
           Divider(height: height / 1000, color: grey9B9B),
+          _buildRadioRow(context, 'Already delivered', height),
+          Divider(height: height / 1000, color: grey9B9B),
         ],
       ),
     );

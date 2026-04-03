@@ -1419,7 +1419,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             .doc(request.serviceRequestId)
                             .get();
 
-                        // ✅ SPARE_PARTS_LIST (List) — SPARE_PARTS_MAP അല്ല
+                      
                         final sparePartsList =
                             requestDoc.data()?['SPARE_PARTS_LIST']
                                     as List<dynamic>? ??
@@ -1443,7 +1443,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             final status =
                                 partData['SPARE_STATUS'] as String? ?? '';
 
-                            // ✅ Approved items മാത്രം SPARE_SALE-ൽ add
+                            
                             if (status == 'Approved' &&
                                 productId.isNotEmpty &&
                                 qty > 0) {
