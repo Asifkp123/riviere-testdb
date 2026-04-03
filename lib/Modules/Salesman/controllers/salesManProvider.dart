@@ -8122,6 +8122,8 @@ class SalesManProvider extends ChangeNotifier {
     final focPetBottles = petBottlesWithTissueList.where((e) => e.focCount > 0).toList();
     for (var product in focPetBottles) {
       print("jjjigyuhghjgjhbjhbjh");
+      print( product.price);
+      print(" product.price");
       // String productKey = "${baseTime}_foc_$index";
       String productKey = product.productName;
       productsMap[productKey] = {
@@ -8130,7 +8132,7 @@ class SalesManProvider extends ChangeNotifier {
         'PRODUCT_ID': product.productId,
         'NAME': product.productName,
         'IMAGE_URL': product.productImage,
-        'PRICE': 0,
+        'PRICE': product.price,
         'FOC': product.focCount,
         'FOC_QUANTITY': product.focCount,
         'QUANTITY': product.salesCount,
