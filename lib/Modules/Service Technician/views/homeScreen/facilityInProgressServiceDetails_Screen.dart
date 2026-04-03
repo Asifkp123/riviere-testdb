@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -929,24 +930,17 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                     final serviceReqPro =
                         Provider.of<Servicerequestcontrollers>(context,
                             listen: false);
-                    final isFullyRejected =
-                        serviceReqPro.isSparePartsFullyRejected;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // ── Mark Damage button ──
                         InkWell(
                           onTap: serTech.selectedSpareParts.isNotEmpty ||
-                                  serTech.isSparePartsOpen ||
-                                  (serviceReqPro.isSparePartsRequested &&
-                                      !isFullyRejected)
+                                  serTech.isSparePartsOpen
                               ? null
                               : () => serTech.toggleMarkDamage(),
                           child: Opacity(
                             opacity: serTech.selectedSpareParts.isNotEmpty ||
-                                    serTech.isSparePartsOpen ||
-                                    (serviceReqPro.isSparePartsRequested &&
-                                        !isFullyRejected)
+                                    serTech.isSparePartsOpen
                                 ? 0.4
                                 : 1.0,
                             child: Container(
@@ -1024,17 +1018,19 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                   },
                 ),
                 sizedBoxHT10,
-                Consumer<ServiceTechProvider>(
-                  builder: (context, serTech, _) {
-                    final serviceReqPro =
-                        Provider.of<Servicerequestcontrollers>(context,
-                            listen: false);
-                    final isFullyRejected =
+                Consumer2<ServiceTechProvider, Servicerequestcontrollers>(
+                  builder: (context, serTech, serviceReqPro, _) {
+                    final bool isFullyRejected =
                         serviceReqPro.isSparePartsFullyRejected;
+                    // final bool isRequested =
+                    //     serviceReqPro.isSparePartsRequested;
+                    final bool isDamage = serTech.isDamageMarked;
+
+                    final bool isLocked = isFullyRejected || isDamage;
+
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // ── Selected chips ──
                         if (serTech.selectedSpareParts.isNotEmpty) ...[
                           Wrap(
                             spacing: 6,
@@ -1061,13 +1057,14 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    if (!serviceReqPro.isSparePartsRequested)
-                                      GestureDetector(
-                                        onTap: () =>
-                                            serTech.removeSparePart(part),
-                                        child: const Icon(Icons.close,
-                                            size: 14, color: whiteFFFF),
-                                      ),
+                                    // Request send cheythittillel mathrame remove option kodukku
+                                    // if (!isRequested)
+                                    //   GestureDetector(
+                                    //     onTap: () =>
+                                    //         serTech.removeSparePart(part),
+                                    //     child: const Icon(Icons.close,
+                                    //         size: 14, color: whiteFFFF),
+                                    //   ),
                                   ],
                                 ),
                               );
@@ -1076,28 +1073,86 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           const SizedBox(height: 8),
                         ],
 
-                        // ── Spare Parts button ──
+                        // ── Spare Parts Selection Button ──
                         InkWell(
-                          onTap: serTech.isDamageMarked ||
-                                  serviceReqPro.isSparePartsRequested ||
-                                  isFullyRejected // ✅ Rejected → disable
-                              ? null
-                              : () {
-                                  serTech.clearSparePartsSearch();
-                                  if (serTech.sparePartsList.isEmpty) {
-                                    serTech.fetchSpareParts(context);
+                          onTap: () async {
+                            print("-----------------------------------------");
+                            print("DEBUG: InkWell Clicked!");
+
+                            if (serTech.isDamageMarked) {
+                              print("DEBUG: Blocked - isDamageMarked is TRUE");
+                              return;
+                            }
+                            // if (serviceReqPro.isSparePartsRequested) {
+                            //   print(
+                            //       "DEBUG: Blocked - isSparePartsRequested is TRUE");
+                            //   return;
+                            // }
+
+                            print(
+                                "DEBUG: Local checks passed. Fetching from Firestore...");
+
+                            try {
+                              final doc = await FirebaseFirestore.instance
+                                  .collection('SERVICE_REQUEST')
+                                  .doc(request.serviceRequestId)
+                                  .get();
+
+                              if (doc.exists) {
+                                final data = doc.data();
+                                final spareStatus = data?['SPARE_STATUS'] ?? '';
+
+                                print(
+                                    "DEBUG: Service Request ID: ${request.serviceRequestId}");
+                                print(
+                                    "DEBUG: Current SPARE_STATUS in DB: '$spareStatus'");
+
+                                if (spareStatus.toString().toLowerCase() ==
+                                    'rejected') {
+                                  print(
+                                      "DEBUG: Hard Block - Status is 'rejected'. Navigation cancelled.");
+
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                            "Spare parts request rejected. Cannot navigate."),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
                                   }
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const SparePartsPage(),
-                                    ),
-                                  );
-                                },
+                                  return;
+                                }
+                              } else {
+                                print(
+                                    "DEBUG: Document NOT FOUND in Firestore for ID: ${request.serviceRequestId}");
+                              }
+
+                              print(
+                                  "DEBUG: All checks passed. Navigating to SparePartsPage...");
+
+                              serTech.clearSparePartsSearch();
+                              if (serTech.sparePartsList.isEmpty) {
+                                serTech.fetchSpareParts(context);
+                              }
+
+                              if (context.mounted) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SparePartsPage(),
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              print("DEBUG: Firestore Error: $e");
+                            }
+                            print("-----------------------------------------");
+                          },
                           child: Opacity(
-                            opacity: serTech.isDamageMarked ||
-                                    serviceReqPro.isSparePartsRequested ||
-                                    isFullyRejected // ✅ Rejected → 0.4
+                            opacity: (serTech.isDamageMarked ||
+                                    // serviceReqPro.isSparePartsRequested ||
+                                    serviceReqPro.isSparePartsFullyRejected)
                                 ? 0.4
                                 : 1.0,
                             child: Container(
@@ -1107,29 +1162,252 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 color: whiteFAFA,
-                                border: Border.all(color: black0000, width: 1),
+                                border: Border.all(
+                                  color:
+                                      (serviceReqPro.isSparePartsFullyRejected)
+                                          ? Colors.red.withOpacity(0.5)
+                                          : black0000,
+                                  width: 1,
+                                ),
                               ),
                               child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    serTech.selectedSpareParts.isEmpty
-                                        ? "Spare Parts"
-                                        : "${serTech.selectedSpareParts.length} selected",
-                                    style: const TextStyle(
+                                    serviceReqPro.isSparePartsFullyRejected
+                                        ? "Spare Parts (Rejected)"
+                                        : (serTech.selectedSpareParts.isEmpty
+                                            ? "Spare Parts"
+                                            : "${serTech.selectedSpareParts.length} selected"),
+                                    style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,
-                                      color: black0000,
+                                      color: serviceReqPro
+                                              .isSparePartsFullyRejected
+                                          ? Colors.grey
+                                          : black0000,
                                     ),
                                   ),
-                                  const Icon(
+                                  Icon(
                                     Icons.arrow_forward_ios,
-                                    color: black0000,
+                                    color:
+                                        serviceReqPro.isSparePartsFullyRejected
+                                            ? Colors.grey
+                                            : black0000,
                                     size: 16,
                                   ),
                                 ],
                               ),
+                            ),
+                          ),
+                        )
+                      ],
+                    );
+                  },
+                ),
+                sizedBoxHT10,
+                Consumer<Servicerequestcontrollers>(
+                  builder: (context, serviceReqPro, _) {
+                    if (!serviceReqPro.isSparePartsRequested)
+                      return const SizedBox.shrink();
+
+                    return Consumer<ServiceTechProvider>(
+                      builder: (context, serTech, _) {
+                        return StreamBuilder<DocumentSnapshot>(
+                          stream: FirebaseFirestore.instance
+                              .collection('SERVICE_REQUEST')
+                              .doc(request.serviceRequestId)
+                              .snapshots(), // ✅ FutureBuilder → StreamBuilder
+                          builder: (context, snapshot) {
+                            if (!snapshot.hasData)
+                              return const SizedBox.shrink();
+
+                            final data =
+                                snapshot.data!.data() as Map<String, dynamic>?;
+                            final sparePartsList =
+                                data?['SPARE_PARTS_LIST'] as List<dynamic>? ??
+                                    [];
+
+                            final firestoreParts = sparePartsList
+                                .map((e) => Map<String, dynamic>.from(e))
+                                .where((part) =>
+                                    part['SPARE_STATUS'] == 'Approved' ||
+                                    part['SPARE_STATUS'] == 'Used')
+                                .toList();
+
+                            final newlySelectedIds = serTech.selectedSpareParts
+                                .map((e) => e.key.productId.toString())
+                                .toSet();
+
+                            final firestoreIds = firestoreParts
+                                .map((p) => p['PRODUCT_ID'].toString())
+                                .toSet();
+
+                            final newParts = serTech.selectedSpareParts
+                                .where((e) => !firestoreIds
+                                    .contains(e.key.productId.toString()))
+                                .map((e) => {
+                                      'PRODUCT_NAME': e.key.productName,
+                                      'PRODUCT_ID': e.key.productId.toString(),
+                                      'REQUESTED_QUANTITY': e.value,
+                                      'SPARE_STATUS':
+                                          'Pending', // newly selected
+                                    })
+                                .toList();
+
+                            // ── Merge: Firestore parts + New parts ──
+                            final allParts = [...firestoreParts, ...newParts];
+
+                            if (allParts.isEmpty)
+                              return const SizedBox.shrink();
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  "Spare Parts",
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: blue2C3F,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                ...allParts.map((part) {
+                                  final status = part['SPARE_STATUS'] ?? '';
+                                  final isUsed = status == 'Used';
+                                  final isApproved = status == 'Approved';
+                                  final isPending = status == 'Pending';
+
+                                  Color bgColor = Colors.grey.withOpacity(0.06);
+                                  Color borderColor =
+                                      Colors.grey.withOpacity(0.3);
+                                  Color badgeColor = Colors.grey;
+                                  String badgeText = status;
+
+                                  if (isUsed) {
+                                    bgColor = Colors.blue.withOpacity(0.06);
+                                    borderColor = Colors.blue.withOpacity(0.3);
+                                    badgeColor = Colors.blue;
+                                    badgeText = 'Used';
+                                  } else if (isApproved) {
+                                    bgColor = Colors.green.withOpacity(0.06);
+                                    borderColor = Colors.green.withOpacity(0.3);
+                                    badgeColor = Colors.green;
+                                    badgeText = 'Approved';
+                                  } else if (isPending) {
+                                    bgColor = Colors.orange.withOpacity(0.06);
+                                    borderColor =
+                                        Colors.orange.withOpacity(0.3);
+                                    badgeColor = Colors.orange;
+                                    badgeText = 'New';
+                                  }
+
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: bgColor,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: borderColor),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          part['PRODUCT_NAME'] ?? '',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        Text(
+                                          'x${part['REQUESTED_QUANTITY']}',
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: badgeColor.withOpacity(0.1),
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                          ),
+                                          child: Text(
+                                            badgeText,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: badgeColor,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }),
+                                const SizedBox(height: 8),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
+                sizedBoxHT10,
+                Consumer<Servicerequestcontrollers>(
+                  builder: (context, serReq, _) {
+                    return Column(
+                      children: [
+                        Container(
+                          height: 43,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: greyEBEB,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: TextFormField(
+                            controller: serReq.serviceAmountController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                  RegExp(r'^\d+\.?\d{0,2}')),
+                            ],
+                            decoration: InputDecoration(
+                              hintText: 'Enter Amount',
+                              hintStyle: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                  color: grey9B9B),
+                              border: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: greyEBEB,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: TextFormField(
+                            controller: serReq.serviceDescriptionController,
+                            maxLines: 2,
+                            decoration: InputDecoration(
+                              hintText: 'Description (optional)',
+                              hintStyle: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                  color: grey9B9B),
+                              border: InputBorder.none,
                             ),
                           ),
                         ),
@@ -1319,7 +1597,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                         Provider.of<Servicerequestcontrollers>(context);
                     return InkWell(
                       onTap: () async {
-                        // ── 1st condition: Damage marked flow ──
+                        // ── Damage marked flow ──
                         if (serTechPro.isDamageMarked) {
                           final damageReason =
                               serTechPro.damageReasonController.text.trim();
@@ -1357,7 +1635,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           return;
                         }
 
-                        // ✅ Case 1: New spare parts request
+                        // Case 1: New spare parts request
                         if (serTechPro.selectedSparePartsQty.isNotEmpty &&
                             !serviceReqPro.isSparePartsRequested &&
                             !serviceReqPro.isSparePartsApproved) {
@@ -1376,7 +1654,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                               .get();
                           final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
 
-                          // ✅ Case 2: Approved but parts changed → re-request
+                          // Case 2: Approved but parts changed → re-request
                           if (spareStatus == 'Approved' &&
                               serTechPro.hasSparePartsChanged) {
                             await serviceReqPro.requestForSpareParts(
@@ -1387,7 +1665,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             return;
                           }
 
-                          // ✅ Case 3: Not yet approved → block
+                          // Case 3: Not yet approved → block
                           if (spareStatus != 'Approved') {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -1401,7 +1679,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           }
                         }
 
-                        // ✅ Case 4: Approved + changed → re-request
+                        // Case 4: Approved + changed → re-request
                         if (serviceReqPro.isSparePartsApproved &&
                             serTechPro.hasSparePartsChanged) {
                           await serviceReqPro.requestForSpareParts(
@@ -1412,14 +1690,15 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           return;
                         }
 
-                        // ── Normal serviced flow ──
+                        // ── Normal serviced flow — loader only here ──
+                        serTechPro.setSendRequestLoading(true); // ✅ Loader ON
+
                         final db = FirebaseFirestore.instance;
                         final requestDoc = await db
                             .collection("SERVICE_REQUEST")
                             .doc(request.serviceRequestId)
                             .get();
 
-                      
                         final sparePartsList =
                             requestDoc.data()?['SPARE_PARTS_LIST']
                                     as List<dynamic>? ??
@@ -1443,51 +1722,27 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             final status =
                                 partData['SPARE_STATUS'] as String? ?? '';
 
-                            
                             if (status == 'Approved' &&
                                 productId.isNotEmpty &&
                                 qty > 0) {
-                              print("──────────────────────────────");
-                              print("🛒 Processing Part:");
-                              print("   productId  : $productId");
-                              print("   productName: $productName");
-                              print("   quantity   : $qty");
-
-                              final sparePartDoc = await db
+                              final spareSaleId = DateTime.now()
+                                  .millisecondsSinceEpoch
+                                  .toString();
+                              await db
                                   .collection("SERVICE_REQUEST")
                                   .doc(request.serviceRequestId)
                                   .collection("SPARE_PARTS")
                                   .doc(productId)
-                                  .get();
-
-                              print(
-                                  "   sparePartDoc.exists: ${sparePartDoc.exists}");
-
-                              if (sparePartDoc.exists) {
-                                final spareSaleId = DateTime.now()
-                                    .millisecondsSinceEpoch
-                                    .toString();
-                                await db
-                                    .collection("SERVICE_REQUEST")
-                                    .doc(request.serviceRequestId)
-                                    .collection("SPARE_PARTS")
-                                    .doc(productId)
-                                    .collection("SPARE_SALE")
-                                    .doc(spareSaleId) // ✅ auto ID
-                                    .set({
-                                  "PRODUCT_ID": productId,
-                                  "PRODUCT_NAME": productName,
-                                  "QUANTITY": qty,
-                                  "CREATED_AT": FieldValue.serverTimestamp(),
-                                });
-                                print("✅ SPARE_SALE added: $productName x$qty");
-                                partData['SPARE_STATUS'] =
-                                    'Used'; // ✅ Approved → Used
-                              } else {
-                                print(
-                                    "❌ SPARE_PARTS doc not found: $productId");
-                              }
-                              print("──────────────────────────────");
+                                  .collection("SPARE_SALE")
+                                  .doc(spareSaleId)
+                                  .set({
+                                "PRODUCT_ID": productId,
+                                "PRODUCT_NAME": productName,
+                                "QUANTITY": qty,
+                                "CREATED_AT": FieldValue.serverTimestamp(),
+                              });
+                              print("✅ SPARE_SALE added: $productName x$qty");
+                              partData['SPARE_STATUS'] = 'Used';
                             } else {
                               print("⏭️ Skipping ($status): $productId");
                             }
@@ -1495,7 +1750,6 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             updatedList.add(partData);
                           }
 
-                          // ✅ SPARE_PARTS_LIST update
                           await db
                               .collection("SERVICE_REQUEST")
                               .doc(request.serviceRequestId)
@@ -1506,8 +1760,36 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           print("ℹ️ No spare parts — skipping");
                         }
 
+                        serTechPro.setSendRequestLoading(false); // ✅ Loader OFF
+                        final amount =
+                            provider.serviceAmountController.text.trim();
+                        final description =
+                            provider.serviceDescriptionController.text.trim();
+
+// ✅ Validate amount
+                        final amountText =
+                            serviceReqPro.serviceAmountController.text.trim();
+
+// ✅ Only validate amount if spare parts NOT rejected
+                        if (amountText.isEmpty &&
+                            !serviceReqPro.isSparePartsFullyRejected) {
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(const SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text('Please enter service amount'),
+                          ));
+                          return;
+                        }
+
                         provider.servicedRequest(
-                            request.serviceRequestId, request.serialNumber);
+                          request.serviceRequestId,
+                          request.serialNumber,
+                          amount, // ✅
+                          description, // ✅
+                        );
+                        provider.serviceAmountController.clear();
+                        provider.serviceDescriptionController.clear();
+
                         showServicedSuccessDialog(
                           context: context,
                           onDismiss: () {
@@ -1535,7 +1817,9 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                           color: blue2C3F,
                         ),
                         child: Center(
-                          child: serTechPro.isDamageSubmitting
+                          child: serTechPro.isDamageSubmitting ||
+                                  serTechPro
+                                      .isSendRequestLoading // ✅ loader condition
                               ? const SizedBox(
                                   height: 18,
                                   width: 18,
