@@ -5078,8 +5078,6 @@ class SalesManProvider extends ChangeNotifier {
         .toList();
 
     for (var eee in petBottlesWithTissueList) {
-      print(eee.salesCount);
-      print('eee.salesCount');
       eee.priceController.text = eee.price.toString();
       eee.productSaleQuantity.text = eee.salesCount.toString();
     }
