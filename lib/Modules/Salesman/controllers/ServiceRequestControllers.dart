@@ -1510,26 +1510,48 @@ class Servicerequestcontrollers extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool isSparePartsRequested = false;
+  // bool isSparePartsRequested = false;
 
-  void setSparePartsRequested(bool value) {
-    isSparePartsRequested = value;
-    notifyListeners();
-  }
-
+  // void setSparePartsRequested(bool value) {
+  //   isSparePartsRequested = value;
+  //   notifyListeners();
+  // }
+  bool _isSparePartsRejected = false;
   Future<String> checkSparePartsStatus(String requestId) async {
     try {
-      final doc = await db.collection('SERVICE_REQUEST').doc(requestId).get();
+      // Reset flags before fetching to avoid showing old data
+      _isSparePartsRequested = false;
+      _isSparePartsRejected = false;
+      _isSparePartsApproved = false;
 
-      // Get the status. If the field doesn't exist, it defaults to an empty string.
+      final doc = await FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .doc(requestId)
+          .get();
+
       final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
+      print("Fetched Status from DB: $spareStatus");
 
-      isSparePartsRequested = (spareStatus == 'Pending');
-      notifyListeners();
+      // ✅ Set the "Requested" flag if any spare process has started
+      if (spareStatus == 'Pending' ||
+          spareStatus == 'Approved' ||
+          spareStatus == 'Rejected') {
+        _isSparePartsRequested = true;
+      }
 
+      // ✅ Specifically set the Rejected flag
+      if (spareStatus == 'Rejected') {
+        _isSparePartsRejected = true;
+      }
+
+      if (spareStatus == 'Approved') {
+        _isSparePartsApproved = true;
+      }
+
+      notifyListeners(); // 📢 This triggers the UI rebuild
       return spareStatus;
     } catch (e) {
-      print("❌ Error checking spare parts status: $e");
+      print("❌ Error: $e");
       return '';
     }
   }
@@ -1579,7 +1601,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       'SPARE_PARTS_LIST': sparePartsList,
     }, SetOptions(merge: true));
 
-    isSparePartsRequested = true;
+    _isSparePartsRequested = true;
     notifyListeners();
     print("✅ Spare parts request submitted: $requestId");
   }
@@ -1634,19 +1656,18 @@ class Servicerequestcontrollers extends ChangeNotifier {
       print("🔍 outTotals: $outTotals");
 
       // ── Step 3: SPARE_SALE total per product (all SERVICE_REQUEST) ──
-      // ✅ Current request-ലെ SPARE_SALE deduct ചെയ്യുക
       final Map<String, int> spareSaleTotals = {};
+      final Map<String, Map<String, int>> spareSaleSourceLog = {};
 
       for (final sparePart in spareParts) {
         final pid = sparePart['PRODUCT_ID'] as String;
 
-        // ── All SERVICE_REQUEST-ൽ നിന്ന് ഈ product-ന്റെ total SPARE_SALE qty ──
-        final serviceRequestSnapshot = await db
-            .collection('SERVICE_REQUEST')
-            .where('REQUEST_STATUS', isEqualTo: 'IN_PROGRESS')
-            .get();
+        final serviceRequestSnapshot =
+            await db.collection('SERVICE_REQUEST').get();
 
         int totalSpareSaleQty = 0;
+        final Map<String, int> sourceLog = {};
+
         for (final serviceDoc in serviceRequestSnapshot.docs) {
           final spareSaleSnapshot = await db
               .collection('SERVICE_REQUEST')
@@ -1656,12 +1677,18 @@ class Servicerequestcontrollers extends ChangeNotifier {
               .collection('SPARE_SALE')
               .get();
 
-          for (final saleDoc in spareSaleSnapshot.docs) {
-            totalSpareSaleQty += (saleDoc.data()['QUANTITY'] ?? 0) as int;
+          if (spareSaleSnapshot.docs.isNotEmpty) {
+            int reqQty = 0;
+            for (final saleDoc in spareSaleSnapshot.docs) {
+              reqQty += (saleDoc.data()['QUANTITY'] ?? 0) as int;
+            }
+            totalSpareSaleQty += reqQty;
+            sourceLog[serviceDoc.id] = reqQty;
           }
         }
 
         spareSaleTotals[pid] = totalSpareSaleQty;
+        spareSaleSourceLog[pid] = sourceLog;
         print("🔍 spareSaleTotals[$pid]: $totalSpareSaleQty");
       }
 
@@ -1690,7 +1717,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
         final actualRemaining = (inTotals[pid] ?? 0) -
             (outTotals[pid] ?? 0) -
             (spareSaleTotals[pid] ?? 0);
-
         final newStock = actualRemaining.clamp(0, 999999);
 
         print("──────────────────────────────────────");
@@ -1699,6 +1725,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
         print("   IN           : ${inTotals[pid] ?? 0}");
         print("   OUT(transfer): ${outTotals[pid] ?? 0}");
         print("   OUT(sale)    : ${spareSaleTotals[pid] ?? 0}");
+        if (spareSaleSourceLog[pid] != null) {
+          for (final entry in spareSaleSourceLog[pid]!.entries) {
+            final tag = entry.key == currentRequestId ? " ← current" : "";
+            print("      ↳ REQUEST: ${entry.key} → qty: ${entry.value}$tag");
+          }
+        }
         print("   This Req     : $selectedQty");
         print("   New Stock    : $newStock");
         print("──────────────────────────────────────");
@@ -1740,6 +1772,53 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     _servicePendingRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _servicePendingRequestsCount = _servicePendingRequests.length;
+
+    // ── Spare Parts Stock Deduction ──
+    final prefs = await SharedPreferences.getInstance();
+    final technicianRegionId = prefs.getString('regionId') ?? '';
+
+    final sparePartsSnapshot = await db
+        .collection("SERVICE_REQUEST")
+        .doc(requestId)
+        .collection("SPARE_PARTS")
+        .get();
+
+    final List<Map<String, dynamic>> usedSpareParts = [];
+
+    for (final sparePartDoc in sparePartsSnapshot.docs) {
+      final sparePartId = sparePartDoc.id;
+      final sparePartData = sparePartDoc.data();
+
+      final spareSaleSnapshot = await db
+          .collection("SERVICE_REQUEST")
+          .doc(requestId)
+          .collection("SPARE_PARTS")
+          .doc(sparePartId)
+          .collection("SPARE_SALE")
+          .get();
+
+      int totalQty = 0;
+      for (final spareSaleDoc in spareSaleSnapshot.docs) {
+        totalQty += (spareSaleDoc.data()['QUANTITY'] ?? 0) as int;
+      }
+
+      if (totalQty > 0) {
+        usedSpareParts.add({
+          'PRODUCT_ID': sparePartId,
+          'PRODUCT_NAME': sparePartData['PRODUCT_NAME'] ?? '',
+          'QUANTITY': totalQty,
+        });
+      }
+    }
+
+    if (usedSpareParts.isNotEmpty) {
+      await _deductSparePartsStock(
+        spareParts: usedSpareParts,
+        technicianRegionId: technicianRegionId,
+        currentRequestId: requestId,
+      );
+      print("✅ Stock deducted from awaitApprovalRequest");
+    }
 
     notifyListeners();
   }
@@ -3645,22 +3724,22 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   bool _isSparePartsRequested = false;
+  bool get isSparePartsRequested => _isSparePartsRequested; // ← ADD THIS
 
   void setIsSparePartsRequested(bool value) {
     _isSparePartsRequested = value;
     notifyListeners();
   }
 
-
   // ── Spare Parts Rejected ──
-bool _spareStatusRejected = false;
+  bool _spareStatusRejected = false;
 
-bool get isSparePartsFullyRejected => _spareStatusRejected;
+  bool get isSparePartsFullyRejected => _spareStatusRejected;
 
-void setSparePartsRejected(bool value) {
-  _spareStatusRejected = value;
-  notifyListeners();
-}
+  void setSparePartsRejected(bool value) {
+    _spareStatusRejected = value;
+    notifyListeners();
+  }
 }
 
 // bool _isSparePartsRequested = false;

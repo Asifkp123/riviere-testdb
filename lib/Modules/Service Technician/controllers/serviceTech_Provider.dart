@@ -712,6 +712,14 @@ class ServiceTechProvider with ChangeNotifier {
     _savedSparePartsMap = Map.from(_selectedSparePartsQty);
   }
 
+
+  bool _isSendRequestLoading = false;
+bool get isSendRequestLoading => _isSendRequestLoading;
+void setSendRequestLoading(bool val) {
+  _isSendRequestLoading = val;
+  notifyListeners();
+}
+
   void clearSparePartsSelection() {
     _selectedSparePartsQty.clear();
     notifyListeners();

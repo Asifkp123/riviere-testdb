@@ -948,22 +948,30 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                     sizedBoxHT10,
                     Consumer<ServiceTechProvider>(
                       builder: (context, serTech, _) {
+                        final serviceReqPro =
+                            Provider.of<Servicerequestcontrollers>(context,
+                                listen: false);
+                        final isFullyRejected =
+                            serviceReqPro.isSparePartsFullyRejected;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // ── Mark Damage button ──
                             InkWell(
                               onTap: serTech.selectedSpareParts.isNotEmpty ||
                                       serTech.isSparePartsOpen ||
-                                      serTech.isSparePartsRequested
+                                      (serviceReqPro.isSparePartsRequested &&
+                                          !isFullyRejected)
                                   ? null
                                   : () => serTech.toggleMarkDamage(),
                               child: Opacity(
-                                opacity:
-                                    serTech.selectedSpareParts.isNotEmpty ||
-                                            serTech.isSparePartsOpen ||
-                                            serTech.isSparePartsRequested
-                                        ? 0.4
-                                        : 1.0,
+                                opacity: serTech
+                                            .selectedSpareParts.isNotEmpty ||
+                                        serTech.isSparePartsOpen ||
+                                        (serviceReqPro.isSparePartsRequested &&
+                                            !isFullyRejected)
+                                    ? 0.4
+                                    : 1.0,
                                 child: Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.symmetric(
@@ -1067,7 +1075,9 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                               ),
                                             ),
                                             const SizedBox(width: 6),
-                                            if (!serTech.isSparePartsRequested)
+                                            if (!serviceReqPro
+                                                    .isSparePartsRequested ||
+                                                isFullyRejected)
                                               GestureDetector(
                                                 onTap: () => serTech
                                                     .removeSparePart(part),
@@ -1082,14 +1092,16 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   const SizedBox(height: 8),
                                 ],
 
-                                // Spare Parts Navigation Button
+                                // ── Spare Parts Navigation Button ── KEY FIX HERE
                                 InkWell(
                                   onTap: serTech.isDamageMarked ||
-                                          serTech.isSparePartsRequested
+                                          isFullyRejected || // ← ADDED
+                                          (serviceReqPro
+                                                  .isSparePartsRequested &&
+                                              !isFullyRejected)
                                       ? null
                                       : () {
                                           serTech.clearSparePartsSearch();
-
                                           if (serTech.sparePartsList.isEmpty) {
                                             serTech.fetchSpareParts(context);
                                           }
@@ -1103,7 +1115,10 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                         },
                                   child: Opacity(
                                     opacity: serTech.isDamageMarked ||
-                                            serTech.isSparePartsRequested
+                                            isFullyRejected || // ← ADDED
+                                            (serviceReqPro
+                                                    .isSparePartsRequested &&
+                                                !isFullyRejected)
                                         ? 0.4
                                         : 1.0,
                                     child: Container(
@@ -1413,6 +1428,110 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                 }
 
                                 // 4. NORMAL SERVICED FLOW
+                                // ── SPARE_SALE write FIRST (before servicedSuccessAlertDialogForSales) ──
+                                final db = FirebaseFirestore.instance;
+                                final requestDoc = await db
+                                    .collection("SERVICE_REQUEST")
+                                    .doc(request.serviceRequestId)
+                                    .get();
+
+                                final sparePartsList =
+                                    requestDoc.data()?['SPARE_PARTS_LIST']
+                                            as List<dynamic>? ??
+                                        [];
+
+                                print(
+                                    "🔍 Total spare parts in list: ${sparePartsList.length}");
+
+                                if (sparePartsList.isNotEmpty) {
+                                  final updatedList = <Map<String, dynamic>>[];
+
+                                  for (final item in sparePartsList) {
+                                    final partData =
+                                        Map<String, dynamic>.from(item as Map);
+                                    final productId =
+                                        partData['PRODUCT_ID'] as String? ?? '';
+                                    final productName =
+                                        partData['PRODUCT_NAME'] as String? ??
+                                            '';
+                                    final qty = partData['REQUESTED_QUANTITY']
+                                            as int? ??
+                                        0;
+                                    final status =
+                                        partData['SPARE_STATUS'] as String? ??
+                                            '';
+
+                                    if (status == 'Approved' &&
+                                        productId.isNotEmpty &&
+                                        qty > 0) {
+                                      print("──────────────────────────────");
+                                      print("🛒 Processing Part:");
+                                      print("   productId  : $productId");
+                                      print("   productName: $productName");
+                                      print("   quantity   : $qty");
+
+                                      final sparePartDoc = await db
+                                          .collection("SERVICE_REQUEST")
+                                          .doc(request.serviceRequestId)
+                                          .collection("SPARE_PARTS")
+                                          .doc(productId)
+                                          .get();
+
+                                      print(
+                                          "   sparePartDoc.exists: ${sparePartDoc.exists}");
+
+                                      if (sparePartDoc.exists) {
+                                        final spareSaleId = DateTime.now()
+                                            .millisecondsSinceEpoch
+                                            .toString();
+                                        await db
+                                            .collection("SERVICE_REQUEST")
+                                            .doc(request.serviceRequestId)
+                                            .collection("SPARE_PARTS")
+                                            .doc(productId)
+                                            .collection("SPARE_SALE")
+                                            .doc(spareSaleId)
+                                            .set({
+                                          "PRODUCT_ID": productId,
+                                          "PRODUCT_NAME": productName,
+                                          "QUANTITY": qty,
+                                          "CREATED_AT":
+                                              FieldValue.serverTimestamp(),
+                                        });
+                                        print(
+                                            "✅ SPARE_SALE added: $productName x$qty");
+                                        partData['SPARE_STATUS'] = 'Used';
+                                      } else {
+                                        print(
+                                            "❌ SPARE_PARTS doc not found: $productId");
+                                      }
+                                      print("──────────────────────────────");
+                                    } else {
+                                      print(
+                                          "⏭️ Skipping ($status): $productId");
+                                    }
+
+                                    updatedList.add(partData);
+                                  }
+
+                                  await db
+                                      .collection("SERVICE_REQUEST")
+                                      .doc(request.serviceRequestId)
+                                      .update(
+                                          {'SPARE_PARTS_LIST': updatedList});
+
+                                  print(
+                                      "✅ SPARE_PARTS_LIST updated with Used status");
+                                } else {
+                                  print("ℹ️ No spare parts — skipping");
+                                }
+
+                                // ── servicedSuccessAlertDialogForSales AFTER SPARE_SALE write ──
+                                serviceReqPro.servicedRequest(
+                                  request.serviceRequestId,
+                                  request.serialNumber,
+                                );
+
                                 servicedSuccessAlertDialogForSales(
                                   context,
                                   userId,

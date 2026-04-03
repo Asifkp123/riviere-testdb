@@ -6246,6 +6246,7 @@ class SalesManProvider extends ChangeNotifier {
       if (item.salesCount < availableStock) {
         item.salesCount++;
         selectedPaymentTypes.clear();
+        item.isSelected = true;
         notifyListeners();
       } else {
         // ⚠️ Reached max available stock

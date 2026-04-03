@@ -431,6 +431,11 @@ class DriverProvider with ChangeNotifier {
 
   void selectStaffType(String value) {
     _staffType = value;
+    _selectedRoute = '';
+    _selectedRouteId = '';
+    _selectedExecutive = '';
+    _selectedExecutiveDetails = null;
+
     notifyListeners();
   }
 
