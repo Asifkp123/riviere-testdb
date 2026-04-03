@@ -317,20 +317,17 @@ class IssueListScreen extends StatelessWidget {
                           serviceReqPro.setIsSparePartsRequested(false);
                           serviceReqPro.setSparePartsApproved(false);
                           serviceReqPro.setSparePartsRejected(false);
+                          serviceReqPro.setCurrentServiceRequestId(
+                              request.serviceRequestId);
 
                           await servTech
                               .loadSavedSpareParts(request.serviceRequestId);
-                          print(
-                              "📦 selectedSparePartsQty: ${servTech.selectedSparePartsQty}");
 
-                          // ✅ SPARE_STATUS fetch
                           final spareStatus = await FirebaseFirestore.instance
                               .collection('SERVICE_REQUEST')
                               .doc(request.serviceRequestId)
                               .get()
                               .then((doc) => doc.data()?['SPARE_STATUS'] ?? '');
-
-                          print("🔖 SPARE_STATUS: $spareStatus");
 
                           if (spareStatus == 'Approved' ||
                               spareStatus == 'Pending') {
@@ -338,10 +335,8 @@ class IssueListScreen extends StatelessWidget {
                           }
                           serviceReqPro
                               .setSparePartsApproved(spareStatus == 'Approved');
-                          serviceReqPro
-                              .setSparePartsRejected(spareStatus == 'Rejected');
+                       
 
-                          // ✅ Pending → block navigation
                           if (spareStatus == 'Pending') {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -351,14 +346,6 @@ class IssueListScreen extends StatelessWidget {
                               ),
                             );
                             return;
-                          }
-
-                          // ✅ Rejected → navigate, spare parts disabled, only damage allowed
-                          if (spareStatus == 'Rejected') {
-                            serviceReqPro.setIsSparePartsRequested(
-                                true); // ✅ spare parts disabled
-                            // servTech
-                            //     .clearSelectedSpareParts(); // ✅ clear old parts
                           }
 
                           await servTech.fetchSaleDate(request.serialNumber);
@@ -374,6 +361,7 @@ class IssueListScreen extends StatelessWidget {
                               serviceReqPro.setIsSparePartsRequested(false);
                               serviceReqPro.setSparePartsApproved(false);
                               serviceReqPro.setSparePartsRejected(false);
+                              serviceReqPro.setCurrentServiceRequestId('');
                             }
                           });
 
