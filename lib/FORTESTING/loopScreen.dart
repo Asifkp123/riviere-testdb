@@ -1794,7 +1794,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      // deleteBillsByRoute("9048");
+                      deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
                       // deleteExcelCustomers();
@@ -2055,42 +2055,69 @@ Future<void> clearStockById(String documentId) async {
 
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
-    final querySnapshot = await FirebaseFirestore.instance
-    // .collection('BILLS')
-    //     .collection('CUSTOMERS')
-    //     .collection('CREDIT_SETTLEMENT')
-    // .collection('SERVICE_AGREEMENTS')
-    //  .collection('CUSTOMER_CARE_LOGS')
-     .collection('STOCK_TRANSFER')
-    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-    // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
-    // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
-    // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-    //     .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
-        // .where('REGION_ID', isEqualTo: routeNumber)
-    // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
-    // .where('CUSTOMER_NAME', isEqualTo: "Ali")
-        .get();
+  //   final querySnapshot = await FirebaseFirestore.instance
+  //   // .collection('BILLS')
+  //   //     .collection('CUSTOMERS')
+  //   //     .collection('CREDIT_SETTLEMENT')
+  //   // .collection('SERVICE_AGREEMENTS')
+  //   //  .collection('CUSTOMER_CARE_LOGS')
+  //    .collection('STOCK_TRANSFER')
+  //   // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+  //   // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
+  //   // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
+  //   // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
+  //       .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+  //   //     .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
+  //       // .where('REGION_ID', isEqualTo: routeNumber)
+  //   // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
+  //   // .where('CUSTOMER_NAME', isEqualTo: "Ali")
+  //       .get();
+  //
+  //   for (final doc in querySnapshot.docs) {
+  //     await FirebaseFirestore.instance
+  //     // .collection('BILLS')
+  //     //     .collection('CREDIT_SETTLEMENT')
+  //     // .collection('CUSTOMERS')
+  //     .collection('STOCK_TRANSFER')
+  //     // .collection('CUSTOMER_CARE_LOGS')
+  //     // .collection('SERVICE_AGREEMENTS')
+  //         .doc(doc.id)
+  //         .delete();
+  //
+  //     debugPrint('Deleted doc ID: ${doc.id}');
+  //   }
+  //
+  //   debugPrint('✅ All matching BILLS documents deleted for route $routeNumber');
+  // } catch (e) {
+  //   debugPrint('❌ Error deleting bills for route $routeNumber: $e');
+  // }
 
-    for (final doc in querySnapshot.docs) {
-      await FirebaseFirestore.instance
-      // .collection('BILLS')
-      //     .collection('CREDIT_SETTLEMENT')
-      // .collection('CUSTOMERS')
-      .collection('STOCK_TRANSFER')
-      // .collection('CUSTOMER_CARE_LOGS')
-      // .collection('SERVICE_AGREEMENTS')
-          .doc(doc.id)
-          .delete();
+        // Get today's start and end
+        final now = DateTime.now();
+        final startOfDay = DateTime(now.year, now.month, now.day);
+        final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-      debugPrint('Deleted doc ID: ${doc.id}');
-    }
+        final querySnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+            .get();
 
-    debugPrint('✅ All matching BILLS documents deleted for route $routeNumber');
-  } catch (e) {
-    debugPrint('❌ Error deleting bills for route $routeNumber: $e');
-  }
+        for (final doc in querySnapshot.docs) {
+          await FirebaseFirestore.instance
+              .collection('STOCK_TRANSFER')
+              .doc(doc.id)
+              .delete();
+
+          debugPrint('Deleted doc ID: ${doc.id}');
+        }
+
+        debugPrint('✅ Deleted today’s documents for route $routeNumber');
+      } catch (e) {
+        debugPrint('❌ Error deleting bills: $e');
+      }
+
 }
 
 Future<void> deleteAllTransfersDirect(String passedRegionId) async {
