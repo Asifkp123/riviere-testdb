@@ -118,7 +118,6 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                     : 'Delivery Note';
           }
 
-          print("   Calculated title: $appBarTitle");
 
           return Scaffold(
               backgroundColor: whiteF7F7,

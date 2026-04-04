@@ -64,6 +64,7 @@ import 'package:flutter/cupertino.dart';
 // }
 
 import 'package:flutter/material.dart';
+import 'dart:async';
 
 class ProductModel {
   String productId;
@@ -91,6 +92,7 @@ class ProductModel {
   int focCount = 0;
   TextEditingController focController;
   TextEditingController salesCountController;
+  Timer? removalDebounce;
   ProductModel(
     this.productId,
     this.productImage,
