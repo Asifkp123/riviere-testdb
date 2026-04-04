@@ -1657,17 +1657,17 @@ class PaginationServiceRequestWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             debugPrint('📄 [Pagination] Selected page: $pageIndex');
             provider.fetchServiceRequestReportAtPage(
-                pageIndex); // ✅ use pageIndex directly
+                pageIndex);
           },
           onPreviousPage: () {
             final prev = provider.serviceRequestReportCurrentPageIndex - 1;
             debugPrint('⬅️ [Pagination] Previous → $prev');
-            provider.fetchServiceRequestReportAtPage(prev); // ✅ go back
+            provider.fetchServiceRequestReportAtPage(prev);
           },
           onNextPage: (callType) {
             final next = provider.serviceRequestReportCurrentPageIndex + 1;
             debugPrint('➡️ [Pagination] Next → $next');
-            provider.fetchServiceRequestReportAtPage(next); // ✅ go forward
+            provider.fetchServiceRequestReportAtPage(next);
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,

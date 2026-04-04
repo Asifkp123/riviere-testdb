@@ -880,15 +880,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                                     "DEBUG: Hard Block - Status is 'rejected'. Navigation cancelled.");
 
                                                 if (context.mounted) {
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                    const SnackBar(
-                                                      content: Text(
-                                                          "Spare parts request rejected. Cannot navigate."),
-                                                      backgroundColor:
-                                                          Colors.red,
-                                                    ),
-                                                  );
+                                                  showToast(
+                                                      "Spare parts request rejected. Cannot navigate.");
                                                 }
                                                 return;
                                               }
@@ -1169,12 +1162,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           final damageReason =
                               SerTechPro.damageReasonController.text.trim();
                           if (damageReason.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                backgroundColor: Colors.red,
-                                content: Text('Please enter damage reason'),
-                              ),
-                            );
+                            showToast('Please enter damage reason');
                             return;
                           }
                           SerTechPro.setDamageSubmitting(true);
@@ -1209,12 +1197,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                         final timeStr =
                             SerTechPro.selectedTimeController.text.trim();
                         if (dateStr.isEmpty || timeStr.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              backgroundColor: Colors.red,
-                              content: Text('Please select date and time'),
-                            ),
-                          );
+                          showToast('Please select date and time');
                           return;
                         }
 
@@ -1295,13 +1278,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           if (spareStatus != 'Approved') {
                             print(
                                 "⚠️ Status is NOT Approved. Blocking update.");
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                backgroundColor: Colors.orange,
-                                content: Text(
-                                  'Spare parts request is not yet approved. Please wait for approval.',
-                                ),
-                              ),
+                            showToast(
+                              'Spare parts request is not yet approved. Please wait for approval.',
                             );
                             return;
                           }

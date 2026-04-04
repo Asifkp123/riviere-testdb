@@ -1238,14 +1238,8 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                               "DEBUG: Hard Block - Status is 'rejected'. Navigation cancelled.");
 
                                           if (context.mounted) {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                    "Spare parts request rejected. Cannot navigate."),
-                                                backgroundColor: Colors.red,
-                                              ),
-                                            );
+                                            showToast(
+                                                "Spare parts request rejected. Cannot navigate.");
                                           }
                                           return;
                                         }
@@ -1569,19 +1563,12 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
 
                             return InkWell(
                               onTap: () async {
-                                // 1. DAMAGE SUBMISSION FLOW
                                 if (serTech.isDamageMarked) {
                                   final damageReason = serTech
                                       .damageReasonController.text
                                       .trim();
                                   if (damageReason.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        backgroundColor: Colors.red,
-                                        content:
-                                            Text('Please enter damage reason'),
-                                      ),
-                                    );
+                                    showToast('Please enter damage reason');
                                     return;
                                   }
 
@@ -1613,7 +1600,6 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                // 2. NEW SPARE PARTS REQUEST (not requested, not approved)
                                 if (serTech.selectedSpareParts.isNotEmpty &&
                                     !serviceReqPro.isSparePartsRequested &&
                                     !serviceReqPro.isSparePartsApproved) {
@@ -1639,7 +1625,6 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                // 3. SPARE APPROVAL CHECK
                                 if (serviceReqPro.isSparePartsRequested) {
                                   final doc = await FirebaseFirestore.instance
                                       .collection('SERVICE_REQUEST')
@@ -1649,7 +1634,6 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   final spareStatus =
                                       doc.data()?['SPARE_STATUS'] ?? '';
 
-                                  // ✅ Approved but parts changed → re-request
                                   if (spareStatus == 'Approved' &&
                                       serTech.hasSparePartsChanged) {
                                     await serviceReqPro.requestForSpareParts(
@@ -1673,19 +1657,12 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     return;
                                   }
 
-                                  // ✅ Approved + no changes → fall through to normal flow
                                   if (spareStatus == 'Approved' &&
                                       !serTech.hasSparePartsChanged) {
                                     // continue to normal flow below
                                   } else if (spareStatus != 'Approved') {
-                                    // ✅ Not yet approved → block
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        backgroundColor: Colors.orange,
-                                        content: Text(
-                                          'Spare parts request is not yet approved. Please wait for approval.',
-                                        ),
-                                      ),
+                                    showToast(
+                                      'Spare parts request is not yet approved. Please wait for approval.',
                                     );
                                     return;
                                   }
@@ -1713,10 +1690,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   );
                                   return;
                                 }
-
-                                // 4. NORMAL SERVICED FLOW
-                                serTech.setSendRequestLoading(
-                                    true); // ✅ Start loader
+                                serTech.setSendRequestLoading(true);
 
                                 final db = FirebaseFirestore.instance;
                                 final requestDoc = await db
