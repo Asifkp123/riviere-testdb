@@ -12201,13 +12201,13 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> decrementInStocks(
-    String routeId,
-    String regionId,
-    String routeNumber,
-    String billId,
-    String userId,
-    CustomerDetailsModel? customerData,
-  )
+      String routeId,
+      String regionId,
+      String routeNumber,
+      String billId,
+      String userId,
+      CustomerDetailsModel? customerData,
+      )
   async {
     if (kDebugMode) {
       print(userId);
@@ -12232,9 +12232,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query 3: Unloaded transfers
@@ -12245,9 +12245,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         db
@@ -12258,9 +12258,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query 4: Bills for today
@@ -12269,11 +12269,11 @@ class SalesManProvider extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION',
-                whereIn: ['SALESMAN', 'DRIVER', 'SERVICE TECHNICIAN'])
+            whereIn: ['SALESMAN', 'DRIVER', 'SERVICE TECHNICIAN'])
             .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query 5: Aggregate filled bottle sales
@@ -12283,9 +12283,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -12296,9 +12296,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('RETURN_BOTTLES'))
             .get(),
 
@@ -12308,9 +12308,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
             .where('ROUTE_NUMBER', arrayContains: routeNumber)
             .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -12320,9 +12320,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
             .where('ROUTE_NUMBER', arrayContains: routeNumber)
             .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -12332,9 +12332,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
         db
@@ -12343,9 +12343,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('M_FOC_BOTTLES'))
             .get(),
         db
@@ -12367,9 +12367,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('TRANSFER_TYPE', isEqualTo: 'SERVICE_RETURN')
             .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query: Aggregate total extra FOC count for today (to offset RETURN_BOTTLES)
@@ -12379,9 +12379,9 @@ class SalesManProvider extends ChangeNotifier {
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('IS_EXTRA_APPROVED_FOC_BILL', isEqualTo: 'YES')
             .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EXTRA_APPROVED_FOC_COUNT'))
             .get(),
         db
@@ -12391,7 +12391,35 @@ class SalesManProvider extends ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('TYPE', isEqualTo: 'UNLOADING')
             .get(),
+        db
+            .collection('MARKETING_FOC_REQUESTS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('APPROVED_FOC_BOTTLES'))
+            .get(),
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
+            .where('AGREEMENTS', arrayContains: 'EXTRA')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('EXTRA_APPROVED_MFOC_COUNT'))
+            .get(),
 
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
+            .where('AGREEMENTS', arrayContains: 'EXTRA')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('M_FOC_BOTTLES'))
+            .get(),
       ]);
 
       final stockDoc = futures[0] as DocumentSnapshot;
@@ -12410,6 +12438,9 @@ class SalesManProvider extends ChangeNotifier {
       final serviceReturnQuery = futures[13] as QuerySnapshot;
       final AggregateQuerySnapshot totalFocDeductionQuery = futures[14] as AggregateQuerySnapshot;
       final couponUnloadingDocs = futures[15] as QuerySnapshot;
+      final AggregateQuerySnapshot totalMFocDeductionQuery = futures[16] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot extraMfocApprovedQuery = futures[17] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot extraMfocSoldQuery = futures[18] as AggregateQuerySnapshot;
       // final AggregateQuerySnapshot totalMFocDeductionQuery = futures[15] as AggregateQuerySnapshot;
 
       print("==================DEBUG COUPON QUERIES==================");
@@ -12602,7 +12633,10 @@ class SalesManProvider extends ChangeNotifier {
           damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int emptyDamage =
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-
+      final int totalMFocDeduction = totalMFocDeductionQuery.getSum('APPROVED_FOC_BOTTLES')?.toInt() ?? 0;
+      final int extraMfocApproved = extraMfocApprovedQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
+      final int extraMfocSold = extraMfocSoldQuery.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
+      final int extraMfocNetDeduction = extraMfocSold - extraMfocApproved;
       print(mfocBottleCount);
 
       print("actualFilledGallonStock: $actualFilledGallonStock");
@@ -12610,6 +12644,23 @@ class SalesManProvider extends ChangeNotifier {
       print("filledDamage: $filledDamage");
       print("focBottleCount: $focBottleCount");
       print("mfocBottleCount: $mfocBottleCount");
+
+      // ============================================================
+      // FILLED STOCK FINAL CALCULATION DEBUG
+      // ============================================================
+      print("============ FILLED STOCK CALCULATION ============");
+      print("Loaded Filled (from STOCK_TRANSFER LOADED)     : $totalFilledGallonStock");
+      print("Unloaded Filled (UNLOADED transfers deducted)  : $totalUnloadedFilledGallonStock");
+      print("Sent Filled (Driver LOADED deducted)           : $totalSentFilledGallonStock");
+      print("Actual Filled in Truck                         : $actualFilledGallonStock  [= $totalFilledGallonStock - $totalUnloadedFilledGallonStock - $totalSentFilledGallonStock]");
+      print("--------------------------------------------------");
+      print("Filled Sold today (FILLED_FIVE_GALLON_BOTTLE)  : $filledSoldCount");
+      print("Filled Damaged today (MARK_DAMAGE filled)      : $filledDamage");
+      print("FOC Bottles today                              : $focBottleCount");
+      print("MFOC Bottles today                             : $mfocBottleCount");
+      print("Total Deductions from Filled                   : ${filledSoldCount + filledDamage + focBottleCount + mfocBottleCount}  [= $filledSoldCount + $filledDamage + $focBottleCount + $mfocBottleCount]");
+      print("FINAL updatedFilledStock                       : $actualFilledGallonStock - ${filledSoldCount + filledDamage + focBottleCount + mfocBottleCount}");
+      print("==================================================");
 
       final int updatedFilledStock = actualFilledGallonStock -
           (filledSoldCount + filledDamage + focBottleCount + mfocBottleCount);
@@ -12631,23 +12682,34 @@ class SalesManProvider extends ChangeNotifier {
 
       int mfocSelected = 0;
       if((customerData?.extraRequestedMFOCCount??0)==0 && (int.tryParse(mFocSelectedCountCT.text.trim())??0)>0){
-       print(customerData?.extraRequestedMFOCCount);
-       print(mFocSelectedCountCT.text);
-       print("mFocSelectedCountCT.text");
-
-
         mfocSelected = int.parse(mFocSelectedCountCT.text);
       }
       print('$mfocSelected KFMKERMFERF ');
-      final int updatedEmptyStock =
-          mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
-print(mfocSelected);
-print(actualEmptyGallonStock);
-print(returnBottleCount);
-print(emptyDamage);
-print(totalFocDeduction);
-print("totalFocDeduction");
 
+      // ============================================================
+      // EMPTY STOCK FINAL CALCULATION DEBUG
+      // ============================================================
+      print("============ EMPTY STOCK CALCULATION ============");
+      print("Loaded Empty (from STOCK_TRANSFER LOADED)      : $totalEmptyGallonStock");
+      print("Unloaded Empty (UNLOADED transfers deducted)   : $totalUnloadedEmptyGallonStock");
+      print("Sent Empty (Driver LOADED deducted)            : $totalSentEmptyGallonStock");
+      print("Actual Empty in Truck                          : $actualEmptyGallonStock  [= $totalEmptyGallonStock - $totalUnloadedEmptyGallonStock - $totalSentEmptyGallonStock]");
+      print("-------------------------------------------------");
+      print("Return Bottles collected today                 : $returnBottleCount");
+      print("Empty Damaged today (MARK_DAMAGE empty)        : $emptyDamage");
+      print("Return after damage deduction                  : ${returnBottleCount - emptyDamage}  [= $returnBottleCount - $emptyDamage]");
+      print("Total FOC Deduction (EXTRA_APPROVED_FOC_COUNT) : $totalFocDeduction");
+      print("MFOC Selected (from text field / customerData) : $mfocSelected");
+      print("extraRequestedMFOCCount from customerData      : ${customerData?.extraRequestedMFOCCount ?? 0}");
+      print("mFocSelectedCountCT text value                 : ${mFocSelectedCountCT.text.trim()}");
+      print("-------------------------------------------------");
+      print("Formula: mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction");
+      print("Formula: $mfocSelected + $actualEmptyGallonStock + (${returnBottleCount} - ${emptyDamage}) - $totalFocDeduction");
+      print("FINAL updatedEmptyStock                        : ${mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction}");
+      print("=================================================");
+
+      final int updatedEmptyStock =
+          mfocBottleCount + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction - totalMFocDeduction-extraMfocNetDeduction;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
@@ -12671,12 +12733,12 @@ print("totalFocDeduction");
             final int quantity = ((productData['QUANTITY'] is int)
                 ? productData['QUANTITY']
                 : (productData['QUANTITY'] as num?)?.toInt() ?? 0) +
-            ((productData['FOC'] is int)
-                ? productData['FOC']
-                : (productData['FOC'] as num?)?.toInt() ?? 0);
-print(quantity);
-print(productData['QUANTITY']);
-print("this are counts");
+                ((productData['FOC'] is int)
+                    ? productData['FOC']
+                    : (productData['FOC'] as num?)?.toInt() ?? 0);
+            print(quantity);
+            print(productData['QUANTITY']);
+            print("this are counts");
             // if (productId.isNotEmpty && agreementType.isNotEmpty) {
             //   allBillProducts[productId] = agreementType;
 
@@ -12684,8 +12746,8 @@ print("this are counts");
               String targetProductId = productId;
 
               if ((agreementType == "RETURN" ||
-                      agreementType == "CANCEL" ||
-                      agreementType == "WITH_TECHNICIAN") &&
+                  agreementType == "CANCEL" ||
+                  agreementType == "WITH_TECHNICIAN") &&
                   returnProductId.isNotEmpty) {
                 targetProductId = returnProductId;
               }
@@ -12727,7 +12789,7 @@ print("this are counts");
             if (name.contains('J Coupon- 28+Cooler') ||
                 name.contains('U Coupon Cooler - 11')) {
               allBillProducts[salesExecutiveProvider.freshCoolerProductId] =
-                  "NIL";
+              "NIL";
               couponPlusCoolerQuantity += quantity;
               print("bjcubcuuceb enteredddddd $couponPlusCoolerQuantity");
             }
@@ -12740,7 +12802,7 @@ print("this are counts");
           .containsKey(salesExecutiveProvider.freshCoolerProductId)) {
         productSalesMap[salesExecutiveProvider.freshCoolerProductId] =
             (productSalesMap[salesExecutiveProvider.freshCoolerProductId] ??
-                    0) +
+                0) +
                 couponPlusCoolerQuantity;
       }
 
