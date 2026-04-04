@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -152,22 +154,111 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                height: 100,
-                                width: 100,
-                                decoration: BoxDecoration(
+                              GestureDetector(
+                                onTap: () {
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: true,
+                                    builder: (context) {
+                                      return Dialog(
+                                        backgroundColor: Colors.transparent,
+                                        insetPadding: const EdgeInsets.all(16),
+                                        child: Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            // Blurred background
+                                            Positioned.fill(
+                                              child: BackdropFilter(
+                                                filter: ImageFilter.blur(
+                                                    sigmaX: 8, sigmaY: 8),
+                                                child: Container(
+                                                    color: Colors.transparent),
+                                              ),
+                                            ),
+
+                                            ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.all(8),
+                                                color: Colors.transparent,
+                                                child: request.serviceProductImage !=
+                                                            null &&
+                                                        request
+                                                            .serviceProductImage!
+                                                            .isNotEmpty
+                                                    ? Image.network(
+                                                        request
+                                                            .serviceProductImage!,
+                                                        fit: BoxFit.contain,
+                                                        errorBuilder: (context,
+                                                                error,
+                                                                stackTrace) =>
+                                                            Image.asset(
+                                                          'assets/images/cooler.jpg',
+                                                          fit: BoxFit.contain,
+                                                        ),
+                                                      )
+                                                    : Image.asset(
+                                                        'assets/images/cooler.jpg',
+                                                        fit: BoxFit.contain,
+                                                      ),
+                                              ),
+                                            ),
+
+                                            // Close button
+                                            Positioned(
+                                              top: 10,
+                                              right: 10,
+                                              child: GestureDetector(
+                                                onTap: () =>
+                                                    Navigator.pop(context),
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.black
+                                                        .withOpacity(0.6),
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  padding:
+                                                      const EdgeInsets.all(6),
+                                                  child: const Icon(
+                                                    Icons.close,
+                                                    color: Colors.white,
+                                                    size: 20,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                                child: ClipRRect(
                                   borderRadius: BorderRadius.circular(19),
-                                  image: DecorationImage(
-                                    image:
-                                        request.serviceProductImage != null &&
-                                                request.serviceProductImage!
-                                                    .isNotEmpty
-                                            ? NetworkImage(
-                                                request.serviceProductImage!)
-                                            : const AssetImage(
-                                                    'assets/images/cooler.jpg')
-                                                as ImageProvider,
-                                    fit: BoxFit.cover,
+                                  child: SizedBox(
+                                    height: 100,
+                                    width: 100,
+                                    child: request.serviceProductImage !=
+                                                null &&
+                                            request
+                                                .serviceProductImage!.isNotEmpty
+                                        ? Image.network(
+                                            request.serviceProductImage!,
+                                            fit: BoxFit.cover,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    Image.asset(
+                                              'assets/images/cooler.jpg',
+                                              fit: BoxFit.cover,
+                                            ),
+                                          )
+                                        : Image.asset(
+                                            'assets/images/cooler.jpg',
+                                            fit: BoxFit.cover,
+                                          ),
                                   ),
                                 ),
                               ),
@@ -703,26 +794,73 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
 
                       // ── Spare Parts button ──
                       InkWell(
-                        onTap: serTech.isDamageMarked ||
-                                serviceReqPro.isSparePartsRequested ||
-                                isFullyRejected // ✅ Rejected → disable
-                            ? null
-                            : () {
-                                serTech.clearSparePartsSearch();
-                                if (serTech.sparePartsList.isEmpty) {
-                                  serTech.fetchSpareParts(context);
-                                }
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const SparePartsPage(),
+                        onTap: () async {
+                          if (serTech.isDamageMarked) return;
+
+                          try {
+                            final doc = await FirebaseFirestore.instance
+                                .collection('SERVICE_REQUEST')
+                                .doc(request.serviceRequestId)
+                                .get();
+
+                            print("🔵 Full doc data: ${doc.data()}");
+
+                            final spareStatus =
+                                (doc.data()?['SPARE_STATUS'] ?? '')
+                                    .toString()
+                                    .toLowerCase();
+
+                            print(
+                                "🔵 SPARE_STATUS from Firestore: '$spareStatus'");
+
+                            if (spareStatus == 'rejected') {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                        "Spare parts request rejected. Cannot navigate."),
+                                    backgroundColor: Colors.red,
                                   ),
                                 );
-                              },
+                              }
+                              return;
+                            }
+
+                            if (spareStatus == 'requested' ||
+                                spareStatus == 'pending') {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                        "Spare parts request is pending approval."),
+                                    backgroundColor: Colors.orange,
+                                  ),
+                                );
+                              }
+                              return;
+                            }
+
+                            // ✅ Empty or Approved → navigate
+                            serTech.clearSparePartsSearch();
+                            if (serTech.sparePartsList.isEmpty) {
+                              serTech.fetchSpareParts(context);
+                            }
+
+                            if (context.mounted) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const SparePartsPage(),
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            print("🔴 Firestore Error: $e");
+                          }
+                        },
                         child: Opacity(
-                          opacity: serTech.isDamageMarked ||
-                                  serviceReqPro.isSparePartsRequested ||
-                                  isFullyRejected // ✅ Rejected → 0.4
+                          opacity: (serTech.isDamageMarked ||
+                                  serviceReqPro.isSparePartsFullyRejected)
                               ? 0.4
                               : 1.0,
                           child: Container(
@@ -732,24 +870,36 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               color: whiteFAFA,
-                              border: Border.all(color: black0000, width: 1),
+                              border: Border.all(
+                                color: serviceReqPro.isSparePartsFullyRejected
+                                    ? Colors.red.withOpacity(0.5)
+                                    : black0000,
+                                width: 1,
+                              ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  serTech.selectedSpareParts.isEmpty
-                                      ? "Spare Parts"
-                                      : "${serTech.selectedSpareParts.length} selected",
-                                  style: const TextStyle(
+                                  serviceReqPro.isSparePartsFullyRejected
+                                      ? "Spare Parts (Rejected)"
+                                      : (serTech.selectedSpareParts.isEmpty
+                                          ? "Spare Parts"
+                                          : "${serTech.selectedSpareParts.length} selected"),
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
-                                    color: black0000,
+                                    color:
+                                        serviceReqPro.isSparePartsFullyRejected
+                                            ? Colors.grey
+                                            : black0000,
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.arrow_forward_ios,
-                                  color: black0000,
+                                  color: serviceReqPro.isSparePartsFullyRejected
+                                      ? Colors.grey
+                                      : black0000,
                                   size: 16,
                                 ),
                               ],
@@ -957,7 +1107,18 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
             Consumer<MainProvider>(builder: (context, mainPro, _) {
               return InkWell(
                 onTap: () async {
-                  // 1. Damage marked flow
+                  final db = FirebaseFirestore.instance;
+                  final requestDoc = await db
+                      .collection("SERVICE_REQUEST")
+                      .doc(request.serviceRequestId)
+                      .get();
+
+                  final spareStatus = (requestDoc.data()?['SPARE_STATUS'] ?? '')
+                      .toString()
+                      .toLowerCase();
+
+                  print("🔵 Update button — SPARE_STATUS: '$spareStatus'");
+
                   if (SerTechPro.isDamageMarked) {
                     final damageReason =
                         SerTechPro.damageReasonController.text.trim();
@@ -995,7 +1156,28 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     return;
                   }
 
-                  // 2. Date & time validation
+                  if (spareStatus == 'rejected') {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        backgroundColor: Colors.orange,
+                        content: Text(
+                            'Spare parts rejected. Please mark damage to proceed.'),
+                      ),
+                    );
+                    return;
+                  }
+
+                  if (spareStatus == 'requested' || spareStatus == 'pending') {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        backgroundColor: Colors.orange,
+                        content: Text(
+                            'Spare parts request is pending approval. Please wait.'),
+                      ),
+                    );
+                    return;
+                  }
+
                   final dateStr = SerTechPro.selectedDateController.text.trim();
                   final timeStr = SerTechPro.selectedTimeController.text.trim();
 
@@ -1018,8 +1200,6 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     );
                     return;
                   }
-
-                  // 3. Spare parts — first time requesting
 
                   final amountText =
                       serviceReqPro.serviceAmountController.text.trim();
@@ -1046,7 +1226,8 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                   }
 
                   if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
-                      !serviceReqPro.isSparePartsRequested) {
+                      spareStatus != 'requested' &&
+                      spareStatus != 'approved') {
                     callNextReplacement(
                       ServiceTechnicianHomeScreen(
                         userName: userName,
@@ -1068,14 +1249,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     return;
                   }
 
-                  // ── Normal flow — loader ON ──
-                  SerTechPro.setSendRequestLoading(true); // ✅
-
-                  final db = FirebaseFirestore.instance;
-                  final requestDoc = await db
-                      .collection("SERVICE_REQUEST")
-                      .doc(request.serviceRequestId)
-                      .get();
+                  SerTechPro.setSendRequestLoading(true);
 
                   final sparePartsList = requestDoc.data()?['SPARE_PARTS_LIST']
                           as List<dynamic>? ??
@@ -1098,7 +1272,6 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                       if (status == 'Approved' &&
                           productId.isNotEmpty &&
                           qty > 0) {
-                        // ✅ Removed sparePartDoc.exists check
                         final spareSaleId =
                             DateTime.now().millisecondsSinceEpoch.toString();
                         await db
@@ -1119,7 +1292,6 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                       } else {
                         print("⏭️ Skipping ($status): $productId");
                       }
-
                       updatedList.add(partData);
                     }
 
@@ -1133,33 +1305,14 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     print("ℹ️ No spare parts — skipping");
                   }
 
-                  if (amountText.isEmpty &&
-                      !serviceReqPro.isSparePartsFullyRejected) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      backgroundColor: Colors.red,
-                      content: Text('Please enter service amount'),
-                    ));
-                    return;
-                  }
-                  if (descText.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        backgroundColor: Colors.red,
-                        content: Text('Please enter service description'),
-                      ),
-                    );
-                    return;
-                  }
-
                   await serviceReqPro.inProgressRequest(
                     request.serviceRequestId,
                     request.serialNumber,
                     eta,
                   );
-                  // ✅ Clear after success
+
                   serviceReqPro.serviceAmountController.clear();
                   serviceReqPro.serviceDescriptionController.clear();
-
                   SerTechPro.setSendRequestLoading(false);
 
                   if (context.mounted) {
@@ -1177,7 +1330,6 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                       context,
                     );
                   }
-                  finish(context);
                 },
                 child: Container(
                   width: width / 2.25,

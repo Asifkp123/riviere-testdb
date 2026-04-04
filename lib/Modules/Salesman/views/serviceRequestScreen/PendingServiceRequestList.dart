@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -270,20 +272,103 @@ class IssueCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      height: 100,
-                      width: 100,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(19),
-                        image: DecorationImage(
-                          image: request.serviceProductImage != null &&
-                                  request.serviceProductImage!.isNotEmpty
-                              ? NetworkImage(request.serviceProductImage!)
-                              : const AssetImage('assets/images/cooler.jpg')
-                                  as ImageProvider,
-                          fit: BoxFit.cover,
-                          onError: (exception, stackTrace) =>
-                              const AssetImage('assets/images/cooler.jpg'),
+                    GestureDetector(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          barrierDismissible: true,
+                          builder: (context) {
+                            return Dialog(
+                              backgroundColor: Colors.transparent,
+                              insetPadding: const EdgeInsets.all(16),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Blurred background
+                                  Positioned.fill(
+                                    child: BackdropFilter(
+                                      filter: ImageFilter.blur(
+                                          sigmaX: 8, sigmaY: 8),
+                                      child: Container(
+                                        color: Colors.transparent,
+                                      ),
+                                    ),
+                                  ),
+
+                                  // Expanded image
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(16),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.transparent,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      padding: const EdgeInsets.all(8),
+                                      child: request.serviceProductImage !=
+                                                  null &&
+                                              request.serviceProductImage!
+                                                  .isNotEmpty
+                                          ? Image.network(
+                                              request.serviceProductImage!,
+                                              fit: BoxFit.contain,
+                                              errorBuilder:
+                                                  (context, error, stackTrace) {
+                                                return Image.asset(
+                                                  'assets/images/cooler.jpg',
+                                                  fit: BoxFit.contain,
+                                                );
+                                              },
+                                            )
+                                          : Image.asset(
+                                              'assets/images/cooler.jpg',
+                                              fit: BoxFit.contain,
+                                            ),
+                                    ),
+                                  ),
+
+                                  // Close button (Top-right)
+                                  Positioned(
+                                    top: 10,
+                                    right: 10,
+                                    child: GestureDetector(
+                                      onTap: () => Navigator.pop(context),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withOpacity(0.6),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        padding: const EdgeInsets.all(6),
+                                        child: const Icon(
+                                          Icons.close,
+                                          color: Colors.white,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+
+                      // Original thumbnail Container
+                      child: Container(
+                        height: 100,
+                        width: 100,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(19),
+                          image: DecorationImage(
+                            image: request.serviceProductImage != null &&
+                                    request.serviceProductImage!.isNotEmpty
+                                ? NetworkImage(request.serviceProductImage!)
+                                : const AssetImage('assets/images/cooler.jpg')
+                                    as ImageProvider,
+                            fit: BoxFit.cover,
+                            onError: (exception, stackTrace) =>
+                                const AssetImage('assets/images/cooler.jpg'),
+                          ),
                         ),
                       ),
                     ),

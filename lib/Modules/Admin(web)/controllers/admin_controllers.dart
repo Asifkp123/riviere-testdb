@@ -26995,8 +26995,15 @@ class AdminProvider with ChangeNotifier {
             (item as Map<String, dynamic>)['SPARE_STATUS'] as String? ?? '')
         .toList();
 
-    if (statuses.any((s) => s == 'Approved')) return 'Approved';
-    if (statuses.every((s) => s == 'Rejected')) return 'Rejected';
+    // If any one is Rejected → whole status is Rejected
+    if (statuses.any((s) => s == 'Rejected')) return 'Rejected';
+
+    // If all are Approved → whole status is Approved
+    if (statuses.every((s) => s == 'Approved')) return 'Approved';
+
+    // If all are Used → whole status is Used
+    if (statuses.every((s) => s == 'Used')) return 'Used';
+
     return 'Pending';
   }
 
@@ -27018,7 +27025,6 @@ class AdminProvider with ChangeNotifier {
       final existingList =
           docSnap.data()?['SPARE_PARTS_LIST'] as List<dynamic>? ?? [];
 
- 
       final updatedList = existingList.map((item) {
         final map = Map<String, dynamic>.from(item as Map);
         if (map['SPARE_STATUS'] == 'Pending') {
@@ -27074,13 +27080,11 @@ class AdminProvider with ChangeNotifier {
       final adminName = prefs.getString('adminName') ?? '';
       final adminId = prefs.getString('adminId') ?? '';
 
-      // ── SPARE_PARTS_LIST fetch ──
       final docSnap =
           await db.collection("SERVICE_REQUEST").doc(serviceRequestId).get();
       final existingList =
           docSnap.data()?['SPARE_PARTS_LIST'] as List<dynamic>? ?? [];
 
-      
       final updatedList = existingList.map((item) {
         final map = Map<String, dynamic>.from(item as Map);
         if (map['SPARE_STATUS'] == 'Pending') {
