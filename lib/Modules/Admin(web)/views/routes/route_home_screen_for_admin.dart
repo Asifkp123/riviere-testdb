@@ -396,8 +396,8 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                         sizedBoxWT10,
                         InkWell(
                           onTap: () {
-                            adminProvider.deleteRoutesByRegion("1767778309532000");
-                            // adminProvider.resetAllFilters(context);
+                            // adminProvider.deleteRoutesByRegion("1767778309532000");
+                            adminProvider.resetAllFilters(context);
                           },
                           child: Container(
                             width: 40,
