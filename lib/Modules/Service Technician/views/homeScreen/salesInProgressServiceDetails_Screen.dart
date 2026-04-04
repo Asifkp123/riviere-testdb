@@ -1691,7 +1691,6 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   }
                                 }
 
-                               
                                 if (serviceReqPro.isSparePartsApproved &&
                                     serTech.hasSparePartsChanged) {
                                   await serviceReqPro.requestForSpareParts(
@@ -1716,7 +1715,9 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                 }
 
                                 // 4. NORMAL SERVICED FLOW
-                                // ── SPARE_SALE write FIRST (before servicedSuccessAlertDialogForSales) ──
+                                serTech.setSendRequestLoading(
+                                    true); // ✅ Start loader
+
                                 final db = FirebaseFirestore.instance;
                                 final requestDoc = await db
                                     .collection("SERVICE_REQUEST")
@@ -1813,6 +1814,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                 } else {
                                   print("ℹ️ No spare parts — skipping");
                                 }
+
                                 final amount = serviceReqPro
                                     .serviceAmountController.text
                                     .trim();
@@ -1820,12 +1822,15 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     .serviceDescriptionController.text
                                     .trim();
 
-                                serviceReqPro.servicedRequest(
+                                await serviceReqPro.servicedRequest(
                                   request.serviceRequestId,
                                   request.serialNumber,
                                   amount,
                                   description,
                                 );
+
+                                serTech.setSendRequestLoading(
+                                    false); // ✅ Stop loader
 
                                 servicedSuccessAlertDialogForSales(
                                   context,
@@ -1848,7 +1853,9 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   color: blue2C3F,
                                 ),
                                 child: Center(
-                                  child: serTech.isDamageSubmitting
+                                  child: serTech.isDamageSubmitting ||
+                                          serTech
+                                              .isSendRequestLoading // ✅ Added
                                       ? const SizedBox(
                                           height: 18,
                                           width: 18,
