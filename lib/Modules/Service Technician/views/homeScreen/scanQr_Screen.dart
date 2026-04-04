@@ -314,22 +314,26 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                     listen: false);
 
                             serviceTechPro.clearEstimateDateTime();
-                            serviceReqPro.checkSparePartsStatus(
+
+                            // ❌ WAS: serviceReqPro.checkSparePartsStatus(...) - This was running in background
+                            // ✅ FIX: Added await to ensure flags are set before we move to the next screen
+                            await serviceReqPro.checkSparePartsStatus(
                                 widget.request.serviceRequestId);
-                            serviceTechPro
+
+                            // ❌ WAS: serviceTechPro.fetchSaleDate(...)
+                            // ✅ FIX: Added await
+                            await serviceTechPro
                                 .fetchSaleDate(widget.request.serialNumber);
 
-                            // ✅ 1. First fetch spare parts product list
+                            // ✅ 1. Fetch spare parts and loaded quantities
                             await serviceTechPro.fetchSpareParts(context);
-
-                            // ✅ 2. Then load saved quantities
                             await serviceTechPro.loadSavedSpareParts(
                                 widget.request.serviceRequestId);
 
                             print(
                                 "📦 selectedSparePartsQty: ${serviceTechPro.selectedSparePartsQty}");
 
-                            // ✅ SPARE_STATUS fetch
+                            // ✅ 2. Fetch the latest SPARE_STATUS from Firestore
                             final spareStatus = await FirebaseFirestore.instance
                                 .collection('SERVICE_REQUEST')
                                 .doc(widget.request.serviceRequestId)
@@ -339,15 +343,24 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
 
                             print("🔖 SPARE_STATUS: $spareStatus");
 
+                            // ✅ 3. Update Provider flags
                             if (spareStatus == 'Approved' ||
-                                spareStatus == 'Pending') {
+                                spareStatus == 'Pending' ||
+                                spareStatus == 'Rejected') {
                               serviceReqPro.setIsSparePartsRequested(true);
+                            } else {
+                              serviceReqPro.setIsSparePartsRequested(false);
                             }
+
                             serviceReqPro.setSparePartsApproved(
                                 spareStatus == 'Approved');
                             serviceReqPro.setSparePartsRejected(
-                                spareStatus == 'Rejected'); // ✅
+                                spareStatus == 'Rejected');
 
+                            // ⏱️ Small delay to ensure provider state update propagates
+                            await Future.delayed(Duration(milliseconds: 100));
+
+                            // ✅ 4. Handle Pending status
                             if (spareStatus == 'Pending') {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
@@ -359,34 +372,35 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                               return;
                             }
 
-                            bool serialNumber =
+                            // ✅ 5. Serial Number Validation & Navigation
+                            bool isSerialValid =
                                 serviceReqPro.isProductSerialNumberEqual(
                                     widget.request.serialNumber,
                                     serviceReqPro.pickedUpProductSerialCt.text);
 
-                            if (serialNumber) {
+                            if (isSerialValid) {
+                              if (!mounted)
+                                return; // Always check mounted after awaits
                               callNextReplacement(
-                                  ServiceDetailsScreen2(
-                                      userName: widget.userName,
-                                      userId: widget.userId,
-                                      userPhone: widget.userPhone,
-                                      userRouteNumber: widget.userRouteNumber,
-                                      userRegionId: widget.userRegionId,
-                                      userRegion: widget.userRegion,
-                                      userDesignation: widget.userDesignation,
-                                      userPhoto: widget.userPhoto,
-                                      request: widget.request,
-                                      from: widget.from),
-                                  context);
+                                ServiceDetailsScreen2(
+                                    userName: widget.userName,
+                                    userId: widget.userId,
+                                    userPhone: widget.userPhone,
+                                    userRouteNumber: widget.userRouteNumber,
+                                    userRegionId: widget.userRegionId,
+                                    userRegion: widget.userRegion,
+                                    userDesignation: widget.userDesignation,
+                                    userPhoto: widget.userPhoto,
+                                    request: widget.request,
+                                    from: widget.from),
+                                context,
+                              );
                             } else {
-                              if (serviceReqPro
-                                  .pickedUpProductSerialCt.text.isEmpty) {
-                                showSnackbar(context,
-                                    'Please enter or scan serial number');
-                              } else {
-                                showSnackbar(
-                                    context, 'Serial number does not match');
-                              }
+                              String errorMsg = serviceReqPro
+                                      .pickedUpProductSerialCt.text.isEmpty
+                                  ? 'Please enter or scan serial number'
+                                  : 'Serial number does not match';
+                              showSnackbar(context, errorMsg);
                             }
                           }
                         }),

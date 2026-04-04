@@ -3168,7 +3168,7 @@ class InvoicePdfExport {
     }
 
     // Add extra agreement items
-    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+    for (var item in salesmanPro.getSelectedExtraAgreementItemsForInvoice()) {
       if (item.plans == "Sale") {
         itemsList.add({
           'itemName': item.productName,
@@ -5482,7 +5482,7 @@ class CombinedPdfExport {
     }
 
     // Add extra agreement items
-    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+    for (var item in salesmanPro.getSelectedExtraAgreementItemsForInvoice()) {
       if (item.plans == "Sale") {
         itemsList.add({
           'name': item.productName,
@@ -5716,7 +5716,7 @@ class CombinedPdfExport {
         },
       );
     }
-    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+    for (var item in salesmanPro.getSelectedExtraAgreementItemsForInvoice()) {
       if (item.plans == "Sale") {
         tableItems.add(
           {
