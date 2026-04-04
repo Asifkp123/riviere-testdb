@@ -1620,87 +1620,40 @@ class Servicerequestcontrollers extends ChangeNotifier {
     required String currentRequestId,
   }) async {
     try {
-      print("🔧 _deductSparePartsStock started");
-      print("   technicianRegionId: $technicianRegionId");
-      print("   currentRequestId  : $currentRequestId");
-      print("   spareParts count  : ${spareParts.length}");
+      print("🚀 Starting Optimized Stock Deduction");
+      final stopwatch = Stopwatch()..start();
 
-      // ── Step 1: IN total per product from STOCK_TRANSFER ──
-      final inSnapshot = await db
-          .collection('STOCK_TRANSFER')
-          .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
-          .where('REGION_ID', isEqualTo: technicianRegionId)
-          .get();
+      // --- Step 1 & 2: Fetch Stock Transfers in Parallel ---
+      final transferQueries = await Future.wait([
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: technicianRegionId)
+            .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
+            .get(),
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: technicianRegionId)
+            .where('INVENTORY_STATUS', isEqualTo: 'OUT')
+            .get(),
+      ]);
 
-      final Map<String, int> inTotals = {};
-      for (final doc in inSnapshot.docs) {
-        for (final p in List.from(doc.data()['OTHER_PRODUCTS'] ?? [])) {
-          if (p['productCategory'] == 'Spare Parts') {
-            final pid = p['productId'] as String? ?? '';
-            inTotals[pid] =
-                (inTotals[pid] ?? 0) + ((p['quantity'] ?? 0) as int);
-          }
-        }
-      }
-      print("🔍 inTotals: $inTotals");
+      final inTotals = _aggregateTransferQuantities(transferQueries[0].docs);
+      final outTotals = _aggregateTransferQuantities(transferQueries[1].docs);
 
-      // ── Step 2: OUT total per product from STOCK_TRANSFER ──
-      final outSnapshot = await db
-          .collection('STOCK_TRANSFER')
-          .where('INVENTORY_STATUS', isEqualTo: 'OUT')
-          .where('REGION_ID', isEqualTo: technicianRegionId)
-          .get();
+      // --- Step 3: Optimized Spare Sale Calculation ---
+      final spareSaleSnapshot = await db.collectionGroup('SPARE_SALE').get();
 
-      final Map<String, int> outTotals = {};
-      for (final doc in outSnapshot.docs) {
-        for (final p in List.from(doc.data()['OTHER_PRODUCTS'] ?? [])) {
-          if (p['productCategory'] == 'Spare Parts') {
-            final pid = p['productId'] as String? ?? '';
-            outTotals[pid] =
-                (outTotals[pid] ?? 0) + ((p['quantity'] ?? 0) as int);
-          }
-        }
-      }
-      print("🔍 outTotals: $outTotals");
-
-      // ── Step 3: SPARE_SALE total per product (all SERVICE_REQUEST) ──
       final Map<String, int> spareSaleTotals = {};
-      final Map<String, Map<String, int>> spareSaleSourceLog = {};
-
-      for (final sparePart in spareParts) {
-        final pid = sparePart['PRODUCT_ID'] as String;
-
-        final serviceRequestSnapshot =
-            await db.collection('SERVICE_REQUEST').get();
-
-        int totalSpareSaleQty = 0;
-        final Map<String, int> sourceLog = {};
-
-        for (final serviceDoc in serviceRequestSnapshot.docs) {
-          final spareSaleSnapshot = await db
-              .collection('SERVICE_REQUEST')
-              .doc(serviceDoc.id)
-              .collection('SPARE_PARTS')
-              .doc(pid)
-              .collection('SPARE_SALE')
-              .get();
-
-          if (spareSaleSnapshot.docs.isNotEmpty) {
-            int reqQty = 0;
-            for (final saleDoc in spareSaleSnapshot.docs) {
-              reqQty += (saleDoc.data()['QUANTITY'] ?? 0) as int;
-            }
-            totalSpareSaleQty += reqQty;
-            sourceLog[serviceDoc.id] = reqQty;
-          }
+      for (var doc in spareSaleSnapshot.docs) {
+        final pid = doc.reference.parent.parent?.id ?? '';
+        final data = doc.data() as Map<String, dynamic>?;
+        final qty = (data?['QUANTITY'] ?? 0) as int;
+        if (pid.isNotEmpty) {
+          spareSaleTotals[pid] = (spareSaleTotals[pid] ?? 0) + qty;
         }
-
-        spareSaleTotals[pid] = totalSpareSaleQty;
-        spareSaleSourceLog[pid] = sourceLog;
-        print("🔍 spareSaleTotals[$pid]: $totalSpareSaleQty");
       }
 
-      // ── Step 4: Update STOCKS WAREHOUSE ──
+      // --- Step 4: Batch Update Stocks ---
       final stockSnapshot = await db
           .collection('STOCKS')
           .where('TYPE', isEqualTo: 'WAREHOUSE')
@@ -1709,67 +1662,77 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .get();
 
       if (stockSnapshot.docs.isEmpty) {
-        print(
-            "⚠️ No WAREHOUSE STOCKS doc found for region: $technicianRegionId");
+        print("⚠️ No Warehouse found for Region: $technicianRegionId");
         return;
       }
 
-      final stockDocId = stockSnapshot.docs.first.id;
-      print("✅ STOCKS doc found: $stockDocId");
+      final stockDocRef = stockSnapshot.docs.first.reference;
+      final batch = db.batch();
+      final productsSnapshot = await stockDocRef.collection('PRODUCTS').get();
+
+      print("--- 📊 CALCULATION LOGS ---");
 
       for (final sparePart in spareParts) {
         final pid = sparePart['PRODUCT_ID'] as String;
-        final selectedQty = sparePart['QUANTITY'] as int;
+        final pName = sparePart['PRODUCT_NAME'] ?? "Unknown Product";
 
-        // ✅ IN - OUT(STOCK_TRANSFER) - SPARE_SALE(all requests)
-        final actualRemaining = (inTotals[pid] ?? 0) -
-            (outTotals[pid] ?? 0) -
-            (spareSaleTotals[pid] ?? 0);
-        final newStock = actualRemaining.clamp(0, 999999);
+        final matchingDocs = productsSnapshot.docs.where((d) {
+          final dData = d.data() as Map<String, dynamic>;
+          return dData['PRODUCT_ID'] == pid;
+        });
 
-        print("──────────────────────────────────────");
-        print("🔸 Product      : ${sparePart['PRODUCT_NAME']}");
-        print("   PRODUCT_ID   : $pid");
-        print("   IN           : ${inTotals[pid] ?? 0}");
-        print("   OUT(transfer): ${outTotals[pid] ?? 0}");
-        print("   OUT(sale)    : ${spareSaleTotals[pid] ?? 0}");
-        if (spareSaleSourceLog[pid] != null) {
-          for (final entry in spareSaleSourceLog[pid]!.entries) {
-            final tag = entry.key == currentRequestId ? " ← current" : "";
-            print("      ↳ REQUEST: ${entry.key} → qty: ${entry.value}$tag");
-          }
-        }
-        print("   This Req     : $selectedQty");
-        print("   New Stock    : $newStock");
-        print("──────────────────────────────────────");
+        if (matchingDocs.isNotEmpty) {
+          final int stockIn = inTotals[pid] ?? 0;
+          final int stockOutTransfer = outTotals[pid] ?? 0;
+          final int stockOutSale = spareSaleTotals[pid] ?? 0;
 
-        final productSnapshot = await db
-            .collection('STOCKS')
-            .doc(stockDocId)
-            .collection('PRODUCTS')
-            .where('PRODUCT_ID', isEqualTo: pid)
-            .limit(1)
-            .get();
+          // The Formula: IN - (TRANSFER_OUT + TOTAL_SALES)
+          final int calculatedStock = stockIn - stockOutTransfer - stockOutSale;
+          final int finalStock = calculatedStock.clamp(0, 999999);
 
-        if (productSnapshot.docs.isNotEmpty) {
-          await db
-              .collection('STOCKS')
-              .doc(stockDocId)
-              .collection('PRODUCTS')
-              .doc(productSnapshot.docs.first.id)
-              .update({'STOCK': newStock});
+          // 📝 Detailed Print for this product
+          print("""
+📦 Product: $pName ($pid)
+   ➕ Total IN        : $stockIn
+   ➖ Transfer OUT    : $stockOutTransfer
+   ➖ Total SOLD      : $stockOutSale
+   ---------------------------
+   🟰 RESULTING STOCK : $finalStock ${finalStock != calculatedStock ? '(Clamped to 0)' : ''}
+""");
 
-          print("✅ Stock updated: ${sparePart['PRODUCT_NAME']} → $newStock");
+          batch.update(matchingDocs.first.reference, {'STOCK': finalStock});
         } else {
-          print("⚠️ Product not found in STOCKS: $pid");
+          print(
+              "❌ Product ID $pid ($pName) not found in Warehouse sub-collection.");
         }
       }
 
-      print("✅ _deductSparePartsStock completed.");
-    } catch (e, stackTrace) {
+      await batch.commit();
+      print(
+          "✅ Successfully updated all stocks in ${stopwatch.elapsedMilliseconds}ms");
+    } catch (e) {
       print("❌ Error in _deductSparePartsStock: $e");
-      print("   StackTrace: $stackTrace");
     }
+  }
+
+  Map<String, int> _aggregateTransferQuantities(
+      List<QueryDocumentSnapshot> docs) {
+    final Map<String, int> totals = {};
+    for (var doc in docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final products = List.from(data?['OTHER_PRODUCTS'] ?? []);
+      for (var p in products) {
+        final productMap = p as Map<String, dynamic>;
+        if (productMap['productCategory'] == 'Spare Parts') {
+          final pid = productMap['productId'] as String? ?? '';
+          if (pid.isNotEmpty) {
+            final qty = (productMap['quantity'] ?? 0) as int;
+            totals[pid] = (totals[pid] ?? 0) + qty;
+          }
+        }
+      }
+    }
+    return totals;
   }
 
   Future<void> awaitApprovalRequest(String requestId) async {

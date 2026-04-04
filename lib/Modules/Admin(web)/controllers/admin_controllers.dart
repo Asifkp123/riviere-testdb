@@ -54,6 +54,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:printing/printing.dart';
+import 'package:firebase_database/firebase_database.dart' show FirebaseDatabase, DatabaseReference;
 
 import 'package:excel/excel.dart' as excelLib;
 
@@ -12552,21 +12553,82 @@ class AdminProvider with ChangeNotifier {
         .toList();
   }
 
-  Future<void> deleteRoute(String routeId) async {
+  // Future<void> deleteRoute(String routeId) async {
+  //   try {
+  //     await db.collection("ROUTES").doc(routeId).delete();
+  //
+  //     // ✅ Remove from local list
+  //     routeDetailsList.removeWhere((route) => route.routeId == routeId);
+  //
+  //     notifyListeners(); // ✅ Notify UI to update
+  //
+  //     print("Route deleted successfully.");
+  //   } catch (e) {
+  //     print("Error deleting route: $e");
+  //   }
+  // }
+  Future<void> deleteRoute(String routeId, BuildContext context) async {
     try {
+      isAddingRoute = true;
+      notifyListeners();
+
+      print("🗑️ Deleting Route: $routeId");
+
+      /// ================= DELETE PRODUCTS SUBCOLLECTION =================
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(routeId)
+          .collection("PRODUCTS")
+          .get();
+
+      if (productsSnapshot.docs.isNotEmpty) {
+        WriteBatch batch = db.batch();
+
+        for (var doc in productsSnapshot.docs) {
+          batch.delete(doc.reference);
+        }
+
+        await batch.commit();
+      }
+
+      /// ================= DELETE STOCK DOCUMENT =================
+      await db.collection("STOCKS").doc(routeId).delete();
+
+      /// ================= DELETE ROUTE DOCUMENT =================
       await db.collection("ROUTES").doc(routeId).delete();
 
-      // ✅ Remove from local list
+      /// ================= ✅ UPDATE BOTH LISTS =================
       routeDetailsList.removeWhere((route) => route.routeId == routeId);
 
-      notifyListeners(); // ✅ Notify UI to update
+      filteradminViewRoutesList
+          .removeWhere((route) => route.routID == routeId);
 
-      print("Route deleted successfully.");
+      notifyListeners();
+
+      /// ================= UI FEEDBACK =================
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Route deleted successfully!'),
+          backgroundColor: Colors.red,
+        ),
+      );
+
+      print("✅ Route deleted successfully");
+
     } catch (e) {
-      print("Error deleting route: $e");
+      print("❌ Error deleting route: $e");
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Error deleting route'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      isAddingRoute = false;
+      notifyListeners();
     }
   }
-
   void editJobRollForAdmin(BuildContext context, String jobRollId) {
     db.collection("JOBROLLS").doc(jobRollId).get().then(
       (value) {
@@ -21385,13 +21447,13 @@ class AdminProvider with ChangeNotifier {
       isLoadingAddCoupon = true;
       notifyListeners();
 
-      /// ================= IMAGE =================
+      /// = = = = = = = = = = = = = = = = = IMAGE = = = = = = = = = = = = = = = = =
       String productImageUrl = editingCouponImageUrl;
       if (selectedProductImage != null) {
         productImageUrl = await uploadProductImageToFirebase();
       }
 
-      /// ================= STOCK UPDATE FUNCTION =================
+      /// = = = = = = = = = = = = = = = = = STOCK UPDATE FUNCTION = = = = = = = = = = = = = = = = =
       Future<void> updateStock({
         required String regionId,
         required String regionName,
@@ -21415,6 +21477,7 @@ class AdminProvider with ChangeNotifier {
             await stockDoc.reference.collection("PRODUCTS").doc(couponId).set({
               ...couponData, // FULL COPY
               "TYPE": "COUPON",
+              "STOCK": 0,
               "UPDATED_AT": DateTime.now(),
             }, SetOptions(merge: true));
           }
@@ -21423,7 +21486,7 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      /// ================= EDIT MODE =================
+      /// = = = = = = = = = = = = = = = = = EDIT MODE = = = = = = = = = = = = = = = = =
       if (isCouponEditMode) {
         final regionId = editingCouponRegionId;
         final regionName = editingCouponRegionName;
@@ -21448,8 +21511,8 @@ class AdminProvider with ChangeNotifier {
           "SERIAL_NUMBER": couponSeriesController.text.trim(),
           "SYMBOL": "AED",
           "UPDATED_TIME": DateTime.now(),
-        };
 
+        };
         /// UPDATE COUPON
         await db
             .collection("COUPONS")
@@ -21465,7 +21528,7 @@ class AdminProvider with ChangeNotifier {
         );
       }
 
-      /// ================= ADD MODE =================
+      /// = = = = = = = = = = = = = = = = = ADD MODE = = = = = = = = = = = = = = = = =
       else {
         final couponId = DateTime.now().millisecondsSinceEpoch.toString();
         final selectedRegions = selectedRegionsForProduct;
@@ -21517,7 +21580,7 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      /// ================= REFRESH =================
+      /// = = = = = = = = = = = = = = = = = REFRESH = = = = = = = = = = = = = = = 
       await fetchAdminCoupons(showLoader: false);
       clearCoupon();
     } catch (e) {
@@ -26995,8 +27058,15 @@ class AdminProvider with ChangeNotifier {
             (item as Map<String, dynamic>)['SPARE_STATUS'] as String? ?? '')
         .toList();
 
-    if (statuses.any((s) => s == 'Approved')) return 'Approved';
-    if (statuses.every((s) => s == 'Rejected')) return 'Rejected';
+    // If any one is Rejected → whole status is Rejected
+    if (statuses.any((s) => s == 'Rejected')) return 'Rejected';
+
+    // If all are Approved → whole status is Approved
+    if (statuses.every((s) => s == 'Approved')) return 'Approved';
+
+    // If all are Used → whole status is Used
+    if (statuses.every((s) => s == 'Used')) return 'Used';
+
     return 'Pending';
   }
 
@@ -27018,7 +27088,6 @@ class AdminProvider with ChangeNotifier {
       final existingList =
           docSnap.data()?['SPARE_PARTS_LIST'] as List<dynamic>? ?? [];
 
- 
       final updatedList = existingList.map((item) {
         final map = Map<String, dynamic>.from(item as Map);
         if (map['SPARE_STATUS'] == 'Pending') {
@@ -27074,13 +27143,11 @@ class AdminProvider with ChangeNotifier {
       final adminName = prefs.getString('adminName') ?? '';
       final adminId = prefs.getString('adminId') ?? '';
 
-      // ── SPARE_PARTS_LIST fetch ──
       final docSnap =
           await db.collection("SERVICE_REQUEST").doc(serviceRequestId).get();
       final existingList =
           docSnap.data()?['SPARE_PARTS_LIST'] as List<dynamic>? ?? [];
 
-      
       final updatedList = existingList.map((item) {
         final map = Map<String, dynamic>.from(item as Map);
         if (map['SPARE_STATUS'] == 'Pending') {
@@ -27144,5 +27211,86 @@ class AdminProvider with ChangeNotifier {
     couponIssueReportDocCount = 0;
     isLoadingCouponIssueReport = false;
     notifyListeners();
+  }
+
+  /// loop code
+
+  final FirebaseDatabase mRootReference = FirebaseDatabase.instance;
+
+  Future<void> deleteRoutesByRegion(String regionId) async {
+    try {
+      final firestore = FirebaseFirestore.instance;
+
+      print("🚀 Deleting routes + stocks by REGION...");
+
+      // 1️⃣ Get routes by region
+      final routeQuery = await firestore
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
+
+      WriteBatch batch = firestore.batch();
+
+      int operationCount = 0;
+      int deleteCount = 0;
+
+      for (var routeDoc in routeQuery.docs) {
+
+        // ✅ Use field OR doc.id (both same in your case)
+        final routeId = routeDoc.data()['ROUTE_ID'] ?? routeDoc.id;
+
+        if (routeId == null) continue;
+
+        print("👉 ROUTE_ID: $routeId");
+
+        // 2️⃣ Find STOCKS using TYPE_ID
+        final stockQuery = await firestore
+            .collection("STOCKS")
+            .where("TYPE_ID", isEqualTo: routeId)
+            .get();
+
+        for (var stockDoc in stockQuery.docs) {
+
+          // 🔹 Delete PRODUCTS
+          final products = await stockDoc.reference
+              .collection("PRODUCTS")
+              .get();
+
+          for (var product in products.docs) {
+            batch.delete(product.reference);
+            operationCount++;
+          }
+
+          // 🔹 Delete STOCK doc
+          batch.delete(stockDoc.reference);
+          operationCount++;
+        }
+
+        // 🔹 Delete ROUTE doc
+        batch.delete(routeDoc.reference);
+        operationCount++;
+
+        deleteCount++;
+
+        // ⚠️ Batch safety
+        if (operationCount >= 450) {
+          print("⚡ Committing batch...");
+
+          await batch.commit();
+          batch = firestore.batch();
+          operationCount = 0;
+        }
+      }
+
+      // Final commit
+      if (operationCount > 0) {
+        await batch.commit();
+      }
+
+      print("🎉 Route cleanup completed: $deleteCount deleted");
+
+    } catch (e) {
+      print("❌ Error deleting routes: $e");
+    }
   }
 }
