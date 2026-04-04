@@ -41,6 +41,7 @@ import '../../../../../../Salesman/views/navBarScreen/navBarScreen.dart';
 import '../../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../../models/customerDetailsModel.dart';
 import '../../../../navBar/bottomNavigation_Widget.dart';
+import 'dart:async';
 
 class SalesDetailsScreen extends StatefulWidget {
   String addedById;
@@ -2623,12 +2624,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               Consumer<SalesManProvider>(
                                                   builder: (context58,
                                                       salesmanPro, child) {
-                                                if (item.productSaleQuantity.text != item.salesCount.toString()) {
-                                                  item.productSaleQuantity.value = TextEditingValue(
-                                                    text: item.salesCount.toString(),
-                                                    selection: TextSelection.collapsed(offset: item.salesCount.toString().length),
-                                                  );
-                                                }
+                                                // if (item.productSaleQuantity.text != item.salesCount.toString()) {
+                                                //   item.productSaleQuantity.value = TextEditingValue(
+                                                //     text: item.salesCount.toString(),
+                                                //     selection: TextSelection.collapsed(offset: item.salesCount.toString().length),
+                                                //   );
+                                                // }
                                                 return Container(
                                                   key: ValueKey(
                                                       'sales_${item.productId}'),
@@ -2651,73 +2652,123 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                     textAlign: TextAlign.center,
                                                     keyboardType:
                                                         TextInputType.number,
+                                                    // onChanged: (value) async {
+                                                    //   if (value.isEmpty) {
+                                                    //     value = '0';
+                                                    //   }
+                                                    //   final newCount =
+                                                    //       int.tryParse(value);
+                                                    //   if (newCount == null ||
+                                                    //       newCount < 0) return;
+                                                    //
+                                                    //   List<String>
+                                                    //       staffRouteId = [];
+                                                    //   if (widget.newfrom ==
+                                                    //       'SALES_EXECUTIVE') {
+                                                    //     final selectedId =
+                                                    //         await PrefsHelper
+                                                    //             .getSelectedId();
+                                                    //     staffRouteId = [
+                                                    //       selectedId
+                                                    //     ];
+                                                    //   } else {
+                                                    //     final prefs =
+                                                    //         await SharedPreferences
+                                                    //             .getInstance();
+                                                    //     staffRouteId =
+                                                    //         prefs.getStringList(
+                                                    //                 'routeId') ??
+                                                    //             [];
+                                                    //     if (staffRouteId
+                                                    //         .isEmpty) {
+                                                    //       showWarningSnackBar(
+                                                    //           context,
+                                                    //           '⚠️ Route ID not found');
+                                                    //       return;
+                                                    //     }
+                                                    //   }
+                                                    //
+                                                    //   final availableStock =
+                                                    //       await salesmanPro
+                                                    //           .getStockCount(
+                                                    //     staffRouteId[0],
+                                                    //     item.productId,
+                                                    //   );
+                                                    //
+                                                    //   if (newCount <=
+                                                    //       availableStock) {
+                                                    //     item.salesCount =
+                                                    //         newCount;
+                                                    //     if(item.salesCount >0) {
+                                                    //       item.isSelected = true;
+                                                    //     }
+                                                    //     salesmanPro
+                                                    //         .salesDetailsGrandTotalSum(
+                                                    //             widget
+                                                    //                 .customerData);
+                                                    //     salesmanPro
+                                                    //         .clearPaymentSelections();
+                                                    //
+                                                    //   } else {
+                                                    //     salesmanPro
+                                                    //         .updateValidatedCount(
+                                                    //             item,
+                                                    //             availableStock);
+                                                    //     showWarningSnackBar(
+                                                    //       context,
+                                                    //       '⚠️ Only $availableStock items available in stock',
+                                                    //     );
+                                                    //   }
+                                                    // },
                                                     onChanged: (value) async {
+                                                      item.removalDebounce?.cancel();
+
                                                       if (value.isEmpty) {
-                                                        value = '0';
-                                                      }
-                                                      final newCount =
-                                                          int.tryParse(value);
-                                                      if (newCount == null ||
-                                                          newCount < 0) return;
-
-                                                      List<String>
-                                                          staffRouteId = [];
-                                                      if (widget.newfrom ==
-                                                          'SALES_EXECUTIVE') {
-                                                        final selectedId =
-                                                            await PrefsHelper
-                                                                .getSelectedId();
-                                                        staffRouteId = [
-                                                          selectedId
-                                                        ];
-                                                      } else {
-                                                        final prefs =
-                                                            await SharedPreferences
-                                                                .getInstance();
-                                                        staffRouteId =
-                                                            prefs.getStringList(
-                                                                    'routeId') ??
-                                                                [];
-                                                        if (staffRouteId
-                                                            .isEmpty) {
-                                                          showWarningSnackBar(
-                                                              context,
-                                                              '⚠️ Route ID not found');
-                                                          return;
-                                                        }
+                                                        item.removalDebounce = Timer(const Duration(milliseconds: 1200), () {
+                                                          item.salesCount = 0;
+                                                          item.isSelected = false;
+                                                          salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                          salesmanPro.clearPaymentSelections();
+                                                          salesmanPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
+                                                          salesmanPro.notifyListeners();
+                                                        });
+                                                        return;
                                                       }
 
-                                                      final availableStock =
-                                                          await salesmanPro
-                                                              .getStockCount(
-                                                        staffRouteId[0],
-                                                        item.productId,
-                                                      );
+                                                      final newCount = int.tryParse(value);
+                                                      if (newCount == null || newCount < 0) return;
 
-                                                      if (newCount <=
-                                                          availableStock) {
-                                                        item.salesCount =
-                                                            newCount;
-                                                        if(item.salesCount >0) {
-                                                          item.isSelected = true;
+                                                      item.removalDebounce = Timer(const Duration(milliseconds: 1500), () async {
+                                                        List<String> staffRouteId = [];
+                                                        if (widget.newfrom == 'SALES_EXECUTIVE') {
+                                                          final selectedId = await PrefsHelper.getSelectedId();
+                                                          staffRouteId = [selectedId];
+                                                        } else {
+                                                          final prefs = await SharedPreferences.getInstance();
+                                                          staffRouteId = prefs.getStringList('routeId') ?? [];
+                                                          if (staffRouteId.isEmpty) {
+                                                            showWarningSnackBar(context, '⚠️ Route ID not found');
+                                                            return;
+                                                          }
                                                         }
-                                                        salesmanPro
-                                                            .salesDetailsGrandTotalSum(
-                                                                widget
-                                                                    .customerData);
-                                                        salesmanPro
-                                                            .clearPaymentSelections();
 
-                                                      } else {
-                                                        salesmanPro
-                                                            .updateValidatedCount(
-                                                                item,
-                                                                availableStock);
-                                                        showWarningSnackBar(
-                                                          context,
-                                                          '⚠️ Only $availableStock items available in stock',
+                                                        final availableStock = await salesmanPro.getStockCount(
+                                                          staffRouteId[0],
+                                                          item.productId,
                                                         );
-                                                      }
+
+                                                        if (newCount <= availableStock) {
+                                                          item.salesCount = newCount;
+                                                          if (item.salesCount > 0) item.isSelected = true;
+                                                          salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+                                                          salesmanPro.clearPaymentSelections();
+                                                        } else {
+                                                          item.productSaleQuantity.text = availableStock.toString();
+                                                          salesmanPro.updateValidatedCount(item, availableStock);
+                                                          showWarningSnackBar(context, '⚠️ Only $availableStock items available in stock');
+                                                        }
+                                                        salesmanPro.notifyListeners();
+                                                      });
                                                     },
                                                     decoration:
                                                         const InputDecoration(

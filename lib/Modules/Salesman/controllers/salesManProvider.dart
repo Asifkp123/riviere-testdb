@@ -5053,6 +5053,7 @@ class SalesManProvider extends ChangeNotifier {
         .indexWhere((element) => element.productId == productId);
     petBottlesWithTissueList[index].isSelected = true;
     petBottlesWithTissueList[index].salesCount = 1;
+    petBottlesWithTissueList[index].productSaleQuantity.text = '1';
     petBottlesWithTissueList[index].plans = 'One Time';
     notifyListeners();
   }
@@ -5078,6 +5079,7 @@ class SalesManProvider extends ChangeNotifier {
 
     for (var eee in petBottlesWithTissueList) {
       eee.priceController.text = eee.price.toString();
+      eee.productSaleQuantity.text = eee.salesCount.toString();
     }
     petBottlesWithTissueList.sort((a, b) => extractVolumeInML(b.productName)
         .compareTo(extractVolumeInML(a.productName)));
@@ -5123,6 +5125,7 @@ class SalesManProvider extends ChangeNotifier {
             p.price = effectivePrice;
             p.editedPrice = effectivePrice; // Synchronize editedPrice (reset baseline)
             p.priceController.text = effectivePrice.toString();
+            p.productSaleQuantity.text = p.salesCount.toString();
             p.plans = cp.plans;
           }
         }
@@ -5268,7 +5271,7 @@ class SalesManProvider extends ChangeNotifier {
 
   List<ProductModel> getSelectedProductsItems() {
     return petBottlesWithTissueList
-        .where((e) => e.salesCount != 0 || e.focCount != 0)
+        .where((e) => e.salesCount != 0 || e.focCount != 0 || e.removalDebounce?.isActive == true)
         .toList();
   }
 

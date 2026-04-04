@@ -1811,6 +1811,8 @@
 //   }
 // }
 
+import 'dart:ui';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -2023,24 +2025,123 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Container(
-                                      height: 100,
-                                      width: 100,
-                                      decoration: BoxDecoration(
-                                        border:
-                                            Border.all(color: grey.shade100),
+                                    GestureDetector(
+                                      onTap: () {
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: true,
+                                          builder: (context) {
+                                            return Dialog(
+                                              backgroundColor:
+                                                  Colors.transparent,
+                                              insetPadding:
+                                                  const EdgeInsets.all(16),
+                                              child: Stack(
+                                                alignment: Alignment.center,
+                                                children: [
+                                                  // Blurred background
+                                                  Positioned.fill(
+                                                    child: BackdropFilter(
+                                                      filter: ImageFilter.blur(
+                                                          sigmaX: 8, sigmaY: 8),
+                                                      child: Container(
+                                                          color: Colors
+                                                              .transparent),
+                                                    ),
+                                                  ),
+
+                                                  ClipRRect(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            16),
+                                                    child: Container(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              8),
+                                                      color: Colors.transparent,
+                                                      child: request.serviceProductImage !=
+                                                                  null &&
+                                                              request
+                                                                  .serviceProductImage!
+                                                                  .isNotEmpty
+                                                          ? Image.network(
+                                                              request
+                                                                  .serviceProductImage!,
+                                                              fit: BoxFit
+                                                                  .contain,
+                                                              errorBuilder: (context,
+                                                                      error,
+                                                                      stackTrace) =>
+                                                                  Image.asset(
+                                                                'assets/images/cooler.jpg',
+                                                                fit: BoxFit
+                                                                    .contain,
+                                                              ),
+                                                            )
+                                                          : Image.asset(
+                                                              'assets/images/cooler.jpg',
+                                                              fit: BoxFit
+                                                                  .contain,
+                                                            ),
+                                                    ),
+                                                  ),
+
+                                                  // Close button
+                                                  Positioned(
+                                                    top: 10,
+                                                    right: 10,
+                                                    child: GestureDetector(
+                                                      onTap: () =>
+                                                          Navigator.pop(
+                                                              context),
+                                                      child: Container(
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: Colors.black
+                                                              .withOpacity(0.6),
+                                                          shape:
+                                                              BoxShape.circle,
+                                                        ),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(6),
+                                                        child: const Icon(
+                                                          Icons.close,
+                                                          color: Colors.white,
+                                                          size: 20,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        );
+                                      },
+                                      child: ClipRRect(
                                         borderRadius: BorderRadius.circular(19),
-                                        image: DecorationImage(
-                                          image: request.serviceProductImage !=
+                                        child: SizedBox(
+                                          height: 100,
+                                          width: 100,
+                                          child: request.serviceProductImage !=
                                                       null &&
                                                   request.serviceProductImage!
                                                       .isNotEmpty
-                                              ? NetworkImage(
-                                                  request.serviceProductImage!)
-                                              : const AssetImage(
-                                                      'assets/images/cooler.jpg')
-                                                  as ImageProvider,
-                                          fit: BoxFit.cover,
+                                              ? Image.network(
+                                                  request.serviceProductImage!,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (context, error,
+                                                          stackTrace) =>
+                                                      Image.asset(
+                                                    'assets/images/cooler.jpg',
+                                                    fit: BoxFit.cover,
+                                                  ),
+                                                )
+                                              : Image.asset(
+                                                  'assets/images/cooler.jpg',
+                                                  fit: BoxFit.cover,
+                                                ),
                                         ),
                                       ),
                                     ),
@@ -3168,6 +3269,33 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             context,
                             listen: false);
 
+                        final db = FirebaseFirestore.instance;
+                        final requestDoc = await db
+                            .collection("SERVICE_REQUEST")
+                            .doc(request.serviceRequestId)
+                            .get();
+
+                        final spareStatus =
+                            (requestDoc.data()?['SPARE_STATUS'] ?? '')
+                                .toString()
+                                .toLowerCase();
+
+                        print(
+                            "🔵 Update button — SPARE_STATUS: '$spareStatus'");
+
+                        if (spareStatus == 'rejected' &&
+                            !SerTechPro.isDamageMarked) {
+                          // Damage button click cheyyaan parayan snackbar
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              backgroundColor: Colors.orange,
+                              content: Text(
+                                  'Spare parts rejected. You can only mark damage.'),
+                            ),
+                          );
+                          return;
+                        }
+
                         // ─────────────────────────────────────────────────────────────
                         // HELPER: Spare Sale Logic
                         // ─────────────────────────────────────────────────────────────
@@ -3558,7 +3686,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           serviceReqPro.serviceDescriptionController.clear();
                         } catch (e) {
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(const SnackBar(
                               backgroundColor: Colors.red,
                               content: Text('Something went wrong. Try again.'),
                             ));
