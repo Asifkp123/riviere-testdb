@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -733,18 +735,120 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            height: 100,
-                            width: 100,
-                            decoration: BoxDecoration(
+                          // Container(
+                          //   height: 100,
+                          //   width: 100,
+                          //   decoration: BoxDecoration(
+                          //     borderRadius: BorderRadius.circular(19),
+                          //     image: DecorationImage(
+                          //       image: request.servicePhoto.isNotEmpty
+                          //           ? NetworkImage(request.servicePhoto)
+                          //           : const AssetImage(
+                          //                   'assets/images/water.png')
+                          //               as ImageProvider,
+                          //       fit: BoxFit.cover,
+                          //     ),
+                          //   ),
+                          // ),
+                          GestureDetector(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                barrierDismissible: true,
+                                builder: (context) {
+                                  return Dialog(
+                                    backgroundColor: Colors.transparent,
+                                    insetPadding: const EdgeInsets.all(16),
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        // Blurred background
+                                        Positioned.fill(
+                                          child: BackdropFilter(
+                                            filter: ImageFilter.blur(
+                                                sigmaX: 8, sigmaY: 8),
+                                            child: Container(
+                                                color: Colors.transparent),
+                                          ),
+                                        ),
+
+                                        ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(8),
+                                            color: Colors.transparent,
+                                            child: request.serviceProductImage !=
+                                                        null &&
+                                                    request.serviceProductImage!
+                                                        .isNotEmpty
+                                                ? Image.network(
+                                                    request
+                                                        .serviceProductImage!,
+                                                    fit: BoxFit.contain,
+                                                    errorBuilder: (context,
+                                                            error,
+                                                            stackTrace) =>
+                                                        Image.asset(
+                                                      'assets/images/water.png',
+                                                      fit: BoxFit.contain,
+                                                    ),
+                                                  )
+                                                : Image.asset(
+                                                    'assets/images/water.png',
+                                                    fit: BoxFit.contain,
+                                                  ),
+                                          ),
+                                        ),
+
+                                        // Close button
+                                        Positioned(
+                                          top: 10,
+                                          right: 10,
+                                          child: GestureDetector(
+                                            onTap: () => Navigator.pop(context),
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                color: Colors.black
+                                                    .withOpacity(0.6),
+                                                shape: BoxShape.circle,
+                                              ),
+                                              padding: const EdgeInsets.all(6),
+                                              child: const Icon(
+                                                Icons.close,
+                                                color: Colors.white,
+                                                size: 20,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                            child: ClipRRect(
                               borderRadius: BorderRadius.circular(19),
-                              image: DecorationImage(
-                                image: request.servicePhoto.isNotEmpty
-                                    ? NetworkImage(request.servicePhoto)
-                                    : const AssetImage(
-                                            'assets/images/water.png')
-                                        as ImageProvider,
-                                fit: BoxFit.cover,
+                              child: SizedBox(
+                                height: 100,
+                                width: 100,
+                                child: request.serviceProductImage != null &&
+                                        request.serviceProductImage!.isNotEmpty
+                                    ? Image.network(
+                                        request.serviceProductImage!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (context, error, stackTrace) =>
+                                                Image.asset(
+                                          'assets/images/water.png',
+                                          fit: BoxFit.cover,
+                                        ),
+                                      )
+                                    : Image.asset(
+                                        'assets/images/water.png',
+                                        fit: BoxFit.cover,
+                                      ),
                               ),
                             ),
                           ),
@@ -1134,14 +1238,8 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                               "DEBUG: Hard Block - Status is 'rejected'. Navigation cancelled.");
 
                                           if (context.mounted) {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                    "Spare parts request rejected. Cannot navigate."),
-                                                backgroundColor: Colors.red,
-                                              ),
-                                            );
+                                            showToast(
+                                                "Spare parts request rejected. Cannot navigate.");
                                           }
                                           return;
                                         }
@@ -1465,19 +1563,12 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
 
                             return InkWell(
                               onTap: () async {
-                                // 1. DAMAGE SUBMISSION FLOW
                                 if (serTech.isDamageMarked) {
                                   final damageReason = serTech
                                       .damageReasonController.text
                                       .trim();
                                   if (damageReason.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        backgroundColor: Colors.red,
-                                        content:
-                                            Text('Please enter damage reason'),
-                                      ),
-                                    );
+                                    showToast('Please enter damage reason');
                                     return;
                                   }
 
@@ -1509,7 +1600,6 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                // 2. NEW SPARE PARTS REQUEST (not requested, not approved)
                                 if (serTech.selectedSpareParts.isNotEmpty &&
                                     !serviceReqPro.isSparePartsRequested &&
                                     !serviceReqPro.isSparePartsApproved) {
@@ -1535,7 +1625,6 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                // 3. SPARE APPROVAL CHECK
                                 if (serviceReqPro.isSparePartsRequested) {
                                   final doc = await FirebaseFirestore.instance
                                       .collection('SERVICE_REQUEST')
@@ -1545,7 +1634,6 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   final spareStatus =
                                       doc.data()?['SPARE_STATUS'] ?? '';
 
-                                  // ✅ Approved but parts changed → re-request
                                   if (spareStatus == 'Approved' &&
                                       serTech.hasSparePartsChanged) {
                                     await serviceReqPro.requestForSpareParts(
@@ -1569,25 +1657,17 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     return;
                                   }
 
-                                  // ✅ Approved + no changes → fall through to normal flow
                                   if (spareStatus == 'Approved' &&
                                       !serTech.hasSparePartsChanged) {
                                     // continue to normal flow below
                                   } else if (spareStatus != 'Approved') {
-                                    // ✅ Not yet approved → block
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        backgroundColor: Colors.orange,
-                                        content: Text(
-                                          'Spare parts request is not yet approved. Please wait for approval.',
-                                        ),
-                                      ),
+                                    showToast(
+                                      'Spare parts request is not yet approved. Please wait for approval.',
                                     );
                                     return;
                                   }
                                 }
 
-                                // ✅ Approved + hasChanged (via isSparePartsApproved) → re-request
                                 if (serviceReqPro.isSparePartsApproved &&
                                     serTech.hasSparePartsChanged) {
                                   await serviceReqPro.requestForSpareParts(
@@ -1610,9 +1690,8 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   );
                                   return;
                                 }
+                                serTech.setSendRequestLoading(true);
 
-                                // 4. NORMAL SERVICED FLOW
-                                // ── SPARE_SALE write FIRST (before servicedSuccessAlertDialogForSales) ──
                                 final db = FirebaseFirestore.instance;
                                 final requestDoc = await db
                                     .collection("SERVICE_REQUEST")
@@ -1709,15 +1788,23 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                 } else {
                                   print("ℹ️ No spare parts — skipping");
                                 }
-final amount = serviceReqPro.serviceAmountController.text.trim();
-final description = serviceReqPro.serviceDescriptionController.text.trim();
 
-serviceReqPro.servicedRequest(
-  request.serviceRequestId,
-  request.serialNumber,
-  amount,
-  description,
-);
+                                final amount = serviceReqPro
+                                    .serviceAmountController.text
+                                    .trim();
+                                final description = serviceReqPro
+                                    .serviceDescriptionController.text
+                                    .trim();
+
+                                await serviceReqPro.servicedRequest(
+                                  request.serviceRequestId,
+                                  request.serialNumber,
+                                  amount,
+                                  description,
+                                );
+
+                                serTech.setSendRequestLoading(
+                                    false); // ✅ Stop loader
 
                                 servicedSuccessAlertDialogForSales(
                                   context,
@@ -1740,7 +1827,9 @@ serviceReqPro.servicedRequest(
                                   color: blue2C3F,
                                 ),
                                 child: Center(
-                                  child: serTech.isDamageSubmitting
+                                  child: serTech.isDamageSubmitting ||
+                                          serTech
+                                              .isSendRequestLoading // ✅ Added
                                       ? const SizedBox(
                                           height: 18,
                                           width: 18,
