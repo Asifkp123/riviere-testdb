@@ -6956,9 +6956,7 @@ class SalesManProvider extends ChangeNotifier {
           extraFiveGallonDepositQty -
           (totalReturnBottles + totalLostBottles);
       salesMap['DSR_BOTTLES'] = totalDsrBottles;
-      salesMap["RETURN_BOTTLES"] = dsrReturnCount > 0
-          ? dsrReturnCount
-          : soldMfocBottles;
+      salesMap["RETURN_BOTTLES"] = dsrReturnCount;
       int totalCouponsCount = selectedCoupons.fold(
         0,
         (sum, c) => sum + c.redeemedCount,
@@ -12712,8 +12710,7 @@ class SalesManProvider extends ChangeNotifier {
       print("=================================================");
 
       final int updatedEmptyStock =
-          mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
-
+          mfocBottleCount + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction - totalMFocDeduction-extraMfocNetDeduction;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
