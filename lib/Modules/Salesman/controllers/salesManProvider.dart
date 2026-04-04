@@ -6944,6 +6944,7 @@ class SalesManProvider extends ChangeNotifier {
       soldMfocBottles = int.tryParse(mFocSelectedCountCT.text) ?? 0;
       // soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       salesMap["M_FOC_BOTTLES"] = soldMfocBottles;
+
       print(
           "✅ Setting M_FOC_BOTTLES in salesMap: $soldMfocBottles (from approvedMarketingFocBottles: ${customerData.approvedMarketingFocBottles})");
 
@@ -6955,7 +6956,9 @@ class SalesManProvider extends ChangeNotifier {
           extraFiveGallonDepositQty -
           (totalReturnBottles + totalLostBottles);
       salesMap['DSR_BOTTLES'] = totalDsrBottles;
-
+      salesMap["RETURN_BOTTLES"] = dsrReturnCount > 0
+          ? dsrReturnCount
+          : soldMfocBottles;
       int totalCouponsCount = selectedCoupons.fold(
         0,
         (sum, c) => sum + c.redeemedCount,
@@ -12709,7 +12712,7 @@ class SalesManProvider extends ChangeNotifier {
       print("=================================================");
 
       final int updatedEmptyStock =
-          mfocBottleCount + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction - totalMFocDeduction-extraMfocNetDeduction;
+           actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction - totalMFocDeduction-extraMfocNetDeduction;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
