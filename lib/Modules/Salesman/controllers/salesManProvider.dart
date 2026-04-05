@@ -6956,7 +6956,12 @@ class SalesManProvider extends ChangeNotifier {
           extraFiveGallonDepositQty -
           (totalReturnBottles + totalLostBottles);
       salesMap['DSR_BOTTLES'] = totalDsrBottles;
-      salesMap["RETURN_BOTTLES"] = dsrReturnCount;
+
+      if((customerData.extraRequestedMFOCCount??0)==0){
+        salesMap["RETURN_BOTTLES"] = dsrReturnCount+soldMFocBottles;
+      }else{
+        salesMap["RETURN_BOTTLES"] = dsrReturnCount;
+      }
       int totalCouponsCount = selectedCoupons.fold(
         0,
         (sum, c) => sum + c.redeemedCount,
