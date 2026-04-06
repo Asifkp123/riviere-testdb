@@ -6944,6 +6944,7 @@ class SalesManProvider extends ChangeNotifier {
       soldMfocBottles = int.tryParse(mFocSelectedCountCT.text) ?? 0;
       // soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       salesMap["M_FOC_BOTTLES"] = soldMfocBottles;
+
       print(
           "✅ Setting M_FOC_BOTTLES in salesMap: $soldMfocBottles (from approvedMarketingFocBottles: ${customerData.approvedMarketingFocBottles})");
 
@@ -6955,6 +6956,57 @@ class SalesManProvider extends ChangeNotifier {
           extraFiveGallonDepositQty -
           (totalReturnBottles + totalLostBottles);
       salesMap['DSR_BOTTLES'] = totalDsrBottles;
+
+      int returnBottleCount = 0;
+
+      // if((customerData.extraRequestedMFOCCount??0)==0){
+      //   salesMap["RETURN_BOTTLES"] = dsrReturnCount+soldMFocBottles;
+      // }else{
+      //   salesMap["RETURN_BOTTLES"] = dsrReturnCount;
+      // }
+      //
+      // if((customerData.extraRequestedCount ?? 0) == 0) {
+      //   salesMap["RETURN_BOTTLES"] = (salesMap["RETURN_BOTTLES"] ?? 0) + soldFocBottles;
+      // } else {
+      //   salesMap["RETURN_BOTTLES"] = (salesMap["RETURN_BOTTLES"] ?? 0) + soldFocBottles - (customerData.extraRequestedCount ?? 0);
+      // }
+
+      if((customerData.extraRequestedMFOCCount??0)==0){
+        returnBottleCount = dsrReturnCount + soldMFocBottles;
+        print('MFOC condition 0: dsrReturnCount=$dsrReturnCount soldMFocBottles=$soldMFocBottles returnBottleCount=$returnBottleCount');
+      }else{
+        returnBottleCount = dsrReturnCount + soldMFocBottles - (customerData.extraRequestedMFOCCount??0);
+        print('MFOC condition else: dsrReturnCount=$dsrReturnCount soldMFocBottles=$soldMFocBottles extraMFOC=${customerData.extraRequestedMFOCCount} returnBottleCount=$returnBottleCount');
+      }
+
+      if((customerData.extraRequestedCount ?? 0) == 0) {
+        returnBottleCount = returnBottleCount + soldFocBottles;
+        print('FOC condition 0: returnBottleCount=$returnBottleCount soldFocBottles=$soldFocBottles finalCount=$returnBottleCount');
+      }else{
+        returnBottleCount = returnBottleCount + soldFocBottles - (customerData.extraRequestedCount ?? 0);
+        print('FOC condition else: returnBottleCount=$returnBottleCount soldFocBottles=$soldFocBottles extraFOC=${customerData.extraRequestedCount} finalCount=$returnBottleCount');
+      }
+
+      salesMap["RETURN_BOTTLES"] = returnBottleCount;
+      print('FINAL RETURN_BOTTLES=$returnBottleCount');
+
+
+      print('dasdasdasdddddddddasdd');
+print(customerData.extraRequestedCount);
+print(customerData.approvedFocBottles);
+print(soldFocBottles);
+print(dsrReturnCount);
+      print('dasdasdasdqwdeqwdasdasdddddddddasdd');
+print(returnDsrCt.text);
+print(focSelectedCountCT.text);
+      // if((customerData.extraRequestedFOCCount??0)==0){
+      //   salesMap["RETURN_BOTTLES"] = dsrReturnCount+soldFocBottles;
+      // }else{
+      //   salesMap["RETURN_BOTTLES"] = dsrReturnCount;
+      // }
+
+
+
 
       int totalCouponsCount = selectedCoupons.fold(
         0,
@@ -7750,7 +7802,8 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> salesMap,
       Map<String, dynamic> userData,
       CustomerDetailsModel customerData,
-      String key) async {
+      String key) 
+  async {
     // Helper: Add value only if the key does NOT already exist
     void safeAdd(String k, dynamic v) {
       if (!salesMap.containsKey(k)) {
@@ -7893,7 +7946,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId) 
+  async {
     print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
@@ -7954,14 +8008,14 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
 
-      if ((customerData.extraRequestedCount ?? 0) > 0 ||
-          (customerData.extraRequestedMFOCCount ?? 0) > 0) {
-        salesMap['RETURN_BOTTLES'] =
-            int.parse(salesMap['RETURN_BOTTLES'].toString()) +
-                (soldMFocBottles -
-                    (customerData.extraRequestedMFOCCount ?? 0)) +
-                (soldFocBottles - (customerData.extraRequestedCount ?? 0));
-      }
+      // if ((customerData.extraRequestedCount ?? 0) > 0 ||
+      //     (customerData.extraRequestedMFOCCount ?? 0) > 0) {
+      //   salesMap['RETURN_BOTTLES'] =
+      //       int.parse(salesMap['RETURN_BOTTLES'].toString()) +
+      //           (soldMFocBottles -
+      //               (customerData.extraRequestedMFOCCount ?? 0)) +
+      //           (soldFocBottles - (customerData.extraRequestedCount ?? 0));
+      // }
     }
 
     int index = 0;
@@ -13051,7 +13105,35 @@ class SalesManProvider extends ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('TYPE', isEqualTo: 'UNLOADING')
             .get(),
+        db
+            .collection('MARKETING_FOC_REQUESTS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('APPROVED_FOC_BOTTLES'))
+            .get(),
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
+            .where('AGREEMENTS', arrayContains: 'EXTRA')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('EXTRA_APPROVED_MFOC_COUNT'))
+            .get(),
 
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
+            .where('AGREEMENTS', arrayContains: 'EXTRA')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .aggregate(sum('M_FOC_BOTTLES'))
+            .get(),
       ]);
 
       final stockDoc = futures[0] as DocumentSnapshot;
@@ -13070,6 +13152,9 @@ class SalesManProvider extends ChangeNotifier {
       final serviceReturnQuery = futures[13] as QuerySnapshot;
       final AggregateQuerySnapshot totalFocDeductionQuery = futures[14] as AggregateQuerySnapshot;
       final couponUnloadingDocs = futures[15] as QuerySnapshot;
+      final AggregateQuerySnapshot totalMFocDeductionQuery = futures[16] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot extraMfocApprovedQuery = futures[17] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot extraMfocSoldQuery = futures[18] as AggregateQuerySnapshot;
       // final AggregateQuerySnapshot totalMFocDeductionQuery = futures[15] as AggregateQuerySnapshot;
 
       print("==================DEBUG COUPON QUERIES==================");
@@ -13262,7 +13347,10 @@ class SalesManProvider extends ChangeNotifier {
           damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int emptyDamage =
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-
+      final int totalMFocDeduction = totalMFocDeductionQuery.getSum('APPROVED_FOC_BOTTLES')?.toInt() ?? 0;
+      final int extraMfocApproved = extraMfocApprovedQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
+      final int extraMfocSold = extraMfocSoldQuery.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
+      final int extraMfocNetDeduction = extraMfocSold - extraMfocApproved;
       print(mfocBottleCount);
 
       print("actualFilledGallonStock: $actualFilledGallonStock");
@@ -13335,7 +13423,7 @@ class SalesManProvider extends ChangeNotifier {
       print("=================================================");
 
       final int updatedEmptyStock =
-          mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
+          actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
