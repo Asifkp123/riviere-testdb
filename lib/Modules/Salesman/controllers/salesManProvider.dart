@@ -6957,11 +6957,57 @@ class SalesManProvider extends ChangeNotifier {
           (totalReturnBottles + totalLostBottles);
       salesMap['DSR_BOTTLES'] = totalDsrBottles;
 
+      int returnBottleCount = 0;
+
+      // if((customerData.extraRequestedMFOCCount??0)==0){
+      //   salesMap["RETURN_BOTTLES"] = dsrReturnCount+soldMFocBottles;
+      // }else{
+      //   salesMap["RETURN_BOTTLES"] = dsrReturnCount;
+      // }
+      //
+      // if((customerData.extraRequestedCount ?? 0) == 0) {
+      //   salesMap["RETURN_BOTTLES"] = (salesMap["RETURN_BOTTLES"] ?? 0) + soldFocBottles;
+      // } else {
+      //   salesMap["RETURN_BOTTLES"] = (salesMap["RETURN_BOTTLES"] ?? 0) + soldFocBottles - (customerData.extraRequestedCount ?? 0);
+      // }
+
       if((customerData.extraRequestedMFOCCount??0)==0){
-        salesMap["RETURN_BOTTLES"] = dsrReturnCount+soldMFocBottles;
+        returnBottleCount = dsrReturnCount + soldMFocBottles;
+        print('MFOC condition 0: dsrReturnCount=$dsrReturnCount soldMFocBottles=$soldMFocBottles returnBottleCount=$returnBottleCount');
       }else{
-        salesMap["RETURN_BOTTLES"] = dsrReturnCount;
+        returnBottleCount = dsrReturnCount + soldMFocBottles - (customerData.extraRequestedMFOCCount??0);
+        print('MFOC condition else: dsrReturnCount=$dsrReturnCount soldMFocBottles=$soldMFocBottles extraMFOC=${customerData.extraRequestedMFOCCount} returnBottleCount=$returnBottleCount');
       }
+
+      if((customerData.extraRequestedCount ?? 0) == 0) {
+        returnBottleCount = returnBottleCount + soldFocBottles;
+        print('FOC condition 0: returnBottleCount=$returnBottleCount soldFocBottles=$soldFocBottles finalCount=$returnBottleCount');
+      }else{
+        returnBottleCount = returnBottleCount + soldFocBottles - (customerData.extraRequestedCount ?? 0);
+        print('FOC condition else: returnBottleCount=$returnBottleCount soldFocBottles=$soldFocBottles extraFOC=${customerData.extraRequestedCount} finalCount=$returnBottleCount');
+      }
+
+      salesMap["RETURN_BOTTLES"] = returnBottleCount;
+      print('FINAL RETURN_BOTTLES=$returnBottleCount');
+
+
+      print('dasdasdasdddddddddasdd');
+print(customerData.extraRequestedCount);
+print(customerData.approvedFocBottles);
+print(soldFocBottles);
+print(dsrReturnCount);
+      print('dasdasdasdqwdeqwdasdasdddddddddasdd');
+print(returnDsrCt.text);
+print(focSelectedCountCT.text);
+      // if((customerData.extraRequestedFOCCount??0)==0){
+      //   salesMap["RETURN_BOTTLES"] = dsrReturnCount+soldFocBottles;
+      // }else{
+      //   salesMap["RETURN_BOTTLES"] = dsrReturnCount;
+      // }
+
+
+
+
       int totalCouponsCount = selectedCoupons.fold(
         0,
         (sum, c) => sum + c.redeemedCount,
@@ -7756,7 +7802,8 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> salesMap,
       Map<String, dynamic> userData,
       CustomerDetailsModel customerData,
-      String key) async {
+      String key) 
+  async {
     // Helper: Add value only if the key does NOT already exist
     void safeAdd(String k, dynamic v) {
       if (!salesMap.containsKey(k)) {
@@ -7899,7 +7946,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId) 
+  async {
     print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
@@ -7960,14 +8008,14 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
 
-      if ((customerData.extraRequestedCount ?? 0) > 0 ||
-          (customerData.extraRequestedMFOCCount ?? 0) > 0) {
-        salesMap['RETURN_BOTTLES'] =
-            int.parse(salesMap['RETURN_BOTTLES'].toString()) +
-                (soldMFocBottles -
-                    (customerData.extraRequestedMFOCCount ?? 0)) +
-                (soldFocBottles - (customerData.extraRequestedCount ?? 0));
-      }
+      // if ((customerData.extraRequestedCount ?? 0) > 0 ||
+      //     (customerData.extraRequestedMFOCCount ?? 0) > 0) {
+      //   salesMap['RETURN_BOTTLES'] =
+      //       int.parse(salesMap['RETURN_BOTTLES'].toString()) +
+      //           (soldMFocBottles -
+      //               (customerData.extraRequestedMFOCCount ?? 0)) +
+      //           (soldFocBottles - (customerData.extraRequestedCount ?? 0));
+      // }
     }
 
     int index = 0;
@@ -13375,7 +13423,7 @@ class SalesManProvider extends ChangeNotifier {
       print("=================================================");
 
       final int updatedEmptyStock =
-          mfocBottleCount + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction - totalMFocDeduction-extraMfocNetDeduction;
+          actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
