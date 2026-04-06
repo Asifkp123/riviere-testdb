@@ -290,13 +290,13 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Region",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
                                   Text_Widget(
@@ -1487,7 +1487,7 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                       serReq.serviceDescriptionController,
                                   maxLines: 2,
                                   decoration: InputDecoration(
-                                    hintText: 'Description (optional)',
+                                    hintText: 'Description',
                                     hintStyle: GoogleFonts.poppins(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w400,
@@ -1638,6 +1638,7 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                           return;
                         }
 
+                        // ── New spare parts request ──
                         if (serTechPro.selectedSparePartsQty.isNotEmpty &&
                             spareStatus != 'requested' &&
                             spareStatus != 'approved') {
@@ -1646,9 +1647,25 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                             DateTime.now(),
                             serTechPro.selectedSpareParts,
                           );
+                          if (context.mounted) {
+                            pushAndRemoveUntil(
+                              ServiceTechnicianHomeScreen(
+                                userName: userName,
+                                userId: userId,
+                                userPhone: userPhone,
+                                userRouteNumber: userRouteNumber,
+                                userRegionId: userRegionId,
+                                userRegion: userRegion,
+                                userDesignation: userDesignation,
+                                userPhoto: userPhoto,
+                              ),
+                              context,
+                            );
+                          }
                           return;
                         }
 
+// ── Approved + changed → re-request ──
                         if (spareStatus == 'approved' &&
                             serTechPro.hasSparePartsChanged) {
                           await serviceReqPro.requestForSpareParts(
@@ -1656,6 +1673,21 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                             DateTime.now(),
                             serTechPro.selectedSpareParts,
                           );
+                          if (context.mounted) {
+                            pushAndRemoveUntil(
+                              ServiceTechnicianHomeScreen(
+                                userName: userName,
+                                userId: userId,
+                                userPhone: userPhone,
+                                userRouteNumber: userRouteNumber,
+                                userRegionId: userRegionId,
+                                userRegion: userRegion,
+                                userDesignation: userDesignation,
+                                userPhoto: userPhoto,
+                              ),
+                              context,
+                            );
+                          }
                           return;
                         }
 
