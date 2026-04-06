@@ -13375,7 +13375,7 @@ class SalesManProvider extends ChangeNotifier {
       print("=================================================");
 
       final int updatedEmptyStock =
-          mfocBottleCount + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction - totalMFocDeduction-extraMfocNetDeduction;
+          actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
