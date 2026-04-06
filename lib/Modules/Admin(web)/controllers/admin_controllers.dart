@@ -21542,8 +21542,9 @@ class AdminProvider with ChangeNotifier {
 
           final leafCount =
               int.tryParse(getWaterPriceController(regionId).text) ?? 0;
+              int.tryParse(getWaterPriceController(regionId).text) ?? 0;
 
-          final regionDocId = "${couponId}_$regionId";
+          final regionDocId = couponId;
 
           final couponData = {
             "BOTTLE_COUNT": 0,

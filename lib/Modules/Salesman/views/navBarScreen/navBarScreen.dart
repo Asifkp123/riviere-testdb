@@ -154,11 +154,17 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Text_Widget(
-                      text: widget.userName,
-                      fontSize: 12.33,
-                      fontweight: FontWeight.w600,
-                      color: blue3F9D,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: context.width * 0.32),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Text_Widget(
+                          text: widget.userName,
+                          fontSize: 12.33,
+                          fontweight: FontWeight.w600,
+                          color: blue3F9D,
+                        ),
+                      ),
                     ),
                     const SizedBox(
                       height: 3,
