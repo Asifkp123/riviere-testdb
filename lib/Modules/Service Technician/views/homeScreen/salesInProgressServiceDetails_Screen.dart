@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -1286,10 +1287,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(12),
                                         color: whiteFAFA,
                                         border: Border.all(
-                                          color: (serviceReqPro
-                                                  .isSparePartsFullyRejected)
-                                              ? Colors.red.withOpacity(0.5)
-                                              : black0000,
+                                          color: black0000,
                                           width: 1,
                                         ),
                                       ),
@@ -1298,20 +1296,13 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            serviceReqPro
-                                                    .isSparePartsFullyRejected
-                                                ? "Spare Parts (Rejected)"
-                                                : (serTech.selectedSpareParts
-                                                        .isEmpty
-                                                    ? "Spare Parts"
-                                                    : "${serTech.selectedSpareParts.length} selected"),
-                                            style: TextStyle(
+                                            (serTech.selectedSpareParts.isEmpty
+                                                ? "Spare Parts"
+                                                : "${serTech.selectedSpareParts.length} selected"),
+                                            style: const TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w500,
-                                              color: serviceReqPro
-                                                      .isSparePartsFullyRejected
-                                                  ? Colors.grey
-                                                  : black0000,
+                                              color: black0000,
                                             ),
                                           ),
                                           Icon(
@@ -1336,8 +1327,9 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                     sizedBoxHT10,
                     Consumer<Servicerequestcontrollers>(
                       builder: (context, serviceReqPro, _) {
-                        if (!serviceReqPro.isSparePartsRequested)
+                        if (!serviceReqPro.isSparePartsRequested) {
                           return const SizedBox.shrink();
+                        }
 
                         return FutureBuilder<DocumentSnapshot>(
                           future: FirebaseFirestore.instance
@@ -1345,8 +1337,9 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                               .doc(request.serviceRequestId)
                               .get(),
                           builder: (context, snapshot) {
-                            if (!snapshot.hasData)
+                            if (!snapshot.hasData) {
                               return const SizedBox.shrink();
+                            }
 
                             final data =
                                 snapshot.data!.data() as Map<String, dynamic>?;
@@ -1361,8 +1354,9 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     part['SPARE_STATUS'] == 'Used')
                                 .toList();
 
-                            if (approvedParts.isEmpty)
+                            if (approvedParts.isEmpty) {
                               return const SizedBox.shrink();
+                            }
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1440,6 +1434,63 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                               ],
                             );
                           },
+                        );
+                      },
+                    ),
+                    sizedBoxHT10,
+                    Consumer<Servicerequestcontrollers>(
+                      builder: (context, serReq, _) {
+                        return Column(
+                          children: [
+                            Container(
+                              height: 43,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: greyEBEB,
+                              ),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: TextFormField(
+                                controller: serReq.serviceAmountController,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                        decimal: true),
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d+\.?\d{0,2}')),
+                                ],
+                                decoration: InputDecoration(
+                                  hintText: 'Enter Amount',
+                                  hintStyle: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w400,
+                                      color: grey9B9B),
+                                  border: InputBorder.none,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: greyEBEB,
+                              ),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: TextFormField(
+                                controller: serReq.serviceDescriptionController,
+                                maxLines: 2,
+                                decoration: InputDecoration(
+                                  hintText: 'Description (optional)',
+                                  hintStyle: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w400,
+                                      color: grey9B9B),
+                                  border: InputBorder.none,
+                                ),
+                              ),
+                            ),
+                          ],
                         );
                       },
                     ),
@@ -1541,21 +1592,46 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        SizedBox(
-                          width: width / 2.5,
-                          child: SecondaryButton_Widget(
-                            text: "Postponed",
-                            onPressed: () {
-                              // alertDialogForPostponed(context, userId,
-                              //    userName,
-                              //    userPhone,
-                              //    userRouteNumber,
-                              //    userRegionId,
-                              //    userRegion,
-                              //    userDesignation,userPhoto,);
+                        Consumer<Servicerequestcontrollers>(
+                            builder: (context, value, child) {
+                          return InkWell(
+                            onTap: () {
+                              final serviceTechPro =
+                                  Provider.of<ServiceTechProvider>(context,
+                                      listen: false);
+                              serviceTechPro.clearEstimateDateTime();
+                              alertDialogForPostponed(
+                                  context,
+                                  userId,
+                                  userName,
+                                  userPhone,
+                                  userRouteNumber,
+                                  userRegionId,
+                                  userRegion,
+                                  userDesignation,
+                                  userPhoto,
+                                  request,
+                                  value.remarkController.text);
                             },
-                          ),
-                        ),
+                            child: Container(
+                              width: width / 2.25,
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(50),
+                                  color: whiteF4F4,
+                                  border:
+                                      Border.all(color: blue2C3F, width: 1)),
+                              child: Center(
+                                child: Text_Widget(
+                                  text: 'Postponed',
+                                  fontSize: font14,
+                                  color: blue2C3F,
+                                  fontweight: wt600,
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
                         Consumer2<MainProvider, ServiceTechProvider>(
                           builder: (context, mainPro, serTech, _) {
                             final serviceReqPro =
@@ -1597,6 +1673,23 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     ),
                                     context,
                                   );
+                                  return;
+                                }
+
+                                final amountText = serviceReqPro
+                                    .serviceAmountController.text
+                                    .trim();
+                                final descText = serviceReqPro
+                                    .serviceDescriptionController.text
+                                    .trim();
+
+                                if (amountText.isEmpty) {
+                                  showToast('Please enter service amount');
+                                  return;
+                                }
+
+                                if (descText.isEmpty) {
+                                  showToast('Please enter service description');
                                   return;
                                 }
 
@@ -1707,6 +1800,8 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     "🔍 Total spare parts in list: ${sparePartsList.length}");
 
                                 if (sparePartsList.isNotEmpty) {
+                                  final List<Map<String, dynamic>>
+                                      approvedParts = [];
                                   final updatedList = <Map<String, dynamic>>[];
 
                                   for (final item in sparePartsList) {
@@ -1727,48 +1822,31 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     if (status == 'Approved' &&
                                         productId.isNotEmpty &&
                                         qty > 0) {
-                                      print("──────────────────────────────");
-                                      print("🛒 Processing Part:");
-                                      print("   productId  : $productId");
-                                      print("   productName: $productName");
-                                      print("   quantity   : $qty");
-
-                                      final sparePartDoc = await db
+                                      // ✅ Step 1: Write SPARE_SALE
+                                      final spareSaleId = DateTime.now()
+                                          .millisecondsSinceEpoch
+                                          .toString();
+                                      await db
                                           .collection("SERVICE_REQUEST")
                                           .doc(request.serviceRequestId)
                                           .collection("SPARE_PARTS")
                                           .doc(productId)
-                                          .get();
-
+                                          .collection("SPARE_SALE")
+                                          .doc(spareSaleId)
+                                          .set({
+                                        "PRODUCT_ID": productId,
+                                        "PRODUCT_NAME": productName,
+                                        "QUANTITY": qty,
+                                        "CREATED_AT":
+                                            FieldValue.serverTimestamp(),
+                                      });
                                       print(
-                                          "   sparePartDoc.exists: ${sparePartDoc.exists}");
+                                          "✅ SPARE_SALE added: $productName x$qty");
 
-                                      if (sparePartDoc.exists) {
-                                        final spareSaleId = DateTime.now()
-                                            .millisecondsSinceEpoch
-                                            .toString();
-                                        await db
-                                            .collection("SERVICE_REQUEST")
-                                            .doc(request.serviceRequestId)
-                                            .collection("SPARE_PARTS")
-                                            .doc(productId)
-                                            .collection("SPARE_SALE")
-                                            .doc(spareSaleId)
-                                            .set({
-                                          "PRODUCT_ID": productId,
-                                          "PRODUCT_NAME": productName,
-                                          "QUANTITY": qty,
-                                          "CREATED_AT":
-                                              FieldValue.serverTimestamp(),
-                                        });
-                                        print(
-                                            "✅ SPARE_SALE added: $productName x$qty");
-                                        partData['SPARE_STATUS'] = 'Used';
-                                      } else {
-                                        print(
-                                            "❌ SPARE_PARTS doc not found: $productId");
-                                      }
-                                      print("──────────────────────────────");
+                                      // ✅ Snapshot before status change
+                                      approvedParts.add(
+                                          Map<String, dynamic>.from(partData));
+                                      partData['SPARE_STATUS'] = 'Used';
                                     } else {
                                       print(
                                           "⏭️ Skipping ($status): $productId");
@@ -1777,6 +1855,17 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     updatedList.add(partData);
                                   }
 
+                                  // ✅ Step 2: Deduct stock
+                                  if (approvedParts.isNotEmpty) {
+                                    await _deductSparePartsStock(
+                                      spareParts: approvedParts,
+                                      technicianRegionId: userRegionId,
+                                      currentRequestId:
+                                          request.serviceRequestId,
+                                    );
+                                  }
+
+                                  // ✅ Step 3: Update status to 'Used'
                                   await db
                                       .collection("SERVICE_REQUEST")
                                       .doc(request.serviceRequestId)
@@ -1803,8 +1892,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   description,
                                 );
 
-                                serTech.setSendRequestLoading(
-                                    false); // ✅ Stop loader
+                                serTech.setSendRequestLoading(false);
 
                                 servicedSuccessAlertDialogForSales(
                                   context,
@@ -1880,5 +1968,196 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _deductSparePartsStock({
+    required List<Map<String, dynamic>> spareParts,
+    required String technicianRegionId,
+    required String currentRequestId,
+  }) async {
+    try {
+      print("🚀 Starting Optimized Stock Deduction");
+
+      final db = FirebaseFirestore.instance;
+      // --- Step 1: Filter only 'Approved' parts from THIS request ---
+      final List<Map<String, dynamic>> approvedSpares = [];
+
+      for (var item in spareParts) {
+        Map<String, dynamic> actualData = {};
+
+        if (item.containsKey('SPARE_STATUS')) {
+          actualData = item;
+        } else {
+          final nestedKey = item.keys.firstWhere(
+            (k) => item[k] is Map,
+            orElse: () => '',
+          );
+          if (nestedKey.isNotEmpty) {
+            actualData = Map<String, dynamic>.from(item[nestedKey]);
+          }
+        }
+
+        final status =
+            (actualData['SPARE_STATUS'] ?? '').toString().trim().toLowerCase();
+        if (status == 'approved') {
+          approvedSpares.add(actualData);
+        }
+      }
+
+      if (approvedSpares.isEmpty) {
+        print("ℹ️ No 'Approved' spare parts found to deduct.");
+        return;
+      }
+
+      print("✅ Approved spares to deduct: ${approvedSpares.length}");
+
+      // --- Step 2: Fetch all totals in parallel ---
+      final transferQueries = await Future.wait([
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: technicianRegionId)
+            .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
+            .get(),
+        db
+            .collection('STOCK_TRANSFER')
+            .where('REGION_ID', isEqualTo: technicianRegionId)
+            .where('INVENTORY_STATUS', isEqualTo: 'OUT')
+            .get(),
+        db
+            .collectionGroup('SPARE_SALE')
+            .get(), // ← already includes current sale
+      ]);
+
+      final inTotals = _aggregateTransferQuantities(transferQueries[0].docs);
+      final outTotals = _aggregateTransferQuantities(transferQueries[1].docs);
+
+      // SPARE_SALE already has the current sale saved — just sum it as-is
+      final Map<String, int> spareSaleTotals = {};
+      for (var doc in (transferQueries[2] as QuerySnapshot).docs) {
+        final pid = doc.reference.parent.parent?.id ?? '';
+        final data = doc.data() as Map<String, dynamic>;
+        final qty = (data['QUANTITY'] ?? 0) as int;
+        if (pid.isNotEmpty) {
+          spareSaleTotals[pid] = (spareSaleTotals[pid] ?? 0) + qty;
+        }
+      }
+
+      // --- Step 3: Find warehouse stock doc ---
+      final stockSnapshot = await db
+          .collection('STOCKS')
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
+          .where('REGION_ID', isEqualTo: technicianRegionId)
+          .limit(1)
+          .get();
+
+      if (stockSnapshot.docs.isEmpty) {
+        print("⚠️ No Warehouse found for Region: $technicianRegionId");
+        return;
+      }
+
+      final batch = db.batch();
+      final productsSnapshot =
+          await stockSnapshot.docs.first.reference.collection('PRODUCTS').get();
+
+      print("--- 📊 CALCULATION LOGS ---");
+
+      // --- Step 4: Only loop approved spares from THIS request ---
+      for (final sparePart in approvedSpares) {
+        final pid = sparePart['PRODUCT_ID'] as String;
+        final pName = sparePart['PRODUCT_NAME'] ?? 'Unknown';
+
+        final matchingDocs = productsSnapshot.docs.where(
+          (d) => (d.data() as Map<String, dynamic>)['PRODUCT_ID'] == pid,
+        );
+
+        if (matchingDocs.isNotEmpty) {
+          final int sIn = inTotals[pid] ?? 0;
+          final int sOutTransfer = outTotals[pid] ?? 0;
+
+          // ✅ FIXED: Don't add requestedQty — SPARE_SALE already has it
+          final int sOutSale = spareSaleTotals[pid] ?? 0;
+
+          final int calculated = sIn - sOutTransfer - sOutSale;
+          final int finalStock = calculated.clamp(0, 999999);
+
+          print("""
+📦 Product: $pName ($pid)
+   ➕ Total IN        : $sIn
+   ➖ Transfer OUT    : $sOutTransfer
+   ➖ Total SOLD      : $sOutSale
+   ---------------------------
+   🟰 RESULTING STOCK : $finalStock ${finalStock != calculated ? '(Clamped to 0)' : ''}
+""");
+
+          batch.update(matchingDocs.first.reference, {'STOCK': finalStock});
+        } else {
+          print("❌ Product $pName ($pid) not found in Warehouse.");
+        }
+      }
+
+      // --- Step 5: Update SPARE_PARTS_LIST status to 'Used' ---
+      final updatedSpareList = spareParts.map((item) {
+        bool isApproved = false;
+        String nestedKey = '';
+
+        if ((item['SPARE_STATUS'] ?? '').toString().toLowerCase() ==
+            'approved') {
+          isApproved = true;
+        } else {
+          nestedKey = item.keys.firstWhere(
+            (k) => item[k] is Map,
+            orElse: () => '',
+          );
+          if (nestedKey.isNotEmpty &&
+              (item[nestedKey]['SPARE_STATUS'] ?? '')
+                      .toString()
+                      .toLowerCase() ==
+                  'approved') {
+            isApproved = true;
+          }
+        }
+
+        if (isApproved) {
+          if (nestedKey.isEmpty) {
+            return {...item, 'SPARE_STATUS': 'Used'};
+          } else {
+            final nestedMap = Map<String, dynamic>.from(item[nestedKey]);
+            nestedMap['SPARE_STATUS'] = 'Used';
+            return {nestedKey: nestedMap};
+          }
+        }
+        return item;
+      }).toList();
+
+      batch.update(
+        db.collection('SERVICE_REQUEST').doc(currentRequestId),
+        {'SPARE_PARTS_LIST': updatedSpareList},
+      );
+
+      await batch.commit();
+      print("✅ Stock Deducted & Status Updated to 'Used' successfully!");
+    } catch (e) {
+      print("❌ Error in _deductSparePartsStock: $e");
+    }
+  }
+
+  Map<String, int> _aggregateTransferQuantities(
+      List<QueryDocumentSnapshot> docs) {
+    final Map<String, int> totals = {};
+    for (var doc in docs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      final products = List.from(data?['OTHER_PRODUCTS'] ?? []);
+      for (var p in products) {
+        final productMap = p as Map<String, dynamic>;
+        if (productMap['productCategory'] == 'Spare Parts') {
+          final pid = productMap['productId'] as String? ?? '';
+          if (pid.isNotEmpty) {
+            final qty = (productMap['quantity'] ?? 0) as int;
+            totals[pid] = (totals[pid] ?? 0) + qty;
+          }
+        }
+      }
+    }
+    return totals;
   }
 }

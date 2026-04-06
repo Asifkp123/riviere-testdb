@@ -1249,49 +1249,89 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                               /// -------------------- PLUS BUTTON --------------------
                                               InkWell(
+                  //                               onTap: () {
+                  //                                 final current = int.tryParse(
+                  //                                         provider
+                  //                                             .focSelectedCountCT
+                  //                                             .text) ??
+                  //                                     0;
+                  //                                 final int maxAllowedFoc = widget
+                  //                                         .customerData
+                  //                                         .approvedFocBottles -
+                  //                                     provider.lostFocQuantity;
+                  //                                 if (current >= maxAllowedFoc) {
+                  //                                   print(provider.lostFocQuantity);
+                  //                                   print("provider.lostFocQuantity");
+                  //                                   if (provider.lostFocQuantity > 0) {  // ← only warn if actually lost
+                  //
+                  // showWarningSnackBar(context,
+                  // '⚠️ ${provider.lostFocQuantity} FOC bottle(s) marked as lost');
+                  // }
+                  //                                   return;
+                  //                                 }
+                  //                                 final newValue = current + 1;
+                  //
+                  //                                 provider.setFocSelectedCount(
+                  //                                   newValue,
+                  //                                   widget.customerData
+                  //                                       .approvedFocBottles,
+                  //                                   widget.customerData
+                  //                                           .extraRequestedCount ??
+                  //                                       0,
+                  //                                   context,
+                  //                                   activeDsr: widget
+                  //                                       .customerData
+                  //                                       .dsrBottles,
+                  //                                 );
+                  //
+                  //                                 provider.focSelectedCountCT
+                  //                                         .selection =
+                  //                                     TextSelection
+                  //                                         .fromPosition(
+                  //                                   TextPosition(
+                  //                                       offset: provider
+                  //                                           .focSelectedCountCT
+                  //                                           .text
+                  //                                           .length),
+                  //                                 );
+                  //                                 provider.setSoldFocCount(
+                  //                                     widget.customerData);
+                  //                               },
                                                 onTap: () {
                                                   final current = int.tryParse(
-                                                          provider
-                                                              .focSelectedCountCT
-                                                              .text) ??
+                                                      provider.focSelectedCountCT.text) ??
                                                       0;
-                                                  final int maxAllowedFoc = widget
-                                                          .customerData
-                                                          .approvedFocBottles -
-                                                      provider.lostFocQuantity;
-                                                  if (current >=
-                                                      maxAllowedFoc) {
-                                                    showWarningSnackBar(context,
-                                                        '⚠️ ${provider.lostFocQuantity} FOC bottle(s) marked as lost');
+
+                                                  // ← include extraRequestedCount in max
+                                                  final int maxAllowedFoc =
+                                                      (widget.customerData.approvedFocBottles +
+                                                          (widget.customerData.extraRequestedCount ?? 0)) -
+                                                          provider.lostFocQuantity;
+
+                                                  if (current >= maxAllowedFoc && maxAllowedFoc > 0) {  // ← added maxAllowedFoc > 0
+                                                    if (provider.lostFocQuantity > 0) {
+                                                      showWarningSnackBar(context,
+                                                          '⚠️ ${provider.lostFocQuantity} FOC bottle(s) marked as lost');
+                                                    }
                                                     return;
                                                   }
+
                                                   final newValue = current + 1;
 
                                                   provider.setFocSelectedCount(
                                                     newValue,
-                                                    widget.customerData
-                                                        .approvedFocBottles,
-                                                    widget.customerData
-                                                            .extraRequestedCount ??
-                                                        0,
+                                                    widget.customerData.approvedFocBottles,
+                                                    widget.customerData.extraRequestedCount ?? 0,
                                                     context,
-                                                    activeDsr: widget
-                                                        .customerData
-                                                        .dsrBottles,
+                                                    activeDsr: widget.customerData.dsrBottles,
                                                   );
 
-                                                  provider.focSelectedCountCT
-                                                          .selection =
-                                                      TextSelection
-                                                          .fromPosition(
-                                                    TextPosition(
-                                                        offset: provider
-                                                            .focSelectedCountCT
-                                                            .text
-                                                            .length),
-                                                  );
-                                                  provider.setSoldFocCount(
-                                                      widget.customerData);
+                                                  provider.focSelectedCountCT.selection =
+                                                      TextSelection.fromPosition(
+                                                        TextPosition(
+                                                            offset: provider.focSelectedCountCT.text.length),
+                                                      );
+                                                  provider.setSoldFocCount(widget.customerData);
                                                 },
                                                 borderRadius:
                                                     BorderRadius.circular(15),
