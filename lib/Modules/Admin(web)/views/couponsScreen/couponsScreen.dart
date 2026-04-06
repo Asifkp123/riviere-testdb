@@ -242,36 +242,24 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                                         top: Radius.circular(15),
                                                       ),
                                                       child: imageUrl.isNotEmpty
-                                                          ? CachedNetworkImage(
-                                                              imageUrl:
-                                                                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl",
-                                                              width: double.infinity,
-                                                              fit: BoxFit.cover,
-                                                              placeholder:
-                                                                  (context, url) =>
-                                                                      Container(
-                                                                color: whiteF5F5,
-                                                                alignment:
-                                                                    Alignment.center,
-                                                                child:
-                                                                    const CircularProgressIndicator(
-                                                                  strokeWidth: 2,
-                                                                ),
-                                                              ),
-                                                              errorWidget:
-                                                                  (context, url, error) {
-                                                                return Container(
-                                                                  color: whiteF5F5,
-                                                                  alignment:
-                                                                      Alignment.center,
-                                                                  child: const Icon(
-                                                                    Icons
-                                                                        .image_not_supported,
-                                                                    color: grey5454,
-                                                                  ),
-                                                                );
-                                                              },
-                                                            )
+                                                          ? Image.network(
+                                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl",
+                                                        width: double.infinity,
+                                                        fit: BoxFit.cover,
+                                                        loadingBuilder: (context, child, progress) {
+                                                          if (progress == null) return child;
+                                                          return Container(
+                                                            color: whiteF5F5,
+                                                            alignment: Alignment.center,
+                                                            child: const CircularProgressIndicator(strokeWidth: 2),
+                                                          );
+                                                        },
+                                                        errorBuilder: (context, error, stackTrace) => Container(
+                                                          color: whiteF5F5,
+                                                          alignment: Alignment.center,
+                                                          child: const Icon(Icons.image_not_supported, color: grey5454),
+                                                        ),
+                                                      )
                                                           : Container(
                                                               color: whiteF5F5,
                                                               alignment:
