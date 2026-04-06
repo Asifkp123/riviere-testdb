@@ -815,13 +815,8 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
 
                             if (spareStatus == 'rejected') {
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                        "Spare parts request rejected. Cannot navigate."),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
+                                showToast(
+                                    "Spare parts request rejected. Cannot navigate.");
                               }
                               return;
                             }
@@ -829,13 +824,8 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                             if (spareStatus == 'requested' ||
                                 spareStatus == 'pending') {
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                        "Spare parts request is pending approval."),
-                                    backgroundColor: Colors.orange,
-                                  ),
-                                );
+                                showToast(
+                                    'Spare parts request is pending approval.');
                               }
                               return;
                             }
@@ -1123,11 +1113,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     final damageReason =
                         SerTechPro.damageReasonController.text.trim();
                     if (damageReason.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            backgroundColor: Colors.red,
-                            content: Text('Please enter damage reason')),
-                      );
+                      showToast('Please enter damage reason');
                       return;
                     }
                     SerTechPro.setDamageSubmitting(true);
@@ -1157,24 +1143,14 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                   }
 
                   if (spareStatus == 'rejected') {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        backgroundColor: Colors.orange,
-                        content: Text(
-                            'Spare parts rejected. Please mark damage to proceed.'),
-                      ),
-                    );
+                    showToast(
+                        'Spare parts rejected. Please mark damage to proceed.');
                     return;
                   }
 
                   if (spareStatus == 'requested' || spareStatus == 'pending') {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        backgroundColor: Colors.orange,
-                        content: Text(
-                            'Spare parts request is pending approval. Please wait.'),
-                      ),
-                    );
+                    showToast(
+                        'Spare parts request is pending approval. Please wait.');
                     return;
                   }
 
@@ -1182,11 +1158,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                   final timeStr = SerTechPro.selectedTimeController.text.trim();
 
                   if (dateStr.isEmpty || timeStr.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          backgroundColor: Colors.red,
-                          content: Text('Please select date and time')),
-                    );
+                    showToast('Please select date and time');
                     return;
                   }
 
@@ -1207,21 +1179,11 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                       serviceReqPro.serviceDescriptionController.text.trim();
 
                   if (amountText.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        backgroundColor: Colors.red,
-                        content: Text('Please enter service amount'),
-                      ),
-                    );
+                    showToast('Please enter service amount');
                     return;
                   }
                   if (descText.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        backgroundColor: Colors.red,
-                        content: Text('Please enter service description'),
-                      ),
-                    );
+                    showToast('Please enter service description');
                     return;
                   }
 

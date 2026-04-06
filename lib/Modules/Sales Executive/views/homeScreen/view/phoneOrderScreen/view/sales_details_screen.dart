@@ -3811,8 +3811,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       builder: (context56, salesmanPro, child) {
                         // print("creditCustomer Value: ${customerData.approvedCreditCustomer} ${salesmanPro.salesDetailsGrandTotal}");
                         return
-                          // salesmanPro.salesDetailsGrandTotal > 0
-                          //   ?
+                          salesmanPro.salesDetailsGrandTotal > 0
+                            ?
                             // customerData.isCreditCustomer!="YES"?
                             // salesmanPro.salesDetailsGrandTotal >0 || count>0 ?
                             Container(
@@ -4249,8 +4249,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     ],
                                   ),
                                 ),
-                              );
-                            // : const SizedBox();
+                              )
+                            : const SizedBox();
                         // :emptySizedBox;
                       },
                     ),

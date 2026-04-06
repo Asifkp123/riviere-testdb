@@ -2911,14 +2911,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                                 .toLowerCase() ==
                                             'rejected') {
                                           if (context.mounted) {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                    "Spare parts request rejected. Cannot navigate."),
-                                                backgroundColor: Colors.red,
-                                              ),
-                                            );
+                                            showToast(
+                                                '"Spare parts request rejected. Cannot navigate."');
                                           }
                                           return;
                                         }
@@ -3285,14 +3279,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                         if (spareStatus == 'rejected' &&
                             !SerTechPro.isDamageMarked) {
-                          // Damage button click cheyyaan parayan snackbar
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              backgroundColor: Colors.orange,
-                              content: Text(
-                                  'Spare parts rejected. You can only mark damage.'),
-                            ),
-                          );
+                          showToast(
+                              'Spare parts rejected. You can only mark damage.');
                           return;
                         }
 
@@ -3382,11 +3370,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             final damageReason =
                                 SerTechPro.damageReasonController.text.trim();
                             if (damageReason.isEmpty) {
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(const SnackBar(
-                                backgroundColor: Colors.red,
-                                content: Text('Please enter damage reason'),
-                              ));
+                              showToast('Please enter damage reason');
                               return;
                             }
                             SerTechPro.setDamageSubmitting(true);
@@ -3413,6 +3397,24 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             return; // ✅
                           }
 
+                          if (SerTechPro.selectedSparePartsQty.isEmpty &&
+                              !serviceReqPro.isSparePartsRequested) {
+                            final amountText = serviceReqPro
+                                .serviceAmountController.text
+                                .trim();
+                            final descText = serviceReqPro
+                                .serviceDescriptionController.text
+                                .trim();
+
+                            if (amountText.isEmpty) {
+                              showToast('Please enter service amount');
+                              return;
+                            }
+                            if (descText.isEmpty) {
+                              showToast('Please enter service description');
+                              return;
+                            }
+                          }
                           // ── New spare parts request ──
                           if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
                               !serviceReqPro.isSparePartsRequested &&
@@ -3444,6 +3446,12 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                 .get();
                             final spareStatus =
                                 doc.data()?['SPARE_STATUS'] ?? '';
+                            if (spareStatus.toString().toLowerCase() ==
+                                'rejected') {
+                              showToast(
+                                  'Spare parts request rejected. Cannot navigate.');
+                              return;
+                            }
 
                             if (spareStatus == 'Approved' &&
                                 SerTechPro.hasSparePartsChanged) {
@@ -3467,12 +3475,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             }
 
                             if (spareStatus != 'Approved') {
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(const SnackBar(
-                                backgroundColor: Colors.orange,
-                                content: Text(
-                                    'Spare parts request is not yet approved. Please wait for approval.'),
-                              ));
+                              showToast(
+                                  'Spare parts request is not yet approved. Please wait for approval.');
                               return; // ✅
                             }
                           }
@@ -3513,11 +3517,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           final damageReason =
                               SerTechPro.damageReasonController.text.trim();
                           if (damageReason.isEmpty) {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(const SnackBar(
-                              backgroundColor: Colors.red,
-                              content: Text('Please enter damage reason'),
-                            ));
+                            showToast('Please enter damage reason');
                             return;
                           }
                           SerTechPro.setDamageSubmitting(true);
@@ -3550,11 +3550,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         final timeStr =
                             SerTechPro.selectedTimeController.text.trim();
                         if (dateStr.isEmpty || timeStr.isEmpty) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(const SnackBar(
-                            backgroundColor: Colors.red,
-                            content: Text('Please select date and time'),
-                          ));
+                          showToast('Please select date and time');
                           return;
                         }
 
@@ -3576,20 +3572,12 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                         if (amountText.isEmpty &&
                             !serviceReqPro.isSparePartsFullyRejected) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(const SnackBar(
-                            backgroundColor: Colors.red,
-                            content: Text('Please enter service amount'),
-                          ));
+                          showToast('Please enter service amount');
                           return;
                         }
                         if (descText.isEmpty &&
                             !serviceReqPro.isSparePartsFullyRejected) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(const SnackBar(
-                            backgroundColor: Colors.red,
-                            content: Text('Please enter service description'),
-                          ));
+                          showToast('Please enter service description');
                           return;
                         }
                         if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
@@ -3643,12 +3631,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           }
 
                           if (spareStatus != 'Approved') {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(const SnackBar(
-                              backgroundColor: Colors.orange,
-                              content: Text(
-                                  'Spare parts request is not yet approved. Please wait for approval.'),
-                            ));
+                            showToast(
+                                'Spare parts request is not yet approved. Please wait for approval.');
                             return; // ✅
                           }
                         }
@@ -3686,11 +3670,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           serviceReqPro.serviceDescriptionController.clear();
                         } catch (e) {
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(const SnackBar(
-                              backgroundColor: Colors.red,
-                              content: Text('Something went wrong. Try again.'),
-                            ));
+                            showToast('Something went wrong. Try again.');
                           }
                         } finally {
                           SerTechPro.setSendRequestLoading(
