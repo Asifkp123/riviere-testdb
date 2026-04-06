@@ -1488,7 +1488,65 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   List<StockTransferClass> storeManagerAprovePendingListRoute = [];
   late StreamSubscription<QuerySnapshot> stockTransferSubscription;
+  int _pendingCount = 0;
+  int _closedCount = 0;
 
+  int get pendingCount => _pendingCount;
+  int get closedCount => _closedCount;
+  Future<void> fetchDailyClosingCounts({
+    required String regionId,
+  }) async {
+    try {
+      DateTime now = DateTime.now();
+
+      /// 🔹 Start of today (12:00 AM)
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+
+      /// 🔹 End of today (11:59:59 PM)
+      DateTime endOfDay = startOfDay.add(const Duration(days: 1)).subtract(const Duration(seconds: 1));
+
+      print("Start: $startOfDay");
+      print("End: $endOfDay");
+
+      /// 🔹 Convert to Timestamp
+      Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+      Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+      /// 🔹 Pending Count
+      final pendingSnapshot = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: "Pending")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .get();
+
+      int pendingCount = pendingSnapshot.docs.length;
+
+      /// 🔹 Closed Count
+      final closedSnapshot = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: "Closed")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .get();
+
+      int closedCount = closedSnapshot.docs.length;
+
+      print("✅ Pending Count: $pendingCount");
+      print("✅ Closed Count: $closedCount");
+
+      /// 🔹 If using Provider / State
+      _pendingCount = pendingCount;
+      _closedCount = closedCount;
+
+      notifyListeners();
+
+    } catch (e) {
+      print("❌ Error fetching daily closing counts: $e");
+    }
+  }
   Future<void> getStoreManagerApprovalPendingRoute() async {
     try {
       String regionId = currentStaffDetails?.staffRegionId ?? '';

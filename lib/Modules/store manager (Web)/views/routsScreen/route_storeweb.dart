@@ -876,7 +876,7 @@ class RouteListManager extends StatelessWidget {
                                           0.0, 0.0, bounds.width, bounds.height)),
                                       blendMode: BlendMode.srcIn,
                                       child: Text_Widget(
-                                        text: closedCount.toString(),
+                                        text: value3.closedCount.toString(),
                                         fontSize: font24,
                                         fontweight: FontWeight.w800,
                                       ),
@@ -952,7 +952,7 @@ class RouteListManager extends StatelessWidget {
                                       blendMode: BlendMode.srcIn,
                                       child: FittedBox(
                                         child: Text_Widget(
-                                          text: pendingCount.toString(), // Pending count
+                                          text: value3.pendingCount.toString(), // Pending count
                                           fontSize: font24,
                                           fontweight: FontWeight.w800,
                                         ),
