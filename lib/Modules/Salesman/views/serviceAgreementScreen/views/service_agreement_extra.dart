@@ -40,7 +40,6 @@ import '../../../controllers/salesManProvider.dart';
                         DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                         serviceProvider.fetchServiceAgreementsForSalesMan(userId,serviceProvider.selectedServiceCategory.toUpperCase(),firstDate,endDate);
                         serviceProvider.updateSelectDateExtra(selectedDate);
-
                       },
                     );
                   },
@@ -81,7 +80,7 @@ import '../../../controllers/salesManProvider.dart';
                   var filteredItems = provider.serviceAgreementsBySalesMan
                       .where((item) =>
                   item.products.values.any((e) => e.productCategory == "Pet Bottles") ||
-                      item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility") ||
+                      item.products.values.any((e) => e.productCategory == "Accessories" && (e.plans == "Facility" || e.plans == "Sale")) ||
                       (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0
                           || item.fiveGallonBottle.mFocExtra != 0
                           || item.fiveGallonBottle.focExtra != 0
@@ -606,7 +605,7 @@ class ServiceAgreementForDriver extends StatelessWidget {
               builder: (context57, provider, child) {
                 var filteredItems = provider.serviceAgreementsBySalesMan
                     .where((item) =>
-                item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility") ||
+                item.products.values.any((e) => e.productCategory == "Accessories" && (e.plans == "Facility" || e.plans == "Sale")) ||
                     (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0)
                 )
                     .toList();

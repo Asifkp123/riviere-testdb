@@ -396,6 +396,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                         sizedBoxWT10,
                         InkWell(
                           onTap: () {
+                            // adminProvider.deleteRoutesByRegion("1767778309532000");
                             adminProvider.resetAllFilters(context);
                           },
                           child: Container(
@@ -707,7 +708,8 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
                                       actions: [
                                         TextButton(
                                           onPressed: () {
-                                            value.deleteRoute(routeData.routID);
+
+                                            value.deleteRoute(routeData.routID,context);
                                             back(context);
                                           },
                                           child: const Text('Delete'),

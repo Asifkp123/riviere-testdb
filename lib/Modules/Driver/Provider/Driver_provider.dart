@@ -2159,6 +2159,7 @@ class DriverProvider with ChangeNotifier {
 
       // UNLOADED stock processing
       for (final d in unloadedSnapshot.docs) {
+
         final data = d.data() as Map<String, dynamic>;
         final transferId = data['TRANSFER_ID'];
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -2221,6 +2222,13 @@ class DriverProvider with ChangeNotifier {
             }
           }
         }
+        print("════ UNLOAD DOC: ${d.id} ════");
+        print("   TRANSFER_ID          : $transferId");
+        print("   FILLED_FIVE_GALLON   : ${data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0}");
+        print("   EMPTY_FIVE_GALLON    : ${data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0}");
+        print("   ADDED_DATE           : ${data['ADDED_DATE']}");
+        print("  UNLOAD - EMPTY_BOTTLE_ID: '$currentEmptyBottleId', qty: $emptyQty");
+        print("  unloadedStock[emptyBottle] running: ${unloadedStock[currentEmptyBottleId]}");
       }
 
       // SENT stock processing
@@ -2316,6 +2324,14 @@ class DriverProvider with ChangeNotifier {
         final damaged = damageStock[productId] ?? 0;
 
         finalStock[productId] = loaded - (unloaded + sent + damaged);
+        if (productId == emptyBottleId) {
+          print("🔴 EMPTY BOTTLE BREAKDOWN:");
+          print("   loaded   : $loaded");
+          print("   unloaded : $unloaded");
+          print("   sent     : $sent");
+          print("   damaged  : $damaged");
+          print("   loaded - (unloaded+sent+damaged) = $loaded - ${unloaded+sent+damaged} = ${loaded - (unloaded + sent + damaged)}");
+        }
       }
 
       print(
@@ -2328,6 +2344,7 @@ class DriverProvider with ChangeNotifier {
       int salesReturnBottles = 0;
       int totalFocDeduction = 0;
       int focBottles = 0;
+      int mfocNoReturn = 0;
       final Map<String, int> salesProducts = {};
 
       for (final salesDoc in salesSnapshot.docs) {
@@ -2347,11 +2364,35 @@ class DriverProvider with ChangeNotifier {
         /// RETURN bottles - increment
         final returnQty = (salesData['RETURN_BOTTLES'] ?? 0) as int;
         salesReturnBottles += returnQty;
-        print("Sales return bottles: $returnQty");
 
+        print("Sales return bottles: $returnQty");
+        print("--- Sales Doc Debug ---");
+        print("Doc ID: ${salesDoc.id}");
+        print("Filled Qty: $filledQty");
+        print("Return Qty: $returnQty");
+        print("FOC: $focQty, Marketing FOC: $marketingFocQty");
+        print("Extra Approved FOC (Deduction): ${(salesData['EXTRA_APPROVED_FOC_COUNT'] ?? 0)}");
+        // ═══════════════════════════════════════════════════════════
+        // 🔍 EMPTY BOTTLE RUNNING TOTAL DEBUG (after each sales doc)
+        // ═══════════════════════════════════════════════════════════
+        print("┌─── EMPTY BOTTLE RUNNING TOTAL (after doc ${salesDoc.id}) ───");
+        print("│  FOC_BOTTLES        (this doc) : $focQty");
+        print("│  M_FOC_BOTTLES      (this doc) : $marketingFocQty");
+        print("│  focBottles RUNNING TOTAL      : $focBottles");
+        print("│  RETURN_BOTTLES     (this doc) : $returnQty");
+        print("│  salesReturnBottles RUNNING    : $salesReturnBottles");
+        print("└──────────────────────────────────────────────────────");
         /// Extra Approved FOC
         final extraFoc = (salesData['EXTRA_APPROVED_FOC_COUNT'] ?? 0) as int;
         totalFocDeduction += extraFoc;
+
+        // ═══════════════════════════════════════════════════════════
+        // 🔍 FOC DEDUCTION RUNNING TOTAL DEBUG
+        // ═══════════════════════════════════════════════════════════
+        print("┌─── FOC DEDUCTION DEBUG (after doc ${salesDoc.id}) ──────────");
+        print("│  EXTRA_APPROVED_FOC_COUNT (this doc) : $extraFoc");
+        print("│  totalFocDeduction RUNNING TOTAL     : $totalFocDeduction");
+        print("└──────────────────────────────────────────────────────");
 
         /// PRODUCTS - AGREEMENT_TYPE calculation
         final products = salesData['PRODUCTS'] as Map<String, dynamic>?;
@@ -2434,14 +2475,35 @@ class DriverProvider with ChangeNotifier {
 
       // EMPTY bottles: increment
       if (emptyBottleId != null) {
+        print("════════════════ EMPTY BOTTLE CALCULATION ════════════════");
+        int initialEmptyStock = finalStock[emptyBottleId] ?? 0;
+        // ═══════════════════════════════════════════════════════════
+        // 🔍 PRE-CALCULATION EMPTY BOTTLE FINAL DEBUG
+        // ═══════════════════════════════════════════════════════════
+        print("📌 ALL SALES DOCS PROCESSED — FINAL TOTALS:");
+        print("   salesReturnBottles (total RETURN_BOTTLES)   : $salesReturnBottles");
+        print("   focBottles         (total FOC + M_FOC)      : $focBottles");
+        print("   totalFocDeduction  (EXTRA_APPROVED_FOC sum) : $totalFocDeduction");
+        print("   initialEmptyStock  (loaded-unloaded-sent)   : $initialEmptyStock");
+        print("   FORMULA: $initialEmptyStock + $salesReturnBottles - $totalFocDeduction");
+        print("   EXPECTED RESULT: ${initialEmptyStock + salesReturnBottles - totalFocDeduction}");
         finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) +
             salesReturnBottles -
             totalFocDeduction;
+        print("1. Initial Stock (Loaded - Unloaded - Sent - Damage): $initialEmptyStock");
+        print("2. Total Return Bottles from Sales (+): $salesReturnBottles");
+
+        print("4. Extra Approved FOC Deduction (-): $totalFocDeduction");
+        print("----------------------------------------------------------");
+        print("FORMULA: $initialEmptyStock + $salesReturnBottles - $totalFocDeduction");
+        print("FINAL EMPTY BOTTLE STOCK: ${finalStock[emptyBottleId]}");
+        print("══════════════════════════════════════════════════════════");
         print(
             "Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns) $totalFocDeduction FOC REDUCTION");
+
       }
 
-      // PRODUCTS: AGREEMENT_TYPE based
+        // PRODUCTS: AGREEMENT_TYPE based
       for (final entry in salesProducts.entries) {
         final productId = entry.key;
         final calculatedQuantity = entry.value;
