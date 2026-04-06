@@ -1315,10 +1315,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Check if there are any documents
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
+
           // Convert document to map....
           Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
 
-          // add loadedList inside all product......
+          if (productMap['PRODUCT_ID'] == '1774249286458' ||
+              (productMap['PRODUCT_NAME'] ?? '').toString().toLowerCase().trim() == 'coupon cooler') {
+            continue;
+          }
+
 
           LoadedClassStoreManager loadedProduct = LoadedClassStoreManager(
             productId: productMap['PRODUCT_ID'] ?? '',

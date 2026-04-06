@@ -1447,7 +1447,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             controller: serReq.serviceDescriptionController,
                             maxLines: 2,
                             decoration: InputDecoration(
-                              hintText: 'Description (optional)',
+                              hintText: 'Description',
                               hintStyle: GoogleFonts.poppins(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w400,
@@ -1736,10 +1736,25 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             DateTime.now(),
                             serTechPro.selectedSpareParts,
                           );
+                          if (context.mounted) {
+                            pushAndRemoveUntil(
+                              ServiceTechnicianHomeScreen(
+                                userName: userName,
+                                userId: userId,
+                                userPhone: userPhone,
+                                userRouteNumber: userRouteNumber,
+                                userRegionId: userRegionId,
+                                userRegion: userRegion,
+                                userDesignation: userDesignation,
+                                userPhoto: userPhoto,
+                              ),
+                              context,
+                            );
+                          }
                           return;
                         }
 
-                        // ── Approved + changed → re-request ──
+// ── Approved + changed → re-request ──
                         if (spareStatus == 'approved' &&
                             serTechPro.hasSparePartsChanged) {
                           await serviceReqPro.requestForSpareParts(
@@ -1747,6 +1762,21 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             DateTime.now(),
                             serTechPro.selectedSpareParts,
                           );
+                          if (context.mounted) {
+                            pushAndRemoveUntil(
+                              ServiceTechnicianHomeScreen(
+                                userName: userName,
+                                userId: userId,
+                                userPhone: userPhone,
+                                userRouteNumber: userRouteNumber,
+                                userRegionId: userRegionId,
+                                userRegion: userRegion,
+                                userDesignation: userDesignation,
+                                userPhoto: userPhoto,
+                              ),
+                              context,
+                            );
+                          }
                           return;
                         }
 
