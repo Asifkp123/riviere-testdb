@@ -1961,6 +1961,13 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
               child: CustomerSupportContainerSubApp(),
             ),
             SizedBox(height: 30),
+            Container(
+             height: height/4.5,
+             decoration: const BoxDecoration(
+               image: DecorationImage(image: AssetImage('assets/CustomerApp/customerAppBottomBg.png'))
+             ), 
+            ),
+            SizedBox(height: 10),
           ]
         )
       );
