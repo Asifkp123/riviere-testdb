@@ -1496,17 +1496,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
 
     // ── Deduct stock for used spare parts ──
-    if (usedSpareParts.isNotEmpty) {
-      print("🔧 Deducting stock for ${usedSpareParts.length} spare parts...");
-      await _deductSparePartsStock(
-        spareParts: usedSpareParts,
-        technicianRegionId: technicianRegionId,
-        currentRequestId: requestId,
-      );
-      print("✅ Stock deduction complete.");
-    } else {
-      print("ℹ️ No spare parts to deduct stock for.");
-    }
+    // if (usedSpareParts.isNotEmpty) {
+    //   print("🔧 Deducting stock for ${usedSpareParts.length} spare parts...");
+    //   await _deductSparePartsStock(
+    //     spareParts: usedSpareParts,
+    //     technicianRegionId: technicianRegionId,
+    //     currentRequestId: requestId,
+    //   );
+    //   print("✅ Stock deduction complete.");
+    // } else {
+    //   print("ℹ️ No spare parts to deduct stock for.");
+    // }
 
     notifyListeners();
   }
@@ -1562,6 +1562,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     DateTime eta,
     List<MapEntry<techProductModel, int>> selectedSpareParts,
   ) async {
+    print("🚀 START: requestForSpareParts | ID: $requestId");
+
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? "Unknown";
     final userName = prefs.getString('userName') ?? "Unknown";
@@ -1571,47 +1573,71 @@ class Servicerequestcontrollers extends ChangeNotifier {
     final existingList =
         existingDoc.data()?['SPARE_PARTS_LIST'] as List<dynamic>? ?? [];
 
-    // Preserve Used + Approved items
-    final preservedItems = existingList
-        .map((e) => Map<String, dynamic>.from(e as Map))
-        .where((item) =>
-            item['SPARE_STATUS'] == 'Used' ||
-            item['SPARE_STATUS'] == 'Approved')
-        .toList();
+    // 1. Convert current selection to a map for easy lookup
+    final selectedMap = {
+      for (var entry in selectedSpareParts)
+        entry.key.productId.toString(): {
+          'qty': entry.value,
+          'name': entry.key.productName,
+        }
+    };
 
-    final preservedIds =
-        preservedItems.map((e) => e['PRODUCT_ID'] as String? ?? '').toSet();
+    // 2. Existing items-ine process cheyyuka
+    final processedPreserved = existingList.map((e) {
+      final item = Map<String, dynamic>.from(e as Map);
+      final pid = (item['PRODUCT_ID'] ?? '').toString();
 
-    // New selected parts — skip already Used/Approved ones
-    final newSparePartsList = selectedSpareParts
-        .where((entry) => !preservedIds.contains(entry.key.productId))
-        .map((entry) {
-      final part = entry.key;
-      final qty = entry.value;
-      return {
-        'PRODUCT_ID': part.productId,
-        'PRODUCT_NAME': part.productName,
-        'REQUESTED_QUANTITY': qty,
-        'SPARE_STATUS': 'Pending',
-      };
+      // UI-il ee product select cheythittundenkil
+      if (selectedMap.containsKey(pid)) {
+        final oldQty = item['REQUESTED_QUANTITY'] as int? ?? 0;
+        final newQtyFromUI = selectedMap[pid]!['qty'] as int;
+
+        print(
+            "🔄 Adding Qty for $pid: $oldQty + $newQtyFromUI = ${oldQty + newQtyFromUI}");
+
+        // Quantity kootunnu, Status 'Pending' aakkunnu
+        return {
+          ...item,
+          'REQUESTED_QUANTITY': oldQty + newQtyFromUI,
+          'SPARE_STATUS': 'Pending', // Status maattunnu
+        };
+      }
+      return item;
     }).toList();
 
-    // Merge: Preserved (Used + Approved) + New Pending
-    final finalList = [...preservedItems, ...newSparePartsList];
+    // 3. Puthiya items (list-il illathath) mathram filter cheyyuka
+    final existingIds =
+        processedPreserved.map((e) => e['PRODUCT_ID'].toString()).toSet();
+
+    final newParts = selectedSpareParts
+        .where((entry) => !existingIds.contains(entry.key.productId.toString()))
+        .map((entry) => {
+              'PRODUCT_ID': entry.key.productId.toString(),
+              'PRODUCT_NAME': entry.key.productName,
+              'REQUESTED_QUANTITY': entry.value,
+              'SPARE_STATUS': 'Pending',
+            })
+        .toList();
+
+    final finalList = [...processedPreserved, ...newParts];
+
+    // 4. Update Firestore
+    final hasPending =
+        finalList.any((item) => item['SPARE_STATUS'] == 'Pending');
 
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
-      'SPARE_STATUS': 'Pending',
+      'SPARE_STATUS': hasPending ? 'Pending' : 'Approved',
       'SPARE_REQUESTED_BY': userName,
       'SPARE_REQUESTED_BY_ID': userId,
       'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
       'SPARE_PARTS_LIST': finalList,
     }, SetOptions(merge: true));
 
+    print(
+        "✅ SUCCESS: 5+3 logic applied. Final Status: ${hasPending ? 'Pending' : 'Approved'}");
+
     _isSparePartsRequested = true;
     notifyListeners();
-    print("✅ Spare parts request submitted: $requestId");
-    print("   Preserved (Used + Approved): ${preservedItems.length}");
-    print("   New Pending: ${newSparePartsList.length}");
   }
 
   Future<void> _deductSparePartsStock({
@@ -1621,9 +1647,40 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }) async {
     try {
       print("🚀 Starting Optimized Stock Deduction");
-      final stopwatch = Stopwatch()..start();
 
-      // --- Step 1 & 2: Fetch Stock Transfers in Parallel ---
+      // --- Step 1: Filter only 'Approved' parts from THIS request ---
+      final List<Map<String, dynamic>> approvedSpares = [];
+
+      for (var item in spareParts) {
+        Map<String, dynamic> actualData = {};
+
+        if (item.containsKey('SPARE_STATUS')) {
+          actualData = item;
+        } else {
+          final nestedKey = item.keys.firstWhere(
+            (k) => item[k] is Map,
+            orElse: () => '',
+          );
+          if (nestedKey.isNotEmpty) {
+            actualData = Map<String, dynamic>.from(item[nestedKey]);
+          }
+        }
+
+        final status =
+            (actualData['SPARE_STATUS'] ?? '').toString().trim().toLowerCase();
+        if (status == 'approved') {
+          approvedSpares.add(actualData);
+        }
+      }
+
+      if (approvedSpares.isEmpty) {
+        print("ℹ️ No 'Approved' spare parts found to deduct.");
+        return;
+      }
+
+      print("✅ Approved spares to deduct: ${approvedSpares.length}");
+
+      // --- Step 2: Fetch all totals in parallel ---
       final transferQueries = await Future.wait([
         db
             .collection('STOCK_TRANSFER')
@@ -1635,25 +1692,26 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: technicianRegionId)
             .where('INVENTORY_STATUS', isEqualTo: 'OUT')
             .get(),
+        db
+            .collectionGroup('SPARE_SALE')
+            .get(), // ← already includes current sale
       ]);
 
       final inTotals = _aggregateTransferQuantities(transferQueries[0].docs);
       final outTotals = _aggregateTransferQuantities(transferQueries[1].docs);
 
-      // --- Step 3: Optimized Spare Sale Calculation ---
-      final spareSaleSnapshot = await db.collectionGroup('SPARE_SALE').get();
-
+      // SPARE_SALE already has the current sale saved — just sum it as-is
       final Map<String, int> spareSaleTotals = {};
-      for (var doc in spareSaleSnapshot.docs) {
+      for (var doc in (transferQueries[2] as QuerySnapshot).docs) {
         final pid = doc.reference.parent.parent?.id ?? '';
-        final data = doc.data() as Map<String, dynamic>?;
-        final qty = (data?['QUANTITY'] ?? 0) as int;
+        final data = doc.data() as Map<String, dynamic>;
+        final qty = (data['QUANTITY'] ?? 0) as int;
         if (pid.isNotEmpty) {
           spareSaleTotals[pid] = (spareSaleTotals[pid] ?? 0) + qty;
         }
       }
 
-      // --- Step 4: Batch Update Stocks ---
+      // --- Step 3: Find warehouse stock doc ---
       final stockSnapshot = await db
           .collection('STOCKS')
           .where('TYPE', isEqualTo: 'WAREHOUSE')
@@ -1666,50 +1724,87 @@ class Servicerequestcontrollers extends ChangeNotifier {
         return;
       }
 
-      final stockDocRef = stockSnapshot.docs.first.reference;
       final batch = db.batch();
-      final productsSnapshot = await stockDocRef.collection('PRODUCTS').get();
+      final productsSnapshot =
+          await stockSnapshot.docs.first.reference.collection('PRODUCTS').get();
 
       print("--- 📊 CALCULATION LOGS ---");
 
-      for (final sparePart in spareParts) {
+      // --- Step 4: Only loop approved spares from THIS request ---
+      for (final sparePart in approvedSpares) {
         final pid = sparePart['PRODUCT_ID'] as String;
-        final pName = sparePart['PRODUCT_NAME'] ?? "Unknown Product";
+        final pName = sparePart['PRODUCT_NAME'] ?? 'Unknown';
 
-        final matchingDocs = productsSnapshot.docs.where((d) {
-          final dData = d.data() as Map<String, dynamic>;
-          return dData['PRODUCT_ID'] == pid;
-        });
+        final matchingDocs = productsSnapshot.docs.where(
+          (d) => (d.data() as Map<String, dynamic>)['PRODUCT_ID'] == pid,
+        );
 
         if (matchingDocs.isNotEmpty) {
-          final int stockIn = inTotals[pid] ?? 0;
-          final int stockOutTransfer = outTotals[pid] ?? 0;
-          final int stockOutSale = spareSaleTotals[pid] ?? 0;
+          final int sIn = inTotals[pid] ?? 0;
+          final int sOutTransfer = outTotals[pid] ?? 0;
 
-          // The Formula: IN - (TRANSFER_OUT + TOTAL_SALES)
-          final int calculatedStock = stockIn - stockOutTransfer - stockOutSale;
-          final int finalStock = calculatedStock.clamp(0, 999999);
+          // ✅ FIXED: Don't add requestedQty — SPARE_SALE already has it
+          final int sOutSale = spareSaleTotals[pid] ?? 0;
 
-          // 📝 Detailed Print for this product
+          final int calculated = sIn - sOutTransfer - sOutSale;
+          final int finalStock = calculated.clamp(0, 999999);
+
           print("""
 📦 Product: $pName ($pid)
-   ➕ Total IN        : $stockIn
-   ➖ Transfer OUT    : $stockOutTransfer
-   ➖ Total SOLD      : $stockOutSale
+   ➕ Total IN        : $sIn
+   ➖ Transfer OUT    : $sOutTransfer
+   ➖ Total SOLD      : $sOutSale
    ---------------------------
-   🟰 RESULTING STOCK : $finalStock ${finalStock != calculatedStock ? '(Clamped to 0)' : ''}
+   🟰 RESULTING STOCK : $finalStock ${finalStock != calculated ? '(Clamped to 0)' : ''}
 """);
 
           batch.update(matchingDocs.first.reference, {'STOCK': finalStock});
         } else {
-          print(
-              "❌ Product ID $pid ($pName) not found in Warehouse sub-collection.");
+          print("❌ Product $pName ($pid) not found in Warehouse.");
         }
       }
 
+      // --- Step 5: Update SPARE_PARTS_LIST status to 'Used' ---
+      final updatedSpareList = spareParts.map((item) {
+        bool isApproved = false;
+        String nestedKey = '';
+
+        if ((item['SPARE_STATUS'] ?? '').toString().toLowerCase() ==
+            'approved') {
+          isApproved = true;
+        } else {
+          nestedKey = item.keys.firstWhere(
+            (k) => item[k] is Map,
+            orElse: () => '',
+          );
+          if (nestedKey.isNotEmpty &&
+              (item[nestedKey]['SPARE_STATUS'] ?? '')
+                      .toString()
+                      .toLowerCase() ==
+                  'approved') {
+            isApproved = true;
+          }
+        }
+
+        if (isApproved) {
+          if (nestedKey.isEmpty) {
+            return {...item, 'SPARE_STATUS': 'Used'};
+          } else {
+            final nestedMap = Map<String, dynamic>.from(item[nestedKey]);
+            nestedMap['SPARE_STATUS'] = 'Used';
+            return {nestedKey: nestedMap};
+          }
+        }
+        return item;
+      }).toList();
+
+      batch.update(
+        db.collection('SERVICE_REQUEST').doc(currentRequestId),
+        {'SPARE_PARTS_LIST': updatedSpareList},
+      );
+
       await batch.commit();
-      print(
-          "✅ Successfully updated all stocks in ${stopwatch.elapsedMilliseconds}ms");
+      print("✅ Stock Deducted & Status Updated to 'Used' successfully!");
     } catch (e) {
       print("❌ Error in _deductSparePartsStock: $e");
     }
@@ -1922,13 +2017,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
       }
     }
 
-    if (usedSpareParts.isNotEmpty) {
-      await _deductSparePartsStock(
-        spareParts: usedSpareParts,
-        technicianRegionId: technicianRegionId,
-        currentRequestId: requestId,
-      );
-    }
+    // if (usedSpareParts.isNotEmpty) {
+    //   await _deductSparePartsStock(
+    //     spareParts: usedSpareParts,
+    //     technicianRegionId: technicianRegionId,
+    //     currentRequestId: requestId,
+    //   );
+    // }
 
     notifyListeners();
   }
