@@ -1794,7 +1794,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      deleteBillsByRoute("9048");
+                      // deleteBillsByRoute("9048");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
                       // deleteExcelCustomers();
@@ -1802,6 +1802,37 @@ class _LoopScreenState extends State<LoopScreen> {
                       // updateCustomerCategoryForRouteAndRegion();
                     },
                     child: const Text('Delete loop customer',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+          SizedBox(height: 20,),
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.amber)
+                    ),
+                    onPressed: (){
+                      // resetAllStockValues();
+                      // clearStockById("Route1757319805607");
+                      // saveFullSettlementLoop();
+                      // addFiveCustomersOnly();
+                      // clearStockById("");
+                      // clearStockById("1752644562358");
+                      // deleteProduct("1752650742112");
+                      // deleteUnwantedRoutes();
+                      deleteLocationsByRegion("1743741803209000");
+                      // deleteAllTransfersDirect("1739871736669000");
+                      // addRegionForAllProducts("Al Test Region");
+                      // deleteExcelCustomers();
+                      // updateNameSearchForRoute81();
+                      // updateCustomerCategoryForRouteAndRegion();
+                    },
+                    child: const Text('Delete location customer',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -2120,6 +2151,28 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
 
 }
 
+Future<void> deleteLocationsByRegion(String regionId) async {
+  try {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('LOCATIONS')
+        .where('LOCATION_REGION_ID', isEqualTo: regionId)
+        .get();
+
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+
+    for (var doc in querySnapshot.docs) {
+      batch.delete(doc.reference);
+    }
+
+    await batch.commit();
+
+    print("Batch deleted ${querySnapshot.docs.length} locations");
+  } catch (e) {
+    print("Error deleting locations: $e");
+  }
+}
+
+
 Future<void> deleteAllTransfersDirect(String passedRegionId) async {
   final firestore = FirebaseFirestore.instance;
 
@@ -2159,6 +2212,8 @@ Future<void> deleteAllTransfersDirect(String passedRegionId) async {
 
   print("🔥 Direct Delete FINISHED for REGION_ID = $passedRegionId");
 }
+
+
 
 Future<void> addFiveCustomersOnly() async {
   final firestore = FirebaseFirestore.instance;
