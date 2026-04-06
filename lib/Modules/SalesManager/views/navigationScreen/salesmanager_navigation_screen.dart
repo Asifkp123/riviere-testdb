@@ -69,11 +69,17 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(
-                          text: addedByName,
-                          fontSize: 14,
-                          fontweight: FontWeight.w600,
-                          color: blue3F9D,
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: context.width * 0.45),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Text_Widget(
+                              text: addedByName,
+                              fontSize: 14,
+                              fontweight: FontWeight.w600,
+                              color: blue3F9D,
+                            ),
+                          ),
                         ),
                         Row(
                           children: [
