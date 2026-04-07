@@ -8060,22 +8060,36 @@ class HeadCashierMainProvider with ChangeNotifier {
           (billData['PRODUCTS'] as Map).forEach((key, product) {
             if (product is Map) {
               String name = (product['NAME'] ?? '').toString().toUpperCase();
-
               double qty = (product['QUANTITY'] ?? 0).toDouble();
-              double price = (product['PRICE'] ?? 0).toDouble();
+              double vatAmount =
+                  (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+              final agreement = (product["AGREEMENT_TYPE"] ?? "").toString();
+              final plan = (product["PLAN"] ?? "").toString();
+              final category = (product["CATEGORY"] ?? "").toString().toUpperCase();
 
-              if (name.contains('COOLER')) {
-                updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', qty);
-              } else if (name.contains('PUMP')) {
-                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', qty);
-              } else if (name.contains('DISPENSER')) {
-                updateSalesmanData(sid, sname, sroute, 'DISPENSER_AMNT', qty);
+              // Follow fetchTotalProductsByRouteFromTotalSales filtering
+              if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL")) return;
+
+              bool isFacility = category.toLowerCase() == "facility" ||
+                  plan.toLowerCase() == "facility";
+
+              double netAmount = isFacility ? 0 : vatAmount;
+
+              if (name.contains('MANUAL PUMP')) {
+                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', netAmount);
+              } else if (name.contains('HOT & COOL DISPENSER')) {
+                updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', netAmount);
+              } else if (name.contains('MINI WATER DISPENSER')) {
+                updateSalesmanData(sid, sname, sroute, 'DISPENSER_AMNT', netAmount);
               } else if (name.contains('COUPON BOOK')) {
-                updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', qty);
-              } else if (name.contains('PET') ||
-                  name.contains('TISSUE') ||
+                // For coupon books inside products map, use vatAmount if available, else qty*price
+                double price = (product['PRICE'] ?? 0).toDouble();
+                double lineAmount = vatAmount > 0 ? vatAmount : price * qty;
+                updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount);
+              } else if (category.contains('PET BOTTLE') ||
+                  category.contains('TISSUE') ||
                   name.contains('330ML')) {
-                updateSalesmanData(sid, sname, sroute, 'PET_TISSUE_AMNT', qty);
+                updateSalesmanData(sid, sname, sroute, 'PET_TISSUE_AMNT', netAmount);
               }
             }
           });
@@ -8087,7 +8101,9 @@ class HeadCashierMainProvider with ChangeNotifier {
             if (value is Map) {
               final price = (value['PRICE'] ?? 0).toDouble();
               final qty = (value['QUANTITY'] ?? 0).toDouble();
-              updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', qty);
+              final vatAmount = (value['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+              final double lineAmount = vatAmount > 0 ? vatAmount : price * qty;
+              updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount);
             }
           });
         }
@@ -8101,7 +8117,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             double depPrice =
                 (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
                     .toDouble();
-            updateSalesmanData(sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty);
+            updateSalesmanData(sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
           }
         }
       }
@@ -8189,7 +8205,6 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       salesmanGroups.forEach((uid, data) {
         data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
-            data['CARD_SALE_QTY'] +
             data['CR_SALE_QTY'] +
             data['FREE'] +
             data['M_FOC'] +

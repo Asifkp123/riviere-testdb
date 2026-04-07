@@ -391,7 +391,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         // products: null,
         // customerPhoneNumbers: null,
         // serviceProductImage: serviceProductImage!.bytes,
-        serviceProductImage: null,
+        serviceProductImage: photoUrl,
         postponedReason: customerData['POSTPONED_REASON'] ?? "",
         statusDate: Timestamp.now(),
         trn: customerData['TRN_NUMBER'] ?? '',

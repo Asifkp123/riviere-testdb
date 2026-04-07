@@ -178,13 +178,24 @@ class IssueCard extends StatelessWidget {
                             width: 100,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(19),
-                             image: DecorationImage(
-  image: request.serviceProductImage != null &&
-          request.serviceProductImage!.isNotEmpty
-      ? NetworkImage(request.serviceProductImage!)
-      : const AssetImage('assets/images/cooler.jpg') as ImageProvider,
-  fit: BoxFit.cover,
-),
+                              image: DecorationImage(
+                                image: (() {
+                                  // This will tell us if the model itself is null or just the image field
+                                  print("DEBUG: Request ID: ${request.serviceRequestId} | Image: ${request.serviceProductImage}");
+
+                                  if (request.serviceProductImage != null && request.serviceProductImage!.isNotEmpty) {
+                                    return NetworkImage(request.serviceProductImage!);
+                                  }
+
+                                  // Secondary fallback: check the servicePhoto field which you also have in your model
+                                  if (request.servicePhoto.isNotEmpty) {
+                                    return NetworkImage(request.servicePhoto);
+                                  }
+
+                                  return const AssetImage('assets/images/cooler.jpg');
+                                }()) as ImageProvider,
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
                           SizedBox(width: 8),
