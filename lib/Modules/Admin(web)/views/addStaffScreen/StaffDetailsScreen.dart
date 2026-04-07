@@ -22,6 +22,7 @@ class StaffDetailsPage extends StatelessWidget {
   final String staffRegion;
   final String staffJobRole;
   final String staffRoute;
+  final String staffSection;
 
   StaffDetailsPage({
     super.key,
@@ -30,6 +31,7 @@ class StaffDetailsPage extends StatelessWidget {
     required this.staffRegion,
     required this.staffJobRole,
     required this.staffRoute,
+    required this.staffSection,
   });
 
   @override
@@ -38,6 +40,7 @@ class StaffDetailsPage extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       staffProvider.fetchDeactivationStatus(staffId);
       staffProvider.initializeJobRole(staffJobRole);
+      staffProvider.updateSection(staffSection);
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -432,8 +435,75 @@ class StaffDetailsPage extends StatelessWidget {
                                 staffValue.staffPhoneNumberController,
                               ),
                             ),
-                            SizedBox(width: 16),
-                            Expanded(child: SizedBox()),
+                            const SizedBox(width: 16),
+                            Consumer<AdminProvider>(
+                              builder: (context, staffValue, child) {
+                                if (staffJobRole.toLowerCase() != "salesman") return const Expanded(child: SizedBox());
+                                return Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.only(left: 8.0),
+                                        child: RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: 'Route Section ',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.grey[600],
+                                                ),
+                                              ),
+                                              const TextSpan(
+                                                text: '*',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.red,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 1),
+                                      Container(
+                                        height: 59,
+                                        width: double.infinity,
+                                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                                        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                        child: DropdownButtonHideUnderline(
+                                          child: DropdownButton<String>(
+                                            value: staffSection.isNotEmpty
+                                                ? staffSection
+                                                : null,
+                                            hint: const Text("Select Section",
+                                                style: TextStyle(color: Colors.black)),
+                                            items: staffValue.sectionOptions.map((section) {
+                                              return DropdownMenuItem<String>(
+                                                value: section,
+                                                child: Text(section,
+                                                    style: const TextStyle(
+                                                        fontSize: 16, color: Colors.black)),
+                                              );
+                                            }).toList(),
+                                            onChanged: null,
+                                            icon: const Icon(
+                                                Icons.keyboard_arrow_down_outlined,
+                                                color: Colors.black),
+                                            isExpanded: true,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
+                            ),
                             Row(
                               children: [
                                 Column(
