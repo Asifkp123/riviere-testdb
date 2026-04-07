@@ -28,13 +28,15 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
   String serialNumber;
   final ServiceRequestSalesMan request;
   ServiceProductModel products;
+  String? fromNew;
    ServiceAgreementForPhoneOrder({super.key,required this.addedById,required this.addedByName,
-     required this.addedByPhone,required this.region,required this.regionId,required this.requestId,required this.from,required this.request,required this.serialNumber,required this.products,});
+     required this.addedByPhone,required this.region,required this.regionId,required this.requestId,required this.from,required this.request,required this.serialNumber,required this.products,this.fromNew});
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-
+print(fromNew);
+print("adsasdsdsdssasd");
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: AppBar(
@@ -316,9 +318,41 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                       child: PrimaryButton_Widget(
                         text: "Submit",
                         onPressed: () {
-                          callNextReplacement(
-                              OtpPageServiceAgreement(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId,from:from,
-                              request: request, region: region, regionId: regionId, serialNumber:serialNumber, products: products,), context);
+                          if (fromNew == "Standby") {
+                            print("from new is stasdssdsdsdsdndby");
+                            callNextReplacement(
+                              StandbyOtpPage(
+                                addedByPhone: addedByPhone,
+                                addedById: addedById,
+                                addedByName: addedByName,
+                                requestId: requestId,
+                                from: from,
+                                fromNew: fromNew!,
+                                request: request,
+                                region: region,
+                                regionId: regionId,
+                                serialNumber: serialNumber,
+                                products: products,
+                              ),
+                              context,
+                            );
+                          } else {
+                            callNextReplacement(
+                              OtpPageServiceAgreement(
+                                addedByPhone: addedByPhone,
+                                addedById: addedById,
+                                addedByName: addedByName,
+                                requestId: requestId,
+                                from: from,
+                                request: request,
+                                region: region,
+                                regionId: regionId,
+                                serialNumber: serialNumber,
+                                products: products,
+                              ),
+                              context,
+                            );
+                          }
                         },
                       ),
                     ),

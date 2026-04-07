@@ -8,12 +8,14 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Models/productModel.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Driver/Provider/Driver_provider.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
@@ -28,12 +30,20 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 
-class ProductServiceReturnAgreementScreen extends StatelessWidget {
+class ProductServiceReturnAgreementScreen extends StatefulWidget {
   final CustomerDetailsModel customerData;
   String userPhone,billId;
   ServiceProductModel products;
-   ProductServiceReturnAgreementScreen({super.key,required this.customerData,required this.userPhone,required this.billId,required this.products,});
+  String? fromNew;
+   ProductServiceReturnAgreementScreen({super.key,required this.customerData,required this.userPhone,required this.billId,required this.products,this.fromNew = ""});
 
+  @override
+  State<ProductServiceReturnAgreementScreen> createState() => _ProductServiceReturnAgreementScreenState();
+}
+
+class _ProductServiceReturnAgreementScreenState
+    extends State<ProductServiceReturnAgreementScreen> {
+  bool _showExtra = false;
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
@@ -130,7 +140,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Return Agreement",
+                              _showExtra ? "Extra Agreement" : "Return Agreement",
                               style: GoogleFonts.inter(
                                 fontSize: 13,
                                 color: Colors.black,
@@ -138,7 +148,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              "${customerData.region}-${customerData.route}",
+                              "${widget.customerData.region}-${widget.customerData.route}",
                               style: GoogleFonts.inter(
                                 fontSize: 11,
                                 color: Colors.black,
@@ -146,7 +156,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              customerData.landMark,
+                              widget.customerData.landMark,
                               style: GoogleFonts.inter(
                                 fontSize: 8,
                                 color: Colors.black,
@@ -172,7 +182,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                customerData.customerName,
+                                widget.customerData.customerName,
                                 style: GoogleFonts.inter(
                                   fontSize: 10.2,
                                   color: Colors.black,
@@ -180,7 +190,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                customerData.customerId,
+                                widget.customerData.customerId,
                                 style: GoogleFonts.inter(
                                   fontSize: 8.5,
                                   color: Colors.black,
@@ -189,7 +199,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                                 maxLines: 1,
                               ),
                               Text(
-                                customerData.customerPhone,
+                                widget.customerData.customerPhone,
                                 style: GoogleFonts.inter(
                                   fontSize: 8.5,
                                   color: Colors.black,
@@ -197,7 +207,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                customerData.email,
+                                widget.customerData.email,
                                 style: GoogleFonts.inter(
                                   fontSize: 8.5,
                                   color: Colors.black,
@@ -226,7 +236,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                                 SizedBox(
                                   width: width*.2,
                                   child: Text(
-                                    customerData.buildingName,
+                                    widget.customerData.buildingName,
                                     style: GoogleFonts.inter(
                                       fontSize: 8.5,
                                       color: Colors.black,
@@ -237,7 +247,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                               ],
                             ),
                             Text(
-                              "Building Number:${customerData.buildingNumber}",
+                              "Building Number:${widget.customerData.buildingNumber}",
                               style: GoogleFonts.inter(
                                 fontSize: 8.5,
                                 color: Colors.black,
@@ -245,7 +255,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              "Floor Number    : ${customerData.floor}",
+                              "Floor Number    : ${widget.customerData.floor}",
                               style: GoogleFonts.inter(
                                 fontSize: 8.5,
                                 color: Colors.black,
@@ -253,7 +263,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              "Room Number   : ${customerData.roomNumber}",
+                              "Room Number   : ${widget.customerData.roomNumber}",
                               style: GoogleFonts.inter(
                                 fontSize: 8.5,
                                 color: Colors.black,
@@ -279,11 +289,11 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
 
                               tableItems.add(
                                 SalesTableItem(
-                                  itemName: products.productName,
-                                  saleType: products.plans,
-                                  price: products.plans=="Sale"?products.price:0,
+                                  itemName: widget.products.productName,
+                                  saleType: widget.products.plans,
+                                  price: widget.products.plans=="Sale"?widget.products.price:0,
                                   quantity:1,
-                                  amount:  products.plans=="Sale"?products.price:0,
+                                  amount:  widget.products.plans=="Sale"?widget.products.price:0,
                                 ),
                               );
 
@@ -574,7 +584,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                                       ),
                                       TextSpan(
                                         text:
-                                        customerData.customerName,
+                                        widget.customerData.customerName,
                                         style: GoogleFonts.inter(
                                           fontWeight: FontWeight.bold,
                                           color: Colors.black,
@@ -633,7 +643,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                           children: [
                             Text(
                               // "Sales Executive Name   : ${customerData.addedByName}",
-                              "Area Salesman Mob No : $userPhone  ",
+                              "Area Salesman Mob No : ${widget.userPhone}  ",
                               style: GoogleFonts.inter(
                                 fontSize: 6.69,
                                 color: Colors.black,
@@ -646,7 +656,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              "Service Day : ${customerData.serviceDay} ",
+                              "Service Day : ${widget.customerData.serviceDay} ",
                               style: GoogleFonts.inter(
                                 fontSize: 6,
                                 color: Colors.black,
@@ -657,6 +667,58 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (widget.fromNew == "Standby") ...[
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Left arrow - Return Agreement
+                            InkWell(
+                              onTap: () {
+                                setState(() {
+                                  _showExtra = false;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: !_showExtra ? blue3F9D : greyF4F5,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text_Widget(
+                                  text: "Return Agreement",
+                                  fontSize: font12,
+                                  color: !_showExtra ? Colors.white : Colors.black,
+                                  fontweight: wt500,
+                                ),
+                              ),
+                            ),
+                            // Right arrow - Extra Agreement
+                            InkWell(
+                              onTap: () {
+                                setState(() {
+                                  _showExtra = true;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: _showExtra ? blue3F9D : greyF4F5,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text_Widget(
+                                  text: "Extra Agreement",
+                                  fontSize: font12,
+                                  color: _showExtra ? Colors.white : Colors.black,
+                                  fontweight: wt500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -695,7 +757,7 @@ class ProductServiceReturnAgreementScreen extends StatelessWidget {
                           child: SecondaryButton_Widget(
                             text: "Share",
                             onPressed:() => runOnce((){
-                              generateAndSharePdf(customerData,products,userPhone);
+                              generateAndSharePdf(widget.customerData,widget.products,widget.userPhone);
                             }),
                           ),
                         );

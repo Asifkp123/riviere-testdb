@@ -15542,6 +15542,154 @@ print(focSelectedCountCT.text);
     }
   }
 
+
+  Future<void> processExtraAgreementForStandby({
+    required CustomerDetailsModel customerData,
+    required String billId,
+    required Map<String, dynamic> userData,
+    required dynamic extraProduct,
+    required String fromNew,
+  })
+  async {
+    print("Processing Standby Extra Agreement for ${customerData.customerName}");
+
+    final String key = billId;
+
+    Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
+    Map<String, dynamic> extraProductMap = {};
+    Map<String, dynamic> salesMap = {};
+    Map<String, dynamic> extraAgreementMap = {};
+    productsMapToBills = {};
+
+    salesMap["AGREEMENTS"] = ["EXTRA"];
+    salesMap["AGREEMENTS_ID"] = ["Ex$key"];
+    salesMap["TASK_ID"] = "";
+    salesMap["SERVICE_PICK_UP"] = "NO";
+
+    extraAgreementMap["SERVICE_PICK_UP"] = "NO";
+    extraAgreementMap["SERVICE_PICK_UP_DATE"] = DateTime.now();
+
+    String routeIdString = userData["routeId"] ?? "";
+    String loginUserId = userData["userId"] ?? "";
+
+    int totalReturnBottles = fiveGallonReturnDeposit +
+        fiveGallonReturnFacility +
+        fiveGallonReturnFoc;
+    salesMap['DSR_BOTTLES'] = customerData.dsrBottles - totalReturnBottles;
+
+    int index = 0;
+    int baseTime = DateTime.now().millisecondsSinceEpoch;
+
+    Map<String, dynamic> extraProductMapdb = {
+      'AGREEMENT_TYPE': "EXTRA",
+      'BILL_ID': "${userData["route"] ?? ""}_$key",
+      'PRODUCT_ID': extraProduct.productId ?? "1774590579153",
+      'NAME': extraProduct.productName ?? "Hot & Cool Dispenser",
+      'PRICE': 0,
+      'QUANTITY': extraProduct.salesCount ?? 1,
+      'PLAN': extraProduct.plans ?? "Facility",
+      'CATEGORY': "Extra",
+      'RETURN_PRODUCT_ID': extraProduct.returnProductId ?? "1774590579153",
+    };
+
+    String productKey = "${baseTime}_$index";
+
+
+    extraProductMap[productKey] = extraProductMapdb;
+
+
+    productsMapToBills.addAll(extraProductMap);
+
+    populateBaseSalesData(salesMap, userData, customerData, key);
+
+    updateFiveGallonBottle(
+      updateReturnFiveGallonBottleMap,
+      fiveGallonReturnDeposit,
+      fiveGallonReturnFacility,
+      returnFiveGallonTotalPrice,
+      false,
+    );
+
+
+    await createAgreement(
+      salesMap,
+      extraAgreementMap,
+      updateReturnFiveGallonBottleMap,
+      extraProductMap,
+      customerData,
+      key,
+      userData,
+      "EXTRA",
+      "Ex$key",
+      "Ex",
+      "STANDBY_EXTRA",
+      '',
+      returnAgreementGrandTotal,
+    );
+
+    await db
+        .collection("BILLS")
+        .doc("${customerData.route}_$key")
+        .set(salesMap);
+
+    await db
+        .collection("STOCK_TRANSFER")
+        .doc("${customerData.route}_$key")
+        .set(salesMap);
+
+    await db
+        .collection("TRANSACTIONS")
+        .doc("${customerData.route}_$key")
+        .set(salesMap, SetOptions(merge: true));
+
+    if (userData["job_role"] == "Sales Executive") {
+      await db
+          .collection("STOCKS")
+          .doc(loginUserId)
+          .collection("STOCK_TRANSFER")
+          .doc("${customerData.route}_$key")
+          .set(salesMap);
+
+      salesExecutiveProvider.updateFiveGallonStock(
+          loginUserId: loginUserId, billId: "${customerData.route}_$key");
+    } else if (userData["job_role"] == "Service Technician") {
+      String routeId = await fetchCustomerRouteId(customerData.route);
+      await db
+          .collection("STOCKS")
+          .doc(routeId)
+          .collection("STOCK_TRANSFER")
+          .doc("${customerData.route}_$key")
+          .set(salesMap);
+
+      await decrementInStocks(
+        routeId,
+        userData["regionId"] ?? "",
+        customerData.route,
+        "${customerData.route}_$key",
+        userData["userId"] ?? "",
+        customerData,
+      );
+    } else {
+      await db
+          .collection("STOCKS")
+          .doc(routeIdString)
+          .collection("STOCK_TRANSFER")
+          .doc("${customerData.route}_$key")
+          .set(salesMap);
+
+      // await decrementInStocks(
+      //   routeIdString,
+      //   userData["regionId"] ?? "",
+      //   customerData.route,
+      //   "${customerData.route}_$key",
+      //   userData["userId"] ?? "",
+      //   customerData,
+      // );
+    }
+
+    print("Standby Extra Agreement created successfully with billId: $key");
+  }
+
   Future<String> fetchCustomerRouteId(String routeNumber) async {
     final query = await db
         .collection("ROUTES")

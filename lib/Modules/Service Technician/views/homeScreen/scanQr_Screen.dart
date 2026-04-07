@@ -238,24 +238,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                         height: 47,
                         width: width / 1.1,
                         fontweight: wt400,
-                        // onPressed:() async {
-                        // if(widget.fromWhere=="SERVICED"){
-                        //   bool serialNumber =serviceReqPro.isProductSerialNumberEqual(widget.request.serialNumber,serviceReqPro.pickedUpProductSerialCt.text);
-                        //   if(serialNumber){
-                        //     servicedSuccessDialogForSm(context);
-                        //     serviceReqPro.returnedFromStore(widget.request.serviceRequestId,serviceReqPro.pickedUpProductSerialCt.text);
-                        //   }
-                        //   else {
-                        //     if(serviceReqPro.pickedUpProductSerialCt.text.isEmpty){
-                        //       showSnackbar(context, 'Please enter or scan serial number');
-                        //     }else{
-                        //       print("Serial number does not match");
-                        //       showSnackbar(context, 'Serial number does not match');
-                        //     }
-                        //
-                        //   }
-                        //
-                        // }
+
                         onPressed: () async {
                           if (widget.fromWhere == "SERVICED") {
                             bool serialNumber =

@@ -69,21 +69,6 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
           },
           //height: 50,
         ),
-        // bottomNavigationBar: Consumer<SalesExecutiveProvider>(
-        //     builder: (context12, saleValue, child) {
-        //   return saleValue.petBottleList.any((product) => product.isSelected)||saleValue.accessoriesList.any((product) => product.isSelected)?
-        //     Padding(
-        //     padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
-        //     child: PrimaryButton_Widget(
-        //       width: double.maxFinite,
-        //       text: "Continue",
-        //       onPressed: () {
-        //               // saleValue.clearSelections();
-        //               Navigator.pop(context);
-        //             }, // Disable button if nothing is selected
-        //     ),
-        //   ):const SizedBox.shrink();
-        // }),
 
         bottomNavigationBar: SafeArea(
           child: Consumer<SalesExecutiveProvider>(
