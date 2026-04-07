@@ -23909,14 +23909,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         toDate: toDate,
       );
 
-      if (!hasFilters) {
-        isUsingAlgolia = false;
-        customersReportList.clear();
-        filterCustomersReportList.clear();
-        customersCurrentPageIndex = 0;
-        customersTotalPages = 0;
-        customersDocCount = 0;
-      } else {
+
         isUsingAlgolia = true;
         customersCurrentPageIndex = 0;
 
@@ -23932,7 +23925,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         assignSerialNumbers(results,
             start: customersCurrentPageIndex * customersPageSize + 1);
         _processFetchedDataForCustomers(results);
-      }
+
     } catch (e, st) {
       print("Error in fetchInitialCustomersReport: $e\n$st");
     } finally {
@@ -24061,9 +24054,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         toDate: toDate,
       );
 
-      if (filters == null && (queryText?.trim().isEmpty ?? true)) {
-        return [];
-      }
 
       // 🔹 Step 4: Main Algolia search
       final searchParams = SearchForHits(
@@ -24183,6 +24173,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     customerCounts = counts;
+    notifyListeners();
+
   }
   ///get building by region
   List<BuildingNewModel> buildingList = [];
