@@ -1641,7 +1641,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                 controller: serReq.serviceDescriptionController,
                                 maxLines: 2,
                                 decoration: InputDecoration(
-                                  hintText: 'Description (optional)',
+                                  hintText: 'Description',
                                   hintStyle: GoogleFonts.poppins(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w400,
@@ -1825,7 +1825,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                   showToast('Please enter service description');
                                   return;
                                 }
-
+// ── New spare parts request ──
                                 if (serTechPro
                                         .selectedSparePartsQty.isNotEmpty &&
                                     spareStatus != 'requested' &&
@@ -1835,9 +1835,25 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     DateTime.now(),
                                     serTechPro.selectedSpareParts,
                                   );
+                                  if (context.mounted) {
+                                    pushAndRemoveUntil(
+                                      ServiceTechnicianHomeScreen(
+                                        userName: userName,
+                                        userId: userId,
+                                        userPhone: userPhone,
+                                        userRouteNumber: userRouteNumber,
+                                        userRegionId: userRegionId,
+                                        userRegion: userRegion,
+                                        userDesignation: userDesignation,
+                                        userPhoto: userPhoto,
+                                      ),
+                                      context,
+                                    );
+                                  }
                                   return;
                                 }
 
+// ── Approved + changed → re-request ──
                                 if (spareStatus == 'approved' &&
                                     serTechPro.hasSparePartsChanged) {
                                   await serviceReqPro.requestForSpareParts(
@@ -1845,6 +1861,21 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                     DateTime.now(),
                                     serTechPro.selectedSpareParts,
                                   );
+                                  if (context.mounted) {
+                                    pushAndRemoveUntil(
+                                      ServiceTechnicianHomeScreen(
+                                        userName: userName,
+                                        userId: userId,
+                                        userPhone: userPhone,
+                                        userRouteNumber: userRouteNumber,
+                                        userRegionId: userRegionId,
+                                        userRegion: userRegion,
+                                        userDesignation: userDesignation,
+                                        userPhoto: userPhoto,
+                                      ),
+                                      context,
+                                    );
+                                  }
                                   return;
                                 }
 

@@ -1769,19 +1769,24 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                               Icon(Icons.keyboard_arrow_down, color: Colors.black, size: 20),
                             ],
                           ),
-                          Stack(
-                            children: [
-                              Icon(Icons.notifications_none, size: 30),
-                              Positioned(
-                                right: 0,
-                                top: 0,
-                                child: CircleAvatar(
-                                  radius: 8,
-                                  backgroundColor: Colors.red,
-                                  child: Text("3", style: TextStyle(fontSize: 10, color: Colors.white)),
-                                ),
-                              )
-                            ],
+                          InkWell(
+                            onTap: (){
+                              callNext(NotificationScreenSubscribed_CA(), context);
+                            },
+                            child: Stack(
+                              children: [
+                                Icon(Icons.notifications_none, size: 30),
+                                Positioned(
+                                  left: 0,
+                                  top: 0,
+                                  child: CircleAvatar(
+                                    radius: 8,
+                                    backgroundColor: Colors.red,
+                                    child: Text("3", style: TextStyle(fontSize: 10, color: Colors.white)),
+                                  ),
+                                )
+                              ],
+                            ),
                           )
                         ],
                       ),
@@ -1882,7 +1887,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             Padding(
               padding: EdgeInsets.all(width / 38.45),
               child: Row(
@@ -1909,13 +1914,13 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                 ],
               ),
             ),
-            
+
             _buildDivider("Coupons", width),
-            
+
             SizedBox(height: 15),
-            custPro.couponListLoader 
-              ? Center(child: CircularProgressIndicator()) 
-              : custPro.couponsDataList.isEmpty 
+            custPro.couponListLoader
+              ? Center(child: CircularProgressIndicator())
+              : custPro.couponsDataList.isEmpty
                 ? Center(child: Text("No Coupons Available"))
                 : Container(
                     height: 210,
@@ -1929,10 +1934,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                       },
                     ),
                   ),
-            
+
             SizedBox(height: 20),
             _buildDivider("Products", width),
-            
+
             SizedBox(height: 15),
             custPro.productPetBottlesAndAccessoriesLoader
               ? Center(child: CircularProgressIndicator())
@@ -1954,7 +1959,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                       },
                     ),
                   ),
-                  
+
             SizedBox(height: 30),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: width/38.45),
@@ -1963,9 +1968,47 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
             SizedBox(height: 30),
             Container(
              height: height/4.5,
+             width: width,
              decoration: const BoxDecoration(
                image: DecorationImage(image: AssetImage('assets/CustomerApp/customerAppBottomBg.png'))
-             ), 
+             ),
+             child: Column(
+               mainAxisAlignment: MainAxisAlignment.center,
+               crossAxisAlignment: CrossAxisAlignment.center,
+               children: [
+                 Text_Widget(
+                   text: "Don't waste Your Time, Login now",
+                   fontSize: 14,
+                   fontweight: FontWeight.w400,
+                   color: Color(0xff23024E),
+                 ),
+                 sizedBoxHT10,
+                 Consumer<CustomerProvider>(
+                     builder: (context,custPro,_) {
+                     return InkWell(
+                       onTap: (){
+                         custPro.getAllRegions();
+                         callNext(RegistrationscreenForCA(), context);
+                       },
+                       child: Container(
+                         width: width/2.35,
+                         padding: EdgeInsets.symmetric(vertical: 10),
+                         decoration: BoxDecoration(
+                           borderRadius: BorderRadius.circular(15),
+                           color: Color(0xffFEE700),
+                         ),
+                         child: Center(
+                           child: Text(
+                             "Login",
+                             style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w600, fontSize: 16),
+                           ),
+                         ),
+                       ),
+                     );
+                   }
+                 )
+               ],
+             ),
             ),
             SizedBox(height: 10),
           ]

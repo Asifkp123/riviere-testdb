@@ -1040,7 +1040,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                           controller: serReq.serviceDescriptionController,
                           maxLines: 2,
                           decoration: InputDecoration(
-                            hintText: 'Description (optional)',
+                            hintText: 'Description',
                             hintStyle: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w400,
