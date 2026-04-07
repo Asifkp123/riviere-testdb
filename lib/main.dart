@@ -557,7 +557,7 @@ class _MyAppState extends State<MyApp> {
             //Riviere
 
             // home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
+            home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
@@ -574,7 +574,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForCashier(),
             // home:SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
-            // home:SplashScreenForCashier(),
+            home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
             // home:SplashScreenForGM(),
@@ -599,7 +599,7 @@ class _MyAppState extends State<MyApp> {
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            // home:SplashScreenForCustomerApp(),
+            home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceT/echnician(),
             // home:StockTransferReportPage(),

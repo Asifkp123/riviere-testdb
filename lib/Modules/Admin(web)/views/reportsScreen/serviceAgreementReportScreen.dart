@@ -37,7 +37,8 @@ class ServiceAgreementReportScreen extends StatelessWidget {
         Provider.of<DashboardScreenProviderForAdmin>(context);
     final homeProvider = Provider.of<AdminProviderTwo>(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F4),
+      backgroundColor:
+       const Color(0xFFF4F4F4),
       body: Column(
         children: [
           Container(

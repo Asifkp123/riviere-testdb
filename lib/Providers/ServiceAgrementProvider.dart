@@ -40,7 +40,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   String? selectedRoute;
   // int activityPageSize = 6;
 
-  int pendingTaskPageSize = 10;
+  int pendingTaskPageSize = 50;
 
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>> pendingTaskPages = [];
@@ -886,8 +886,8 @@ class ServiceAgreementProvider with ChangeNotifier {
     }
 
     DateTime now = DateTime.now();
-    fromDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
-    toDate = DateTime(now.year, now.month, now.day, 12, 0, 0);
+    fromDate = null;
+    toDate = null;
 
     print(fromWhere);
     print("fromWherefromWhere");
@@ -1418,8 +1418,8 @@ class ServiceAgreementProvider with ChangeNotifier {
 
     // Set date filters to today's start and end time
     DateTime now = DateTime.now();
-    fromDate = DateTime(now.year, now.month, now.day, 0, 0, 0); // Start of today
-    toDate = DateTime(now.year, now.month, now.day, 23, 59, 59); // End of today
+    fromDate = null; // Start of today
+    toDate = null; // End of today
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
     isAgreementFilterBool = false;

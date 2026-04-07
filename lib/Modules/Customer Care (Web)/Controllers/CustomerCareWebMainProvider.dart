@@ -23850,7 +23850,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<CustomerReportModel> filterCustomersReportList = [];
 
 // 🔹 Pagination
-  int customersPageSize = 10;
+  int customersPageSize = 50;
   int customersCurrentPageIndex = 0;
   int customersTotalPages = 0;
 
@@ -23914,14 +23914,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         toDate: toDate,
       );
 
-      if (!hasFilters) {
-        isUsingAlgolia = false;
-        customersReportList.clear();
-        filterCustomersReportList.clear();
-        customersCurrentPageIndex = 0;
-        customersTotalPages = 0;
-        customersDocCount = 0;
-      } else {
+
         isUsingAlgolia = true;
         customersCurrentPageIndex = 0;
 
@@ -23937,7 +23930,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         assignSerialNumbers(results,
             start: customersCurrentPageIndex * customersPageSize + 1);
         _processFetchedDataForCustomers(results);
-      }
+
     } catch (e, st) {
       print("Error in fetchInitialCustomersReport: $e\n$st");
     } finally {
@@ -24054,51 +24047,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     int page = 0,
   }) async {
     try {
-      isLoadingCustomers = true;
-      notifyListeners();
+      // isLoadingCustomers = true;
+      // notifyListeners();
 
       // 🔹 Step 1: Build filters dynamically
-      final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
-            ? null
-            : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
-            ? null
-            : regionQuery,
-        'CUSTOMER_STATUS':
-            (statusQuery == null || statusQuery == "Selected Status")
-                ? null
-                : statusQuery,
-      };
+      final filters = buildAlgoliaFilters(
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
-      List<String> filtersList = [];
-
-      filterableFields.forEach((key, value) {
-        if (value != null && value.toString().trim().isNotEmpty) {
-          filtersList.add('$key:"$value"');
-        }
-      });
-
-      // 🔹 Step 2: Add date filters if applicable
-      if (fromDate != null && toDate != null) {
-        filtersList.add(
-          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
-        );
-      }
-
-      final baseFilters =
-          filtersList.isEmpty ? null : filtersList.join(' AND ');
-
-      // 🔹 Step 3: Handle empty search
-      if (baseFilters == null &&
-          (queryText == null || queryText.trim().isEmpty)) {
-        print("⚠️ No filters and no queryText — skipping Algolia request.");
-        isLoadingCustomers = false;
-        notifyListeners();
-        return [];
-      }
-
-      print("📌 Base Filters sent to Algolia: $baseFilters");
 
       // 🔹 Step 4: Main Algolia search
       final searchParams = SearchForHits(
@@ -24106,7 +24066,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         query: queryText?.trim() ?? "",
         hitsPerPage: customersPageSize,
         page: page,
-        filters: baseFilters,
+        filters: filters,
         restrictSearchableAttributes: ['CUSTOMER_NAME', 'CUSTOMER_ID'],
       );
 
@@ -24130,73 +24090,97 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final map = Map<String, dynamic>.from(hit as Map);
 
         // 🧹 Clean up heavy image data
-        if (map.containsKey('image')) {
-          final imageField = map['image'];
-
-          if (imageField is Map && imageField.containsKey('_byteString')) {
-            print(
-                '⚠️ Removing _byteString image from customer: ${map['CUSTOMER_ID']}');
-            map.remove('image');
-          } else if (imageField is String &&
-              (imageField.startsWith('data:image') ||
-                  imageField.length > 5000)) {
-            print(
-                '⚠️ Removing large base64 image from customer: ${map['CUSTOMER_ID']}');
-            map.remove('image');
-          }
+        // Remove heavy image
+        final image = map['image'];
+        if (image is Map && image.containsKey('_byteString') ||
+            image is String && image.length > 5000) {
+          map.remove('image');
         }
-
-        // 🧾 Print cleaned map for debugging
-        print('✅ Cleaned data for ${map['CUSTOMER_ID']}: $map');
 
         return CustomerReportModel.fromMap(map);
       }).toList();
 
-      // 🔹 Step 6: Count customers by status
-      final statuses = ['ACTIVE', 'VACATION', 'INACTIVE'];
-      final Map<String, int> tempCounts = {
-        'ACTIVE': 0,
-        'VACATION': 0,
-        'INACTIVE': 0
-      };
 
-      for (final status in statuses) {
-        final statusFilter = [
-          if (baseFilters != null) baseFilters,
-          'CUSTOMER_STATUS:"$status"',
-        ].join(' AND ');
+             _fetchStatusCounts(filters, queryText);
 
-        final countParams = SearchForHits(
-          indexName: 'customer care advanced search',
-          query: queryText?.trim() ?? "",
-          hitsPerPage: 0,
-          filters: statusFilter,
-        );
 
-        final countResponse = await _client.search(
-          searchMethodParams: SearchMethodParams(requests: [countParams]),
-        );
-
-        final countResult = countResponse.results.first;
-        tempCounts[status] = countResult['nbHits'] ?? 0;
-      }
-
-      // 🔹 Step 7: Save counts & notify UI
-      customerCounts = tempCounts;
-      print("✅ Customer counts by status: $customerCounts");
-
-      isLoadingCustomers = false;
-      notifyListeners();
 
       return customersList;
     } catch (e, st) {
       print("❌ Algolia search error: $e\n$st");
-      isLoadingCustomers = false;
-      notifyListeners();
+      // isLoadingCustomers = false;
+      // notifyListeners();
       return [];
     }
   }
+  String? buildAlgoliaFilters({
+    String? regionQuery,
+    String? statusQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    final filters = <String>[];
 
+    final fields = {
+      'ROUTE_NUMBER': routeNumber == "Route" ? null : routeNumber,
+      'REGION': regionQuery == "Region" ? null : regionQuery,
+      'CUSTOMER_STATUS': statusQuery == "Selected Status" ? null : statusQuery,
+    };
+
+    fields.forEach((key, value) {
+      if (value != null && value.trim().isNotEmpty) {
+        filters.add('$key:"$value"');
+      }
+    });
+
+    if (fromDate != null && toDate != null) {
+      final start = DateTime(fromDate.year, fromDate.month, fromDate.day);
+      final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+
+      filters.add(
+        'ADDED_DATE >= ${start.millisecondsSinceEpoch} AND ADDED_DATE <= ${end.millisecondsSinceEpoch}',
+      );
+    }
+
+    return filters.isEmpty ? null : filters.join(' AND ');
+  }
+  Future<void> _fetchStatusCounts(String? baseFilters, String? queryText) async {
+    final statuses = ['ACTIVE', 'VACATION', 'INACTIVE'];
+
+    final futures = statuses.map((status) {
+      final filter = [
+        if (baseFilters != null) baseFilters,
+        'CUSTOMER_STATUS:"$status"',
+      ].join(' AND ');
+
+      return _client.search(
+        searchMethodParams: SearchMethodParams(
+          requests: [
+            SearchForHits(
+              indexName: 'customer care advanced search',
+              query: queryText?.trim() ?? "",
+              hitsPerPage: 0,
+              filters: filter,
+            )
+          ],
+        ),
+      );
+    }).toList();
+
+    final responses = await Future.wait(futures);
+
+    final Map<String, int> counts = {};
+
+    for (int i = 0; i < statuses.length; i++) {
+      final result = responses[i].results.first;
+      counts[statuses[i]] = result['nbHits'] ?? 0;
+    }
+
+    customerCounts = counts;
+    notifyListeners();
+
+  }
   ///get building by region
   List<BuildingNewModel> buildingList = [];
   BuildingNewModel? selectedBuilding;
