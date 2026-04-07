@@ -36,10 +36,13 @@ class RouteStoreweb extends StatefulWidget {
 class _RouteStorewebState extends State<RouteStoreweb> {
   @override
   void initState() {
+
     super.initState();
     if (!kIsWeb) {
       _startDateMonitoring();
     }
+    Provider.of<StoreManagerWebProvider>(context, listen: false)
+        .fetchDailyClosingCounts(regionId: widget.regionId??'');
   }
 
   void _startDateMonitoring() {
@@ -876,7 +879,7 @@ class RouteListManager extends StatelessWidget {
                                           0.0, 0.0, bounds.width, bounds.height)),
                                       blendMode: BlendMode.srcIn,
                                       child: Text_Widget(
-                                        text: closedCount.toString(),
+                                        text: value3.routeClosedCount.values.fold(0, (a, b) => a + b).toString(),
                                         fontSize: font24,
                                         fontweight: FontWeight.w800,
                                       ),
@@ -952,7 +955,7 @@ class RouteListManager extends StatelessWidget {
                                       blendMode: BlendMode.srcIn,
                                       child: FittedBox(
                                         child: Text_Widget(
-                                          text: pendingCount.toString(), // Pending count
+                                          text: value3.routePendingCount.values.fold(0, (a, b) => a + b).toString(), // Pending count
                                           fontSize: font24,
                                           fontweight: FontWeight.w800,
                                         ),
@@ -1408,7 +1411,7 @@ class ExecutiveListManager extends StatelessWidget {
                                             0.0, 0.0, bounds.width, bounds.height)),
                                         blendMode: BlendMode.srcIn,
                                         child: Text_Widget(
-                                          text: closedCount.toString(),
+                                          text: value3.executiveClosedCount.values.fold(0, (a, b) => a + b).toString(),
                                           fontSize: font24,
                                           fontweight: FontWeight.w800,
                                         ),
@@ -1484,7 +1487,7 @@ class ExecutiveListManager extends StatelessWidget {
                                         blendMode: BlendMode.srcIn,
                                         child: FittedBox(
                                           child: Text_Widget(
-                                            text: pendingCount.toString(), // Pending count
+                                            text: value3.executivePendingCount.values.fold(0, (a, b) => a + b).toString(),
                                             fontSize: font24,
                                             fontweight: FontWeight.w800,
                                           ),

@@ -1315,10 +1315,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Check if there are any documents
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
+
           // Convert document to map....
           Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
 
-          // add loadedList inside all product......
+          if (productMap['PRODUCT_ID'] == '1774249286458' ||
+              (productMap['PRODUCT_NAME'] ?? '').toString().toLowerCase().trim() == 'coupon cooler') {
+            continue;
+          }
+
 
           LoadedClassStoreManager loadedProduct = LoadedClassStoreManager(
             productId: productMap['PRODUCT_ID'] ?? '',
@@ -1488,7 +1493,132 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   List<StockTransferClass> storeManagerAprovePendingListRoute = [];
   late StreamSubscription<QuerySnapshot> stockTransferSubscription;
+  int _pendingCount = 0;
+  int _closedCount = 0;
 
+  Map<String, int> _routePendingCount = {};
+  Map<String, int> _routeClosedCount = {};
+
+  Map<String, int> _executivePendingCount = {};
+  Map<String, int> _executiveClosedCount = {};
+
+  /// 🔹 Getters
+  int get pendingCount => _pendingCount;
+  int get closedCount => _closedCount;
+
+  Map<String, int> get routePendingCount => _routePendingCount;
+  Map<String, int> get routeClosedCount => _routeClosedCount;
+
+  Map<String, int> get executivePendingCount => _executivePendingCount;
+  Map<String, int> get executiveClosedCount => _executiveClosedCount;
+  Future<void> fetchDailyClosingCounts({
+    required String regionId,
+  }) async {
+    try {
+      DateTime now = DateTime.now();
+
+      /// 🔹 Start of today (12:00 AM)
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+
+      /// 🔹 End of today (11:59:59 PM)
+      DateTime endOfDay = startOfDay
+          .add(const Duration(days: 1))
+          .subtract(const Duration(seconds: 1));
+
+      print("Start: $startOfDay");
+      print("End: $endOfDay");
+
+      Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+      Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+      /// 🔥 Fetch all today's data
+      final snapshot = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .get();
+
+      /// 🔄 Reset values
+      _pendingCount = 0;
+      _closedCount = 0;
+
+      _routePendingCount.clear();
+      _routeClosedCount.clear();
+      _executivePendingCount.clear();
+      _executiveClosedCount.clear();
+
+      /// 🔁 Loop documents
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        String status = (data['STATUS'] ?? "").toString().trim();
+
+        /// ✅ Route ID (safe)
+        String routeId =
+        (data['ADDED_ROUTE_ID'] ?? "UNKNOWN").toString();
+
+        /// ✅ Executive ID (nullable)
+        String? executiveId = data['ADDED_EXECUTIVE_ID'];
+
+        /// 🔍 Debug logs
+        print("---- DOC ${doc.id} ----");
+        print("STATUS => $status");
+        print("ROUTE => $routeId");
+        print("EXECUTIVE => $executiveId");
+
+        /// ✅ Normalize status (important)
+        String normalizedStatus = status.toLowerCase();
+
+        bool isPending = normalizedStatus.contains("pending");
+        bool isClosed = normalizedStatus.contains("clos");
+
+        /// ✅ TOTAL COUNT
+        if (isPending) {
+          _pendingCount++;
+        } else if (isClosed) {
+          _closedCount++;
+        }
+
+        /// ✅ ROUTE COUNT
+        if (isPending) {
+          _routePendingCount[routeId] =
+              (_routePendingCount[routeId] ?? 0) + 1;
+        } else if (isClosed) {
+          _routeClosedCount[routeId] =
+              (_routeClosedCount[routeId] ?? 0) + 1;
+        }
+
+        /// ✅ EXECUTIVE COUNT (skip null)
+        if (executiveId != null && executiveId.toString().isNotEmpty) {
+          if (isPending) {
+            _executivePendingCount[executiveId] =
+                (_executivePendingCount[executiveId] ?? 0) + 1;
+          } else if (isClosed) {
+            _executiveClosedCount[executiveId] =
+                (_executiveClosedCount[executiveId] ?? 0) + 1;
+          }
+        } else {
+          print("⚠️ Missing EXECUTIVE ID in doc: ${doc.id}");
+        }
+      }
+
+      /// ✅ FINAL LOGS
+      print("✅ Total Pending: $_pendingCount");
+      print("✅ Total Closed: $_closedCount");
+
+      print("✅ Route Pending: $_routePendingCount");
+      print("✅ Route Closed: $_routeClosedCount");
+
+      print("✅ Executive Pending: $_executivePendingCount");
+      print("✅ Executive Closed: $_executiveClosedCount");
+
+      notifyListeners();
+
+    } catch (e) {
+      print("❌ Error fetching daily closing counts: $e");
+    }
+  }
   Future<void> getStoreManagerApprovalPendingRoute() async {
     try {
       String regionId = currentStaffDetails?.staffRegionId ?? '';

@@ -40,7 +40,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   String? selectedRoute;
   // int activityPageSize = 6;
 
-  int pendingTaskPageSize = 10;
+  int pendingTaskPageSize = 50;
 
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>> pendingTaskPages = [];

@@ -143,11 +143,23 @@ class NavBarScreen_Driver extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(
-                        text: userName ,
-                        fontSize: font14,
-                        color: blue3F9D,
-                        fontweight: wt600,
+                      // Text_Widget(
+                      //   text: userName ,
+                      //   fontSize: font14,
+                      //   color: blue3F9D,
+                      //   fontweight: wt600,
+                      // ),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: context.width * 0.32),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Text_Widget(
+                            text: userName ,
+                              fontSize: font14,
+                              color: blue3F9D,
+                              fontweight: wt600,
+                          ),
+                        ),
                       ),
                       Text_Widget(
                         text: driverProvider.currentStaffDetails!.staffRoute.first,
