@@ -6663,7 +6663,8 @@ class SalesManProvider extends ChangeNotifier {
     String? shiftedLocation,
     String? shiftedMainRoad,
     String? shiftedBuildingId,
-  }) async {
+  })
+  async {
     try {
       final db = FirebaseFirestore.instance;
       final prefs = await SharedPreferences.getInstance();
@@ -8093,7 +8094,8 @@ print(focSelectedCountCT.text);
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  ) async {
+  )
+  async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -8233,7 +8235,8 @@ print(focSelectedCountCT.text);
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
 
@@ -8345,7 +8348,8 @@ print(focSelectedCountCT.text);
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  ) async {
+  )
+  async {
     try {
       salesMap["STATUS"] = "COMPLETED";
       if (cancelledFocBottles > 0) {
@@ -8479,7 +8483,8 @@ print(focSelectedCountCT.text);
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("LOST ONLY  called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -8561,7 +8566,8 @@ print(focSelectedCountCT.text);
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("processLostAgreement called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -9337,7 +9343,8 @@ print(focSelectedCountCT.text);
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  ) async {
+  )
+  async {
     double lostAmount =
         lostAgreementMap['GRAND_TOTAL'] ?? cancelAgreementLostGrandTotal;
     for (var paymentType in selectedPaymentTypes) {
