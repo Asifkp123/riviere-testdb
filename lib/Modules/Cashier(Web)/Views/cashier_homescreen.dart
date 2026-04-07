@@ -1489,9 +1489,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   onDateSelected:
                                       (DateTime selectedDate) async {
                                     String? currentlySelectedStaffId;
-
-                                    if (cashierPro
-                                        .searchedSalesMansList.isNotEmpty) {
+                                    if (cashierPro.searchedSalesMansList.isNotEmpty) {
                                       try {
                                         var selectedSalesman = cashierPro
                                             .searchedSalesMansList
@@ -1518,7 +1516,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         999);
                                     cashierPro.selectCashierDate(selectedDate);
                                     cashierPro.setFilteredDate(selectedDate);
-
                                     // Check if route-wise report is selected
                                     if (cashierPro.isRouteReportSelected) {
                                       // Route-wise fetching
@@ -1568,7 +1565,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             "Error: currentlySelectedStaffId is null.");
                                       }
                                     }
-
                                     // Only fetch individual sales report if route report is not selected
                                     if (!cashierPro.isRouteReportSelected) {
                                       if (widget.fromWhere != "ROUTE") {

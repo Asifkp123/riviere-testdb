@@ -351,10 +351,7 @@ class ServiceRequestSalesMan {
     //   }
     // }
 
-    String? serviceProductImage;
-if (data["image"] != null && data["image"] is String) {
-  serviceProductImage = data["image"] as String;
-}
+    final String? firebaseImageUrl = (data['image'] ?? data['SERVICE_PHOTO'])?.toString();
 
     final Map<String, dynamic>? productRaw =
         data['PRODUCTS'] as Map<String, dynamic>?;
@@ -422,7 +419,7 @@ if (data["image"] != null && data["image"] is String) {
       //     : null,
       customerPhoneNumbers:
           customerPhoneNumbersList.isNotEmpty ? customerPhoneNumbersList : null,
-      serviceProductImage: serviceProductImage,
+      serviceProductImage: firebaseImageUrl,
       postponedReason: data['POSTPONED_REASON'] ?? '',
       statusDate: data['STATUS_DATE'] ?? Timestamp.now(),
       trn: data['TRN_NUMBER'] ?? '',
