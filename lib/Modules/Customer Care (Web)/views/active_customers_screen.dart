@@ -92,7 +92,7 @@ class ActiveCustomersScreen extends StatelessWidget {
               ),
               sizedBoxHT15,
               SizedBox(
-                width: width/1.25,
+                // width: width/1.25,
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -274,7 +274,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                               color: whiteFFFF,
                               borderRadius: BorderRadius.circular(30)),
                           height: 40,
-                          width: 160,
+
                           child: Consumer<CustomerCareWebMainProvider>(
                             builder:
                                 (context, categoryProvider, child) {
@@ -492,6 +492,14 @@ class ActiveCustomersScreen extends StatelessWidget {
                           provider.clearDateFilters();
                           provider.resetActiveCusFilter();
                           provider.refreshCustomers();
+                          provider.fetchInitialCustomersReport(
+                              queryText: provider.searchCustomerCtrl.text,
+                              toDate: provider.selectedToDate,
+                              fromDate: provider.selectedFromDate,
+                              regionQuery: provider.selectedCustomerRegion,
+                              routeNumber: provider.selectedCustomerRoute,
+                              statusQuery: provider.selectedStatusForFilterActiveCustomer
+                          );
                         },
                         child: Container(
                           width: 40,

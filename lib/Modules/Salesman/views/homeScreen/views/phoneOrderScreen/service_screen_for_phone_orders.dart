@@ -497,8 +497,8 @@ class IssueCard extends StatelessWidget {
                                     callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
                                       requestId: request.serviceRequestId,request: request,), context);
                                   }else if( index == 2){
-                                    callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',routeId: '',
-                                      from: 'Standby',userPhoto:'' ,userRegionId: regionId,userDesignation: '', fromWhere: '',), context);
+                                    callNextReplacement( PickUpScreenStandBy(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
+                                      requestId: request.serviceRequestId,request: request,), context);
                                   }else if(index == 3){
                                     callNextReplacement(
                                         ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context);
