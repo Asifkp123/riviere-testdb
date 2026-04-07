@@ -13163,11 +13163,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Clear selected agents
     selectedAgents.clear();
 
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = "";
+    selectedPhoneOrderRegionName = "";
+
     selectedComplaint = "";
 
     print("Form data cleared");
     notifyListeners();
   }
+
 
   Future<void> pickTicketImage(
       BuildContext context, String from, String docID, int index) async {
