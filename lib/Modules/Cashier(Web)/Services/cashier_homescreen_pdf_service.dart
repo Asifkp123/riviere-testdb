@@ -301,7 +301,7 @@ class CashierHomeScreenPdfService {
                         color: PdfColors.purple100,
                         border: pw.Border(bottom: pw.BorderSide()),
                       ),
-                      child: pw.Text('', // Empty as requested
+                      child: pw.Text('COUPON BOOK SALE',
                           style: pw.TextStyle(font: boldFont, fontSize: 6),
                           textAlign: pw.TextAlign.center),
                     ),
