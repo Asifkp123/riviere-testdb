@@ -3750,10 +3750,14 @@ class CashierProvider with ChangeNotifier {
         } else if (map["STAFF_ROUTE"] != null) {
           allRoutes = [map["STAFF_ROUTE"].toString()];
         }
-
-        List<String> routes = allRoutes
-            .where((r) => r.toLowerCase() == query.toLowerCase().trim())
-            .toList();
+        List<String> routes = [];
+        if (selectedSearchFilter == "ROUTE") {
+          routes = allRoutes
+              .where((r) => r.toLowerCase() == query.toLowerCase().trim())
+              .toList();
+        } else {
+          routes = allRoutes;
+        }
 
         salesExecutiveAndRouteList.add(
           SearchRouteAndSEModel(
