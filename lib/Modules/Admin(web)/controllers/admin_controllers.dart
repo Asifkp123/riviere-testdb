@@ -7971,32 +7971,26 @@ class AdminProvider with ChangeNotifier {
 
       if (staffDoc.exists) {
         Map<String, dynamic> data = staffDoc.data() as Map<String, dynamic>;
-
         // Load existing data into controllers and variables
         staffEmployeeIdController.text = data["STAFF_EMPLOYEE_ID"] ?? '';
         staffEmiratesIdController.text = data["STAFF_EMIRATES_ID"] ?? '';
         staffNameController.text = data["STAFF_NAME"] ?? '';
         staffPasswordController.text = data["STAFF_PASSWORD"] ?? '';
-
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
         staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
         mobileNumber = staffPhoneNumberController.text;
         whatsappNumber = staffWhatsappController.text;
-
         // Check if WhatsApp number is same as mobile number
         isSameAsMobileTwo = whatsappNumber == mobileNumber;
-
         _selectedRegion = data["STAFF_REGION"] ?? '';
         _selectedJobRole = data["STAFF_JOB_ROLE"] ?? '';
         _selectedRoutes = List<String>.from(data["STAFF_ROUTE"] ?? []);
-
+        selectedSection = data["SECTION"] ?? '';
+        showSectionDropdown = (_selectedJobRole == "Salesman");
         // Load existing image URL
         staffImageUrl = data["STAFF_IMAGE"] ?? '';
-
         // Clear any previously selected new image
-
         _tempDeactivationStatus = data["ACTIVE_CUSTOMER"] == "NO";
-
         notifyListeners();
       }
     } catch (e) {

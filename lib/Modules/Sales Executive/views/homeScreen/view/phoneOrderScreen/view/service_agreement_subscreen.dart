@@ -98,86 +98,12 @@ class ServiceAgreementSubscreen extends StatelessWidget {
             ),
           ),
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-          // floatingActionButton: Padding(
-          //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          //   child: Consumer<ServiceAgreementProviderForSalesMan>(
-          //       builder: (context86, provider,child) {
-          //       return Row(
-          //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //         children: [
-          //           Expanded(
-          //             child: SecondaryButton_Widget(
-          //               text: 'Cancel',
-          //               fontSize: font14,
-          //               onPressed: () {
-          //                 SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
-          //                 salesmanPro.clearLostControllers();
-          //                 salesmanPro.clearReturnControllers();
-          //                 salesmanPro.clearExtraAgreementControllers();
-          //                 salesmanPro.clearCancelAgreement();
-          //                 back(context);
-          //               },
-          //             ),
-          //           ),
-          //           const SizedBox(width: 5),
-          //           Expanded(
-          //             child: Consumer<AuthProviderForSalesMan>(
-          //               builder: (context699,authPro,child) {
-          //                 return PrimaryButton_Widget(
-          //                   text: 'Get OTP',
-          //                   fontSize: font14,
-          //                   onPressed: salesmanPro.isOtpLoading
-          //                 ? null :()=>runOnce(() async
-          //                   {
-          //
-          //                     final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-          //                     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-          //                     final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
-          //                     final service = AgreementService(salesmanPro, authPro, salesExPro);
-          //                     await service.handleAgreement(
-          //                       context,
-          //                       category: provider.serviceAgreementCategory,
-          //                       customerData: customerData,
-          //                       fromWhere: fromWhere,
-          //                       phoneOrderId: phoneOrderId,
-          //                       fromShiftLocation: fromShiftLocation,
-          //                       callNextReplacement: callNextReplacement,
-          //                     );
-          //
-          //                   }
-          //                   ),
-          //                   child: salesmanPro.isOtpLoading
-          //                       ? const SizedBox(
-          //                     height: 20,
-          //                     width: 20,
-          //                     child: CircularProgressIndicator(
-          //                       color: Colors.white,
-          //                       strokeWidth: 2,
-          //                     ),
-          //                   ): null,
-          //                 );
-          //               }
-          //             ),
-          //           ),
-          //
-          //         ],
-          //       );
-          //     }
-          //   ),
-          // ),
+
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Consumer2<ServiceAgreementProviderForSalesMan, SalesManProvider>(
               builder: (context86, provider, salesmanPro, child) {
-                //
-                // final hasLostItems =
-                //     salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
-                //         salesmanPro.lostFacilityFiveGallon > 0 ||
-                //         salesmanPro.lostDepositFiveGallon > 0;
-                //
-                // final isCancelTab = provider.serviceAgreementCategory == "Cancel";
-                //
-                // final showRequestButton = isCancelTab && hasLostItems;
+
                 final hasLostItems =
                     salesmanPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
                         salesmanPro.lostFacilityFiveGallon > 0 ||

@@ -2295,6 +2295,9 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool isNewUnregisteredCustomer = false;
+  bool isFromToSubscribe = false;
+
   List<MergedProductModel> productFiveGallonList = [];
 
   bool productFiveGallonLoader = false;
@@ -2970,18 +2973,8 @@ class CustomerProvider extends ChangeNotifier {
     String? region = prefs.getString('region');
     String? dndStatus = prefs.getString('dndStatus');
     String? vacationStatus = prefs.getString('vacationStatus');
-
-    // Map<String, Map<String, dynamic>> convertProductsToMap() {
-    //   return {
-    //     productId: {
-    //       'NAME': productName,
-    //       'PRICE': offerPrice.toDouble(),
-    //       'TOTAL_PRICE': (offerPrice * quantityController).toDouble(),
-    //       'CATEGORY': productCategory,
-    //       'QUANTITY': quantityController,
-    //     }
-    //   };
-    // }
+    String? registerType = prefs.getString('registerType');
+    String? buildingLocation = prefs.getString('buildingLocation');
 
     Map<String, Map<String, dynamic>> convertProductsToMap = {};
     if (fromWhere == 'cart') {
@@ -3006,16 +2999,6 @@ class CustomerProvider extends ChangeNotifier {
         'IMAGE': productImage,
       };
     }
-
-    // final Map<String, dynamic> couponsMap = {};
-    // couponsMap[productId] = {
-    //   'COUPON_ID': productId,
-    //   'NAME': productName,
-    //   'PRICE': productPrice,
-    //   'OFFER_PRICE': offerPrice,
-    //   'QUANTITY': quantityController,
-    //   'REGION': region,
-    // };
 
     String docId = "EN${DateTime.now().millisecondsSinceEpoch}";
     print(docId);
@@ -3066,14 +3049,7 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["DOC_ID"] = docId;
     // if (fromWhere == 'products') {
     enquiryMap['ORDERED_PRODUCTS'] = convertProductsToMap;
-    // } else {
-    //   enquiryMap["COUPONS"] = couponsMap;
-    // }
 
-    // if(isCreditCustomer){
-    //   enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
-    //   enquiryMap["HEAD_CASHIER_APPROVAL"]="PENDING";
-    // }
     enquiryMap["SAME_AS_MOBILE"] =
         whatsAppNumber == loginPhoneNumber ? true : false;
     enquiryMap['SEARCHABLE_FIELD'] = [
@@ -3142,28 +3118,9 @@ class CustomerProvider extends ChangeNotifier {
       "REMARKS": '',
     };
     enquiryMap["FOLLOWUP_HISTORY"] = FieldValue.arrayUnion([newFollowUp]);
-    // }
-    // else{
-    //   enquiryMap["EDITED_DATE"]=DateTime.now();
-    //   enquiryMap["EDITED_BY_ID"]=loginUserId!;
-    //   enquiryMap["EDITED_BY_NAME"]=loginUserName!;
-    //   enquiryMap["EDITED_BY_PHONE"]=loginPhoneNumber!;
-    //   enquiryMap["EDITED_ADMIN_TYPE"]=loginJobRole!.toLowerCase();
-    //   enquiryMap["EDITED_BY_DATE"]=now;
-    //   enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
-    //   double currentPrice = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
-    //
-    //   if (currentPrice == regionWaterPrice) {
-    //     enquiryMap["PRICE_CHANGE_STATUS"] = "APPROVED";
-    //     print("✅ Price changed back to region price - Status set to APPROVED");
-    //   }
-    //   //// customer details
-    //   // String newCode = docId.replaceFirst("EN", "");
-    //   // key= "CT$newCode";
-    // }
 
     if (changed) {
-      print("Water price has been changed — update in data");
+      debugPrint("Water price has been changed — update in data");
       double discountPrice =
           double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
       await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
@@ -3171,7 +3128,7 @@ class CustomerProvider extends ChangeNotifier {
         "DISCOUNT_PRICE": discountPrice,
         "APPROVAL_STATUS": 'PENDING'
       }, SetOptions(merge: true));
-      print("Water price has been changed — update in data");
+      debugPrint("Water price has been changed — update in data");
     }
     await db
         .collection("ENQUIRIES")
@@ -3187,25 +3144,37 @@ class CustomerProvider extends ChangeNotifier {
         .set(enquiryMap, SetOptions(merge: true));
     addEnquiryToPendingTasks(enquiryId, enquiryMap);
 
-    // if (addedType == "Save") {
-    // String content = (fromWhere == "NEW") ? "added" : "edited";
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Enquiry added successfully'),
         backgroundColor: green00A82A,
       ),
     );
-    if(fromWhere != 'cart') {
+    if(isNewUnregisteredCustomer == true && isFromToSubscribe == true) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) =>
+            BottomNavigationBarForSubscriberCustomer(
+              customerId: loginUserId,
+              registerType: registerType!,
+              customerName: locationName,
+              buildingLocation: buildingLocation!,
+            ),
+        ),
+            (route) => false,
+      );
+    }
+    else if(fromWhere != 'cart') {
       back(context);
     }
     if(fromWhere == 'cart') {
-       print("hbdvhfbvhfd");
         clearCartByCustomerId();
       }
-    // }
 
     isEnquiryLoaderOff();
     _setCouponLoading(productId, false);
+    isNewUnregisteredCustomer = false;
+    isFromToSubscribe = false;
     isAnyPendingOrder = true;
     notifyListeners();
   }
@@ -3287,20 +3256,6 @@ class CustomerProvider extends ChangeNotifier {
         };
       }
 
-      // Map<String, Map<String, dynamic>> convertProductsToMap() {
-      //   return {
-      //     productId: {
-      //       'NAME': productName,
-      //       'PRICE': offerPrice,
-      //       'TOTAL_PRICE': offerPrice * quantityController,
-      //       'CATEGORY': productCategory,
-      //       'QUANTITY': quantityController,
-      //     }
-      //   };
-      // }
-
-      // List<String> convertProductsId = productId != null ? [productId] : [];
-      // // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
         for (int i = 1; i <= str.length; i++) {
@@ -3409,16 +3364,6 @@ class CustomerProvider extends ChangeNotifier {
         'SELECTED_CHANNEL': 'Call',
       };
 
-      // if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
-      //   if (selectedPhoneOrderRouteId != null) {
-      //     phoneOrderData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
-      //   } else {
-      //     phoneOrderData['ASSIGNED_ROUTE'] = routeId;
-      //   }
-      // } else {
-      //   phoneOrderData['ASSIGNED_ROUTE'] = FieldValue.delete();
-      // }
-
       phoneOrderData['CREATED_AT'] = FieldValue.serverTimestamp();
       phoneOrderData['DATE'] = now.toLocal().toString().split(' ')[0];
       phoneOrderData['TIME'] = now.toLocal().toString().split(' ')[1];
@@ -3439,32 +3384,11 @@ class CustomerProvider extends ChangeNotifier {
       batch.set(db.collection('ORDERS').doc(phoneOrderId), orderMap, SetOptions(merge: true));
       batch.set(db.collection('PHONE_ORDERS').doc(phoneOrderId), phoneOrderData,
           SetOptions(merge: true));
-      // batch.set(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(phoneOrderId),
-      //     phoneOrderData, SetOptions(merge: true));
-      print(phoneOrderData);
-      print("phoneOrderData");
-
-      // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
-      // Future<void> handleCareCollections() async {
-        // final carePendingDoc =
-        //     db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
-        // final careLogsDoc =
-        //     db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
-
-        // if (designationID == selectedJobRoll.jobRollID) {
-        //   print("Adding to CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
-        //   await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
-        // } else {
-        // await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
-        // }
-      // }
-
-      // -- Commit batch writes
       await batch.commit();
-      // await handleCareCollections();
 
       clearCustomerMessage();
       isAnyPendingOrder = true;
+
       notifyListeners();
       if(fromWhere != 'cart' && fromWhere !='specific') {
         back(context);

@@ -14,9 +14,9 @@ import '../../AddToCart/AddToCartGuestApp.dart';
 import '../../Payment/PaymentPageGuestApp.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class BestOfferScreen extends StatelessWidget {
+class BestOfferScreenForCoupons extends StatelessWidget {
   CouponDetailsModel couponData;
-  BestOfferScreen({super.key, required this.couponData});
+  BestOfferScreenForCoupons({super.key, required this.couponData});
 
   @override
   Widget build(BuildContext context) {
@@ -51,50 +51,18 @@ class BestOfferScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         sizedBoxHT10,
-                        Stack(
-                          children: [
-                            // Gradient background container
-                            Container(
-                              height: height / 2.8,
-                              width: width,
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(20),
-                                  topRight: Radius.circular(20),
-                                ),
-                              ),
-                              child: Image.asset(
-                                "assets/watterbackground.png",
-                                fit: BoxFit.fill,
-                              ),
+                        Container(
+                          width: width,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: Image.network(
+                              couponData.couponImage,
+                              fit: BoxFit.fitWidth,
                             ),
-
-                            // Price text in the top-right corner
-                            Positioned(
-                              bottom: 1,
-                              right: 0,
-                              left: 0,
-                              child: Container(
-                                  // padding: EdgeInsets.symmetric(horizontal: 15),
-                                  width: width,
-                                  child: Image.network(
-                                    couponData.couponImage,
-                                    fit: BoxFit.fitWidth,
-                                  )),
-                            ),
-                            Positioned(
-                              top: 10, // Adjust top positioning
-                              right: 10, // Adjust right positioning
-                              child: Text_Widget(
-                                text:
-                                    "${couponData.couponPrice.toString()} AED",
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontweight: FontWeight.w400,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                         sizedBoxHT8,
                         Row(
@@ -506,7 +474,7 @@ class BestOfferScreen extends StatelessWidget {
                                                                   return;
                                                                 }
                                                                 custPro.fetchSimilarCoupons(item.couponId);
-                                                                callNextReplacement(BestOfferScreen(couponData: item,), context);
+                                                                callNextReplacement(BestOfferScreenForCoupons(couponData: item,), context);
                                                                 // if (custId ==
                                                                 //         null ||
                                                                 //     custId

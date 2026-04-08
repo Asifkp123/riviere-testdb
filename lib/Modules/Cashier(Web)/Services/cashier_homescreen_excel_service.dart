@@ -153,7 +153,7 @@ class CashierHomeScreenExcelService {
                 columnIndex: end, rowIndex: 0 + headerRowOffset));
         var cbCell = sheet.cell(CellIndex.indexByColumnRow(
             columnIndex: start, rowIndex: 0 + headerRowOffset));
-        cbCell.value = 'COUPON BOOKS';
+        cbCell.value = 'COUPON BOOK SALE';
         cbCell.cellStyle = headerStyle;
 
         for (var h in couponBookHeaders) {
