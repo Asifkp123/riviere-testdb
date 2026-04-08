@@ -295,6 +295,7 @@ async {
       //     context: context
       // );
     }else {
+      print("dasdasdddddddddddd");
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
       final customerDetailsModel = await salesmanPro.getCustomerDetails(request.customerId);
       print("products ${products.serialNumber}");
@@ -816,6 +817,8 @@ class ShowStandbyProductDialoge extends StatelessWidget {
         children: [
       Consumer2<SalesExecutiveProvider,SalesManProvider>(
     builder: (context33,salesExPro,saleValue,child) {
+      print(salesExPro.multiQRSerialData);
+      print("salesExPro.multiQRSerialData");
               return Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
@@ -1163,22 +1166,39 @@ class StandbyVerifyOtpPage extends StatelessWidget {
     final salesManRequestProvider =
     Provider.of<Servicerequestcontrollers>(context, listen: false);
     final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     final customerDetailsModel =
     await salesmanPro.getCustomerDetails(request.customerId);
 
     if (customerDetailsModel != null) {
-      final billId = DateTime.now().microsecondsSinceEpoch.toString();
+      final billIdEx = DateTime.now().microsecondsSinceEpoch.toString();
+      await Future.delayed(const Duration(milliseconds: 5));
+      final billIdRt = DateTime.now().microsecondsSinceEpoch.toString();
       final userData = await salesmanPro.getUserData();
 
       final selectedExtraItems = salesmanPro.getSelectedExtraAgreementItems();
 print("Selected Extra Items for Standby Agreement: ${selectedExtraItems.map((e) => e.productName).join(', ')}");
+
+
+        await salesExPro.allSerialNumbersAdd(
+          customerId: customerDetailsModel.customerId,
+          customerName: customerDetailsModel.customerName,
+          customerPhone: customerDetailsModel.customerPhone,
+          route: customerDetailsModel.route,
+          routeId: customerDetailsModel.routeId,
+          region: customerDetailsModel.region,
+          regionId: customerDetailsModel.regionId,
+          saleDate: DateTime.now().toString(),
+          saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+        );
+
       if (selectedExtraItems.isNotEmpty) {
         final extraItem = selectedExtraItems.first;
 
         await salesmanPro.processExtraAgreementForStandby(
           customerData: customerDetailsModel,
-          billId: billId,
+          billId: billIdEx,
           userData: userData,
           extraProduct: extraItem,
           fromNew: "Standby",
@@ -1187,7 +1207,7 @@ print("Selected Extra Items for Standby Agreement: ${selectedExtraItems.map((e) 
       print("rertunrcccccc");
       await salesmanPro.productReturnAgreement(
         customerDetailsModel,
-        billId,
+        billIdRt,
         '',
         "SERVICE_REQUEST",
         "RETURN",
@@ -1203,7 +1223,8 @@ print("Selected Extra Items for Standby Agreement: ${selectedExtraItems.map((e) 
       callNextReplacement(
         ProductServiceReturnAgreementScreen(
           customerData: customerDetailsModel,
-          billId: billId,
+          billId: billIdRt,
+          billIdExtra: billIdEx,
           userPhone: userData["phoneNumber"] ?? "",
           products: products,
           fromNew: "Standby",

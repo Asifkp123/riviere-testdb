@@ -15565,7 +15565,7 @@ print(focSelectedCountCT.text);
     salesMap["AGREEMENTS_ID"] = ["Ex$key"];
     salesMap["TASK_ID"] = "";
     salesMap["SERVICE_PICK_UP"] = "NO";
-
+    salesMap["PRODUCT_STATUS"] = "Stand By";
     extraAgreementMap["SERVICE_PICK_UP"] = "NO";
     extraAgreementMap["SERVICE_PICK_UP_DATE"] = DateTime.now();
 
@@ -15588,7 +15588,7 @@ print(focSelectedCountCT.text);
       'PRICE': 0,
       'QUANTITY': extraProduct.salesCount ?? 1,
       'PLAN': extraProduct.plans ?? "Facility",
-      'CATEGORY': "Extra",
+      'CATEGORY': "Accessories",
       'RETURN_PRODUCT_ID': extraProduct.returnProductId ?? "1774590579153",
     };
 

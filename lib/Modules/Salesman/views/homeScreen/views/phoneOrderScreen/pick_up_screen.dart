@@ -260,6 +260,7 @@ class PickUpScreen extends StatelessWidget {
                     builder: (context,val,child) {
                       return InkWell(
                         onTap: () {
+                          print("Continue pressed with serialNo: $serialNo, product: ${products.productName}");
                           Navigator.of(context).pop();
                           // pickupSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
 
@@ -359,7 +360,7 @@ class PickUpScreenStandBy extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar:  Appbar_Widget(
-        title: "Pick Up",
+        title: "Stand By",
         fontSize: 16,
         showBackButton: true,
         onBackPressed:() =>  finish(context),
