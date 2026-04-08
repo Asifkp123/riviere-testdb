@@ -286,7 +286,10 @@ class SubscribeDetailsScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: custPro.isEnquiryLoading?
-                        const CircularProgressIndicator(color: clFFFFFF,):
+                        SizedBox(
+                            height: 54,
+                            width: 65,
+                            child: Center(child: const CircularProgressIndicator(color: clFFFFFF,))):
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
