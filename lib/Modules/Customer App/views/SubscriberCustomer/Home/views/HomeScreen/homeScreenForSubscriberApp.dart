@@ -16,6 +16,7 @@ import '../../../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart'
 import '../../../../GuestCustomer/Views/Home Screen/View/Widget/LastList Widget.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/smallBottle/smallBottleScreen.dart';
+import '../../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen.dart';
 import '../../../../Login Screen/registrationScreen.dart';
 import '../notificationScreen/notificationScreenSubsc_CA.dart';
 import 'Widget/CustomerSupportContainerSubApp.dart';
@@ -396,6 +397,113 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     SizedBox(
                       height: height / 44.78,
                     ),
+
+                    // Coupons Refill Widget
+                    Container(
+                      width: double.infinity,
+                      height: 180,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        image: const DecorationImage(
+                          image: AssetImage('assets/CustomerApp/rifillCouponGroupImage.png'),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 25,
+                            left: width * 0.4,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                ShaderMask(
+                                  shaderCallback: (Rect bounds) {
+                                    return const LinearGradient(
+                                      colors: [Color(0xffFF5B5B), Color(0xffFF8E3C)],
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                    ).createShader(bounds);
+                                  },
+                                  child: Text(
+                                    '8',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 50,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Coupons left',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xff2C3F9D),
+                                        height: 1.1,
+                                      ),
+                                    ),
+                                    Text(
+                                      'in your book',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xff2C3F9D),
+                                        height: 1.1,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: InkWell(
+                                onTap: () {
+                                  if(val.couponListLoader) return;
+                                  val.fetchCartProducts();
+                                  val.fetchCoupons();
+                                  callNext(CouponPageGuestApp(from: '',),context);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xffFEE700),
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.1),
+                                        blurRadius: 5,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Text(
+                                    'Refill Coupon',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    SizedBox(
+                      height: height / 44.78,
+                    ),
                     Center(
                       child: SizedBox(
                         width: width / 1.11,
@@ -682,12 +790,21 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                   ],
                                 ),
                                 SizedBox(height: 15),
+                                
                                 ElevatedButton(
-                                  onPressed: () {
-                                     if(custPro.productFiveGallonLoader) return;
-                                     custPro.fetchCartProducts();
-                                     custPro.fetchFiveGallon();
-                                     callNext(FiveGallonBottlePageGuestApp(), context);
+                                  onPressed: () async {
+                                    if (custPro.productFiveGallonLoader) return;
+                                    await custPro.fetchFiveGallon();
+                                    custPro.quantityController;
+                                    custPro.isNewUnregisteredCustomer = false;
+                                    custPro.isFromToSubscribe = false;
+
+                                    callNext(
+                                      SubscribeDetailsScreen(
+                                        item: custPro.productFiveGallonList.first,
+                                      ),
+                                      context,
+                                    );
                                   },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Color(0xffFEE700),
@@ -902,7 +1019,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
           return;
         }
         custPro.fetchSimilarCoupons(item.couponId);
-        callNext(BestOfferScreen(couponData: item,), context);
+        callNext(BestOfferScreenForCoupons(couponData: item,), context);
       },
       child: Container(
         width: width * 0.70,

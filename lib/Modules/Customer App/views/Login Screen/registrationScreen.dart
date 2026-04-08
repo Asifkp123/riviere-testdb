@@ -34,8 +34,6 @@ class RegistrationscreenForCA extends StatelessWidget {
 
     final provider = Provider.of<LoginProvider>(context, listen: false);
 
-
-    print(height);
     return Scaffold(
         body: SingleChildScrollView(
                           child: Form(
@@ -55,13 +53,18 @@ class RegistrationscreenForCA extends StatelessWidget {
              Row(
                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                children: [
-                 Container(
-                   padding: EdgeInsets.all(8),
-                   decoration: BoxDecoration(
-                     shape: BoxShape.circle,
-                     color: clFFFFFF
+                 InkWell(
+                   onTap: (){
+                     back(context);
+                   },
+                   child: Container(
+                     padding: EdgeInsets.all(8),
+                     decoration: BoxDecoration(
+                       shape: BoxShape.circle,
+                       color: clFFFFFF
+                     ),
+                     child: Icon(Icons.arrow_back_ios_new,size: 18,color: cl000000,),
                    ),
-                   child: Icon(Icons.arrow_back_ios_new,size: 18,color: cl000000,),
                  ),
                  Image.asset("assets/CustomerApp/customerAppHomeTopRiviereIcon.png", height: 21),
                  SizedBox(),
@@ -306,6 +309,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                        if (formKey.currentState!.validate()) {
                          logPro.otpController.clear();
                          logPro.registerCustomer(context);
+                         callNext(Getotpscreen(), context);
                        }
                      },
                      style: ElevatedButton.styleFrom(

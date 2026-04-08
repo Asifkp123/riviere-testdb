@@ -8247,7 +8247,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedDateRange => _selectedDateRange;
 
   void _generateDateRangesForCurrentMonth() {
-    DateTime now = DateTime.now();
+    DateTime now = fromDate??DateTime.now();
     int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
 
     dateRanges = [];
@@ -8276,6 +8276,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       fromDate = DateTime(DateTime.now().year, monthIndex, 1);
       toDate = DateTime(DateTime.now().year, monthIndex + 1, 0);
     }
+    _generateDateRangesForCurrentMonth();
 
     // showSelectedDate1=formatter.format(startDate!);
     // showSelectedDate2=formatter.format(endDate!);
@@ -8674,10 +8675,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (selectedComplaintType.value != null &&
           selectedComplaintType.value?.name != "Complaint") {
-        print(selectedComplaintType.value?.id!);
-        print("selectedComplaintType.value?.id!");
         baseQuery = baseQuery.where("MAIN_ISSUE_ID",
-            isEqualTo: selectedComplaintType.value?.id!);
+            isEqualTo: selectedComplaintType.value?.id);
         isActivityFilterActive = true;
       }
 
@@ -8710,8 +8709,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
-        print(selectedAgentFilter);
-        print("selectedAgentFilter");
         baseQuery =
             baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
         isActivityFilterActive = true;
@@ -8745,20 +8742,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       //     isActivityFilterActive = true;
       //   }
       // }
-
+      final countFuture = baseQuery.count().get();
       // Get total document count
-      final countQuery = baseQuery.count();
-      final snapshot = await countQuery.get();
-      activityDocCount = snapshot.count ?? 0;
-      print("Total documents found with filters: $activityDocCount");
-      notifyListeners();
 
       // Execute final query with ordering and pagination
-      var finalQuery = baseQuery
+      final dataFuture = baseQuery
           .orderBy("CREATED_AT", descending: true)
-          .limit(activityPageSize);
+          .limit(activityPageSize)
+          .get();
 
-      final querySnapshot = await finalQuery.get();
+      final querySnapshot = await dataFuture;
 
       // Process results
       if (querySnapshot.docs.isNotEmpty) {
@@ -8770,21 +8763,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         activityPages = [results];
         activityCurrentPageIndex = 0;
-        activityLastDocument = results.isNotEmpty ? results.last : null;
+        activityLastDocument = results.last;
         processFetchedActivities(results);
       } else {
         activityList.clear();
         filterActivityList.clear();
-        print(
-            "No documents found with the applied filters for CALL_TYPE: $callType");
       }
+      isLoadingFetchActivity = false;
+      notifyListeners();
+
+      // 🔥 Now await count in background
+      final countSnapshot = await countFuture;
+
+      activityDocCount = countSnapshot.count ?? 0;
+      print("Total documents found: $activityDocCount");
+
+      notifyListeners(); // update UI later
     } catch (e) {
       print("Error fetching activities: $e");
-    } finally {
       isLoadingFetchActivity = false;
       notifyListeners();
     }
-    notifyListeners();
   }
 
   void resetActivityFilters() {
