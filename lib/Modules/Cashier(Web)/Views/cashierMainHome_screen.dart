@@ -169,7 +169,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                 ),
               ],
             )
-
           ],
         ),
         body: SingleChildScrollView(
@@ -870,7 +869,6 @@ class CashierMainHomeScreen extends StatelessWidget {
       ),
     );
   }
-
 }
 
 void showProfileDialog2(BuildContext context, String name, String phone) {

@@ -178,13 +178,24 @@ class IssueCard extends StatelessWidget {
                             width: 100,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(19),
-                             image: DecorationImage(
-  image: request.serviceProductImage != null &&
-          request.serviceProductImage!.isNotEmpty
-      ? NetworkImage(request.serviceProductImage!)
-      : const AssetImage('assets/images/cooler.jpg') as ImageProvider,
-  fit: BoxFit.cover,
-),
+                              image: DecorationImage(
+                                image: (() {
+                                  // This will tell us if the model itself is null or just the image field
+                                  print("DEBUG: Request ID: ${request.serviceRequestId} | Image: ${request.serviceProductImage}");
+
+                                  if (request.serviceProductImage != null && request.serviceProductImage!.isNotEmpty) {
+                                    return NetworkImage(request.serviceProductImage!);
+                                  }
+
+                                  // Secondary fallback: check the servicePhoto field which you also have in your model
+                                  if (request.servicePhoto.isNotEmpty) {
+                                    return NetworkImage(request.servicePhoto);
+                                  }
+
+                                  return const AssetImage('assets/images/cooler.jpg');
+                                }()) as ImageProvider,
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
                           SizedBox(width: 8),
@@ -486,8 +497,8 @@ class IssueCard extends StatelessWidget {
                                     callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
                                       requestId: request.serviceRequestId,request: request,), context);
                                   }else if( index == 2){
-                                    callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',routeId: '',
-                                      from: 'Standby',userPhoto:'' ,userRegionId: regionId,userDesignation: '', fromWhere: '',), context);
+                                    callNextReplacement( PickUpScreenStandBy(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
+                                      requestId: request.serviceRequestId,request: request,), context);
                                   }else if(index == 3){
                                     callNextReplacement(
                                         ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context);
