@@ -33,9 +33,10 @@ import 'package:printing/printing.dart';
 class ProductServiceReturnAgreementScreen extends StatefulWidget {
   final CustomerDetailsModel customerData;
   String userPhone,billId;
+  String? billIdExtra;
   ServiceProductModel products;
   String? fromNew;
-   ProductServiceReturnAgreementScreen({super.key,required this.customerData,required this.userPhone,required this.billId,required this.products,this.fromNew = ""});
+   ProductServiceReturnAgreementScreen({super.key,required this.customerData,required this.userPhone,required this.billId, this.billIdExtra,required this.products,this.fromNew = ""});
 
   @override
   State<ProductServiceReturnAgreementScreen> createState() => _ProductServiceReturnAgreementScreenState();
@@ -287,15 +288,31 @@ class _ProductServiceReturnAgreementScreenState
                           builder: (context11, salesManPro, child) {
                             List<SalesTableItem> tableItems = [];
 
+                            if (_showExtra) {
+                              final extraItems = salesManPro.getSelectedExtraAgreementItems();
+                              for (var item in extraItems) {
+                                tableItems.add(
+                                  SalesTableItem(
+                                    itemName: item.productName,
+                                    saleType: item.plans,
+                                    price: 0,
+                                    quantity: item.salesCount,
+                                    amount: 0,
+                                  ),
+                                );
+                              }
+                            } else {
+
                               tableItems.add(
                                 SalesTableItem(
                                   itemName: widget.products.productName,
                                   saleType: widget.products.plans,
-                                  price: widget.products.plans=="Sale"?widget.products.price:0,
-                                  quantity:1,
-                                  amount:  widget.products.plans=="Sale"?widget.products.price:0,
+                                  price: widget.products.plans == "Sale" ? widget.products.price : 0,
+                                  quantity: 1,
+                                  amount: widget.products.plans == "Sale" ? widget.products.price : 0,
                                 ),
                               );
+                            }
 
                             //lost agreement container
 
@@ -420,7 +437,7 @@ class _ProductServiceReturnAgreementScreenState
                                         // ),
                                         DataCell(
                                           Text(
-                                            item.saleType,
+                                             item.saleType,
                                             textAlign: TextAlign.center,
                                             style: GoogleFonts.inter(
                                               fontSize: 7,
@@ -471,7 +488,18 @@ class _ProductServiceReturnAgreementScreenState
                                   ),
                                 ),
 
-
+                                if (_showExtra)
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      "Stand By",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 8,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
                             sizedBoxHT5,
                                 Padding(
                                   padding:
@@ -667,63 +695,43 @@ class _ProductServiceReturnAgreementScreenState
                         ),
                       ],
                     ),
-                    if (widget.fromNew == "Standby") ...[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            // Left arrow - Return Agreement
-                            InkWell(
-                              onTap: () {
-                                setState(() {
-                                  _showExtra = false;
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: !_showExtra ? blue3F9D : greyF4F5,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text_Widget(
-                                  text: "Return Agreement",
-                                  fontSize: font12,
-                                  color: !_showExtra ? Colors.white : Colors.black,
-                                  fontweight: wt500,
-                                ),
-                              ),
-                            ),
-                            // Right arrow - Extra Agreement
-                            InkWell(
-                              onTap: () {
-                                setState(() {
-                                  _showExtra = true;
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: _showExtra ? blue3F9D : greyF4F5,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text_Widget(
-                                  text: "Extra Agreement",
-                                  fontSize: font12,
-                                  color: _showExtra ? Colors.white : Colors.black,
-                                  fontweight: wt500,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+
                   ],
                 ),
               ),
             ),
-          )
+          ),
+          if (widget.fromNew == "Standby") ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CustomIconButton(
+                    index: 0,
+                    icon: Icons.keyboard_arrow_left,
+                    isSelected: !_showExtra,
+                    onTap: () {
+                      setState(() {
+                        _showExtra = false;
+                      });
+                    },
+                  ),
+                  const SizedBox(width: 30),
+                  CustomIconButton(
+                    index: 1,
+                    icon: Icons.keyboard_arrow_right,
+                    isSelected: _showExtra,
+                    onTap: () {
+                      setState(() {
+                        _showExtra = true;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
         bottomNavigationBar: Padding(
@@ -756,8 +764,18 @@ class _ProductServiceReturnAgreementScreenState
                         return Expanded(
                           child: SecondaryButton_Widget(
                             text: "Share",
-                            onPressed:() => runOnce((){
-                              generateAndSharePdf(widget.customerData,widget.products,widget.userPhone);
+                            // onPressed:() => runOnce((){
+                            //   generateAndSharePdf(widget.customerData,widget.products,widget.userPhone);
+                            // }),
+                            onPressed: () => runOnce(() {
+                              if (_showExtra) {
+                                final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+                                final extraItems = salesManPro.getSelectedExtraAgreementItems();
+                                generateAndShareExtraPdf(widget.customerData, extraItems, widget.userPhone);
+                              } else {
+
+                                generateAndSharePdf(widget.customerData, widget.products, widget.userPhone);
+                              }
                             }),
                           ),
                         );
@@ -994,4 +1012,270 @@ Future<void> generateAndSharePdf(customerData, products, userPhone) async {
     bytes: pdfBytes,
     filename: fileName,
   );
+}
+Future<Uint8List> generateExtraPdf(
+    customerData, List extraItems, String userPhone)
+async {
+  final pdf = pw.Document();
+  final logoBytes =
+  (await rootBundle.load('assets/images/Logo.png')).buffer.asUint8List();
+  final backImage =
+  (await rootBundle.load('assets/invoice_backside.png')).buffer.asUint8List();
+
+  pdf.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(15),
+      build: (pw.Context context) {
+        return pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.SizedBox(height: 20),
+            // Header
+            pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                // Logo + Company info
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Image(pw.MemoryImage(logoBytes), width: 60),
+                    pw.SizedBox(height: 2),
+                    pw.Text("Mineral-Water",
+                        style: pw.TextStyle(
+                            fontSize: 12, fontWeight: pw.FontWeight.bold)),
+                    pw.SizedBox(height: 3),
+                    pw.Text(
+                        "Inside (ICAD - Building #504 - Al Jazair St - 1)",
+                        style: pw.TextStyle(fontSize: 7)),
+                    pw.Text("Toll Free 800 50005",
+                        style: pw.TextStyle(fontSize: 8)),
+                    pw.Text("email: info@rivierawater.com",
+                        style: pw.TextStyle(fontSize: 8)),
+                  ],
+                ),
+                // Extra Agreement info
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    pw.Text("Extra Agreement",
+                        style: pw.TextStyle(
+                            fontSize: 13, fontWeight: pw.FontWeight.bold)),
+                    pw.Text("${customerData.region}-${customerData.route}",
+                        style: pw.TextStyle(fontSize: 11)),
+                    pw.Text(customerData.landMark,
+                        style: pw.TextStyle(fontSize: 8)),
+                  ],
+                ),
+              ],
+            ),
+            pw.SizedBox(height: 5),
+            pw.Divider(color: PdfColors.grey300),
+            pw.SizedBox(height: 5),
+            // Customer details
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(customerData.customerName,
+                        style: pw.TextStyle(
+                            fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                    pw.Text(customerData.customerId,
+                        style: pw.TextStyle(fontSize: 8)),
+                    pw.Text(customerData.customerPhone,
+                        style: pw.TextStyle(fontSize: 8)),
+                    pw.Text(customerData.email,
+                        style: pw.TextStyle(fontSize: 8)),
+                  ],
+                ),
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                        "Building Name: ${customerData.buildingName}",
+                        style: pw.TextStyle(fontSize: 8)),
+                    pw.Text(
+                        "Building Number: ${customerData.buildingNumber}",
+                        style: pw.TextStyle(fontSize: 8)),
+                    pw.Text("Floor Number: ${customerData.floor}",
+                        style: pw.TextStyle(fontSize: 8)),
+                    pw.Text(
+                        "Room Number: ${customerData.roomNumber}",
+                        style: pw.TextStyle(fontSize: 8)),
+                  ],
+                ),
+              ],
+            ),
+            pw.SizedBox(height: 10),
+            pw.Table.fromTextArray(
+              headers: ["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"],
+              data: extraItems
+                  .map((item) => [
+                item.productName,
+                item.plans,
+                "0.0", // Always 0 for Standby
+                item.salesCount.toString(),
+                "0.0", // Always 0 for Standby
+              ])
+                  .toList(),
+              headerStyle:
+              pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8),
+              cellStyle: const pw.TextStyle(fontSize: 7),
+              cellAlignment: pw.Alignment.center,
+              headerDecoration: const pw.BoxDecoration(),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(3),
+                1: const pw.FlexColumnWidth(2),
+                2: const pw.FlexColumnWidth(1),
+                3: const pw.FlexColumnWidth(1),
+                4: const pw.FlexColumnWidth(1),
+              },
+            ),
+            pw.SizedBox(height: 12),
+            pw.Align(
+              alignment: pw.Alignment.centerLeft,
+              child: pw.Text(
+                "Stand By",
+                style: pw.TextStyle(
+                  fontSize: 11,
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColors.black,
+                ),
+              ),
+            ),
+            pw.SizedBox(height: 5),
+            pw.Align(
+              alignment: pw.Alignment.centerRight,
+              child: pw.Text(
+                "Total Amount: 0.00 AED",
+                style: pw.TextStyle(
+                    fontSize: 9, fontWeight: pw.FontWeight.bold),
+              ),
+            ),
+            pw.SizedBox(height: 15),
+            pw.Text(
+              "This is agreed between both parties on ${DateTime.now().toString().split(' ').first}. "
+                  "Riviere Mineral Water desalination & filling factory shall be called first party and "
+                  "${customerData.customerName} shall be called second party.",
+              style: pw.TextStyle(fontSize: 8),
+            ),
+            pw.SizedBox(height: 15),
+            pw.Container(
+              width: double.infinity,
+              padding:
+              const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.grey300),
+                borderRadius: pw.BorderRadius.circular(5),
+              ),
+              child: pw.Text(
+                "Customer signed and verified details through OTP",
+                style: pw.TextStyle(
+                    fontSize: 9, fontWeight: pw.FontWeight.bold),
+              ),
+            ),
+            pw.Spacer(),
+            pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Text("Area Salesman Mob No: $userPhone",
+                    style: pw.TextStyle(fontSize: 7)),
+                pw.Text("Service Day: ${customerData.serviceDay}",
+                    style: pw.TextStyle(fontSize: 7)),
+              ],
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  pdf.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      build: (pw.Context context) {
+        return pw.Container(
+          width: double.infinity,
+          padding:
+          const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+          decoration: pw.BoxDecoration(
+            image: pw.DecorationImage(
+              image: pw.MemoryImage(backImage),
+              fit: pw.BoxFit.cover,
+            ),
+          ),
+        );
+      },
+    ),
+  );
+
+  return pdf.save();
+}
+
+Future<void> generateAndShareExtraPdf(
+    customerData, List extraItems, String userPhone)
+async {
+  final pdfBytes = await generateExtraPdf(customerData, extraItems, userPhone);
+  final fileName =
+      'Extra_Agreement_${DateTime.now().millisecondsSinceEpoch % 100}.pdf';
+  await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
+}
+
+class CustomIconButton extends StatelessWidget {
+  final double? size;
+  final int index;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool isSelected;
+
+  const CustomIconButton({
+    super.key,
+    this.size,
+    required this.icon,
+    required this.onTap,
+    required this.index,
+    required this.isSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: size ?? 50,
+        width: size ?? 50,
+        decoration: BoxDecoration(
+          border: Border.all(
+              color: !isSelected
+                  ? grey
+                  : const Color.fromARGB(122, 158, 158, 158)),
+          borderRadius: BorderRadius.circular(100),
+          color: !isSelected ? whiteFFFF : whiteF4F4,
+          boxShadow: [
+            !isSelected
+                ? const BoxShadow(
+              color: Colors.grey,
+              offset: Offset(0, 0),
+              blurRadius: 4,
+              spreadRadius: 0,
+            )
+                : const BoxShadow(
+              color: whiteF4F4,
+              offset: Offset(0, 0),
+              blurRadius: 4,
+              spreadRadius: 0,
+            ),
+          ],
+        ),
+        child: Icon(
+          icon,
+          color: !isSelected ? black0000 : const Color.fromARGB(104, 0, 0, 0),
+        ),
+      ),
+    );
+  }
 }

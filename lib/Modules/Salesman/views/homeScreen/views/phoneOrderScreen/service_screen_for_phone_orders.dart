@@ -497,6 +497,8 @@ class IssueCard extends StatelessWidget {
                                     callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
                                       requestId: request.serviceRequestId,request: request,), context);
                                   }else if( index == 2){
+                                    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                                    salesmanPro.clearExtraAgreementControllers();
                                     callNextReplacement( PickUpScreenStandBy(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
                                       requestId: request.serviceRequestId,request: request,), context);
                                   }else if(index == 3){
