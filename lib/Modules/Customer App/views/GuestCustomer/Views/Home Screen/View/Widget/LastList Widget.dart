@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 
+import '../../../../../Login Screen/registrationScreen.dart';
 import '../Accessories/Accessories Page.dart';
 import '../hotCoolDispenser.dart';
 import '../riviere1.5LtrBittleScreen.dart';
@@ -14,7 +15,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../smallBottle/smallBottleScreen.dart';
 
 // Lists for different price details
-
 
 final List<String> lastListNames = [
   "Hot & Cool Dispenser",
@@ -56,9 +56,12 @@ Widget LastList() {
             child: ListView.builder(
               itemCount: custPro.productPetBottlesAndAccessoriesList.length,
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: width * 0.02, vertical: width * 0.01),
+              padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.02, vertical: width * 0.01),
               itemBuilder: (context, index) {
                 var item = custPro.productPetBottlesAndAccessoriesList[index];
+                final isInCart = custPro.cartProductIds.contains(item.productId);
+
                 return Container(
                   width: width * 0.48,
                   margin: EdgeInsets.only(right: width * 0.03),
@@ -81,10 +84,58 @@ Widget LastList() {
                         alignment: Alignment.topRight,
                         child: Padding(
                           padding: EdgeInsets.all(width * 0.02),
-                          child: Icon(
-                            Icons.shopping_cart_outlined,
-                            size: width * 0.05,
-                            color: Colors.black87,
+                          child: InkWell(
+                            onTap: () async {
+                              SharedPreferences prefs =
+                              await SharedPreferences
+                                  .getInstance();
+                              String? custId =
+                              prefs.getString("customerId");
+
+                              if (custId == null || custId.isEmpty) {
+                                custPro.getAllRegions();
+                                callNext(RegistrationscreenForCA(),
+                                    context);
+                                return;
+                              }
+                              else {
+                                await custPro.addToCart(
+                                  productId: item.productId,
+                                  productName: item.productName,
+                                  productImage: item.productImage,
+                                  price: item.price,
+                                  offerPrice: item.offerPrice,
+                                  offerPercentage: item.offerPercentage,
+                                  productCategory: item.productCategory,
+                                );
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (_) {
+                                    return Center(
+                                      child: Image.asset(
+                                          "assets/gif/cartLoading.gif"),
+                                    );
+                                  },
+                                );
+                                // Wait for 2 seconds
+                                await Future.delayed(
+                                    const Duration(seconds: 3));
+
+                                Navigator.of(context).pop();
+                              }
+                            },
+                            child: isInCart
+                                ? Image.asset(
+                              "assets/cartImageGreen.png",
+                              fit: BoxFit.contain,
+                              height: width / 16,
+                            )
+                                : Icon(
+                              Icons.shopping_cart_outlined,
+                              color: Colors.black,
+                              size: width / 18.45,
+                            ),
                           ),
                         ),
                       ),
@@ -92,7 +143,8 @@ Widget LastList() {
                       Expanded(
                         child: Center(
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: width * 0.04),
+                            padding:
+                                EdgeInsets.symmetric(horizontal: width * 0.04),
                             child: Image.network(
                               item.productImage,
                               fit: BoxFit.contain,
@@ -147,7 +199,8 @@ Widget LastList() {
                               width: double.infinity,
                               child: OutlinedButton(
                                 onPressed: () async {
-                                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                                  SharedPreferences prefs =
+                                      await SharedPreferences.getInstance();
                                   String? region = prefs.getString("region");
                                   custPro.fetchCartProducts();
                                   if (item.productCategory == "Pet Bottles") {
@@ -155,17 +208,22 @@ Widget LastList() {
                                     custPro.fetchPetBottles();
                                     callNext(SmallBottleScreen(), context);
                                   } else {
-                                    if (custPro.productAccessoriesLoader) return;
+                                    if (custPro.productAccessoriesLoader)
+                                      return;
                                     custPro.fetchAccessories();
                                     callNext(AccessoriesPage(), context);
                                   }
                                 },
                                 style: OutlinedButton.styleFrom(
-                                  side: BorderSide(color: Colors.grey.withOpacity(0.2), width: 1),
+                                  side: BorderSide(
+                                      color: Colors.grey.withOpacity(0.2),
+                                      width: 1),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(width * 0.02),
+                                    borderRadius:
+                                        BorderRadius.circular(width * 0.02),
                                   ),
-                                  padding: EdgeInsets.symmetric(vertical: width * 0.02),
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: width * 0.02),
                                 ),
                                 child: Text(
                                   "Buy Now",

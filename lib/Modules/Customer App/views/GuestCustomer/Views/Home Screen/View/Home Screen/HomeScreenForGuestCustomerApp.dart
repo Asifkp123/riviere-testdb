@@ -208,7 +208,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                                       fontWeight: wt900,
                                     ),
                                   ),
-                                )
+                                ),
                               ],
                             ),
                           ),
@@ -277,7 +277,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                                         return;
                                       }
                                       custPro.fetchSimilarCoupons(item.couponId);
-                                      callNext(BestOfferScreen(couponData: item,), context);
+                                      callNext(BestOfferScreenForCoupons(couponData: item,), context);
                                     },
                                     highlightColor: Colors.transparent,
                                     splashColor: Colors.transparent,
