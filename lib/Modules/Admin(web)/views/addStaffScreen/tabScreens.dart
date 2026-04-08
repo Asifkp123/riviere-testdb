@@ -347,6 +347,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                         staffRegion: adminPro.detailsPageRegion,
                                         staffRoute: staff.staffRoute.join(", "),
                                         staffImage: staff.staffImage,
+                                        staffSection:  staff.section,
                                       ),
                                       context);
                                 });
