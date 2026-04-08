@@ -1,5 +1,6 @@
 
 
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -36,255 +37,485 @@ class RegistrationscreenForCA extends StatelessWidget {
 
     print(height);
     return Scaffold(
-        body: Container(
-          width: double.infinity,
-          height:  double.infinity,
-          decoration: BoxDecoration(
-              image: DecorationImage( image:AssetImage('assets/gif/customerapploginbg-1_sOfxvCRi (2).gif'),
-                  fit: BoxFit.fill,
-              ),
+        body: SingleChildScrollView(
+                          child: Form(
+                            key: formKey,
+                            child: Container(
+         padding: const EdgeInsets.symmetric(horizontal: 16),
+         decoration: BoxDecoration(
+           image: DecorationImage(image: AssetImage('assets/CustomerApp/Register.png'),
+           fit: BoxFit.fill
+           ),
+           // color: clFFFFFF
+         ),
+         child: Column(
+           crossAxisAlignment: CrossAxisAlignment.start,
+           children: [
+             sizedBoxHT45,
+             Row(
+               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+               children: [
+                 Container(
+                   padding: EdgeInsets.all(8),
+                   decoration: BoxDecoration(
+                     shape: BoxShape.circle,
+                     color: clFFFFFF
+                   ),
+                   child: Icon(Icons.arrow_back_ios_new,size: 18,color: cl000000,),
+                 ),
+                 Image.asset("assets/CustomerApp/customerAppHomeTopRiviereIcon.png", height: 21),
+                 SizedBox(),
+               ],
+             ),
+             sizedBoxHT25,
+             Text(
+               'Register',
+               style: GoogleFonts.poppins(
+                 fontSize: 24,
+                 fontWeight: wt700,
+                 color: black0000,
+               ),
+             ),
+             const SizedBox(height: 2),
+             Text(
+               'Enter your details to proceed',
+               style: GoogleFonts.poppins(
+                 fontSize: font14,
+                 color: grey9B9B,
+                 fontWeight: wt400,
+               ),
+             ),
+             const SizedBox(height: 20),
 
-          ),
-          child:
-          SafeArea(
-            child: Container(
-              decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [black0000,transparent],
-                    begin:Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                  )
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: SingleChildScrollView(
-                    child: Form(
-                      key: formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          sizedBoxHT87,
-                          Text_Widget(text: 'Registration', fontSize: font24,fontweight: wt700,color: whiteFFFF,),
-                          Text_Widget(text: 'Enter your details to get started.', fontSize: font14,color: whiteFFFF,),
-                          sizedBoxHT25,
-            
-            
-                          CustomTextFormField_Widget(
-                            title: 'Customer Name',
-                            controller: provider.customerNameController,
-                            validator: (value) {
-                            if (value == null || value.isEmpty) {
-                             return 'Please enter your name';
-                      }
-                          return null;
-                              },),
-                          sizedBoxHT25,
-            
-                          Consumer<MainProvider>(
-                            builder: (context,mainPro,_) {
-                              return CustomTextFormField_Widget(
-                                title: 'Mobile Number',
-                                controller: provider.mobileNumberController,
-                                keyboardType: TextInputType.phone,
-                                onChanged: (value){
-                                  if (provider.isSameAsMobileCA) {
-                                    provider.updateWhatsAppNumber(value);
-                                  }
-                                  },
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(10),
-                                ],
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Please enter your phone number';
-                                  } else if (value.length != 10) {
-                                    return 'Phone number must be 10 digits long';
-                                  }
-                                  return null;
-                                },);
-                            }
+             // Name
+             _FieldLabel(label: 'Name', required: true),
+             const SizedBox(height: 6),
+             _OutlinedTextField(
+               controller: provider.customerNameController,
+               keyboardType: TextInputType.name,
+               validator: (value) {
+                 if (value == null || value.isEmpty) {
+                   return 'Please enter your name';
+                 }
+                 return null;
+               },
+             ),
+             const SizedBox(height: 16),
+
+             // Phone Number
+             _FieldLabel(label: 'Phone Number', required: true),
+             const SizedBox(height: 6),
+             Consumer<MainProvider>(
+               builder: (context, mainPro, _) {
+                 return _OutlinedTextField(
+                   controller: provider.mobileNumberController,
+                   keyboardType: TextInputType.phone,
+                   inputFormatters: [
+                     FilteringTextInputFormatter.digitsOnly,
+                     LengthLimitingTextInputFormatter(10),
+                   ],
+                   onChanged: (value) {
+                     if (provider.isSameAsMobileCA) {
+                       provider.updateWhatsAppNumber(value);
+                     }
+                   },
+                   validator: (value) {
+                     if (value == null || value.isEmpty) {
+                       return 'Please enter your phone number';
+                     } else if (value.length != 10) {
+                       return 'Phone number must be 10 digits long';
+                     }
+                     return null;
+                   },
+                 );
+               },
+             ),
+             const SizedBox(height: 10),
+
+             // Same as WhatsApp checkbox
+             Consumer2<MainProvider, LoginProvider>(
+               builder: (context, value, logPro, child) {
+                 return Row(
+                   children: [
+                     SizedBox(
+                       width: 24,
+                       height: 24,
+                       child: Checkbox(
+                         value: logPro.isSameAsMobileCA,
+                         onChanged: (bool? value1) {
+                           logPro.toggleSameAsMobileNumber(value1!);
+                         },
+                         shape: RoundedRectangleBorder(
+                           borderRadius: BorderRadius.circular(4),
+                         ),
+                         activeColor: blue2C3F,
+                         checkColor: whiteFFFF,
+                         side: BorderSide(color: grey9B9B, width: 1.5),
+                       ),
+                     ),
+                     const SizedBox(width: 8),
+                     Text(
+                       'Same as WhatsApp number',
+                       style: GoogleFonts.poppins(
+                         fontSize: font12,
+                         color: black3333,
+                         fontWeight: wt400,
+                       ),
+                     ),
+                   ],
+                 );
+               },
+             ),
+             const SizedBox(height: 16),
+
+             // WhatsApp Number
+             _FieldLabel(label: 'WhatsApp Number', required: true),
+             const SizedBox(height: 6),
+             _OutlinedTextField(
+               controller: provider.whatsappNumberController,
+               keyboardType: TextInputType.phone,
+               inputFormatters: [
+                 FilteringTextInputFormatter.digitsOnly,
+                 LengthLimitingTextInputFormatter(10),
+               ],
+               validator: (value) {
+                 if (value == null || value.isEmpty) {
+                   return 'Please enter your WhatsApp number';
+                 } else if (value.length != 10) {
+                   return 'WhatsApp number must be 10 digits long';
+                 }
+                 return null;
+               },
+             ),
+             const SizedBox(height: 16),
+
+             // Region
+             _FieldLabel(label: 'Region', required: true),
+             const SizedBox(height: 6),
+             Consumer<CustomerProvider>(
+               builder: (context, custPro, _) {
+                 return _OutlinedDropdown(
+                   value: custPro.selectedRegionId.isEmpty
+                       ? null
+                       : custPro.selectedRegionId,
+                   items: custPro.regionModelList.map((region) {
+                     return DropdownMenuItem(
+                       value: region.regionId,
+                       child: Text(
+                         region.regionName,
+                         style: GoogleFonts.poppins(fontSize: font14),
+                       ),
+                     );
+                   }).toList(),
+                   validator: (value) {
+                     if (value == null || value.isEmpty) {
+                       return 'Please select a Region';
+                     }
+                     return null;
+                   },
+                   onChanged: (value) {
+                     custPro.setSelectedRegion(value!);
+                   },
+                 );
+               },
+             ),
+             const SizedBox(height: 16),
+
+             // Building Name
+             _FieldLabel(label: 'Building Name', required: true),
+             const SizedBox(height: 6),
+             _OutlinedTextField(
+               controller: provider.buildingNameController,
+               validator: (value) {
+                 if (value == null || value.isEmpty) {
+                   return 'Please enter your Building Name';
+                 }
+                 return null;
+               },
+             ),
+             const SizedBox(height: 16),
+
+             // Floor & Room Number — side by side
+             Row(
+               children: [
+                 Expanded(
+                   child: Column(
+                     crossAxisAlignment: CrossAxisAlignment.start,
+                     children: [
+                       _FieldLabel(label: 'Floor', required: false),
+                       const SizedBox(height: 6),
+                       _OutlinedTextField(
+                         controller: provider.floorController,
+                         keyboardType: TextInputType.number,
+                         // validator: (value) {
+                         //   if (value == null || value.isEmpty) {
+                         //     return 'Please enter Floor';
+                         //   }
+                         //   return null;
+                         // },
+                       ),
+                     ],
+                   ),
+                 ),
+                 const SizedBox(width: 16),
+                 Expanded(
+                   child: Column(
+                     crossAxisAlignment: CrossAxisAlignment.start,
+                     children: [
+                       _FieldLabel(label: 'Room Number', required: false),
+                       const SizedBox(height: 6),
+                       _OutlinedTextField(
+                         controller: provider.roomNumberController,
+                         keyboardType: TextInputType.number,
+                         // validator: (value) {
+                         //   if (value == null || value.isEmpty) {
+                         //     return 'Please enter Room';
+                         //   }
+                         //   return null;
+                         // },
+                       ),
+                     ],
+                   ),
+                 ),
+               ],
+             ),
+             const SizedBox(height: 16),
+
+             // Referral Code
+             _FieldLabel(label: 'Referral Code', required: false),
+             const SizedBox(height: 6),
+             _OutlinedTextField(
+               controller: provider.referralCodeController,
+               validator: (value) {
+                 return null;
+               },
+             ),
+             const SizedBox(height: 28),
+
+             // Get OTP Button
+             Consumer<LoginProvider>(
+               builder: (context1, logPro, _) {
+                 return logPro.registerLoad
+                     ? const Center(child: CircularProgressIndicator(color: blue2C3F))
+                     : SizedBox(
+                   width: double.infinity,
+                   height: 52,
+                   child: ElevatedButton(
+                     onPressed: () {
+                       if (logPro.registerLoad) return;
+                       if (formKey.currentState!.validate()) {
+                         logPro.otpController.clear();
+                         logPro.registerCustomer(context);
+                       }
+                     },
+                     style: ElevatedButton.styleFrom(
+                       backgroundColor: blue2C3F,
+                       foregroundColor: whiteFFFF,
+                       shape: RoundedRectangleBorder(
+                         borderRadius: BorderRadius.circular(8),
+                       ),
+                       elevation: 0,
+                     ),
+                     child: Text(
+                       'Get OTP',
+                       style: GoogleFonts.poppins(
+                         fontSize: font16,
+                         fontWeight: wt600,
+                         color: whiteFFFF,
+                       ),
+                     ),
+                   ),
+                 );
+               },
+             ),
+             const SizedBox(height: 20),
+
+             // Already have an account? Login
+             Center(
+               child: RichText(
+                 text: TextSpan(
+                   children: [
+                     TextSpan(
+                       text: 'Already have an account? ',
+                       style: GoogleFonts.poppins(
+                         fontSize: font14,
+                         color: grey9B9B,
+                         fontWeight: wt400,
+                       ),
+                     ),
+                   ],
+                 ),
+               ),
+             ),
+             Center(
+               child: GestureDetector(
+                 onTap: () {
+                   callNext(Getotpscreen(), context);
+                 },
+                 child: Text(
+                   'Login',
+                   style: GoogleFonts.poppins(
+                     fontSize: font14,
+                     fontWeight: wt600,
+                     color: blue2C3F,
+                   ),
+                 ),
+               ),
+             ),
+             const SizedBox(height: 24),
+           ],   // inner Column children
+         ),
+                            ),     // inner Column
                           ),
-                          sizedBoxHT16,
-            
-                          Consumer2<MainProvider,LoginProvider>(
-                            builder: (context, value,logPro, child) {
-                              return Row(
-                                children: [
-                                  Transform.scale(
-                                    scale: 1.05,
-                                    child: Checkbox(
-                                      value: logPro.isSameAsMobileCA,
-                                      onChanged: (bool? value1) {
-                                        logPro.toggleSameAsMobileNumber(value1!);
-                                      },
-                                      shape: const CircleBorder(),
-                                      activeColor: blue8ED0,
-                                      checkColor: Colors.white,
-                                      side: const BorderSide(color: blue8ED0),
-                                    ),
-                                  ),
-                                  Text('Same As WhatsApp Number',
-                                      style: GoogleFonts.poppins(
-                                          textStyle: TextStyle(
-                                            color: whiteFFFF,
-                                            fontWeight: wt500,
-                                            fontSize: font12,
-                                          )
-                                      )
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                          sizedBoxHT16,
-            
-            
-                          CustomTextFormField_Widget(
-                            title: 'WhatsApp Number',
-                            keyboardType: TextInputType.phone,
-                            controller: provider.whatsappNumberController,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(10),
-                            ],
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your WhatsApp number';
-                              } else if (value.length != 10) {
-                                return 'WhatsApp number must be 10 digits long';
-                              }
-                              return null;
-                            },),
-                          sizedBoxHT25,
-            
-                          Consumer<CustomerProvider>(
-                            builder: (context, provider, _) {
-                              return CustomDropdownFormField(
-                                title: "Region",
-                                value: provider.selectedRegionId.isEmpty
-                                    ? null
-                                    : provider.selectedRegionId,
-            
-                                items: provider.regionModelList.map((region) {
-                                  return DropdownMenuItem(
-                                    value: region.regionId,
-                                    child: Text(region.regionName),
-                                  );
-                                }).toList(),
-            
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return "Please select a Region";
-                                  }
-                                  return null;
-                                },
-            
-                                onChanged: (value) {
-                                  provider.setSelectedRegion(value!);
-                                },
-                              );
-                            },
-                          ),
-            
-                          sizedBoxHT25,
-            
-                          CustomTextFormField_Widget(
-                            title: 'Building Name',
-                            controller: provider.buildingNameController,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your Region';
-                              }
-                              return null;
-                            },),
-                          sizedBoxHT25,
-                          Row(
-                            children: [
-                              Expanded(
-                                child: CustomTextFormField_Widget(
-                                  controller: provider.floorController,
-                                  title: 'Floor',
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter your Floor';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                              ),
-                              sizedBoxWT25,
-                              Expanded(
-                                child: CustomTextFormField_Widget(
-                                  title: 'Room Number',
-                                  controller:  provider.roomNumberController,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter your Room';
-                                    }
-                                    return null;
-                                  },),
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT25,
-            
-                          CustomTextFormField_Widget(
-                            title: 'Referral Code',
-                            controller: provider.referralCodeController,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your Region';
-                              }
-                              return null;
-                            },),
-                          sizedBoxHT25,
-            
-                         Consumer<LoginProvider>(
-                                builder: (context1,logPro,_) {
-                                  return  logPro.registerLoad
-                                      ?  Center(child: CircularProgressIndicator(color: clFFFFFF)) :
-                                  PrimaryButton_Widget(
-                                      text: 'Register',
-                                      fontSize: font16,
-                                      height: height/15.6,
-                                      width:width,
-                                      onPressed: (){
-                                        if(logPro.registerLoad){
-                                          return;
-                                        }
-                                        if (formKey.currentState!.validate()) {
-                                          logPro.otpController.clear();
-                                          logPro.registerCustomer(context);
-                                        }
-            
-                                      });
-                                }
-                              ),
-            
-                          sizedBoxHT25,
-                          Center(child: Text_Widget(text: 'Already have an account?', fontSize: font14,color: whiteFFFF,)),
-                          Center(child: TextButton(onPressed: (){}, child: InkWell(
-                            onTap: () {
-                              callNext(Getotpscreen(), context);
-                            },
-                              child: Text_Widget(text: 'Sign In',fontSize: font16,fontweight: wt500,color: blue8ED0,)))),
-                          sizedBoxHT25,
-            
-            
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          )
-          ,
-        ));
+                        ),
+        );
   }
 }
+class _FieldLabel extends StatelessWidget {
+  final String label;
+  final bool required;
+
+  const _FieldLabel({required this.label, this.required = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: label,
+            style: GoogleFonts.poppins(
+              fontSize: font14,
+              fontWeight: wt400,
+              color: Color(0xff6D6D6D),
+            ),
+          ),
+          if (required)
+            TextSpan(
+              text: ' *',
+              style: GoogleFonts.poppins(
+                fontSize: font14,
+                fontWeight: wt400,
+                color: Colors.red,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OutlinedTextField extends StatelessWidget {
+  final TextEditingController? controller;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final String? Function(String?)? validator;
+  final ValueChanged<String>? onChanged;
+  final String? hintText;
+
+  const _OutlinedTextField({
+    this.controller,
+    this.keyboardType,
+    this.inputFormatters,
+    this.validator,
+    this.onChanged,
+    this.hintText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType ?? TextInputType.text,
+      inputFormatters: inputFormatters,
+      validator: validator,
+      onChanged: onChanged,
+      style: GoogleFonts.poppins(
+        fontSize: font14,
+        color: black0000,
+        fontWeight: wt400,
+      ),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: GoogleFonts.poppins(
+          fontSize: font14,
+          color: grey9B9B,
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        filled: true,
+        fillColor: whiteFFFF,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Color(0xffE7E7E7), width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Color(0xffE7E7E7), width: 1.2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1.2),
+        ),
+      ),
+    );
+  }
+}
+
+class _OutlinedDropdown extends StatelessWidget {
+  final String? value;
+  final List<DropdownMenuItem<String>> items;
+  final String? Function(String?)? validator;
+  final ValueChanged<String?> onChanged;
+
+  const _OutlinedDropdown({
+    this.value,
+    required this.items,
+    this.validator,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      value: value,
+      items: items,
+      validator: validator,
+      onChanged: onChanged,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: black0000),
+      style: GoogleFonts.poppins(
+        fontSize: font14,
+        color: black0000,
+        fontWeight: wt400,
+      ),
+      decoration: InputDecoration(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        filled: true,
+        fillColor: whiteFFFF,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Color(0xffE7E7E7), width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Color(0xffE7E7E7), width: 1.2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1.2),
+        ),
+      ),
+    );
+  }
+}
+
 class CustomTextFormField_Widget extends StatelessWidget {
   final TextEditingController? controller;
   // final String hintText;

@@ -518,10 +518,6 @@ class StaffListPage extends StatelessWidget {
                 ],
               ),
             ),
-
-
-
-
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -699,6 +695,7 @@ class StaffListPage extends StatelessWidget {
                                       staffRegion: adminPro.detailsPageRegion,
                                       staffRoute: staff.staffRoute.join(", "),
                                       staffImage: staff.staffImage,
+                                      staffSection: staff.section,
                                     ),
                                     context);
                               });
