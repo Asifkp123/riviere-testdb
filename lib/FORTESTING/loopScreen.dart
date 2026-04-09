@@ -1825,7 +1825,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      deleteLocationsByRegion("1743741803209000");
+                      deleteCouponsByRegion("1739871714485000");
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
                       // deleteExcelCustomers();
@@ -2151,27 +2151,101 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
 
 }
 
-Future<void> deleteLocationsByRegion(String regionId) async {
+Future<void> deleteCouponsByRegion(String regionId) async {
   try {
-    final querySnapshot = await FirebaseFirestore.instance
-        .collection('LOCATIONS')
-        .where('LOCATION_REGION_ID', isEqualTo: regionId)
+    final firestore = FirebaseFirestore.instance;
+
+    // Store unique coupon IDs
+    Set<String> couponIds = {};
+
+    // 1. Fetch staff based on region
+    final staffSnapshot = await firestore
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION_ID', isEqualTo: regionId)
         .get();
 
-    WriteBatch batch = FirebaseFirestore.instance.batch();
+    print("👥 Total staff found: ${staffSnapshot.docs.length}");
 
-    for (var doc in querySnapshot.docs) {
-      batch.delete(doc.reference);
+    // 2. Loop through each staff
+    for (var staffDoc in staffSnapshot.docs) {
+      final staffId = staffDoc.id;
+
+      print("➡️ Processing staff: $staffId");
+
+      // Fetch PRODUCTS under STOCKS/{staffId}
+      final productsSnapshot = await firestore
+          .collection('STOCKS')
+          .doc(staffId)
+          .collection('PRODUCTS')
+          .get();
+
+      WriteBatch batch = firestore.batch();
+      int batchCount = 0;
+
+      for (var productDoc in productsSnapshot.docs) {
+        final data = productDoc.data();
+
+        final couponId = data['COUPON_ID'];
+
+        // Check COUPON_ID not empty
+        if (couponId != null && couponId.toString().isNotEmpty) {
+          couponIds.add(couponId.toString());
+
+          batch.delete(productDoc.reference);
+          batchCount++;
+
+          // Firestore batch limit safety
+          if (batchCount >= 400) {
+            await batch.commit();
+            batch = firestore.batch();
+            batchCount = 0;
+          }
+        }
+      }
+
+      // Commit remaining deletes
+      if (batchCount > 0) {
+        await batch.commit();
+      }
+
+      print("🗑 Deleted products for staff: $staffId");
     }
 
-    await batch.commit();
+    print("🎯 Total unique coupons collected: ${couponIds.length}");
 
-    print("Batch deleted ${querySnapshot.docs.length} locations");
+    // 3. Delete from COUPONS using REGION_ID + COUPON_ID
+    WriteBatch couponBatch = firestore.batch();
+    int deleteCount = 0;
+
+    for (String couponId in couponIds) {
+      final querySnapshot = await firestore
+          .collection('COUPONS')
+          .where('COUPON_ID', isEqualTo: couponId)
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        couponBatch.delete(doc.reference);
+        deleteCount++;
+
+        if (deleteCount >= 400) {
+          await couponBatch.commit();
+          couponBatch = firestore.batch();
+          deleteCount = 0;
+        }
+      }
+    }
+
+    if (deleteCount > 0) {
+      await couponBatch.commit();
+    }
+
+    print("✅ Coupons deleted successfully for region: $regionId");
+
   } catch (e) {
-    print("Error deleting locations: $e");
+    print("❌ Error in deletion: $e");
   }
 }
-
 
 Future<void> deleteAllTransfersDirect(String passedRegionId) async {
   final firestore = FirebaseFirestore.instance;
