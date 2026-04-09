@@ -54,7 +54,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:printing/printing.dart';
-import 'package:firebase_database/firebase_database.dart' show FirebaseDatabase, DatabaseReference;
+import 'package:firebase_database/firebase_database.dart'
+    show FirebaseDatabase, DatabaseReference;
 
 import 'package:excel/excel.dart' as excelLib;
 
@@ -12594,8 +12595,7 @@ class AdminProvider with ChangeNotifier {
       /// ================= ✅ UPDATE BOTH LISTS =================
       routeDetailsList.removeWhere((route) => route.routeId == routeId);
 
-      filteradminViewRoutesList
-          .removeWhere((route) => route.routID == routeId);
+      filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
 
       notifyListeners();
 
@@ -12608,7 +12608,6 @@ class AdminProvider with ChangeNotifier {
       );
 
       print("✅ Route deleted successfully");
-
     } catch (e) {
       print("❌ Error deleting route: $e");
 
@@ -12623,6 +12622,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void editJobRollForAdmin(BuildContext context, String jobRollId) {
     db.collection("JOBROLLS").doc(jobRollId).get().then(
       (value) {
@@ -16683,7 +16683,7 @@ class AdminProvider with ChangeNotifier {
   ///fetch customer reports
   List<CustomerReportModel> customersReportList = [];
   List<CustomerReportModel> filterCustomersReportList = [];
-  int customersPageSize = 10;
+  int customersPageSize = 70;
   int customersCurrentPageIndex = 0;
   int customersTotalPages = 0;
   int customersDocCount = 0;
@@ -17705,7 +17705,7 @@ class AdminProvider with ChangeNotifier {
       TextEditingController();
   List<ShiftedCustomerReportModel> shiftedCustomerReportList = [];
   List<ShiftedCustomerReportModel> filterShiftedCustomerReportList = [];
-  int shiftedCustomerPageSize = 10;
+  int shiftedCustomerPageSize = 100;
   int shiftedCustomerCurrentPageIndex = 0;
   int shiftedCustomerTotalPages = 0;
   int shiftedCustomerDocCount = 0;
@@ -21505,8 +21505,8 @@ class AdminProvider with ChangeNotifier {
           "SERIAL_NUMBER": couponSeriesController.text.trim(),
           "SYMBOL": "AED",
           "UPDATED_TIME": DateTime.now(),
-
         };
+
         /// UPDATE COUPON
         await db
             .collection("COUPONS")
@@ -21536,7 +21536,7 @@ class AdminProvider with ChangeNotifier {
 
           final leafCount =
               int.tryParse(getWaterPriceController(regionId).text) ?? 0;
-              int.tryParse(getWaterPriceController(regionId).text) ?? 0;
+          int.tryParse(getWaterPriceController(regionId).text) ?? 0;
 
           final regionDocId = couponId;
 
@@ -21575,7 +21575,7 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      /// = = = = = = = = = = = = = = = = = REFRESH = = = = = = = = = = = = = = = 
+      /// = = = = = = = = = = = = = = = = = REFRESH = = = = = = = = = = = = = = =
       await fetchAdminCoupons(showLoader: false);
       clearCoupon();
     } catch (e) {
@@ -22412,7 +22412,7 @@ class AdminProvider with ChangeNotifier {
 
   // -------------------- Service Agreement Pagination --------------------
 
-  int serviceAgreementPageSize = 10;
+  int serviceAgreementPageSize = 100;
   int serviceAgreementCurrentPageIndex = 0;
   int serviceAgreementTotalPages = 0;
   int serviceAgreementDocCount = 0;
@@ -23699,7 +23699,7 @@ class AdminProvider with ChangeNotifier {
   int serviceRequestCurrentPageIndex = 0;
   DocumentSnapshot? serviceRequestLastDocument;
   int serviceRequestDocCount = 0;
-  final int serviceRequestPageSize = 10;
+  final int serviceRequestPageSize = 200;
 
   bool isLoadingServiceRequest = false;
 
@@ -24065,7 +24065,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  int complaintReportPageSize = 10;
+  int complaintReportPageSize = 100;
   int complaintReportCurrentPageIndex = 0;
   int complaintReportTotalPages = 0;
   int complaintReportDocCount = 0;
@@ -24557,7 +24557,7 @@ class AdminProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
-  int customerConsumptionReportPageSize = 30;
+  int customerConsumptionReportPageSize = 100;
   int customerConsumptionReportCurrentPageIndex = 0;
   int customerConsumptionReportTotalPages = 0;
   int customerConsumptionReportDocCount = 0;
@@ -25158,7 +25158,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  int depositReportPageSize = 10;
+  int depositReportPageSize = 100;
   int depositReportCurrentPageIndex = 0;
   int depositReportTotalPages = 0;
   int depositReportDocCount = 0;
@@ -26312,7 +26312,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///coupon issue report
-  int couponIssueReportPageSize = 30;
+  int couponIssueReportPageSize = 60;
 
   int couponIssueReportCurrentPageIndex = 0;
   int couponIssueReportTotalPages = 0;
@@ -27208,6 +27208,189 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // ─── Excel Download Variables ───
+  bool _isDownloadingAdminServiceRequestReport = false;
+  bool get isDownloadingAdminServiceRequestReport =>
+      _isDownloadingAdminServiceRequestReport;
+
+  Future<void> downloadAdminServiceRequestReportAsExcel() async {
+    try {
+      _isDownloadingAdminServiceRequestReport = true;
+      notifyListeners();
+
+      // 1. ---- Fetch ALL data from Algolia ----
+      List<SpareServiceRequestModel> allData = [];
+      int totalPages = 1;
+      int currentPage = 0;
+
+      do {
+        final results = await searchAllServiceRequestReport(
+          queryText: serviceRequestReportSearchQuery.text,
+          statusQuery: selectedServiceRequestStatus,
+          regionQuery: selectedServiceRequestRegion,
+          routeQuery: selectedServiceRequestRoute,
+          customerTypeQuery: selectedServiceRequestCategory,
+          saleTypeQuery: selectedServiceRequestSaleType,
+          fromDate: fromServiceRequestDate,
+          toDate: toServiceRequestDate,
+          page: currentPage,
+        );
+
+        allData.addAll(results);
+        totalPages = serviceRequestReportTotalPages;
+        currentPage++;
+      } while (currentPage < totalPages);
+
+      if (allData.isEmpty) {
+        print('⚠️ No data to export');
+        return;
+      }
+
+      // 2. ---- Initialize Excel ----
+      final excel = Excel.createExcel();
+      final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+      final Sheet sheet = excel[sheetName];
+      final fmt = DateFormat('dd/MM/yyyy');
+
+      // 3. ---- Define Styles ----
+      final CellStyle headerStyle = CellStyle(
+        bold: true,
+        fontSize: 11,
+        horizontalAlign: HorizontalAlign.Center,
+        verticalAlign: VerticalAlign.Center,
+      );
+
+      final CellStyle boldStyle = CellStyle(bold: true);
+
+      int currentRow = 0;
+
+      // 4. ---- Write Status/Filter Info above the Header ----
+      void writeInfoRow(String label, String? value) {
+        if (value != null &&
+            value.isNotEmpty &&
+            value != 'Region' &&
+            value != 'Route') {
+          var cell = sheet.cell(
+              CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow));
+          cell.value = '$label: $value';
+          cell.cellStyle = boldStyle;
+          currentRow++;
+        }
+      }
+
+      // Title
+      var titleCell = sheet.cell(
+          CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow));
+      // titleCell.value = 'ADMIN SERVICE REQUEST REPORT';
+      titleCell.cellStyle = headerStyle;
+      currentRow += 2;
+
+      // Filter Summaries
+      writeInfoRow('Status', selectedServiceRequestStatus);
+      writeInfoRow('Region', selectedServiceRequestRegion);
+      writeInfoRow('Route', selectedServiceRequestRoute);
+      if (fromServiceRequestDate != null && toServiceRequestDate != null) {
+        writeInfoRow('Date Range',
+            '${fmt.format(fromServiceRequestDate!)} - ${fmt.format(toServiceRequestDate!)}');
+      }
+
+      currentRow++;
+
+      // 5. ---- Headers ----
+      final headers = [
+        'Sl',
+        'Customer Name',
+        'Customer ID',
+        'Phone',
+        'Category',
+        'Building',
+        'Floor',
+        'Room',
+        'Region',
+        'Route',
+        'Sale Type',
+        'Serial Number',
+        'Complaint Title',
+        'Brief',
+        'Main Issue',
+        'Requested By',
+        'Spare Req Date',
+        'Created Date',
+        'Service Amount', // Added
+        'Amount Description',
+        'Spare Status',
+      ];
+
+      for (int col = 0; col < headers.length; col++) {
+        var cell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: col, rowIndex: currentRow));
+        cell.value = headers[col].toUpperCase();
+        cell.cellStyle = headerStyle;
+      }
+      currentRow++;
+
+      // 6. ---- Rows ----
+      for (int i = 0; i < allData.length; i++) {
+        final req = allData[i];
+
+        final rowData = [
+          (i + 1).toString(),
+          req.customerName,
+          req.customerId,
+          req.customerPhone,
+          req.customerCategory,
+          req.buildingName,
+          req.floor,
+          req.roomNumber,
+          req.region,
+          req.routeNumber,
+          req.saleType,
+          req.serialNumber,
+          req.complaintTitle,
+          req.complaintBrief,
+          req.mainIssue,
+          req.spareRequestedBy,
+          req.spareRequestDate != null ? fmt.format(req.spareRequestDate!) : '',
+          req.createdDate != null ? fmt.format(req.createdDate!) : '',
+          req.serviceAmount,
+          req.amountDescription,
+          req.spareStatus,
+        ];
+
+        for (int col = 0; col < rowData.length; col++) {
+          var cell = sheet.cell(CellIndex.indexByColumnRow(
+              columnIndex: col, rowIndex: currentRow));
+          cell.value = rowData[col]?.toString() ?? '';
+        }
+        currentRow++;
+      }
+
+      // 7. ---- Download ----
+      if (kIsWeb) {
+        final bytes = excel.encode();
+        if (bytes == null) return;
+
+        final blob = html.Blob([
+          Uint8List.fromList(bytes)
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final fileName =
+            'admin_service_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx';
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e, stack) {
+      print('❌ Excel Error: $e');
+    } finally {
+      _isDownloadingAdminServiceRequestReport = false;
+      notifyListeners();
+    }
+  }
+
   /// loop code
 
   final FirebaseDatabase mRootReference = FirebaseDatabase.instance;
@@ -27230,7 +27413,6 @@ class AdminProvider with ChangeNotifier {
       int deleteCount = 0;
 
       for (var routeDoc in routeQuery.docs) {
-
         // ✅ Use field OR doc.id (both same in your case)
         final routeId = routeDoc.data()['ROUTE_ID'] ?? routeDoc.id;
 
@@ -27245,11 +27427,9 @@ class AdminProvider with ChangeNotifier {
             .get();
 
         for (var stockDoc in stockQuery.docs) {
-
           // 🔹 Delete PRODUCTS
-          final products = await stockDoc.reference
-              .collection("PRODUCTS")
-              .get();
+          final products =
+              await stockDoc.reference.collection("PRODUCTS").get();
 
           for (var product in products.docs) {
             batch.delete(product.reference);
@@ -27283,9 +27463,262 @@ class AdminProvider with ChangeNotifier {
       }
 
       print("🎉 Route cleanup completed: $deleteCount deleted");
-
     } catch (e) {
       print("❌ Error deleting routes: $e");
+    }
+  }
+
+  List<ServiceRequestModel> _allFilteredServiceRequests = [];
+  bool _isDownloadingServiceReport = false;
+
+  bool get isDownloadingServiceReport => _isDownloadingServiceReport;
+
+  Future<void> fetchAllFilteredServiceRequestsForExcel() async {
+    try {
+      _isDownloadingServiceReport = true;
+      notifyListeners();
+
+      Query query = FirebaseFirestore.instance.collection('SERVICE_REQUEST');
+
+      // ---- Apply same filters ----
+      if (fromCustomerReportDate != null) {
+        final from = Timestamp.fromDate(fromCustomerReportDate!);
+        final to = Timestamp.fromDate(
+          toCustomerReportDate!.add(const Duration(days: 1)),
+        );
+        query = query
+            .where('PICKED_UP_TIMESTAMP', isGreaterThanOrEqualTo: from)
+            .where('PICKED_UP_TIMESTAMP', isLessThan: to);
+      }
+
+      if (selectedRegionForCustomerReport != null &&
+          selectedRegionForCustomerReport!.isNotEmpty &&
+          selectedRegionForCustomerReport != 'Region') {
+        query =
+            query.where('REGION', isEqualTo: selectedRegionForCustomerReport);
+      }
+
+      if (selectedRouteNoForReport != null &&
+          selectedRouteNoForReport!.isNotEmpty &&
+          selectedRouteNoForReport != 'Route') {
+        query =
+            query.where('ROUTE_NUMBER', isEqualTo: selectedRouteNoForReport);
+      }
+
+      if (selectedCustomerTypeForReport != null &&
+          selectedCustomerTypeForReport!.isNotEmpty &&
+          selectedCustomerTypeForReport != 'Customer Type') {
+        query = query.where('CUSTOMER_CATEGORY',
+            isEqualTo: selectedCustomerTypeForReport);
+      }
+
+      if (selectedComplaintTypeForReport != null &&
+          selectedComplaintTypeForReport!.isNotEmpty &&
+          selectedComplaintTypeForReport != 'Complaint Type') {
+        query = query.where('MAIN_ISSUE',
+            isEqualTo: selectedComplaintTypeForReport);
+      }
+
+      final queryText = serviceRequestSearchQuery.text.trim().toLowerCase();
+
+      final snapshot = await query.get();
+
+      _allFilteredServiceRequests = snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return ServiceRequestModel.fromMap(data);
+      }).where((req) {
+        if (queryText.isEmpty) return true;
+        return req.customerName.toLowerCase().contains(queryText) ||
+            req.customerId.toLowerCase().contains(queryText);
+      }).toList();
+    } catch (e) {
+      print('Error fetching all filtered service requests: $e');
+      _allFilteredServiceRequests = [];
+    } finally {
+      _isDownloadingServiceReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadFilteredServiceReportAsExceladmin() async {
+    try {
+      _isDownloadingServiceReport = true;
+      notifyListeners();
+
+      // 1. ---- Fetch Filtered Data ----
+      Query query = db
+          .collection("SERVICE_REQUEST")
+          .orderBy("CREATED_AT", descending: true);
+
+      if (selectedRegionForCustomerReport != null &&
+          selectedRegionForCustomerReport != "Region") {
+        query =
+            query.where("REGION", isEqualTo: selectedRegionForCustomerReport);
+      }
+      if (selectedRouteNoForReport != null &&
+          selectedRouteNoForReport != "Route") {
+        query =
+            query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
+      }
+      if (selectedCustomerTypeForReport != null &&
+          selectedCustomerTypeForReport.isNotEmpty &&
+          selectedCustomerTypeForReport != "Customer Type") {
+        query = query.where("CUSTOMER_CATEGORY",
+            isEqualTo: selectedCustomerTypeForReport);
+      }
+      if (selectedComplaintTypeForReport != null &&
+          selectedComplaintTypeForReport!.isNotEmpty) {
+        query = query.where("MAIN_ISSUE",
+            isEqualTo: selectedComplaintTypeForReport);
+      }
+      if (fromCustomerReportDate != null && toCustomerReportDate != null) {
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo:
+                    Timestamp.fromDate(fromCustomerReportDate!))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
+      }
+      if (serviceRequestSearchQuery.text.isNotEmpty) {
+        final keyword = serviceRequestSearchQuery.text.toLowerCase();
+        query = query.where('SEARCHABLE_FIELD', arrayContains: keyword);
+      }
+
+      final snapshot = await query.get();
+      print('✅ Total docs fetched for Excel: ${snapshot.docs.length}');
+
+      _allFilteredServiceRequests = snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return ServiceRequestModel.fromMap(data);
+      }).toList();
+
+      if (_allFilteredServiceRequests.isEmpty) {
+        print('⚠️ No data to export');
+        return;
+      }
+
+      // 2. ---- Initialize Excel ----
+      final excel = Excel.createExcel();
+      final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+      final Sheet sheet = excel[sheetName];
+      final fmt = DateFormat('dd/MM/yyyy');
+
+      // 3. ---- Header Style (Bold only) ----
+      final CellStyle headerStyle = CellStyle(
+        bold: true,
+        fontSize: 11,
+        horizontalAlign: HorizontalAlign.Center,
+        verticalAlign: VerticalAlign.Center,
+      );
+
+      // Normal Style for Data
+      final CellStyle dataStyle = CellStyle(
+        fontSize: 10,
+      );
+
+      int currentRow = 0;
+
+      // 4. ---- Header Names ----
+      final headers = [
+        'Sl',
+        'Product',
+        'Serial No',
+        'Product Type',
+        'Complaint',
+        'Complaint Brief',
+        'Customer Name',
+        'Customer ID',
+        'Region',
+        'Route',
+        'Salesman',
+        'Technician',
+        'Pickup Date',
+        'Pending Date',
+        'Postponed Date',
+        'Returned Date',
+        'Serviced Date',
+        'Damage Date',
+        'Damage Reason',
+        'Spare Parts',
+        'Service Amount'
+      ];
+
+      // 5. ---- Write Header Row with Bold Style ----
+      for (int col = 0; col < headers.length; col++) {
+        var cell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: col, rowIndex: currentRow));
+        cell.value = headers[col].toUpperCase(); // Capitalize for better look
+        cell.cellStyle = headerStyle;
+      }
+      currentRow++;
+
+      // 6. ---- Write Data Rows ----
+      for (int i = 0; i < _allFilteredServiceRequests.length; i++) {
+        final req = _allFilteredServiceRequests[i];
+
+        final spareParts = req.spareParts.isEmpty
+            ? '-'
+            : req.spareParts
+                .map((p) => '${p.productName} x${p.requestedQuantity}')
+                .join(' | ');
+
+        final rowData = [
+          (i + 1).toString(),
+          req.products['PRODUCT_NAME'] ?? '',
+          req.productSerialNumber ?? '',
+          req.products['SALE_TYPE'] ?? '',
+          req.complaint,
+          req.complaintBrief,
+          req.customerName,
+          req.customerId,
+          req.region,
+          req.route,
+          req.salesMan,
+          req.technicianName ?? '',
+          req.pickupDate != null ? fmt.format(req.pickupDate!) : '',
+          req.pendingDate != null ? fmt.format(req.pendingDate!) : '',
+          req.postponedDate != null ? fmt.format(req.postponedDate!) : '',
+          req.returnedDate != null ? fmt.format(req.returnedDate!) : '',
+          req.servicedDate != null ? fmt.format(req.servicedDate!) : '',
+          req.damageDate != null ? fmt.format(req.damageDate!) : '',
+          req.damageReason ?? '',
+          spareParts,
+          req.serviceAmount?.toString() ?? '0',
+        ];
+
+        for (int col = 0; col < rowData.length; col++) {
+          var cell = sheet.cell(CellIndex.indexByColumnRow(
+              columnIndex: col, rowIndex: currentRow));
+          cell.value = rowData[col];
+          cell.cellStyle = dataStyle; // Normal font for data
+        }
+        currentRow++;
+      }
+
+      // 7. ---- Download for Web ----
+      if (kIsWeb) {
+        final bytes = excel.encode();
+        if (bytes == null) return;
+
+        final blob = html.Blob([
+          Uint8List.fromList(bytes)
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        final fileName =
+            'service_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx';
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute('download', fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
+        print('✅ Excel download triggered: $fileName');
+      }
+    } catch (e, stack) {
+      print('❌ Excel Error: $e');
+    } finally {
+      _isDownloadingServiceReport = false;
+      notifyListeners();
     }
   }
 }

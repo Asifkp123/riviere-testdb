@@ -22,7 +22,6 @@ class ShiftlocCustomer extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteFFFF,
-
       body: SafeArea(
         child: Column(
           children: [
@@ -46,25 +45,30 @@ class ShiftlocCustomer extends StatelessWidget {
                   fontSize: width / 22.83,
                 ),
               ),
-              backgroundColor:Colors.grey.withOpacity(0.10),
+              backgroundColor: Colors.grey.withOpacity(0.10),
             ),
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
                   child: Column(
                     children: [
                       Container(
                         width: width,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          color: Colors.white, // Background color of the container
+                          color:
+                              Colors.white, // Background color of the container
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0x0F000000), // Equivalent to #0000000F
-                              offset: Offset(0, 0), // No horizontal or vertical offset
+                              color: const Color(
+                                  0x0F000000), // Equivalent to #0000000F
+                              offset: Offset(
+                                  0, 0), // No horizontal or vertical offset
                               blurRadius: 10, // Creates a 10px blur
-                              spreadRadius: 0.2, // Spreads the shadow outward by 0.2px
+                              spreadRadius:
+                                  0.2, // Spreads the shadow outward by 0.2px
                             ),
                           ],
                         ),
@@ -94,10 +98,11 @@ class ShiftlocCustomer extends StatelessWidget {
                                       BoxShadow(
                                         color: const Color(
                                             0x1A000000), // Equivalent to #0000001A
-                                        offset: Offset(
-                                            0, 0), // Horizontal and vertical offsets
+                                        offset: Offset(0,
+                                            0), // Horizontal and vertical offsets
                                         blurRadius: 0, // No blur
-                                        spreadRadius: 1, // Spread outward by 1px
+                                        spreadRadius:
+                                            1, // Spread outward by 1px
                                       ),
                                     ],
                                   ),
@@ -131,16 +136,18 @@ class ShiftlocCustomer extends StatelessWidget {
                       sizedBoxHT15,
                       Container(
                           width: width,
-                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            color: Colors.white, // Background color of the container
+                            color: Colors
+                                .white, // Background color of the container
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    const Color(0x1A000000), // Equivalent to #0000000F
-                                offset:
-                                    Offset(0, 0), // No horizontal or vertical offset
+                                color: const Color(
+                                    0x1A000000), // Equivalent to #0000000F
+                                offset: Offset(
+                                    0, 0), // No horizontal or vertical offset
                                 blurRadius: 10, // Creates a 10px blur
                                 spreadRadius:
                                     0.2, // Spreads the shadow outward by 0.2px
@@ -163,16 +170,18 @@ class ShiftlocCustomer extends StatelessWidget {
                       sizedBoxHT15,
                       Container(
                           width: width,
-                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            color: Colors.white, // Background color of the container
+                            color: Colors
+                                .white, // Background color of the container
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    const Color(0x1A000000), // Equivalent to #0000000F
-                                offset:
-                                    Offset(0, 0), // No horizontal or vertical offset
+                                color: const Color(
+                                    0x1A000000), // Equivalent to #0000000F
+                                offset: Offset(
+                                    0, 0), // No horizontal or vertical offset
                                 blurRadius: 10, // Creates a 10px blur
                                 spreadRadius:
                                     0.2, // Spreads the shadow outward by 0.2px
@@ -205,16 +214,18 @@ class ShiftlocCustomer extends StatelessWidget {
                       sizedBoxHT15,
                       Container(
                           width: width,
-                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            color: Colors.white, // Background color of the container
+                            color: Colors
+                                .white, // Background color of the container
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    const Color(0x1A000000), // Equivalent to #0000000F
-                                offset:
-                                    Offset(0, 0), // No horizontal or vertical offset
+                                color: const Color(
+                                    0x1A000000), // Equivalent to #0000000F
+                                offset: Offset(
+                                    0, 0), // No horizontal or vertical offset
                                 blurRadius: 10, // Creates a 10px blur
                                 spreadRadius:
                                     0.2, // Spreads the shadow outward by 0.2px
@@ -237,16 +248,18 @@ class ShiftlocCustomer extends StatelessWidget {
                       sizedBoxHT15,
                       Container(
                           width: width,
-                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            color: Colors.white, // Background color of the container
+                            color: Colors
+                                .white, // Background color of the container
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    const Color(0x1A000000), // Equivalent to #0000000F
-                                offset:
-                                    Offset(0, 0), // No horizontal or vertical offset
+                                color: const Color(
+                                    0x1A000000), // Equivalent to #0000000F
+                                offset: Offset(
+                                    0, 0), // No horizontal or vertical offset
                                 blurRadius: 10, // Creates a 10px blur
                                 spreadRadius:
                                     0.2, // Spreads the shadow outward by 0.2px
@@ -269,16 +282,18 @@ class ShiftlocCustomer extends StatelessWidget {
                       sizedBoxHT15,
                       Container(
                           width: width,
-                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            color: Colors.white, // Background color of the container
+                            color: Colors
+                                .white, // Background color of the container
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    const Color(0x1A000000), // Equivalent to #0000000F
-                                offset:
-                                    Offset(0, 0), // No horizontal or vertical offset
+                                color: const Color(
+                                    0x1A000000), // Equivalent to #0000000F
+                                offset: Offset(
+                                    0, 0), // No horizontal or vertical offset
                                 blurRadius: 10, // Creates a 10px blur
                                 spreadRadius:
                                     0.2, // Spreads the shadow outward by 0.2px
@@ -301,16 +316,18 @@ class ShiftlocCustomer extends StatelessWidget {
                       sizedBoxHT15,
                       Container(
                           width: width,
-                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            color: Colors.white, // Background color of the container
+                            color: Colors
+                                .white, // Background color of the container
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    const Color(0x1A000000), // Equivalent to #0000000F
-                                offset:
-                                    Offset(0, 0), // No horizontal or vertical offset
+                                color: const Color(
+                                    0x1A000000), // Equivalent to #0000000F
+                                offset: Offset(
+                                    0, 0), // No horizontal or vertical offset
                                 blurRadius: 10, // Creates a 10px blur
                                 spreadRadius:
                                     0.2, // Spreads the shadow outward by 0.2px
@@ -568,14 +585,21 @@ void alertloc(
               child: TextButton(
                 onPressed: () {
                   // back(context);
-                  callNext(BottomNavigationBarForSubscriberCustomer(customerId: '',registerType: '',customerName: '', buildingLocation: '',), context);
+                  callNext(
+                      BottomNavigationBarForSubscriberCustomer(
+                        customerId: '',
+                        registerType: '',
+                        customerName: '',
+                        buildingLocation: '',
+                      ),
+                      context);
                 },
                 child: Container(
                   width: width / 2,
                   padding: EdgeInsets.symmetric(vertical: 15),
                   decoration: BoxDecoration(
                       color: blue2C3F, borderRadius: BorderRadius.circular(50)),
-                  child: Row(
+                  child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text_Widget(
