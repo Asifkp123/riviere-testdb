@@ -475,7 +475,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                               if (userId != null && regionId != null) {
                                 cashierPro.selectedStaff = null;
                                 await cashierPro.fetchAllStaff(regionId);
-                                await cashierPro.fetchCoupons(regionId);
+                                await cashierPro.fetchCoupons(userId);
 
                                 callNext(
                                   CashierCouponTransferPage(
