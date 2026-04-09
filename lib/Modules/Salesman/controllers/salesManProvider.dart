@@ -14174,7 +14174,8 @@ print(focSelectedCountCT.text);
             ));
           }
         }
-
+print(couponsDataList.map((e) => e.couponName));
+        print("joooad");
         notifyListeners();
       }
     } catch (e) {
