@@ -538,6 +538,40 @@ class ServiceReportScreen extends StatelessWidget {
                                       }
                                     }),
                               ),
+                              Spacer(),
+                              Consumer<AdminProvider>(
+                                builder: (context, adPro, _) {
+                                  return InkWell(
+                                    onTap: adPro.isDownloadingServiceReport
+                                        ? null
+                                        : () => adPro
+                                            .downloadFilteredServiceReportAsExceladmin(),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12, horizontal: 12),
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(color: blue3F9D),
+                                      ),
+                                      child: adPro.isDownloadingServiceReport
+                                          ? const SizedBox(
+                                              height: 20,
+                                              width: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: blue3F9D,
+                                              ),
+                                            )
+                                          : Image.asset(
+                                              'assets/icons/excel.png',
+                                              scale: 4,
+                                              color: blue3F9D,
+                                            ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ],
                           );
                         }),
