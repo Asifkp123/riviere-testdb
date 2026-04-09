@@ -13743,7 +13743,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> addSerialNumbertoLocalList(
-      String serialNumber, ProductModel product) async {
+      String serialNumber, ProductModel product)
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -14097,6 +14098,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () async {
+                            print("OK clicked with serial: ${serialNumberController.text}");
                             if (serialNumberController.text.isNotEmpty) {
                               await addSerialNumbertoLocalList(
                                   serialNumberController.text,

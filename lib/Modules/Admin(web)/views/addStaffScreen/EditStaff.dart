@@ -738,7 +738,76 @@ class StaffEditPage extends StatelessWidget {
                             //   ),
                             // ),
                             SizedBox(width: 16),
-                            Expanded(child: SizedBox()),
+                            Consumer<AdminProvider>(
+                                builder: (context, staffValue, child) {
+                                  if (!staffValue.showSectionDropdown) return const Expanded(child: SizedBox());
+                                  return Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: 'Route Section ',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey[600],
+                                                  ),
+                                                ),
+                                                const TextSpan(
+                                                  text: '*',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.red,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Container(
+                                          height: 59,
+                                          width: double.infinity,
+                                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                                          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                          child: DropdownButtonHideUnderline(
+                                            child: DropdownButton<String>(
+                                              value: staffValue.selectedSection.isNotEmpty
+                                                  ? staffValue.selectedSection
+                                                  : null,
+                                              hint: const Text("Select Section",
+                                                  style: TextStyle(color: Colors.black)),
+                                              items: staffValue.sectionOptions.map((section) {
+                                                return DropdownMenuItem<String>(
+                                                  value: section,
+                                                  child: Text(section,
+                                                      style: const TextStyle(
+                                                          fontSize: 16, color: Colors.black)),
+                                                );
+                                              }).toList(),
+                                              onChanged: (value) {
+                                                staffValue.updateSection(value!);
+                                              },
+                                              icon: const Icon(
+                                                  Icons.keyboard_arrow_down_outlined,
+                                                  color: Colors.black),
+                                              isExpanded: true,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                            ),
                           ],
                         ),
                         SizedBox(height: 24),
