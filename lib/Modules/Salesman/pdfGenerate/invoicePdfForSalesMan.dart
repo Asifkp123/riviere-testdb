@@ -10431,7 +10431,8 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
       double totalAmount,
       String agreementType) {
     List<List<String>> tableData = [];
-
+    print("Agreement Type in Table: $agreementType");
+    bool hasStandByProduct = agreementData.products.values.any((item) => item.productStatus == "Stand By");
 
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
@@ -10498,19 +10499,6 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
         '0.00',
       ]);
     }
-    // for (var item in agreementData.products.values) {
-    //   if (item.productCategory == "Accessories" && item.plans == "Facility") {
-    //     tableData.add([
-    //       item.productName,
-    //       item.plans ?? "",
-    //       agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
-    //       item.quantity.toString(),
-    //       agreementType == "Lost"
-    //           ? (item.price * item.quantity).toStringAsFixed(2)
-    //           : '0.0',
-    //     ]);
-    //   }
-    // }
     for (var item in agreementData.products.values) {
       if (item.productCategory == "Pet Bottles") {
         // tableData.add([
@@ -10560,6 +10548,18 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
                 : '0.0',
           ]);
         }
+      }
+    }
+    for (var item in agreementData.products.values) {
+      if (item.productStatus == "Stand By"&&agreementType == "Return") {
+        tableData.add([
+          item.productName,
+          item.plans ?? "",
+          '0',
+          item.quantity.toString(),
+          '0.00',
+        ]);
+
       }
     }
     if (agreementType == "Lost") {
@@ -10685,6 +10685,23 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
                 ),
               ],
             )),
+        if (agreementType == "Extra" && hasStandByProduct)
+          pw.TableRow(
+            decoration: const pw.BoxDecoration(color: PdfColors.white),
+            children: [
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(5),
+                child: pw.Text(
+                  'Stand By',
+                  style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
+                ),
+              ),
+              pw.SizedBox(),
+              pw.SizedBox(),
+              pw.SizedBox(),
+              pw.SizedBox(),
+            ],
+          ),
         // Total Row
         pw.TableRow(
           decoration: const pw.BoxDecoration(color: PdfColors.white),
