@@ -408,7 +408,7 @@ class ReportsProvider with ChangeNotifier {
     appId: 'Z1LKBOALVV',
     apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
   );
-  int couponCustomerPageSize = 10;
+  int couponCustomerPageSize = 100;
   int couponCustomerCurrentPageIndex = 0;
   int couponCustomerTotalPages = 0;
   int couponCustomerDocCount = 0;
@@ -1520,7 +1520,7 @@ class ReportsProvider with ChangeNotifier {
   }
 
   ///coupon redemption report
-  int couponRedemptionReportPageSize = 30;
+  int couponRedemptionReportPageSize = 50;
 
   int couponRedemptionReportCurrentPageIndex = 0;
   int couponRedemptionReportTotalPages = 0;
