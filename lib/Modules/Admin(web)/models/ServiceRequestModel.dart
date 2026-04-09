@@ -24,7 +24,7 @@ class SpareServiceRequestModel {
   final String spareRequestedBy;
   final String spareRequestedById;
   final String saleType;
-  final String serialNumber; // Changed back to final to maintain immutability pattern
+  final String serialNumber; 
   final String servicePhoto;
   final String serviceRequestId;
   final String image;
@@ -32,6 +32,10 @@ class SpareServiceRequestModel {
   final DateTime? createdDate;
   final DateTime? spareRequestDate;
   final int createdDateMillis;
+  
+  // New Fields Added
+  final String serviceAmount;
+  final String amountDescription;
 
   SpareServiceRequestModel({
     required this.enquiryId,
@@ -65,13 +69,16 @@ class SpareServiceRequestModel {
     required this.createdDate,
     required this.spareRequestDate,
     required this.createdDateMillis,
+    required this.serviceAmount,      // Added
+    required this.amountDescription,  // Added
   });
 
-  /// Logic to "update" the model by creating a new instance with changed values.
   SpareServiceRequestModel copyWith({
     String? spareStatus,
     String? requestStatus,
     String? serialNumber,
+    String? serviceAmount,
+    String? amountDescription,
   }) {
     return SpareServiceRequestModel(
       enquiryId: enquiryId,
@@ -105,6 +112,8 @@ class SpareServiceRequestModel {
       createdDate: createdDate,
       spareRequestDate: spareRequestDate,
       createdDateMillis: createdDateMillis,
+      serviceAmount: serviceAmount ?? this.serviceAmount,
+      amountDescription: amountDescription ?? this.amountDescription,
     );
   }
 
@@ -155,6 +164,8 @@ class SpareServiceRequestModel {
       createdDate: toDate(map['CREATED_DATE']),
       spareRequestDate: toDate(map['SPARE_REQUEST_DATE']),
       createdDateMillis: map['CREATED_DATE_MILLIS'] ?? 0,
+      serviceAmount: toStr(map['SERVICE_AMOUNT']),      // Mapping Added
+      amountDescription: toStr(map['AMOUNT_DESCRIPTION']), // Mapping Added
     );
   }
 }

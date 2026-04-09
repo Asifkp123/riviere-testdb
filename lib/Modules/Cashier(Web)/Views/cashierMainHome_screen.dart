@@ -169,7 +169,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                 ),
               ],
             )
-
           ],
         ),
         body: SingleChildScrollView(
@@ -476,7 +475,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                               if (userId != null && regionId != null) {
                                 cashierPro.selectedStaff = null;
                                 await cashierPro.fetchAllStaff(regionId);
-                                await cashierPro.fetchCoupons(regionId);
+                                await cashierPro.fetchCoupons(userId);
 
                                 callNext(
                                   CashierCouponTransferPage(
@@ -870,7 +869,6 @@ class CashierMainHomeScreen extends StatelessWidget {
       ),
     );
   }
-
 }
 
 void showProfileDialog2(BuildContext context, String name, String phone) {

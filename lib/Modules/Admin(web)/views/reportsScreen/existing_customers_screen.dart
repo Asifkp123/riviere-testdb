@@ -104,17 +104,15 @@ class ExistingCustomersScreen extends StatelessWidget {
 
           sizedBoxHT10,
           Expanded(
-            child: SingleChildScrollView(
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: clFFFFFF,
-
-                ),
-                child: Consumer<AdminProvider>(
-                  builder: (context1, adminPro, child) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+            child: Container(
+              decoration: const BoxDecoration(
+                color: clFFFFFF,
+              ),
+              child: Consumer<AdminProvider>(
+                builder: (context1, adminPro, child) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 16),
@@ -518,17 +516,16 @@ class ExistingCustomersScreen extends StatelessWidget {
                             },
                           ),
                         ),
-                        sizedBoxHT16,
-                        _buildDataTable(headingsForCustomerConsumption,
-                            convertCustomerReportToRows(adminPro.filterCustomersReportList), context),
-
+                        Expanded(
+                          child: _buildDataTable(headingsForCustomerConsumption,
+                              convertCustomerReportToRows(adminPro.filterCustomersReportList), context),
+                        ),
                       ],
                     );
                   },
                 ),
               ),
             ),
-          ),
           Consumer<AdminProvider>(builder: (context, va, child) {
             return Padding(
                 padding: const EdgeInsets.all(16),
@@ -557,63 +554,116 @@ class ExistingCustomersScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(20.0),
             child: Text(
-                'No Data Found!',
-                style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+              'No Data Found!',
+              style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600, fontSize: 14)
             ),
           ),
         ),
       );
     }
 
-    return SizedBox(
+    final List<double> colWidths = [
+      50,  // SL
+      120, // Region
+      100, // Route
+      150, // Customer Type
+      200, // Customer Name
+      120, // Customer ID
+      130, // Phone Number
+      120, // Service Day
+      100, // DSR Bottles
+      80,  // Foc
+      80,  // M-Foc
+      250, // Address
+      150, // Building Name
+      120, // Building Number
+      80,  // Floor
+      100, // Room Number
+      160, // Sales Executive
+      120, // Active Date
+      180, // Deposit Gallon Bottle
+      180, // Facility Gallon Bottle
+      230, // Facility Hot & Cool Dispenser
+    ];
+
+    double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    return Container(
       width: double.infinity,
+      color: Colors.white,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14),
-                dataTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                ...columns.map((column) => DataColumn(
-                  label: Text(
-                      column,
-                      style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
                   ),
-                )),
-              ],
-              rows: List.generate(
-                rows.length,
-                    (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? clFFFFFF : whiteF7F7,
-                  ),
-                  cells: [
-                    ...rows[index].map((cell) => DataCell(Text(
-                        cell,
-                        style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15)
-                    ))),
-                  ],
+                ),
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                        ),
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600, fontSize: 14),
+                      ),
+                    );
+                  }),
                 ),
               ),
-            ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: rows.length,
+                  itemExtent: 70, // Fixed extent for massive optimization, avoids measuring all texts 
+                  itemBuilder: (context, index) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: index.isEven ? clFFFFFF : whiteF7F7,
+                        border: const Border(
+                          bottom: BorderSide(color: Colors.white, width: 1.5),
+                        ),
+                      ),
+                      child: Row(
+                        children: List.generate(columns.length, (colIndex) {
+                          return Container(
+                            width: colWidths[colIndex] + 20,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                right: const BorderSide(color: Colors.white, width: 1.5),
+                                left: colIndex == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                              ),
+                            ),
+                            alignment: Alignment.centerLeft,
+                            child: SingleChildScrollView(
+                              child: Text(
+                                rows[index][colIndex],
+                                style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400, fontSize: 15),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),

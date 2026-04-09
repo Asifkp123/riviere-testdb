@@ -37,295 +37,324 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
     'Remark',
   ];
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: clFFFFFF,
-      body:Consumer3<ReportsProvider,DashboardScreenProviderForAdmin,AdminProvider>(
-          builder: (context34,adminPro,sidebarProvider,value,child) {
-          return Column(crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                alignment: Alignment.centerLeft,
-                padding:
-                const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: cl000000.withValues(alpha: 0.12),
-                      spreadRadius: 0,
-                      blurRadius: 15,
-                      offset: const Offset(1, 4),
-                    ),
-                  ],
+      body: Consumer3<ReportsProvider, DashboardScreenProviderForAdmin,
+              AdminProvider>(
+          builder: (context34, adminPro, sidebarProvider, value, child) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: cl000000.withValues(alpha: 0.12),
+                    spreadRadius: 0,
+                    blurRadius: 15,
+                    offset: const Offset(1, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  sidebarProvider.isReportSidebarVisible == false
+                      ? Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            color: whiteF4F5,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Center(
+                            child: InkWell(
+                                onTap: () {
+                                  sidebarProvider
+                                      .toggleReportSidebarVisibility();
+                                },
+                                child: Image.asset(
+                                  'assets/arrow-right-double.png',
+                                  scale: 4,
+                                )),
+                          ),
+                        )
+                      : const SizedBox(),
+                  sizedBoxWT16,
+                  Text_Widget(
+                    text: "Company Adjustment Report",
+                    fontSize: 22,
+                    fontweight: wt500,
+                  ),
+                ],
+              ),
+            ),
+            sizedBoxHT10,
+            Expanded(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: clFFFFFF,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.start,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    sidebarProvider.isReportSidebarVisible == false
-                        ? Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        color: whiteF4F5,
-                        borderRadius: BorderRadius.circular(10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 16),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            alignment: WrapAlignment.start,
+                            crossAxisAlignment: WrapCrossAlignment.end,
+                            children: [
+                              CustomSearchField(
+                                width: sidebarProvider.isReportSidebarVisible
+                                    ? 300
+                                    : 400,
+                                controller:
+                                    adminPro.missingAdjustSearchController,
+                                hintText: 'Search Here',
+                              ),
+                              CustomFilterButton(
+                                text: adminPro.fromDate != null
+                                    ? DateFormat('dd/MM/yyyy')
+                                        .format(adminPro.fromDate!)
+                                    : "From Date",
+                                onTap: () => adminPro.selectFromDate(context),
+                                trailingIcon: Icons.calendar_month,
+                                iconColor: const Color(0xff545454),
+                                width: !sidebarProvider.isReportSidebarVisible
+                                    ? 160
+                                    : 140,
+                              ),
+                              CustomFilterButton(
+                                text: adminPro.toDate != null
+                                    ? DateFormat('dd/MM/yyyy')
+                                        .format(adminPro.toDate!)
+                                    : "To Date",
+                                onTap: () => adminPro.selectToDate(context),
+                                trailingIcon: Icons.calendar_month,
+                                iconColor: const Color(0xff545454),
+                                width: !sidebarProvider.isReportSidebarVisible
+                                    ? 140
+                                    : 120,
+                              ),
+                              CustomDropdownButton(
+                                options: value.regionListForRepost,
+                                initialValue:
+                                    value.selectedRegionForCustomerReport,
+                                hintText: "Region",
+                                width: !sidebarProvider.isReportSidebarVisible
+                                    ? 160
+                                    : 130,
+                                onSelected: (String val) =>
+                                    value.onRegionNewEnquiryChanged(val),
+                              ),
+                              CustomDropdownButton(
+                                width: 120,
+                                initialValue: adminPro.selectedRouteNoForReport,
+                                onChanged: (v) => adminPro
+                                    .setSelectedRouteForMissingReport(v),
+                                hintText: "Route",
+                                options: value.getRoutesByRegion(context,
+                                    value.selectedRegionForCustomerReport),
+                                onSelected: (String? selection) {
+                                  if (selection != null) {
+                                    adminPro.setSelectedRouteForMissingReport(
+                                        selection);
+                                  }
+                                },
+                              ),
+                              CustomDropdownButton(
+                                width: 180,
+                                options: [
+                                  'Product',
+                                  'All',
+                                  'Pet Bottles',
+                                  'Five Gallon',
+                                  'Hot & Cool Dispenser',
+                                  'Bottle Rack',
+                                  'Manual Pump',
+                                  'Tissue',
+                                  'Mini Water Dispenser'
+                                ],
+                                onSelected: (String? selection) {
+                                  adminPro.setSelectedProduct(selection!);
+                                },
+                                initialValue: adminPro.selectProduct,
+                                hintText: 'Product',
+                              ),
+                              ...['Approved', 'Rejected'].map((filter) {
+                                final isSelected =
+                                    adminPro.selectedMissingAdjustFilter ==
+                                        filter;
+
+                                return InkWell(
+                                  onTap: () {
+                                    adminPro
+                                        .setSelectedMissingAdjustFilter(filter);
+                                    adminPro.fetchInitialMissingAdjustment(
+                                        routeQuery:
+                                            adminPro.selectedRouteNoForReport,
+                                        regionQuery: value
+                                            .selectedRegionForCustomerReport,
+                                        quantity:
+                                            adminPro.quantityController.text,
+                                        productCategory: adminPro.selectProduct,
+                                        status: adminPro
+                                            .selectedMissingAdjustFilter,
+                                        staff: value.selectedValueforreport,
+                                        toDate: adminPro.toDate,
+                                        fromDate: adminPro.fromDate,
+                                        queryText: adminPro
+                                            .missingAdjustSearchController
+                                            .text);
+                                  },
+                                  child: Container(
+                                    height: 50,
+                                    width: 206,
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? blue8ED0 : whiteF5F5,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      filter,
+                                      style: GoogleFonts.poppins(
+                                        color:
+                                            isSelected ? clFFFFFF : black1111,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                              Container(
+                                width: 130,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(25.79),
+                                  color: clFFFFFF,
+                                  border: Border.all(
+                                      width: 0.86, color: Color(0xff9b9b9b)),
+                                ),
+                                child: TextField(
+                                  style: GoogleFonts.poppins(
+                                    fontWeight: FontWeight.w400,
+                                    color: const Color(0xff111111),
+                                    fontSize: 12.04,
+                                  ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly
+                                  ],
+                                  maxLength: 6,
+                                  controller: adminPro.quantityController,
+                                  decoration: InputDecoration(
+                                    fillColor: Colors.white,
+                                    filled: true,
+                                    hintText: 'Quantity',
+                                    counterText: '',
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(30.0),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                  ),
+                                  keyboardType: TextInputType.phone,
+                                ),
+                              ),
+                              SizedBox(
+                                width: 180,
+                                child: CustomAutocompleteReportExample(
+                                  initialValue: value.selectedValueforreport,
+                                ),
+                              ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SearchButton(
+                                      onTap: () => adminPro
+                                          .fetchInitialMissingAdjustment(
+                                              routeQuery: adminPro
+                                                  .selectedRouteNoForReport,
+                                              regionQuery: value
+                                                  .selectedRegionForCustomerReport,
+                                              quantity: adminPro
+                                                  .quantityController.text,
+                                              productCategory:
+                                                  adminPro.selectProduct,
+                                              status: adminPro
+                                                  .selectedMissingAdjustFilter,
+                                              staff:
+                                                  value.selectedValueforreport,
+                                              toDate: adminPro.toDate,
+                                              fromDate: adminPro.fromDate,
+                                              queryText: adminPro
+                                                  .missingAdjustSearchController
+                                                  .text)),
+                                  sizedBoxWT12,
+                                  RefreshButton(onTap: () {
+                                    adminPro
+                                        .refreshMissingAdjustmentReport(value);
+                                  }),
+                                  sizedBoxWT12,
+                                  ExcelDownloadButton(onTap: () {
+                                    adminPro
+                                        .downloadFilteredMissingAdjustmentAsExcelWeb(
+                                            adminPro
+                                                .filterMissingAdjustmentList,
+                                            adminPro.fromDate,
+                                            adminPro.toDate);
+                                  }),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
                       ),
-                      child: Center(
-                        child: InkWell(
-                            onTap: () {
-                              sidebarProvider
-                                  .toggleReportSidebarVisibility();
-                            },
-                            child: Image.asset(
-                              'assets/arrow-right-double.png',
-                              scale: 4,
-                            )),
-                      ),
-                    )
-                        : const SizedBox(),
-                    sizedBoxWT16,
-                    Text_Widget(
-                      text:  "Company Adjustment Report",
-                      fontSize: 22,
-                      fontweight: wt500,
+                    ),
+                    Expanded(
+                      child: _buildDataTable(
+                          columnsForMissingAdjustment,
+                          convertMissingAdjustmentReportToRows(
+                            adminPro,
+                            adminPro.filterMissingAdjustmentList,
+                            currentPageIndex:
+                                adminPro.missingAdjustmentCurrentPageIndex,
+                          ),
+                          context),
                     ),
                   ],
                 ),
               ),
-              sizedBoxHT10,
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Container(
-            decoration: const BoxDecoration(
-            color: clFFFFFF,
             ),
-
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-
-              children: [
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 16),
-                  child:LayoutBuilder(
-                    builder: (context, constraints) {
-                      return Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        alignment: WrapAlignment.start,
-                        crossAxisAlignment: WrapCrossAlignment.end,
-                        children: [
-                          CustomSearchField(
-
-                            width: sidebarProvider.isReportSidebarVisible?300:400,
-
-                            controller: adminPro.missingAdjustSearchController,
-                            hintText: 'Search Here',
-
+            Consumer<ReportsProvider>(builder: (context, va, child) {
+              return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: va.isLoadingCouponCustomer
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            color: blue0DED,
+                            // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
                           ),
-                          CustomFilterButton(
-
-                            text: adminPro.fromDate != null
-                                ? DateFormat('dd/MM/yyyy').format(adminPro.fromDate!)
-                                : "From Date",
-                            onTap: () => adminPro.selectFromDate(context),
-                            trailingIcon: Icons.calendar_month,
-                            iconColor: const Color(0xff545454),
-                            width: !sidebarProvider.isReportSidebarVisible?160:140,
-                          ),
-                          CustomFilterButton(
-                            text: adminPro.toDate != null
-                                ? DateFormat('dd/MM/yyyy').format(adminPro.toDate!)
-                                : "To Date",
-                            onTap: () => adminPro.selectToDate(context),
-                            trailingIcon: Icons.calendar_month,
-                            iconColor: const Color(0xff545454),
-                            width:!sidebarProvider.isReportSidebarVisible?140: 120,
-                          ),
-                          CustomDropdownButton(
-                            options: value.regionListForRepost,
-                            initialValue: value.selectedRegionForCustomerReport,
-                            hintText: "Region",
-                            width: !sidebarProvider.isReportSidebarVisible?160:130,
-                            onSelected: (String val) =>
-                                value.onRegionNewEnquiryChanged(val),
-                          ),
-                          CustomDropdownButton(
-                            width: 120,
-                            initialValue: adminPro.selectedRouteNoForReport,
-
-                            onChanged: (v) =>
-                                adminPro.setSelectedRouteForMissingReport(v),
-                            hintText: "Route",
-                            options: value.getRoutesByRegion(
-                                context, value.selectedRegionForCustomerReport),
-                            onSelected: (String? selection) {
-                              if (selection != null) {
-                                adminPro.setSelectedRouteForMissingReport(selection);
-                              }
-                            },
-                          ),
-                          CustomDropdownButton(
-                            width: 180,
-                            options: [
-                              'Product',
-                              'All',
-                              'Pet Bottles',
-                              'Five Gallon',
-                              'Hot & Cool Dispenser',
-                              'Bottle Rack',
-                              'Manual Pump',
-                              'Tissue',
-                              'Mini Water Dispenser'
-                            ],
-                            onSelected: (String? selection) {
-                              adminPro.setSelectedProduct(selection!);
-                            },
-                            initialValue: adminPro.selectProduct,
-                            hintText: 'Product',
-                          ),
-                          ...['Approved', 'Rejected'].map((filter) {
-                            final isSelected = adminPro.selectedMissingAdjustFilter == filter;
-
-                            return InkWell(
-                              onTap: () {
-                                adminPro.setSelectedMissingAdjustFilter(filter);
-                                adminPro.fetchInitialMissingAdjustment(
-                                    routeQuery: adminPro.selectedRouteNoForReport,
-                                    regionQuery: value.selectedRegionForCustomerReport,
-                                    quantity: adminPro.quantityController.text,
-                                    productCategory:  adminPro.selectProduct,
-                                    status: adminPro.selectedMissingAdjustFilter,
-                                    staff: value.selectedValueforreport,
-                                    toDate: adminPro.toDate,
-                                    fromDate: adminPro.fromDate,
-                                    queryText: adminPro.missingAdjustSearchController.text
-                                );
-                              },
-                              child: Container(
-                                height:50,
-                                width: 206,
-                                decoration: BoxDecoration(
-                                  color: isSelected?blue8ED0:whiteF5F5,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  filter,
-                                  style: GoogleFonts.poppins(
-                                    color:isSelected?clFFFFFF:black1111,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-
-                          Container(
-                            width: 130,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(25.79),
-                              color: clFFFFFF,
-                              border: Border.all(width: 0.86, color: Color(0xff9b9b9b)),
-                            ),
-                            child: TextField(
-
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.w400,
-                                color: const Color(0xff111111),
-                                fontSize: 12.04,
-                              ),
-                              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                              maxLength: 6,
-                              controller: adminPro.quantityController,
-                              decoration: InputDecoration(
-                                fillColor: Colors.white,
-                                filled: true,
-                                hintText: 'Quantity',
-                                counterText: '',
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(30.0),
-                                  borderSide: BorderSide.none,
-                                ),
-                              ),
-                              keyboardType: TextInputType.phone,
-                            ),
-                          ),
-                          SizedBox(
-                            width: 180,
-                            child: CustomAutocompleteReportExample(
-                              initialValue: value.selectedValueforreport,
-                            ),
-                          ),
-
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SearchButton(
-                                  onTap: () => adminPro.fetchInitialMissingAdjustment(
-                                routeQuery: adminPro.selectedRouteNoForReport,
-                                regionQuery: value.selectedRegionForCustomerReport,
-                                quantity: adminPro.quantityController.text,
-                                productCategory:  adminPro.selectProduct,
-                                status: adminPro.selectedMissingAdjustFilter,
-                                staff: value.selectedValueforreport,
-                                toDate: adminPro.toDate,
-                                fromDate: adminPro.fromDate,
-                                queryText: adminPro.missingAdjustSearchController.text
-                              )),
-                              sizedBoxWT12,
-                              RefreshButton(onTap: () {
-                                adminPro.refreshMissingAdjustmentReport(value);
-                              }),
-                              sizedBoxWT12,
-                              ExcelDownloadButton(onTap: () {
-                                adminPro.downloadFilteredMissingAdjustmentAsExcelWeb(adminPro.filterMissingAdjustmentList, adminPro.fromDate, adminPro.toDate);
-                              }),
-                            ],
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-
-
-                ),
-
-                _buildDataTable(columnsForMissingAdjustment,
-                    convertMissingAdjustmentReportToRows(adminPro,adminPro.filterMissingAdjustmentList,currentPageIndex:adminPro.missingAdjustmentCurrentPageIndex,), context),
-              ],
-            ),
-
-                  ),
-                ),
-              ),
-              Consumer<ReportsProvider>(builder: (context, va, child) {
-                return Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: va.isLoadingCouponCustomer
-                        ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        color: blue0DED,
-                        // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                      ),
-                    )
-                        : PaginationMissingWidget());
-              }),
-
-            ],
-          );
-        }
-      ),
+                        )
+                      : PaginationMissingWidget());
+            }),
+          ],
+        );
+      }),
     );
   }
+
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
     if (rows.isEmpty) {
@@ -337,105 +366,163 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
             child: Text(
               'No Data Found!',
               style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14),
+                  color: black1111, fontWeight: FontWeight.w600, fontSize: 14),
             ),
           ),
         ),
       );
     }
 
-    String? lastSerial;
-    bool useAlternateColor = false;
+    final List<double> colWidths = [];
+    for (var col in columns) {
+      if (col == 'SL')
+        colWidths.add(50);
+      else if (col == 'Region')
+        colWidths.add(120);
+      else if (col == 'Route')
+        colWidths.add(100);
+      else if (col.contains('Date'))
+        colWidths.add(160);
+      else if (col == 'Staff Name')
+        colWidths.add(160);
+      else if (col == 'Product')
+        colWidths.add(200);
+      else if (col == 'Quantity')
+        colWidths.add(100);
+      else if (col == 'Amount')
+        colWidths.add(120);
+      else if (col == 'Status')
+        colWidths.add(120);
+      else if (col == 'Remark')
+        colWidths.add(200);
+      else
+        colWidths.add(150);
+    }
 
-    return SizedBox(
+    double totalWidth =
+        colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    return Container(
       width: double.infinity,
+      color: Colors.white,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14),
-                dataTextStyle: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w400,
-                    fontSize: 15),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                ...columns.map(
-                      (column) => DataColumn(
-                    label: Text(
-                      column,
-                      style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14),
-                    ),
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
                   ),
                 ),
-              ],
-              rows: List.generate(rows.length, (index) {
-                final serialNo = rows[index][0].trim();
-
-                // Toggle color only when serial changes AND serial is not empty
-                if (serialNo.isNotEmpty && serialNo != lastSerial) {
-                  useAlternateColor = !useAlternateColor;
-                  lastSerial = serialNo;
-                }
-
-                final rowColor =
-                useAlternateColor ? clFFFFFF : whiteF7F7;
-
-                return DataRow(
-                  color: WidgetStateProperty.all(rowColor),
-                  cells: [
-                    ...rows[index].map(
-                          (cell) => DataCell(
-                        Text(
-                          cell,
-                          style: GoogleFonts.poppins(
-                              color: black1111,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15),
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right:
+                              const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0
+                              ? const BorderSide(
+                                  color: Colors.white, width: 1.5)
+                              : BorderSide.none,
                         ),
                       ),
-                    ),
-                  ],
-                );
-              }),
-            ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: GoogleFonts.poppins(
+                            color: black1111,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: rows.length,
+                  itemExtent: 52,
+                  itemBuilder: (context, index) {
+                    final serialNo =
+                        rows[index].isNotEmpty ? rows[index][0].trim() : '';
+
+                    // For alternate colors based on grouping, calculate color up to this index
+                    // A simple optimization is tracking alternate color by counting unique serials up to this index
+                    bool useAlternateColor = false;
+                    String? lastSerial;
+                    for (int i = 0; i <= index; i++) {
+                      final s = rows[i].isNotEmpty ? rows[i][0].trim() : '';
+                      if (s.isNotEmpty && s != lastSerial) {
+                        useAlternateColor = !useAlternateColor;
+                        lastSerial = s;
+                      }
+                    }
+
+                    final rowColor = useAlternateColor ? clFFFFFF : whiteF7F7;
+
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: rowColor,
+                        border: const Border(
+                          bottom: BorderSide(color: Colors.white, width: 1.5),
+                        ),
+                      ),
+                      child: Row(
+                        children: List.generate(rows[index].length, (colIndex) {
+                          return Container(
+                            width: colWidths[colIndex] + 20,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                right: const BorderSide(
+                                    color: Colors.white, width: 1.5),
+                                left: colIndex == 0
+                                    ? const BorderSide(
+                                        color: Colors.white, width: 1.5)
+                                    : BorderSide.none,
+                              ),
+                            ),
+                            alignment: Alignment.centerLeft,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Text(
+                                rows[index][colIndex],
+                                style: GoogleFonts.poppins(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 15),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-
   List<List<String>> convertMissingAdjustmentReportToRows(
-      ReportsProvider value,
-      List<MissingAdjustmentModel> reports, {
-        required int currentPageIndex,
-      }) {
+    ReportsProvider value,
+    List<MissingAdjustmentModel> reports, {
+    required int currentPageIndex,
+  }) {
     List<List<String>> rows = [];
 
     for (var report in reports) {
@@ -462,16 +549,16 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
 
       for (var product in report.otherProducts) {
         rows.add([
-          isFirstRow ? report.serialNo.toString():"" ,
-          isFirstRow ? report.regionName:"",
-          isFirstRow ? routeNumbers:"",
-          isFirstRow ? dateTime:"",
-          isFirstRow ?report.addedByName:"",
+          isFirstRow ? report.serialNo.toString() : "",
+          isFirstRow ? report.regionName : "",
+          isFirstRow ? routeNumbers : "",
+          isFirstRow ? dateTime : "",
+          isFirstRow ? report.addedByName : "",
           product.productName,
           product.quantity.toString(),
           (product.price * product.quantity).toStringAsFixed(2),
-          isFirstRow ?report.status:"",
-          isFirstRow ?report.remark:"",
+          isFirstRow ? report.status : "",
+          isFirstRow ? report.remark : "",
         ]);
 
         isFirstRow = false;
@@ -480,12 +567,6 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
 
     return rows;
   }
-
-
-
-
-
-
 }
 
 class PaginationMissingWidget extends StatelessWidget {
@@ -493,8 +574,8 @@ class PaginationMissingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<AdminProvider,ReportsProvider>(
-      builder: (context345, provider,reportsPro, child) {
+    return Consumer2<AdminProvider, ReportsProvider>(
+      builder: (context345, provider, reportsPro, child) {
         return FirestorePaginationWidget(
           totalDocCount: reportsPro.missingAdjustmentDocCount,
           pageSize: reportsPro.missingAdjustmentPageSize,
@@ -503,48 +584,44 @@ class PaginationMissingWidget extends StatelessWidget {
           callType: '',
           onPageSelected: (pageIndex, callType) {
             reportsPro.fetchMissingAdjustmentAtPage(
-                pageIndex,
+              pageIndex,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: reportsPro.missingAdjustSearchController.text,
               fromDate: reportsPro.fromDate,
               toDate: reportsPro.toDate,
               routeQuery: reportsPro.selectedRouteNoForReport,
               quantity: reportsPro.quantityController.text,
-              productCategory:  reportsPro.selectProduct,
+              productCategory: reportsPro.selectProduct,
               status: reportsPro.selectedMissingAdjustFilter,
               staff: provider.selectedValueforreport,
-
-
             );
           },
           onPreviousPage: () {
             reportsPro.fetchMissingAdjustmentAtPage(
-                reportsPro.missingAdjustmentCurrentPageIndex - 1,
-                regionQuery: provider.selectedRegionForCustomerReport,
-                queryText: reportsPro.missingAdjustSearchController.text,
-                fromDate: reportsPro.fromDate,
-                toDate: reportsPro.toDate,
-                routeQuery: reportsPro.selectedRouteNoForReport,
+              reportsPro.missingAdjustmentCurrentPageIndex - 1,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: reportsPro.missingAdjustSearchController.text,
+              fromDate: reportsPro.fromDate,
+              toDate: reportsPro.toDate,
+              routeQuery: reportsPro.selectedRouteNoForReport,
               quantity: reportsPro.quantityController.text,
-              productCategory:  reportsPro.selectProduct,
+              productCategory: reportsPro.selectProduct,
               status: reportsPro.selectedMissingAdjustFilter,
               staff: provider.selectedValueforreport,
-
             );
           },
           onNextPage: (callType) {
             reportsPro.fetchMissingAdjustmentAtPage(
-                reportsPro.missingAdjustmentCurrentPageIndex + 1,
-                regionQuery: provider.selectedRegionForCustomerReport,
-                queryText: reportsPro.missingAdjustSearchController.text,
-                fromDate: reportsPro.fromDate,
-                toDate: reportsPro.toDate,
-                routeQuery: reportsPro.selectedRouteNoForReport,
+              reportsPro.missingAdjustmentCurrentPageIndex + 1,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              queryText: reportsPro.missingAdjustSearchController.text,
+              fromDate: reportsPro.fromDate,
+              toDate: reportsPro.toDate,
+              routeQuery: reportsPro.selectedRouteNoForReport,
               quantity: reportsPro.quantityController.text,
-              productCategory:  reportsPro.selectProduct,
+              productCategory: reportsPro.selectProduct,
               status: reportsPro.selectedMissingAdjustFilter,
               staff: provider.selectedValueforreport,
-
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

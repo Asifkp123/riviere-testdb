@@ -28,6 +28,7 @@ import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
 import '../../../../../Admin(web)/widgets/sideBar.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen.dart';
 import '../../../Login Screen/getOtpScreen.dart';
 import '../../../Login Screen/otpScreen.dart';
 import '../../../SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
@@ -662,8 +663,7 @@ LoginProvider(){
       String userId,
       String userName
       ) async {
-    print(pin);
-    print("pin");
+    final custPro = Provider.of<CustomerProvider>(context, listen: false);
 
     otpLoader = true;
     notifyListeners();
@@ -704,7 +704,6 @@ LoginProvider(){
           //   ),
           //   context,
           // );
-
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               backgroundColor: MaterialColors.Colors.green,
@@ -1083,15 +1082,33 @@ LoginProvider(){
               custPro.fetchPetBottlesAndAccessories();
               custPro.fetchWaterPriceByRegion();
               custPro.fetchAllCartProducts();
-              custPro.fetchFiveGallon();
+              await custPro.fetchFiveGallon();
+              custPro.fetchCartProducts();
               custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (context) =>
-                    BottomNavigationBarForSubscriberCustomer(customerId: custId, registerType: registerType, customerName: name,buildingLocation:buildingLocation,),
-                ),
-                    (route) => false,
-              );
+              if(custPro.isFromToSubscribe == true) {
+                custPro.isNewUnregisteredCustomer = true;
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) =>
+                      SubscribeDetailsScreen(
+                        item: custPro.productFiveGallonList.first,),
+                  ),
+                      (route) => false,
+                );
+              }
+              else {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) =>
+                      BottomNavigationBarForSubscriberCustomer(
+                        customerId: custId,
+                        registerType: registerType,
+                        customerName: name,
+                        buildingLocation: buildingLocation,),
+                  ),
+                      (route) => false,
+                );
+              }
             // }
           }
         }

@@ -1211,14 +1211,14 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
                                                 color: whiteFFFF,
                                               ),
 
-                                              child: Image.asset(
-                                                getSyncCouponImage(coupon.name),
-                                                errorBuilder: (context, error, stackTrace) {
-                                                  return Image.asset(
-                                                    'assets/coupen_Img.png',
-                                                    fit: BoxFit.cover,
-                                                  );
-                                                },
+                                              child: Image.network(
+                                                coupon.image,
+                                                // errorBuilder: (context, error, stackTrace) {
+                                                //   return Image.asset(
+                                                //     'assets/coupen_Img.png',
+                                                //     fit: BoxFit.cover,
+                                                //   );
+                                                // },
                                               ),
                                             ),
 
