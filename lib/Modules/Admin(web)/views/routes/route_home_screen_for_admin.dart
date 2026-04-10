@@ -593,14 +593,16 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
         );
       }
 
-      return ListView.separated(
+      return ListView.builder(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        itemCount:value.filteradminViewRoutesList.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemCount: value.filteradminViewRoutesList.length,
+        cacheExtent: 3000,
         itemBuilder: (context, index) {
           final routeData = value.filteradminViewRoutesList[index];
 
-          return InkWell(
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: InkWell(
             // onTap: () async {
             //   provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo, firstDate, endDate);
             //   provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
@@ -752,6 +754,7 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
                   _buildStaffRow('Sales Executive', routeData.salesExecutiveList),
                 ],
               ),
+            ),
             ),
           );
         },

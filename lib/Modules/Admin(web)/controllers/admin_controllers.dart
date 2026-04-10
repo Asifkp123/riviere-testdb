@@ -2183,8 +2183,7 @@ class AdminProvider with ChangeNotifier {
   bool isAddingRegion = false;
 
   Future<void> addRegionsForAdmin(
-      BuildContext context, String from, String oldId)
-  async {
+      BuildContext context, String from, String oldId) async {
     try {
       isAddingRegion = true;
 
@@ -2310,7 +2309,6 @@ class AdminProvider with ChangeNotifier {
               "MINIMUM_STOCK": 0,
               "TOTAL_STOCK": 0,
             }, SetOptions(merge: true));
-
           }
         }
       } catch (e) {
@@ -4799,9 +4797,8 @@ class AdminProvider with ChangeNotifier {
         "Salesman",
         "Driver"
             "Store Operator",
-            "Cashier",
-
-            "Head Cashier",
+        "Cashier",
+        "Head Cashier",
         "Finance Manager",
         "Service Technician",
         "Sales Manager",
@@ -4812,8 +4809,6 @@ class AdminProvider with ChangeNotifier {
         "General Manager",
         "Customer Care",
         "Admin"
-
-
       };
 
       //
@@ -5775,7 +5770,7 @@ class AdminProvider with ChangeNotifier {
 
   int get totalStaffDocCount => _totalStaffDocCount;
   int staffDocCount = 0;
-  final int staffPageSize = 10;
+  final int staffPageSize = 100;
 
   /// new functionality
   // Add these properties to your class
@@ -14464,7 +14459,7 @@ class AdminProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
-  int phoneOrderPageSize = 10;
+  int phoneOrderPageSize = 100;
   int phoneOrderCurrentPageIndex = 0;
   int phoneOrderTotalPages = 0;
   int phoneOrderDocCount = 0;
@@ -15340,7 +15335,7 @@ class AdminProvider with ChangeNotifier {
   int _totalRouteDocCount = 0;
   int get totalRouteDocCount => _totalRouteDocCount;
   int routeDocCount = 0;
-  final int routePageSize = 20;
+  final int routePageSize = 100;
 
   void setCurrentPageIndex(int index) {
     routeCurrentPageIndex = index;
@@ -16722,7 +16717,7 @@ class AdminProvider with ChangeNotifier {
   ///fetch customer reports
   List<CustomerReportModel> customersReportList = [];
   List<CustomerReportModel> filterCustomersReportList = [];
-  int customersPageSize = 70;
+  int customersPageSize = 100;
   int customersCurrentPageIndex = 0;
   int customersTotalPages = 0;
   int customersDocCount = 0;
