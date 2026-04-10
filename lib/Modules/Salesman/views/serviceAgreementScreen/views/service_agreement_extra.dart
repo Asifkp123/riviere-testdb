@@ -19,6 +19,7 @@ import '../../../controllers/salesManProvider.dart';
 
     @override
     Widget build(BuildContext context) {
+      print("adsssssssssssssssssssssssssss");
       var height = MediaQuery.of(context).size.height;
       var width = MediaQuery.of(context).size.width;
       return Padding(
@@ -94,6 +95,13 @@ import '../../../controllers/salesManProvider.dart';
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context58, index) {
                     var item = filteredItems[index];
+                    print("Filtered items count: ${filteredItems.length}");
+                    for (var item in filteredItems) {
+                      print("Item: ${item.agreementType} - has 5gal: ${item.fiveGallonBottle.deposit != 0}");
+                    }print(item.productStatus);
+                    bool showStandByLabel =
+                        item.agreementType.toUpperCase() == "EXTRA" &&
+                            (item.productStatus ?? "").toString().trim() == "Stand By";
                     return InkWell(
                       onTap: () {
                         // provider.toggleExtra(index);
@@ -122,6 +130,20 @@ import '../../../controllers/salesManProvider.dart';
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (showStandByLabel)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: "Stand By ..",
+                                      fontSize: font12h,
+                                      fontweight: FontWeight.bold,
+                                      color: Colors.orange.shade900,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             item.fiveGallonBottle.deposit!=0?
                             Row(
 

@@ -30,6 +30,7 @@ class ServiceAgreementModelForSalesman {
   String trn;
   Map<String, dynamic>? lostProductsNotGiven;
   Map<String, dynamic>? petBottleProducts;
+  String? productStatus;
   ServiceAgreementModelForSalesman({
     required this.agreementId,
     required this.billId,
@@ -60,6 +61,7 @@ class ServiceAgreementModelForSalesman {
     required this.trn,
     this.lostProductsNotGiven,
     this.petBottleProducts,
+    this.productStatus,
   }) : fiveGallonBottle = fiveGallonBottle ??
       FiveGallonBottleModel(
         deposit: 0,
@@ -114,6 +116,7 @@ class ServiceAgreementModelForSalesman {
       trn: order.trnNumber,
       lostProductsNotGiven: null,
       petBottleProducts: order.petBottleProducts,
+      productStatus: null,
     );
   }
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
@@ -181,6 +184,7 @@ class ServiceAgreementModelForSalesman {
       trn: map["TRN_NUMBER"]??'',
       lostProductsNotGiven: map["LOST_PRODUCTS_NOT_GIVEN"] as Map<String, dynamic>?,
       petBottleProducts: map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?,
+      productStatus: map['PRODUCT_STATUS']?.toString(),
     );
   }
 
@@ -214,6 +218,7 @@ class ServiceAgreementModelForSalesman {
       "FOC_BOTTLES": focBottles,
       if (lostProductsNotGiven != null) "LOST_PRODUCTS_NOT_GIVEN": lostProductsNotGiven,
       if (petBottleProducts != null) "PET_BOTTLE_PRODUCTS": petBottleProducts,
+      if (productStatus != null) "PRODUCT_STATUS": productStatus,
     };
   }
 }
@@ -230,7 +235,7 @@ class AgreementProductModel {
   final String? plans;
   final String? productCategory;
   final int lostQuantity;
-
+  final String productStatus;
   AgreementProductModel({
     required this.agreementType,
     required this.billId,
@@ -243,6 +248,7 @@ class AgreementProductModel {
     this.plans,
     this.productCategory,
     this.lostQuantity = 0,
+    this.productStatus = "Stand By",
   });
 
   factory AgreementProductModel.fromMap(Map<String, dynamic> map) {
@@ -260,6 +266,7 @@ class AgreementProductModel {
       plans: map['PLAN']??"",
       productCategory: map['CATEGORY']??"",
       lostQuantity: map['LOST_QUANTITY'] ?? 0,
+      productStatus: map['PRODUCT_STATUS'] ?? "Stand By",
     );
   }
 
@@ -276,7 +283,7 @@ class AgreementProductModel {
       'PLAN': plans,
       'CATEGORY': productCategory,
       'LOST_QUANTITY': lostQuantity,
-
+      'PRODUCT_STATUS': productStatus,
     };
   }
 }

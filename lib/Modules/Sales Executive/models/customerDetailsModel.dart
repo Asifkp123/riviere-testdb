@@ -1091,7 +1091,7 @@ class ProductsModel {
   String focApprovalStatus;
   final int salesQty;
   final int facilityQty;
-
+  String productStatus;
   ProductsModel({
     required this.productId,
     required this.productName,
@@ -1109,6 +1109,7 @@ class ProductsModel {
     this.focApprovalStatus = '',
     this.salesQty = 0,
     this.facilityQty = 0,
+    this.productStatus = '',
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -1129,6 +1130,7 @@ class ProductsModel {
       salesQty: (map['SALE_QUANTITY'] ?? 0).toInt(),
       facilityQty: (map['FACILITY_QUANTITY'] ?? 0).toInt(),
       originalPrice: (map['ORIGINAL_PRICE'] as num? ?? 0).toDouble(),
+      productStatus: map['PRODUCT_STATUS'] as String? ?? '',
     );
   }
 
