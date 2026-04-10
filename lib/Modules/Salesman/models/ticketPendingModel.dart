@@ -25,6 +25,7 @@ class TicketModelSm {
   final String buildingNumber;
   final String complaintBrief;
   final String enquiryId;
+  List<Map<String, dynamic>>? orderedProducts;
 
 
   String? addedBy;
@@ -65,6 +66,7 @@ class TicketModelSm {
   String? shiftedBuildingId;
   String? assignedRegion;
   String? assignedRegionId;
+  String? fromCustomer;
 
 
   TicketModelSm({
@@ -132,6 +134,8 @@ class TicketModelSm {
     this.shiftedBuildingId,
     this.assignedRegion,
     this.assignedRegionId,
+    this.orderedProducts,
+    this.fromCustomer,
 
 
   });
@@ -218,8 +222,21 @@ class TicketModelSm {
       shiftedBuildingId: map['SHIFTED_BUILDING_ID']?.toString(),
       assignedRegion: map['ASSIGNED_REGION']?.toString(),
       assignedRegionId: map['ASSIGNED_REGION_ID']?.toString(),
-
+      orderedProducts: (map['ORDERED_PRODUCTS'] as Map<String, dynamic>?)?.entries.map((e) {
+        final product = Map<String, dynamic>.from(e.value as Map);
+        return {
+          'id': e.key,
+          'category': product['CATEGORY']?.toString() ?? '',
+          'image': product['IMAGE']?.toString() ?? '',
+          'name': product['NAME']?.toString() ?? '',
+          'price': (product['PRICE'] is num) ? (product['PRICE'] as num).toDouble() : double.tryParse(product['PRICE']?.toString() ?? '0') ?? 0.0,
+          'quantity': (product['QUANTITY'] is int) ? product['QUANTITY'] : int.tryParse(product['QUANTITY']?.toString() ?? '0') ?? 0,
+          'totalPrice': (product['TOTAL_PRICE'] is num) ? (product['TOTAL_PRICE'] as num).toDouble() : double.tryParse(product['TOTAL_PRICE']?.toString() ?? '0') ?? 0.0,
+        };
+      }).toList(),
+        fromCustomer : map['FROM_CUSTOMER'] ??'',
     );
+
   }
   Map<String, dynamic> toMap() {
     return {
@@ -280,6 +297,18 @@ class TicketModelSm {
       'SHIFTED_BUILDING_ID': shiftedBuildingId,
       'ASSIGNED_REGION': assignedRegion,
       'ASSIGNED_REGION_ID': assignedRegionId,
+      if (orderedProducts != null)
+        'ORDERED_PRODUCTS': {
+          for (var product in orderedProducts!)
+            product['id'].toString(): {
+              'CATEGORY': product['category'],
+              'IMAGE': product['image'],
+              'NAME': product['name'],
+              'PRICE': product['price'],
+              'QUANTITY': product['quantity'],
+              'TOTAL_PRICE': product['totalPrice'],
+            }
+        },
     };
   }
 }

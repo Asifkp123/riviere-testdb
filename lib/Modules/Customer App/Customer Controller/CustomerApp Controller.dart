@@ -3098,6 +3098,7 @@ class CustomerProvider extends ChangeNotifier {
 
     // if(fromWhere=="NEW"){
     enquiryMap["CREATED_AT"] = now;
+    enquiryMap["FROM_CUSTOMER"] = 'YES';
     enquiryMap["ENQUIRY_DATE"] = now;
     enquiryMap["ENQUIRY_STATUS"] = "SAVED";
     enquiryMap["FOLLOWUP_STATUS"] = "NOT_VIEWED";

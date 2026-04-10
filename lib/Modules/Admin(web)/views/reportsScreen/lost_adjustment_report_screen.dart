@@ -88,7 +88,7 @@ class LostAdjustmentReportScreen extends StatelessWidget {
 
           /// 🔹 BODY
           Expanded(
-            child: SingleChildScrollView(
+            child: Container(
               child: Consumer2<ReportsProvider, AdminProvider>(
                 builder: (context, adminPro, adPro, _) {
                   return Column(
@@ -240,13 +240,15 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                       sizedBoxHT16,
 
                       /// 🔸 TABLE
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _buildDataTable(
-                          headings,
-                          _convertToRows(
-                              adminPro.filteredLostAdjustmentReportList),
-                          context,
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: _buildDataTable(
+                            headings,
+                            _convertToRows(
+                                adminPro.filteredLostAdjustmentReportList),
+                            context,
+                          ),
                         ),
                       ),
                     ],
@@ -332,6 +334,23 @@ class LostAdjustmentReportScreen extends StatelessWidget {
     return finalRows;
   }
 
+  Widget _buildCell(double width, int index, Widget child) {
+    return Container(
+      width: width + 20,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          right: const BorderSide(color: Colors.white, width: 1.5),
+          left: index == 0
+              ? const BorderSide(color: Colors.white, width: 1.5)
+              : BorderSide.none,
+        ),
+      ),
+      alignment: Alignment.centerLeft,
+      child: child,
+    );
+  }
+
   /// 🔹 TABLE UI
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
@@ -354,79 +373,108 @@ class LostAdjustmentReportScreen extends StatelessWidget {
       );
     }
 
-    return SizedBox(
+    final List<double> colWidths = [];
+    for (var col in columns) {
+      if (col == 'SL') colWidths.add(60);
+      else if (col == 'Date & Time') colWidths.add(200);
+      else if (col == 'Region') colWidths.add(120);
+      else if (col == 'Route') colWidths.add(100);
+      else if (col == 'Staff Type') colWidths.add(150);
+      else if (col == 'Staff Name') colWidths.add(150);
+      else if (col == 'Customer Name') colWidths.add(200);
+      else if (col == 'Customer ID') colWidths.add(120);
+      else if (col == 'Phone Number') colWidths.add(150);
+      else if (col == 'Product') colWidths.add(200);
+      else if (col == 'Quantity') colWidths.add(100);
+      else colWidths.add(150);
+    }
+    double totalWidth =
+        colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    return Container(
       width: double.infinity,
+      color: Colors.white,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: MediaQuery.of(context).size.width - 32,
-          ),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
+                  ),
                 ),
-                dataTextStyle: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 15,
-                ),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: columns
-                  .map(
-                    (column) => DataColumn(
-                      label: Text(
-                        column,
-                        style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: const BorderSide(
+                              color: Colors.white, width: 1.5),
+                          left: index == 0
+                              ? const BorderSide(color: Colors.white, width: 1.5)
+                              : BorderSide.none,
                         ),
                       ),
-                    ),
-                  )
-                  .toList(),
-              rows: List.generate(
-                rows.length,
-                (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? clFFFFFF : whiteF7F7,
-                  ),
-                  cells: rows[index]
-                      .map(
-                        (cell) => DataCell(
-                          Text(
-                            cell,
-                            style: GoogleFonts.poppins(
-                              color: black1111,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15,
-                            ),
-                            softWrap: true,
-                          ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: GoogleFonts.poppins(
+                          color: black1111,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
-                      )
-                      .toList(),
+                      ),
+                    );
+                  }),
                 ),
               ),
-            ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: rows.length,
+                  itemBuilder: (context, index) {
+                    final rowColor = index.isEven ? clFFFFFF : whiteF7F7;
+
+                    return IntrinsicHeight(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: rowColor,
+                          border: const Border(
+                            bottom: BorderSide(color: Colors.white, width: 1.5),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children:
+                              List.generate(rows[index].length, (cellIndex) {
+                            return _buildCell(
+                              colWidths[cellIndex],
+                              cellIndex,
+                              Text(
+                                rows[index][cellIndex],
+                                style: GoogleFonts.poppins(
+                                  color: black1111,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),

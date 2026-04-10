@@ -32,224 +32,197 @@ class CouponPageGuestApp extends StatelessWidget {
         child: Column(
           children: [
             AppBar(
+              elevation: 0,
               scrolledUnderElevation: 0,
-              leading: from =='home'?SizedBox():IconButton(
-                onPressed: () {
-                  back(context);
-                },
-                icon: const Icon(
-                  Icons.arrow_back_ios,
-                  size: 18,
-                ),
+              backgroundColor: Colors.white,
+              leading: from == 'home'
+                  ? const SizedBox()
+                  : IconButton(
+                onPressed: () => back(context),
+                icon: const Icon(Icons.arrow_back_ios, size: 20, color: Colors.black),
               ),
-              centerTitle: true,
+              titleSpacing: 0,
               title: Text(
                 'Coupons',
                 style: GoogleFonts.poppins(
                   color: Colors.black,
-                  fontWeight: wt500,
-                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 19,
                 ),
               ),
-              backgroundColor: Colors.grey.withOpacity(0.10),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    const SizedBox(
-                      height: 20,
-                    ),
-                    Center(
-                      child: Text(
-                        "Using coupons, you will be able to pay and receive \n"
-                        "      our products at the lowest possible price.",
-                        style: GoogleFonts.poppins(
-                            fontWeight: wt300,
-                            fontSize: width / 28.56,
-                            color: Colors.black),
-                      ),
-                    ),
+              child: Consumer<CustomerProvider>(
+                builder: (context, custPro, _) {
+                  if (custPro.couponListLoader) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                    Consumer<CustomerProvider>(
-                        builder: (context,custPro,_) {
-                        return  custPro.couponListLoader?const CircularProgressIndicator():
-                        custPro.couponsDataList.isEmpty?const Text("No Coupons Available"):Stack(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              height: 450,
-                              // color: Colors.red,
-                              child: ListView(
-                                      scrollDirection: Axis.horizontal,
-                                      children: List.generate(custPro.couponsDataList.length, (subIndex) {
-                                        var item = custPro.couponsDataList[subIndex];
-                                        return InkWell(
-                                          onTap: () {
-                                            if(custPro.similarCouponLoader){
-                                              return;
-                                            }
-                                            custPro.fetchSimilarCoupons(item.couponId);
-                                            callNext(BestOfferScreenForCoupons(couponData: item,), context);
-                                          },
-                                          highlightColor: Colors.transparent,
-                                          splashColor: Colors.transparent,
-                                          child: Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              // Main Card Container with Shadow
-                                              FittedBox(
-                                                child: Container(margin: const EdgeInsets.all(5),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white,
-                                                    borderRadius: BorderRadius.circular(28),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.black.withOpacity(0.10),
-                                                        spreadRadius: 0,
-                                                        blurRadius: 7,
-                                                        offset: const Offset(0, 5),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  child: Column(
-                                                    mainAxisAlignment: MainAxisAlignment.start,
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    children: [
-                                                      // Gradient Container
-                                                      Container(
-                                                        width: width / 1.50,
-                                                        height: height / 3.50,
-                                                        decoration: BoxDecoration(
-                                                          gradient: LinearGradient(
-                                                            colors: [
-                                                              const Color(0xFFE0F7FA),
-                                                              Colors.blue.withOpacity(0.44),
-                                                            ],
-                                                            begin: Alignment.centerLeft,
-                                                            end: Alignment.centerRight,
-                                                          ),
-                                                          borderRadius: const BorderRadius.only(
-                                                            topLeft: Radius.circular(28),
-                                                            topRight: Radius.circular(28),
-                                                          ),
-                                                        ),
-                                                        child: ClipRRect(
-                                                          borderRadius: const BorderRadius.only(
-                                                            topLeft: Radius.circular(28),
-                                                            topRight: Radius.circular(28),
-                                                          ),
-                                                          child: Image.asset(
-                                                            "assets/watterbackground.png",
-                                                            fit: BoxFit.fill,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      // Spacer for the overlapped image
-                                                      const SizedBox(height: 20),
-                                                      Padding(
-                                                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 15),
-                                                        child: Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          mainAxisAlignment: MainAxisAlignment.start,
-                                                          children: [
-                                                            Text(
-                                                              "Buy ${item.numberOfBottles.toString()} Five Gallon Bottle",
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 14,
-                                                                fontWeight: FontWeight.w400,
-                                                              ),
-                                                            ),
-                                                            SizedBox(height: height / 130.78),
-                                                            Container(
-                                                              padding: const EdgeInsets.symmetric(horizontal:8),
-                                                              decoration: BoxDecoration(
-                                                                borderRadius: BorderRadius.circular(34),
-                                                                color: Colors.red.withOpacity(0.15),
-                                                              ),
-                                                              child: Center(
-                                                                child: Text(
-                                                                  "Add-Ons",
-                                                                  style: GoogleFonts.poppins(
-                                                                    fontSize: 12,
-                                                                    color: const Color(0xffD64700).withOpacity(1),
-                                                                    fontWeight: wt400,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                            SizedBox(height: height / 130.78),
-                                                            Text(
-                                                              "10 FIVE GALLON +",
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 15,
-                                                                fontWeight: FontWeight.w400,
-                                                              ),
-                                                            ),
-                                                            const SizedBox(height: 2),
-                                                            Text(
-                                                              "COOLER FREE",
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 15,
-                                                                fontWeight: FontWeight.w400,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                              // Overlapping Bottle Group Image
-                                              Positioned(
-                                                // top: 45,
-                                                child: Container(
-                                                    width: width / 1.50,
-                                                    child: Image.network(item.couponImage,fit: BoxFit.fitWidth,)),
-                                              ),
-                                              // Positioned Price Text
-                                              Positioned(
-                                                right: width/25.5,
-                                                bottom: height / 2.26,
-                                                child: Text(
-                                                  "${item.couponPrice.toString()} AED",
-                                                  style: GoogleFonts.balooChettan2(
-                                                    color: Colors.white,
-                                                    fontSize: font22,
-                                                    fontWeight: wt800,
-                                                  ),
-                                                ),
-                                              ),
-                                              // Add the GIF Positioned on the left
-                                              Positioned(
-                                                left: 0,
-                                                top: 1,
-                                                child: Padding(
-                                                  padding: const EdgeInsets.only(right: 8.0),
-                                                  child: Image.asset(
-                                                    "assets/gif/offer.gif",
-                                                    width: 120,
-                                                    height: 120,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      }),
+                  // Combine both lists if intended, or just use couponsDataList as per unified design
+                  final allCoupons = [
+                    ...custPro.couponsDataList,
+                    // If specialCouponsList contains unique items not in couponsDataList:
+                    ...custPro.specialCouponsList.where((sc) => !custPro.couponsDataList.any((c) => c.couponId == sc.couponId)),
+                  ];
+
+                  if (allCoupons.isEmpty) {
+                    return const Center(child: Text("No Coupons Available"));
+                  }
+
+                  return GridView.builder(
+                    padding: const EdgeInsets.all(12),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 16,
+                      crossAxisSpacing: 16,
+                      childAspectRatio: 1, // Adjusted for card height
+                    ),
+                    itemCount: allCoupons.length,
+                    itemBuilder: (context, index) {
+                      final item = allCoupons[index];
+                      double saveAmount = (item.couponPrice - item.couponOfferPrice).toDouble();
+                      if (saveAmount < 0) saveAmount = 0;
+
+                      return InkWell(
+                        onTap: () {
+                          if (custPro.similarCouponLoader) return;
+                          custPro.fetchSimilarCoupons(item.couponId);
+                          callNext(BestOfferScreenForCoupons(couponData: item), context);
+                        },
+                        highlightColor: Colors.transparent,
+                        splashColor: Colors.transparent,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F9FF), // Light blue tint
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Top Image Section
+                              Expanded(
+                                flex: 5,
+                                child: Stack(
+                                  children: [
+                                    Container(
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                                        image: DecorationImage(
+                                          image: NetworkImage(item.couponImage),
+                                          fit: BoxFit.fitHeight,
+                                        ),
+                                      ),
                                     ),
-
-                            ),
-                          ],
-                        );
-                      }
-                    ),
-                    CouponListWidget(context),
-                  ],
-                ),
+                                    // "USE COUPON" Overlay
+                                    Positioned(
+                                      bottom: 10,
+                                      left: 10,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.9),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Text(
+                                          "USE COUPON",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 8,
+                                            fontWeight: FontWeight.w600,
+                                            color: const Color(0xFF2C59A4),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              // Bottom Info Section
+                              Expanded(
+                                flex: 4,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12.0),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        item.couponName,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                            "assets/CustomerApp/dirhamIcon.png",
+                                            width: 14,
+                                            height: 14,
+                                            color: const Color(0xFF2C59A4),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            item.couponPrice.toStringAsFixed(2),
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w800,
+                                              color: const Color(0xFF2C59A4),
+                                            ),
+                                          ),
+                                          if((item.couponPrice - item.couponOfferPrice) <item.couponPrice) ...[
+                                            const SizedBox(width: 8),
+                                            const Text(
+                                              "Save",
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                color: Colors.grey,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 2),
+                                            Image.asset(
+                                              "assets/CustomerApp/dirhamIcon.png",
+                                              width: 10,
+                                              height: 10,
+                                              color: Colors.grey,
+                                            ),
+                                            const SizedBox(width: 1),
+                                            Text(
+                                              saveAmount.toStringAsFixed(2),
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w500,
+                                                color: Colors.grey,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             ),
+
           ],
         ),
       ),
