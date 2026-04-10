@@ -914,12 +914,15 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 context.read<AdminProvider>();
                                             final salesPro = context
                                                 .read<SalesExecutiveProvider>();
+
                                             // Fetch regions first
                                              carePro
                                                 .getRegionsForAddNewCustomer();
+
                                             if (carePro.regionList.isNotEmpty) {
                                               final firstRegion = carePro
                                                   .regionList.first.regionName;
+
                                               // Batch initial data fetching
                                               salesPro
                                                   .fetchPetBottlesAndAccessories(
@@ -928,15 +931,17 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                   firstRegion);
                                               carePro.fetchRoutes(
                                                   context, firstRegion);
-                                               carePro
+
+                                              await carePro
                                                   .getBuldingNameByLocationCCForNew(
                                                       firstRegion, '', '',
                                                       filterByRoute: false);
+
                                               carePro
                                                   .fetchFiveGallonBottlePrice(
                                                       firstRegion);
-                                              // carePro.getCoupenProducts(
-                                              //     firstRegion);
+                                              carePro.getCoupenProducts(
+                                                  firstRegion);
                                             }
 
                                             // Reset and fetch general data
@@ -950,8 +955,10 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 "0");
                                             carePro
                                                 .fetchJobRolesForNewConnection();
+
                                             adminPro.getSuppliers();
                                             mobPro.setIsPrimaryWhatsapp(false);
+
                                             if (context.mounted) {
                                               callNext(
                                                   const AddNewCustomerScreen(),
