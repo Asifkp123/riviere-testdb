@@ -134,16 +134,17 @@ class CustomerScreen extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const ScrollPhysics(),
-      separatorBuilder: (context, index) => const SizedBox(height: 16),
+    return ListView.builder(
+      addAutomaticKeepAlives: false,
+      addRepaintBoundaries: false,
       itemCount: dbProvider.filterCustomersReportList.length,
       itemBuilder: (context, index) {
         final customer = dbProvider.filterCustomersReportList[index];
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: Container(
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -341,6 +342,10 @@ class CustomerScreen extends StatelessWidget {
               ],
             ),
           ),
+            ),
+            if (index < dbProvider.filterCustomersReportList.length - 1)
+              const SizedBox(height: 16),
+          ],
         );
       },
     );
