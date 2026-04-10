@@ -3615,13 +3615,66 @@ class _CustomerSalesDetailsScreenState
                         ),
                       ),
                       value: selectedCoupon,
-                      items: couponList.map((coupon) {
-                        return DropdownMenuItem(
-                          value: coupon,
-                          child:
-                              Text("${coupon.couponName} (${coupon.price} AED)"),
-                        );
-                      }).toList(),
+                      items: () {
+                        final customerCoupons = couponList
+                            .where((c) => c.isCustomerCoupon)
+                            .toList();
+                        final regionCoupons = couponList
+                            .where((c) => !c.isCustomerCoupon)
+                            .toList();
+                        final List<DropdownMenuItem<CouponPurchaseModel>>
+                            items = [];
+
+                        if (customerCoupons.isNotEmpty) {
+                          items.add(const DropdownMenuItem<CouponPurchaseModel>(
+                            enabled: false,
+                            value: null,
+                            child: Text(
+                              "── Customer Coupons ──",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blueGrey,
+                                  fontSize: 13),
+                            ),
+                          ));
+                          for (final coupon in customerCoupons) {
+                            items.add(DropdownMenuItem(
+                              value: coupon,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Text(
+                                    "${coupon.couponName} (${coupon.price} AED)"),
+                              ),
+                            ));
+                          }
+                        }
+
+                        if (regionCoupons.isNotEmpty) {
+                          items.add(const DropdownMenuItem<CouponPurchaseModel>(
+                            enabled: false,
+                            value: null,
+                            child: Text(
+                              "── Region Coupons ──",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blueGrey,
+                                  fontSize: 13),
+                            ),
+                          ));
+                          for (final coupon in regionCoupons) {
+                            items.add(DropdownMenuItem(
+                              value: coupon,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Text(
+                                    "${coupon.couponName} (${coupon.price} AED)"),
+                              ),
+                            ));
+                          }
+                        }
+
+                        return items;
+                      }(),
                       onChanged: (value) {
                         setState(() {
                           selectedCoupon = value;
@@ -3717,6 +3770,24 @@ class _CustomerSalesDetailsScreenState
                                 ),
                               );
                               return;
+                            }
+
+                            //validate the leaf count validation for only customer coupons
+                            // 1 - qty count must be less than or equal used + qty count in the list
+                            if (selectedCoupon!.isCustomerCoupon) {
+                              int totalCurrentStock =
+                                  selectedCoupon!.currentStock;
+                              log("totalCurrentStock $totalCurrentStock and qty $qty");
+
+                              if (qty > totalCurrentStock) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
+                                  ),
+                                );
+                                return; // stop dialog close
+                              }
                             }
 
                             // ---------------------------------------------------
@@ -3849,6 +3920,23 @@ class _CustomerSalesDetailsScreenState
                             ),
                           );
                           return;
+                        }
+
+                        //validate the leaf count validation for only customer coupons
+                        // 1 - qty count must be less than or equal used + qty count in the list
+                        if (selectedCoupon!.isCustomerCoupon) {
+                          int totalCurrentStock = selectedCoupon!.currentStock;
+                          log("totalCurrentStock $totalCurrentStock and qty $qty");
+
+                          if (qty > totalCurrentStock) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
+                              ),
+                            );
+                            return; // stop dialog close
+                          }
                         }
 
                         // ADD / UPDATE
