@@ -103,7 +103,7 @@ class _CustomerSalesDetailsScreenState
 
 
       if (salesmanPro.allCouponsList.isEmpty) {
-        // await salesmanPro.getAllCoupons();
+        await salesmanPro.getAllCoupons();
       }
       salesmanPro.fetchCouponsStaff(widget.userId);
 

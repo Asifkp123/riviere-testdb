@@ -916,7 +916,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 .read<SalesExecutiveProvider>();
 
                                             // Fetch regions first
-                                            await carePro
+                                             carePro
                                                 .getRegionsForAddNewCustomer();
 
                                             if (carePro.regionList.isNotEmpty) {

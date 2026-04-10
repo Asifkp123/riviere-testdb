@@ -89,9 +89,9 @@ class _SalesDetailsScreen_AddEnquirySEState
       log("Cleared selectedCustomerCoupons in initState of SalesDetailsScreen_AddEnquirySE ${salesmanPro.selectedCustomerCoupons.length}");
       await salesmanPro.fetchCouponsStaff(widget.userId);
 
-      // if (salesmanPro.allCouponsList.isEmpty) {
-      //   await salesmanPro.getAllCoupons();
-      // }
+      if (salesmanPro.allCouponsList.isEmpty) {
+        await salesmanPro.getAllCoupons();
+      }
        salesexe.calculateOrderTotal(context);
 
       loadCoupons();
