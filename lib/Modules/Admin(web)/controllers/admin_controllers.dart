@@ -2183,7 +2183,8 @@ class AdminProvider with ChangeNotifier {
   bool isAddingRegion = false;
 
   Future<void> addRegionsForAdmin(
-      BuildContext context, String from, String oldId) async {
+      BuildContext context, String from, String oldId)
+  async {
     try {
       isAddingRegion = true;
 
@@ -2238,9 +2239,18 @@ class AdminProvider with ChangeNotifier {
 
         final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
             await db.collection("PRODUCTS").get();
-
+        print("📦 TOTAL PRODUCTS: ${productsSnapshot.docs.length}");
         for (var doc in productsSnapshot.docs) {
           final productMap = doc.data();
+          final name = productMap["PRODUCT_NAME"];
+          final category = productMap["PRODUCT_CATEGORY_NAME"];
+
+          print("➡️ PRODUCT: $name | CATEGORY: $category");
+
+          // 🔥 Special check for Spare Parts
+          if (category == "Spare Parts") {
+            print("🧨 FOUND SPARE PART → $name");
+          }
           if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
             filledBottleId = productMap["PRODUCT_ID"];
           }
@@ -2300,6 +2310,7 @@ class AdminProvider with ChangeNotifier {
               "MINIMUM_STOCK": 0,
               "TOTAL_STOCK": 0,
             }, SetOptions(merge: true));
+
           }
         }
       } catch (e) {
