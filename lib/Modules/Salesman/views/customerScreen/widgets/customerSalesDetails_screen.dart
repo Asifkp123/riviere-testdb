@@ -103,9 +103,9 @@ class _CustomerSalesDetailsScreenState
 
       salesmanPro.fetchCouponsStaff(widget.userId);
 
-      if (salesmanPro.allCouponsList.isEmpty) {
-        await salesmanPro.getAllCoupons();
-      }
+      // if (salesmanPro.allCouponsList.isEmpty) {
+      //   await salesmanPro.getAllCoupons();
+      // }
         await salesmanPro.getFiveGallonProductId();
 
 
@@ -118,7 +118,7 @@ class _CustomerSalesDetailsScreenState
         salesExePro.salesPaymentControllers['Coupon']?.clear();
       }
 
-      loadCoupons();
+      // loadCoupons();
       salesExePro.calculateOrderTotal(context);
     });
   }
