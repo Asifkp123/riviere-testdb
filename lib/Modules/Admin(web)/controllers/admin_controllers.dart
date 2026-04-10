@@ -17705,7 +17705,7 @@ class AdminProvider with ChangeNotifier {
       TextEditingController();
   List<ShiftedCustomerReportModel> shiftedCustomerReportList = [];
   List<ShiftedCustomerReportModel> filterShiftedCustomerReportList = [];
-  int shiftedCustomerPageSize = 10;
+  int shiftedCustomerPageSize = 100;
   int shiftedCustomerCurrentPageIndex = 0;
   int shiftedCustomerTotalPages = 0;
   int shiftedCustomerDocCount = 0;
@@ -23699,7 +23699,7 @@ class AdminProvider with ChangeNotifier {
   int serviceRequestCurrentPageIndex = 0;
   DocumentSnapshot? serviceRequestLastDocument;
   int serviceRequestDocCount = 0;
-  final int serviceRequestPageSize = 10;
+  final int serviceRequestPageSize = 200;
 
   bool isLoadingServiceRequest = false;
 
@@ -24065,7 +24065,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  int complaintReportPageSize = 10;
+  int complaintReportPageSize = 100;
   int complaintReportCurrentPageIndex = 0;
   int complaintReportTotalPages = 0;
   int complaintReportDocCount = 0;
@@ -26312,7 +26312,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///coupon issue report
-  int couponIssueReportPageSize = 30;
+  int couponIssueReportPageSize = 60;
 
   int couponIssueReportCurrentPageIndex = 0;
   int couponIssueReportTotalPages = 0;

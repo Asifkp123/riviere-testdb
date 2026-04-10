@@ -580,13 +580,11 @@ class ServiceReportScreen extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    child: Container(
-                      child:
-                          Consumer<AdminProvider>(builder: (context, adPro, _) {
-                        return const ServiceRequestReportTable();
-                      }),
-                    ),
+                  child: Container(
+                    child:
+                        Consumer<AdminProvider>(builder: (context, adPro, _) {
+                      return const ServiceRequestReportTable();
+                    }),
                   ),
                 ),
 
@@ -636,90 +634,133 @@ class ServiceRequestReportTable extends StatelessWidget {
       );
     }
 
-    return SizedBox(
+    final List<String> columns = [
+      'SL', 'Product', 'Serial No', 'Product Type', 'Complaint', 'Complaint Brief', 'Customer Name', 'Customer ID', 'Region', 'Route', 'Salesman', 'Technician', 'Pickup Date', 'Pending Date', 'Postponed Date', 'Returned Date', 'Serviced Date', 'Damage Date', 'Damage Reason', 'Spare Parts', 'Service Amount'
+    ];
+    final List<double> colWidths = [];
+    for (var col in columns) {
+      if (col == 'SL') colWidths.add(60);
+      else if (col == 'Complaint Brief' || col == 'Customer Name') colWidths.add(200);
+      else if (col == 'Complaint' || col == 'Spare Parts' || col == 'Product Type' || col == 'Product') colWidths.add(150);
+      else if (col == 'Region' || col == 'Salesman' || col == 'Technician') colWidths.add(150);
+      else if (col.contains('Date')) colWidths.add(120);
+      else colWidths.add(120);
+    }
+
+    double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    return Container(
       width: double.infinity,
+      color: Colors.white,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Consumer<AdminProvider>(builder: (context, adPro, _) {
-          return DataTable(
-            dataRowMinHeight: 40,
-            dataRowMaxHeight: double.infinity,
-            headingRowColor: MaterialStateProperty.all(blueF3FF),
-            border: TableBorder.all(color: Colors.white, width: 1.5),
-            columns: const [
-              DataColumn(label: Text('SL', style: _headerStyle)),
-              DataColumn(label: Text('Product', style: _headerStyle)),
-              DataColumn(label: Text('Serial No', style: _headerStyle)),
-              DataColumn(label: Text('Product Type', style: _headerStyle)),
-              DataColumn(label: Text('Complaint', style: _headerStyle)),
-              DataColumn(label: Text('Complaint Brief', style: _headerStyle)),
-              DataColumn(label: Text('Customer Name', style: _headerStyle)),
-              DataColumn(label: Text('Customer ID', style: _headerStyle)),
-              DataColumn(label: Text('Region', style: _headerStyle)),
-              DataColumn(label: Text('Route', style: _headerStyle)),
-              DataColumn(label: Text('Salesman', style: _headerStyle)),
-              DataColumn(label: Text('Technician', style: _headerStyle)),
-              DataColumn(label: Text('Pickup Date', style: _headerStyle)),
-              DataColumn(label: Text('Pending Date', style: _headerStyle)),
-              DataColumn(label: Text('Postponed Date', style: _headerStyle)),
-              DataColumn(label: Text('Returned Date', style: _headerStyle)),
-              DataColumn(label: Text('Serviced Date', style: _headerStyle)),
-              DataColumn(label: Text('Damage Date', style: _headerStyle)),
-              DataColumn(label: Text('Damage Reason', style: _headerStyle)),
-              DataColumn(label: Text('Spare Parts', style: _headerStyle)),
-              DataColumn(label: Text('Service Amount', style: _headerStyle)),
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
+                  ),
+                ),
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                        ),
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: _headerStyle,
+                      ),
+                    );
+                  }),
+                ),
+              ),
+              Expanded(
+                child: Consumer<AdminProvider>(builder: (context, adPro, _) {
+                  return ListView.builder(
+                    itemCount: adPro.serviceRequestReportList.length,
+                    itemExtent: 52,
+                    itemBuilder: (context, index) {
+                      final req = adPro.serviceRequestReportList[index];
+                      final rowColor = index.isEven ? Colors.white : const Color(0xFFF5F5F5);
+
+                      final spareParts = req.spareParts.isEmpty
+                          ? '-'
+                          : req.spareParts
+                              .map((p) => '${p.productName} x${p.requestedQuantity}')
+                              .join(', ');
+
+                      final List<String> cellValues = [
+                        '${(adPro.serviceRequestCurrentPageIndex * adPro.serviceRequestPageSize) + index + 1}',
+                        req.products['PRODUCT_NAME'] ?? '',
+                        req.productSerialNumber ?? '-',
+                        req.products['SALE_TYPE'] ?? '',
+                        req.complaint,
+                        req.complaintBrief,
+                        req.customerName,
+                        req.customerId,
+                        req.region,
+                        req.route,
+                        req.salesMan,
+                        req.technicianName ?? '-',
+                        _formatDate(req.pickupDate, fmt),
+                        _formatDate(req.pendingDate, fmt),
+                        _formatDate(req.postponedDate, fmt),
+                        _formatDate(req.returnedDate, fmt),
+                        _formatDate(req.servicedDate, fmt),
+                        _formatDate(req.damageDate, fmt),
+                        req.damageReason ?? '-',
+                        spareParts,
+                        req.serviceAmount ?? '-',
+                      ];
+
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: rowColor,
+                          border: const Border(
+                            bottom: BorderSide(color: Colors.white, width: 1.5),
+                          ),
+                        ),
+                        child: Row(
+                          children: List.generate(cellValues.length, (colIndex) {
+                            return Container(
+                              width: colWidths[colIndex] + 20,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  right: const BorderSide(color: Colors.white, width: 1.5),
+                                  left: colIndex == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                                ),
+                              ),
+                              child: Text(
+                                cellValues[colIndex],
+                                style: _cellStyle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            );
+                          }),
+                        ),
+                      );
+                    },
+                  );
+                }),
+              ),
             ],
-            rows: List.generate(adPro.serviceRequestReportList.length, (index) {
-              final req = adPro.serviceRequestReportList[index];
-
-              // Format spare parts as "PartName x Qty, ..."
-              final spareParts = req.spareParts.isEmpty
-                  ? '-'
-                  : req.spareParts
-                      .map((p) => '${p.productName} x${p.requestedQuantity}')
-                      .join(', ');
-
-              return DataRow(
-                color: MaterialStateProperty.all(
-                    index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
-                cells: [
-                  DataCell(Text(
-                      '${(adPro.serviceRequestCurrentPageIndex * adPro.serviceRequestPageSize) + index + 1}',
-                      style: _cellStyle)),
-                  DataCell(Text(req.products['PRODUCT_NAME'] ?? '',
-                      style: _cellStyle)),
-                  DataCell(
-                      Text(req.productSerialNumber ?? '-', style: _cellStyle)),
-                  DataCell(
-                      Text(req.products['SALE_TYPE'] ?? '', style: _cellStyle)),
-                  DataCell(Text(req.complaint, style: _cellStyle)),
-                  DataCell(Text(req.complaintBrief, style: _cellStyle)),
-                  DataCell(Text(req.customerName, style: _cellStyle)),
-                  DataCell(Text(req.customerId, style: _cellStyle)),
-                  DataCell(Text(req.region, style: _cellStyle)),
-                  DataCell(Text(req.route, style: _cellStyle)),
-                  DataCell(Text(req.salesMan, style: _cellStyle)),
-                  DataCell(Text(req.technicianName ?? '-', style: _cellStyle)),
-                  DataCell(Text(_formatDate(req.pickupDate, fmt),
-                      style: _cellStyle)),
-                  DataCell(Text(_formatDate(req.pendingDate, fmt),
-                      style: _cellStyle)),
-                  DataCell(Text(_formatDate(req.postponedDate, fmt),
-                      style: _cellStyle)),
-                  DataCell(Text(_formatDate(req.returnedDate, fmt),
-                      style: _cellStyle)),
-                  DataCell(Text(_formatDate(req.servicedDate, fmt),
-                      style: _cellStyle)),
-                  DataCell(Text(_formatDate(req.damageDate, fmt),
-                      style: _cellStyle)),
-                  DataCell(Text(req.damageReason ?? '-', style: _cellStyle)),
-                  DataCell(Text(spareParts, style: _cellStyle)),
-                  DataCell(Text(req.serviceAmount ?? '-', style: _cellStyle)),
-                ],
-              );
-            }),
-          );
-        }),
+          ),
+        ),
       ),
     );
   }

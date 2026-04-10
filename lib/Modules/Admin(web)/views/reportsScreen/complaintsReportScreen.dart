@@ -519,14 +519,10 @@ class ComplaintsReportScreen extends StatelessWidget {
 
                 // Data Table
                 Expanded(
-                  child: SingleChildScrollView(
-                    child: Container(
-                      child: Consumer<AdminProvider>(
-                          builder: (context,adPro,_) {
-                            return const ComplaintsReportTable();
-                          }
-                      ),
-                    ),
+                  child: Consumer<AdminProvider>(
+                    builder: (context, adPro, _) {
+                      return const ComplaintsReportTable();
+                    }
                   ),
                 ),
                 Consumer<AdminProvider>(
@@ -579,56 +575,121 @@ class ComplaintsReportTable extends StatelessWidget {
       );
     }
 
-    return SizedBox(
+    final List<String> columns = [
+      'SL', 'Region', 'Route', 'Customer Type', 'Customer Name', 'Customer ID',
+      'Mobile Number', 'Ticket Raised Date', 'Complained Category', 'Assigned Staff',
+      'Staff Name', 'Complaint Brief', 'Status'
+    ];
+    
+    final List<double> colWidths = [];
+    for (var col in columns) {
+      if (col == 'SL') colWidths.add(60);
+      else if (col == 'Customer Name' || col == 'Complaint Brief') colWidths.add(200);
+      else if (col == 'Complained Category' || col == 'Staff Name') colWidths.add(180);
+      else if (col == 'Customer Type' || col == 'Mobile Number' || col == 'Assigned Staff') colWidths.add(150);
+      else colWidths.add(120);
+    }
+
+    double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    return Container(
       width: double.infinity,
+      color: Colors.white,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Consumer<AdminProvider>(
-            builder: (context,adPro,_) {
-              return DataTable(
-                dataRowMinHeight: 40,
-                dataRowMaxHeight: double.infinity,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-                border: TableBorder.all(color: Colors.white, width: 1.5),
-                columns: const [
-                  DataColumn(label: Text('SL', style: _headerStyle)),
-                  DataColumn(label: Text('Region', style: _headerStyle)),
-                  DataColumn(label: Text('Route', style: _headerStyle)),
-                  DataColumn(label: Text('Customer Type', style: _headerStyle)),
-                  DataColumn(label: Text('Customer Name', style: _headerStyle)),
-                  DataColumn(label: Text('Customer ID', style: _headerStyle)),
-                  DataColumn(label: Text('Mobile Number', style: _headerStyle)),
-                  DataColumn(label: Text('Ticket Raised Date', style: _headerStyle)),
-                  DataColumn(label: Text('Complained Category', style: _headerStyle)),
-                  DataColumn(label: Text('Assigned Staff', style: _headerStyle)),
-                  DataColumn(label: Text('Staff Name', style: _headerStyle)),
-                  DataColumn(label: Text('Complaint Brief', style: _headerStyle)),
-                  DataColumn(label: Text('Status', style: _headerStyle)),
-                ],
-                rows: List.generate(adPro.filterComplaintReportList.length, (index) {
-                  final req = adPro.filterComplaintReportList[index];
-                  return DataRow(
-                    color: MaterialStateProperty.all(
-                        index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
-                    cells: [
-                      DataCell(Text('${index + 1}', style: _cellStyle)),
-                      DataCell(Text(req.region, style: _cellStyle)),
-                      DataCell(Text(req.routeNumber, style: _cellStyle)),
-                      DataCell(Text(req.customerType, style: _cellStyle)),
-                      DataCell(Text(req.customerName, style: _cellStyle)),
-                      DataCell(Text(req.customerId, style: _cellStyle)),
-                      DataCell(Text(req.customerPhone, style: _cellStyle)),
-                      DataCell(Text(_formatDate(req.ticketRaisedDate, fmt), style: _cellStyle)),
-                      DataCell(Text(req.complaintCategory, style: _cellStyle)),
-                      DataCell(Text(req.assignedStaff, style: _cellStyle)),
-                      DataCell(Text(req.assignedToStaffName.join(','), style: _cellStyle)),
-                      DataCell(Text(req.complaintBrief, style: _cellStyle)),
-                      DataCell(Text(req.status, style: _cellStyle)),
-                    ],
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
+                  ),
+                ),
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                        ),
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: _headerStyle,
+                      ),
+                    );
+                  }),
+                ),
+              ),
+              Expanded(
+                child: Consumer<AdminProvider>(builder: (context, adPro, _) {
+                  return ListView.builder(
+                    itemCount: adPro.filterComplaintReportList.length,
+                    itemExtent: 52,
+                    itemBuilder: (context, index) {
+                      final req = adPro.filterComplaintReportList[index];
+                      final rowColor = index.isEven ? Colors.white : const Color(0xFFF5F5F5);
+
+                      final List<String> cellValues = [
+                        '${(adPro.complaintReportCurrentPageIndex * adPro.complaintReportPageSize) + index + 1}',
+                        req.region,
+                        req.routeNumber,
+                        req.customerType,
+                        req.customerName,
+                        req.customerId,
+                        req.customerPhone,
+                        _formatDate(req.ticketRaisedDate, fmt),
+                        req.complaintCategory,
+                        req.assignedStaff,
+                        req.assignedToStaffName.join(','),
+                        req.complaintBrief,
+                        req.status,
+                      ];
+
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: rowColor,
+                          border: const Border(
+                            bottom: BorderSide(color: Colors.white, width: 1.5),
+                          ),
+                        ),
+                        child: Row(
+                          children: List.generate(cellValues.length, (colIndex) {
+                            return Container(
+                              width: colWidths[colIndex] + 20,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  right: const BorderSide(color: Colors.white, width: 1.5),
+                                  left: colIndex == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                                ),
+                              ),
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                cellValues[colIndex],
+                                style: _cellStyle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            );
+                          }),
+                        ),
+                      );
+                    },
                   );
                 }),
-              );
-            }
+              ),
+            ],
+          ),
         ),
       ),
     );
