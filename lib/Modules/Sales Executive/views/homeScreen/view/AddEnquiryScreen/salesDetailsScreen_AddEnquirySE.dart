@@ -4383,6 +4383,19 @@ Widget buildPaymentCheckbox(BuildContext context, String paymentType) {
             onChanged: (bool? value) {
               if (paymentType == 'Coupon') provider.clearSelectedCouponsList();
               provider.setSelectedPaymentType(paymentType);
+              if (!value! && provider.salesPaymentType.length > 1) {
+                provider.checkGrandTotalAmount(
+                  paymentType,
+                  context,
+                );
+              }
+              if (paymentType == 'Coupon') {
+                provider.calculateOrderTotal(context);
+                provider.checkGrandTotalAmount(
+                  paymentType,
+                  context,
+                );
+              }
             },
           ),
         ),

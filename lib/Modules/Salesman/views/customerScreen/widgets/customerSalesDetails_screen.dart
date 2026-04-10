@@ -2299,6 +2299,7 @@ class _CustomerSalesDetailsScreenState
                                     showEditPriceDialog(context, item);
                                   },
                                   onTap: () {
+                                    salesManPro.clearSelectedCoupons();
                                     log("Customer ID: ${widget.customerData.customerId}, Name: ${widget.customerData.customerName}, Phone: ${widget.customerData.customerPhone}");
                                     if (item.stock <= 0) {
                                       print(
@@ -2555,22 +2556,88 @@ class _CustomerSalesDetailsScreenState
                                         .contains("Coupon"))
                                       InkWell(
                                         onTap: () async {
+                                          // 1️⃣ Stock lookup from grid-selected coupons
+                                          final selectedStockById =
+                                              <String, int>{
+                                            for (final sc in salesManPro
+                                                .selectedCustomerCoupons)
+                                              sc.couponId:
+                                                  sc.currentStock,
+                                          };
+
+                                          // 2️⃣ Walk combinedFullCoupon — merge stock for customer coupons
+                                          final mappedCoupons =
+                                              salesManPro
+                                                  .combinedFullCoupon
+                                                  .map((c) {
+                                            if (c.isCustomerCoupon &&
+                                                selectedStockById
+                                                    .containsKey(
+                                                        c.couponId)) {
+                                              return CouponPurchaseModel(
+                                                id: c.id,
+                                                couponId: c.couponId,
+                                                couponName:
+                                                    c.couponName,
+                                                price: c.price,
+                                                leafCount: c.leafCount,
+                                                leafCalculationPrice: c
+                                                    .leafCalculationPrice,
+                                                usedLeafCount:
+                                                    c.usedLeafCount,
+                                                isCustomerCoupon:
+                                                    c.isCustomerCoupon,
+                                                totalLeaf: c.totalLeaf,
+                                                currentStock: c
+                                                        .currentStock +
+                                                    selectedStockById[
+                                                        c.couponId]!,
+                                              );
+                                            }
+                                            return c;
+                                          }).toList();
+
+                                          // 3️⃣ Append grid coupons not in combinedFullCoupon
+                                          final existingCustomerIds =
+                                              salesManPro
+                                                  .combinedFullCoupon
+                                                  .where((c) =>
+                                                      c.isCustomerCoupon)
+                                                  .map(
+                                                      (c) => c.couponId)
+                                                  .toSet();
+                                          final extraGridCoupons =
+                                              salesManPro
+                                                  .selectedCustomerCoupons
+                                                  .where((sc) =>
+                                                      !existingCustomerIds
+                                                          .contains(sc
+                                                              .couponId))
+                                                  .toList();
+
+                                          final combinedListOfCoupons =
+                                              [
+                                            ...mappedCoupons,
+                                            ...extraGridCoupons,
+                                          ];
+
+                                          log("combinedListOfCoupons: ${combinedListOfCoupons.length} extraGridCoupons: ${extraGridCoupons.length} combinedFullCoupon: ${salesManPro.combinedFullCoupon.length} selectedCustomerCoupons: ${salesManPro.selectedCustomerCoupons.length}");
+
                                           final coupons =
                                               await showMultiCouponDialog(
                                             context,
-                                            salesManPro
-                                                .allCouponsList, // All available coupons
+                                            combinedListOfCoupons,
                                             value1.selectedCoupons,
                                             widget.customerData
                                                 .customerTaxCategory,
-                                            salesmanPro,
+                                            salesManPro,
                                           );
 
                                           if (coupons != null) {
                                             value1.selectedCoupons = coupons;
 
                                             value1.calculateOrderTotal(
-                                                context); // Recalculate invoice
+                                                context);
                                             value1.checkGrandTotalAmount(
                                                 "COUPON_UPDATE", context);
                                             value1.notifyListeners();
