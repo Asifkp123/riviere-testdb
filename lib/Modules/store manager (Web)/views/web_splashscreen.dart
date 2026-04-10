@@ -40,7 +40,7 @@ class _SplashScreenForStoreManagerState
           Provider.of<StoreManagerNotificationProvider>(context, listen: false);
 
       // Start fetching data in the background while showing the splash screen
-      final Future<void> dataLoading = _prefetchData();
+      // final Future<void> dataLoading = _prefetchData();
 
       await Future.delayed(const Duration(seconds: 1));
 
@@ -64,7 +64,7 @@ class _SplashScreenForStoreManagerState
           savedRegionId != null &&
           savedRegionId.isNotEmpty) {
         // Wait for prefetching to complete if it hasn't already
-        await dataLoading;
+        // await dataLoading;
         await _navigateToHome(savedRegionId, routeId);
       } else {
         _navigateToLogin();

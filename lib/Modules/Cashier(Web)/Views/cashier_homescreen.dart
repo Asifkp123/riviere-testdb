@@ -1467,19 +1467,41 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                   onDateSelected:
                                       (DateTime selectedDate) async {
                                     String? currentlySelectedStaffId;
-                                    if (cashierPro.searchedSalesMansList.isNotEmpty) {
-                                      try {
-                                        var selectedSalesman = cashierPro
-                                            .searchedSalesMansList
-                                            .firstWhere(
-                                                (item) => item.isSelected);
-                                        currentlySelectedStaffId =
-                                            selectedSalesman.staffId;
-                                      } catch (e) {
-                                        currentlySelectedStaffId = null;
-                                      }
-                                    }
 
+                                        if (widget.fromWhere == 'SALES_EXECUTIVE') {
+                                          currentlySelectedStaffId = cashierPro.searchStaffId;
+                                        } else {
+                                          if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                            try {
+                                              var selectedSalesman = cashierPro
+                                                  .searchedSalesMansList
+                                                  .firstWhere((item) => item.isSelected);
+                                              currentlySelectedStaffId = selectedSalesman.staffId;
+                                            } catch (e) {
+                                              currentlySelectedStaffId = null;
+                                            }
+                                          }
+                                        }
+                                    // if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                    //   try {
+                                    //     var selectedSalesman = cashierPro
+                                    //         .searchedSalesMansList
+                                    //         .firstWhere(
+                                    //             (item) => item.isSelected);
+                                    //     currentlySelectedStaffId =
+                                    //         selectedSalesman.staffId;
+                                    //   } catch (e) {
+                                    //     currentlySelectedStaffId = null;
+                                    //   }
+                                    // }
+
+                                    if (currentlySelectedStaffId == null || currentlySelectedStaffId!.isEmpty) {
+                                      print("⚠️ Please select a salesman first!");
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text("Select a salesman before checking settlement")),
+                                      );
+                                      return;
+                                    }
                                     DateTime firstDate = DateTime(
                                         selectedDate.year,
                                         selectedDate.month,
