@@ -1015,7 +1015,7 @@ class ReportsProvider with ChangeNotifier {
   List<LostAdjustmentCustomerReportModel> lostAdjustmentReportList = [];
   List<LostAdjustmentCustomerReportModel> filteredLostAdjustmentReportList = [];
 
-  int lostAdjustmentPageSize = 10;
+  int lostAdjustmentPageSize = 100;
   int lostAdjustmentCurrentPageIndex = 0;
   int lostAdjustmentTotalPages = 0;
   int lostAdjustmentDocCount = 0;
@@ -1290,7 +1290,7 @@ class ReportsProvider with ChangeNotifier {
   ///dsr clearance report
   ///dsr clearence
 
-  int dsrClearanceReportPageSize = 30;
+  int dsrClearanceReportPageSize = 100;
   int dsrClearanceReportCurrentPageIndex = 0;
   int dsrClearanceReportTotalPages = 0;
   int dsrClearanceReportDocCount = 0;

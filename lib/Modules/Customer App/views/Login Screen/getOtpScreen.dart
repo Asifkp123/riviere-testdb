@@ -47,23 +47,23 @@ class Getotpscreen extends StatelessWidget {
                 children: [
                   sizedBoxHT45,
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      InkWell(
-                        onTap: () {
-                          finish(context);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: const BoxDecoration(
-                              shape: BoxShape.circle, color: clFFFFFF),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new,
-                            size: 18,
-                            color: cl000000,
-                          ),
-                        ),
-                      ),
+                      // InkWell(
+                      //   onTap: () {
+                      //     finish(context);
+                      //   },
+                      //   child: Container(
+                      //     padding: const EdgeInsets.all(8),
+                      //     decoration: const BoxDecoration(
+                      //         shape: BoxShape.circle, color: clFFFFFF),
+                      //     child: const Icon(
+                      //       Icons.arrow_back_ios_new,
+                      //       size: 18,
+                      //       color: cl000000,
+                      //     ),
+                      //   ),
+                      // ),
                       Image.asset(
                           "assets/CustomerApp/customerAppHomeTopRiviereIcon.png",
                           height: 21),

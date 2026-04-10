@@ -1677,8 +1677,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       deleteCustomersWhereKottappadi();
-                       deleteCustomersWhereKottappadiService();
+                       // deleteCustomersWhereKottappadi();
+                       // deleteCustomersWhereKottappadiService();
                        //
                        //
                        // deleteCustomersWhereKwottappadiNew();
@@ -1699,6 +1699,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addStockForExistingStaff(context);
 
                       // addDocIdToAllProducts(context);
+                      syncStockProductsAndCoupons();
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -4264,5 +4265,139 @@ Future<void> addStockForExistingStaff(BuildContext context) async {
     );
   } finally {
 
+  }
+}
+
+
+
+
+Future<void> syncStockProductsAndCoupons() async {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  const String targetRegionId = "1775298145794000";
+  const String targetType = "WAREHOUSE";
+
+  try {
+    final QuerySnapshot stocksQuery = await db
+        .collection('STOCKS')
+        .where('REGION_ID', isEqualTo: targetRegionId)
+        .where('TYPE', isEqualTo: targetType)
+        .limit(1)
+        .get();
+
+    if (stocksQuery.docs.isEmpty) {
+      print('STOCKS doc not get');
+      return;
+    }
+
+    final DocumentReference warehouseDocRef =
+        stocksQuery.docs.first.reference;
+
+    // ════════════════════════════════════════════════════════════
+    // LOOP 1 — PRODUCTS subcollection  DELETE
+    // ════════════════════════════════════════════════════════════
+    final QuerySnapshot existingProducts = await warehouseDocRef
+        .collection('PRODUCTS')
+        .get();
+
+    if (existingProducts.docs.isNotEmpty) {
+      WriteBatch deleteBatch = db.batch();
+      int deleteCount = 0;
+
+      for (final doc in existingProducts.docs) {
+        deleteBatch.delete(doc.reference);
+        deleteCount++;
+
+        if (deleteCount % 500 == 0) {
+          await deleteBatch.commit();
+          deleteBatch = db.batch();
+        }
+      }
+      await deleteBatch.commit();
+      print('Loop 1 complete — ${existingProducts.docs.length} docs deleted');
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // LOOP 2A — Main PRODUCTS → STOCKS/PRODUCTS subcollection ADD
+    // ════════════════════════════════════════════════════════════
+    final QuerySnapshot allProducts =
+    await db.collection('PRODUCTS').get();
+
+    if (allProducts.docs.isNotEmpty) {
+      WriteBatch productBatch = db.batch();
+      int productCount = 0;
+
+      for (final productDoc in allProducts.docs) {
+        final Map<String, dynamic> productData =
+        productDoc.data() as Map<String, dynamic>;
+
+        final String productId =
+            productData['PRODUCT_ID'] ?? productDoc.id;
+
+        final DocumentReference targetRef = warehouseDocRef
+            .collection('PRODUCTS')
+            .doc(productId);
+
+        productBatch.set(targetRef, productData, SetOptions(merge: false));
+        productCount++;
+
+        if (productCount % 500 == 0) {
+          await productBatch.commit();
+          productBatch = db.batch();
+        }
+        productBatch.set(targetRef, {
+          ...productData,
+          'STOCK': 0,
+        }, SetOptions(merge: false));
+      }
+      await productBatch.commit();
+      print('Loop 2A complete — ${allProducts.docs.length} products added');
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // LOOP 2B — COUPONS (same REGION_ID) → STOCKS/COUPONS subcollection ADD
+    // ════════════════════════════════════════════════════════════
+    final QuerySnapshot regionCoupons = await db
+        .collection('COUPONS')
+        .where('REGION_ID', isEqualTo: targetRegionId)
+        .get();
+
+    if (regionCoupons.docs.isNotEmpty) {
+      WriteBatch couponBatch = db.batch();
+      int couponCount = 0;
+
+      for (final couponDoc in regionCoupons.docs) {
+        final Map<String, dynamic> couponData =
+        couponDoc.data() as Map<String, dynamic>;
+
+        final String couponId =
+            couponData['COUPON_ID'] ?? couponDoc.id;
+
+        final Map<String, dynamic> couponDataWithStock = {
+          ...couponData,
+          'STOCK': 0,
+        };
+
+        final DocumentReference couponRef = warehouseDocRef
+            .collection('PRODUCTS')
+            .doc(couponId);
+
+        couponBatch.set(couponRef, couponDataWithStock,
+            SetOptions(merge: false));
+        couponCount++;
+
+        if (couponCount % 500 == 0) {
+          await couponBatch.commit();
+          couponBatch = db.batch();
+        }
+      }
+      await couponBatch.commit();
+      print('Loop 2B complete — ${regionCoupons.docs.length} coupons added');
+    }
+
+    print('✅  successfully sync');
+  } catch (e) {
+    print('❌ Error: $e');
+    rethrow;
   }
 }

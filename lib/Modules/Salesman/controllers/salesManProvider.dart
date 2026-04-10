@@ -14028,6 +14028,7 @@ print(focSelectedCountCT.text);
     if (query.docs.isNotEmpty) {
       print("askaksdkdkdk");
       couponsDataList.clear();
+      print("couponcalled22222222222");
 
       for (var element in query.docs) {
         Map<dynamic, dynamic> map = element.data();
@@ -14133,6 +14134,7 @@ print(focSelectedCountCT.text);
       if (stockQuery.docs.isNotEmpty) {
         print("hiiii");
         print("hiiii11111111111111111111111");
+        print("couponcalled11111111111");
         for (var stockDoc in stockQuery.docs) {
           Map<dynamic, dynamic> map = stockDoc.data();
 
@@ -15400,6 +15402,8 @@ print(couponsDataList.map((e) => e.couponName));
     salesMap["AGREEMENTS_ID"] = ["Rt$key"];
     salesMap["TASK_ID"] = taskId;
     salesMap["SERVICE_PICK_UP"] = "NO";
+    salesMap["PRODUCT_STATUS"] = "Stand By";
+    returnAgreementMap["PRODUCT_STATUS"] = "Stand By";
     returnAgreementMap["SERVICE_PICK_UP"] = "NO";
     returnAgreementMap["SERVICE_PICK_UP_DATE"] = DateTime.now();
     String routeIdString = userData["routeId"] ?? "";
@@ -15433,7 +15437,7 @@ print(couponsDataList.map((e) => e.couponName));
         'PRICE': 0,
         'QUANTITY': 1,
         'PLAN': products.plans,
-        'CATEGORY': "Service",
+        'CATEGORY': products.productCategory,
         'RETURN_PRODUCT_ID': "1774590579153",
       };
       String productKey = "${baseTime}_$index";
@@ -15567,6 +15571,7 @@ print(couponsDataList.map((e) => e.couponName));
     salesMap["TASK_ID"] = "";
     salesMap["SERVICE_PICK_UP"] = "NO";
     salesMap["PRODUCT_STATUS"] = "Stand By";
+    extraAgreementMap["PRODUCT_STATUS"] = "Stand By";
     extraAgreementMap["SERVICE_PICK_UP"] = "NO";
     extraAgreementMap["SERVICE_PICK_UP_DATE"] = DateTime.now();
 
@@ -17669,7 +17674,7 @@ print(couponsDataList.map((e) => e.couponName));
         );
       }).toList();
 
-      print("Coupons Loaded: ${allCouponsList.length}");
+      print("couponcalled2222222222");
       notifyListeners();
     } catch (e) {
       print("Error fetching coupons: $e");
