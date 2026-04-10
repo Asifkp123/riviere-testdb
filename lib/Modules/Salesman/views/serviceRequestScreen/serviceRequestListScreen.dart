@@ -2150,6 +2150,51 @@ class TicketCard extends StatelessWidget {
               ),
             ],
           ),
+          if ((ticket.orderedProducts != null && ticket.orderedProducts!.isNotEmpty) && ticket.fromCustomer == 'YES') ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: ticket.orderedProducts!.map((product) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text_Widget(
+                          text: product['name'] ?? '',
+                          fontSize: font12,
+                          color: blue3F9D,
+                          fontweight: wt500,
+                        ),
+                        const SizedBox(width: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text_Widget(
+                            text: 'x${product['quantity'] ?? 0}',
+                            fontSize: font11,
+                            color: whiteFFFF,
+                            fontweight: wt600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+
         ],
       ),
     );
@@ -2457,6 +2502,27 @@ class TicketCard extends StatelessWidget {
                     fontSize: font12,
                     color: Colors.black87,
                     fontweight: wt400,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+
+      case 'ENQUIRY':
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Image.asset('assets/icons/newCustomerBlkColor.png', scale: 3),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text_Widget(
+                    text: "New Customer",
+                    fontSize: font15,
+                    color: Colors.black87,
+                    fontweight: wt500,
                   ),
                 ),
               ],

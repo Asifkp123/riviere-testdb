@@ -1583,8 +1583,7 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                     text: 'Continue',
                     width: width / 1.1,
                     onPressed: () async {
-                      print("🔴 isFetchingInitialData: ${provider.isFetchingInitialData}");
-                      print("🔴 petBottleList length: ${provider.petBottleList.length}");
+                     
                       // if(!provider.isNotFollowUp){
                       showDialog(
                         context: context,
@@ -1593,6 +1592,8 @@ class _EnquiryCustomerDetailsScreenState extends State<EnquiryCustomerDetailsScr
                           child: Image.asset('assets/loading.gif', scale: 5),
                         ),
                       );
+                        salesManPro.getCustomerCoupons(widget.region,
+                        customerId: widget.customerData.customerId);
                         provider.clearAddEnquiryControllers();
                         provider.setCustomerWaterPrice(widget.customerData.customerPrice);
                         provider.continueEnquiryOff();

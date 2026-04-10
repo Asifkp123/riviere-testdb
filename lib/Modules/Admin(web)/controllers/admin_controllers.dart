@@ -12780,7 +12780,6 @@ class AdminProvider with ChangeNotifier {
       } else {
         print('No suppliers found in Firestore');
       }
-
       notifyListeners();
     } catch (e) {
       print('Error fetching suppliers: $e');

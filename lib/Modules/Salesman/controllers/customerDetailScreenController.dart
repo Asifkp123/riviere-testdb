@@ -677,18 +677,101 @@ class CustomerDetailsProvider with ChangeNotifier {
             final productId = entry.key;
             final productData = Map<String, dynamic>.from(entry.value);
 
+            final agreementType = (productData["AGREEMENT_TYPE"] ?? "").toString();
+            final inHandProductId = (productData["INHAND_PRODUCT_ID"] ?? "").toString();
+            final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+            final planType = (productData["PLAN"] ?? "").toString();
+            final currentProductName = (productData["NAME"] ?? "").toString();
+            if (agreementType == "RETURN" && inHandProductId.isNotEmpty) {
+              print("🔵 RETURN BLOCK ENTERED");
+              print("👉 INHAND_PRODUCT_ID: $inHandProductId");
+
+              String originalKey = "";
+
+              // 🔍 STEP 1: PRODUCT_ID MATCH
+              results['products'].forEach((key, prod) {
+                print("🔎 Checking PRODUCT_ID match:");
+                print("   Current Product Key: $key");
+                print("   Stored product_id: ${prod['product_id']}");
+
+                if ((prod['product_id'] ?? "") == inHandProductId) {
+                  originalKey = key;
+                  print("✅ MATCH FOUND BY PRODUCT_ID → $key");
+                }
+              });
+
+
+              if (originalKey.isEmpty) {
+                print("⚠️ PRODUCT_ID MATCH FAILED → USING NAME MATCH");
+
+                for (var entry in results['products'].entries) {
+                  final key = entry.key;
+                  final prod = entry.value;
+
+                  final name = (prod['name'] ?? "").toString().toLowerCase();
+
+                  print("🔎 Checking NAME match:");
+                  print("   Product: $name");
+
+                  if (name.contains("fresh hot") || name.contains("cool dispenser")) {
+                    originalKey = key;
+                    print("✅ FIRST MATCH STOPPED AT → $key");
+                    break; // 🔥 THIS IS THE FIX
+                  }
+                }
+              }
+
+
+              if (originalKey.isNotEmpty) {
+                final originalProduct = results['products'][originalKey];
+
+                originalProduct['is_inhand'] = true;
+
+                if (planType == "Facility") {
+
+                  originalProduct['facility']['issued'] =
+                      (originalProduct['facility']['issued'] ?? 0.0) - quantity;
+
+                  originalProduct['facility']['return'] =
+                      (originalProduct['facility']['return'] ?? 0.0) + quantity;
+
+                  // ✅ NEW
+                  originalProduct['facility_inhand'] =
+                      (originalProduct['facility_inhand'] ?? 0.0) + quantity;
+
+                }
+
+                else if (planType == "Sale") {
+
+                  originalProduct['sale']['issued'] =
+                      (originalProduct['sale']['issued'] ?? 0.0) - quantity;
+
+                  originalProduct['sale']['return'] =
+                      (originalProduct['sale']['return'] ?? 0.0) + quantity;
+
+                  // ✅ NEW
+                  originalProduct['sale_inhand'] =
+                      (originalProduct['sale_inhand'] ?? 0.0) + quantity;
+                }
+              }
+
+              continue;
+            }
+
+
+
             // final productId = (productData["PRODUCT_ID"] ?? '').toString();
-            final planType = (productData["PLAN"] ?? '').toString();
+            // final planType = (productData["PLAN"] ?? '').toString();
             final category = (productData["CATEGORY"] ?? '').toString();
             final productName = (productData["NAME"] ?? '').toString();
             final imageUrl = (productData["IMAGE_URL"] ?? '').toString();
-            final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+            // final quantity = (productData["QUANTITY"] ?? 0).toDouble();
             final price = (productData["PRICE"] ?? 0).toDouble();
 
             if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES") && productName != "Tissue (5pcs)") {
-              // Use product name as the unique key instead of productId to group same products
+
               final uniqueKey = productName;
-              
+
               results['products'].putIfAbsent(uniqueKey, () => {
                 'name': productName,
                 'image': imageUrl,
@@ -764,15 +847,34 @@ class CustomerDetailsProvider with ChangeNotifier {
     double totalProductsCount = 0.0;
 
     results['products'].forEach((_, product) {
-      product['facility']['net'] = (product['facility']['issued'] ?? 0.0) - (product['facility']['return'] ?? 0.0);
+
+      // product['facility']['net'] = (product['facility']['issued'] ?? 0.0) - (product['facility']['return'] ?? 0.0);
+      //
+      // product['sale']['net'] = (product['sale']['issued'] ?? 0.0) - (product['sale']['return'] ?? 0.0);
+      final inhandF = (product['facility_inhand'] ?? 0.0);
+      product['facility']['net'] =
+          (product['facility']['issued'] ?? 0.0) -
+              ((product['facility']['return'] ?? 0.0) - inhandF);
+
+
+      final inhandS = (product['sale_inhand'] ?? 0.0);
       product['sale']['net'] =
-          (product['sale']['issued'] ?? 0.0) - (product['sale']['return'] ?? 0.0);
+          (product['sale']['issued'] ?? 0.0) -
+              ((product['sale']['return'] ?? 0.0) - inhandS);
+
+
+      product['total'] =
+          product['sale']['net'] * (product['price'] ?? 0.0);
+
+      product['totalCount'] =
+          product['sale']['net'] + product['facility']['net'];
 
       product['total'] =
           product['sale']['net'] * (product['price'] ?? 0.0);
       product['totalCount'] =
           product['sale']['net'] + product['facility']['net'];
-
+      print("🧮 FINAL NET → ${product['name']}");
+      print("   Facility: ${product['facility']['issued']} - ${product['facility']['return']} = ${product['facility']['net']}");
       totalProductsAmount += product['total'];
       totalProductsCount += product['totalCount'];
     });

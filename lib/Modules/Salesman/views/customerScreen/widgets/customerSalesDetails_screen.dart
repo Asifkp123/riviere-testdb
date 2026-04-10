@@ -101,12 +101,13 @@ class _CustomerSalesDetailsScreenState
       final salesExePro =
           Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-      salesmanPro.fetchCouponsStaff(widget.userId);
 
       if (salesmanPro.allCouponsList.isEmpty) {
         await salesmanPro.getAllCoupons();
       }
-        await salesmanPro.getFiveGallonProductId();
+      salesmanPro.fetchCouponsStaff(widget.userId);
+
+      await salesmanPro.getFiveGallonProductId();
 
 
 
@@ -118,7 +119,7 @@ class _CustomerSalesDetailsScreenState
         salesExePro.salesPaymentControllers['Coupon']?.clear();
       }
 
-      loadCoupons();
+      // loadCoupons();
       salesExePro.calculateOrderTotal(context);
     });
   }
@@ -2292,11 +2293,13 @@ class _CustomerSalesDetailsScreenState
                               padding: const EdgeInsets.all(7),
                               itemBuilder: (context, index) {
                                 var item = salesManPro.couponsDataList[index];
+                                print(item.couponImage);
                                 return GestureDetector(
                                   onLongPress: () {
                                     showEditPriceDialog(context, item);
                                   },
                                   onTap: () {
+                                    salesManPro.clearSelectedCoupons();
                                     log("Customer ID: ${widget.customerData.customerId}, Name: ${widget.customerData.customerName}, Phone: ${widget.customerData.customerPhone}");
                                     if (item.stock <= 0) {
                                       print(
@@ -2385,9 +2388,8 @@ class _CustomerSalesDetailsScreenState
                                                 borderRadius:
                                                     BorderRadius.circular(8),
                                                 image: DecorationImage(
-                                                  image: AssetImage(couponImages[
-                                                          item.couponId] ??
-                                                      'assets/coupen_Img.png'),
+                                                  // image: AssetImage(couponImages[item.couponId] ?? 'assets/coupen_Img.png'),
+                                                  image: NetworkImage(item.couponImage),
                                                   fit: BoxFit.cover,
                                                 ),
                                               ),
@@ -2554,22 +2556,88 @@ class _CustomerSalesDetailsScreenState
                                         .contains("Coupon"))
                                       InkWell(
                                         onTap: () async {
+                                          // 1️⃣ Stock lookup from grid-selected coupons
+                                          final selectedStockById =
+                                              <String, int>{
+                                            for (final sc in salesManPro
+                                                .selectedCustomerCoupons)
+                                              sc.couponId:
+                                                  sc.currentStock,
+                                          };
+
+                                          // 2️⃣ Walk combinedFullCoupon — merge stock for customer coupons
+                                          final mappedCoupons =
+                                              salesManPro
+                                                  .combinedFullCoupon
+                                                  .map((c) {
+                                            if (c.isCustomerCoupon &&
+                                                selectedStockById
+                                                    .containsKey(
+                                                        c.couponId)) {
+                                              return CouponPurchaseModel(
+                                                id: c.id,
+                                                couponId: c.couponId,
+                                                couponName:
+                                                    c.couponName,
+                                                price: c.price,
+                                                leafCount: c.leafCount,
+                                                leafCalculationPrice: c
+                                                    .leafCalculationPrice,
+                                                usedLeafCount:
+                                                    c.usedLeafCount,
+                                                isCustomerCoupon:
+                                                    c.isCustomerCoupon,
+                                                totalLeaf: c.totalLeaf,
+                                                currentStock: c
+                                                        .currentStock +
+                                                    selectedStockById[
+                                                        c.couponId]!,
+                                              );
+                                            }
+                                            return c;
+                                          }).toList();
+
+                                          // 3️⃣ Append grid coupons not in combinedFullCoupon
+                                          final existingCustomerIds =
+                                              salesManPro
+                                                  .combinedFullCoupon
+                                                  .where((c) =>
+                                                      c.isCustomerCoupon)
+                                                  .map(
+                                                      (c) => c.couponId)
+                                                  .toSet();
+                                          final extraGridCoupons =
+                                              salesManPro
+                                                  .selectedCustomerCoupons
+                                                  .where((sc) =>
+                                                      !existingCustomerIds
+                                                          .contains(sc
+                                                              .couponId))
+                                                  .toList();
+
+                                          final combinedListOfCoupons =
+                                              [
+                                            ...mappedCoupons,
+                                            ...extraGridCoupons,
+                                          ];
+
+                                          log("combinedListOfCoupons: ${combinedListOfCoupons.length} extraGridCoupons: ${extraGridCoupons.length} combinedFullCoupon: ${salesManPro.combinedFullCoupon.length} selectedCustomerCoupons: ${salesManPro.selectedCustomerCoupons.length}");
+
                                           final coupons =
                                               await showMultiCouponDialog(
                                             context,
-                                            salesManPro
-                                                .allCouponsList, // All available coupons
+                                            combinedListOfCoupons,
                                             value1.selectedCoupons,
                                             widget.customerData
                                                 .customerTaxCategory,
-                                            salesmanPro,
+                                            salesManPro,
                                           );
 
                                           if (coupons != null) {
                                             value1.selectedCoupons = coupons;
 
                                             value1.calculateOrderTotal(
-                                                context); // Recalculate invoice
+                                                context);
                                             value1.checkGrandTotalAmount(
                                                 "COUPON_UPDATE", context);
                                             value1.notifyListeners();
@@ -3547,13 +3615,66 @@ class _CustomerSalesDetailsScreenState
                         ),
                       ),
                       value: selectedCoupon,
-                      items: couponList.map((coupon) {
-                        return DropdownMenuItem(
-                          value: coupon,
-                          child:
-                              Text("${coupon.couponName} (${coupon.price} AED)"),
-                        );
-                      }).toList(),
+                      items: () {
+                        final customerCoupons = couponList
+                            .where((c) => c.isCustomerCoupon)
+                            .toList();
+                        final regionCoupons = couponList
+                            .where((c) => !c.isCustomerCoupon)
+                            .toList();
+                        final List<DropdownMenuItem<CouponPurchaseModel>>
+                            items = [];
+
+                        if (customerCoupons.isNotEmpty) {
+                          items.add(const DropdownMenuItem<CouponPurchaseModel>(
+                            enabled: false,
+                            value: null,
+                            child: Text(
+                              "── Customer Coupons ──",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blueGrey,
+                                  fontSize: 13),
+                            ),
+                          ));
+                          for (final coupon in customerCoupons) {
+                            items.add(DropdownMenuItem(
+                              value: coupon,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Text(
+                                    "${coupon.couponName} (${coupon.price} AED)"),
+                              ),
+                            ));
+                          }
+                        }
+
+                        if (regionCoupons.isNotEmpty) {
+                          items.add(const DropdownMenuItem<CouponPurchaseModel>(
+                            enabled: false,
+                            value: null,
+                            child: Text(
+                              "── Region Coupons ──",
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blueGrey,
+                                  fontSize: 13),
+                            ),
+                          ));
+                          for (final coupon in regionCoupons) {
+                            items.add(DropdownMenuItem(
+                              value: coupon,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Text(
+                                    "${coupon.couponName} (${coupon.price} AED)"),
+                              ),
+                            ));
+                          }
+                        }
+
+                        return items;
+                      }(),
                       onChanged: (value) {
                         setState(() {
                           selectedCoupon = value;
@@ -3649,6 +3770,24 @@ class _CustomerSalesDetailsScreenState
                                 ),
                               );
                               return;
+                            }
+
+                            //validate the leaf count validation for only customer coupons
+                            // 1 - qty count must be less than or equal used + qty count in the list
+                            if (selectedCoupon!.isCustomerCoupon) {
+                              int totalCurrentStock =
+                                  selectedCoupon!.currentStock;
+                              log("totalCurrentStock $totalCurrentStock and qty $qty");
+
+                              if (qty > totalCurrentStock) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
+                                  ),
+                                );
+                                return; // stop dialog close
+                              }
                             }
 
                             // ---------------------------------------------------
@@ -3781,6 +3920,23 @@ class _CustomerSalesDetailsScreenState
                             ),
                           );
                           return;
+                        }
+
+                        //validate the leaf count validation for only customer coupons
+                        // 1 - qty count must be less than or equal used + qty count in the list
+                        if (selectedCoupon!.isCustomerCoupon) {
+                          int totalCurrentStock = selectedCoupon!.currentStock;
+                          log("totalCurrentStock $totalCurrentStock and qty $qty");
+
+                          if (qty > totalCurrentStock) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
+                              ),
+                            );
+                            return; // stop dialog close
+                          }
                         }
 
                         // ADD / UPDATE
